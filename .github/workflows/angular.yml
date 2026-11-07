@@ -1,0 +1,62 @@
+name: angular-dashboard
+
+on:
+  push:
+    branches: [main]
+    paths: ['web_dashboard/**', 'backend/**', 'testdata/**', '.github/workflows/angular.yml']
+  pull_request:
+    paths: ['web_dashboard/**', 'backend/**', 'testdata/**', '.github/workflows/angular.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web_dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web_dashboard/package-lock.json
+      - run: npm ci
+      - name: Dependency vulnerability scan
+        run: npm audit --audit-level=high
+      - name: Architecture boundaries
+        run: npm run check:architecture
+      - name: TypeScript
+        run: npm run check:types
+      - name: Unit tests and coverage thresholds
+        run: npm run test:coverage
+      - name: Production build
+        run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser smoke test
+        run: npm run e2e:ci
+      - name: Start disposable real backend
+        working-directory: .
+        run: docker compose -p ecommerce-e2e -f testdata/docker-compose.e2e.yml up -d --build --wait
+      - name: Real-backend browser journey
+        env:
+          E2E_REAL_BACKEND: '1'
+          PLAYWRIGHT_API_BASE_URL: http://127.0.0.1:18080/api/v1
+        run: npm run e2e:real
+      - name: Stop disposable real backend
+        if: always()
+        working-directory: .
+        run: docker compose -p ecommerce-e2e -f testdata/docker-compose.e2e.yml down -v
+      - name: Upload browser failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: angular-playwright-results
+          path: |
+            web_dashboard/playwright-report
+            web_dashboard/test-results
+          if-no-files-found: ignore
+          retention-days: 7

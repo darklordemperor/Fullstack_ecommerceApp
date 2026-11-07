@@ -33,9 +33,26 @@ jobs:
       - name: Build
         working-directory: backend
         run: go build ./...
+      - name: Vulnerability scan
+        working-directory: backend
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.9.0
+          govulncheck ./...
       - name: Test (race + coverage)
         working-directory: backend
         run: go test -race -covermode=atomic -coverprofile=coverage.out ./...
+      - name: Start integration MongoDB
+        working-directory: backend
+        run: docker compose -f testdata/docker-compose.integration.yml up -d --wait
+      - name: Test production router with MongoDB
+        working-directory: backend
+        env:
+          MONGO_TEST_URI: mongodb://localhost:27019/?replicaSet=rs0&directConnection=true
+        run: go test -tags=integration -count=1 ./internal/app
+      - name: Stop integration MongoDB
+        if: always()
+        working-directory: backend
+        run: docker compose -f testdata/docker-compose.integration.yml down -v
 
   # Advisory gate: does not fail the pipeline until the ruleset is confirmed.
   lint:
