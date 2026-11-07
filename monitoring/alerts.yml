@@ -1,0 +1,82 @@
+groups:
+  - name: ecommerce-api
+    rules:
+      - alert: EcommerceBackendDown
+        expr: up{job="ecommerce-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: E-commerce API is unreachable
+          description: Prometheus has been unable to scrape the backend for more than one minute.
+
+      - alert: EcommerceHighServerErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{job="ecommerce-backend",status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total{job="ecommerce-backend"}[5m])), 0.001)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: E-commerce API 5xx rate is above 5%
+          description: Inspect the affected route, then pivot to logs and traces using trace_id.
+
+      - alert: EcommerceSlowAPI
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket{job="ecommerce-backend"}[5m]))
+          ) > 2
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: E-commerce API p95 latency is above two seconds
+          description: Use the route metrics and a sampled trace to identify the slow dependency.
+
+      - alert: EcommerceNotificationFanoutFailing
+        expr: increase(notification_fanout_events_total{job="ecommerce-backend",result="failed"}[10m]) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Follower notification fan-out is repeatedly failing
+          description: Search structured logs by event_key and seller_id, then inspect the recorded retry_at and attempt.
+
+      - alert: EcommerceNotificationFanoutWorkerStalled
+        expr: |
+          up{job="ecommerce-backend"} == 1
+          and
+          time() - notification_fanout_worker_last_poll_unixtime{job="ecommerce-backend"} > 120
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Follower notification worker has stopped polling
+          description: The API process is reachable but its durable outbox worker has not completed a poll for more than two minutes.
+
+      - alert: EcommerceRefundReconciliationFailing
+        expr: increase(refund_reconciliation_events_total{job="ecommerce-backend",result="failed"}[10m]) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Refund reconciliation is repeatedly failing
+          description: Inspect provider connectivity and the leased refund request retry metadata before manually requeuing it.
+
+      - alert: EcommerceRefundReconciliationWorkerStalled
+        expr: |
+          up{job="ecommerce-backend"} == 1
+          and
+          refund_reconciliation_worker_last_poll_unixtime{job="ecommerce-backend"} > 0
+          and
+          time() - refund_reconciliation_worker_last_poll_unixtime{job="ecommerce-backend"} > 120
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Refund reconciliation worker has stopped polling
+          description: The API process is reachable but its provider refund recovery worker has not polled for more than two minutes.
