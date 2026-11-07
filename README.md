@@ -8,16 +8,18 @@ This repository contains a Go/MongoDB backend and a Flutter frontend for a small
 
 ## Prerequisites
 
-- Go 1.23 or newer
+- Go 1.26 or newer (the module currently selects the patched Go 1.26.10 toolchain)
 - Flutter latest stable
 - Docker and Docker Compose
 - Android Studio/emulator for Android testing
 
 ## Run Backend and MongoDB
 
-From the project root:
+Create the ignored local environment file once, then start the stack from the
+project root:
 
 ```bash
+cp backend/.env.example backend/.env
 docker compose up --build
 ```
 
@@ -31,13 +33,16 @@ Health and metrics endpoints live at the root (outside the version prefix and th
 rate limiter): `GET /healthz`, `GET /readyz`, `GET /metrics`. The full API contract
 is documented in [`backend/api/openapi.yaml`](backend/api/openapi.yaml).
 
-Backend defaults live in `backend/.env`:
+Safe backend defaults are documented in `backend/.env.example`; the working
+`backend/.env` is intentionally ignored so credentials cannot be committed:
 
 ```env
-MONGO_URI=mongodb://mongo:27017
+MONGO_URI=mongodb://mongo:27017/?replicaSet=rs0&directConnection=true
 MONGO_DB=ecommerce
 JWT_SECRET=supersecretkey
 PORT=8080
+SEED_DEMO_DATA=true
+PAYMENT_PROVIDER=mock
 ```
 
 ## Run Flutter
@@ -83,7 +88,7 @@ Each environment has a config file under `frontend/env/`:
 | --- | --- | --- |
 | `env/dev.json` | `dev` | Platform-aware localhost candidates with dev-only failover |
 | `env/staging.json` | `staging` | Fixed staging URL (edit to your real test server) |
-| `env/prod.json` | `prod` | Fixed production URL |
+| `env/prod.json` | `prod` | Placeholder URL that must be replaced before release |
 
 Select the environment at build time:
 
@@ -100,18 +105,22 @@ Rules enforced in code (`lib/core/config/env_config.dart`):
 - Non-production builds show a corner banner (`DEV` / `STAGING`) so testers
   always know which backend they are hitting.
 - Providing `API_BASE_URL` disables the dev-only base URL failover.
+- Production rejects HTTP and `.example.com` placeholder API URLs.
 
 ## Seeded Test Accounts
 
-The backend seeds these accounts on startup if they do not exist:
+The backend seeds these accounts only when `SEED_DEMO_DATA=true`:
 
 | Role | Email | Password | Notes |
 | --- | --- | --- | --- |
 | Customer | `test@example.com` | `abc12345` | Customer-only buyer account |
 | Seller | `seller@example.com` | `abc12345` | Approved seller with shop data |
-| Admin | `admin@example.com` | `abc12345` | Admin-only management account |
+| Admin manager | `admin@example.com` | `abc12345` | Demo-only admin and admin-account grant authority |
 
 Admin users are routed to `/admin` and are blocked from customer/seller shopping routes.
+The production control-plane flows, privilege boundary, migration checks, and
+incident workflow are documented in
+[`docs/admin-production-operations.md`](docs/admin-production-operations.md).
 
 ## Main Flows
 
@@ -119,23 +128,48 @@ Customer:
 
 1. Log in or register with name, lastname, age, gender, address, email, and password.
 2. Browse products, add to cart, or use Buy Now.
-3. Checkout creates seller order records and clears the cart.
+3. Checkout reserves stock transactionally, creates pending orders, and opens
+   Stripe PaymentSheet (or the explicit development mock flow).
+4. View payment, fulfilment, and tracking status in My Orders.
 
 Seller:
 
 1. Log in with an approved seller account or apply through Profile.
 2. Create products from Seller Dashboard.
-3. Product price is limited to `1-1,000,000` THB.
-4. Stock quantity is limited to `0-99`.
-5. Product images are picked from gallery/camera and stored as data images for this demo.
+3. Advance paid orders through processing, shipped (carrier + tracking required),
+   and delivered.
+4. Product price is limited to `1-1,000,000` THB.
+5. Stock quantity is limited to `0-99`.
 
 Admin:
 
 1. Run Flutter web on port `8082`.
 2. Log in with `admin@example.com`.
-3. View stats, users, products.
-4. Ban/unban users.
+3. View stats, users, products, and orders.
+4. Approve pending seller applications and ban/unban users.
 5. Delete products.
+
+## Payments and Release Configuration
+
+Development uses `PAYMENT_PROVIDER=mock`. Mock confirmation is authenticated and
+the backend refuses to start in production with mock payments enabled.
+
+For production, copy `backend/.env.production.example` into your secret/config
+system, replace every placeholder, set `PAYMENT_PROVIDER=stripe`, and configure
+Stripe to send PaymentIntent webhooks to:
+
+```text
+POST https://YOUR_API/api/v1/payments/stripe/webhook
+```
+
+Only a verified `payment_intent.succeeded` webhook marks orders paid. The mobile
+PaymentSheet callback is not treated as payment proof.
+
+Android releases require a private upload keystore. Copy
+`frontend/android/key.properties.example` to
+`frontend/android/key.properties` and supply the four values locally or in CI.
+Release tasks fail clearly when signing is absent; the example and real
+keystores are ignored by Git.
 
 ## Frontend Architecture
 
@@ -217,12 +251,14 @@ flowchart TD
 
 Backend code is organized around:
 
-- `backend/cmd/main.go`: app startup, dependency wiring, routes, seeded users.
-- `backend/internal/model`: Mongo/API data models.
-- `backend/internal/handler`: HTTP request/response logic.
-- `backend/internal/repository`: MongoDB persistence logic.
-- `backend/internal/middleware`: JWT auth and role checks.
-- `backend/internal/db`: MongoDB connection and indexes.
+- `backend/cmd/api`: minimal process entrypoint.
+- `backend/internal/app`: composition root, reusable router construction, and
+  process lifecycle.
+- `backend/internal/domain`: storage-neutral models and repository/gateway ports.
+- `backend/internal/application/usecase`: application workflows and business rules.
+- `backend/internal/adapter/http`: Gin handlers, response contracts, and auth guards.
+- `backend/internal/adapter/mongodb`: MongoDB repositories, codecs, and migrations.
+- `backend/internal/platform`: configuration, metrics, logging, and tracing.
 
 ## Auth and Roles
 
@@ -258,12 +294,26 @@ cd backend
 go test ./...
 ```
 
+The real HTTP + MongoDB integration suite is build-tagged and uses a disposable
+single-node replica set:
+
+```powershell
+cd backend
+.\scripts\test-integration.ps1
+```
+
+It covers auth/role/banned-account behavior, product pagination, cart and
+checkout transactions, payment/order flows, admin operations pagination, DTO
+shape, stable errors, and audit correlation. See
+[`backend/docs/integration-testing.md`](backend/docs/integration-testing.md).
+
 Frontend:
 
 ```bash
 cd frontend
 flutter analyze
-flutter test
+flutter test --exclude-tags integration
+flutter test --tags integration
 ```
 
 Frontend test suite covers:
@@ -273,14 +323,37 @@ Frontend test suite covers:
   repository overrides (no network, no widgets).
 - **Widget tests** — cart selection totals, register form input rules, seller
   application navigation.
+- **Customer-journey integration test** — login, catalog, product detail,
+  cart selection, checkout, mock payment confirmation, and order detail using
+  deterministic repository boundaries. A native-device entry also lives under
+  `frontend/integration_test/`.
 - **Pure logic tests** — router redirect/open-redirect guards, model parsing
   and cart grouping/merging rules.
+
+Angular dashboard:
+
+```bash
+cd web_dashboard
+npm run check:architecture
+npm run check:types
+npm run test:coverage
+npm run build
+npm run e2e
+```
+
+The Playwright smoke test exercises admin login, authenticated dashboard
+loading, user banning, order filtering, and logout in Chromium.
 
 Docker Compose config:
 
 ```bash
 docker compose config
 ```
+
+Production incident tracing and the opt-in Prometheus/Grafana/Jaeger stack are
+documented in [`docs/observability-runbook.md`](docs/observability-runbook.md).
+Firebase activation for Analytics, Crashlytics, and Performance is documented
+in [`docs/firebase-observability-setup.md`](docs/firebase-observability-setup.md).
 
 ## Notes
 
