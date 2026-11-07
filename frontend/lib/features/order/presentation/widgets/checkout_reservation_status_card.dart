@@ -1,0 +1,99 @@
+import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
+import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
+import 'package:ecommerce_frontend/features/order/presentation/widgets/reservation_countdown_text.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+class CheckoutReservationStatusCard extends ConsumerWidget {
+  const CheckoutReservationStatusCard({required this.orderId, super.key});
+
+  final String orderId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final status = ref.watch(customerCheckoutStatusProvider(orderId));
+    final l10n = context.l10n;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpace.md),
+        child: status.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, _) => AppErrorState(
+            message: friendlyError(error),
+            onRetry: () => ref.invalidate(customerCheckoutStatusProvider(orderId)),
+          ),
+          data: (value) {
+            final expiresAt = value.expiresAt?.toLocal();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.inventory_2_outlined),
+                    AppSpace.gapSm,
+                    Expanded(
+                      child: Text(
+                        l10n.stockReservation,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                      ),
+                    ),
+                    Chip(
+                      label: Text(
+                        l10n.reservationStatus(value.reservationStatus),
+                      ),
+                    ),
+                  ],
+                ),
+                if (value.reservationStatus == 'reserved' && expiresAt != null) ...[
+                  AppSpace.gapSm,
+                  Text(
+                    l10n.reservationExpiresAt(
+                      expiresAt.reservationExpiry(
+                        Localizations.localeOf(context).toLanguageTag(),
+                      ),
+                    ),
+                  ),
+                  ReservationCountdownText(expiresAt: expiresAt),
+                ],
+                if (value.reservations.isNotEmpty) ...[
+                  AppSpace.gapSm,
+                  const Divider(),
+                  for (final line in value.reservations) ReservationLineTile(line: line),
+                ],
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class ReservationLineTile extends StatelessWidget {
+  const ReservationLineTile({required this.line, super.key});
+
+  final CheckoutReservationLine line;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      dense: true,
+      title: Text(line.productName),
+      subtitle: line.variantId.isEmpty ? null : Text(line.variantId),
+      trailing: Text(
+        l10n.reservationLineStatus(
+          line.quantity,
+          l10n.reservationStatus(line.status),
+        ),
+      ),
+    );
+  }
+}

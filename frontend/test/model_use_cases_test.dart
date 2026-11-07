@@ -1,6 +1,6 @@
-import 'package:ecommerce_frontend/features/auth/model/user_model.dart';
-import 'package:ecommerce_frontend/features/cart/model/cart_model.dart';
-import 'package:ecommerce_frontend/features/product/model/product_model.dart';
+import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
+import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -46,14 +46,14 @@ void main() {
             'name': 'Keyboard',
             'price': 1200.0,
             'image': 'https://example.com/k.png',
-            'quantity': 2
+            'quantity': 2,
           },
           {
             'product_id': 'p2',
             'name': 'Mouse',
             'price': 450.5,
             'image': 'https://example.com/m.png',
-            'quantity': 1
+            'quantity': 1,
           },
         ],
       });
@@ -72,14 +72,14 @@ void main() {
             'name': 'Keyboard',
             'price': 1200.0,
             'image': 'https://example.com/k.png',
-            'quantity': 1
+            'quantity': 1,
           },
           {
             'product_id': 'p1',
             'name': 'Keyboard',
             'price': 1200.0,
             'image': 'https://example.com/k.png',
-            'quantity': 2
+            'quantity': 2,
           },
         ],
       });
@@ -98,8 +98,7 @@ void main() {
       expect(cart.items, isEmpty);
     });
 
-    test('computes selected cart item count and total only from checked items',
-        () {
+    test('computes selected cart item count and total only from checked items', () {
       final cart = CartModel.fromJson({
         'id': 'cart1',
         'items': [
@@ -110,7 +109,7 @@ void main() {
             'name': 'Keyboard',
             'price': 1200.0,
             'image': 'https://example.com/k.png',
-            'quantity': 2
+            'quantity': 2,
           },
           {
             'product_id': 'p2',
@@ -119,14 +118,14 @@ void main() {
             'name': 'Mouse',
             'price': 450.5,
             'image': 'https://example.com/m.png',
-            'quantity': 1
+            'quantity': 1,
           },
         ],
       });
 
-      expect(cart.selectedCount({'p2'}), 1);
-      expect(cart.selectedTotal({'p2'}), 450.5);
-      expect(cart.selectedItems({'p2'}).map((item) => item.productId), ['p2']);
+      expect(cart.selectedCount({'p2:'}), 1);
+      expect(cart.selectedTotal({'p2:'}), 450.5);
+      expect(cart.selectedItems({'p2:'}).map((item) => item.productId), ['p2']);
     });
 
     test('groups cart items by seller shop', () {
@@ -140,7 +139,7 @@ void main() {
             'name': 'Keyboard',
             'price': 1200.0,
             'image': 'https://example.com/k.png',
-            'quantity': 1
+            'quantity': 1,
           },
           {
             'product_id': 'p2',
@@ -149,7 +148,7 @@ void main() {
             'name': 'Mouse',
             'price': 450.5,
             'image': 'https://example.com/m.png',
-            'quantity': 1
+            'quantity': 1,
           },
           {
             'product_id': 'p3',
@@ -158,7 +157,7 @@ void main() {
             'name': 'Monitor',
             'price': 3500.0,
             'image': 'https://example.com/m2.png',
-            'quantity': 1
+            'quantity': 1,
           },
         ],
       });
@@ -185,7 +184,7 @@ void main() {
         'category': 'Fashion',
         'images': [
           'https://example.com/main.png',
-          'https://example.com/alt.png'
+          'https://example.com/alt.png',
         ],
       });
 
@@ -193,8 +192,7 @@ void main() {
       expect(product.toRequest()['category'], 'Fashion');
     });
 
-    test('falls back to deterministic image URL when product has no images',
-        () {
+    test('falls back to deterministic image URL when product has no images', () {
       final product = ProductModel.fromJson({
         'id': 'p2',
         'seller_id': 's1',

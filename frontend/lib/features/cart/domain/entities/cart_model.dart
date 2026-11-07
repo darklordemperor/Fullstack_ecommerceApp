@@ -1,0 +1,156 @@
+class CartItemModel {
+  const CartItemModel({
+    required this.productId,
+    this.variantId = '',
+    this.variantSku = '',
+    this.variantName = '',
+    required this.sellerId,
+    required this.sellerName,
+    required this.name,
+    required this.price,
+    required this.image,
+    required this.quantity,
+  });
+
+  final String productId;
+  final String variantId;
+  final String variantSku;
+  final String variantName;
+  final String sellerId;
+  final String sellerName;
+  final String name;
+  final double price;
+  final String image;
+  final int quantity;
+  double get subtotal => price * quantity;
+  String get lineId => '$productId:$variantId';
+  CartLineSelection get selection => CartLineSelection(productId: productId, variantId: variantId);
+
+  CartItemModel copyWith({
+    String? productId,
+    String? variantId,
+    String? variantSku,
+    String? variantName,
+    String? sellerId,
+    String? sellerName,
+    String? name,
+    double? price,
+    String? image,
+    int? quantity,
+  }) =>
+      CartItemModel(
+        productId: productId ?? this.productId,
+        variantId: variantId ?? this.variantId,
+        variantSku: variantSku ?? this.variantSku,
+        variantName: variantName ?? this.variantName,
+        sellerId: sellerId ?? this.sellerId,
+        sellerName: sellerName ?? this.sellerName,
+        name: name ?? this.name,
+        price: price ?? this.price,
+        image: image ?? this.image,
+        quantity: quantity ?? this.quantity,
+      );
+
+  factory CartItemModel.fromJson(Map<String, dynamic> json) => CartItemModel(
+        productId: json['product_id'] as String? ?? '',
+        variantId: json['variant_id'] as String? ?? '',
+        variantSku: json['variant_sku'] as String? ?? '',
+        variantName: json['variant_name'] as String? ?? '',
+        sellerId: json['seller_id'] as String? ?? '',
+        sellerName: json['seller_name'] as String? ?? 'Shop',
+        name: json['name'] as String? ?? '',
+        price: switch (json['price_satang']) {
+          final num satang => satang.toDouble() / 100,
+          _ => (json['price'] as num? ?? 0).toDouble(),
+        },
+        image: json['image'] as String? ?? '',
+        quantity: (json['quantity'] as num? ?? 0).toInt(),
+      );
+}
+
+class CartModel {
+  const CartModel({required this.id, required this.items});
+  final String id;
+  final List<CartItemModel> items;
+  int get count => items.map((item) => item.productId).toSet().length;
+  double get total => items.fold(0, (sum, item) => sum + item.subtotal);
+  List<CartItemModel> selectedItems(Set<String> selectedLineIds) =>
+      items.where((item) => selectedLineIds.contains(item.lineId)).toList();
+  int selectedCount(Set<String> selectedLineIds) => selectedItems(selectedLineIds).length;
+  double selectedTotal(Set<String> selectedLineIds) =>
+      selectedItems(selectedLineIds).fold(0, (sum, item) => sum + item.subtotal);
+  List<CartShopGroup> get shopGroups {
+    final groups = <String, CartShopGroup>{};
+    for (final item in items) {
+      final key = item.sellerId.isEmpty ? item.sellerName : item.sellerId;
+      final existing = groups[key];
+      if (existing == null) {
+        groups[key] = CartShopGroup(
+          sellerId: item.sellerId,
+          sellerName: item.sellerName,
+          items: [item],
+        );
+      } else {
+        existing.items.add(item);
+      }
+    }
+    return groups.values.toList();
+  }
+
+  factory CartModel.empty() => const CartModel(id: '', items: []);
+  factory CartModel.fromJson(Map<String, dynamic> json) => CartModel(
+        id: json['id'] as String? ?? '',
+        items: _mergeDuplicateItems(
+          (json['items'] as List<dynamic>? ?? const [])
+              .map(
+                (e) => CartItemModel.fromJson(Map<String, dynamic>.from(e as Map)),
+              )
+              .toList(),
+        ),
+      );
+}
+
+class CartShopGroup {
+  CartShopGroup({
+    required this.sellerId,
+    required this.sellerName,
+    required this.items,
+  });
+
+  final String sellerId;
+  final String sellerName;
+  final List<CartItemModel> items;
+
+  Set<String> get lineIds => items.map((item) => item.lineId).toSet();
+}
+
+class CartLineSelection {
+  const CartLineSelection({
+    required this.productId,
+    this.variantId = '',
+  });
+
+  final String productId;
+  final String variantId;
+
+  String get lineId => '$productId:$variantId';
+
+  Map<String, dynamic> toJson() => {
+        'product_id': productId,
+        if (variantId.isNotEmpty) 'variant_id': variantId,
+      };
+}
+
+List<CartItemModel> _mergeDuplicateItems(List<CartItemModel> items) {
+  final merged = <String, CartItemModel>{};
+  for (final item in items) {
+    final lineId = '${item.productId}:${item.variantId}';
+    final existing = merged[lineId];
+    if (existing == null) {
+      merged[lineId] = item;
+      continue;
+    }
+    merged[lineId] = existing.copyWith(quantity: existing.quantity + item.quantity);
+  }
+  return merged.values.toList();
+}

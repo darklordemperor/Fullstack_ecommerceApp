@@ -1,0 +1,126 @@
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+class ProductCard extends StatelessWidget {
+  const ProductCard({
+    super.key,
+    required this.product,
+    required this.onTap,
+    this.onSellerTap,
+  });
+
+  final ProductModel product;
+  final VoidCallback onTap;
+  final VoidCallback? onSellerTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: AppWidgetKeys.productCard(product.id),
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: AppProductImage(
+                      image: product.mainImage,
+                      semanticLabel: product.name,
+                    ),
+                  ),
+                  Positioned(
+                    left: AppSpace.sm,
+                    top: AppSpace.sm,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        // Surface-toned (not hardcoded white) so the badge stays
+                        // legible over the image in both light and dark themes.
+                        color: colors.surface.withValues(alpha: .92),
+                        borderRadius: AppRadius.brPill,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpace.md,
+                          vertical: AppSpace.xs,
+                        ),
+                        child: Text(
+                          product.category,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colors.onSurface,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(AppSpace.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  AppSpace.gapSm,
+                  Text(
+                    NumberFormat.currency(locale: 'th_TH', symbol: '฿').format(product.price),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: colors.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  AppSpace.gapXs,
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.storefront_rounded,
+                        size: AppIconSize.sm,
+                        color: colors.onSurfaceVariant,
+                      ),
+                      AppSpace.gapXs,
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: onSellerTap,
+                          behavior: HitTestBehavior.opaque,
+                          child: Text(
+                            product.sellerName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: onSellerTap == null ? colors.onSurfaceVariant : colors.primary,
+                              decoration: onSellerTap == null ? null : TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

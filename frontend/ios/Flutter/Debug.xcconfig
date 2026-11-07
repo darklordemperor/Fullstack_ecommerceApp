@@ -1,1 +1,2 @@
 #include "Generated.xcconfig"
+MARKETPLACE_LINK_HOST=shopapp.example.com

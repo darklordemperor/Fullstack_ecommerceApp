@@ -1,14 +1,14 @@
 import 'dart:convert';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:ecommerce_frontend/core/network/api_error_reference.dart';
+import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
-
-import '../settings/app_settings.dart';
-import '../theme/app_dimens.dart';
 
 class AppBackButton extends StatelessWidget {
   const AppBackButton({super.key, this.fallback = '/home'});
@@ -58,15 +58,18 @@ class AppEmptyState extends StatelessWidget {
           children: [
             Icon(icon, size: 56, color: theme.colorScheme.primary),
             const SizedBox(height: 14),
-            Text(title,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700)),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 8),
-            Text(message,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style:
+                  theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
             if (action != null) ...[
               const SizedBox(height: 16),
               action!,
@@ -93,20 +96,22 @@ class AppErrorState extends StatelessWidget {
     return AppEmptyState(
       icon: Icons.cloud_off_outlined,
       title: AppLanguage.text(
-          'Unable to load this right now', 'ไม่สามารถโหลดข้อมูลได้'),
+        'Unable to load this right now',
+        'ไม่สามารถโหลดข้อมูลได้',
+      ),
       message: message,
       action: onRetry == null
           ? null
           : OutlinedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: Text(AppLanguage.text('Try again', 'ลองอีกครั้ง'))),
+              label: Text(AppLanguage.text('Try again', 'ลองอีกครั้ง')),
+            ),
     );
   }
 }
 
-class AppSegmentedTabBar extends StatelessWidget
-    implements PreferredSizeWidget {
+class AppSegmentedTabBar extends StatelessWidget implements PreferredSizeWidget {
   const AppSegmentedTabBar({
     super.key,
     required this.tabs,
@@ -188,22 +193,27 @@ class AppInfoPanel extends StatelessWidget {
   }
 }
 
-String friendlyError(Object error) {
+String friendlyError(Object error) => withApiErrorReference(_friendlyError(error), error);
+
+String _friendlyError(Object error) {
   debugPrint('App error: $error');
   final text = error.toString().toLowerCase();
   if (text.contains('401') || text.contains('unauthorized')) {
-    return AppLanguage.text('Please sign in again to continue.',
-        'กรุณาเข้าสู่ระบบอีกครั้งเพื่อดำเนินการต่อ');
-  }
-  if (text.contains('socket') ||
-      text.contains('connection') ||
-      text.contains('dioexception')) {
     return AppLanguage.text(
-        'Please check that the backend is running and your device has a connection.',
-        'กรุณาตรวจสอบว่า backend กำลังทำงานและอุปกรณ์เชื่อมต่อเครือข่ายอยู่');
+      'Please sign in again to continue.',
+      'กรุณาเข้าสู่ระบบอีกครั้งเพื่อดำเนินการต่อ',
+    );
   }
-  return AppLanguage.text('Something went wrong. Please try again.',
-      'เกิดข้อผิดพลาด กรุณาลองอีกครั้ง');
+  if (text.contains('socket') || text.contains('connection') || text.contains('dioexception')) {
+    return AppLanguage.text(
+      'Please check that the backend is running and your device has a connection.',
+      'กรุณาตรวจสอบว่า backend กำลังทำงานและอุปกรณ์เชื่อมต่อเครือข่ายอยู่',
+    );
+  }
+  return AppLanguage.text(
+    'Something went wrong. Please try again.',
+    'เกิดข้อผิดพลาด กรุณาลองอีกครั้ง',
+  );
 }
 
 class AppProductImage extends StatelessWidget {
@@ -227,7 +237,14 @@ class AppProductImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final child = _resolveImage();
+    final resolvedImage = _resolveImage();
+    final child = width == null && height == null
+        ? resolvedImage
+        : SizedBox(
+            width: width,
+            height: height,
+            child: resolvedImage,
+          );
     if (semanticLabel == null || semanticLabel!.isEmpty) return child;
     return Semantics(label: semanticLabel, image: true, child: child);
   }
@@ -238,13 +255,15 @@ class AppProductImage extends StatelessWidget {
       if (commaIndex != -1) {
         try {
           final bytes = base64Decode(image.substring(commaIndex + 1));
-          return Image.memory(bytes,
-              width: width,
-              height: height,
-              fit: fit,
-              gaplessPlayback: true,
-              cacheWidth: width == null ? null : (width! * 2).round(),
-              errorBuilder: (_, __, ___) => const _ImageFallback());
+          return Image.memory(
+            bytes,
+            width: width,
+            height: height,
+            fit: fit,
+            gaplessPlayback: true,
+            cacheWidth: width == null ? null : (width! * 2).round(),
+            errorBuilder: (_, __, ___) => const _ImageFallback(),
+          );
         } catch (error) {
           debugPrint('Image decode failed: $error');
         }
@@ -275,23 +294,25 @@ class _ImageFallback extends StatelessWidget {
     return Container(
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
       alignment: Alignment.center,
-      child: Icon(Icons.image_not_supported_outlined,
-          color: Theme.of(context).colorScheme.onSurfaceVariant),
+      child: Icon(
+        Icons.image_not_supported_outlined,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
     );
   }
 }
 
 Future<bool> ensureImagePermission(
-    BuildContext context, ImageSource source) async {
+  BuildContext context,
+  ImageSource source,
+) async {
   try {
-    final permission =
-        source == ImageSource.camera ? Permission.camera : Permission.photos;
+    final permission = source == ImageSource.camera ? Permission.camera : Permission.photos;
     var status = await permission.status;
     if (!status.isGranted && !status.isLimited) {
       status = await permission.request();
     }
-    if ((status.isDenied || status.isPermanentlyDenied) &&
-        source == ImageSource.gallery) {
+    if ((status.isDenied || status.isPermanentlyDenied) && source == ImageSource.gallery) {
       final storageStatus = await Permission.storage.request();
       status = storageStatus;
     }
@@ -299,16 +320,21 @@ Future<bool> ensureImagePermission(
     if (!allowed && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(source == ImageSource.camera
-              ? AppLanguage.text(
-                  'Camera permission is required to take a photo.',
-                  'ต้องอนุญาตใช้กล้องเพื่อถ่ายรูป')
-              : AppLanguage.text(
-                  'Photo permission is required to choose an image.',
-                  'ต้องอนุญาตเข้าถึงรูปภาพเพื่อเลือกรูป')),
+          content: Text(
+            source == ImageSource.camera
+                ? AppLanguage.text(
+                    'Camera permission is required to take a photo.',
+                    'ต้องอนุญาตใช้กล้องเพื่อถ่ายรูป',
+                  )
+                : AppLanguage.text(
+                    'Photo permission is required to choose an image.',
+                    'ต้องอนุญาตเข้าถึงรูปภาพเพื่อเลือกรูป',
+                  ),
+          ),
           action: SnackBarAction(
-              label: AppLanguage.text('Settings', 'ตั้งค่า'),
-              onPressed: openAppSettings),
+            label: AppLanguage.text('Settings', 'ตั้งค่า'),
+            onPressed: openAppSettings,
+          ),
         ),
       );
     }

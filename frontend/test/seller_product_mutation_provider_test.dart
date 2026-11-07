@@ -1,0 +1,151 @@
+import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
+import 'package:ecommerce_frontend/features/product/domain/repositories/product_repository.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
+import 'package:ecommerce_frontend/features/seller/domain/entities/seller_analytics_model.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_product_mutation_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('seller product save owns create and update mutations', () async {
+    final repository = _FakeProductRepository();
+    final container = ProviderContainer(
+      overrides: [
+        productRepositoryProvider.overrideWithValue(repository),
+        sellerStatsProvider.overrideWith((ref) async => const {}),
+        sellerAnalyticsProvider.overrideWith(
+          (ref) async => _emptyAnalytics,
+        ),
+        sellerProductsProvider.overrideWith((ref) async => const []),
+      ],
+    );
+    addTearDown(container.dispose);
+    final subscription = container.listen(
+      sellerProductMutationProvider,
+      (_, __) {},
+      fireImmediately: true,
+    );
+    addTearDown(subscription.close);
+
+    final createSucceeded = await container.read(sellerProductMutationProvider.notifier).save(
+      productId: null,
+      body: const {'name': 'New product'},
+    );
+    final updateSucceeded = await container.read(sellerProductMutationProvider.notifier).save(
+      productId: 'product-1',
+      body: const {'name': 'Updated product'},
+    );
+
+    expect(createSucceeded, isTrue);
+    expect(updateSucceeded, isTrue);
+    expect(repository.createdName, 'New product');
+    expect(repository.updatedId, 'product-1');
+    expect(repository.updatedName, 'Updated product');
+    expect(container.read(sellerProductMutationProvider).successSerial, 2);
+  });
+
+  test('seller product delete exposes failure without false success', () async {
+    final repository = _FakeProductRepository(failDelete: true);
+    final container = ProviderContainer(
+      overrides: [
+        productRepositoryProvider.overrideWithValue(repository),
+        sellerStatsProvider.overrideWith((ref) async => const {}),
+        sellerAnalyticsProvider.overrideWith(
+          (ref) async => _emptyAnalytics,
+        ),
+        sellerProductsProvider.overrideWith((ref) async => const []),
+      ],
+    );
+    addTearDown(container.dispose);
+    final subscription = container.listen(
+      sellerProductMutationProvider,
+      (_, __) {},
+      fireImmediately: true,
+    );
+    addTearDown(subscription.close);
+
+    final succeeded =
+        await container.read(sellerProductMutationProvider.notifier).delete('product-1');
+
+    final state = container.read(sellerProductMutationProvider);
+    expect(succeeded, isFalse);
+    expect(state.successSerial, 0);
+    expect(state.errorSerial, 1);
+    expect(state.error, isA<StateError>());
+  });
+}
+
+const _emptyAnalytics = SellerAnalyticsModel(
+  from: null,
+  to: null,
+  totalProducts: 0,
+  lowStockProducts: 0,
+  paidOrders: 0,
+  unitsSold: 0,
+  revenueSatang: 0,
+  averageOrderSatang: 0,
+  daily: [],
+  topProducts: [],
+);
+
+class _FakeProductRepository implements ProductRepository {
+  _FakeProductRepository({this.failDelete = false});
+
+  final bool failDelete;
+  String? createdName;
+  String? updatedId;
+  String? updatedName;
+
+  static const product = ProductModel(
+    id: 'product-1',
+    sellerId: 'seller-1',
+    sellerName: 'Seller',
+    name: 'Product',
+    description: 'Product description',
+    price: 100,
+    stock: 2,
+    category: 'Food',
+    images: ['image'],
+  );
+
+  @override
+  Future<ProductModel> create(Map<String, dynamic> body) async {
+    createdName = body['name'] as String?;
+    return product;
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    if (failDelete) throw StateError('Delete failed');
+  }
+
+  @override
+  Future<ProductModel> detail(String id) async => product;
+
+  @override
+  Future<ProductPageModel> list({
+    String? category,
+    String? search,
+    String? sort,
+    double? minPrice,
+    double? maxPrice,
+    int? page,
+    int? limit,
+  }) async {
+    return const ProductPageModel(
+      items: [product],
+      meta: PageMetaModel.empty,
+    );
+  }
+
+  @override
+  Future<ProductModel> update(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    updatedId = id;
+    updatedName = body['name'] as String?;
+    return product;
+  }
+}

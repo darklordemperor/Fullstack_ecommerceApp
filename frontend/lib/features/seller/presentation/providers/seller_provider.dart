@@ -1,0 +1,185 @@
+import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/core/session/session_epoch.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
+import 'package:ecommerce_frontend/features/seller/data/repositories/seller_repository_impl.dart';
+import 'package:ecommerce_frontend/features/seller/domain/entities/inventory_movement.dart';
+import 'package:ecommerce_frontend/features/seller/domain/entities/seller_analytics_model.dart';
+import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
+import 'package:ecommerce_frontend/features/seller/domain/repositories/seller_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'seller_provider.g.dart';
+
+@Riverpod(keepAlive: true)
+SellerRepository sellerRepository(Ref ref) => SellerRepositoryImpl(ref.watch(dioProvider));
+
+@Riverpod(keepAlive: true)
+Future<Map<String, dynamic>> sellerStats(Ref ref) {
+  ref.watch(sessionEpochProvider);
+  return ref.watch(sellerRepositoryProvider).stats();
+}
+
+@Riverpod(keepAlive: true)
+Future<SellerAnalyticsModel> sellerAnalytics(Ref ref) {
+  ref.watch(sessionEpochProvider);
+  return ref.watch(sellerRepositoryProvider).analytics();
+}
+
+@Riverpod(keepAlive: true)
+Future<List<ProductModel>> sellerProducts(Ref ref) {
+  ref.watch(sessionEpochProvider);
+  return ref.watch(sellerRepositoryProvider).products();
+}
+
+@Riverpod(keepAlive: true)
+Future<List<OrderModel>> sellerOrders(Ref ref) {
+  ref.watch(sessionEpochProvider);
+  return ref.watch(sellerRepositoryProvider).orders();
+}
+
+@Riverpod(keepAlive: true)
+Future<List<SellerCouponModel>> sellerCoupons(Ref ref) {
+  ref.watch(sessionEpochProvider);
+  return ref.watch(sellerRepositoryProvider).coupons();
+}
+
+@Riverpod(keepAlive: true)
+Future<InventoryMovementPage> sellerInventoryMovements(Ref ref) {
+  ref.watch(sessionEpochProvider);
+  return ref.watch(sellerRepositoryProvider).inventoryMovements();
+}
+
+class SellerFulfillmentState {
+  const SellerFulfillmentState({
+    this.updatingOrderId,
+    this.successSerial = 0,
+    this.errorSerial = 0,
+    this.error,
+  });
+
+  final String? updatingOrderId;
+  final int successSerial;
+  final int errorSerial;
+  final Object? error;
+}
+
+@Riverpod(keepAlive: true)
+class SellerFulfillment extends _$SellerFulfillment {
+  @override
+  SellerFulfillmentState build() {
+    ref.watch(sessionEpochProvider);
+    return const SellerFulfillmentState();
+  }
+
+  Future<void> update(
+    String orderId,
+    String status, {
+    String? trackingCarrier,
+    String? trackingNumber,
+  }) async {
+    if (state.updatingOrderId != null) return;
+    state = SellerFulfillmentState(
+      updatingOrderId: orderId,
+      successSerial: state.successSerial,
+      errorSerial: state.errorSerial,
+    );
+    try {
+      await ref.read(sellerRepositoryProvider).updateFulfillment(
+            orderId,
+            status,
+            trackingCarrier: trackingCarrier,
+            trackingNumber: trackingNumber,
+          );
+      ref.invalidate(sellerOrdersProvider);
+      ref.invalidate(sellerStatsProvider);
+      ref.invalidate(sellerAnalyticsProvider);
+      state = SellerFulfillmentState(
+        successSerial: state.successSerial + 1,
+        errorSerial: state.errorSerial,
+      );
+    } catch (error) {
+      state = SellerFulfillmentState(
+        successSerial: state.successSerial,
+        errorSerial: state.errorSerial + 1,
+        error: error,
+      );
+    }
+  }
+}
+
+class SellerCouponMutationState {
+  const SellerCouponMutationState({
+    this.updatingCouponId,
+    this.successSerial = 0,
+    this.errorSerial = 0,
+    this.error,
+  });
+
+  final String? updatingCouponId;
+  final int successSerial;
+  final int errorSerial;
+  final Object? error;
+}
+
+@Riverpod(keepAlive: true)
+class SellerCouponMutation extends _$SellerCouponMutation {
+  @override
+  SellerCouponMutationState build() {
+    ref.watch(sessionEpochProvider);
+    return const SellerCouponMutationState();
+  }
+
+  Future<void> create(SellerCouponDraft draft) async {
+    await _run('create', () {
+      return ref.read(sellerRepositoryProvider).createCoupon(draft);
+    });
+  }
+
+  Future<void> updateStatus(String couponId, String status) async {
+    await _run(couponId, () {
+      return ref.read(sellerRepositoryProvider).updateCouponStatus(couponId, status);
+    });
+  }
+
+  Future<void> _run(
+    String couponId,
+    Future<SellerCouponModel> Function() action,
+  ) async {
+    if (state.updatingCouponId != null) return;
+    state = SellerCouponMutationState(
+      updatingCouponId: couponId,
+      successSerial: state.successSerial,
+      errorSerial: state.errorSerial,
+    );
+    try {
+      await action();
+      ref.invalidate(sellerCouponsProvider);
+      state = SellerCouponMutationState(
+        successSerial: state.successSerial + 1,
+        errorSerial: state.errorSerial,
+      );
+    } catch (error) {
+      state = SellerCouponMutationState(
+        successSerial: state.successSerial,
+        errorSerial: state.errorSerial + 1,
+        error: error,
+      );
+    }
+  }
+}
+
+void refreshSeller(WidgetRef ref, {String? productId}) {
+  ref.invalidate(sellerStatsProvider);
+  ref.invalidate(sellerAnalyticsProvider);
+  ref.invalidate(sellerProductsProvider);
+  ref.invalidate(sellerOrdersProvider);
+  ref.invalidate(sellerCouponsProvider);
+  ref.invalidate(sellerInventoryMovementsProvider);
+  ref.invalidate(productsProvider);
+  if (productId != null && productId.isNotEmpty) {
+    ref.invalidate(productDetailProvider(productId));
+  }
+}

@@ -1,0 +1,176 @@
+class ProductModel {
+  const ProductModel({
+    required this.id,
+    required this.sellerId,
+    required this.sellerName,
+    required this.name,
+    required this.description,
+    required this.price,
+    required this.stock,
+    required this.category,
+    required this.images,
+    this.variants = const <ProductVariantModel>[],
+    this.ratingAverage = 0,
+    this.ratingCount = 0,
+    this.wishlistCount = 0,
+    this.uniqueViewCount = 0,
+  });
+
+  final String id;
+  final String sellerId;
+  final String sellerName;
+  final String name;
+  final String description;
+  final double price;
+  final int stock;
+  final String category;
+  final List<String> images;
+  final List<ProductVariantModel> variants;
+  final double ratingAverage;
+  final int ratingCount;
+  final int wishlistCount;
+  final int uniqueViewCount;
+
+  String get mainImage => images.isEmpty ? 'https://picsum.photos/seed/$id/600' : images.first;
+
+  factory ProductModel.fromJson(Map<String, dynamic> json) => ProductModel(
+        id: json['id'] as String? ?? '',
+        sellerId: json['seller_id'] as String? ?? '',
+        sellerName: json['seller_name'] as String? ?? '',
+        name: json['name'] as String? ?? '',
+        description: json['description'] as String? ?? '',
+        price: switch (json['price_satang']) {
+          final num satang => satang.toDouble() / 100,
+          _ => (json['price'] as num? ?? 0).toDouble(),
+        },
+        stock: (json['stock'] as num? ?? 0).toInt(),
+        category: json['category'] as String? ?? '',
+        images: (json['images'] as List<dynamic>? ?? const [])
+            .map((image) => image.toString())
+            .where((image) => image.isNotEmpty)
+            .toList(),
+        variants: (json['variants'] as List<dynamic>? ?? const <dynamic>[])
+            .map(
+              (variant) => ProductVariantModel.fromJson(
+                Map<String, dynamic>.from(variant as Map),
+              ),
+            )
+            .toList(growable: false),
+        ratingAverage: (json['rating_average'] as num? ?? 0).toDouble(),
+        ratingCount: (json['rating_count'] as num? ?? 0).toInt(),
+        wishlistCount: (json['wishlist_count'] as num? ?? 0).toInt(),
+        uniqueViewCount: (json['unique_view_count'] as num? ?? 0).toInt(),
+      );
+
+  Map<String, dynamic> toRequest() => {
+        'name': name,
+        'description': description,
+        'price': price,
+        'stock': stock,
+        'category': category,
+        'images': images,
+        'variants': variants.map((variant) => variant.toRequest()).toList(),
+      };
+}
+
+class ProductVariantModel {
+  const ProductVariantModel({
+    required this.id,
+    required this.sku,
+    required this.name,
+    required this.options,
+    required this.price,
+    required this.stock,
+    required this.active,
+  });
+
+  final String id;
+  final String sku;
+  final String name;
+  final Map<String, String> options;
+  final double price;
+  final int stock;
+  final bool active;
+
+  bool get isAvailable => active && stock > 0;
+
+  factory ProductVariantModel.fromJson(Map<String, dynamic> json) => ProductVariantModel(
+        id: json['id'] as String? ?? '',
+        sku: json['sku'] as String? ?? '',
+        name: json['name'] as String? ?? '',
+        options: (json['options'] as Map<String, dynamic>? ?? const <String, dynamic>{})
+            .map((key, value) => MapEntry(key, value.toString())),
+        price: switch (json['price_satang']) {
+          final num satang => satang.toDouble() / 100,
+          _ => (json['price'] as num? ?? 0).toDouble(),
+        },
+        stock: (json['stock'] as num? ?? 0).toInt(),
+        active: json['active'] as bool? ?? true,
+      );
+
+  Map<String, dynamic> toRequest() => <String, dynamic>{
+        if (id.isNotEmpty) 'id': id,
+        'sku': sku,
+        'name': name,
+        'options': options,
+        'price': price,
+        'stock': stock,
+        'active': active,
+      };
+}
+
+class PageMetaModel {
+  const PageMetaModel({
+    required this.page,
+    required this.limit,
+    required this.total,
+    required this.totalPages,
+    required this.hasNext,
+    required this.hasPrevious,
+  });
+
+  final int page;
+  final int limit;
+  final int total;
+  final int totalPages;
+  final bool hasNext;
+  final bool hasPrevious;
+
+  factory PageMetaModel.fromJson(Map<String, dynamic> json) => PageMetaModel(
+        page: (json['page'] as num? ?? 1).toInt(),
+        limit: (json['limit'] as num? ?? 20).toInt(),
+        total: (json['total'] as num? ?? 0).toInt(),
+        totalPages: (json['total_pages'] as num? ?? 0).toInt(),
+        hasNext: json['has_next'] as bool? ?? false,
+        hasPrevious: json['has_previous'] as bool? ?? false,
+      );
+
+  static const empty = PageMetaModel(
+    page: 1,
+    limit: 20,
+    total: 0,
+    totalPages: 0,
+    hasNext: false,
+    hasPrevious: false,
+  );
+}
+
+class ProductPageModel {
+  const ProductPageModel({required this.items, required this.meta});
+
+  final List<ProductModel> items;
+  final PageMetaModel meta;
+
+  factory ProductPageModel.fromJson(Map<String, dynamic> json) => ProductPageModel(
+        items: (json['items'] as List<dynamic>? ?? const <dynamic>[])
+            .map(
+              (item) => ProductModel.fromJson(Map<String, dynamic>.from(item as Map)),
+            )
+            .toList(growable: false),
+        meta: PageMetaModel.fromJson(
+          Map<String, dynamic>.from(
+            json['meta'] as Map? ?? const <String, dynamic>{},
+          ),
+        ),
+      );
+}

@@ -1,0 +1,250 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'order_provider.dart';
+
+// **************************************************************************
+// RiverpodGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
+@ProviderFor(orderRepository)
+final orderRepositoryProvider = OrderRepositoryProvider._();
+
+final class OrderRepositoryProvider
+    extends $FunctionalProvider<OrderRepository, OrderRepository, OrderRepository>
+    with $Provider<OrderRepository> {
+  OrderRepositoryProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'orderRepositoryProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$orderRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<OrderRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  OrderRepository create(Ref ref) {
+    return orderRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(OrderRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<OrderRepository>(value),
+    );
+  }
+}
+
+String _$orderRepositoryHash() => r'b1d8d98cae14777b4529bc087dd7eaba6fbbeb45';
+
+@ProviderFor(CustomerOrders)
+final customerOrdersProvider = CustomerOrdersProvider._();
+
+final class CustomerOrdersProvider
+    extends $AsyncNotifierProvider<CustomerOrders, List<OrderModel>> {
+  CustomerOrdersProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'customerOrdersProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$customerOrdersHash();
+
+  @$internal
+  @override
+  CustomerOrders create() => CustomerOrders();
+}
+
+String _$customerOrdersHash() => r'b44cdf4d1987fbc5f9c423d8531b9a658f7c6d87';
+
+abstract class _$CustomerOrders extends $AsyncNotifier<List<OrderModel>> {
+  FutureOr<List<OrderModel>> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<List<OrderModel>>, List<OrderModel>>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<List<OrderModel>>, List<OrderModel>>,
+        AsyncValue<List<OrderModel>>,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(CustomerOrder)
+final customerOrderProvider = CustomerOrderFamily._();
+
+final class CustomerOrderProvider extends $AsyncNotifierProvider<CustomerOrder, OrderModel> {
+  CustomerOrderProvider._({required CustomerOrderFamily super.from, required String super.argument})
+      : super(
+          retry: null,
+          name: r'customerOrderProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$customerOrderHash();
+
+  @override
+  String toString() {
+    return r'customerOrderProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  CustomerOrder create() => CustomerOrder();
+
+  @override
+  bool operator ==(Object other) {
+    return other is CustomerOrderProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$customerOrderHash() => r'bba626e04e05a22a116123caa59b365e9635d02d';
+
+final class CustomerOrderFamily extends $Family
+    with
+        $ClassFamilyOverride<CustomerOrder, AsyncValue<OrderModel>, OrderModel,
+            FutureOr<OrderModel>, String> {
+  CustomerOrderFamily._()
+      : super(
+          retry: null,
+          name: r'customerOrderProvider',
+          dependencies: null,
+          $allTransitiveDependencies: null,
+          isAutoDispose: true,
+        );
+
+  CustomerOrderProvider call(
+    String id,
+  ) =>
+      CustomerOrderProvider._(argument: id, from: this);
+
+  @override
+  String toString() => r'customerOrderProvider';
+}
+
+abstract class _$CustomerOrder extends $AsyncNotifier<OrderModel> {
+  late final _$args = ref.$arg as String;
+  String get id => _$args;
+
+  FutureOr<OrderModel> build(
+    String id,
+  );
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<OrderModel>, OrderModel>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<OrderModel>, OrderModel>, AsyncValue<OrderModel>, Object?, Object?>;
+    return element.handleCreate(
+        ref,
+        () => build(
+              _$args,
+            ));
+  }
+}
+
+@ProviderFor(customerCheckoutStatus)
+final customerCheckoutStatusProvider = CustomerCheckoutStatusFamily._();
+
+final class CustomerCheckoutStatusProvider extends $FunctionalProvider<
+        AsyncValue<CheckoutInventoryStatus>,
+        CheckoutInventoryStatus,
+        FutureOr<CheckoutInventoryStatus>>
+    with $FutureModifier<CheckoutInventoryStatus>, $FutureProvider<CheckoutInventoryStatus> {
+  CustomerCheckoutStatusProvider._(
+      {required CustomerCheckoutStatusFamily super.from, required String super.argument})
+      : super(
+          retry: null,
+          name: r'customerCheckoutStatusProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$customerCheckoutStatusHash();
+
+  @override
+  String toString() {
+    return r'customerCheckoutStatusProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<CheckoutInventoryStatus> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<CheckoutInventoryStatus> create(Ref ref) {
+    final argument = this.argument as String;
+    return customerCheckoutStatus(
+      ref,
+      argument,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is CustomerCheckoutStatusProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$customerCheckoutStatusHash() => r'bbe1e81ced75c8819a346626a61abf8fd83b99ce';
+
+final class CustomerCheckoutStatusFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<CheckoutInventoryStatus>, String> {
+  CustomerCheckoutStatusFamily._()
+      : super(
+          retry: null,
+          name: r'customerCheckoutStatusProvider',
+          dependencies: null,
+          $allTransitiveDependencies: null,
+          isAutoDispose: true,
+        );
+
+  CustomerCheckoutStatusProvider call(
+    String orderId,
+  ) =>
+      CustomerCheckoutStatusProvider._(argument: orderId, from: this);
+
+  @override
+  String toString() => r'customerCheckoutStatusProvider';
+}

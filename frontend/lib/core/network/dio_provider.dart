@@ -1,9 +1,14 @@
-import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'dart:async';
 
-import '../../features/auth/provider/auth_provider.dart';
-import '../constants/api_constants.dart';
+import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/constants/api_constants.dart';
+import 'package:ecommerce_frontend/core/network/trace_context.dart';
+import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'dio_provider.g.dart';
 
 /// Keys for values persisted in platform secure storage.
 abstract final class StorageKeys {
@@ -14,36 +19,160 @@ abstract final class StorageKeys {
 
 /// Platform secure storage (Keychain on iOS, EncryptedSharedPreferences on
 /// Android). Injected so tests can substitute a fake.
-final secureStorageProvider = Provider<FlutterSecureStorage>(
-  (ref) => const FlutterSecureStorage(),
-);
+@Riverpod(keepAlive: true)
+FlutterSecureStorage secureStorage(Ref ref) => const FlutterSecureStorage();
 
 /// Unwraps the `{"data": ...}` envelope every backend endpoint responds with.
-T apiPayload<T>(Response<dynamic> response) =>
-    (response.data as Map<String, dynamic>)['data'] as T;
+T apiPayload<T>(Response<dynamic> response) => (response.data as Map<String, dynamic>)['data'] as T;
 
 /// Shared HTTP client. Repositories receive this instance through their
 /// constructors, so the network layer can be mocked in tests and swapped per
 /// environment.
-final dioProvider = Provider<Dio>((ref) {
-  final dio = Dio(BaseOptions(
-    baseUrl: ApiConstants.baseUrl,
-    connectTimeout: ApiConstants.connectTimeout,
-    sendTimeout: ApiConstants.transferTimeout,
-    receiveTimeout: ApiConstants.transferTimeout,
-  ));
-  dio.interceptors.add(AuthTokenInterceptor(
-    storage: ref.watch(secureStorageProvider),
-    dio: dio,
-    // Read lazily inside the callback: the auth notifier depends on this
-    // provider, so reading it while building would create a dependency cycle.
-    onUnauthorized: () => ref.read(authProvider.notifier).handleUnauthorized(),
-  ));
+@Riverpod(keepAlive: true)
+Dio dio(Ref ref) {
+  final dio = Dio(
+    BaseOptions(
+      baseUrl: ApiConstants.baseUrl,
+      connectTimeout: ApiConstants.connectTimeout,
+      sendTimeout: ApiConstants.transferTimeout,
+      receiveTimeout: ApiConstants.transferTimeout,
+    ),
+  );
+  dio.interceptors.add(
+    AuthTokenInterceptor(
+      storage: ref.read(secureStorageProvider),
+      dio: dio,
+      // Read lazily inside the callback: the auth notifier depends on this
+      // provider, so reading it while building would create a dependency cycle.
+      onUnauthorized: () => ref.read(authProvider.notifier).handleUnauthorized(),
+    ),
+  );
   if (ApiConstants.candidateBaseUrls.length > 1) {
     dio.interceptors.add(BaseUrlFailoverInterceptor(dio));
   }
+  // Keep this last so auth refresh and development failover get a chance to
+  // recover before telemetry records the final user-visible outcome.
+  dio.interceptors.add(ObservabilityInterceptor());
   return dio;
-});
+}
+
+class ObservabilityInterceptor extends Interceptor {
+  static const _startedAtKey = 'telemetryStartedAt';
+  static final _idLikeSegment = RegExp(
+    r'^(?:[0-9a-f]{24}|[0-9a-f-]{36}|[0-9]+)$',
+    caseSensitive: false,
+  );
+
+  @override
+  void onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) {
+    final existingParent = options.headers[TraceHeaders.traceParent];
+    final trace = TraceContext.create();
+    if (!TraceContext.isValidTraceParent(existingParent)) {
+      options.headers[TraceHeaders.traceParent] = trace.traceParent;
+    }
+    final existingRequestId = options.headers[TraceHeaders.requestId];
+    if (!TraceContext.isValidRequestId(existingRequestId)) {
+      options.headers[TraceHeaders.requestId] = trace.requestId;
+    }
+    options.extra.putIfAbsent(
+      _startedAtKey,
+      () => DateTime.now().microsecondsSinceEpoch,
+    );
+    handler.next(options);
+  }
+
+  @override
+  void onResponse(
+    Response<dynamic> response,
+    ResponseInterceptorHandler handler,
+  ) {
+    _record(
+      response.requestOptions,
+      statusCode: response.statusCode ?? 0,
+      response: response,
+    );
+    handler.next(response);
+  }
+
+  @override
+  void onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) {
+    final statusCode = err.response?.statusCode ?? 0;
+    _record(
+      err.requestOptions,
+      statusCode: statusCode,
+      response: err.response,
+      error: err,
+    );
+    handler.next(err);
+  }
+
+  void _record(
+    RequestOptions options, {
+    required int statusCode,
+    Response<dynamic>? response,
+    DioException? error,
+  }) {
+    final startedAt = options.extra[_startedAtKey] as int? ?? DateTime.now().microsecondsSinceEpoch;
+    final durationMilliseconds = (DateTime.now().microsecondsSinceEpoch - startedAt) ~/ 1000;
+    final successful = statusCode >= 200 && statusCode < 400;
+    final route = _normalizedRoute(options.uri);
+    unawaited(
+      PerformanceLog.httpRequest(
+        method: options.method,
+        route: route,
+        statusCode: statusCode,
+        durationMilliseconds: durationMilliseconds,
+        successful: successful,
+      ),
+    );
+
+    if (statusCode != 0 && statusCode < 500) return;
+
+    final requestId = response?.headers.value(TraceHeaders.requestId) ??
+        options.headers[TraceHeaders.requestId]?.toString();
+    final traceId = response?.headers.value(TraceHeaders.traceId) ??
+        TraceContext.traceIdFromTraceParent(
+          options.headers[TraceHeaders.traceParent],
+        );
+    final information = <String, Object?>{
+      'method': options.method,
+      'route': route,
+      'status_code': statusCode,
+      'request_id': requestId,
+      'trace_id': traceId,
+    };
+    unawaited(
+      AnalyticsLog.event(
+        'api_request_failed',
+        parameters: {
+          'method': options.method,
+          'route': route,
+          'status_code': statusCode,
+        },
+      ),
+    );
+    unawaited(
+      Crash.error(
+        StateError('API request failed: ${options.method} $route ($statusCode)'),
+        error?.stackTrace ?? StackTrace.current,
+        reason: 'api_request_failed',
+        information: information,
+      ),
+    );
+  }
+
+  String _normalizedRoute(Uri uri) {
+    final segments =
+        uri.pathSegments.map((segment) => _idLikeSegment.hasMatch(segment) ? ':id' : segment);
+    return '/${segments.join('/')}';
+  }
+}
 
 /// Attaches the bearer access token to every request and, on a 401, transparently
 /// refreshes the session and retries once.
@@ -112,27 +241,34 @@ class AuthTokenInterceptor extends Interceptor {
 
   /// Refreshes the token pair, collapsing concurrent callers onto one request.
   Future<bool> _refreshOnce() {
-    return _refreshing ??=
-        _performRefresh().whenComplete(() => _refreshing = null);
+    return _refreshing ??= _performRefresh().whenComplete(() => _refreshing = null);
   }
 
   Future<bool> _performRefresh() async {
     final refreshToken = await storage.read(key: StorageKeys.refreshToken);
     if (refreshToken == null || refreshToken.isEmpty) return false;
     try {
-      final client = Dio(BaseOptions(
-        baseUrl: _dio.options.baseUrl,
-        connectTimeout: _dio.options.connectTimeout,
-        receiveTimeout: _dio.options.receiveTimeout,
-      ));
+      final client = Dio(
+        BaseOptions(
+          baseUrl: _dio.options.baseUrl,
+          connectTimeout: _dio.options.connectTimeout,
+          receiveTimeout: _dio.options.receiveTimeout,
+        ),
+      );
+      client.interceptors.add(ObservabilityInterceptor());
       final response = await client.post<dynamic>(
         '/auth/refresh',
         data: {'refresh_token': refreshToken},
       );
       final data = apiPayload<Map<String, dynamic>>(response);
-      await storage.write(key: StorageKeys.token, value: data['token'] as String);
       await storage.write(
-          key: StorageKeys.refreshToken, value: data['refresh_token'] as String);
+        key: StorageKeys.token,
+        value: data['token'] as String,
+      );
+      await storage.write(
+        key: StorageKeys.refreshToken,
+        value: data['refresh_token'] as String,
+      );
       return true;
     } on DioException {
       return false;
@@ -146,8 +282,7 @@ class AuthTokenInterceptor extends Interceptor {
 /// local backend. Production builds configure a single URL, which disables
 /// this interceptor entirely.
 class BaseUrlFailoverInterceptor extends Interceptor {
-  BaseUrlFailoverInterceptor(this._dio)
-      : _candidates = ApiConstants.candidateBaseUrls;
+  BaseUrlFailoverInterceptor(this._dio) : _candidates = ApiConstants.candidateBaseUrls;
 
   static const _retriedFlag = 'baseUrlFailoverRetried';
 
@@ -161,8 +296,7 @@ class BaseUrlFailoverInterceptor extends Interceptor {
     ErrorInterceptorHandler handler,
   ) async {
     // Requests issued by this interceptor must not fan out recursively.
-    if (!_isConnectivityError(err) ||
-        err.requestOptions.extra[_retriedFlag] == true) {
+    if (!_isConnectivityError(err) || err.requestOptions.extra[_retriedFlag] == true) {
       handler.next(err);
       return;
     }

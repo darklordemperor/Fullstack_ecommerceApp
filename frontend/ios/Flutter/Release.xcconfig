@@ -1,1 +1,3 @@
 #include "Generated.xcconfig"
+// Override in CI or the production xcconfig checked into the release pipeline.
+MARKETPLACE_LINK_HOST=shopapp.example.com

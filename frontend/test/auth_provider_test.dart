@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/auth/domain/repositories/auth_repository.dart';
-import 'package:ecommerce_frontend/features/auth/model/user_model.dart';
-import 'package:ecommerce_frontend/features/auth/provider/auth_provider.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,8 +48,7 @@ void main() {
       expect(container.read(authProvider).isLoggedIn, isFalse);
     });
 
-    test('register signs in with the new account after registration succeeds',
-        () async {
+    test('register signs in with the new account after registration succeeds', () async {
       final repository = _RegisterThenLoginAuthRepository();
       final container = containerWith(repository);
 
@@ -79,8 +78,7 @@ void main() {
   // must be restored from secure storage — or safely dropped — without ever
   // stranding the app in a half-authenticated state.
   group('app open / killed-state session restore', () {
-    test('restores an authenticated session from a valid stored token',
-        () async {
+    test('restores an authenticated session from a valid stored token', () async {
       FlutterSecureStorage.setMockInitialValues({
         StorageKeys.token: _jwt(ttl: const Duration(hours: 1)),
       });
@@ -111,8 +109,7 @@ void main() {
       expect(await storage.read(key: StorageKeys.token), isNull);
     });
 
-    test('failed /me during restore clears the token and ends unauthenticated',
-        () async {
+    test('failed /me during restore clears the token and ends unauthenticated', () async {
       FlutterSecureStorage.setMockInitialValues({
         StorageKeys.token: _jwt(ttl: const Duration(hours: 1)),
       });
@@ -136,8 +133,7 @@ void main() {
       expect(state.bootstrapped, isTrue);
     });
 
-    test('expired access token with a refresh token still restores via /me',
-        () async {
+    test('expired access token with a refresh token still restores via /me', () async {
       // With a refresh token present, an expired access token must NOT short
       // circuit to logout: /me proceeds (the network interceptor refreshes it).
       FlutterSecureStorage.setMockInitialValues({
@@ -149,15 +145,17 @@ void main() {
 
       final state = await settle(container);
 
-      expect(repository.meCalled, isTrue,
-          reason: 'must not bail early when a refresh token exists');
+      expect(
+        repository.meCalled,
+        isTrue,
+        reason: 'must not bail early when a refresh token exists',
+      );
       expect(state, isA<Authenticated>());
     });
   });
 
   group('mid-session 401 and logout', () {
-    test('handleUnauthorized drops an authenticated session and clears the token',
-        () async {
+    test('handleUnauthorized drops an authenticated session and clears the token', () async {
       FlutterSecureStorage.setMockInitialValues({
         StorageKeys.token: _jwt(ttl: const Duration(hours: 1)),
       });
@@ -174,8 +172,7 @@ void main() {
       expect(await storage.read(key: StorageKeys.token), isNull);
     });
 
-    test('handleUnauthorized is ignored when there is no active session',
-        () async {
+    test('handleUnauthorized is ignored when there is no active session', () async {
       final container = containerWith(_RestoreAuthRepository());
       final notifier = container.read(authProvider.notifier);
       expect(await settle(container), isA<Unauthenticated>());
@@ -219,23 +216,26 @@ String _jwt({required Duration ttl}) {
 class _FakeAuthRepository implements AuthRepository {
   @override
   Future<({String token, String refreshToken, UserModel user})> login(
-          String email, String password) =>
+    String email,
+    String password,
+  ) =>
       throw UnimplementedError();
 
   @override
-  Future<UserModel> register(Map<String, dynamic> body) =>
-      throw UnimplementedError();
+  Future<UserModel> register(Map<String, dynamic> body) => throw UnimplementedError();
 
   @override
   Future<UserModel> me() => throw UnimplementedError();
 
   @override
-  Future<UserModel> updateProfile(Map<String, dynamic> body) =>
-      throw UnimplementedError();
+  Future<UserModel> updateProfile(Map<String, dynamic> body) => throw UnimplementedError();
 
   @override
   Future<void> applySeller(
-          String shopName, String shopLocation, String taxPayerNumber) =>
+    String shopName,
+    String shopLocation,
+    String taxPayerNumber,
+  ) =>
       throw UnimplementedError();
 
   @override
@@ -245,7 +245,9 @@ class _FakeAuthRepository implements AuthRepository {
 class _FailingAuthRepository extends _FakeAuthRepository {
   @override
   Future<({String token, String refreshToken, UserModel user})> login(
-      String email, String password) {
+    String email,
+    String password,
+  ) {
     throw DioException.connectionTimeout(
       timeout: const Duration(seconds: 20),
       requestOptions: RequestOptions(path: '/auth/login'),

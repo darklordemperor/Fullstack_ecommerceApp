@@ -12,13 +12,17 @@ void main() {
     T Function(BuildContext) read,
   ) async {
     late T value;
-    await tester.pumpWidget(MediaQuery(
-      data: MediaQueryData(size: Size(width, 800)),
-      child: Builder(builder: (context) {
-        value = read(context);
-        return const SizedBox();
-      }),
-    ));
+    await tester.pumpWidget(
+      MediaQuery(
+        data: MediaQueryData(size: Size(width, 800)),
+        child: Builder(
+          builder: (context) {
+            value = read(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
     return value;
   }
 
@@ -26,7 +30,9 @@ void main() {
     expect(await readAt(tester, 400, (c) => c.windowClass), WindowClass.compact);
     expect(await readAt(tester, 700, (c) => c.windowClass), WindowClass.medium);
     expect(
-        await readAt(tester, 1000, (c) => c.windowClass), WindowClass.expanded);
+      await readAt(tester, 1000, (c) => c.windowClass),
+      WindowClass.expanded,
+    );
   });
 
   testWidgets('boundaries are 600 and 840', (tester) async {
@@ -34,7 +40,9 @@ void main() {
     expect(await readAt(tester, 600, (c) => c.windowClass), WindowClass.medium);
     expect(await readAt(tester, 839, (c) => c.windowClass), WindowClass.medium);
     expect(
-        await readAt(tester, 840, (c) => c.windowClass), WindowClass.expanded);
+      await readAt(tester, 840, (c) => c.windowClass),
+      WindowClass.expanded,
+    );
   });
 
   testWidgets('isExpanded gates the permanent side navigation', (tester) async {

@@ -1,8 +1,7 @@
 import 'package:dio/dio.dart';
-
-import '../../../../core/network/dio_provider.dart';
-import '../../domain/repositories/auth_repository.dart';
-import '../../model/user_model.dart';
+import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
+import 'package:ecommerce_frontend/features/auth/domain/repositories/auth_repository.dart';
 
 /// Dio-backed implementation of [AuthRepository]. This is the only auth class
 /// that knows about HTTP; everything above it works against the interface.
@@ -19,9 +18,13 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<({String token, String refreshToken, UserModel user})> login(
-      String email, String password) async {
-    final response = await _dio.post<dynamic>('/auth/login',
-        data: {'email': email, 'password': password});
+    String email,
+    String password,
+  ) async {
+    final response = await _dio.post<dynamic>(
+      '/auth/login',
+      data: {'email': email, 'password': password},
+    );
     final data = apiPayload<Map<String, dynamic>>(response);
     return (
       token: data['token'] as String,
@@ -44,12 +47,18 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> applySeller(
-      String shopName, String shopLocation, String taxPayerNumber) async {
-    await _dio.post<dynamic>('/users/seller-apply', data: {
-      'shop_name': shopName,
-      'shop_location': shopLocation,
-      'tax_payer_number': taxPayerNumber,
-    });
+    String shopName,
+    String shopLocation,
+    String taxPayerNumber,
+  ) async {
+    await _dio.post<dynamic>(
+      '/users/seller-apply',
+      data: {
+        'shop_name': shopName,
+        'shop_location': shopLocation,
+        'tax_payer_number': taxPayerNumber,
+      },
+    );
   }
 
   @override

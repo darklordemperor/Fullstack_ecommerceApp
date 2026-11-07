@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:ecommerce_frontend/features/auth/screen/login_screen.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/screens/login_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,0 +1,11 @@
+targets:
+  $default:
+    builders:
+      riverpod_generator:
+        generate_for:
+          include:
+            - lib/**
+      go_router_builder:
+        generate_for:
+          include:
+            - lib/**

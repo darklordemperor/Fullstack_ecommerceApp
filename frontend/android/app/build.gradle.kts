@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -5,8 +7,50 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.inputStream().use(keystoreProperties::load)
+}
+val releaseRequested = gradle.startParameter.taskNames.any {
+    it.contains("release", ignoreCase = true)
+}
+val marketplaceLinkHost =
+    providers.gradleProperty("MARKETPLACE_LINK_HOST")
+        .orElse(System.getenv("MARKETPLACE_LINK_HOST") ?: "shopapp.example.com")
+        .get()
+val configuredApplicationId =
+    providers.gradleProperty("ANDROID_APP_ID")
+        .orElse(System.getenv("ANDROID_APP_ID") ?: "com.example.ecommerce_frontend")
+        .get()
+if (releaseRequested && !keystorePropertiesFile.exists()) {
+    throw GradleException(
+        "Release signing is not configured. Copy key.properties.example to " +
+            "android/key.properties and provide the upload-keystore secrets.",
+    )
+}
+if (releaseRequested) {
+    val requiredSigningKeys =
+        listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    val missingKeys = requiredSigningKeys.filter {
+        keystoreProperties.getProperty(it).isNullOrBlank()
+    }
+    if (missingKeys.isNotEmpty()) {
+        throw GradleException(
+            "Missing release signing properties: ${missingKeys.joinToString()}",
+        )
+    }
+    if (marketplaceLinkHost.endsWith("example.com") ||
+        configuredApplicationId.startsWith("com.example.")) {
+        throw GradleException(
+            "Release App Links are not configured. Set MARKETPLACE_LINK_HOST " +
+                "and ANDROID_APP_ID to production values.",
+        )
+    }
+}
+
 android {
-    namespace = "com.example.ecommerce_frontend"
+    namespace = configuredApplicationId
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "27.0.12077973"
 
@@ -20,7 +64,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.ecommerce_frontend"
+        applicationId = configuredApplicationId
+        manifestPlaceholders["marketplaceLinkHost"] = marketplaceLinkHost
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -29,10 +74,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Never fall back to the insecure debug certificate. A local or CI
+            // release must provide android/key.properties.
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 }

@@ -3,8 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('API client uses short connect timeout and stable transfer timeout',
-      () {
+  test('API client uses short connect timeout and stable transfer timeout', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     const connectTimeout = Duration(seconds: 4);

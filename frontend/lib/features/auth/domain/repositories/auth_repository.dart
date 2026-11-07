@@ -1,4 +1,4 @@
-import '../../model/user_model.dart';
+import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 
 /// Domain contract for authentication data access.
 ///

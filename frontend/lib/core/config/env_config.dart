@@ -12,11 +12,13 @@
 enum AppEnvironment { dev, staging, prod }
 
 abstract final class EnvConfig {
-  static const _envName =
-      String.fromEnvironment('APP_ENV', defaultValue: 'dev');
+  static const _envName = String.fromEnvironment('APP_ENV', defaultValue: 'dev');
 
   /// Explicit backend URL for this build. Required outside dev.
   static const configuredBaseUrl = String.fromEnvironment('API_BASE_URL');
+
+  /// Public website origin used for product and seller share links.
+  static const configuredShareBaseUrl = String.fromEnvironment('APP_SHARE_BASE_URL');
 
   static AppEnvironment get current => switch (_envName) {
         'prod' || 'production' => AppEnvironment.prod,

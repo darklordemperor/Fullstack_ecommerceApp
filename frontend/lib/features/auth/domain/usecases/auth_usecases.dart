@@ -1,5 +1,5 @@
-import '../../model/user_model.dart';
-import '../repositories/auth_repository.dart';
+import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
+import 'package:ecommerce_frontend/features/auth/domain/repositories/auth_repository.dart';
 
 /// Use cases express one user intent each as a callable object. They keep the
 /// view model (AuthNotifier) thin and make each action independently testable
@@ -11,7 +11,9 @@ class LoginUseCase {
   final AuthRepository _repository;
 
   Future<({String token, String refreshToken, UserModel user})> call(
-          String email, String password) =>
+    String email,
+    String password,
+  ) =>
       _repository.login(email, password);
 }
 
@@ -36,6 +38,5 @@ class UpdateProfileUseCase {
   const UpdateProfileUseCase(this._repository);
   final AuthRepository _repository;
 
-  Future<UserModel> call(Map<String, dynamic> body) =>
-      _repository.updateProfile(body);
+  Future<UserModel> call(Map<String, dynamic> body) => _repository.updateProfile(body);
 }

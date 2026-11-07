@@ -1,4 +1,6 @@
 {
   "APP_ENV": "staging",
-  "API_BASE_URL": "https://staging-api.shopapp.example.com/api/v1"
+  "API_BASE_URL": "https://staging-api.shopapp.example.com/api/v1",
+  "APP_SHARE_BASE_URL": "https://staging.shopapp.example.com",
+  "TELEMETRY_ENABLED": "false"
 }

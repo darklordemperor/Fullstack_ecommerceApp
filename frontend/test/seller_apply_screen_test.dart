@@ -1,7 +1,7 @@
+import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/auth/domain/repositories/auth_repository.dart';
-import 'package:ecommerce_frontend/features/auth/model/user_model.dart';
-import 'package:ecommerce_frontend/features/auth/provider/auth_provider.dart';
-import 'package:ecommerce_frontend/features/profile/screen/seller_apply_screen.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:ecommerce_frontend/features/profile/presentation/screens/seller_apply_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -9,8 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 void main() {
-  testWidgets('routes to home after seller application succeeds',
-      (WidgetTester tester) async {
+  testWidgets('routes to home after seller application succeeds', (WidgetTester tester) async {
     FlutterSecureStorage.setMockInitialValues({});
 
     final router = GoRouter(
@@ -74,16 +73,16 @@ class _SellerApplyRepository implements AuthRepository {
 
   @override
   Future<({String token, String refreshToken, UserModel user})> login(
-          String email, String password) =>
+    String email,
+    String password,
+  ) =>
       throw UnimplementedError();
 
   @override
-  Future<UserModel> register(Map<String, dynamic> body) =>
-      throw UnimplementedError();
+  Future<UserModel> register(Map<String, dynamic> body) => throw UnimplementedError();
 
   @override
-  Future<UserModel> updateProfile(Map<String, dynamic> body) =>
-      throw UnimplementedError();
+  Future<UserModel> updateProfile(Map<String, dynamic> body) => throw UnimplementedError();
 
   @override
   Future<void> logout(String refreshToken) => throw UnimplementedError();

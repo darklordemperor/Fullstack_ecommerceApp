@@ -1,4 +1,4 @@
-import 'package:ecommerce_frontend/features/auth/screen/register_screen.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/screens/register_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -29,8 +29,7 @@ void main() {
     expect(find.text('Camera'), findsOneWidget);
   });
 
-  testWidgets('age field accepts only digits while typing',
-      (WidgetTester tester) async {
+  testWidgets('age field accepts only digits while typing', (WidgetTester tester) async {
     FlutterSecureStorage.setMockInitialValues({});
 
     await tester.pumpWidget(
@@ -46,8 +45,7 @@ void main() {
     expect(find.widgetWithText(TextFormField, '123'), findsOneWidget);
   });
 
-  testWidgets('age field is limited to three digits',
-      (WidgetTester tester) async {
+  testWidgets('age field is limited to three digits', (WidgetTester tester) async {
     FlutterSecureStorage.setMockInitialValues({});
 
     await tester.pumpWidget(

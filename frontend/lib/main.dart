@@ -1,17 +1,36 @@
+import 'dart:async';
+
+import 'package:ecommerce_frontend/core/config/env_config.dart';
+import 'package:ecommerce_frontend/core/router/app_router.dart';
+import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
+import 'package:ecommerce_frontend/core/theme/app_theme.dart';
+import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 
-import 'core/config/env_config.dart';
-import 'core/router/app_router.dart';
-import 'core/settings/app_settings.dart';
-import 'core/theme/app_theme.dart';
-
-void main() {
-  // Orientation is declared per device in Info.plist / AndroidManifest, not
-  // locked here: a runtime portrait lock is an anti-pattern for a multitasking
-  // iPad app (it fights Split View / Slide Over). iPhone stays portrait via
-  // Info.plist; iPad and Android are free to rotate and resize.
-  runApp(const ProviderScope(child: ShopApp()));
+Future<void> main() async {
+  await runZonedGuarded<Future<void>>(
+    () async {
+      WidgetsFlutterBinding.ensureInitialized();
+      usePathUrlStrategy();
+      await Crash.init();
+      // Orientation is declared per device in Info.plist / AndroidManifest, not
+      // locked here: a runtime portrait lock fights iPad multitasking.
+      runApp(const ProviderScope(child: ShopApp()));
+    },
+    (error, stack) {
+      unawaited(
+        Crash.error(
+          error,
+          stack,
+          fatal: true,
+          reason: 'uncaught_async',
+        ),
+      );
+    },
+  );
 }
 
 class ShopApp extends ConsumerWidget {
@@ -22,12 +41,14 @@ class ShopApp extends ConsumerWidget {
     final router = ref.watch(appRouterProvider);
     final settings = ref.watch(appSettingsProvider);
     return MaterialApp.router(
-      title: 'ShopApp',
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: settings.themeMode,
       locale: Locale(settings.languageCode),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
       builder: (context, child) {
         final label = EnvConfig.bannerLabel;

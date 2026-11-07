@@ -1,0 +1,75 @@
+import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/constants/api_constants.dart';
+import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/main.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets(
+    'customer authenticates against the real backend and logs out',
+    (tester) async {
+      const storage = FlutterSecureStorage();
+      await storage.deleteAll();
+      addTearDown(storage.deleteAll);
+
+      await tester.pumpWidget(const ProviderScope(child: ShopApp()));
+      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
+
+      await tester.enterText(
+        find.byKey(AppWidgetKeys.loginEmailField),
+        'test@example.com',
+      );
+      await tester.enterText(
+        find.byKey(AppWidgetKeys.loginPasswordField),
+        'abc12345',
+      );
+      await tester.tap(find.byKey(AppWidgetKeys.loginSubmitButton));
+      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.homeScreen));
+
+      final token = await storage.read(key: StorageKeys.token);
+      expect(token, isNotNull);
+      expect(token, isNotEmpty);
+
+      final verificationClient = Dio(
+        BaseOptions(
+          baseUrl: ApiConstants.baseUrl,
+          headers: {'Authorization': 'Bearer $token'},
+        ),
+      );
+      addTearDown(verificationClient.close);
+      final meResponse = await verificationClient.get<dynamic>('/users/me');
+      final me = apiPayload<Map<String, dynamic>>(meResponse);
+      expect(me['email'], 'test@example.com');
+      expect((me['role'] as List<dynamic>).cast<String>(), contains('customer'));
+
+      await tester.tap(find.byKey(AppWidgetKeys.homeProfileButton));
+      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.profileLogoutButton));
+      await tester.tap(find.byKey(AppWidgetKeys.profileLogoutButton));
+      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
+      expect(await storage.read(key: StorageKeys.token), isNull);
+      expect(await storage.read(key: StorageKeys.refreshToken), isNull);
+    },
+    tags: ['integration', 'real-backend'],
+  );
+}
+
+Future<void> _pumpUntilFound(
+  WidgetTester tester,
+  Finder finder, {
+  int maxPumps = 160,
+}) async {
+  for (var pump = 0; pump < maxPumps; pump++) {
+    await tester.pump(const Duration(milliseconds: 100));
+    if (finder.evaluate().isNotEmpty) {
+      await tester.pump(const Duration(milliseconds: 300));
+      return;
+    }
+  }
+  fail('Timed out waiting for the expected widget.');
+}

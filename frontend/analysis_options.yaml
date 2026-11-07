@@ -1,18 +1,59 @@
 include: package:flutter_lints/flutter.yaml
 
+plugins:
+  # Keep Riverpod's analyzer plugin active directly; custom_lint indirection
+  # hides provider-shape and lifecycle diagnostics from `dart analyze`.
+  riverpod_lint: 3.1.4
+  flutter_skill_lints:
+
 analyzer:
+  exclude:
+    - ".dart_tool/**"
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/*.gr.dart"
+    - "**/*.arb"
   language:
     strict-casts: true
     strict-inference: true
     strict-raw-types: true
+  errors:
+    missing_required_param: error
+    missing_return: error
+    invalid_annotation_target: ignore
+
+formatter:
+  page_width: 100
 
 linter:
   rules:
     - prefer_single_quotes
-    - prefer_final_locals
-    - always_declare_return_types
-    - unawaited_futures
     - directives_ordering
+    - always_use_package_imports
+    - require_trailing_commas
+    - avoid_multiple_declarations_per_line
+    - prefer_const_constructors
+    - prefer_const_declarations
+    - prefer_const_literals_to_create_immutables
+    - prefer_final_locals
+    - avoid_redundant_argument_values
+    - always_declare_return_types
+    - type_annotate_public_apis
+    - avoid_positional_boolean_parameters
+    - avoid_equals_and_hash_code_on_mutable_classes
+    - avoid_null_checks_in_equality_operators
+    - avoid_private_typedef_functions
+    - avoid_returning_this
+    - avoid_setters_without_getters
+    - prefer_mixin
+    - use_to_and_as_if_applicable
+    - avoid_dynamic_calls
+    - avoid_print
+    - avoid_void_async
+    - cancel_subscriptions
+    - close_sinks
+    - discarded_futures
+    - unawaited_futures
     - only_throw_errors
     - throw_in_finally
     - unnecessary_await_in_return

@@ -1,0 +1,97 @@
+class OrderItemModel {
+  const OrderItemModel({
+    required this.name,
+    required this.quantity,
+    required this.priceSatang,
+    required this.image,
+    this.variantName = '',
+    this.variantSku = '',
+  });
+
+  final String name;
+  final int quantity;
+  final int priceSatang;
+  final String image;
+  final String variantName;
+  final String variantSku;
+
+  factory OrderItemModel.fromJson(Map<String, dynamic> json) {
+    return OrderItemModel(
+      name: json['name'] as String? ?? '',
+      quantity: json['quantity'] as int? ?? 0,
+      priceSatang: json['price_satang'] as int? ?? (((json['price'] as num?) ?? 0) * 100).round(),
+      image: json['image'] as String? ?? '',
+      variantName: json['variant_name'] as String? ?? '',
+      variantSku: json['variant_sku'] as String? ?? '',
+    );
+  }
+}
+
+class OrderModel {
+  const OrderModel({
+    required this.id,
+    required this.customerName,
+    this.sellerId = '',
+    this.sellerName = '',
+    required this.items,
+    required this.totalSatang,
+    this.subtotalSatang = 0,
+    this.discountSatang = 0,
+    this.couponCode = '',
+    required this.status,
+    required this.paymentStatus,
+    required this.deliveryAddress,
+    required this.shippingMethod,
+    required this.createdAt,
+    this.trackingCarrier,
+    this.trackingNumber,
+  });
+
+  final String id;
+  final String customerName;
+  final String sellerId;
+  final String sellerName;
+  final List<OrderItemModel> items;
+  final int totalSatang;
+  final int subtotalSatang;
+  final int discountSatang;
+  final String couponCode;
+  final String status;
+  final String paymentStatus;
+  final String deliveryAddress;
+  final String shippingMethod;
+  final String? trackingCarrier;
+  final String? trackingNumber;
+  final DateTime createdAt;
+
+  factory OrderModel.fromJson(Map<String, dynamic> json) {
+    final rawItems = json['items'] as List<dynamic>? ?? const [];
+    return OrderModel(
+      id: json['id'] as String,
+      customerName: json['customer_name'] as String? ?? '',
+      sellerId: json['seller_id'] as String? ?? '',
+      sellerName: json['seller_name'] as String? ?? '',
+      items: rawItems
+          .map(
+            (item) => OrderItemModel.fromJson(Map<String, dynamic>.from(item as Map)),
+          )
+          .toList(growable: false),
+      totalSatang: json['total_satang'] as int? ?? (((json['total'] as num?) ?? 0) * 100).round(),
+      subtotalSatang: json['subtotal_satang'] as int? ?? 0,
+      discountSatang: json['discount_satang'] as int? ?? 0,
+      couponCode: json['coupon_code'] as String? ?? '',
+      status: json['status'] as String? ?? 'pending_payment',
+      paymentStatus: json['payment_status'] as String? ?? 'pending',
+      deliveryAddress: json['delivery_address'] as String? ?? '',
+      shippingMethod: json['shipping_method'] as String? ?? 'standard',
+      trackingCarrier: json['tracking_carrier'] as String?,
+      trackingNumber: json['tracking_number'] as String?,
+      createdAt: DateTime.tryParse(json['created_at'] as String? ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+    );
+  }
+
+  double get totalBaht => totalSatang / 100;
+
+  String get shortId => id.length <= 8 ? id : id.substring(id.length - 8);
+}

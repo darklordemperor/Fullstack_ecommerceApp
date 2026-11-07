@@ -1,0 +1,103 @@
+import 'package:ecommerce_frontend/core/session/session_epoch.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'seller_product_mutation_provider.g.dart';
+
+class SellerProductMutationState {
+  const SellerProductMutationState({
+    this.operation,
+    this.successSerial = 0,
+    this.errorSerial = 0,
+    this.error,
+  });
+
+  final String? operation;
+  final int successSerial;
+  final int errorSerial;
+  final Object? error;
+
+  bool isSaving(String? productId) => operation == 'save:${productId ?? 'new'}';
+
+  bool isDeleting(String productId) => operation == 'delete:$productId';
+}
+
+@riverpod
+class SellerProductMutation extends _$SellerProductMutation {
+  @override
+  SellerProductMutationState build() {
+    ref.watch(sessionEpochProvider);
+    return const SellerProductMutationState();
+  }
+
+  Future<bool> save({
+    required String? productId,
+    required Map<String, dynamic> body,
+  }) {
+    return _run(
+      'save:${productId ?? 'new'}',
+      () async {
+        final repository = ref.read(productRepositoryProvider);
+        if (productId == null) {
+          await repository.create(body);
+        } else {
+          await repository.update(productId, body);
+        }
+      },
+      productId: productId,
+    );
+  }
+
+  Future<bool> delete(String productId) {
+    return _run(
+      'delete:$productId',
+      () async {
+        await ref.read(productRepositoryProvider).delete(productId);
+      },
+      productId: productId,
+    );
+  }
+
+  Future<bool> _run(
+    String operation,
+    Future<void> Function() action, {
+    String? productId,
+  }) async {
+    if (state.operation != null) return false;
+    final sessionEpoch = ref.read(sessionEpochProvider);
+    state = SellerProductMutationState(
+      operation: operation,
+      successSerial: state.successSerial,
+      errorSerial: state.errorSerial,
+    );
+    try {
+      await action();
+      if (ref.read(sessionEpochProvider) != sessionEpoch) return false;
+      _invalidateProductCaches(productId);
+      state = SellerProductMutationState(
+        successSerial: state.successSerial + 1,
+        errorSerial: state.errorSerial,
+      );
+      return true;
+    } catch (error) {
+      if (ref.read(sessionEpochProvider) != sessionEpoch) return false;
+      state = SellerProductMutationState(
+        successSerial: state.successSerial,
+        errorSerial: state.errorSerial + 1,
+        error: error,
+      );
+      return false;
+    }
+  }
+
+  void _invalidateProductCaches(String? productId) {
+    ref.invalidate(sellerStatsProvider);
+    ref.invalidate(sellerAnalyticsProvider);
+    ref.invalidate(sellerProductsProvider);
+    ref.invalidate(productsProvider);
+    if (productId != null) {
+      ref.invalidate(productDetailProvider(productId));
+    }
+  }
+}

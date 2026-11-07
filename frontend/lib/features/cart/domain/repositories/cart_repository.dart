@@ -1,4 +1,5 @@
-import '../../model/cart_model.dart';
+import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
+import 'package:ecommerce_frontend/features/checkout/domain/entities/checkout_result.dart';
 
 /// Domain contract for cart data access. The cart view model depends on this
 /// abstraction, not on the Dio-backed implementation, so it can be faked in
@@ -6,10 +7,25 @@ import '../../model/cart_model.dart';
 /// logic that lives in the notifier.
 abstract interface class CartRepository {
   Future<CartModel> get();
-  Future<CartModel> add(String productId, int quantity);
-  Future<CartModel> update(String productId, int quantity);
-  Future<CartModel> remove(String productId);
+  Future<CartModel> add(String productId, int quantity, {String? variantId});
+  Future<CartModel> update(String productId, int quantity, {String? variantId});
+  Future<CartModel> remove(String productId, {String? variantId});
   Future<CartModel> clear();
-  Future<CartModel> checkout(List<String> productIds);
-  Future<void> buyNow(String productId, int quantity);
+  Future<CheckoutResult> checkout(
+    List<CartLineSelection> lines,
+    String idempotencyKey, {
+    String? couponCode,
+    String? sellerCouponCode,
+    String? platformCouponCode,
+  });
+  Future<CheckoutResult> buyNow(
+    String productId,
+    int quantity,
+    String idempotencyKey, {
+    String? variantId,
+    String? couponCode,
+    String? sellerCouponCode,
+    String? platformCouponCode,
+  });
+  Future<void> confirmMockPayment(String reference);
 }

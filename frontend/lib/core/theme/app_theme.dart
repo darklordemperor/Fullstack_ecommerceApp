@@ -1,6 +1,5 @@
+import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:flutter/material.dart';
-
-import 'app_dimens.dart';
 
 class AppTheme {
   static const primary = Color(0xFFFF6B5F);
@@ -21,22 +20,41 @@ class AppTheme {
       onSurface: text,
       onSurfaceVariant: subtext,
     );
+    final baseTextTheme = ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+    ).textTheme;
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: background,
       visualDensity: VisualDensity.standard,
-      textTheme: const TextTheme(
-        headlineLarge: TextStyle(fontWeight: FontWeight.w800, height: 1.06),
-        headlineMedium: TextStyle(fontWeight: FontWeight.w800, height: 1.08),
-        headlineSmall: TextStyle(fontWeight: FontWeight.w800, height: 1.12),
-        titleLarge: TextStyle(fontWeight: FontWeight.w800),
-        titleMedium: TextStyle(fontWeight: FontWeight.w700),
-        bodyMedium: TextStyle(height: 1.35),
-      ).apply(
-        bodyColor: text,
-        displayColor: text,
-      ),
+      textTheme: baseTextTheme
+          .copyWith(
+            headlineLarge: baseTextTheme.headlineLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+              height: 1.06,
+            ),
+            headlineMedium: baseTextTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              height: 1.08,
+            ),
+            headlineSmall: baseTextTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              height: 1.12,
+            ),
+            titleLarge: baseTextTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+            titleMedium: baseTextTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+            bodyMedium: baseTextTheme.bodyMedium?.copyWith(height: 1.35),
+          )
+          .apply(
+            bodyColor: text,
+            displayColor: text,
+          ),
       appBarTheme: const AppBarTheme(
         backgroundColor: background,
         foregroundColor: text,
@@ -63,8 +81,7 @@ class AppTheme {
       inputDecorationTheme: const InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
-        contentPadding:
-            EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        contentPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: AppRadius.brLg,
           borderSide: BorderSide(color: line),

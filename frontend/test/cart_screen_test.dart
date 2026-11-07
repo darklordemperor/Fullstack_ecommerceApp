@@ -1,7 +1,8 @@
+import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:ecommerce_frontend/features/cart/domain/repositories/cart_repository.dart';
-import 'package:ecommerce_frontend/features/cart/model/cart_model.dart';
-import 'package:ecommerce_frontend/features/cart/provider/cart_provider.dart';
-import 'package:ecommerce_frontend/features/cart/screen/cart_screen.dart';
+import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
+import 'package:ecommerce_frontend/features/cart/presentation/screens/cart_screen.dart';
+import 'package:ecommerce_frontend/features/checkout/domain/entities/checkout_result.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,24 +52,45 @@ class _CartRepository implements CartRepository {
   }
 
   @override
-  Future<CartModel> add(String productId, int quantity) =>
+  Future<CartModel> add(String productId, int quantity, {String? variantId}) =>
       throw UnimplementedError();
 
   @override
-  Future<CartModel> update(String productId, int quantity) =>
+  Future<CartModel> update(
+    String productId,
+    int quantity, {
+    String? variantId,
+  }) =>
       throw UnimplementedError();
 
   @override
-  Future<CartModel> remove(String productId) => throw UnimplementedError();
+  Future<CartModel> remove(String productId, {String? variantId}) => throw UnimplementedError();
 
   @override
   Future<CartModel> clear() => throw UnimplementedError();
 
   @override
-  Future<CartModel> checkout(List<String> productIds) =>
+  Future<CheckoutResult> checkout(
+    List<CartLineSelection> lines,
+    String idempotencyKey, {
+    String? couponCode,
+    String? sellerCouponCode,
+    String? platformCouponCode,
+  }) =>
       throw UnimplementedError();
 
   @override
-  Future<void> buyNow(String productId, int quantity) =>
+  Future<CheckoutResult> buyNow(
+    String productId,
+    int quantity,
+    String idempotencyKey, {
+    String? variantId,
+    String? couponCode,
+    String? sellerCouponCode,
+    String? platformCouponCode,
+  }) =>
       throw UnimplementedError();
+
+  @override
+  Future<void> confirmMockPayment(String reference) => throw UnimplementedError();
 }

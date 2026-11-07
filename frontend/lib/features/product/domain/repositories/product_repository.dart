@@ -1,10 +1,13 @@
-import '../../model/product_model.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 
 /// Domain contract for product data access (storefront reads + seller CRUD).
 abstract interface class ProductRepository {
-  Future<List<ProductModel>> list({
+  Future<ProductPageModel> list({
     String? category,
     String? search,
+    String? sort,
+    double? minPrice,
+    double? maxPrice,
     int? page,
     int? limit,
   });

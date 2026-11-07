@@ -1,0 +1,822 @@
+import 'dart:async';
+
+import 'package:ecommerce_frontend/core/responsive.dart';
+import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
+import 'package:ecommerce_frontend/core/share/marketplace_share.dart';
+import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
+import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+class SellerStorefrontScreen extends ConsumerWidget {
+  const SellerStorefrontScreen({super.key, required this.sellerKey});
+
+  final String sellerKey;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = sellerStorefrontProvider(sellerKey);
+    final storefront = ref.watch(provider);
+    final shareState = ref.watch(marketplaceShareControllerProvider);
+    final data = storefront.value;
+
+    ref.listen(marketplaceShareControllerProvider, (previous, next) {
+      if (!next.hasError || previous?.error == next.error) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(friendlyError(next.error!))),
+      );
+    });
+    ref.listen(
+      provider.select((value) => value.value?.actionErrorSerial ?? 0),
+      (previous, next) {
+        if (next <= (previous ?? 0)) return;
+        final error = ref.read(provider).value?.actionError;
+        if (error == null) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(friendlyError(error))),
+        );
+      },
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        title: Text(data?.profile.shopName ?? 'Seller store'),
+        actions: [
+          IconButton(
+            tooltip: 'Share seller',
+            onPressed: data == null || shareState.isLoading
+                ? null
+                : () => ref.read(marketplaceShareControllerProvider.notifier).shareSeller(
+                      sellerKey:
+                          data.profile.slug.isEmpty ? data.profile.sellerId : data.profile.slug,
+                      shopName: data.profile.shopName,
+                      origin: shareOriginForContext(context),
+                    ),
+            icon: shareState.isLoading
+                ? const SizedBox.square(
+                    dimension: AppIconSize.md,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.ios_share_rounded),
+          ),
+        ],
+      ),
+      body: ResponsiveCenter(
+        child: storefront.when(
+          loading: () => data == null
+              ? const SellerStorefrontLoading()
+              : SellerStorefrontContent(
+                  data: data,
+                  productsLoading: true,
+                  onFollow: () => _follow(context, ref),
+                  onNotifications: () => ref.read(provider.notifier).toggleNotifications(),
+                  onProductTap: (id) => ProductDetailRoute(id: id).push<void>(context),
+                  onSearch: ref.read(provider.notifier).setSearch,
+                  onCategory: ref.read(provider.notifier).setCategory,
+                  onSort: ref.read(provider.notifier).setSort,
+                  onPage: ref.read(provider.notifier).setPage,
+                ),
+          error: (error, stackTrace) => AppErrorState(
+            message: friendlyError(error),
+            onRetry: () => ref.invalidate(provider),
+          ),
+          data: (value) => SellerStorefrontContent(
+            data: value,
+            productsLoading: value.productsLoading,
+            onFollow: () => _follow(context, ref),
+            onNotifications: () => ref.read(provider.notifier).toggleNotifications(),
+            onProductTap: (id) => ProductDetailRoute(id: id).push<void>(context),
+            onSearch: ref.read(provider.notifier).setSearch,
+            onCategory: ref.read(provider.notifier).setCategory,
+            onSort: ref.read(provider.notifier).setSort,
+            onPage: ref.read(provider.notifier).setPage,
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _follow(BuildContext context, WidgetRef ref) {
+    if (!ref.read(authProvider).isLoggedIn) {
+      final next = SellerProfileRoute(seller: sellerKey).location;
+      context.go(Uri(path: '/login', queryParameters: {'next': next}).toString());
+      return;
+    }
+    unawaited(
+      ref.read(sellerStorefrontProvider(sellerKey).notifier).toggleFollow(),
+    );
+  }
+}
+
+class SellerStorefrontContent extends StatelessWidget {
+  const SellerStorefrontContent({
+    super.key,
+    required this.data,
+    required this.productsLoading,
+    required this.onFollow,
+    required this.onNotifications,
+    required this.onProductTap,
+    required this.onSearch,
+    required this.onCategory,
+    required this.onSort,
+    required this.onPage,
+  });
+
+  final SellerStorefrontData data;
+  final bool productsLoading;
+  final VoidCallback onFollow;
+  final VoidCallback onNotifications;
+  final ValueChanged<String> onProductTap;
+  final ValueChanged<String> onSearch;
+  final ValueChanged<String> onCategory;
+  final ValueChanged<String> onSort;
+  final ValueChanged<int> onPage;
+
+  @override
+  Widget build(BuildContext context) {
+    final products = data.products;
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: SellerProfileHeader(
+            data: data,
+            onFollow: onFollow,
+            onNotifications: onNotifications,
+          ),
+        ),
+        if (data.vouchers.isNotEmpty)
+          SliverToBoxAdapter(
+            child: SellerVoucherSection(vouchers: data.vouchers),
+          ),
+        if (data.bestsellers?.items.isNotEmpty == true)
+          SliverToBoxAdapter(
+            child: SellerProductRail(
+              title: 'Bestsellers',
+              icon: Icons.local_fire_department_rounded,
+              products: data.bestsellers!.items,
+              onProductTap: onProductTap,
+            ),
+          ),
+        if (data.newest?.items.isNotEmpty == true)
+          SliverToBoxAdapter(
+            child: SellerProductRail(
+              title: 'New arrivals',
+              icon: Icons.auto_awesome_rounded,
+              products: data.newest!.items,
+              onProductTap: onProductTap,
+            ),
+          ),
+        SliverToBoxAdapter(
+          child: SellerCatalogToolbar(
+            data: data,
+            onSearch: onSearch,
+            onCategory: onCategory,
+            onSort: onSort,
+          ),
+        ),
+        if (productsLoading) const SliverToBoxAdapter(child: LinearProgressIndicator()),
+        if (products.items.isEmpty)
+          const SliverToBoxAdapter(
+            child: SizedBox(
+              height: 280,
+              child: AppEmptyState(
+                icon: Icons.inventory_2_outlined,
+                title: 'No matching products',
+                message: 'Try another search, category, or sort.',
+              ),
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.lg,
+              AppSpace.sm,
+              AppSpace.lg,
+              AppSpace.lg,
+            ),
+            sliver: SliverGrid(
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 220,
+                crossAxisSpacing: AppSpace.md,
+                mainAxisSpacing: AppSpace.md,
+                childAspectRatio: .67,
+              ),
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final product = products.items[index];
+                  return ProductCard(
+                    key: ValueKey(product.id),
+                    product: product,
+                    onTap: () => onProductTap(product.id),
+                  );
+                },
+                childCount: products.items.length,
+              ),
+            ),
+          ),
+        if (products.meta.totalPages > 1)
+          SliverToBoxAdapter(
+            child: SellerCatalogPagination(
+              page: products.meta.page,
+              totalPages: products.meta.totalPages,
+              onPage: onPage,
+            ),
+          ),
+        if (data.profile.shippingPolicy.isNotEmpty || data.profile.returnPolicy.isNotEmpty)
+          SliverToBoxAdapter(
+            child: SellerPolicies(profile: data.profile),
+          ),
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpace.xxl)),
+      ],
+    );
+  }
+}
+
+class SellerCatalogToolbar extends StatelessWidget {
+  const SellerCatalogToolbar({
+    super.key,
+    required this.data,
+    required this.onSearch,
+    required this.onCategory,
+    required this.onSort,
+  });
+
+  final SellerStorefrontData data;
+  final ValueChanged<String> onSearch;
+  final ValueChanged<String> onCategory;
+  final ValueChanged<String> onSort;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.lg,
+        AppSpace.xl,
+        AppSpace.lg,
+        AppSpace.sm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'All products',
+                  style:
+                      Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+                ),
+              ),
+              Text('${data.products.meta.total} items'),
+            ],
+          ),
+          AppSpace.gapMd,
+          TextField(
+            decoration: const InputDecoration(
+              prefixIcon: Icon(Icons.search_rounded),
+              hintText: 'Search this shop',
+            ),
+            onChanged: onSearch,
+          ),
+          AppSpace.gapMd,
+          Wrap(
+            spacing: AppSpace.sm,
+            runSpacing: AppSpace.sm,
+            children: [
+              ChoiceChip(
+                label: const Text('All'),
+                selected: data.category.isEmpty,
+                onSelected: (_) => onCategory(''),
+              ),
+              for (final category in data.profile.categories)
+                ChoiceChip(
+                  label: Text(category),
+                  selected: data.category == category,
+                  onSelected: (_) => onCategory(category),
+                ),
+              DropdownButton<String>(
+                value: data.sort,
+                onChanged: (value) {
+                  if (value != null) onSort(value);
+                },
+                items: const [
+                  DropdownMenuItem(value: 'newest', child: Text('Newest')),
+                  DropdownMenuItem(
+                    value: 'bestseller',
+                    child: Text('Bestselling'),
+                  ),
+                  DropdownMenuItem(value: 'rating', child: Text('Top rated')),
+                  DropdownMenuItem(
+                    value: 'price_asc',
+                    child: Text('Price: low to high'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'price_desc',
+                    child: Text('Price: high to low'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class SellerProductRail extends StatelessWidget {
+  const SellerProductRail({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.products,
+    required this.onProductTap,
+  });
+
+  final String title;
+  final IconData icon;
+  final List<ProductModel> products;
+  final ValueChanged<String> onProductTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+            child: Row(
+              children: [
+                Icon(icon, color: Theme.of(context).colorScheme.primary),
+                AppSpace.gapSm,
+                Text(
+                  title,
+                  style:
+                      Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+                ),
+              ],
+            ),
+          ),
+          AppSpace.gapMd,
+          SizedBox(
+            height: 310,
+            child: ListView.separated(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+              scrollDirection: Axis.horizontal,
+              itemCount: products.length,
+              separatorBuilder: (_, __) => AppSpace.gapMd,
+              itemBuilder: (context, index) {
+                final product = products[index];
+                return SizedBox(
+                  width: 180,
+                  child: ProductCard(
+                    key: ValueKey('$title:${product.id}'),
+                    product: product,
+                    onTap: () => onProductTap(product.id),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class SellerVoucherSection extends StatelessWidget {
+  const SellerVoucherSection({super.key, required this.vouchers});
+
+  final List<ShopVoucherModel> vouchers;
+
+  @override
+  Widget build(BuildContext context) {
+    final money = NumberFormat.currency(locale: 'th_TH', symbol: '฿');
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+            child: Text(
+              'Shop vouchers',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+            ),
+          ),
+          AppSpace.gapMd,
+          SizedBox(
+            height: 132,
+            child: ListView.separated(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+              scrollDirection: Axis.horizontal,
+              itemCount: vouchers.length,
+              separatorBuilder: (_, __) => AppSpace.gapMd,
+              itemBuilder: (context, index) {
+                final voucher = vouchers[index];
+                final discount = voucher.discountType == 'percent'
+                    ? '${voucher.discountValue}% off'
+                    : '${money.format(voucher.discountValue / 100)} off';
+                return SizedBox(
+                  width: 270,
+                  child: Card(
+                    color: Theme.of(context).colorScheme.secondaryContainer,
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpace.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            discount,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w900),
+                          ),
+                          Text(
+                            voucher.description,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const Spacer(),
+                          SelectableText(
+                            voucher.code,
+                            style: const TextStyle(fontWeight: FontWeight.w900),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class SellerProfileHeader extends StatelessWidget {
+  const SellerProfileHeader({
+    super.key,
+    required this.data,
+    required this.onFollow,
+    required this.onNotifications,
+  });
+
+  final SellerStorefrontData data;
+  final VoidCallback onFollow;
+  final VoidCallback onNotifications;
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = data.profile;
+    final colors = Theme.of(context).colorScheme;
+    final following = data.followStatus?.following == true;
+    return Column(
+      children: [
+        SizedBox(
+          height: 190,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (profile.bannerUrl != null)
+                AppProductImage(
+                  image: profile.bannerUrl!,
+                  semanticLabel: '${profile.shopName} banner',
+                )
+              else
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        colors.primaryContainer,
+                        colors.secondaryContainer,
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                  ),
+                ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: .58),
+                    ],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Transform.translate(
+          offset: const Offset(0, -42),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+            child: AppInfoPanel(
+              child: Column(
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SellerLogo(profile: profile),
+                      AppSpace.gapLg,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    profile.shopName,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(fontWeight: FontWeight.w900),
+                                  ),
+                                ),
+                                if (profile.verified) ...[
+                                  AppSpace.gapSm,
+                                  Icon(
+                                    Icons.verified_rounded,
+                                    color: colors.primary,
+                                    size: AppIconSize.md,
+                                  ),
+                                ],
+                              ],
+                            ),
+                            if (profile.location.isNotEmpty)
+                              Text(
+                                profile.location,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(color: colors.onSurfaceVariant),
+                              ),
+                          ],
+                        ),
+                      ),
+                      AppSpace.gapSm,
+                      FilledButton.tonalIcon(
+                        onPressed: data.followInProgress ? null : onFollow,
+                        icon: data.followInProgress
+                            ? const SizedBox.square(
+                                dimension: AppIconSize.sm,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : Icon(
+                                following ? Icons.check_rounded : Icons.add_rounded,
+                              ),
+                        label: Text(following ? 'Following' : 'Follow'),
+                      ),
+                      if (following)
+                        IconButton(
+                          tooltip: data.followStatus!.notificationsEnabled
+                              ? 'Disable shop alerts'
+                              : 'Enable shop alerts',
+                          onPressed: data.notificationInProgress ? null : onNotifications,
+                          icon: Icon(
+                            data.followStatus!.notificationsEnabled
+                                ? Icons.notifications_active_rounded
+                                : Icons.notifications_off_outlined,
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (profile.description.isNotEmpty) ...[
+                    AppSpace.gapLg,
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(profile.description),
+                    ),
+                  ],
+                  AppSpace.gapLg,
+                  Divider(color: colors.outlineVariant),
+                  AppSpace.gapMd,
+                  Wrap(
+                    spacing: AppSpace.xl,
+                    runSpacing: AppSpace.md,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      SellerStat(
+                        label: 'Rating',
+                        value: profile.metrics.ratingCount == 0
+                            ? 'New'
+                            : profile.metrics.ratingAverage.toStringAsFixed(1),
+                      ),
+                      SellerStat(
+                        label: 'Sold',
+                        value: NumberFormat.compact().format(profile.metrics.unitsSold),
+                      ),
+                      SellerStat(
+                        label: 'Response',
+                        value: '${profile.metrics.responseRate.toStringAsFixed(0)}%',
+                      ),
+                      SellerStat(
+                        label: 'On-time ship',
+                        value: '${profile.metrics.onTimeShippingRate.toStringAsFixed(0)}%',
+                      ),
+                      SellerStat(
+                        label: 'Avg ship',
+                        value: profile.metrics.averageShipHours == 0
+                            ? 'New'
+                            : '${profile.metrics.averageShipHours.toStringAsFixed(0)}h',
+                      ),
+                      SellerStat(
+                        label: 'Followers',
+                        value: NumberFormat.compact().format(profile.followerCount),
+                      ),
+                      SellerStat(
+                        label: 'Products',
+                        value: NumberFormat.compact().format(profile.productCount),
+                      ),
+                    ],
+                  ),
+                  if (data.followStatus?.rewardCouponCode.isNotEmpty == true) ...[
+                    AppSpace.gapMd,
+                    Text(
+                      'Follower reward: ${data.followStatus!.rewardCouponCode}',
+                      style: TextStyle(
+                        color: colors.primary,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class SellerLogo extends StatelessWidget {
+  const SellerLogo({super.key, required this.profile});
+
+  final SellerProfileModel profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: 76,
+      height: 76,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: colors.primaryContainer,
+        borderRadius: AppRadius.brLg,
+        border: Border.all(color: colors.surface, width: 3),
+      ),
+      child: profile.logoUrl != null
+          ? AppProductImage(
+              image: profile.logoUrl!,
+              semanticLabel: '${profile.shopName} logo',
+            )
+          : Center(
+              child: Text(
+                profile.shopName.isEmpty ? 'S' : profile.shopName.characters.first.toUpperCase(),
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: colors.onPrimaryContainer,
+                      fontWeight: FontWeight.w900,
+                    ),
+              ),
+            ),
+    );
+  }
+}
+
+class SellerStat extends StatelessWidget {
+  const SellerStat({super.key, required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 88,
+      child: Column(
+        children: [
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+          ),
+          AppSpace.gapXs,
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class SellerPolicies extends StatelessWidget {
+  const SellerPolicies({super.key, required this.profile});
+
+  final SellerProfileModel profile;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+      child: Card(
+        child: ExpansionTile(
+          leading: const Icon(Icons.policy_outlined),
+          title: const Text('Shop policies'),
+          childrenPadding: const EdgeInsets.fromLTRB(
+            AppSpace.lg,
+            0,
+            AppSpace.lg,
+            AppSpace.lg,
+          ),
+          children: [
+            if (profile.shippingPolicy.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.local_shipping_outlined),
+                title: const Text('Shipping'),
+                subtitle: Text(profile.shippingPolicy),
+              ),
+            if (profile.returnPolicy.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.assignment_return_outlined),
+                title: const Text('Returns'),
+                subtitle: Text(profile.returnPolicy),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class SellerCatalogPagination extends StatelessWidget {
+  const SellerCatalogPagination({
+    super.key,
+    required this.page,
+    required this.totalPages,
+    required this.onPage,
+  });
+
+  final int page;
+  final int totalPages;
+  final ValueChanged<int> onPage;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(AppSpace.lg),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          IconButton(
+            tooltip: 'Previous page',
+            onPressed: page > 1 ? () => onPage(page - 1) : null,
+            icon: const Icon(Icons.chevron_left_rounded),
+          ),
+          Text('Page $page of $totalPages'),
+          IconButton(
+            tooltip: 'Next page',
+            onPressed: page < totalPages ? () => onPage(page + 1) : null,
+            icon: const Icon(Icons.chevron_right_rounded),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class SellerStorefrontLoading extends StatelessWidget {
+  const SellerStorefrontLoading({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(child: CircularProgressIndicator());
+  }
+}

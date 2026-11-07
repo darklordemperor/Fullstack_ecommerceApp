@@ -1,0 +1,64 @@
+{
+  "@@locale": "en",
+  "appTitle": "ShopApp",
+  "settings": "Settings",
+  "theme": "Theme",
+  "language": "Language",
+  "light": "Light",
+  "dark": "Dark",
+  "english": "English",
+  "thai": "Thai",
+  "search": "Search",
+  "refresh": "Refresh",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "adminDashboard": "Admin Dashboard",
+  "sellerDashboard": "Seller Dashboard",
+  "users": "Users",
+  "products": "Products",
+  "orders": "Orders",
+  "noResults": "No matching results",
+  "deleteProductTitle": "Delete product?",
+  "deleteProductMessage": "This removes the product from the store. This action cannot be undone.",
+  "banUserTitle": "Ban this user?",
+  "banUserMessage": "The user will no longer be able to use the marketplace until an admin unbans them.",
+  "unbanUserTitle": "Unban this user?",
+  "unbanUserMessage": "The user will regain access to the marketplace.",
+  "stockReservation": "Stock reservation",
+  "reservationStatus": "{status, select, reserved{Reserved} committed{Confirmed} released{Released} mixed{Partially updated} unavailable{Unavailable} other{Unknown}}",
+  "@reservationStatus": {
+    "description": "Customer-visible stock reservation status",
+    "placeholders": {"status": {"type": "String"}}
+  },
+  "reservationExpiresAt": "Reserved until {time}",
+  "@reservationExpiresAt": {
+    "description": "Expiration time for a temporary stock reservation",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "reservationTimeRemaining": "Time remaining: {time}",
+  "@reservationTimeRemaining": {
+    "description": "Live countdown for a temporary stock reservation",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "reservationExpiredRefreshing": "Reservation expired — checking payment status…",
+  "reservationLineStatus": "{quantity, plural, =1{1 item · {status}} other{{quantity} items · {status}}}",
+  "@reservationLineStatus": {
+    "description": "Quantity and reservation state for one checkout line",
+    "placeholders": {
+      "quantity": {"type": "int"},
+      "status": {"type": "String"}
+    }
+  },
+  "noInventoryMovements": "No inventory movements yet",
+  "inventoryMovementEmptyMessage": "Reservations, releases, and payment confirmations will appear here.",
+  "inventoryMovementType": "{type, select, reserved{Reserved} committed{Payment confirmed} released{Released} other{Stock updated}}",
+  "@inventoryMovementType": {
+    "description": "Seller-visible inventory movement type",
+    "placeholders": {"type": {"type": "String"}}
+  },
+  "inventoryDelta": "Available stock change {delta}",
+  "@inventoryDelta": {
+    "description": "Accessibility label for an inventory stock delta",
+    "placeholders": {"delta": {"type": "String"}}
+  }
+}

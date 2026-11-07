@@ -1,0 +1,317 @@
+import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
+
+class SellerProfileModel {
+  const SellerProfileModel({
+    required this.id,
+    required this.sellerId,
+    required this.slug,
+    required this.shopName,
+    required this.status,
+    required this.verified,
+    required this.preferred,
+    required this.followerCount,
+    required this.productCount,
+    required this.joinedAt,
+    this.logoUrl,
+    this.bannerUrl,
+    this.description = '',
+    this.location = '',
+    this.shippingPolicy = '',
+    this.returnPolicy = '',
+    this.categories = const [],
+    this.metrics = const SellerPublicMetricsModel(),
+  });
+
+  final String id;
+  final String sellerId;
+  final String slug;
+  final String shopName;
+  final String? logoUrl;
+  final String? bannerUrl;
+  final String description;
+  final String location;
+  final String shippingPolicy;
+  final String returnPolicy;
+  final List<String> categories;
+  final SellerPublicMetricsModel metrics;
+  final String status;
+  final bool verified;
+  final bool preferred;
+  final int followerCount;
+  final int productCount;
+  final DateTime? joinedAt;
+
+  factory SellerProfileModel.fromJson(Map<String, dynamic> json) {
+    return SellerProfileModel(
+      id: json['id'] as String? ?? '',
+      sellerId: json['seller_id'] as String? ?? '',
+      slug: json['slug'] as String? ?? '',
+      shopName: json['shop_name'] as String? ?? '',
+      logoUrl: _optionalText(json['logo_url']),
+      bannerUrl: _optionalText(json['banner_url']),
+      description: json['description'] as String? ?? '',
+      location: json['location'] as String? ?? '',
+      shippingPolicy: json['shipping_policy'] as String? ?? '',
+      returnPolicy: json['return_policy'] as String? ?? '',
+      categories: (json['categories'] as List<dynamic>? ?? const [])
+          .map((value) => value.toString())
+          .where((value) => value.isNotEmpty)
+          .toList(growable: false),
+      metrics: SellerPublicMetricsModel.fromJson(
+        Map<String, dynamic>.from(json['metrics'] as Map? ?? const {}),
+      ),
+      status: json['status'] as String? ?? '',
+      verified: json['verified'] as bool? ?? false,
+      preferred: json['preferred'] as bool? ?? false,
+      followerCount: (json['follower_count'] as num? ?? 0).toInt(),
+      productCount: (json['product_count'] as num? ?? 0).toInt(),
+      joinedAt: DateTime.tryParse(json['joined_at'] as String? ?? ''),
+    );
+  }
+
+  SellerProfileModel copyWith({int? followerCount}) {
+    return SellerProfileModel(
+      id: id,
+      sellerId: sellerId,
+      slug: slug,
+      shopName: shopName,
+      logoUrl: logoUrl,
+      bannerUrl: bannerUrl,
+      description: description,
+      location: location,
+      shippingPolicy: shippingPolicy,
+      returnPolicy: returnPolicy,
+      categories: categories,
+      metrics: metrics,
+      status: status,
+      verified: verified,
+      preferred: preferred,
+      followerCount: followerCount ?? this.followerCount,
+      productCount: productCount,
+      joinedAt: joinedAt,
+    );
+  }
+
+  static String? _optionalText(Object? value) {
+    final text = value?.toString().trim() ?? '';
+    return text.isEmpty ? null : text;
+  }
+}
+
+class SellerProfileDraft {
+  const SellerProfileDraft({
+    required this.description,
+    required this.logoUrl,
+    required this.bannerUrl,
+    required this.location,
+    required this.shippingPolicy,
+    required this.returnPolicy,
+  });
+
+  final String description;
+  final String logoUrl;
+  final String bannerUrl;
+  final String location;
+  final String shippingPolicy;
+  final String returnPolicy;
+
+  Map<String, dynamic> toJson() => {
+        'description': description.trim(),
+        'logo_url': logoUrl.trim(),
+        'banner_url': bannerUrl.trim(),
+        'location': location.trim(),
+        'shipping_policy': shippingPolicy.trim(),
+        'return_policy': returnPolicy.trim(),
+      };
+}
+
+class SellerPublicMetricsModel {
+  const SellerPublicMetricsModel({
+    this.ratingAverage = 0,
+    this.ratingCount = 0,
+    this.unitsSold = 0,
+    this.responseRate = 0,
+    this.onTimeShippingRate = 0,
+    this.averageShipHours = 0,
+  });
+
+  final double ratingAverage;
+  final int ratingCount;
+  final int unitsSold;
+  final double responseRate;
+  final double onTimeShippingRate;
+  final double averageShipHours;
+
+  factory SellerPublicMetricsModel.fromJson(Map<String, dynamic> json) {
+    return SellerPublicMetricsModel(
+      ratingAverage: (json['rating_average'] as num? ?? 0).toDouble(),
+      ratingCount: (json['rating_count'] as num? ?? 0).toInt(),
+      unitsSold: (json['units_sold'] as num? ?? 0).toInt(),
+      responseRate: (json['response_rate'] as num? ?? 0).toDouble(),
+      onTimeShippingRate: (json['on_time_shipping_rate'] as num? ?? 0).toDouble(),
+      averageShipHours: (json['average_ship_hours'] as num? ?? 0).toDouble(),
+    );
+  }
+}
+
+class SellerFollowStatusModel {
+  const SellerFollowStatusModel({
+    required this.sellerId,
+    required this.following,
+    required this.notificationsEnabled,
+    required this.followerCount,
+    this.rewardCouponCode = '',
+  });
+
+  final String sellerId;
+  final bool following;
+  final bool notificationsEnabled;
+  final int followerCount;
+  final String rewardCouponCode;
+
+  factory SellerFollowStatusModel.fromJson(Map<String, dynamic> json) {
+    return SellerFollowStatusModel(
+      sellerId: json['seller_id'] as String? ?? '',
+      following: json['following'] as bool? ?? false,
+      notificationsEnabled: json['notifications_enabled'] as bool? ?? false,
+      followerCount: (json['follower_count'] as num? ?? 0).toInt(),
+      rewardCouponCode: json['reward_coupon_code'] as String? ?? '',
+    );
+  }
+}
+
+class ShopVoucherModel {
+  const ShopVoucherModel({
+    required this.id,
+    required this.code,
+    required this.description,
+    required this.discountType,
+    required this.discountValue,
+    required this.minSpendSatang,
+    required this.endsAt,
+    this.maxDiscountSatang = 0,
+  });
+
+  final String id;
+  final String code;
+  final String description;
+  final String discountType;
+  final int discountValue;
+  final int minSpendSatang;
+  final int maxDiscountSatang;
+  final DateTime? endsAt;
+
+  factory ShopVoucherModel.fromJson(Map<String, dynamic> json) {
+    return ShopVoucherModel(
+      id: json['id'] as String? ?? '',
+      code: json['code'] as String? ?? '',
+      description: json['description'] as String? ?? '',
+      discountType: json['discount_type'] as String? ?? '',
+      discountValue: (json['discount_value'] as num? ?? 0).toInt(),
+      minSpendSatang: (json['min_spend_satang'] as num? ?? 0).toInt(),
+      maxDiscountSatang: (json['max_discount_satang'] as num? ?? 0).toInt(),
+      endsAt: DateTime.tryParse(json['ends_at'] as String? ?? ''),
+    );
+  }
+}
+
+class FollowedSellerModel {
+  const FollowedSellerModel({
+    required this.profile,
+    required this.notificationsEnabled,
+  });
+
+  final SellerProfileModel profile;
+  final bool notificationsEnabled;
+
+  factory FollowedSellerModel.fromJson(Map<String, dynamic> json) {
+    return FollowedSellerModel(
+      profile: SellerProfileModel.fromJson(json),
+      notificationsEnabled: json['notifications_enabled'] as bool? ?? false,
+    );
+  }
+}
+
+class FollowedSellerPageModel {
+  const FollowedSellerPageModel({required this.items});
+
+  final List<FollowedSellerModel> items;
+
+  factory FollowedSellerPageModel.fromJson(Map<String, dynamic> json) {
+    return FollowedSellerPageModel(
+      items: (json['items'] as List<dynamic>? ?? const [])
+          .map(
+            (item) => FollowedSellerModel.fromJson(
+              Map<String, dynamic>.from(item as Map),
+            ),
+          )
+          .toList(growable: false),
+    );
+  }
+}
+
+class SellerStorefrontData {
+  const SellerStorefrontData({
+    required this.profile,
+    required this.products,
+    this.bestsellers,
+    this.newest,
+    this.vouchers = const [],
+    this.followStatus,
+    this.followInProgress = false,
+    this.notificationInProgress = false,
+    this.productsLoading = false,
+    this.searchQuery = '',
+    this.category = '',
+    this.sort = 'newest',
+    this.actionError,
+    this.actionErrorSerial = 0,
+  });
+
+  final SellerProfileModel profile;
+  final ProductPageModel products;
+  final ProductPageModel? bestsellers;
+  final ProductPageModel? newest;
+  final List<ShopVoucherModel> vouchers;
+  final SellerFollowStatusModel? followStatus;
+  final bool followInProgress;
+  final bool notificationInProgress;
+  final bool productsLoading;
+  final String searchQuery;
+  final String category;
+  final String sort;
+  final Object? actionError;
+  final int actionErrorSerial;
+
+  SellerStorefrontData copyWith({
+    SellerProfileModel? profile,
+    SellerFollowStatusModel? followStatus,
+    bool? followInProgress,
+    bool? notificationInProgress,
+    bool? productsLoading,
+    ProductPageModel? products,
+    String? searchQuery,
+    String? category,
+    String? sort,
+    Object? actionError,
+    bool clearActionError = false,
+    int? actionErrorSerial,
+  }) {
+    return SellerStorefrontData(
+      profile: profile ?? this.profile,
+      products: products ?? this.products,
+      bestsellers: bestsellers,
+      newest: newest,
+      vouchers: vouchers,
+      followStatus: followStatus ?? this.followStatus,
+      followInProgress: followInProgress ?? this.followInProgress,
+      notificationInProgress: notificationInProgress ?? this.notificationInProgress,
+      productsLoading: productsLoading ?? this.productsLoading,
+      searchQuery: searchQuery ?? this.searchQuery,
+      category: category ?? this.category,
+      sort: sort ?? this.sort,
+      actionError: clearActionError ? null : actionError ?? this.actionError,
+      actionErrorSerial: actionErrorSerial ?? this.actionErrorSerial,
+    );
+  }
+}

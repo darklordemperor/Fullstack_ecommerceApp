@@ -1,0 +1,4 @@
+storeFile=/absolute/path/to/upload-keystore.jks
+storePassword=read-from-local-or-ci-secret
+keyAlias=upload
+keyPassword=read-from-local-or-ci-secret
