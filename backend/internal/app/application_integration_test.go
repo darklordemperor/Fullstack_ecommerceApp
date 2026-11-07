@@ -1,0 +1,1648 @@
+//go:build integration
+
+package app_test
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	adaptermiddleware "ecommerce/backend/internal/adapter/http/middleware"
+	"ecommerce/backend/internal/adapter/mongodb/db"
+	"ecommerce/backend/internal/adapter/mongodb/repository"
+	"ecommerce/backend/internal/app"
+	"ecommerce/backend/internal/domain"
+	"ecommerce/backend/internal/domain/model"
+	"ecommerce/backend/internal/platform/config"
+	"github.com/gin-gonic/gin"
+	"github.com/stripe/stripe-go/v85"
+	stripewebhook "github.com/stripe/stripe-go/v85/webhook"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+)
+
+const (
+	testCustomerEmail = "test@example.com"
+	testSellerEmail   = "seller@example.com"
+	testAdminEmail    = "admin@example.com"
+	testPassword      = "abc12345"
+)
+
+type integrationServer struct {
+	url      string
+	client   *http.Client
+	database *mongo.Database
+	workers  []func(context.Context)
+}
+
+type apiEnvelope struct {
+	Data      json.RawMessage `json:"data"`
+	Message   string          `json:"message"`
+	Error     json.RawMessage `json:"error"`
+	Code      string          `json:"code"`
+	RequestID string          `json:"request_id"`
+	TraceID   string          `json:"trace_id"`
+}
+
+type apiResponse struct {
+	status int
+	body   []byte
+	apiEnvelope
+}
+
+type sessionData struct {
+	Token        string     `json:"token"`
+	RefreshToken string     `json:"refresh_token"`
+	User         model.User `json:"user"`
+}
+
+type checkoutData struct {
+	CheckoutID    string      `json:"checkout_id"`
+	OrderIDs      []string    `json:"order_ids"`
+	OrdersCreated int         `json:"orders_created"`
+	Cart          *model.Cart `json:"cart"`
+	Payment       struct {
+		Provider     string `json:"provider"`
+		ClientSecret string `json:"client_secret"`
+		Reference    string `json:"reference"`
+		Status       string `json:"status"`
+		IsMock       bool   `json:"is_mock"`
+	} `json:"payment"`
+}
+
+func TestDatabaseScaleReadinessMigrationContract(t *testing.T) {
+	server := newIntegrationServer(t)
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	defer cancel()
+
+	wantIndexes := map[string][]string{
+		"checkout_requests":      {"checkout_customer_order"},
+		"inventory_movements":    {"inventory_movement_seller_created", "inventory_movement_reservation_type"},
+		"products":               {"seller_products_updated"},
+		"notifications":          {"notification_recipient_created"},
+		"orders":                 {"admin_orders_created", "seller_paid_orders_created", "customer_delivered_product", "customer_delivered_at"},
+		"seller_profiles":        {"seller_profiles_status_created", "seller_profiles_status_name"},
+		"support_tickets":        {"support_updated"},
+		"refund_requests":        {"refund_created", "refund_provider_reference", "refund_status_updated", "refund_reconciliation_claim_v2"},
+		"stock_reservations":     {"stock_reservation_checkout_line", "stock_reservation_expiry", "stock_reservation_checkout_status", "stock_reservation_purge"},
+		"payment_webhook_events": {"payment_webhook_event_purge", "payment_webhook_reference_received", "provider_event_kind_reference"},
+	}
+	for collection, names := range wantIndexes {
+		specifications, err := server.database.Collection(collection).
+			Indexes().ListSpecifications(ctx)
+		if err != nil {
+			t.Fatalf("list %s indexes: %v", collection, err)
+		}
+		actual := make(map[string]bool, len(specifications))
+		for _, specification := range specifications {
+			actual[specification.Name] = true
+		}
+		for _, name := range names {
+			if !actual[name] {
+				t.Errorf("%s is missing index %q", collection, name)
+			}
+		}
+	}
+
+	for _, collection := range []string{
+		"users", "products", "orders", "support_tickets", "refund_requests",
+	} {
+		specifications, err := server.database.ListCollectionSpecifications(
+			ctx,
+			bson.M{"name": collection},
+		)
+		if err != nil {
+			t.Fatalf("list %s collection options: %v", collection, err)
+		}
+		if len(specifications) != 1 {
+			t.Fatalf("expected one %s collection specification, got %d", collection, len(specifications))
+		}
+		options := specifications[0].Options
+		if got := options.Lookup("validationLevel"); got.Type != bson.TypeString || got.StringValue() != "moderate" {
+			t.Errorf("%s validationLevel = %v, want moderate", collection, got)
+		}
+		if got := options.Lookup("validationAction"); got.Type != bson.TypeString || got.StringValue() != "warn" {
+			t.Errorf("%s validationAction = %v, want warn", collection, got)
+		}
+		if got := options.Lookup("validator"); got.Type != bson.TypeEmbeddedDocument {
+			t.Errorf("%s validator is missing: %v", collection, got)
+		}
+	}
+
+	for _, collection := range []string{
+		"stock_reservations", "payment_webhook_events", "inventory_movements",
+	} {
+		specifications, err := server.database.ListCollectionSpecifications(
+			ctx,
+			bson.M{"name": collection},
+		)
+		if err != nil {
+			t.Fatalf("list %s collection options: %v", collection, err)
+		}
+		if len(specifications) != 1 {
+			t.Fatalf("expected one %s collection specification, got %d", collection, len(specifications))
+		}
+		options := specifications[0].Options
+		if got := options.Lookup("validationLevel"); got.Type != bson.TypeString || got.StringValue() != "strict" {
+			t.Errorf("%s validationLevel = %v, want strict", collection, got)
+		}
+		if got := options.Lookup("validationAction"); got.Type != bson.TypeString || got.StringValue() != "error" {
+			t.Errorf("%s validationAction = %v, want error", collection, got)
+		}
+		if got := options.Lookup("validator"); got.Type != bson.TypeEmbeddedDocument {
+			t.Errorf("%s validator is missing: %v", collection, got)
+		}
+	}
+}
+
+func TestCriticalInventoryQueryPlansUseExpectedIndexes(t *testing.T) {
+	server := newIntegrationServer(t)
+	seller := login(t, server, testSellerEmail, testPassword)
+	product := createProduct(t, server, seller.Token, validProduct("Explain Plan Product", 199))
+	customerUser := registerCustomer(t, server, "explain.customer@example.com")
+	customer := login(t, server, customerUser.Email, testPassword)
+	added := server.request(t, http.MethodPost, "/api/v1/cart/add", customer.Token, "", map[string]any{
+		"product_id": product.ID.Hex(), "quantity": 1,
+	})
+	requireSuccess(t, added, http.StatusOK)
+	checkoutResponse := server.request(
+		t,
+		http.MethodPost,
+		"/api/v1/cart/checkout",
+		customer.Token,
+		"explain-checkout-0001",
+		map[string]any{},
+	)
+	requireSuccess(t, checkoutResponse, http.StatusOK)
+	var checkout checkoutData
+	decodeJSON(t, checkoutResponse.Data, &checkout)
+	orderID, err := model.IDFromHex(checkout.OrderIDs[0])
+	if err != nil {
+		t.Fatalf("parse explain order id: %v", err)
+	}
+
+	tests := []struct {
+		name       string
+		collection string
+		filter     bson.M
+		sort       bson.D
+		index      string
+	}{
+		{
+			name:       "expired reservation sweep",
+			collection: "stock_reservations",
+			filter: bson.M{
+				"status":     model.StockReservationReserved,
+				"expires_at": bson.M{"$lte": time.Now().UTC().Add(time.Hour)},
+			},
+			sort:  bson.D{{Key: "expires_at", Value: 1}},
+			index: "stock_reservation_expiry",
+		},
+		{
+			name:       "seller inventory ledger",
+			collection: "inventory_movements",
+			filter:     bson.M{"seller_id": seller.User.ID},
+			sort: bson.D{
+				{Key: "created_at", Value: -1},
+				{Key: "_id", Value: -1},
+			},
+			index: "inventory_movement_seller_created",
+		},
+		{
+			name:       "customer checkout status",
+			collection: "checkout_requests",
+			filter: bson.M{
+				"user_id":   customer.User.ID,
+				"order_ids": orderID,
+			},
+			index: "checkout_customer_order",
+		},
+		{
+			name:       "stuck provider refund recovery",
+			collection: "refund_requests",
+			filter: bson.M{
+				"status":                model.RefundStatusApprovedPendingProvider,
+				"provider_refund_id":    bson.M{"$type": "string", "$ne": ""},
+				"next_reconcile_at":     bson.M{"$lte": time.Now().UTC()},
+				"reconcile_lease_until": bson.M{"$lte": time.Now().UTC()},
+			},
+			sort: bson.D{
+				{Key: "next_reconcile_at", Value: 1},
+				{Key: "_id", Value: 1},
+			},
+			index: "refund_reconciliation_claim_v2",
+		},
+		{
+			name:       "refund provider event history",
+			collection: "payment_webhook_events",
+			filter: bson.M{
+				"kind":      domain.ProviderWebhookKindRefund,
+				"reference": "re_test_42",
+			},
+			sort:  bson.D{{Key: "received_at", Value: -1}},
+			index: "provider_event_kind_reference",
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			assertFindExplainUsesIndex(
+				t,
+				server.database,
+				test.collection,
+				test.filter,
+				test.sort,
+				test.index,
+			)
+		})
+	}
+}
+
+func TestRefundReconciliationClaimPlanIsUnhintedAndSortFree(t *testing.T) {
+	server := newIntegrationServer(t)
+	now := time.Now().UTC()
+	documents := make([]any, 0, 5_025)
+	for i := 0; i < 5_000; i++ {
+		documents = append(documents, model.RefundRequest{
+			ID: model.NewID(), OrderID: model.NewID(), CustomerID: model.NewID(),
+			Reason: "terminal refund fixture", Status: model.RefundStatusCompleted,
+			AmountSatang: 19_900, Currency: "thb", PaymentProvider: "stripe",
+			PaymentReference: fmt.Sprintf("pi_terminal_%d", i),
+			CreatedAt:        now, UpdatedAt: now,
+		})
+	}
+	dueAt := now.Add(-time.Minute)
+	for i := 0; i < 25; i++ {
+		documents = append(documents, model.RefundRequest{
+			ID: model.NewID(), OrderID: model.NewID(), CustomerID: model.NewID(),
+			Reason: "due refund fixture", Status: model.RefundStatusApprovedPendingProvider,
+			AmountSatang: 19_900, Currency: "thb", PaymentProvider: "stripe",
+			PaymentReference: fmt.Sprintf("pi_due_%d", i),
+			ProviderRefundID: fmt.Sprintf("re_due_%d", i),
+			ProviderStatus:   model.RefundProviderStatusPending,
+			NextReconcileAt:  &dueAt, CreatedAt: now, UpdatedAt: now,
+		})
+	}
+	if _, err := server.database.Collection("refund_requests").InsertMany(
+		t.Context(),
+		documents,
+	); err != nil {
+		t.Fatalf("insert refund claim plan fixtures: %v", err)
+	}
+
+	filter := bson.M{
+		"status":             model.RefundStatusApprovedPendingProvider,
+		"provider_refund_id": bson.M{"$type": "string", "$ne": ""},
+		"$and": bson.A{
+			bson.M{"$or": bson.A{
+				bson.M{"next_reconcile_at": bson.M{"$exists": false}},
+				bson.M{"next_reconcile_at": bson.M{"$lte": now}},
+			}},
+			bson.M{"$or": bson.A{
+				bson.M{"reconcile_lease_until": bson.M{"$exists": false}},
+				bson.M{"reconcile_lease_until": bson.M{"$lte": now}},
+			}},
+		},
+	}
+	find := bson.D{
+		{Key: "find", Value: "refund_requests"},
+		{Key: "filter", Value: filter},
+		{Key: "sort", Value: bson.D{
+			{Key: "next_reconcile_at", Value: 1},
+			{Key: "_id", Value: 1},
+		}},
+		{Key: "limit", Value: int64(20)},
+	}
+	var result struct {
+		QueryPlanner struct {
+			WinningPlan bson.M `bson:"winningPlan"`
+		} `bson:"queryPlanner"`
+		ExecutionStats struct {
+			Returned     int64 `bson:"nReturned"`
+			KeysExamined int64 `bson:"totalKeysExamined"`
+			DocsExamined int64 `bson:"totalDocsExamined"`
+		} `bson:"executionStats"`
+	}
+	if err := server.database.RunCommand(t.Context(), bson.D{
+		{Key: "explain", Value: find},
+		{Key: "verbosity", Value: "executionStats"},
+	}).Decode(&result); err != nil {
+		t.Fatalf("explain unhinted refund claim: %v", err)
+	}
+	plan, err := bson.MarshalExtJSON(result.QueryPlanner.WinningPlan, false, false)
+	if err != nil {
+		t.Fatalf("marshal unhinted refund claim plan: %v", err)
+	}
+	planText := string(plan)
+	if !strings.Contains(planText, `"indexName":"refund_reconciliation_claim_v2"`) {
+		t.Fatalf("optimizer did not select refund_reconciliation_claim_v2: %s", planText)
+	}
+	if strings.Contains(planText, `"stage":"COLLSCAN"`) ||
+		strings.Contains(planText, `"stage":"SORT"`) {
+		t.Fatalf("refund claim plan contains a scan or blocking sort: %s", planText)
+	}
+	if result.ExecutionStats.Returned != 20 ||
+		result.ExecutionStats.KeysExamined != 20 ||
+		result.ExecutionStats.DocsExamined != 20 {
+		t.Fatalf(
+			"refund claim plan returned=%d keys=%d docs=%d, want 20/20/20",
+			result.ExecutionStats.Returned,
+			result.ExecutionStats.KeysExamined,
+			result.ExecutionStats.DocsExamined,
+		)
+	}
+	t.Logf(
+		"unhinted refund claim uses refund_reconciliation_claim_v2: returned=%d keys_examined=%d docs_examined=%d",
+		result.ExecutionStats.Returned,
+		result.ExecutionStats.KeysExamined,
+		result.ExecutionStats.DocsExamined,
+	)
+}
+
+func TestRefundReconciliationClaimIsAtomicAcrossWorkers(t *testing.T) {
+	server := newIntegrationServer(t)
+	refunds := repository.NewRefundRepository(server.database)
+	now := time.Now().UTC()
+	dueAt := now.Add(-time.Minute)
+	request := &model.RefundRequest{
+		OrderID: model.NewID(), CustomerID: model.NewID(),
+		Reason:       "atomic refund claim fixture",
+		Status:       model.RefundStatusApprovedPendingProvider,
+		AmountSatang: 19_900, Currency: "thb", PaymentProvider: "stripe",
+		PaymentReference: "pi_atomic_claim", ProviderRefundID: "re_atomic_claim",
+		ProviderStatus:  model.RefundProviderStatusPending,
+		NextReconcileAt: &dueAt,
+	}
+	if err := refunds.Create(t.Context(), request); err != nil {
+		t.Fatalf("create atomic refund claim fixture: %v", err)
+	}
+
+	const workerCount = 32
+	claims := make(chan *model.RefundRequest, workerCount)
+	errors := make(chan error, workerCount)
+	var group sync.WaitGroup
+	for i := 0; i < workerCount; i++ {
+		group.Add(1)
+		go func(worker int) {
+			defer group.Done()
+			claimed, err := refunds.ClaimProviderReconciliation(
+				t.Context(),
+				fmt.Sprintf("worker-%02d", worker),
+				now,
+				time.Minute,
+			)
+			if err != nil {
+				errors <- err
+				return
+			}
+			if claimed != nil {
+				claims <- claimed
+			}
+		}(i)
+	}
+	group.Wait()
+	close(claims)
+	close(errors)
+	for err := range errors {
+		t.Errorf("claim refund reconciliation: %v", err)
+	}
+	claimCount := 0
+	for range claims {
+		claimCount++
+	}
+	if claimCount != 1 {
+		t.Fatalf("atomic claim winners = %d, want 1", claimCount)
+	}
+	stored, err := refunds.FindByID(t.Context(), request.ID)
+	if err != nil {
+		t.Fatalf("reload claimed refund: %v", err)
+	}
+	if stored == nil || stored.ReconcileAttempts != 1 ||
+		stored.ReconcileWorkerID == "" || stored.ReconcileLeaseUntil == nil ||
+		!stored.ReconcileLeaseUntil.After(now) {
+		t.Fatalf("unexpected atomic claim state: %+v", stored)
+	}
+}
+
+func TestStripeTestModeCheckoutAndRefundE2E(t *testing.T) {
+	secretKey := strings.TrimSpace(os.Getenv("STRIPE_TEST_SECRET_KEY"))
+	if secretKey == "" {
+		t.Skip("STRIPE_TEST_SECRET_KEY is not set")
+	}
+	if !strings.HasPrefix(secretKey, "sk_test_") {
+		t.Fatal("STRIPE_TEST_SECRET_KEY must be a Stripe test-mode key")
+	}
+	const webhookSecret = "whsec_local_integration_contract"
+	server := newIntegrationServerWithConfig(t, func(cfg *config.Config) {
+		cfg.PaymentProvider = "stripe"
+		cfg.StripeSecretKey = secretKey
+		cfg.StripePublishableKey = "pk_test_integration"
+		cfg.StripeWebhookSecret = webhookSecret
+	})
+
+	seller := login(t, server, testSellerEmail, testPassword)
+	product := createProduct(t, server, seller.Token, validProduct("Stripe E2E Product", 100))
+	customerUser := registerCustomer(t, server, "stripe.e2e.customer@example.com")
+	customer := login(t, server, customerUser.Email, testPassword)
+	requireSuccess(t, server.request(
+		t, http.MethodPost, "/api/v1/cart/add", customer.Token, "",
+		map[string]any{"product_id": product.ID.Hex(), "quantity": 1},
+	), http.StatusOK)
+	checkoutResponse := server.request(
+		t, http.MethodPost, "/api/v1/cart/checkout", customer.Token,
+		"stripe-integration-checkout-0001", map[string]any{},
+	)
+	requireSuccess(t, checkoutResponse, http.StatusOK)
+	var checkout checkoutData
+	decodeJSON(t, checkoutResponse.Data, &checkout)
+	if checkout.Payment.Provider != "stripe" || checkout.Payment.IsMock ||
+		checkout.Payment.Reference == "" || len(checkout.OrderIDs) != 1 {
+		t.Fatalf("unexpected Stripe checkout session: %+v", checkout)
+	}
+
+	client := stripe.NewClient(secretKey)
+	confirmed, err := client.V1PaymentIntents.Confirm(
+		t.Context(), checkout.Payment.Reference,
+		&stripe.PaymentIntentConfirmParams{
+			PaymentMethod: stripe.String("pm_card_visa"),
+			ReturnURL:     stripe.String("https://example.com/payments/return"),
+		},
+	)
+	if err != nil {
+		t.Fatalf("confirm Stripe test-mode checkout: %v", err)
+	}
+	paymentPayload, paymentSignature := signedStripeEvent(t, webhookSecret, map[string]any{
+		"id": "evt_local_payment_" + checkout.CheckoutID, "object": "event",
+		"type": "payment_intent.succeeded", "api_version": stripe.APIVersion,
+		"data": map[string]any{"object": map[string]any{
+			"id": confirmed.ID, "object": "payment_intent", "amount": confirmed.Amount,
+			"currency": string(confirmed.Currency), "status": "succeeded",
+		}},
+	})
+	if status := server.postStripeWebhook(t, paymentPayload, paymentSignature); status != http.StatusOK {
+		t.Fatalf("payment webhook status = %d, want 200", status)
+	}
+
+	orderPath := "/api/v1/seller/orders/" + checkout.OrderIDs[0] + "/fulfillment"
+	for _, body := range []map[string]any{
+		{"status": model.OrderStatusProcessing},
+		{"status": model.OrderStatusShipped, "tracking_carrier": "Integration Express", "tracking_number": "TRACK-42"},
+		{"status": model.OrderStatusDelivered},
+	} {
+		requireSuccess(t, server.request(t, http.MethodPut, orderPath, seller.Token, "", body), http.StatusOK)
+	}
+	refundResponse := server.request(
+		t, http.MethodPost, "/api/v1/orders/"+checkout.OrderIDs[0]+"/refund-requests",
+		customer.Token, "", map[string]any{
+			"reason": "The delivered integration item arrived damaged and unusable.",
+		},
+	)
+	requireSuccess(t, refundResponse, http.StatusCreated)
+	var refundRequest model.RefundRequest
+	decodeJSON(t, refundResponse.Data, &refundRequest)
+	admin := login(t, server, testAdminEmail, testPassword)
+	requireSuccess(t, server.request(
+		t, http.MethodPut, "/api/v1/admin/refund-requests/"+refundRequest.ID.Hex(),
+		admin.Token, "", map[string]any{
+			"status": model.RefundStatusApprovedPendingProvider, "resolution": "Approved by integration test",
+		},
+	), http.StatusOK)
+	if err := server.database.Collection("refund_requests").FindOne(
+		t.Context(), bson.M{"_id": refundRequest.ID},
+	).Decode(&refundRequest); err != nil {
+		t.Fatalf("reload provider refund request: %v", err)
+	}
+	if refundRequest.ProviderRefundID == "" {
+		t.Fatalf("provider refund identity was not stored: %+v", refundRequest)
+	}
+	refundPayload, refundSignature := signedStripeEvent(t, webhookSecret, map[string]any{
+		"id": "evt_local_refund_" + refundRequest.ID.Hex(), "object": "event",
+		"type": "refund.updated", "api_version": stripe.APIVersion,
+		"data": map[string]any{"object": map[string]any{
+			"id": refundRequest.ProviderRefundID, "object": "refund",
+			"amount": refundRequest.AmountSatang, "currency": refundRequest.Currency,
+			"payment_intent": refundRequest.PaymentReference, "status": "succeeded",
+			"metadata": map[string]string{"refund_request_id": refundRequest.ID.Hex()},
+		}},
+	})
+	if status := server.postStripeWebhook(t, refundPayload, refundSignature); status != http.StatusOK {
+		t.Fatalf("refund webhook status = %d, want 200", status)
+	}
+	var order model.Order
+	orderID, err := model.IDFromHex(checkout.OrderIDs[0])
+	if err != nil {
+		t.Fatalf("parse Stripe order ID: %v", err)
+	}
+	if err := server.database.Collection("orders").FindOne(
+		t.Context(), bson.M{"_id": orderID},
+	).Decode(&order); err != nil {
+		t.Fatalf("reload refunded order: %v", err)
+	}
+	if err := server.database.Collection("refund_requests").FindOne(
+		t.Context(), bson.M{"_id": refundRequest.ID},
+	).Decode(&refundRequest); err != nil {
+		t.Fatalf("reload completed refund: %v", err)
+	}
+	if order.Status != model.OrderStatusRefunded || order.PaymentStatus != model.PaymentStatusRefunded ||
+		refundRequest.Status != model.RefundStatusCompleted || refundRequest.CompletedAt == nil {
+		t.Fatalf("Stripe refund was not fully reconciled: order=%+v refund=%+v", order, refundRequest)
+	}
+}
+
+func TestAuthenticationAndAuthorizationContract(t *testing.T) {
+	server := newIntegrationServer(t)
+
+	invalid := server.request(t, http.MethodPost, "/api/v1/auth/register", "", "", map[string]any{})
+	requireError(t, invalid, http.StatusBadRequest, "validation_error")
+	var fields map[string]string
+	decodeJSON(t, invalid.Error, &fields)
+	for _, field := range []string{
+		"name", "lastname", "age", "gender", "email", "address", "password", "confirm_password",
+	} {
+		if fields[field] == "" {
+			t.Fatalf("validation error missing %q: %s", field, invalid.body)
+		}
+	}
+
+	registration := map[string]any{
+		"name": "Contract", "lastname": "Customer", "age": 28,
+		"gender": "Other", "email": "contract.customer@example.com",
+		"address": "Bangkok", "password": testPassword,
+		"confirm_password": testPassword,
+	}
+	created := server.request(t, http.MethodPost, "/api/v1/auth/register", "", "", registration)
+	requireSuccess(t, created, http.StatusCreated)
+	var registered model.User
+	decodeJSON(t, created.Data, &registered)
+	if registered.ID.IsZero() || registered.Email != "contract.customer@example.com" {
+		t.Fatalf("unexpected registered user: %+v", registered)
+	}
+	if len(registered.Role) != 1 || registered.Role[0] != "customer" {
+		t.Fatalf("unexpected registration role: %v", registered.Role)
+	}
+	assertSensitiveFieldsAbsent(t, created.Data)
+
+	duplicate := server.request(t, http.MethodPost, "/api/v1/auth/register", "", "", registration)
+	requireError(t, duplicate, http.StatusConflict, "conflict")
+
+	session := login(t, server, "contract.customer@example.com", testPassword)
+	if session.Token == "" || session.RefreshToken == "" {
+		t.Fatal("login response did not include both access and refresh tokens")
+	}
+	me := server.request(t, http.MethodGet, "/api/v1/users/me", session.Token, "", nil)
+	requireSuccess(t, me, http.StatusOK)
+	assertSensitiveFieldsAbsent(t, me.Data)
+
+	refreshed := server.request(t, http.MethodPost, "/api/v1/auth/refresh", "", "", map[string]any{
+		"refresh_token": session.RefreshToken,
+	})
+	requireSuccess(t, refreshed, http.StatusOK)
+	var rotated sessionData
+	decodeJSON(t, refreshed.Data, &rotated)
+	if rotated.RefreshToken == "" || rotated.RefreshToken == session.RefreshToken {
+		t.Fatal("refresh token was not rotated")
+	}
+
+	logout := server.request(t, http.MethodPost, "/api/v1/auth/logout", "", "", map[string]any{
+		"refresh_token": rotated.RefreshToken,
+	})
+	requireSuccess(t, logout, http.StatusOK)
+	revoked := server.request(t, http.MethodPost, "/api/v1/auth/refresh", "", "", map[string]any{
+		"refresh_token": rotated.RefreshToken,
+	})
+	requireError(t, revoked, http.StatusUnauthorized, "unauthorized")
+
+	missingToken := server.request(t, http.MethodGet, "/api/v1/users/me", "", "", nil)
+	requireError(t, missingToken, http.StatusUnauthorized, "unauthorized")
+	adminDenied := server.request(t, http.MethodGet, "/api/v1/admin/stats", session.Token, "", nil)
+	requireError(t, adminDenied, http.StatusForbidden, "forbidden")
+	sellerDenied := server.request(t, http.MethodPost, "/api/v1/products", session.Token, "", validProduct("Denied", 10))
+	requireError(t, sellerDenied, http.StatusForbidden, "forbidden")
+
+	admin := login(t, server, testAdminEmail, testPassword)
+	ban := server.request(
+		t,
+		http.MethodPut,
+		"/api/v1/admin/users/"+registered.ID.Hex()+"/ban",
+		admin.Token,
+		"",
+		map[string]any{"banned": true},
+	)
+	requireSuccess(t, ban, http.StatusOK)
+	activeTokenDenied := server.request(t, http.MethodGet, "/api/v1/users/me", session.Token, "", nil)
+	requireError(t, activeTokenDenied, http.StatusForbidden, "forbidden")
+	bannedLogin := server.request(t, http.MethodPost, "/api/v1/auth/login", "", "", map[string]any{
+		"email": "contract.customer@example.com", "password": testPassword,
+	})
+	requireError(t, bannedLogin, http.StatusForbidden, "forbidden")
+}
+
+func TestProductCartCheckoutAndOrderWorkflow(t *testing.T) {
+	server := newIntegrationServer(t)
+	seller := login(t, server, testSellerEmail, testPassword)
+	customer := login(t, server, testCustomerEmail, testPassword)
+
+	first := createProduct(t, server, seller.Token, validProduct("Integration Keyboard", 99.50))
+	secondDraft := validProduct("Integration Mouse", 49.25)
+	secondDraft["stock"] = 5
+	second := createProduct(t, server, seller.Token, secondDraft)
+	if first.PriceSatang != 9950 || second.PriceSatang != 4925 {
+		t.Fatalf("prices were not canonicalized to satang: %d, %d", first.PriceSatang, second.PriceSatang)
+	}
+
+	pageResponse := server.request(
+		t,
+		http.MethodGet,
+		"/api/v1/products?page=1&limit=1&sort=price_asc",
+		"",
+		"",
+		nil,
+	)
+	requireSuccess(t, pageResponse, http.StatusOK)
+	var page model.ProductPage
+	decodeJSON(t, pageResponse.Data, &page)
+	if len(page.Items) != 1 || page.Items[0].ID != second.ID {
+		t.Fatalf("price pagination returned unexpected items: %+v", page.Items)
+	}
+	if page.Meta.Page != 1 || page.Meta.Limit != 1 || page.Meta.Total != 2 ||
+		page.Meta.TotalPages != 2 || !page.Meta.HasNext || page.Meta.HasPrevious {
+		t.Fatalf("unexpected pagination metadata: %+v", page.Meta)
+	}
+
+	invalidRange := server.request(
+		t,
+		http.MethodGet,
+		"/api/v1/products?min_price=100&max_price=10",
+		"",
+		"",
+		nil,
+	)
+	requireError(t, invalidRange, http.StatusBadRequest, "validation_error")
+
+	invalidCart := server.request(t, http.MethodPost, "/api/v1/cart/add", customer.Token, "", map[string]any{
+		"product_id": first.ID.Hex(), "quantity": 0,
+	})
+	requireError(t, invalidCart, http.StatusBadRequest, "validation_error")
+	added := server.request(t, http.MethodPost, "/api/v1/cart/add", customer.Token, "", map[string]any{
+		"product_id": first.ID.Hex(), "quantity": 2,
+	})
+	requireSuccess(t, added, http.StatusOK)
+	var cart model.Cart
+	decodeJSON(t, added.Data, &cart)
+	if len(cart.Items) != 1 || cart.Items[0].Quantity != 2 || cart.Items[0].PriceSatang != 9950 {
+		t.Fatalf("unexpected cart after add: %+v", cart)
+	}
+	updated := server.request(t, http.MethodPut, "/api/v1/cart/update", customer.Token, "", map[string]any{
+		"product_id": first.ID.Hex(), "quantity": 3,
+	})
+	requireSuccess(t, updated, http.StatusOK)
+	decodeJSON(t, updated.Data, &cart)
+	if len(cart.Items) != 1 || cart.Items[0].Quantity != 3 {
+		t.Fatalf("unexpected cart after update: %+v", cart)
+	}
+
+	missingKey := server.request(t, http.MethodPost, "/api/v1/cart/checkout", customer.Token, "", map[string]any{})
+	requireError(t, missingKey, http.StatusBadRequest, "validation_error")
+	const checkoutKey = "integration-checkout-order-0001"
+	checkoutResponse := server.request(
+		t,
+		http.MethodPost,
+		"/api/v1/cart/checkout",
+		customer.Token,
+		checkoutKey,
+		map[string]any{},
+	)
+	requireSuccess(t, checkoutResponse, http.StatusOK)
+	var checkout checkoutData
+	decodeJSON(t, checkoutResponse.Data, &checkout)
+	if checkout.CheckoutID == "" || checkout.OrdersCreated != 1 || len(checkout.OrderIDs) != 1 {
+		t.Fatalf("unexpected checkout identifiers: %+v", checkout)
+	}
+	if !checkout.Payment.IsMock || checkout.Payment.Provider != "mock" || checkout.Payment.Reference == "" {
+		t.Fatalf("unexpected payment session: %+v", checkout.Payment)
+	}
+	if checkout.Cart == nil || len(checkout.Cart.Items) != 0 {
+		t.Fatalf("checked-out items were not removed from cart: %+v", checkout.Cart)
+	}
+	pendingStatusResponse := server.request(
+		t,
+		http.MethodGet,
+		"/api/v1/orders/"+checkout.OrderIDs[0]+"/checkout-status",
+		customer.Token,
+		"",
+		nil,
+	)
+	requireSuccess(t, pendingStatusResponse, http.StatusOK)
+	var pendingStatus model.CheckoutInventoryStatus
+	decodeJSON(t, pendingStatusResponse.Data, &pendingStatus)
+	if pendingStatus.PaymentStatus != model.PaymentStatusPending ||
+		pendingStatus.ReservationStatus != model.StockReservationReserved ||
+		len(pendingStatus.Reservations) != 1 {
+		t.Fatalf("unexpected pending customer checkout status: %+v", pendingStatus)
+	}
+	checkoutID, err := model.IDFromHex(checkout.CheckoutID)
+	if err != nil {
+		t.Fatalf("parse checkout id: %v", err)
+	}
+	var reserved model.StockReservation
+	if err := server.database.Collection("stock_reservations").FindOne(
+		t.Context(),
+		bson.M{"checkout_id": checkoutID},
+	).Decode(&reserved); err != nil {
+		t.Fatalf("find stock reservation: %v", err)
+	}
+	if reserved.Status != model.StockReservationReserved || reserved.Quantity != 3 || reserved.ExpiresAt.IsZero() {
+		t.Fatalf("unexpected active stock reservation: %+v", reserved)
+	}
+
+	confirm := server.request(t, http.MethodPost, "/api/v1/payments/mock/confirm", customer.Token, "", map[string]any{
+		"reference": checkout.Payment.Reference,
+	})
+	requireSuccess(t, confirm, http.StatusOK)
+	paidStatusResponse := server.request(
+		t,
+		http.MethodGet,
+		"/api/v1/orders/"+checkout.OrderIDs[0]+"/checkout-status",
+		customer.Token,
+		"",
+		nil,
+	)
+	requireSuccess(t, paidStatusResponse, http.StatusOK)
+	var paidStatus model.CheckoutInventoryStatus
+	decodeJSON(t, paidStatusResponse.Data, &paidStatus)
+	if paidStatus.PaymentStatus != model.PaymentStatusPaid ||
+		paidStatus.ReservationStatus != model.StockReservationCommitted {
+		t.Fatalf("unexpected paid customer checkout status: %+v", paidStatus)
+	}
+	if err := server.database.Collection("stock_reservations").FindOne(
+		t.Context(),
+		bson.M{"checkout_id": checkoutID},
+	).Decode(&reserved); err != nil {
+		t.Fatalf("reload stock reservation: %v", err)
+	}
+	if reserved.Status != model.StockReservationCommitted || reserved.PurgeAt == nil {
+		t.Fatalf("unexpected committed stock reservation: %+v", reserved)
+	}
+
+	ordersResponse := server.request(t, http.MethodGet, "/api/v1/orders", customer.Token, "", nil)
+	requireSuccess(t, ordersResponse, http.StatusOK)
+	var orders []model.Order
+	decodeJSON(t, ordersResponse.Data, &orders)
+	if len(orders) != 1 || orders[0].ID.Hex() != checkout.OrderIDs[0] {
+		t.Fatalf("unexpected customer orders: %+v", orders)
+	}
+	if orders[0].Status != model.OrderStatusPaid || orders[0].PaymentStatus != model.PaymentStatusPaid ||
+		orders[0].TotalSatang != 3*first.PriceSatang {
+		t.Fatalf("unexpected paid order contract: %+v", orders[0])
+	}
+	assertSensitiveFieldsAbsent(t, ordersResponse.Data)
+
+	detail := server.request(t, http.MethodGet, "/api/v1/orders/"+orders[0].ID.Hex(), customer.Token, "", nil)
+	requireSuccess(t, detail, http.StatusOK)
+	var orderDetail model.Order
+	decodeJSON(t, detail.Data, &orderDetail)
+	if orderDetail.ID != orders[0].ID || len(orderDetail.Items) != 1 {
+		t.Fatalf("unexpected order detail: %+v", orderDetail)
+	}
+
+	otherRegistration := registerCustomer(t, server, "other.customer@example.com")
+	other := login(t, server, otherRegistration.Email, testPassword)
+	otherDenied := server.request(t, http.MethodGet, "/api/v1/orders/"+orders[0].ID.Hex(), other.Token, "", nil)
+	requireError(t, otherDenied, http.StatusNotFound, "not_found")
+
+	sellerOrders := server.request(t, http.MethodGet, "/api/v1/seller/orders", seller.Token, "", nil)
+	requireSuccess(t, sellerOrders, http.StatusOK)
+	var sellerOrderList []model.Order
+	decodeJSON(t, sellerOrders.Data, &sellerOrderList)
+	if len(sellerOrderList) != 1 || sellerOrderList[0].ID != orders[0].ID {
+		t.Fatalf("unexpected seller orders: %+v", sellerOrderList)
+	}
+	movementResponse := server.request(
+		t,
+		http.MethodGet,
+		"/api/v1/seller/inventory-movements",
+		seller.Token,
+		"",
+		nil,
+	)
+	requireSuccess(t, movementResponse, http.StatusOK)
+	var movementPage model.InventoryMovementPage
+	decodeJSON(t, movementResponse.Data, &movementPage)
+	if len(movementPage.Items) != 2 ||
+		movementPage.Items[0].Type != model.InventoryMovementCommitted ||
+		movementPage.Items[1].Type != model.InventoryMovementReserved {
+		t.Fatalf("unexpected seller inventory ledger: %+v", movementPage)
+	}
+	customerSellerDenied := server.request(t, http.MethodGet, "/api/v1/seller/orders", customer.Token, "", nil)
+	requireError(t, customerSellerDenied, http.StatusForbidden, "forbidden")
+	fulfillment := server.request(
+		t,
+		http.MethodPut,
+		"/api/v1/seller/orders/"+orders[0].ID.Hex()+"/fulfillment",
+		seller.Token,
+		"",
+		map[string]any{"status": model.OrderStatusProcessing},
+	)
+	requireSuccess(t, fulfillment, http.StatusOK)
+
+	replayed := server.request(
+		t,
+		http.MethodPost,
+		"/api/v1/cart/checkout",
+		customer.Token,
+		checkoutKey,
+		map[string]any{},
+	)
+	requireSuccess(t, replayed, http.StatusOK)
+	var replayedCheckout checkoutData
+	decodeJSON(t, replayed.Data, &replayedCheckout)
+	if replayedCheckout.CheckoutID != checkout.CheckoutID ||
+		len(replayedCheckout.OrderIDs) != 1 || replayedCheckout.OrderIDs[0] != checkout.OrderIDs[0] {
+		t.Fatalf("idempotent checkout returned a different result: %+v", replayedCheckout)
+	}
+
+	productDetail := server.request(t, http.MethodGet, "/api/v1/products/"+first.ID.Hex(), "", "", nil)
+	requireSuccess(t, productDetail, http.StatusOK)
+	var stocked model.Product
+	decodeJSON(t, productDetail.Data, &stocked)
+	if stocked.Stock != 7 {
+		t.Fatalf("stock reservation mismatch: got %d, want 7", stocked.Stock)
+	}
+}
+
+func TestAdminWorkflowPaginationAndAuditContract(t *testing.T) {
+	server := newIntegrationServer(t)
+	seller := login(t, server, testSellerEmail, testPassword)
+	customer := login(t, server, testCustomerEmail, testPassword)
+	admin := login(t, server, testAdminEmail, testPassword)
+	product, order := createPaidOrder(t, server, seller, customer, "Admin Contract Product")
+
+	customerDenied := server.request(t, http.MethodGet, "/api/v1/admin/stats", customer.Token, "", nil)
+	requireError(t, customerDenied, http.StatusForbidden, "forbidden")
+
+	statsResponse := server.request(t, http.MethodGet, "/api/v1/admin/stats", admin.Token, "", nil)
+	requireSuccess(t, statsResponse, http.StatusOK)
+	var stats struct {
+		TotalUsers    int     `json:"total_users"`
+		TotalProducts int     `json:"total_products"`
+		TotalOrders   int     `json:"total_orders"`
+		TotalRevenue  float64 `json:"total_revenue"`
+	}
+	decodeJSON(t, statsResponse.Data, &stats)
+	if stats.TotalUsers < 3 || stats.TotalProducts != 1 || stats.TotalOrders != 1 || stats.TotalRevenue <= 0 {
+		t.Fatalf("unexpected admin stats: %+v", stats)
+	}
+	now := time.Now().UTC()
+	checkoutID := model.NewID()
+	reservation := model.StockReservation{
+		ID: model.NewID(), CheckoutID: checkoutID, UserID: customer.User.ID,
+		SellerID: seller.User.ID, ProductID: product.ID, ProductName: product.Name,
+		Quantity: 1, Status: model.StockReservationReserved,
+		ExpiresAt: now.Add(-10 * time.Minute), CreatedAt: now.Add(-25 * time.Minute),
+		UpdatedAt: now.Add(-25 * time.Minute),
+	}
+	if _, err := server.database.Collection("stock_reservations").InsertOne(
+		t.Context(), reservation,
+	); err != nil {
+		t.Fatalf("insert stuck reservation fixture: %v", err)
+	}
+	if _, err := server.database.Collection("checkout_requests").InsertOne(
+		t.Context(),
+		model.CheckoutRequest{
+			ID: checkoutID, UserID: customer.User.ID, Key: "stuck-reservation-fixture",
+			Fingerprint: "fixture", OrderIDs: []model.ID{model.NewID()}, OrderCount: 1,
+			TotalSatang: 100, PaymentStatus: model.PaymentStatusPending,
+			ExpiresAt: reservation.ExpiresAt, CreatedAt: reservation.CreatedAt,
+			UpdatedAt: reservation.UpdatedAt,
+		},
+	); err != nil {
+		t.Fatalf("insert stuck checkout fixture: %v", err)
+	}
+	issuesResponse := server.request(
+		t,
+		http.MethodGet,
+		"/api/v1/admin/operations/reservations",
+		admin.Token,
+		"",
+		nil,
+	)
+	requireSuccess(t, issuesResponse, http.StatusOK)
+	var issues model.AdminStockReservationPage
+	decodeJSON(t, issuesResponse.Data, &issues)
+	if len(issues.Items) != 1 || issues.Items[0].Issue != "stuck" ||
+		issues.Items[0].PaymentStatus != model.PaymentStatusPending {
+		t.Fatalf("unexpected admin reservation issues: %+v", issues)
+	}
+
+	usersResponse := server.request(t, http.MethodGet, "/api/v1/admin/users", admin.Token, "", nil)
+	requireSuccess(t, usersResponse, http.StatusOK)
+	var users []model.User
+	decodeJSON(t, usersResponse.Data, &users)
+	if len(users) < 3 {
+		t.Fatalf("expected seeded users, got %d", len(users))
+	}
+	assertSensitiveFieldsAbsent(t, usersResponse.Data)
+
+	pageResponse := server.request(
+		t,
+		http.MethodGet,
+		"/api/v1/admin/operations/orders?page=1&limit=1&status=paid&payment_status=paid",
+		admin.Token,
+		"",
+		nil,
+	)
+	requireSuccess(t, pageResponse, http.StatusOK)
+	var page model.AdminOrderPage
+	decodeJSON(t, pageResponse.Data, &page)
+	if len(page.Items) != 1 || page.Items[0].ID != order.ID || page.Meta.Total != 1 ||
+		page.Meta.Page != 1 || page.Meta.Limit != 1 || page.Meta.TotalPages != 1 {
+		t.Fatalf("unexpected admin order page: %+v", page)
+	}
+	assertSensitiveFieldsAbsent(t, pageResponse.Data)
+
+	invalidFilter := server.request(
+		t,
+		http.MethodGet,
+		"/api/v1/admin/operations/orders?status=not-a-status",
+		admin.Token,
+		"",
+		nil,
+	)
+	requireError(t, invalidFilter, http.StatusBadRequest, "bad_request")
+	summary := server.request(t, http.MethodGet, "/api/v1/admin/operations/summary", admin.Token, "", nil)
+	requireSuccess(t, summary, http.StatusOK)
+	var summaryData model.AdminOperationsSummary
+	decodeJSON(t, summary.Data, &summaryData)
+	if summaryData.Orders.Total != 1 || summaryData.Orders.PaidGMVSatang != order.TotalSatang {
+		t.Fatalf("unexpected operations summary: %+v", summaryData)
+	}
+
+	createAdmin := server.request(t, http.MethodPost, "/api/v1/admin/admin-accounts", admin.Token, "", map[string]any{
+		"name": "Delegated", "lastname": "Admin", "email": "delegated.admin@example.com",
+		"password": "AdminPassword123",
+	})
+	requireSuccess(t, createAdmin, http.StatusCreated)
+	var delegatedUser model.User
+	decodeJSON(t, createAdmin.Data, &delegatedUser)
+	if len(delegatedUser.Role) != 1 || delegatedUser.Role[0] != "admin" {
+		t.Fatalf("delegated admin received unexpected roles: %v", delegatedUser.Role)
+	}
+	assertSensitiveFieldsAbsent(t, createAdmin.Data)
+	delegated := login(t, server, delegatedUser.Email, "AdminPassword123")
+	managerDenied := server.request(t, http.MethodPost, "/api/v1/admin/admin-accounts", delegated.Token, "", map[string]any{
+		"name": "Nested", "lastname": "Admin", "email": "nested.admin@example.com",
+		"password": "AdminPassword123",
+	})
+	requireError(t, managerDenied, http.StatusForbidden, "forbidden")
+
+	selfBan := server.request(
+		t,
+		http.MethodPut,
+		"/api/v1/admin/users/"+admin.User.ID.Hex()+"/ban",
+		admin.Token,
+		"",
+		map[string]any{"banned": true},
+	)
+	requireError(t, selfBan, http.StatusForbidden, "forbidden")
+
+	banCustomer := server.request(
+		t,
+		http.MethodPut,
+		"/api/v1/admin/users/"+customer.User.ID.Hex()+"/ban",
+		admin.Token,
+		"",
+		map[string]any{"banned": true},
+	)
+	requireSuccess(t, banCustomer, http.StatusOK)
+	bannedToken := server.request(t, http.MethodGet, "/api/v1/orders", customer.Token, "", nil)
+	requireError(t, bannedToken, http.StatusForbidden, "forbidden")
+
+	audit := server.request(
+		t,
+		http.MethodGet,
+		"/api/v1/admin/audit-logs?page=1&limit=10&reference="+banCustomer.RequestID,
+		admin.Token,
+		"",
+		nil,
+	)
+	requireSuccess(t, audit, http.StatusOK)
+	var auditPage model.AdminAuditPage
+	decodeJSON(t, audit.Data, &auditPage)
+	if len(auditPage.Items) != 1 || auditPage.Items[0].Action != "user.ban_changed" ||
+		auditPage.Items[0].RequestID != banCustomer.RequestID {
+		t.Fatalf("unexpected correlated audit page: %+v", auditPage)
+	}
+
+	deleted := server.request(
+		t,
+		http.MethodDelete,
+		"/api/v1/admin/products/"+product.ID.Hex(),
+		admin.Token,
+		"",
+		nil,
+	)
+	requireSuccess(t, deleted, http.StatusOK)
+	missingProduct := server.request(t, http.MethodGet, "/api/v1/products/"+product.ID.Hex(), "", "", nil)
+	requireError(t, missingProduct, http.StatusNotFound, "not_found")
+}
+
+func TestConcurrentCheckoutsCannotOversell(t *testing.T) {
+	server := newIntegrationServer(t)
+	seller := login(t, server, testSellerEmail, testPassword)
+	draft := validProduct("Single Stock Concurrency Product", 125)
+	draft["stock"] = 1
+	product := createProduct(t, server, seller.Token, draft)
+
+	customerEmails := []string{
+		"concurrent.one@example.com",
+		"concurrent.two@example.com",
+	}
+	sessions := make([]sessionData, 0, len(customerEmails))
+	for _, email := range customerEmails {
+		user := registerCustomer(t, server, email)
+		session := login(t, server, user.Email, testPassword)
+		added := server.request(
+			t,
+			http.MethodPost,
+			"/api/v1/cart/add",
+			session.Token,
+			"",
+			map[string]any{"product_id": product.ID.Hex(), "quantity": 1},
+		)
+		requireSuccess(t, added, http.StatusOK)
+		sessions = append(sessions, session)
+	}
+
+	start := make(chan struct{})
+	type concurrentResult struct {
+		response apiResponse
+		err      error
+	}
+	responses := make(chan concurrentResult, len(sessions))
+	for index, session := range sessions {
+		index, session := index, session
+		go func() {
+			<-start
+			response, err := server.concurrentRequest(
+				t.Context(),
+				http.MethodPost,
+				"/api/v1/cart/checkout",
+				session.Token,
+				fmt.Sprintf("concurrent-checkout-%d", index+1),
+				map[string]any{},
+			)
+			responses <- concurrentResult{response: response, err: err}
+		}()
+	}
+	close(start)
+	successes := 0
+	stockFailures := 0
+	for range sessions {
+		result := <-responses
+		if result.err != nil {
+			t.Fatalf("concurrent checkout request: %v", result.err)
+		}
+		response := result.response
+		switch response.status {
+		case http.StatusOK:
+			successes++
+		case http.StatusBadRequest:
+			if response.Code == "bad_request" {
+				stockFailures++
+			}
+		default:
+			t.Fatalf("unexpected concurrent checkout response: %d %s", response.status, response.body)
+		}
+	}
+	if successes != 1 || stockFailures != 1 {
+		t.Fatalf("concurrent results: successes=%d stock_failures=%d", successes, stockFailures)
+	}
+	var stored model.Product
+	if err := server.database.Collection("products").FindOne(
+		t.Context(), bson.M{"_id": product.ID},
+	).Decode(&stored); err != nil {
+		t.Fatalf("reload concurrent product: %v", err)
+	}
+	if stored.Stock != 0 {
+		t.Fatalf("oversold product stock: got %d, want 0", stored.Stock)
+	}
+	reservationCount, err := server.database.Collection("stock_reservations").CountDocuments(
+		t.Context(), bson.M{"product_id": product.ID},
+	)
+	if err != nil {
+		t.Fatalf("count concurrent reservations: %v", err)
+	}
+	if reservationCount != 1 {
+		t.Fatalf("reservation count = %d, want 1", reservationCount)
+	}
+}
+
+func TestColdStartWorkersRecoverExpiredCheckout(t *testing.T) {
+	server := newIntegrationServer(t)
+	seller := login(t, server, testSellerEmail, testPassword)
+	draft := validProduct("Cold Start Recovery Product", 149)
+	draft["stock"] = 1
+	product := createProduct(t, server, seller.Token, draft)
+	customerUser := registerCustomer(t, server, "cold.start.customer@example.com")
+	customer := login(t, server, customerUser.Email, testPassword)
+	added := server.request(t, http.MethodPost, "/api/v1/cart/add", customer.Token, "", map[string]any{
+		"product_id": product.ID.Hex(), "quantity": 1,
+	})
+	requireSuccess(t, added, http.StatusOK)
+	checkoutResponse := server.request(
+		t,
+		http.MethodPost,
+		"/api/v1/cart/checkout",
+		customer.Token,
+		"cold-start-recovery-0001",
+		map[string]any{},
+	)
+	requireSuccess(t, checkoutResponse, http.StatusOK)
+	var checkout checkoutData
+	decodeJSON(t, checkoutResponse.Data, &checkout)
+	checkoutID, err := model.IDFromHex(checkout.CheckoutID)
+	if err != nil {
+		t.Fatalf("parse recovery checkout id: %v", err)
+	}
+	orderID, err := model.IDFromHex(checkout.OrderIDs[0])
+	if err != nil {
+		t.Fatalf("parse recovery order id: %v", err)
+	}
+	expiredAt := time.Now().UTC().Add(-time.Minute)
+	if _, err := server.database.Collection("checkout_requests").UpdateOne(
+		t.Context(),
+		bson.M{"_id": checkoutID},
+		bson.M{"$set": bson.M{"expires_at": expiredAt}},
+	); err != nil {
+		t.Fatalf("expire recovery checkout fixture: %v", err)
+	}
+	if _, err := server.database.Collection("stock_reservations").UpdateMany(
+		t.Context(),
+		bson.M{"checkout_id": checkoutID},
+		bson.M{"$set": bson.M{"expires_at": expiredAt}},
+	); err != nil {
+		t.Fatalf("expire recovery reservation fixture: %v", err)
+	}
+
+	workerCtx, stopWorkers := context.WithCancel(t.Context())
+	var workerGroup sync.WaitGroup
+	for _, worker := range server.workers {
+		workerGroup.Add(1)
+		go func(run func(context.Context)) {
+			defer workerGroup.Done()
+			run(workerCtx)
+		}(worker)
+	}
+	defer func() {
+		stopWorkers()
+		workerGroup.Wait()
+	}()
+
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		var reservation model.StockReservation
+		reservationErr := server.database.Collection("stock_reservations").FindOne(
+			t.Context(),
+			bson.M{"checkout_id": checkoutID},
+		).Decode(&reservation)
+		var storedProduct model.Product
+		productErr := server.database.Collection("products").FindOne(
+			t.Context(),
+			bson.M{"_id": product.ID},
+		).Decode(&storedProduct)
+		if reservationErr == nil && productErr == nil &&
+			reservation.Status == model.StockReservationReleased && storedProduct.Stock == 1 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf(
+				"cold-start recovery timed out: reservation=%+v reservation_err=%v stock=%d product_err=%v",
+				reservation,
+				reservationErr,
+				storedProduct.Stock,
+				productErr,
+			)
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
+
+	var storedCheckout model.CheckoutRequest
+	if err := server.database.Collection("checkout_requests").FindOne(
+		t.Context(),
+		bson.M{"_id": checkoutID},
+	).Decode(&storedCheckout); err != nil {
+		t.Fatalf("reload recovered checkout: %v", err)
+	}
+	var storedOrder model.Order
+	if err := server.database.Collection("orders").FindOne(
+		t.Context(),
+		bson.M{"_id": orderID},
+	).Decode(&storedOrder); err != nil {
+		t.Fatalf("reload recovered order: %v", err)
+	}
+	if storedCheckout.PaymentStatus != model.PaymentStatusFailed ||
+		storedOrder.PaymentStatus != model.PaymentStatusFailed ||
+		storedOrder.Status != model.OrderStatusCancelled {
+		t.Fatalf("cold-start payment state was not reconciled: checkout=%+v order=%+v", storedCheckout, storedOrder)
+	}
+}
+
+func newIntegrationServer(t *testing.T) *integrationServer {
+	return newIntegrationServerWithConfig(t, nil)
+}
+
+func newIntegrationServerWithConfig(
+	t *testing.T,
+	configure func(*config.Config),
+) *integrationServer {
+	t.Helper()
+	uri := strings.TrimSpace(os.Getenv("MONGO_TEST_URI"))
+	if uri == "" {
+		t.Skip("MONGO_TEST_URI is not set; use scripts/test-integration.ps1")
+	}
+
+	gin.SetMode(gin.TestMode)
+	databaseName := fmt.Sprintf("ecommerce_it_%d", time.Now().UnixNano())
+	mongoDB, err := db.Connect(uri, databaseName, 20, 1)
+	if err != nil {
+		t.Fatalf("connect to integration MongoDB: %v", err)
+	}
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+		if err := mongoDB.Database.Drop(ctx); err != nil {
+			t.Errorf("drop integration database %s: %v", databaseName, err)
+		}
+		if err := mongoDB.Client.Disconnect(ctx); err != nil {
+			t.Errorf("disconnect integration MongoDB: %v", err)
+		}
+	})
+
+	migrationCtx, cancelMigration := context.WithTimeout(t.Context(), 45*time.Second)
+	defer cancelMigration()
+	if err := db.RunMigrations(migrationCtx, mongoDB.Database); err != nil {
+		t.Fatalf("run integration migrations: %v", err)
+	}
+
+	cfg := config.Config{
+		AppEnv:             "test",
+		MongoURI:           uri,
+		MongoDB:            databaseName,
+		JWTSecret:          "integration-test-secret-not-for-production",
+		MongoMaxPool:       20,
+		MongoMinPool:       1,
+		RequestTimeout:     10 * time.Second,
+		RateLimitRPS:       10_000,
+		RateLimitBurst:     10_000,
+		AccessTokenTTL:     15 * time.Minute,
+		RefreshTokenTTL:    24 * time.Hour,
+		SeedDemoData:       true,
+		AllowedOrigins:     []string{"http://localhost:4200"},
+		PaymentProvider:    "mock",
+		ServiceName:        "ecommerce-backend-integration",
+		ServiceVersion:     "integration",
+		MarketplaceBaseURL: "http://localhost:4200",
+	}
+	if configure != nil {
+		configure(&cfg)
+	}
+	application, err := app.New(cfg, mongoDB)
+	if err != nil {
+		t.Fatalf("build integration application: %v", err)
+	}
+	httpServer := httptest.NewServer(application.Handler)
+	t.Cleanup(httpServer.Close)
+	return &integrationServer{
+		url:      httpServer.URL,
+		client:   &http.Client{Timeout: 15 * time.Second},
+		database: mongoDB.Database,
+		workers:  application.Workers,
+	}
+}
+
+func (s *integrationServer) postStripeWebhook(
+	t *testing.T,
+	payload []byte,
+	signature string,
+) int {
+	t.Helper()
+	req, err := http.NewRequestWithContext(
+		t.Context(), http.MethodPost, s.url+"/api/v1/payments/stripe/webhook",
+		bytes.NewReader(payload),
+	)
+	if err != nil {
+		t.Fatalf("build Stripe webhook request: %v", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Stripe-Signature", signature)
+	response, err := s.client.Do(req)
+	if err != nil {
+		t.Fatalf("execute Stripe webhook request: %v", err)
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(response.Body)
+		t.Logf("Stripe webhook response: %s", body)
+	}
+	return response.StatusCode
+}
+
+func signedStripeEvent(t *testing.T, secret string, value any) ([]byte, string) {
+	t.Helper()
+	payload, err := json.Marshal(value)
+	if err != nil {
+		t.Fatalf("marshal Stripe event: %v", err)
+	}
+	signed := stripewebhook.GenerateTestSignedPayload(&stripewebhook.UnsignedPayload{
+		Payload: payload, Secret: secret,
+	})
+	return signed.Payload, signed.Header
+}
+
+func assertFindExplainUsesIndex(
+	t *testing.T,
+	database *mongo.Database,
+	collection string,
+	filter bson.M,
+	sort bson.D,
+	index string,
+) {
+	t.Helper()
+	find := bson.D{
+		{Key: "find", Value: collection},
+		{Key: "filter", Value: filter},
+		{Key: "hint", Value: index},
+		{Key: "limit", Value: int64(20)},
+	}
+	if len(sort) > 0 {
+		find = append(find, bson.E{Key: "sort", Value: sort})
+	}
+	var result struct {
+		QueryPlanner   bson.M `bson:"queryPlanner"`
+		ExecutionStats struct {
+			Returned     int64 `bson:"nReturned"`
+			KeysExamined int64 `bson:"totalKeysExamined"`
+			DocsExamined int64 `bson:"totalDocsExamined"`
+		} `bson:"executionStats"`
+	}
+	if err := database.RunCommand(t.Context(), bson.D{
+		{Key: "explain", Value: find},
+		{Key: "verbosity", Value: "executionStats"},
+	}).Decode(&result); err != nil {
+		t.Fatalf("explain %s with %s: %v", collection, index, err)
+	}
+	plan, err := bson.MarshalExtJSON(result.QueryPlanner, false, false)
+	if err != nil {
+		t.Fatalf("marshal %s query plan: %v", collection, err)
+	}
+	planText := string(plan)
+	if !strings.Contains(planText, `"indexName":"`+index+`"`) {
+		t.Fatalf("%s plan did not use %s: %s", collection, index, planText)
+	}
+	if strings.Contains(planText, `"stage":"COLLSCAN"`) {
+		t.Fatalf("%s plan contains COLLSCAN: %s", collection, planText)
+	}
+	t.Logf(
+		"%s uses %s: returned=%d keys_examined=%d docs_examined=%d",
+		collection,
+		index,
+		result.ExecutionStats.Returned,
+		result.ExecutionStats.KeysExamined,
+		result.ExecutionStats.DocsExamined,
+	)
+}
+
+func (s *integrationServer) request(
+	t *testing.T,
+	method string,
+	path string,
+	token string,
+	idempotencyKey string,
+	body any,
+) apiResponse {
+	t.Helper()
+	var reader io.Reader
+	if body != nil {
+		payload, err := json.Marshal(body)
+		if err != nil {
+			t.Fatalf("marshal request body: %v", err)
+		}
+		reader = bytes.NewReader(payload)
+	}
+	req, err := http.NewRequestWithContext(t.Context(), method, s.url+path, reader)
+	if err != nil {
+		t.Fatalf("build %s %s: %v", method, path, err)
+	}
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	if idempotencyKey != "" {
+		req.Header.Set("Idempotency-Key", idempotencyKey)
+	}
+	response, err := s.client.Do(req)
+	if err != nil {
+		t.Fatalf("execute %s %s: %v", method, path, err)
+	}
+	defer response.Body.Close()
+	payload, err := io.ReadAll(response.Body)
+	if err != nil {
+		t.Fatalf("read %s %s response: %v", method, path, err)
+	}
+	result := apiResponse{status: response.StatusCode, body: payload}
+	if err := json.Unmarshal(payload, &result.apiEnvelope); err != nil {
+		t.Fatalf("decode %s %s response (%d): %v\n%s", method, path, response.StatusCode, err, payload)
+	}
+	if result.RequestID == "" {
+		result.RequestID = response.Header.Get(adaptermiddleware.RequestIDHeader)
+	}
+	if result.TraceID == "" {
+		result.TraceID = response.Header.Get(adaptermiddleware.TraceIDHeader)
+	}
+	return result
+}
+
+func (s *integrationServer) concurrentRequest(
+	ctx context.Context,
+	method, path, token, idempotencyKey string,
+	body any,
+) (apiResponse, error) {
+	var reader io.Reader
+	if body != nil {
+		payload, err := json.Marshal(body)
+		if err != nil {
+			return apiResponse{}, fmt.Errorf("marshal request body: %w", err)
+		}
+		reader = bytes.NewReader(payload)
+	}
+	request, err := http.NewRequestWithContext(ctx, method, s.url+path, reader)
+	if err != nil {
+		return apiResponse{}, fmt.Errorf("build request: %w", err)
+	}
+	if body != nil {
+		request.Header.Set("Content-Type", "application/json")
+	}
+	request.Header.Set("Authorization", "Bearer "+token)
+	request.Header.Set("Idempotency-Key", idempotencyKey)
+	response, err := s.client.Do(request)
+	if err != nil {
+		return apiResponse{}, fmt.Errorf("execute request: %w", err)
+	}
+	defer response.Body.Close()
+	payload, err := io.ReadAll(response.Body)
+	if err != nil {
+		return apiResponse{}, fmt.Errorf("read response: %w", err)
+	}
+	result := apiResponse{status: response.StatusCode, body: payload}
+	if err := json.Unmarshal(payload, &result.apiEnvelope); err != nil {
+		return apiResponse{}, fmt.Errorf("decode response: %w", err)
+	}
+	return result, nil
+}
+
+func login(t *testing.T, server *integrationServer, email, password string) sessionData {
+	t.Helper()
+	response := server.request(t, http.MethodPost, "/api/v1/auth/login", "", "", map[string]any{
+		"email": email, "password": password,
+	})
+	requireSuccess(t, response, http.StatusOK)
+	var session sessionData
+	decodeJSON(t, response.Data, &session)
+	if session.Token == "" || session.User.ID.IsZero() {
+		t.Fatalf("invalid login DTO: %s", response.body)
+	}
+	assertSensitiveFieldsAbsent(t, response.Data)
+	return session
+}
+
+func registerCustomer(t *testing.T, server *integrationServer, email string) model.User {
+	t.Helper()
+	response := server.request(t, http.MethodPost, "/api/v1/auth/register", "", "", map[string]any{
+		"name": "Other", "lastname": "Customer", "age": 30,
+		"gender": "Other", "email": email, "address": "Bangkok",
+		"password": testPassword, "confirm_password": testPassword,
+	})
+	requireSuccess(t, response, http.StatusCreated)
+	var user model.User
+	decodeJSON(t, response.Data, &user)
+	return user
+}
+
+func validProduct(name string, price float64) map[string]any {
+	return map[string]any{
+		"name": name, "description": "Integration contract fixture",
+		"price": price, "stock": 10, "category": "Integration",
+		"images": []string{"https://example.test/product.png"},
+	}
+}
+
+func createProduct(
+	t *testing.T,
+	server *integrationServer,
+	token string,
+	draft map[string]any,
+) model.Product {
+	t.Helper()
+	response := server.request(t, http.MethodPost, "/api/v1/products", token, "", draft)
+	requireSuccess(t, response, http.StatusCreated)
+	var product model.Product
+	decodeJSON(t, response.Data, &product)
+	if product.ID.IsZero() || product.SellerID.IsZero() || product.Name == "" {
+		t.Fatalf("invalid product DTO: %s", response.body)
+	}
+	return product
+}
+
+func createPaidOrder(
+	t *testing.T,
+	server *integrationServer,
+	seller sessionData,
+	customer sessionData,
+	productName string,
+) (model.Product, model.Order) {
+	t.Helper()
+	product := createProduct(t, server, seller.Token, validProduct(productName, 125.75))
+	added := server.request(t, http.MethodPost, "/api/v1/cart/add", customer.Token, "", map[string]any{
+		"product_id": product.ID.Hex(), "quantity": 1,
+	})
+	requireSuccess(t, added, http.StatusOK)
+	checkout := server.request(
+		t,
+		http.MethodPost,
+		"/api/v1/cart/checkout",
+		customer.Token,
+		"integration-admin-order-0001",
+		map[string]any{},
+	)
+	requireSuccess(t, checkout, http.StatusOK)
+	var checkoutResult checkoutData
+	decodeJSON(t, checkout.Data, &checkoutResult)
+	confirmed := server.request(t, http.MethodPost, "/api/v1/payments/mock/confirm", customer.Token, "", map[string]any{
+		"reference": checkoutResult.Payment.Reference,
+	})
+	requireSuccess(t, confirmed, http.StatusOK)
+	ordersResponse := server.request(t, http.MethodGet, "/api/v1/orders", customer.Token, "", nil)
+	requireSuccess(t, ordersResponse, http.StatusOK)
+	var orders []model.Order
+	decodeJSON(t, ordersResponse.Data, &orders)
+	if len(orders) != 1 {
+		t.Fatalf("expected one paid order, got %d", len(orders))
+	}
+	return product, orders[0]
+}
+
+func requireSuccess(t *testing.T, response apiResponse, status int) {
+	t.Helper()
+	if response.status != status {
+		t.Fatalf("status = %d, want %d: %s", response.status, status, response.body)
+	}
+	if len(response.Data) == 0 || response.Message == "" {
+		t.Fatalf("success envelope missing data or message: %s", response.body)
+	}
+	if len(response.Error) != 0 || response.Code != "" {
+		t.Fatalf("success envelope unexpectedly contains an error: %s", response.body)
+	}
+}
+
+func requireError(t *testing.T, response apiResponse, status int, code string) {
+	t.Helper()
+	if response.status != status {
+		t.Fatalf("status = %d, want %d: %s", response.status, status, response.body)
+	}
+	if response.Code != code || len(response.Error) == 0 {
+		t.Fatalf("error contract = code %q/error %s, want %q: %s", response.Code, response.Error, code, response.body)
+	}
+	if response.RequestID == "" {
+		t.Fatalf("error response missing request_id: %s", response.body)
+	}
+	if len(response.Data) != 0 || response.Message != "" {
+		t.Fatalf("error response unexpectedly contains success fields: %s", response.body)
+	}
+}
+
+func assertSensitiveFieldsAbsent(t *testing.T, payload []byte) {
+	t.Helper()
+	text := strings.ToLower(string(payload))
+	for _, field := range []string{"\"password\"", "\"token_hash\"", "\"idempotency_key\""} {
+		if strings.Contains(text, field) {
+			t.Fatalf("sensitive field %s leaked in response: %s", field, payload)
+		}
+	}
+}
+
+func decodeJSON(t *testing.T, payload []byte, target any) {
+	t.Helper()
+	if err := json.Unmarshal(payload, target); err != nil {
+		t.Fatalf("decode JSON contract: %v\n%s", err, payload)
+	}
+}

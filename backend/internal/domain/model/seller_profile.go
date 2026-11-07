@@ -1,0 +1,141 @@
+package model
+
+import (
+	"strings"
+	"time"
+	"unicode"
+)
+
+const (
+	SellerProfileStatusActive    = "active"
+	SellerProfileStatusSuspended = "suspended"
+)
+
+// SellerProfile is the intentionally public shop projection. Sensitive user
+// fields such as email, home address, password, and taxpayer number never enter
+// this collection or its API response.
+type SellerProfile struct {
+	ID             ID        `json:"id"`
+	SellerID       ID        `json:"seller_id"`
+	Slug           string    `json:"slug"`
+	ShopName       string    `json:"shop_name"`
+	LogoURL        string    `json:"logo_url,omitempty"`
+	BannerURL      string    `json:"banner_url,omitempty"`
+	Description    string    `json:"description,omitempty"`
+	Location       string    `json:"location,omitempty"`
+	ShippingPolicy string    `json:"shipping_policy,omitempty"`
+	ReturnPolicy   string    `json:"return_policy,omitempty"`
+	Status         string    `json:"status"`
+	Verified       bool      `json:"verified"`
+	Preferred      bool      `json:"preferred"`
+	FollowerCount  int64     `json:"follower_count"`
+	JoinedAt       time.Time `json:"joined_at"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at"`
+}
+
+type SellerProfileView struct {
+	SellerProfile
+	ProductCount int64               `json:"product_count"`
+	Categories   []string            `json:"categories"`
+	Metrics      SellerPublicMetrics `json:"metrics"`
+}
+
+type SellerProfileRequest struct {
+	Description    string `json:"description"`
+	LogoURL        string `json:"logo_url"`
+	BannerURL      string `json:"banner_url"`
+	Location       string `json:"location"`
+	ShippingPolicy string `json:"shipping_policy"`
+	ReturnPolicy   string `json:"return_policy"`
+}
+
+type SellerPublicMetrics struct {
+	RatingAverage      float64 `json:"rating_average"`
+	RatingCount        int64   `json:"rating_count"`
+	UnitsSold          int64   `json:"units_sold"`
+	ResponseRate       float64 `json:"response_rate"`
+	OnTimeShippingRate float64 `json:"on_time_shipping_rate"`
+	AverageShipHours   float64 `json:"average_ship_hours"`
+}
+
+type SellerProfileQuery struct {
+	Search string
+	Sort   string
+	Page   int
+	Limit  int
+}
+
+type SellerProfilePage struct {
+	Items []SellerProfile `json:"items"`
+	Meta  PageMeta        `json:"meta"`
+}
+
+type FollowedSeller struct {
+	SellerProfile
+	NotificationsEnabled bool `json:"notifications_enabled"`
+}
+
+type FollowedSellerPage struct {
+	Items []FollowedSeller `json:"items"`
+	Meta  PageMeta         `json:"meta"`
+}
+
+type SellerFollow struct {
+	ID                   ID
+	UserID               ID
+	SellerID             ID
+	NotificationsEnabled bool
+	CreatedAt            time.Time
+	UpdatedAt            time.Time
+}
+
+type SellerFollowStatus struct {
+	SellerID             ID     `json:"seller_id"`
+	Following            bool   `json:"following"`
+	NotificationsEnabled bool   `json:"notifications_enabled"`
+	FollowerCount        int64  `json:"follower_count"`
+	RewardCouponCode     string `json:"reward_coupon_code,omitempty"`
+}
+
+type SellerFollowNotificationRequest struct {
+	Enabled bool `json:"enabled"`
+}
+
+type SellerFollowReward struct {
+	ID        ID
+	UserID    ID
+	SellerID  ID
+	CouponID  ID
+	Code      string
+	CreatedAt time.Time
+}
+
+// SellerSlug returns a stable URL-safe slug. The ObjectID suffix guarantees
+// uniqueness even when multiple shops use the same display name.
+func SellerSlug(shopName string, sellerID ID) string {
+	var builder strings.Builder
+	previousDash := false
+	for _, r := range strings.ToLower(strings.TrimSpace(shopName)) {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			if r <= unicode.MaxASCII {
+				builder.WriteRune(r)
+				previousDash = false
+			}
+			continue
+		}
+		if builder.Len() > 0 && !previousDash {
+			builder.WriteByte('-')
+			previousDash = true
+		}
+	}
+	base := strings.Trim(builder.String(), "-")
+	if len(base) > 48 {
+		base = strings.TrimRight(base[:48], "-")
+	}
+	if base == "" {
+		base = "shop"
+	}
+	id := sellerID.Hex()
+	return base + "-" + id[len(id)-8:]
+}

@@ -1,0 +1,189 @@
+package middleware
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+	"time"
+
+	"github.com/gin-gonic/gin"
+
+	"ecommerce/backend/internal/domain/model"
+)
+
+func TestGenerateTokenAndAuthMiddlewareInjectsClaims(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	secret := "unit-test-secret"
+	userID := model.NewID()
+	token, err := GenerateToken(secret, userID.Hex(), "seller@example.com", []string{"customer", "seller"}, time.Hour)
+	if err != nil {
+		t.Fatalf("GenerateToken returned error: %v", err)
+	}
+
+	router := gin.New()
+	router.GET("/protected", Auth(secret), func(c *gin.Context) {
+		gotID := c.MustGet("user_id").(model.ID)
+		if gotID != userID {
+			t.Fatalf("expected user id %s, got %s", userID.Hex(), gotID.Hex())
+		}
+		roles := c.MustGet("role").([]string)
+		if len(roles) != 2 || roles[0] != "customer" || roles[1] != "seller" {
+			t.Fatalf("unexpected roles: %v", roles)
+		}
+		c.JSON(http.StatusOK, gin.H{"ok": true})
+	})
+
+	req := httptest.NewRequest(http.MethodGet, "/protected", nil)
+	req.Header.Set("Authorization", "Bearer "+token)
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected status 200, got %d body=%s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestRequireRoleRejectsCustomerFromAdminOperation(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	userID := model.NewID()
+	token, err := GenerateToken("secret", userID.Hex(), "buyer@example.com", []string{"customer"}, time.Hour)
+	if err != nil {
+		t.Fatal(err)
+	}
+	users := &roleUserRepo{user: &model.User{ID: userID, Role: []string{"customer"}}}
+	router := gin.New()
+	router.POST("/seller-approve", Auth("secret"), RequireRole("admin", users), func(c *gin.Context) {
+		c.Status(http.StatusNoContent)
+	})
+
+	req := httptest.NewRequest(http.MethodPost, "/seller-approve", nil)
+	req.Header.Set("Authorization", "Bearer "+token)
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("expected customer to be rejected with 403, got %d", rec.Code)
+	}
+}
+
+type roleUserRepo struct {
+	user *model.User
+	err  error
+}
+
+func (*roleUserRepo) Create(context.Context, *model.User) error { return nil }
+func (*roleUserRepo) FindByEmail(context.Context, string) (*model.User, error) {
+	return nil, nil
+}
+func (r *roleUserRepo) FindByID(context.Context, model.ID) (*model.User, error) {
+	return r.user, r.err
+}
+func (*roleUserRepo) FindAll(context.Context) ([]model.User, error)   { return nil, nil }
+func (*roleUserRepo) SetBanned(context.Context, model.ID, bool) error { return nil }
+func (*roleUserRepo) UpdateProfile(context.Context, model.ID, model.UpdateProfileRequest) error {
+	return nil
+}
+func (*roleUserRepo) ApplySeller(context.Context, model.ID, model.SellerApplyRequest) error {
+	return nil
+}
+func (*roleUserRepo) ApproveSeller(context.Context, model.ID) error { return nil }
+
+func TestAuthMiddlewareRejectsMissingBearerToken(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	router := gin.New()
+	router.GET("/protected", Auth("secret"), func(c *gin.Context) {
+		t.Fatal("handler should not run without token")
+	})
+
+	req := httptest.NewRequest(http.MethodGet, "/protected", nil)
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("expected status 401, got %d", rec.Code)
+	}
+}
+
+func TestAuthMiddlewareRejectsInvalidToken(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	router := gin.New()
+	router.GET("/protected", Auth("secret"), func(c *gin.Context) {
+		t.Fatal("handler should not run for invalid token")
+	})
+
+	req := httptest.NewRequest(http.MethodGet, "/protected", nil)
+	req.Header.Set("Authorization", "Bearer invalid-token")
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("expected status 401, got %d", rec.Code)
+	}
+}
+
+func TestAuthenticatedChecksCurrentAccountStatus(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	userID := model.NewID()
+	token, err := GenerateToken(
+		"secret",
+		userID.Hex(),
+		"buyer@example.com",
+		[]string{"customer"},
+		time.Hour,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name       string
+		repository *roleUserRepo
+		wantStatus int
+	}{
+		{
+			name:       "active account continues",
+			repository: &roleUserRepo{user: &model.User{ID: userID}},
+			wantStatus: http.StatusNoContent,
+		},
+		{
+			name:       "banned account is forbidden",
+			repository: &roleUserRepo{user: &model.User{ID: userID, Banned: true}},
+			wantStatus: http.StatusForbidden,
+		},
+		{
+			name:       "deleted account is forbidden",
+			repository: &roleUserRepo{},
+			wantStatus: http.StatusForbidden,
+		},
+		{
+			name:       "repository failure is forbidden",
+			repository: &roleUserRepo{err: errors.New("database unavailable")},
+			wantStatus: http.StatusForbidden,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			router := gin.New()
+			router.GET(
+				"/protected",
+				Authenticated("secret", tt.repository),
+				func(c *gin.Context) { c.Status(http.StatusNoContent) },
+			)
+
+			req := httptest.NewRequest(http.MethodGet, "/protected", nil)
+			req.Header.Set("Authorization", "Bearer "+token)
+			rec := httptest.NewRecorder()
+			router.ServeHTTP(rec, req)
+
+			if rec.Code != tt.wantStatus {
+				t.Fatalf("status = %d, want %d: %s", rec.Code, tt.wantStatus, rec.Body.String())
+			}
+		})
+	}
+}

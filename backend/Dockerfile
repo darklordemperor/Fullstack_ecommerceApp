@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- build stage ----
-FROM golang:1.24-alpine AS builder
+FROM golang:1.26.10-alpine AS builder
 WORKDIR /app
 # Download modules in their own layer so source edits don't re-fetch deps.
 COPY go.mod go.sum ./
@@ -9,7 +9,7 @@ RUN go mod download
 COPY . .
 # Static, stripped binary: CGO off so it needs no libc at runtime; -trimpath
 # for reproducible paths; -s -w to drop the debug/symbol tables.
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /app/server ./cmd
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /app/server ./cmd/api
 
 # ---- runtime stage ----
 FROM alpine:3.20

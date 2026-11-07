@@ -1,0 +1,95 @@
+package model
+
+import (
+	"time"
+)
+
+const (
+	ProductMinPriceSatang int64 = 100
+	ProductMaxPriceSatang int64 = 100_000_000
+)
+
+type Product struct {
+	ID              ID               `json:"id"`
+	SellerID        ID               `json:"seller_id"`
+	SellerName      string           `json:"seller_name"`
+	Name            string           `json:"name"`
+	Description     string           `json:"description"`
+	Price           float64          `json:"price"`
+	PriceSatang     int64            `json:"price_satang"`
+	Stock           int              `json:"stock"`
+	Category        string           `json:"category"`
+	Images          []string         `json:"images"`
+	Variants        []ProductVariant `json:"variants"`
+	RatingAverage   float64          `json:"rating_average"`
+	RatingCount     int64            `json:"rating_count"`
+	WishlistCount   int64            `json:"wishlist_count"`
+	UniqueViewCount int64            `json:"unique_view_count"`
+	SoldCount       int64            `json:"sold_count"`
+	CreatedAt       time.Time        `json:"created_at"`
+	UpdatedAt       time.Time        `json:"updated_at"`
+}
+
+type ProductRequest struct {
+	Name        string                  `json:"name"`
+	Description string                  `json:"description"`
+	Price       float64                 `json:"price"`
+	Stock       int                     `json:"stock"`
+	Category    string                  `json:"category"`
+	Images      []string                `json:"images"`
+	Variants    []ProductVariantRequest `json:"variants"`
+}
+
+// ProductVariant is an independently stocked, purchasable SKU. ID is a stable
+// application-generated identifier so existing MongoDB product IDs and routes
+// remain unchanged.
+type ProductVariant struct {
+	ID          string            `json:"id"`
+	SKU         string            `json:"sku"`
+	Name        string            `json:"name"`
+	Options     map[string]string `json:"options"`
+	Price       float64           `json:"price"`
+	PriceSatang int64             `json:"price_satang"`
+	Stock       int               `json:"stock"`
+	Active      bool              `json:"active"`
+}
+
+type ProductVariantRequest struct {
+	ID      string            `json:"id"`
+	SKU     string            `json:"sku"`
+	Name    string            `json:"name"`
+	Options map[string]string `json:"options"`
+	Price   float64           `json:"price"`
+	Stock   int               `json:"stock"`
+	Active  *bool             `json:"active"`
+}
+
+type ProductQuery struct {
+	Category       string
+	Search         string
+	Sort           string
+	Page           int
+	Limit          int
+	SellerID       *ID
+	MinPriceSatang *int64
+	MaxPriceSatang *int64
+}
+
+type ProductSoldIncrement struct {
+	ProductID ID
+	Quantity  int64
+}
+
+type PageMeta struct {
+	Page        int   `json:"page"`
+	Limit       int   `json:"limit"`
+	Total       int64 `json:"total"`
+	TotalPages  int   `json:"total_pages"`
+	HasNext     bool  `json:"has_next"`
+	HasPrevious bool  `json:"has_previous"`
+}
+
+type ProductPage struct {
+	Items []Product `json:"items"`
+	Meta  PageMeta  `json:"meta"`
+}

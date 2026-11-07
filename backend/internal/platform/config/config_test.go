@@ -1,0 +1,127 @@
+package config
+
+import (
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestProductionProblemsRejectsDefaultSecret(t *testing.T) {
+	cfg := Config{AppEnv: "prod", JWTSecret: defaultInsecureSecret}
+	if problems := cfg.productionProblems(); len(problems) == 0 {
+		t.Fatal("expected the built-in default secret to be rejected in prod")
+	}
+}
+
+func TestProductionProblemsRejectsShortSecret(t *testing.T) {
+	cfg := Config{AppEnv: "prod", JWTSecret: "too-short"}
+	if problems := cfg.productionProblems(); len(problems) == 0 {
+		t.Fatal("expected a short secret to be rejected in prod")
+	}
+}
+
+func TestProductionProblemsAcceptsStrongSecret(t *testing.T) {
+	cfg := Config{
+		AppEnv:                    "prod",
+		JWTSecret:                 "a-32-char-or-longer-production-secret-value",
+		AllowedOrigins:            []string{"https://admin.acme.co.th"},
+		PaymentProvider:           "stripe",
+		StripeSecretKey:           "sk_live_test",
+		StripePublishableKey:      "pk_live_test",
+		StripeWebhookSecret:       "whsec_test",
+		OTLPTracesEndpoint:        "https://telemetry.acme.co.th/v1/traces",
+		MarketplaceBaseURL:        "https://shop.acme.co.th",
+		AndroidAppID:              "com.acme.shop",
+		AndroidSHA256Fingerprints: []string{strings.TrimSuffix(strings.Repeat("AA:", 32), ":")},
+		AppleAppID:                "A1B2C3D4E5.com.acme.shop",
+	}
+	if problems := cfg.productionProblems(); len(problems) != 0 {
+		t.Fatalf("expected a strong secret to pass, got %v", problems)
+	}
+}
+
+func TestProductionProblemsRejectsPlaceholderMarketplaceIdentity(t *testing.T) {
+	cfg := Config{
+		AppEnv:                    "prod",
+		JWTSecret:                 "a-32-char-or-longer-production-secret-value",
+		AllowedOrigins:            []string{"https://admin.your-domain.example"},
+		PaymentProvider:           "stripe",
+		StripeSecretKey:           "sk_live_replace_me",
+		StripePublishableKey:      "pk_live_replace_me",
+		StripeWebhookSecret:       "whsec_replace_me",
+		OTLPTracesEndpoint:        "https://telemetry.invalid/v1/traces",
+		MarketplaceBaseURL:        "https://shop.your-domain.example",
+		AndroidAppID:              "com.example.shop",
+		AndroidSHA256Fingerprints: []string{"AA:BB"},
+		AppleAppID:                "YOURTEAMID.com.example.shop",
+	}
+	if problems := cfg.productionProblems(); len(problems) < 4 {
+		t.Fatalf("expected placeholder link identities to fail closed, got %v",
+			problems)
+	}
+}
+
+func TestLoadRejectsInvalidTraceSampleRatio(t *testing.T) {
+	t.Setenv("APP_ENV", "dev")
+	t.Setenv("OTEL_TRACES_SAMPLER_ARG", "2")
+	cfg := Load()
+	if cfg.TraceSampleRatio != 0.1 {
+		t.Fatalf("expected safe trace sample fallback, got %v", cfg.TraceSampleRatio)
+	}
+}
+
+func TestProductionProblemsRejectsMockPayments(t *testing.T) {
+	cfg := Config{
+		AppEnv: "prod", JWTSecret: "a-32-char-or-longer-production-secret-value",
+		AllowedOrigins: []string{"https://shop.example"}, PaymentProvider: "mock",
+	}
+	if problems := cfg.productionProblems(); len(problems) == 0 {
+		t.Fatal("expected mock payments and missing Stripe secrets to be rejected in prod")
+	}
+}
+
+func TestProductionProblemsRejectsDemoDataAndLocalCors(t *testing.T) {
+	cfg := Config{
+		AppEnv:         "prod",
+		JWTSecret:      "a-32-char-or-longer-production-secret-value",
+		SeedDemoData:   true,
+		AllowedOrigins: []string{"http://localhost:4200"},
+	}
+	if problems := cfg.productionProblems(); len(problems) < 2 {
+		t.Fatalf("expected demo seed and local CORS failures, got %v", problems)
+	}
+}
+
+func TestLoadUsesDefaultsInDevWithoutExiting(t *testing.T) {
+	t.Setenv("APP_ENV", "dev")
+	t.Setenv("JWT_SECRET", "")
+	cfg := Load()
+	if cfg.AppEnv != "dev" {
+		t.Fatalf("expected dev env, got %q", cfg.AppEnv)
+	}
+	if cfg.MongoMaxPool == 0 || cfg.RequestTimeout == 0 {
+		t.Fatalf("expected pool/timeout defaults to be populated, got %+v", cfg)
+	}
+	if cfg.CheckoutReservationTTL != 15*time.Minute ||
+		cfg.ReservationRetention != 30*24*time.Hour ||
+		cfg.ReservationSweepInterval != 15*time.Second ||
+		cfg.PaymentEventRetention != 90*24*time.Hour {
+		t.Fatalf("unexpected inventory lifecycle defaults: %+v", cfg)
+	}
+}
+
+func TestLoadReadsInventoryLifecycleDurations(t *testing.T) {
+	t.Setenv("APP_ENV", "dev")
+	t.Setenv("CHECKOUT_RESERVATION_TTL_MINUTES", "20")
+	t.Setenv("STOCK_RESERVATION_RETENTION_HOURS", "48")
+	t.Setenv("STOCK_RESERVATION_SWEEP_SECONDS", "5")
+	t.Setenv("PAYMENT_EVENT_RETENTION_HOURS", "168")
+
+	cfg := Load()
+	if cfg.CheckoutReservationTTL != 20*time.Minute ||
+		cfg.ReservationRetention != 48*time.Hour ||
+		cfg.ReservationSweepInterval != 5*time.Second ||
+		cfg.PaymentEventRetention != 7*24*time.Hour {
+		t.Fatalf("unexpected configured inventory lifecycle: %+v", cfg)
+	}
+}

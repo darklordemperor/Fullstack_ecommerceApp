@@ -1,0 +1,489 @@
+package app
+
+import (
+	"context"
+	"net/http"
+	"os"
+	"time"
+
+	"ecommerce/backend/internal/adapter/http/handler"
+	"ecommerce/backend/internal/adapter/http/middleware"
+	"ecommerce/backend/internal/adapter/mongodb/db"
+	"ecommerce/backend/internal/adapter/mongodb/repository"
+	"ecommerce/backend/internal/adapter/payment"
+	"ecommerce/backend/internal/application/usecase"
+	"ecommerce/backend/internal/domain"
+	"ecommerce/backend/internal/platform/config"
+	"ecommerce/backend/internal/platform/metrics"
+	"github.com/gin-contrib/cors"
+	"github.com/gin-gonic/gin"
+	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
+)
+
+// Application is the fully wired HTTP application. Keeping construction
+// separate from process lifecycle lets production and integration tests run
+// the exact same routes and adapters without opening a real TCP listener.
+type Application struct {
+	Handler http.Handler
+	Workers []func(context.Context)
+}
+
+// New builds the production dependency graph around an established MongoDB
+// connection. Database connection, migrations, process signals, and shutdown
+// remain owned by Run so callers can control those lifecycle boundaries.
+func New(cfg config.Config, mongoDB *db.Mongo) (*Application, error) {
+	userRepo := repository.NewUserRepository(mongoDB.Database)
+	productRepo := repository.NewProductRepository(mongoDB.Database)
+	cartRepo := repository.NewCartRepository(mongoDB.Database)
+	orderRepo := repository.NewOrderRepository(mongoDB.Database)
+	checkoutRequestRepo := repository.NewCheckoutRequestRepository(mongoDB.Database)
+	stockReservationRepo := repository.NewStockReservationRepository(mongoDB.Database)
+	inventoryMovementRepo := repository.NewInventoryMovementRepository(mongoDB.Database)
+	paymentWebhookEventRepo := repository.NewPaymentWebhookEventRepository(mongoDB.Database)
+	refreshTokenRepo := repository.NewRefreshTokenRepository(mongoDB.Database)
+	engagementRepo := repository.NewEngagementRepository(mongoDB.Database)
+	couponRepo := repository.NewCouponRepository(mongoDB.Database)
+	sellerProfileRepo := repository.NewSellerProfileRepository(mongoDB.Database)
+	notificationRepo := repository.NewNotificationRepository(mongoDB.Database)
+	notificationOutboxRepo := repository.NewNotificationOutboxRepository(mongoDB.Database)
+	supportRepo := repository.NewSupportRepository(mongoDB.Database)
+	refundRepo := repository.NewRefundRepository(mongoDB.Database)
+	adminOperationsRepo := repository.NewAdminOperationsRepository(mongoDB.Database)
+	txManager := repository.NewMongoTransactionManager(mongoDB.Client)
+	couponUsecase := usecase.NewCouponUsecase(couponRepo, productRepo).
+		WithFollowerFanout(notificationOutboxRepo, txManager)
+	reservationTTL := cfg.CheckoutReservationTTL
+	if reservationTTL <= 0 {
+		reservationTTL = 15 * time.Minute
+	}
+	reservationRetention := cfg.ReservationRetention
+	if reservationRetention <= 0 {
+		reservationRetention = 30 * 24 * time.Hour
+	}
+	paymentEventRetention := cfg.PaymentEventRetention
+	if paymentEventRetention <= 0 {
+		paymentEventRetention = 90 * 24 * time.Hour
+	}
+	stockReservationUsecase := usecase.NewStockReservationUsecase(
+		stockReservationRepo,
+		productRepo,
+		checkoutRequestRepo,
+		orderRepo,
+		couponRepo,
+		txManager,
+		reservationRetention,
+	).WithInventoryMovements(inventoryMovementRepo)
+
+	var paymentGateway domain.PaymentGateway
+	var refundGateway domain.RefundGateway
+	if cfg.PaymentProvider == "stripe" {
+		gateway := payment.NewStripeGateway(
+			cfg.StripeSecretKey,
+			cfg.StripePublishableKey,
+			cfg.StripeWebhookSecret,
+		)
+		paymentGateway = gateway
+		refundGateway = gateway
+	} else {
+		gateway := payment.NewMockGateway()
+		paymentGateway = gateway
+		refundGateway = gateway
+	}
+	refundUsecase := usecase.NewRefundUsecase(
+		refundRepo,
+		orderRepo,
+		notificationRepo,
+	).WithProvider(refundGateway)
+	paymentUsecase := usecase.NewPaymentUsecase(
+		paymentGateway,
+		checkoutRequestRepo,
+		orderRepo,
+		txManager,
+		notificationRepo,
+	).WithCoupons(couponRepo).WithProductSales(productRepo)
+	paymentUsecase.WithInventoryReconciliation(
+		stockReservationUsecase,
+		paymentWebhookEventRepo,
+		paymentEventRetention,
+	).WithRefundReconciliation(refundUsecase)
+
+	if cfg.SeedDemoData {
+		if err := seedDefaultTestUser(userRepo); err != nil {
+			return nil, err
+		}
+	}
+
+	tokenIssuer := func(
+		userID string,
+		email string,
+		role []string,
+		ttl time.Duration,
+	) (string, error) {
+		return middleware.GenerateToken(cfg.JWTSecret, userID, email, role, ttl)
+	}
+	authHandler := handler.NewAuthHandler(usecase.NewAuthUsecase(
+		userRepo,
+		refreshTokenRepo,
+		tokenIssuer,
+		cfg.AccessTokenTTL,
+		cfg.RefreshTokenTTL,
+	))
+	userHandler := handler.NewUserHandler(usecase.NewUserUsecase(userRepo))
+	productUsecase := usecase.NewProductUsecase(productRepo, userRepo).
+		WithFollowerFanout(notificationOutboxRepo, txManager)
+	productHandler := handler.NewProductHandler(productUsecase)
+	cartUsecase := usecase.NewCartUsecase(
+		cartRepo,
+		productRepo,
+		userRepo,
+		orderRepo,
+		checkoutRequestRepo,
+		stockReservationRepo,
+		reservationTTL,
+		txManager,
+		couponUsecase,
+	).WithInventoryMovements(inventoryMovementRepo)
+	cartHandler := handler.NewCartHandler(cartUsecase, paymentUsecase)
+	paymentHandler := handler.NewPaymentHandler(paymentUsecase)
+	orderHandler := handler.NewOrderHandler(usecase.NewOrderUsecase(
+		orderRepo,
+		notificationRepo,
+		txManager,
+	).WithCheckoutStatus(checkoutRequestRepo, stockReservationRepo))
+	sellerHandler := handler.NewSellerHandler(
+		usecase.NewSellerUsecase(productRepo, orderRepo).
+			WithInventoryMovements(inventoryMovementRepo),
+	)
+	sellerProfileUsecase := usecase.NewSellerProfileUsecase(
+		sellerProfileRepo,
+		userRepo,
+		productRepo,
+		txManager,
+	).WithMarketplaceGrowth(orderRepo, couponRepo, notificationRepo)
+	sellerProfileHandler := handler.NewSellerProfileHandler(sellerProfileUsecase)
+	marketplaceLinkHandler := handler.NewMarketplaceLinkHandler(
+		productUsecase,
+		sellerProfileUsecase,
+		cfg,
+	)
+	adminHandler := handler.NewAdminHandler(
+		usecase.NewAdminUsecase(userRepo, productRepo, orderRepo).
+			WithOperations(adminOperationsRepo, txManager).
+			WithReservationMonitoring(stockReservationRepo),
+	)
+	engagementHandler := handler.NewEngagementHandler(usecase.NewEngagementUsecase(
+		engagementRepo,
+		productRepo,
+		orderRepo,
+		userRepo,
+		txManager,
+	))
+	couponHandler := handler.NewCouponHandler(couponUsecase)
+	notificationHandler := handler.NewNotificationHandler(
+		usecase.NewNotificationUsecase(notificationRepo),
+	)
+	supportHandler := handler.NewSupportHandler(
+		usecase.NewSupportUsecase(supportRepo, notificationRepo),
+	)
+	refundHandler := handler.NewRefundHandler(refundUsecase)
+	healthHandler := handler.NewHealthHandler(func(ctx context.Context) error {
+		return mongoDB.Client.Ping(ctx, nil)
+	})
+
+	router := gin.New()
+	// Order matters: assign a correlation id first so the recovery handler and
+	// request logger can attach it; recover before the handlers run; time-box
+	// and meter every request.
+	router.Use(
+		middleware.RequestID(),
+		otelgin.Middleware(cfg.ServiceName),
+		middleware.TraceContext(),
+		middleware.Recovery(),
+		middleware.RequestLogger(),
+		metrics.Middleware(),
+		middleware.Timeout(cfg.RequestTimeout),
+	)
+	router.Use(cors.New(cors.Config{
+		AllowOrigins: cfg.AllowedOrigins,
+		AllowMethods: []string{
+			"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS",
+		},
+		AllowHeaders: []string{
+			"Origin", "Content-Type", "Accept", "Authorization",
+			"Idempotency-Key", middleware.RequestIDHeader, "traceparent",
+		},
+		ExposeHeaders: []string{
+			middleware.RequestIDHeader,
+			middleware.TraceIDHeader,
+		},
+	}))
+
+	registerRoutes(router, cfg, routeHandlers{
+		auth:            authHandler,
+		user:            userHandler,
+		product:         productHandler,
+		cart:            cartHandler,
+		payment:         paymentHandler,
+		order:           orderHandler,
+		seller:          sellerHandler,
+		sellerProfile:   sellerProfileHandler,
+		marketplaceLink: marketplaceLinkHandler,
+		admin:           adminHandler,
+		engagement:      engagementHandler,
+		coupon:          couponHandler,
+		notification:    notificationHandler,
+		support:         supportHandler,
+		refund:          refundHandler,
+		health:          healthHandler,
+	}, userRepo)
+
+	host, _ := os.Hostname()
+	fanoutWorker := usecase.NewNotificationFanoutWorker(
+		notificationOutboxRepo,
+		notificationRepo,
+		sellerProfileRepo,
+		productRepo,
+		couponRepo,
+		host+"-"+cfg.ServiceVersion,
+	).WithObserver(metrics.RecordNotificationFanout)
+	reservationWorker := usecase.NewStockReservationExpiryWorker(
+		stockReservationUsecase,
+		cfg.ReservationSweepInterval,
+	)
+	refundWorker := usecase.NewRefundReconciliationWorker(
+		refundRepo,
+		refundGateway,
+		refundUsecase,
+		txManager,
+		host+"-"+cfg.ServiceVersion,
+		cfg.RefundReconcileInterval,
+		cfg.RefundReconcileLease,
+	).WithObserver(metrics.RecordRefundReconciliation)
+
+	return &Application{
+		Handler: router,
+		Workers: []func(context.Context){
+			fanoutWorker.Run,
+			reservationWorker.Run,
+			refundWorker.Run,
+		},
+	}, nil
+}
+
+type routeHandlers struct {
+	auth            *handler.AuthHandler
+	user            *handler.UserHandler
+	product         *handler.ProductHandler
+	cart            *handler.CartHandler
+	payment         *handler.PaymentHandler
+	order           *handler.OrderHandler
+	seller          *handler.SellerHandler
+	sellerProfile   *handler.SellerProfileHandler
+	marketplaceLink *handler.MarketplaceLinkHandler
+	admin           *handler.AdminHandler
+	engagement      *handler.EngagementHandler
+	coupon          *handler.CouponHandler
+	notification    *handler.NotificationHandler
+	support         *handler.SupportHandler
+	refund          *handler.RefundHandler
+	health          *handler.HealthHandler
+}
+
+func registerRoutes(
+	router *gin.Engine,
+	cfg config.Config,
+	h routeHandlers,
+	userRepo domain.UserRepository,
+) {
+	// Operational endpoints remain outside rate limiting.
+	router.GET("/healthz", h.health.Live)
+	router.GET("/readyz", h.health.Ready)
+	router.GET("/metrics", metrics.Handler())
+	router.GET("/.well-known/assetlinks.json", h.marketplaceLink.AssetLinks)
+	router.GET(
+		"/.well-known/apple-app-site-association",
+		h.marketplaceLink.AppleAssociation,
+	)
+	router.GET("/apple-app-site-association", h.marketplaceLink.AppleAssociation)
+	router.GET("/products/:id", h.marketplaceLink.ProductPage)
+	router.GET("/sellers/:seller", h.marketplaceLink.SellerPage)
+
+	rateLimiter := middleware.NewRateLimiter(
+		float64(cfg.RateLimitRPS),
+		float64(cfg.RateLimitBurst),
+	)
+	api := router.Group("/api/v1", rateLimiter.Middleware())
+	authenticated := middleware.Authenticated(cfg.JWTSecret, userRepo)
+	auth := api.Group("/auth")
+	auth.POST("/register", h.auth.Register)
+	auth.POST("/login", h.auth.Login)
+	auth.POST("/refresh", h.auth.Refresh)
+	auth.POST("/logout", h.auth.Logout)
+	api.POST("/payments/stripe/webhook", h.payment.StripeWebhook)
+	api.POST(
+		"/payments/mock/confirm",
+		authenticated,
+		h.payment.ConfirmMock,
+	)
+
+	users := api.Group("/users", authenticated)
+	users.GET("/me", h.user.Me)
+	users.PUT("/me", h.user.UpdateMe)
+	users.POST("/seller-apply", h.user.SellerApply)
+	users.GET("/me/followed-sellers", h.sellerProfile.Followed)
+	users.POST(
+		"/seller-approve/:id",
+		middleware.RequireRole("admin", userRepo),
+		h.user.SellerApprove,
+	)
+
+	products := api.Group("/products")
+	products.GET("", h.product.List)
+	products.GET("/:id/reviews", h.engagement.Reviews)
+	products.GET(
+		"/:id/review-eligibility",
+		authenticated,
+		h.engagement.ReviewEligibility,
+	)
+	products.GET("/:id", h.product.Detail)
+	products.POST(
+		"",
+		authenticated,
+		middleware.RequireRole("seller", userRepo),
+		h.product.Create,
+	)
+	products.PUT(
+		"/:id",
+		authenticated,
+		middleware.RequireRole("seller", userRepo),
+		h.product.Update,
+	)
+	products.DELETE(
+		"/:id",
+		authenticated,
+		middleware.RequireRole("seller", userRepo),
+		h.product.Delete,
+	)
+	products.PUT(
+		"/:id/reviews",
+		authenticated,
+		h.engagement.Review,
+	)
+
+	sellers := api.Group("/sellers")
+	sellers.GET("", h.sellerProfile.List)
+	sellers.GET("/:seller", h.sellerProfile.Profile)
+	sellers.GET("/:seller/products", h.sellerProfile.Products)
+	sellers.GET("/:seller/vouchers", h.sellerProfile.Vouchers)
+	sellers.GET(
+		"/:seller/follow-status",
+		authenticated,
+		h.sellerProfile.FollowStatus,
+	)
+	sellers.PUT(
+		"/:seller/follow",
+		authenticated,
+		h.sellerProfile.Follow,
+	)
+	sellers.DELETE(
+		"/:seller/follow",
+		authenticated,
+		h.sellerProfile.Unfollow,
+	)
+	sellers.PATCH(
+		"/:seller/follow/notifications",
+		authenticated,
+		h.sellerProfile.SetNotifications,
+	)
+
+	cart := api.Group("/cart", authenticated)
+	cart.GET("", h.cart.Get)
+	cart.POST("/add", h.cart.Add)
+	cart.PUT("/update", h.cart.Update)
+	cart.DELETE("/remove/:product_id", h.cart.Remove)
+	cart.DELETE("/clear", h.cart.Clear)
+	cart.POST("/checkout", h.cart.Checkout)
+	cart.POST("/buy-now", h.cart.BuyNow)
+
+	orders := api.Group("/orders", authenticated)
+	orders.GET("", h.order.CustomerOrders)
+	orders.GET("/:id/checkout-status", h.order.CustomerCheckoutStatus)
+	orders.GET("/:id", h.order.CustomerOrder)
+	orders.POST("/:id/refund-requests", h.refund.Create)
+
+	refunds := api.Group("/refund-requests", authenticated)
+	refunds.GET("", h.refund.CustomerRequests)
+
+	wishlist := api.Group("/wishlist", authenticated)
+	wishlist.GET("", h.engagement.Wishlist)
+	wishlist.GET("/:product_id", h.engagement.WishlistStatus)
+	wishlist.PUT("/:product_id", h.engagement.AddWishlist)
+	wishlist.DELETE("/:product_id", h.engagement.RemoveWishlist)
+
+	recent := api.Group("/recently-viewed", authenticated)
+	recent.GET("", h.engagement.RecentlyViewed)
+	recent.PUT("/:product_id", h.engagement.RecordView)
+
+	promotions := api.Group("/promotions", authenticated)
+	promotions.POST("/quote", h.coupon.Quote)
+	promotions.POST("/stack-quote", h.coupon.StackQuote)
+
+	notifications := api.Group("/notifications", authenticated)
+	notifications.GET("", h.notification.List)
+	notifications.PUT("/read-all", h.notification.MarkAllRead)
+	notifications.PUT("/:id/read", h.notification.MarkRead)
+
+	support := api.Group("/support", authenticated)
+	support.GET("/tickets", h.support.CustomerTickets)
+	support.POST("/tickets", h.support.Create)
+	support.POST("/tickets/:id/messages", h.support.CustomerReply)
+
+	seller := api.Group(
+		"/seller",
+		authenticated,
+		middleware.RequireRole("seller", userRepo),
+	)
+	seller.GET("/products", h.seller.Products)
+	seller.GET("/orders", h.seller.Orders)
+	seller.GET("/inventory-movements", h.seller.InventoryMovements)
+	seller.PUT("/orders/:id/fulfillment", h.order.UpdateFulfillment)
+	seller.GET("/stats", h.seller.Stats)
+	seller.GET("/analytics", h.seller.Analytics)
+	seller.GET("/profile", h.sellerProfile.MyProfile)
+	seller.PUT("/profile", h.sellerProfile.UpdateMine)
+	seller.GET("/coupons", h.coupon.SellerList)
+	seller.POST("/coupons", h.coupon.SellerCreate)
+	seller.PATCH("/coupons/:id/status", h.coupon.SellerUpdateStatus)
+
+	admin := api.Group(
+		"/admin",
+		authenticated,
+		middleware.RequireRole("admin", userRepo),
+	)
+	admin.GET("/stats", h.admin.Stats)
+	admin.GET("/users", h.admin.Users)
+	admin.GET("/products", h.admin.Products)
+	admin.GET("/orders", h.admin.Orders)
+	admin.GET("/operations/summary", h.admin.OperationsSummary)
+	admin.GET("/operations/orders", h.admin.OperationOrders)
+	admin.GET("/operations/reservations", h.admin.ReservationIssues)
+	admin.GET("/coupons/:id/redemptions", h.admin.CouponRedemptions)
+	admin.GET("/audit-logs", h.admin.AuditLogs)
+	admin.POST(
+		"/admin-accounts",
+		middleware.RequireRole("admin_manager", userRepo),
+		h.admin.CreateAdminAccount,
+	)
+	admin.PUT("/seller-applications/:id/approve", h.admin.ApproveSeller)
+	admin.PUT("/users/:id/ban", h.admin.SetUserBanned)
+	admin.DELETE("/products/:id", h.admin.DeleteProduct)
+	admin.GET("/coupons", h.coupon.List)
+	admin.POST("/coupons", h.coupon.Create)
+	admin.PATCH("/coupons/:id/status", h.coupon.UpdateStatus)
+	admin.GET("/support/tickets", h.support.AdminTickets)
+	admin.POST("/support/tickets/:id/messages", h.support.AdminReply)
+	admin.PUT("/support/tickets/:id/status", h.support.UpdateStatus)
+	admin.GET("/refund-requests", h.refund.AdminRequests)
+	admin.PUT("/refund-requests/:id", h.refund.Resolve)
+	admin.POST("/refund-requests/:id/reconcile", h.refund.Reconcile)
+}

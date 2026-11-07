@@ -2,59 +2,340 @@ package domain
 
 import (
 	"context"
+	"time"
 
-	"ecommerce/backend/internal/model"
-	"go.mongodb.org/mongo-driver/v2/bson"
+	"ecommerce/backend/internal/domain/model"
 )
 
 // UserRepository is the persistence port for user data. The usecase layer
 // depends on this interface, never on the concrete MongoDB implementation, so
 // business logic can be unit-tested with a fake and the datastore can be
 // swapped without touching business rules.
-//
-// Note: bson.ObjectID currently leaks into the port because it is the app-wide
-// id type. Introducing a storage-agnostic id is a deliberate later step; it is
-// isolated here so that change stays mechanical.
 type UserRepository interface {
 	Create(ctx context.Context, user *model.User) error
 	FindByEmail(ctx context.Context, email string) (*model.User, error)
-	FindByID(ctx context.Context, id bson.ObjectID) (*model.User, error)
+	FindByID(ctx context.Context, id model.ID) (*model.User, error)
 	FindAll(ctx context.Context) ([]model.User, error)
-	SetBanned(ctx context.Context, id bson.ObjectID, banned bool) error
-	UpdateProfile(ctx context.Context, id bson.ObjectID, req model.UpdateProfileRequest) error
-	ApplySeller(ctx context.Context, id bson.ObjectID, req model.SellerApplyRequest) error
-	ApproveSeller(ctx context.Context, id bson.ObjectID) error
+	SetBanned(ctx context.Context, id model.ID, banned bool) error
+	UpdateProfile(ctx context.Context, id model.ID, req model.UpdateProfileRequest) error
+	ApplySeller(ctx context.Context, id model.ID, req model.SellerApplyRequest) error
+	ApproveSeller(ctx context.Context, id model.ID) error
 }
 
 // ProductRepository is the persistence port for products.
 type ProductRepository interface {
 	Create(ctx context.Context, product *model.Product) error
-	FindAll(ctx context.Context, category, search string, page, limit int) ([]model.Product, error)
+	FindPage(ctx context.Context, query model.ProductQuery) (*model.ProductPage, error)
 	FindAllAdmin(ctx context.Context) ([]model.Product, error)
-	FindByID(ctx context.Context, id bson.ObjectID) (*model.Product, error)
-	FindBySeller(ctx context.Context, sellerID bson.ObjectID) ([]model.Product, error)
-	Update(ctx context.Context, id, sellerID bson.ObjectID, req model.ProductRequest) (bool, error)
-	Delete(ctx context.Context, id, sellerID bson.ObjectID) (bool, error)
-	DeleteAny(ctx context.Context, id bson.ObjectID) (bool, error)
+	FindByID(ctx context.Context, id model.ID) (*model.Product, error)
+	FindByIDs(ctx context.Context, ids []model.ID) ([]model.Product, error)
+	FindBySeller(ctx context.Context, sellerID model.ID) ([]model.Product, error)
+	Update(ctx context.Context, id, sellerID model.ID, product model.Product) (bool, error)
+	Delete(ctx context.Context, id, sellerID model.ID) (bool, error)
+	DeleteAny(ctx context.Context, id model.ID) (bool, error)
+	ReserveStock(ctx context.Context, id model.ID, variantID string, quantity int) (bool, error)
+	RestoreStock(ctx context.Context, id model.ID, variantID string, quantity int) error
+	UpdateRating(ctx context.Context, id model.ID, summary model.ReviewSummary) error
+	IncrementWishlist(ctx context.Context, id model.ID, delta int64) error
+	IncrementUniqueViews(ctx context.Context, id model.ID, delta int64) error
+	CountBySeller(ctx context.Context, sellerID model.ID, lowStockThreshold int) (int64, int64, error)
+	CategoriesBySeller(ctx context.Context, sellerID model.ID) ([]string, error)
+	ApplyPaidSales(ctx context.Context, checkoutID model.ID, orderIDs []model.ID) error
+}
+
+// SellerProfileRepository persists the public storefront projection and the
+// follower graph. It deliberately never returns model.User.
+type SellerProfileRepository interface {
+	EnsureFromUser(ctx context.Context, user *model.User) (*model.SellerProfile, error)
+	FindBySellerID(ctx context.Context, sellerID model.ID) (*model.SellerProfile, error)
+	FindBySlug(ctx context.Context, slug string) (*model.SellerProfile, error)
+	List(ctx context.Context, query model.SellerProfileQuery) (*model.SellerProfilePage, error)
+	Update(ctx context.Context, sellerID model.ID, req model.SellerProfileRequest) error
+	AddFollow(ctx context.Context, userID, sellerID model.ID) (bool, error)
+	RemoveFollow(ctx context.Context, userID, sellerID model.ID) (bool, error)
+	FollowStatus(ctx context.Context, userID, sellerID model.ID) (bool, bool, error)
+	AdjustFollowerCount(ctx context.Context, sellerID model.ID, delta int64) error
+	SetNotifications(ctx context.Context, userID, sellerID model.ID, enabled bool) (bool, error)
+	ListFollowed(ctx context.Context, userID model.ID, page, limit int) (*model.FollowedSellerPage, error)
+	ListFollowerIDs(ctx context.Context, sellerID, afterID model.ID, limit int) ([]model.ID, error)
+	GrantFollowReward(ctx context.Context, reward model.SellerFollowReward) (bool, error)
+	FindFollowReward(ctx context.Context, userID, sellerID model.ID) (*model.SellerFollowReward, error)
 }
 
 // CartRepository is the persistence port for shopping carts.
 type CartRepository interface {
-	Get(ctx context.Context, userID bson.ObjectID) (*model.Cart, error)
+	Get(ctx context.Context, userID model.ID) (*model.Cart, error)
 	Save(ctx context.Context, cart *model.Cart) error
 }
 
 // OrderRepository is the persistence port for orders.
 type OrderRepository interface {
 	CreateMany(ctx context.Context, orders []model.Order) error
-	FindBySeller(ctx context.Context, sellerID bson.ObjectID) ([]model.Order, error)
+	FindBySeller(ctx context.Context, sellerID model.ID) ([]model.Order, error)
+	FindByCustomer(ctx context.Context, customerID model.ID) ([]model.Order, error)
+	FindByCustomerAndID(ctx context.Context, customerID, orderID model.ID) (*model.Order, error)
+	FindBySellerAndID(ctx context.Context, sellerID, orderID model.ID) (*model.Order, error)
 	FindAll(ctx context.Context) ([]model.Order, error)
+	UpdatePaymentByIDs(ctx context.Context, ids []model.ID, provider, reference, paymentStatus, orderStatus string) error
+	MarkRefunded(ctx context.Context, orderID model.ID, paymentReference string) (bool, error)
+	UpdateFulfillment(
+		ctx context.Context,
+		orderID, sellerID model.ID,
+		fromStatus, toStatus, carrier, tracking string,
+	) (bool, error)
+	HasDeliveredProduct(ctx context.Context, customerID, productID model.ID) (bool, error)
+	CountDeliveredByCustomer(ctx context.Context, customerID model.ID, since time.Time) (int64, error)
+	SellerAnalytics(ctx context.Context, sellerID model.ID, from, to time.Time) (*model.SellerAnalytics, error)
+	SellerPublicMetrics(ctx context.Context, sellerID model.ID) (*model.SellerPublicMetrics, error)
+}
+
+type CheckoutRequestRepository interface {
+	Find(ctx context.Context, userID model.ID, key string) (*model.CheckoutRequest, error)
+	FindByID(ctx context.Context, id model.ID) (*model.CheckoutRequest, error)
+	FindByPaymentReference(ctx context.Context, reference string) (*model.CheckoutRequest, error)
+	Create(ctx context.Context, request *model.CheckoutRequest) error
+	SetPayment(ctx context.Context, id model.ID, provider, reference, clientSecret, status string) error
+	SetPaymentStatus(ctx context.Context, id model.ID, status string) error
+	TransitionPaymentStatus(ctx context.Context, id model.ID, from, to string) (bool, error)
+}
+
+type CheckoutStatusRepository interface {
+	FindByOrder(
+		ctx context.Context,
+		customerID, orderID model.ID,
+	) (*model.CheckoutRequest, error)
+}
+
+type StockReservationReader interface {
+	FindByCheckout(ctx context.Context, checkoutID model.ID) ([]model.StockReservation, error)
+}
+
+type StockReservationRepository interface {
+	CreateMany(ctx context.Context, reservations []model.StockReservation) error
+	FindByCheckout(ctx context.Context, checkoutID model.ID) ([]model.StockReservation, error)
+	TransitionCheckout(
+		ctx context.Context,
+		checkoutID model.ID,
+		from, to, reason string,
+		purgeAt time.Time,
+	) (int64, error)
+	FindExpiredCheckoutIDs(ctx context.Context, now time.Time, limit int) ([]model.ID, error)
+}
+
+type PaymentWebhookEventRepository interface {
+	Record(ctx context.Context, event model.PaymentWebhookEvent) (bool, error)
+}
+
+type InventoryMovementRepository interface {
+	AppendMany(ctx context.Context, movements []model.InventoryMovement) error
+	PageBySeller(
+		ctx context.Context,
+		sellerID model.ID,
+		page, limit int,
+	) (*model.InventoryMovementPage, error)
+}
+
+type ReservationOperationsRepository interface {
+	FindAdminIssues(
+		ctx context.Context,
+		now, stuckBefore time.Time,
+		page, limit int,
+	) (*model.AdminStockReservationPage, error)
+}
+
+type PaymentIntent struct {
+	Reference    string
+	ClientSecret string
+	Status       string
+}
+
+type PaymentEvent struct {
+	Reference    string
+	Status       string
+	AmountSatang int64
+	Currency     string
+}
+
+const (
+	ProviderWebhookKindPayment = "payment"
+	ProviderWebhookKindRefund  = "refund"
+)
+
+type RefundEvent struct {
+	RefundRequestID  string
+	Reference        string
+	PaymentReference string
+	Status           string
+	AmountSatang     int64
+	Currency         string
+	FailureReason    string
+}
+
+type ProviderWebhookEvent struct {
+	ID      string
+	Kind    string
+	Payment *PaymentEvent
+	Refund  *RefundEvent
+}
+
+type RefundResult struct {
+	Reference        string
+	PaymentReference string
+	Status           string
+	AmountSatang     int64
+	Currency         string
+	FailureReason    string
+}
+
+type PaymentGateway interface {
+	Provider() string
+	PublishableKey() string
+	IsMock() bool
+	CreateIntent(ctx context.Context, amountSatang int64, checkoutID, idempotencyKey string) (*PaymentIntent, error)
+	ParseWebhook(payload []byte, signature string) (*ProviderWebhookEvent, error)
+}
+
+type RefundGateway interface {
+	Provider() string
+	CreateRefund(
+		ctx context.Context,
+		paymentReference string,
+		amountSatang int64,
+		refundRequestID, idempotencyKey string,
+	) (*RefundResult, error)
+	GetRefund(ctx context.Context, providerRefundID string) (*RefundResult, error)
+}
+
+type TransactionManager interface {
+	WithinTransaction(ctx context.Context, fn func(context.Context) error) error
+}
+
+// AdminOperationsRepository owns the bounded read models and immutable audit
+// trail used by the web control desk.
+type AdminOperationsRepository interface {
+	PlatformStats(ctx context.Context) (*model.AdminPlatformStats, error)
+	Summary(ctx context.Context) (*model.AdminOperationsSummary, error)
+	OrderPage(ctx context.Context, query model.AdminOrderQuery) (*model.AdminOrderPage, error)
+	FindCoupon(ctx context.Context, couponID model.ID) (*model.Coupon, error)
+	CouponRedemptions(
+		ctx context.Context,
+		couponID model.ID,
+		status string,
+		page, limit int,
+	) ([]model.AdminCouponRedemption, model.PageMeta, error)
+	RecordAudit(ctx context.Context, entry *model.AdminAuditLog) error
+	AuditPage(ctx context.Context, query model.AdminAuditQuery) (*model.AdminAuditPage, error)
+}
+
+type EngagementRepository interface {
+	AddWishlist(ctx context.Context, entry *model.WishlistEntry) (bool, error)
+	RemoveWishlist(ctx context.Context, userID, productID model.ID) (bool, error)
+	IsWishlisted(ctx context.Context, userID, productID model.ID) (bool, error)
+	WishlistProductIDs(ctx context.Context, userID model.ID, limit int) ([]model.ID, error)
+	RecordView(ctx context.Context, entry *model.RecentlyViewedEntry) (bool, error)
+	RecentProductIDs(ctx context.Context, userID model.ID, limit int) ([]model.ID, error)
+	UpsertReview(ctx context.Context, review *model.Review) error
+	ReviewPage(ctx context.Context, productID model.ID, page, limit int) (*model.ReviewPage, error)
+	ReviewSummary(ctx context.Context, productID model.ID) (model.ReviewSummary, error)
+}
+
+type CouponRepository interface {
+	Create(ctx context.Context, coupon *model.Coupon) error
+	List(ctx context.Context, page, limit int) ([]model.Coupon, model.PageMeta, error)
+	ListByOwner(ctx context.Context, ownerType string, ownerID model.ID, page, limit int) ([]model.Coupon, model.PageMeta, error)
+	FindByID(ctx context.Context, id model.ID) (*model.Coupon, error)
+	FindByCode(ctx context.Context, code string) (*model.Coupon, error)
+	UpdateStatus(
+		ctx context.Context,
+		id model.ID,
+		ownerID *model.ID,
+		status string,
+		active bool,
+	) (*model.Coupon, error)
+	UsageCount(ctx context.Context, couponID, userID model.ID) (int64, error)
+	Reserve(
+		ctx context.Context,
+		coupon *model.Coupon,
+		userID model.ID,
+		checkoutKey string,
+		discountSatang int64,
+	) error
+	RedeemCheckout(ctx context.Context, checkoutKey string) error
+	ReleaseCheckout(ctx context.Context, checkoutKey string) error
+	ListPublicBySeller(ctx context.Context, sellerID model.ID, limit int) ([]model.ShopVoucher, error)
+	FindActiveFollowReward(ctx context.Context, sellerID model.ID) (*model.Coupon, error)
+	HasFollowReward(ctx context.Context, userID, couponID model.ID) (bool, error)
+}
+
+type NotificationRepository interface {
+	CreateMany(ctx context.Context, notifications []model.AppNotification) error
+	List(ctx context.Context, userID model.ID, page, limit int, unreadOnly bool) (*model.NotificationPage, error)
+	MarkRead(ctx context.Context, userID, notificationID model.ID) (bool, error)
+	MarkAllRead(ctx context.Context, userID model.ID) error
+}
+
+type NotificationOutboxRepository interface {
+	Enqueue(ctx context.Context, event *model.NotificationOutboxEvent) error
+	Claim(ctx context.Context, workerID string, lease time.Duration) (*model.NotificationOutboxEvent, error)
+	Complete(ctx context.Context, eventID model.ID, workerID string) error
+	Fail(ctx context.Context, eventID model.ID, workerID, reason string, retryAt time.Time) error
+}
+
+type SupportRepository interface {
+	Create(ctx context.Context, ticket *model.SupportTicket) error
+	FindByCustomer(ctx context.Context, customerID model.ID) ([]model.SupportTicket, error)
+	FindByID(ctx context.Context, id model.ID) (*model.SupportTicket, error)
+	FindAll(ctx context.Context, status string, page, limit int) ([]model.SupportTicket, model.PageMeta, error)
+	AddMessage(ctx context.Context, ticketID model.ID, message model.SupportMessage) (bool, error)
+	UpdateStatus(ctx context.Context, ticketID model.ID, status, priority string) (bool, error)
+}
+
+type RefundRepository interface {
+	Create(ctx context.Context, request *model.RefundRequest) error
+	FindByID(ctx context.Context, id model.ID) (*model.RefundRequest, error)
+	FindByOrder(ctx context.Context, orderID model.ID) (*model.RefundRequest, error)
+	FindByCustomer(ctx context.Context, customerID model.ID) ([]model.RefundRequest, error)
+	FindAll(ctx context.Context, status string, page, limit int) ([]model.RefundRequest, model.PageMeta, error)
+	CountByCustomer(ctx context.Context, customerID model.ID, since time.Time) (int64, error)
+	TransitionStatus(
+		ctx context.Context,
+		id model.ID,
+		fromStatuses []string,
+		status, resolution string,
+	) (bool, error)
+	SetProviderState(
+		ctx context.Context,
+		id model.ID,
+		provider, providerRefundID, providerStatus, failureReason string,
+		requestedAt time.Time,
+	) (bool, error)
+	TransitionProviderStatus(
+		ctx context.Context,
+		id model.ID,
+		fromStatuses []string,
+		status, providerStatus, failureReason string,
+		completedAt *time.Time,
+	) (bool, error)
+	ClaimProviderReconciliation(
+		ctx context.Context,
+		workerID string,
+		now time.Time,
+		lease time.Duration,
+	) (*model.RefundRequest, error)
+	ScheduleProviderReconciliation(
+		ctx context.Context,
+		id model.ID,
+		workerID string,
+		retryAt time.Time,
+		reason string,
+	) error
+	RequestProviderReconciliation(ctx context.Context, id model.ID, now time.Time) (bool, error)
 }
 
 // RefreshTokenRepository is the persistence port for refresh tokens.
 type RefreshTokenRepository interface {
 	Create(ctx context.Context, token *model.RefreshToken) error
 	FindByHash(ctx context.Context, hash string) (*model.RefreshToken, error)
-	Revoke(ctx context.Context, id bson.ObjectID) error
-	RevokeAllForUser(ctx context.Context, userID bson.ObjectID) error
+	Revoke(ctx context.Context, id model.ID) error
+	RevokeAllForUser(ctx context.Context, userID model.ID) error
 }

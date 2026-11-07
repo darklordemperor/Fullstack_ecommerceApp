@@ -1,0 +1,52 @@
+package handler
+
+import (
+	"io"
+	"net/http"
+	"strings"
+
+	"ecommerce/backend/internal/adapter/http/httpx"
+	"ecommerce/backend/internal/application/usecase"
+	"ecommerce/backend/internal/domain/model"
+	"github.com/gin-gonic/gin"
+)
+
+type PaymentHandler struct {
+	payments *usecase.PaymentUsecase
+}
+
+func NewPaymentHandler(payments *usecase.PaymentUsecase) *PaymentHandler {
+	return &PaymentHandler{payments: payments}
+}
+
+func (h *PaymentHandler) ConfirmMock(c *gin.Context) {
+	var req struct {
+		Reference string `json:"reference"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil || strings.TrimSpace(req.Reference) == "" {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "payment reference is required")
+		return
+	}
+	if err := h.payments.ConfirmMock(
+		c.Request.Context(), c.MustGet("user_id").(model.ID), req.Reference,
+	); err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": gin.H{"status": "paid"}, "message": "mock payment confirmed"})
+}
+
+func (h *PaymentHandler) StripeWebhook(c *gin.Context) {
+	payload, err := io.ReadAll(io.LimitReader(c.Request.Body, 1<<20))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid webhook body")
+		return
+	}
+	if err := h.payments.HandleWebhook(
+		c.Request.Context(), payload, c.GetHeader("Stripe-Signature"),
+	); err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid payment webhook")
+		return
+	}
+	c.Status(http.StatusOK)
+}

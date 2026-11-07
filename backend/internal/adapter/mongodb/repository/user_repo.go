@@ -1,0 +1,140 @@
+package repository
+
+import (
+	"context"
+	"errors"
+	"strings"
+	"time"
+
+	"ecommerce/backend/internal/domain"
+	"ecommerce/backend/internal/domain/model"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+)
+
+// Compile-time proof that the MongoDB implementation satisfies the domain port.
+var _ domain.UserRepository = (*UserRepository)(nil)
+
+type UserRepository struct {
+	collection *mongo.Collection
+	profiles   *mongo.Collection
+}
+
+func NewUserRepository(db *mongo.Database) *UserRepository {
+	return &UserRepository{
+		collection: db.Collection("users"),
+		profiles:   db.Collection("seller_profiles"),
+	}
+}
+
+func (r *UserRepository) Create(ctx context.Context, user *model.User) error {
+	if user.ID.IsZero() {
+		user.ID = model.NewID()
+	}
+	user.Email = strings.ToLower(strings.TrimSpace(user.Email))
+	user.CreatedAt = time.Now().UTC()
+	user.UpdatedAt = user.CreatedAt
+	_, err := r.collection.InsertOne(ctx, user)
+	if mongo.IsDuplicateKeyError(err) {
+		return domain.ErrEmailAlreadyExists
+	}
+	return err
+}
+
+func (r *UserRepository) FindByEmail(ctx context.Context, email string) (*model.User, error) {
+	var user model.User
+	err := r.collection.FindOne(ctx, bson.M{"email": strings.ToLower(strings.TrimSpace(email))}).Decode(&user)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return nil, nil
+	}
+	return &user, err
+}
+
+func (r *UserRepository) FindByID(ctx context.Context, id model.ID) (*model.User, error) {
+	var user model.User
+	err := r.collection.FindOne(ctx, bson.M{"_id": id}).Decode(&user)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return nil, nil
+	}
+	return &user, err
+}
+
+func (r *UserRepository) FindAll(ctx context.Context) ([]model.User, error) {
+	cursor, err := r.collection.Find(ctx, bson.M{}, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+	var users []model.User
+	if err := cursor.All(ctx, &users); err != nil {
+		return nil, err
+	}
+	return users, nil
+}
+
+func (r *UserRepository) SetBanned(ctx context.Context, id model.ID, banned bool) error {
+	now := time.Now().UTC()
+	result, err := r.collection.UpdateOne(
+		ctx,
+		bson.M{"_id": id},
+		bson.M{"$set": bson.M{"banned": banned, "updated_at": now}},
+	)
+	if err != nil {
+		return err
+	}
+	if result.MatchedCount == 0 {
+		return domain.ErrNotFound
+	}
+	profileStatus := model.SellerProfileStatusActive
+	if banned {
+		profileStatus = model.SellerProfileStatusSuspended
+	}
+	_, err = r.profiles.UpdateOne(
+		ctx,
+		bson.M{"seller_id": id},
+		bson.M{"$set": bson.M{
+			"status":     profileStatus,
+			"updated_at": now,
+		}},
+	)
+	return err
+}
+
+func (r *UserRepository) UpdateProfile(ctx context.Context, id model.ID, req model.UpdateProfileRequest) error {
+	_, err := r.collection.UpdateOne(ctx, bson.M{"_id": id}, bson.M{"$set": bson.M{
+		"name": req.Name, "lastname": req.Lastname, "age": req.Age,
+		"gender": req.Gender, "address": req.Address, "profile_image": req.ProfileImage,
+		"updated_at": time.Now().UTC(),
+	}})
+	return err
+}
+
+func (r *UserRepository) ApplySeller(ctx context.Context, id model.ID, req model.SellerApplyRequest) error {
+	_, err := r.collection.UpdateOne(ctx, bson.M{"_id": id}, bson.M{"$set": bson.M{
+		"shop_name": req.ShopName, "shop_location": req.ShopLocation,
+		"tax_payer_number": req.TaxPayerNumber, "seller_status": "pending",
+		"updated_at": time.Now().UTC(),
+	}})
+	return err
+}
+
+func (r *UserRepository) ApproveSeller(ctx context.Context, id model.ID) error {
+	result, err := r.collection.UpdateOne(ctx, bson.M{"_id": id}, bson.M{
+		"$addToSet": bson.M{"role": "seller"},
+		"$set": bson.M{
+			"seller_status": "approved",
+			"updated_at":    time.Now().UTC(),
+		},
+	})
+	if err != nil {
+		return err
+	}
+	if result.MatchedCount == 0 {
+		return domain.ErrNotFound
+	}
+	user, err := r.FindByID(ctx, id)
+	if err != nil {
+		return err
+	}
+	return ensureSellerProfileDocument(ctx, r.profiles, user)
+}

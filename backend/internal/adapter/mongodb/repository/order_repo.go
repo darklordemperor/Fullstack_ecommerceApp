@@ -1,0 +1,375 @@
+package repository
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"ecommerce/backend/internal/domain"
+	"ecommerce/backend/internal/domain/model"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
+)
+
+// Compile-time proof the MongoDB implementation satisfies the domain port.
+var _ domain.OrderRepository = (*OrderRepository)(nil)
+
+// newestFirst sorts orders by creation time descending, matching the
+// {seller_id/customer_id, created_at:-1} indexes so the sort is index-backed.
+var newestFirst = options.Find().SetSort(bson.D{{Key: "created_at", Value: -1}})
+
+type OrderRepository struct {
+	collection *mongo.Collection
+}
+
+func NewOrderRepository(db *mongo.Database) *OrderRepository {
+	return &OrderRepository{collection: db.Collection("orders")}
+}
+
+func (r *OrderRepository) CreateMany(ctx context.Context, orders []model.Order) error {
+	if len(orders) == 0 {
+		return nil
+	}
+	docs := make([]interface{}, len(orders))
+	now := time.Now().UTC()
+	for i := range orders {
+		if orders[i].ID.IsZero() {
+			orders[i].ID = model.NewID()
+		}
+		if orders[i].Status == "" {
+			orders[i].Status = model.OrderStatusPendingPayment
+		}
+		if orders[i].PaymentStatus == "" {
+			orders[i].PaymentStatus = model.PaymentStatusPending
+		}
+		orders[i].CreatedAt = now
+		orders[i].UpdatedAt = now
+		docs[i] = orders[i]
+	}
+	_, err := r.collection.InsertMany(ctx, docs)
+	return err
+}
+
+func (r *OrderRepository) FindBySeller(ctx context.Context, sellerID model.ID) ([]model.Order, error) {
+	cursor, err := r.collection.Find(ctx, bson.M{"seller_id": sellerID}, newestFirst)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+	var orders []model.Order
+	if err := cursor.All(ctx, &orders); err != nil {
+		return nil, err
+	}
+	return orders, nil
+}
+
+func (r *OrderRepository) FindByCustomer(ctx context.Context, customerID model.ID) ([]model.Order, error) {
+	cursor, err := r.collection.Find(ctx, bson.M{"customer_id": customerID}, newestFirst)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+	var orders []model.Order
+	if err := cursor.All(ctx, &orders); err != nil {
+		return nil, err
+	}
+	return orders, nil
+}
+
+func (r *OrderRepository) FindByCustomerAndID(
+	ctx context.Context,
+	customerID, orderID model.ID,
+) (*model.Order, error) {
+	var order model.Order
+	err := r.collection.FindOne(ctx, bson.M{"_id": orderID, "customer_id": customerID}).Decode(&order)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return nil, nil
+	}
+	return &order, err
+}
+
+func (r *OrderRepository) FindBySellerAndID(
+	ctx context.Context,
+	sellerID, orderID model.ID,
+) (*model.Order, error) {
+	var order model.Order
+	err := r.collection.FindOne(ctx, bson.M{
+		"_id": orderID, "seller_id": sellerID,
+	}).Decode(&order)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return nil, nil
+	}
+	return &order, err
+}
+
+func (r *OrderRepository) FindAll(ctx context.Context) ([]model.Order, error) {
+	cursor, err := r.collection.Find(ctx, bson.M{}, newestFirst)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+	var orders []model.Order
+	if err := cursor.All(ctx, &orders); err != nil {
+		return nil, err
+	}
+	return orders, nil
+}
+
+func (r *OrderRepository) UpdatePaymentByIDs(
+	ctx context.Context,
+	ids []model.ID,
+	provider, reference, paymentStatus, orderStatus string,
+) error {
+	if len(ids) == 0 {
+		return nil
+	}
+	_, err := r.collection.UpdateMany(ctx, bson.M{"_id": bson.M{"$in": ids}}, bson.M{"$set": bson.M{
+		"payment_provider": provider, "payment_reference": reference,
+		"payment_status": paymentStatus, "status": orderStatus,
+		"updated_at": time.Now().UTC(),
+	}})
+	return err
+}
+
+func (r *OrderRepository) MarkRefunded(
+	ctx context.Context,
+	orderID model.ID,
+	paymentReference string,
+) (bool, error) {
+	result, err := r.collection.UpdateOne(
+		ctx,
+		bson.M{
+			"_id":               orderID,
+			"payment_reference": paymentReference,
+			"payment_status":    model.PaymentStatusPaid,
+		},
+		bson.M{"$set": bson.M{
+			"payment_status": model.PaymentStatusRefunded,
+			"status":         model.OrderStatusRefunded,
+			"updated_at":     time.Now().UTC(),
+		}},
+	)
+	if err != nil {
+		return false, err
+	}
+	return result.MatchedCount == 1, nil
+}
+
+func (r *OrderRepository) UpdateFulfillment(
+	ctx context.Context,
+	orderID, sellerID model.ID,
+	fromStatus, toStatus, carrier, tracking string,
+) (bool, error) {
+	now := time.Now().UTC()
+	set := bson.M{"status": toStatus, "updated_at": now}
+	if toStatus == model.OrderStatusShipped {
+		set["tracking_carrier"] = carrier
+		set["tracking_number"] = tracking
+		set["shipped_at"] = now
+	}
+	if toStatus == model.OrderStatusDelivered {
+		set["delivered_at"] = now
+	}
+	result, err := r.collection.UpdateOne(
+		ctx,
+		bson.M{"_id": orderID, "seller_id": sellerID, "status": fromStatus},
+		bson.M{"$set": set},
+	)
+	return result.MatchedCount == 1, err
+}
+
+func (r *OrderRepository) HasDeliveredProduct(
+	ctx context.Context,
+	customerID, productID model.ID,
+) (bool, error) {
+	count, err := r.collection.CountDocuments(ctx, bson.M{
+		"customer_id": customerID,
+		"status":      model.OrderStatusDelivered,
+		"items":       bson.M{"$elemMatch": bson.M{"product_id": productID}},
+	}, options.Count().SetLimit(1))
+	return count > 0, err
+}
+
+func (r *OrderRepository) CountDeliveredByCustomer(
+	ctx context.Context,
+	customerID model.ID,
+	since time.Time,
+) (int64, error) {
+	return r.collection.CountDocuments(ctx, bson.M{
+		"customer_id":  customerID,
+		"status":       model.OrderStatusDelivered,
+		"delivered_at": bson.M{"$gte": since},
+	})
+}
+
+func (r *OrderRepository) SellerAnalytics(
+	ctx context.Context,
+	sellerID model.ID,
+	from, to time.Time,
+) (*model.SellerAnalytics, error) {
+	match := bson.M{
+		"seller_id":      sellerID,
+		"payment_status": model.PaymentStatusPaid,
+		"created_at":     bson.M{"$gte": from, "$lt": to},
+	}
+	analytics := &model.SellerAnalytics{
+		From: from, To: to,
+		Daily: []model.SellerDailyMetric{}, TopProducts: []model.SellerProductMetric{},
+	}
+
+	overviewCursor, err := r.collection.Aggregate(ctx, mongo.Pipeline{
+		bson.D{{Key: "$match", Value: match}},
+		bson.D{{Key: "$addFields", Value: bson.M{
+			"units": bson.M{"$sum": "$items.quantity"},
+		}}},
+		bson.D{{Key: "$group", Value: bson.M{
+			"_id":            nil,
+			"paid_orders":    bson.M{"$sum": 1},
+			"units_sold":     bson.M{"$sum": "$units"},
+			"revenue_satang": bson.M{"$sum": "$total_satang"},
+		}}},
+	})
+	if err != nil {
+		return nil, err
+	}
+	var overview []struct {
+		PaidOrders    int64 `bson:"paid_orders"`
+		UnitsSold     int64 `bson:"units_sold"`
+		RevenueSatang int64 `bson:"revenue_satang"`
+	}
+	if err := overviewCursor.All(ctx, &overview); err != nil {
+		overviewCursor.Close(ctx)
+		return nil, err
+	}
+	overviewCursor.Close(ctx)
+	if len(overview) > 0 {
+		analytics.PaidOrders = overview[0].PaidOrders
+		analytics.UnitsSold = overview[0].UnitsSold
+		analytics.RevenueSatang = overview[0].RevenueSatang
+		if analytics.PaidOrders > 0 {
+			analytics.AverageOrderSatang = analytics.RevenueSatang / analytics.PaidOrders
+		}
+	}
+
+	dailyCursor, err := r.collection.Aggregate(ctx, mongo.Pipeline{
+		bson.D{{Key: "$match", Value: match}},
+		bson.D{{Key: "$group", Value: bson.M{
+			"_id": bson.M{"$dateToString": bson.M{
+				"format": "%Y-%m-%d", "date": "$created_at", "timezone": "UTC",
+			}},
+			"orders":         bson.M{"$sum": 1},
+			"revenue_satang": bson.M{"$sum": "$total_satang"},
+		}}},
+		bson.D{{Key: "$sort", Value: bson.D{{Key: "_id", Value: 1}}}},
+		bson.D{{Key: "$project", Value: bson.M{
+			"_id": 0, "date": "$_id", "orders": 1, "revenue_satang": 1,
+		}}},
+	})
+	if err != nil {
+		return nil, err
+	}
+	if err := dailyCursor.All(ctx, &analytics.Daily); err != nil {
+		dailyCursor.Close(ctx)
+		return nil, err
+	}
+	dailyCursor.Close(ctx)
+
+	topCursor, err := r.collection.Aggregate(ctx, mongo.Pipeline{
+		bson.D{{Key: "$match", Value: match}},
+		bson.D{{Key: "$unwind", Value: "$items"}},
+		bson.D{{Key: "$group", Value: bson.M{
+			"_id":        "$items.product_id",
+			"name":       bson.M{"$first": "$items.name"},
+			"units_sold": bson.M{"$sum": "$items.quantity"},
+			"sales_satang": bson.M{"$sum": bson.M{"$multiply": bson.A{
+				"$items.price_satang", "$items.quantity",
+			}}},
+		}}},
+		bson.D{{Key: "$sort", Value: bson.D{{Key: "sales_satang", Value: -1}}}},
+		bson.D{{Key: "$limit", Value: 5}},
+		bson.D{{Key: "$project", Value: bson.M{
+			"_id": 0, "product_id": "$_id", "name": 1,
+			"units_sold": 1, "sales_satang": 1,
+		}}},
+	})
+	if err != nil {
+		return nil, err
+	}
+	if err := topCursor.All(ctx, &analytics.TopProducts); err != nil {
+		topCursor.Close(ctx)
+		return nil, err
+	}
+	topCursor.Close(ctx)
+	return analytics, nil
+}
+
+func (r *OrderRepository) SellerPublicMetrics(
+	ctx context.Context,
+	sellerID model.ID,
+) (*model.SellerPublicMetrics, error) {
+	cursor, err := r.collection.Find(
+		ctx,
+		bson.M{
+			"seller_id":      sellerID,
+			"payment_status": model.PaymentStatusPaid,
+			"status": bson.M{"$nin": bson.A{
+				model.OrderStatusCancelled,
+				model.OrderStatusRefunded,
+			}},
+		},
+		options.Find().SetProjection(bson.M{
+			"items.quantity": 1,
+			"status":         1,
+			"created_at":     1,
+			"shipped_at":     1,
+		}),
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+	var orders []model.Order
+	if err := cursor.All(ctx, &orders); err != nil {
+		return nil, err
+	}
+	return sellerPublicMetricsFromOrders(orders), nil
+}
+
+func sellerPublicMetricsFromOrders(
+	orders []model.Order,
+) *model.SellerPublicMetrics {
+	metrics := &model.SellerPublicMetrics{}
+	var responded, shipped, onTime int64
+	var shippingHours float64
+	for _, order := range orders {
+		for _, item := range order.Items {
+			if item.Quantity > 0 {
+				metrics.UnitsSold += int64(item.Quantity)
+			}
+		}
+		switch order.Status {
+		case model.OrderStatusProcessing, model.OrderStatusShipped, model.OrderStatusDelivered:
+			responded++
+		}
+		if order.ShippedAt != nil {
+			shipped++
+			elapsed := order.ShippedAt.UTC().Sub(order.CreatedAt.UTC()).Hours()
+			if elapsed < 0 {
+				elapsed = 0
+			}
+			shippingHours += elapsed
+			if elapsed <= 48 {
+				onTime++
+			}
+		}
+	}
+	if len(orders) > 0 {
+		metrics.ResponseRate = float64(responded) * 100 / float64(len(orders))
+	}
+	if shipped > 0 {
+		metrics.OnTimeShippingRate = float64(onTime) * 100 / float64(shipped)
+		metrics.AverageShipHours = shippingHours / float64(shipped)
+	}
+	return metrics
+}

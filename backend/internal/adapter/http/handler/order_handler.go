@@ -1,0 +1,86 @@
+package handler
+
+import (
+	"net/http"
+
+	"ecommerce/backend/internal/adapter/http/httpx"
+	"ecommerce/backend/internal/application/usecase"
+	"ecommerce/backend/internal/domain/model"
+	"github.com/gin-gonic/gin"
+)
+
+type OrderHandler struct {
+	orders *usecase.OrderUsecase
+}
+
+func NewOrderHandler(orders *usecase.OrderUsecase) *OrderHandler {
+	return &OrderHandler{orders: orders}
+}
+
+func (h *OrderHandler) CustomerOrders(c *gin.Context) {
+	orders, err := h.orders.CustomerOrders(
+		c.Request.Context(), c.MustGet("user_id").(model.ID),
+	)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": orders, "message": "orders loaded"})
+}
+
+func (h *OrderHandler) CustomerOrder(c *gin.Context) {
+	orderID, err := model.IDFromHex(c.Param("id"))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "invalid order id")
+		return
+	}
+	order, err := h.orders.CustomerOrder(
+		c.Request.Context(), c.MustGet("user_id").(model.ID), orderID,
+	)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": order, "message": "order loaded"})
+}
+
+func (h *OrderHandler) CustomerCheckoutStatus(c *gin.Context) {
+	orderID, err := model.IDFromHex(c.Param("id"))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "invalid order id")
+		return
+	}
+	status, err := h.orders.CustomerCheckoutStatus(
+		c.Request.Context(),
+		c.MustGet("user_id").(model.ID),
+		orderID,
+	)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"data":    status,
+		"message": "checkout inventory status loaded",
+	})
+}
+
+func (h *OrderHandler) UpdateFulfillment(c *gin.Context) {
+	orderID, err := model.IDFromHex(c.Param("id"))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "invalid order id")
+		return
+	}
+	var req model.FulfillmentRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
+		return
+	}
+	if err := h.orders.UpdateFulfillment(
+		c.Request.Context(), c.MustGet("user_id").(model.ID), orderID, req,
+	); err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": gin.H{"status": req.Status}, "message": "order updated"})
+}

@@ -1,0 +1,234 @@
+package usecase
+
+import (
+	"context"
+	"strings"
+
+	"ecommerce/backend/internal/domain"
+	"ecommerce/backend/internal/domain/model"
+)
+
+// ProductUsecase holds storefront listing and seller product-CRUD rules.
+type ProductUsecase struct {
+	products domain.ProductRepository
+	users    domain.UserRepository
+	outbox   domain.NotificationOutboxRepository
+	tx       domain.TransactionManager
+}
+
+func (u *ProductUsecase) WithFollowerFanout(
+	outbox domain.NotificationOutboxRepository,
+	tx domain.TransactionManager,
+) *ProductUsecase {
+	u.outbox = outbox
+	u.tx = tx
+	return u
+}
+
+func NewProductUsecase(products domain.ProductRepository, users domain.UserRepository) *ProductUsecase {
+	return &ProductUsecase{products: products, users: users}
+}
+
+// List returns a filtered storefront page with stable pagination metadata.
+func (u *ProductUsecase) List(ctx context.Context, query model.ProductQuery) (*model.ProductPage, error) {
+	query.Category = strings.TrimSpace(query.Category)
+	query.Search = strings.TrimSpace(query.Search)
+	query.Sort = strings.TrimSpace(query.Sort)
+	return u.products.FindPage(ctx, query)
+}
+
+// Get returns a single product or domain.ErrNotFound.
+func (u *ProductUsecase) Get(ctx context.Context, id model.ID) (*model.Product, error) {
+	product, err := u.products.FindByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if product == nil {
+		return nil, domain.ErrNotFound
+	}
+	seller, err := u.users.FindByID(ctx, product.SellerID)
+	if err != nil {
+		return nil, err
+	}
+	if seller == nil || seller.Banned || seller.SellerStatus != "approved" {
+		return nil, domain.ErrNotFound
+	}
+	return product, nil
+}
+
+// Create publishes a new product for the seller, stamping the shop/display name
+// from the seller's profile.
+func (u *ProductUsecase) Create(ctx context.Context, sellerID model.ID, req model.ProductRequest) (*model.Product, error) {
+	user, err := u.users.FindByID(ctx, sellerID)
+	if err != nil {
+		return nil, err
+	}
+	if user == nil {
+		return nil, domain.ErrNotFound
+	}
+	canonical, err := canonicalProductFromRequest(req)
+	if err != nil {
+		return nil, err
+	}
+
+	sellerName := user.ShopName
+	if sellerName == "" {
+		sellerName = user.Name + " " + user.Lastname
+	}
+	product := &model.Product{
+		ID:          model.NewID(),
+		SellerID:    sellerID,
+		SellerName:  sellerName,
+		Name:        canonical.Name,
+		Description: canonical.Description,
+		Price:       canonical.Price,
+		PriceSatang: canonical.PriceSatang,
+		Stock:       canonical.Stock,
+		Category:    canonical.Category,
+		Images:      canonical.Images,
+		Variants:    canonical.Variants,
+	}
+	create := func(writeCtx context.Context) error {
+		if err := u.products.Create(writeCtx, product); err != nil {
+			return err
+		}
+		if u.outbox == nil {
+			return nil
+		}
+		return u.outbox.Enqueue(writeCtx, &model.NotificationOutboxEvent{
+			EventKey: "product:" + product.ID.Hex() + ":published",
+			SellerID: sellerID,
+			Type:     model.NotificationTypeProduct,
+			Title:    "New product from " + sellerName,
+			Body:     product.Name,
+			Data: map[string]string{
+				"seller_id":  sellerID.Hex(),
+				"product_id": product.ID.Hex(),
+			},
+		})
+	}
+	if u.tx != nil {
+		if err := u.tx.WithinTransaction(ctx, create); err != nil {
+			return nil, err
+		}
+	} else if err := create(ctx); err != nil {
+		return nil, err
+	}
+	return product, nil
+}
+
+// Update edits a product the seller owns, returning the fresh record or
+// domain.ErrProductNotOwned when it does not exist or belongs to someone else.
+func (u *ProductUsecase) Update(ctx context.Context, id, sellerID model.ID, req model.ProductRequest) (*model.Product, error) {
+	canonical, err := canonicalProductFromRequest(req)
+	if err != nil {
+		return nil, err
+	}
+	updated, err := u.products.Update(ctx, id, sellerID, canonical)
+	if err != nil {
+		return nil, err
+	}
+	if !updated {
+		return nil, domain.ErrProductNotOwned
+	}
+	return u.products.FindByID(ctx, id)
+}
+
+func canonicalProductFromRequest(req model.ProductRequest) (model.Product, error) {
+	name := strings.TrimSpace(req.Name)
+	description := strings.TrimSpace(req.Description)
+	category := strings.TrimSpace(req.Category)
+	if name == "" || description == "" || category == "" || len(req.Images) > 8 || len(req.Variants) > 50 {
+		return model.Product{}, domain.ErrInvalidProduct
+	}
+	images := make([]string, 0, len(req.Images))
+	for _, image := range req.Images {
+		image = strings.TrimSpace(image)
+		if image == "" || len(image) > 2_000_000 {
+			return model.Product{}, domain.ErrInvalidProduct
+		}
+		images = append(images, image)
+	}
+	if len(req.Variants) == 0 {
+		priceSatang, err := bahtToSatang(req.Price)
+		if err != nil ||
+			priceSatang < model.ProductMinPriceSatang ||
+			priceSatang > model.ProductMaxPriceSatang ||
+			req.Stock < 0 || req.Stock > 1_000_000 {
+			return model.Product{}, domain.ErrInvalidProduct
+		}
+		return model.Product{
+			Name: name, Description: description, Category: category,
+			Price: req.Price, PriceSatang: priceSatang, Stock: req.Stock,
+			Images: images, Variants: []model.ProductVariant{},
+		}, nil
+	}
+
+	variants := make([]model.ProductVariant, 0, len(req.Variants))
+	ids := make(map[string]bool, len(req.Variants))
+	skus := make(map[string]bool, len(req.Variants))
+	var stock int
+	var minimumPrice int64
+	for _, draft := range req.Variants {
+		id := strings.TrimSpace(draft.ID)
+		if id == "" {
+			id = model.NewID().Hex()
+		}
+		sku := strings.ToUpper(strings.TrimSpace(draft.SKU))
+		variantName := strings.TrimSpace(draft.Name)
+		priceSatang, err := bahtToSatang(draft.Price)
+		if err != nil ||
+			priceSatang < model.ProductMinPriceSatang ||
+			priceSatang > model.ProductMaxPriceSatang ||
+			len(id) > 64 || sku == "" || len(sku) > 64 ||
+			variantName == "" || len(variantName) > 120 ||
+			draft.Stock < 0 || draft.Stock > 1_000_000 || ids[id] || skus[sku] {
+			return model.Product{}, domain.ErrInvalidProduct
+		}
+		active := true
+		if draft.Active != nil {
+			active = *draft.Active
+		}
+		options := make(map[string]string, len(draft.Options))
+		for key, value := range draft.Options {
+			key = strings.TrimSpace(key)
+			value = strings.TrimSpace(value)
+			if key == "" || value == "" || len(key) > 40 || len(value) > 80 {
+				return model.Product{}, domain.ErrInvalidProduct
+			}
+			options[key] = value
+		}
+		ids[id] = true
+		skus[sku] = true
+		if active {
+			stock += draft.Stock
+			if minimumPrice == 0 || priceSatang < minimumPrice {
+				minimumPrice = priceSatang
+			}
+		}
+		variants = append(variants, model.ProductVariant{
+			ID: id, SKU: sku, Name: variantName, Options: options,
+			Price: draft.Price, PriceSatang: priceSatang, Stock: draft.Stock, Active: active,
+		})
+	}
+	if minimumPrice == 0 {
+		return model.Product{}, domain.ErrInvalidProduct
+	}
+	return model.Product{
+		Name: name, Description: description, Category: category,
+		Price: satangToBaht(minimumPrice), PriceSatang: minimumPrice,
+		Stock: stock, Images: images, Variants: variants,
+	}, nil
+}
+
+// Delete removes a product the seller owns.
+func (u *ProductUsecase) Delete(ctx context.Context, id, sellerID model.ID) error {
+	deleted, err := u.products.Delete(ctx, id, sellerID)
+	if err != nil {
+		return err
+	}
+	if !deleted {
+		return domain.ErrProductNotOwned
+	}
+	return nil
+}

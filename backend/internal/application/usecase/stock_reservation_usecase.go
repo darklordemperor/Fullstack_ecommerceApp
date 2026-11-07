@@ -1,0 +1,336 @@
+package usecase
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"time"
+
+	"ecommerce/backend/internal/domain"
+	"ecommerce/backend/internal/domain/model"
+)
+
+const reservationExpiryBatchSize = 100
+
+// StockReservationUsecase owns the reservation state machine. Callers that
+// invoke Commit or Release must already be inside the same MongoDB transaction
+// as the related checkout/order mutation.
+type StockReservationUsecase struct {
+	reservations domain.StockReservationRepository
+	movements    domain.InventoryMovementRepository
+	products     domain.ProductRepository
+	checkouts    domain.CheckoutRequestRepository
+	orders       domain.OrderRepository
+	coupons      domain.CouponRepository
+	tx           domain.TransactionManager
+	retention    time.Duration
+}
+
+func (u *StockReservationUsecase) WithInventoryMovements(
+	movements domain.InventoryMovementRepository,
+) *StockReservationUsecase {
+	u.movements = movements
+	return u
+}
+
+func NewStockReservationUsecase(
+	reservations domain.StockReservationRepository,
+	products domain.ProductRepository,
+	checkouts domain.CheckoutRequestRepository,
+	orders domain.OrderRepository,
+	coupons domain.CouponRepository,
+	tx domain.TransactionManager,
+	retention time.Duration,
+) *StockReservationUsecase {
+	if retention <= 0 {
+		retention = 30 * 24 * time.Hour
+	}
+	return &StockReservationUsecase{
+		reservations: reservations,
+		products:     products,
+		checkouts:    checkouts,
+		orders:       orders,
+		coupons:      coupons,
+		tx:           tx,
+		retention:    retention,
+	}
+}
+
+func (u *StockReservationUsecase) Commit(
+	ctx context.Context,
+	checkoutID model.ID,
+) error {
+	reservations, err := u.reservations.FindByCheckout(ctx, checkoutID)
+	if err != nil {
+		return fmt.Errorf("find checkout reservations: %w", err)
+	}
+	if len(reservations) == 0 {
+		// Checkouts created before migration v12 already decremented stock but
+		// have no reservation documents. Keep them payable during deployment.
+		return nil
+	}
+	reserved, committed, released := reservationStatusCounts(reservations)
+	if released > 0 {
+		return domain.ErrStockReservationExpired
+	}
+	if committed == len(reservations) {
+		return nil
+	}
+	if reserved != len(reservations) {
+		return domain.ErrStockReservationState
+	}
+	purgeAt := time.Now().UTC().Add(u.retention)
+	changed, err := u.reservations.TransitionCheckout(
+		ctx,
+		checkoutID,
+		model.StockReservationReserved,
+		model.StockReservationCommitted,
+		"payment_confirmed",
+		purgeAt,
+	)
+	if err != nil {
+		return fmt.Errorf("commit checkout reservations: %w", err)
+	}
+	if changed != int64(reserved) {
+		return domain.ErrStockReservationState
+	}
+	if u.movements != nil {
+		if err := u.movements.AppendMany(
+			ctx,
+			inventoryMovements(
+				reservations,
+				model.InventoryMovementCommitted,
+				"payment_confirmed",
+			),
+		); err != nil {
+			return fmt.Errorf("record committed inventory movements: %w", err)
+		}
+	}
+	return nil
+}
+
+func (u *StockReservationUsecase) Release(
+	ctx context.Context,
+	checkoutID model.ID,
+	reason string,
+) error {
+	reservations, err := u.reservations.FindByCheckout(ctx, checkoutID)
+	if err != nil {
+		return fmt.Errorf("find checkout reservations: %w", err)
+	}
+	if len(reservations) == 0 {
+		return nil
+	}
+	reserved, committed, _ := reservationStatusCounts(reservations)
+	if committed > 0 {
+		return domain.ErrStockReservationState
+	}
+	if reserved == 0 {
+		return nil
+	}
+	purgeAt := time.Now().UTC().Add(u.retention)
+	changed, err := u.reservations.TransitionCheckout(
+		ctx,
+		checkoutID,
+		model.StockReservationReserved,
+		model.StockReservationReleased,
+		reason,
+		purgeAt,
+	)
+	if err != nil {
+		return fmt.Errorf("release checkout reservations: %w", err)
+	}
+	if changed != int64(reserved) {
+		return domain.ErrStockReservationState
+	}
+	for _, reservation := range reservations {
+		if reservation.Status != model.StockReservationReserved {
+			continue
+		}
+		if err := u.products.RestoreStock(
+			ctx,
+			reservation.ProductID,
+			reservation.VariantID,
+			reservation.Quantity,
+		); err != nil {
+			return fmt.Errorf("restore reserved product stock: %w", err)
+		}
+	}
+	if u.movements != nil {
+		if err := u.movements.AppendMany(
+			ctx,
+			inventoryMovements(reservations, model.InventoryMovementReleased, reason),
+		); err != nil {
+			return fmt.Errorf("record released inventory movements: %w", err)
+		}
+	}
+	return nil
+}
+
+func inventoryMovements(
+	reservations []model.StockReservation,
+	movementType, reason string,
+) []model.InventoryMovement {
+	movements := make([]model.InventoryMovement, 0, len(reservations))
+	for _, reservation := range reservations {
+		if reservation.Status != model.StockReservationReserved {
+			continue
+		}
+		delta := 0
+		switch movementType {
+		case model.InventoryMovementReserved:
+			delta = -reservation.Quantity
+		case model.InventoryMovementReleased:
+			delta = reservation.Quantity
+		}
+		movements = append(movements, model.InventoryMovement{
+			ID: model.NewID(), ReservationID: reservation.ID,
+			CheckoutID: reservation.CheckoutID, SellerID: reservation.SellerID,
+			ProductID: reservation.ProductID, ProductName: reservation.ProductName,
+			VariantID: reservation.VariantID, Quantity: reservation.Quantity,
+			Delta: delta, Type: movementType, Reason: reason,
+		})
+	}
+	return movements
+}
+
+func (u *StockReservationUsecase) ExpireCheckout(
+	ctx context.Context,
+	checkoutID model.ID,
+	now time.Time,
+) (bool, error) {
+	expired := false
+	err := u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
+		checkout, err := u.checkouts.FindByID(txCtx, checkoutID)
+		if err != nil {
+			return fmt.Errorf("find checkout for expiration: %w", err)
+		}
+		if checkout == nil || checkout.PaymentStatus != model.PaymentStatusPending ||
+			checkout.ExpiresAt.IsZero() || now.Before(checkout.ExpiresAt) {
+			return nil
+		}
+		changed, err := u.checkouts.TransitionPaymentStatus(
+			txCtx,
+			checkout.ID,
+			model.PaymentStatusPending,
+			model.PaymentStatusFailed,
+		)
+		if err != nil {
+			return fmt.Errorf("expire checkout status: %w", err)
+		}
+		if !changed {
+			return nil
+		}
+		if err := u.Release(txCtx, checkout.ID, "checkout_expired"); err != nil {
+			return err
+		}
+		if err := u.orders.UpdatePaymentByIDs(
+			txCtx,
+			checkout.OrderIDs,
+			checkout.PaymentProvider,
+			checkout.PaymentReference,
+			model.PaymentStatusFailed,
+			model.OrderStatusCancelled,
+		); err != nil {
+			return fmt.Errorf("cancel expired checkout orders: %w", err)
+		}
+		if u.coupons != nil {
+			if err := u.coupons.ReleaseCheckout(txCtx, checkout.Key); err != nil {
+				return fmt.Errorf("release expired checkout coupons: %w", err)
+			}
+		}
+		expired = true
+		return nil
+	})
+	return expired, err
+}
+
+func (u *StockReservationUsecase) ExpireDue(
+	ctx context.Context,
+	now time.Time,
+	limit int,
+) (int, error) {
+	checkoutIDs, err := u.reservations.FindExpiredCheckoutIDs(ctx, now, limit)
+	if err != nil {
+		return 0, fmt.Errorf("find expired stock reservations: %w", err)
+	}
+	processed := 0
+	var expirationErrors []error
+	for _, checkoutID := range checkoutIDs {
+		if err := ctx.Err(); err != nil {
+			return processed, errors.Join(append(expirationErrors, err)...)
+		}
+		expired, err := u.ExpireCheckout(ctx, checkoutID, now)
+		if err != nil {
+			expirationErrors = append(
+				expirationErrors,
+				fmt.Errorf("expire checkout %s: %w", checkoutID.Hex(), err),
+			)
+			continue
+		}
+		if expired {
+			processed++
+		}
+	}
+	return processed, errors.Join(expirationErrors...)
+}
+
+func reservationStatusCounts(
+	reservations []model.StockReservation,
+) (reserved, committed, released int) {
+	for _, reservation := range reservations {
+		switch reservation.Status {
+		case model.StockReservationReserved:
+			reserved++
+		case model.StockReservationCommitted:
+			committed++
+		case model.StockReservationReleased:
+			released++
+		}
+	}
+	return reserved, committed, released
+}
+
+type StockReservationExpiryWorker struct {
+	reservations *StockReservationUsecase
+	interval     time.Duration
+}
+
+func NewStockReservationExpiryWorker(
+	reservations *StockReservationUsecase,
+	interval time.Duration,
+) *StockReservationExpiryWorker {
+	if interval <= 0 {
+		interval = 15 * time.Second
+	}
+	return &StockReservationExpiryWorker{
+		reservations: reservations,
+		interval:     interval,
+	}
+}
+
+func (w *StockReservationExpiryWorker) Run(ctx context.Context) {
+	timer := time.NewTimer(0)
+	defer timer.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-timer.C:
+		}
+		processed, err := w.reservations.ExpireDue(
+			ctx,
+			time.Now().UTC(),
+			reservationExpiryBatchSize,
+		)
+		if err != nil && ctx.Err() == nil {
+			slog.Error("stock reservation expiration failed", "error", err)
+		}
+		delay := w.interval
+		if processed == reservationExpiryBatchSize {
+			delay = 0
+		}
+		timer.Reset(delay)
+	}
+}

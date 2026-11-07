@@ -1,0 +1,362 @@
+package usecase
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"time"
+
+	"ecommerce/backend/internal/domain"
+	"ecommerce/backend/internal/domain/model"
+)
+
+var (
+	ErrPaymentNotFound = errors.New("payment not found")
+	ErrPaymentMismatch = errors.New("payment amount does not match checkout")
+	ErrMockPaymentOff  = errors.New("mock payment confirmation is disabled")
+	ErrPaymentEventID  = errors.New("payment event id is missing")
+)
+
+type PaymentSession struct {
+	Provider       string   `json:"provider"`
+	PublishableKey string   `json:"publishable_key,omitempty"`
+	ClientSecret   string   `json:"client_secret"`
+	Reference      string   `json:"reference"`
+	Status         string   `json:"status"`
+	IsMock         bool     `json:"is_mock"`
+	CheckoutID     string   `json:"-"`
+	OrderIDs       []string `json:"-"`
+}
+
+type RefundEventReconciler interface {
+	ReconcileProviderRefund(context.Context, domain.RefundEvent) error
+}
+
+type PaymentUsecase struct {
+	gateway        domain.PaymentGateway
+	checkouts      domain.CheckoutRequestRepository
+	orders         domain.OrderRepository
+	tx             domain.TransactionManager
+	notifications  domain.NotificationRepository
+	coupons        domain.CouponRepository
+	products       domain.ProductRepository
+	inventory      *StockReservationUsecase
+	events         domain.PaymentWebhookEventRepository
+	refunds        RefundEventReconciler
+	eventRetention time.Duration
+}
+
+func (u *PaymentUsecase) WithInventoryReconciliation(
+	inventory *StockReservationUsecase,
+	events domain.PaymentWebhookEventRepository,
+	eventRetention time.Duration,
+) *PaymentUsecase {
+	if eventRetention <= 0 {
+		eventRetention = 90 * 24 * time.Hour
+	}
+	u.inventory = inventory
+	u.events = events
+	u.eventRetention = eventRetention
+	return u
+}
+
+func (u *PaymentUsecase) WithRefundReconciliation(
+	refunds RefundEventReconciler,
+) *PaymentUsecase {
+	u.refunds = refunds
+	return u
+}
+
+func (u *PaymentUsecase) WithProductSales(
+	products domain.ProductRepository,
+) *PaymentUsecase {
+	u.products = products
+	return u
+}
+
+func (u *PaymentUsecase) WithCoupons(
+	coupons domain.CouponRepository,
+) *PaymentUsecase {
+	u.coupons = coupons
+	return u
+}
+
+func NewPaymentUsecase(
+	gateway domain.PaymentGateway,
+	checkouts domain.CheckoutRequestRepository,
+	orders domain.OrderRepository,
+	tx domain.TransactionManager,
+	optionalNotifications ...domain.NotificationRepository,
+) *PaymentUsecase {
+	var notifications domain.NotificationRepository
+	if len(optionalNotifications) > 0 {
+		notifications = optionalNotifications[0]
+	}
+	return &PaymentUsecase{
+		gateway: gateway, checkouts: checkouts, orders: orders, tx: tx,
+		notifications: notifications,
+	}
+}
+
+func (u *PaymentUsecase) Prepare(
+	ctx context.Context,
+	userID model.ID,
+	idempotencyKey string,
+) (*PaymentSession, error) {
+	checkout, err := u.checkouts.Find(ctx, userID, idempotencyKey)
+	if err != nil {
+		return nil, err
+	}
+	if checkout == nil {
+		return nil, ErrPaymentNotFound
+	}
+	if !checkout.ExpiresAt.IsZero() && !time.Now().UTC().Before(checkout.ExpiresAt) {
+		if u.inventory != nil {
+			if _, err := u.inventory.ExpireCheckout(
+				ctx,
+				checkout.ID,
+				time.Now().UTC(),
+			); err != nil {
+				return nil, err
+			}
+		}
+		return nil, domain.ErrStockReservationExpired
+	}
+	if checkout.PaymentReference == "" {
+		intent, err := u.gateway.CreateIntent(
+			ctx, checkout.TotalSatang, checkout.ID.Hex(), idempotencyKey,
+		)
+		if err != nil {
+			return nil, err
+		}
+		if err := u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
+			if err := u.checkouts.SetPayment(
+				txCtx, checkout.ID, u.gateway.Provider(), intent.Reference,
+				intent.ClientSecret, model.PaymentStatusPending,
+			); err != nil {
+				return err
+			}
+			return u.orders.UpdatePaymentByIDs(
+				txCtx, checkout.OrderIDs, u.gateway.Provider(), intent.Reference,
+				model.PaymentStatusPending, model.OrderStatusPendingPayment,
+			)
+		}); err != nil {
+			return nil, err
+		}
+		checkout.PaymentProvider = u.gateway.Provider()
+		checkout.PaymentReference = intent.Reference
+		checkout.PaymentClientSecret = intent.ClientSecret
+		checkout.PaymentStatus = model.PaymentStatusPending
+	}
+	orderIDs := make([]string, len(checkout.OrderIDs))
+	for index, orderID := range checkout.OrderIDs {
+		orderIDs[index] = orderID.Hex()
+	}
+	return &PaymentSession{
+		Provider: checkout.PaymentProvider, PublishableKey: u.gateway.PublishableKey(),
+		ClientSecret: checkout.PaymentClientSecret, Reference: checkout.PaymentReference,
+		Status: checkout.PaymentStatus, IsMock: u.gateway.IsMock(),
+		CheckoutID: checkout.ID.Hex(), OrderIDs: orderIDs,
+	}, nil
+}
+
+func (u *PaymentUsecase) ConfirmMock(
+	ctx context.Context,
+	userID model.ID,
+	reference string,
+) error {
+	if !u.gateway.IsMock() {
+		return ErrMockPaymentOff
+	}
+	checkout, err := u.checkouts.FindByPaymentReference(ctx, reference)
+	if err != nil {
+		return err
+	}
+	if checkout == nil || checkout.UserID != userID {
+		return ErrPaymentNotFound
+	}
+	if !checkout.ExpiresAt.IsZero() && !time.Now().UTC().Before(checkout.ExpiresAt) {
+		if u.inventory != nil {
+			if _, err := u.inventory.ExpireCheckout(
+				ctx,
+				checkout.ID,
+				time.Now().UTC(),
+			); err != nil {
+				return err
+			}
+		}
+		return domain.ErrStockReservationExpired
+	}
+	return u.applyPaymentStatus(ctx, checkout, model.PaymentStatusPaid)
+}
+
+func (u *PaymentUsecase) HandleWebhook(ctx context.Context, payload []byte, signature string) error {
+	event, err := u.gateway.ParseWebhook(payload, signature)
+	if err != nil {
+		return err
+	}
+	if event == nil || (event.Payment == nil && event.Refund == nil) {
+		return nil
+	}
+	if event.ID == "" {
+		return ErrPaymentEventID
+	}
+	reference, status := "", ""
+	switch event.Kind {
+	case domain.ProviderWebhookKindPayment:
+		if event.Payment == nil {
+			return ErrPaymentMismatch
+		}
+		reference = event.Payment.Reference
+		status = event.Payment.Status
+	case domain.ProviderWebhookKindRefund:
+		if event.Refund == nil {
+			return domain.ErrRefundProviderMismatch
+		}
+		reference = event.Refund.Reference
+		status = event.Refund.Status
+	default:
+		return nil
+	}
+	if reference == "" || status == "" {
+		return nil
+	}
+	return u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
+		if u.events != nil {
+			recorded, err := u.events.Record(txCtx, model.PaymentWebhookEvent{
+				ID: event.ID, Provider: u.gateway.Provider(),
+				Kind: event.Kind, Reference: reference, Status: status,
+				ReceivedAt: time.Now().UTC(),
+				PurgeAt:    time.Now().UTC().Add(u.eventRetention),
+			})
+			if err != nil {
+				return fmt.Errorf("record payment webhook event: %w", err)
+			}
+			if !recorded {
+				return nil
+			}
+		}
+		if event.Kind == domain.ProviderWebhookKindRefund {
+			if u.refunds == nil {
+				return domain.ErrRefundProviderUnavailable
+			}
+			return u.refunds.ReconcileProviderRefund(txCtx, *event.Refund)
+		}
+		checkout, err := u.checkouts.FindByPaymentReference(
+			txCtx,
+			event.Payment.Reference,
+		)
+		if err != nil {
+			return err
+		}
+		if checkout == nil {
+			return ErrPaymentNotFound
+		}
+		if event.Payment.AmountSatang != checkout.TotalSatang ||
+			event.Payment.Currency != "thb" {
+			return ErrPaymentMismatch
+		}
+		return u.applyPaymentStatusInTransaction(txCtx, checkout, event.Payment.Status)
+	})
+}
+
+func (u *PaymentUsecase) applyPaymentStatus(
+	ctx context.Context,
+	checkout *model.CheckoutRequest,
+	paymentStatus string,
+) error {
+	return u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
+		return u.applyPaymentStatusInTransaction(txCtx, checkout, paymentStatus)
+	})
+}
+
+func (u *PaymentUsecase) applyPaymentStatusInTransaction(
+	ctx context.Context,
+	checkout *model.CheckoutRequest,
+	paymentStatus string,
+) error {
+	if checkout.PaymentStatus == model.PaymentStatusPaid {
+		return nil
+	}
+	if checkout.PaymentStatus == model.PaymentStatusFailed {
+		if paymentStatus == model.PaymentStatusFailed {
+			return nil
+		}
+		return domain.ErrStockReservationExpired
+	}
+	if paymentStatus != model.PaymentStatusPaid &&
+		paymentStatus != model.PaymentStatusFailed {
+		return nil
+	}
+	orderStatus := model.OrderStatusPendingPayment
+	if paymentStatus == model.PaymentStatusPaid {
+		orderStatus = model.OrderStatusPaid
+		if u.inventory != nil {
+			if err := u.inventory.Commit(ctx, checkout.ID); err != nil {
+				return err
+			}
+		}
+	} else {
+		orderStatus = model.OrderStatusCancelled
+	}
+	changed, err := u.checkouts.TransitionPaymentStatus(
+		ctx,
+		checkout.ID,
+		model.PaymentStatusPending,
+		paymentStatus,
+	)
+	if err != nil {
+		return err
+	}
+	if !changed {
+		return domain.ErrStockReservationState
+	}
+	if paymentStatus == model.PaymentStatusFailed && u.inventory != nil {
+		if err := u.inventory.Release(ctx, checkout.ID, "payment_failed"); err != nil {
+			return err
+		}
+	}
+	if err := u.orders.UpdatePaymentByIDs(
+		ctx, checkout.OrderIDs, checkout.PaymentProvider,
+		checkout.PaymentReference, paymentStatus, orderStatus,
+	); err != nil {
+		return err
+	}
+	if u.coupons != nil {
+		switch paymentStatus {
+		case model.PaymentStatusPaid:
+			if err := u.coupons.RedeemCheckout(
+				ctx, checkout.Key,
+			); err != nil {
+				return err
+			}
+		case model.PaymentStatusFailed:
+			if err := u.coupons.ReleaseCheckout(
+				ctx, checkout.Key,
+			); err != nil {
+				return err
+			}
+		}
+	}
+	if paymentStatus == model.PaymentStatusPaid &&
+		u.products != nil {
+		if err := u.products.ApplyPaidSales(
+			ctx, checkout.ID, checkout.OrderIDs,
+		); err != nil {
+			return err
+		}
+	}
+	if paymentStatus != model.PaymentStatusPaid ||
+		u.notifications == nil {
+		return nil
+	}
+	return u.notifications.CreateMany(ctx, []model.AppNotification{{
+		UserID: checkout.UserID, Type: model.NotificationTypePayment,
+		Title: "Payment confirmed",
+		Body:  "Your payment was confirmed and the seller can begin processing the order.",
+		Data: map[string]string{
+			"checkout_id":       checkout.ID.Hex(),
+			"payment_reference": checkout.PaymentReference,
+		},
+	}})
+}

@@ -1,0 +1,224 @@
+package handler
+
+import (
+	"net/http"
+
+	"ecommerce/backend/internal/adapter/http/httpx"
+	"ecommerce/backend/internal/application/usecase"
+	"ecommerce/backend/internal/domain/model"
+	"github.com/gin-gonic/gin"
+)
+
+type AdminHandler struct {
+	admin *usecase.AdminUsecase
+}
+
+func NewAdminHandler(admin *usecase.AdminUsecase) *AdminHandler {
+	return &AdminHandler{admin: admin}
+}
+
+func (h *AdminHandler) Stats(c *gin.Context) {
+	stats, err := h.admin.Stats(c.Request.Context())
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": stats, "message": "admin stats loaded"})
+}
+
+func (h *AdminHandler) Users(c *gin.Context) {
+	users, err := h.admin.Users(c.Request.Context())
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": users, "message": "users loaded"})
+}
+
+func (h *AdminHandler) Products(c *gin.Context) {
+	products, err := h.admin.Products(c.Request.Context())
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": products, "message": "products loaded"})
+}
+
+func (h *AdminHandler) Orders(c *gin.Context) {
+	orders, err := h.admin.Orders(c.Request.Context())
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": orders, "message": "orders loaded"})
+}
+
+func (h *AdminHandler) OperationsSummary(c *gin.Context) {
+	summary, err := h.admin.OperationsSummary(c.Request.Context())
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"data": summary, "message": "admin operations summary loaded",
+	})
+}
+
+func (h *AdminHandler) OperationOrders(c *gin.Context) {
+	page, err := h.admin.OrderPage(c.Request.Context(), model.AdminOrderQuery{
+		Page:          queryInt(c, "page", 1),
+		Limit:         queryInt(c, "limit", 20),
+		Status:        c.Query("status"),
+		PaymentStatus: c.Query("payment_status"),
+	})
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"data": page, "message": "admin order operations loaded",
+	})
+}
+
+func (h *AdminHandler) ReservationIssues(c *gin.Context) {
+	page, err := h.admin.ReservationIssues(
+		c.Request.Context(),
+		queryInt(c, "page", 1),
+		queryInt(c, "limit", 20),
+	)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"data":    page,
+		"message": "reservation issues loaded",
+	})
+}
+
+func (h *AdminHandler) CouponRedemptions(c *gin.Context) {
+	id, err := model.IDFromHex(c.Param("id"))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid coupon id")
+		return
+	}
+	page, err := h.admin.CouponRedemptions(
+		c.Request.Context(),
+		id,
+		c.Query("status"),
+		queryInt(c, "page", 1),
+		queryInt(c, "limit", 20),
+	)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"data": page, "message": "coupon redemptions loaded",
+	})
+}
+
+func (h *AdminHandler) AuditLogs(c *gin.Context) {
+	page, err := h.admin.AuditPage(
+		c.Request.Context(),
+		model.AdminAuditQuery{
+			Page:      queryInt(c, "page", 1),
+			Limit:     queryInt(c, "limit", 25),
+			Reference: c.Query("reference"),
+		},
+	)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"data": page, "message": "admin audit logs loaded",
+	})
+}
+
+func (h *AdminHandler) CreateAdminAccount(c *gin.Context) {
+	var req model.CreateAdminAccountRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
+		return
+	}
+	user, err := h.admin.CreateAdminAccount(
+		c.Request.Context(),
+		adminActor(c),
+		req,
+	)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusCreated, gin.H{
+		"data": user, "message": "admin account created",
+	})
+}
+
+func (h *AdminHandler) ApproveSeller(c *gin.Context) {
+	id, err := model.IDFromHex(c.Param("id"))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid user id")
+		return
+	}
+	if err := h.admin.ApproveSellerAs(
+		c.Request.Context(),
+		adminActor(c),
+		id,
+	); err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": gin.H{"user_id": id.Hex()}, "message": "seller approved"})
+}
+
+func (h *AdminHandler) SetUserBanned(c *gin.Context) {
+	id, err := model.IDFromHex(c.Param("id"))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid user id")
+		return
+	}
+	var req struct {
+		Banned bool `json:"banned"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
+		return
+	}
+	if err := h.admin.SetUserBannedAs(
+		c.Request.Context(),
+		adminActor(c),
+		id,
+		req.Banned,
+	); err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": gin.H{"user_id": id.Hex(), "banned": req.Banned}, "message": "user updated"})
+}
+
+func (h *AdminHandler) DeleteProduct(c *gin.Context) {
+	id, err := model.IDFromHex(c.Param("id"))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid product id")
+		return
+	}
+	if err := h.admin.DeleteProductAs(
+		c.Request.Context(),
+		adminActor(c),
+		id,
+	); err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "product deleted"})
+}
+
+func adminActor(c *gin.Context) model.AdminActor {
+	return model.AdminActor{
+		ID:        c.MustGet("user_id").(model.ID),
+		RequestID: c.GetString("request_id"),
+		TraceID:   c.GetString("trace_id"),
+	}
+}

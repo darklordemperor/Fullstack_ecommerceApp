@@ -1,0 +1,251 @@
+package repository
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"ecommerce/backend/internal/domain"
+	"ecommerce/backend/internal/domain/model"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
+)
+
+var _ domain.EngagementRepository = (*EngagementRepository)(nil)
+
+type EngagementRepository struct {
+	wishlists *mongo.Collection
+	recent    *mongo.Collection
+	reviews   *mongo.Collection
+}
+
+func NewEngagementRepository(db *mongo.Database) *EngagementRepository {
+	return &EngagementRepository{
+		wishlists: db.Collection("wishlists"),
+		recent:    db.Collection("recently_viewed"),
+		reviews:   db.Collection("reviews"),
+	}
+}
+
+func (r *EngagementRepository) AddWishlist(
+	ctx context.Context,
+	entry *model.WishlistEntry,
+) (bool, error) {
+	entry.ID = model.NewID()
+	entry.CreatedAt = time.Now().UTC()
+	_, err := r.wishlists.InsertOne(ctx, entry)
+	if mongo.IsDuplicateKeyError(err) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
+func (r *EngagementRepository) RemoveWishlist(
+	ctx context.Context,
+	userID, productID model.ID,
+) (bool, error) {
+	result, err := r.wishlists.DeleteOne(ctx, bson.M{
+		"user_id": userID, "product_id": productID,
+	})
+	return result.DeletedCount == 1, err
+}
+
+func (r *EngagementRepository) IsWishlisted(
+	ctx context.Context,
+	userID, productID model.ID,
+) (bool, error) {
+	err := r.wishlists.FindOne(ctx, bson.M{
+		"user_id": userID, "product_id": productID,
+	}).Err()
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
+func (r *EngagementRepository) WishlistProductIDs(
+	ctx context.Context,
+	userID model.ID,
+	limit int,
+) ([]model.ID, error) {
+	return productIDs(
+		ctx,
+		r.wishlists,
+		bson.M{"user_id": userID},
+		"created_at",
+		limit,
+	)
+}
+
+func (r *EngagementRepository) RecordView(
+	ctx context.Context,
+	entry *model.RecentlyViewedEntry,
+) (bool, error) {
+	now := time.Now().UTC()
+	result, err := r.recent.UpdateOne(
+		ctx,
+		bson.M{"user_id": entry.UserID, "product_id": entry.ProductID},
+		bson.M{
+			"$set": bson.M{"updated_at": now},
+			"$setOnInsert": bson.M{
+				"_id": model.NewID(), "created_at": now,
+				"user_id": entry.UserID, "product_id": entry.ProductID,
+			},
+			"$inc": bson.M{"view_count": 1},
+		},
+		options.UpdateOne().SetUpsert(true),
+	)
+	return result.UpsertedCount == 1, err
+}
+
+func (r *EngagementRepository) RecentProductIDs(
+	ctx context.Context,
+	userID model.ID,
+	limit int,
+) ([]model.ID, error) {
+	return productIDs(
+		ctx,
+		r.recent,
+		bson.M{"user_id": userID},
+		"updated_at",
+		limit,
+	)
+}
+
+func productIDs(
+	ctx context.Context,
+	collection *mongo.Collection,
+	filter bson.M,
+	sortField string,
+	limit int,
+) ([]model.ID, error) {
+	if limit < 1 || limit > 100 {
+		limit = 20
+	}
+	cursor, err := collection.Find(
+		ctx,
+		filter,
+		options.Find().
+			SetProjection(bson.M{"product_id": 1}).
+			SetSort(bson.D{{Key: sortField, Value: -1}}).
+			SetLimit(int64(limit)),
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+	var entries []struct {
+		ProductID model.ID `bson:"product_id"`
+	}
+	if err := cursor.All(ctx, &entries); err != nil {
+		return nil, err
+	}
+	ids := make([]model.ID, 0, len(entries))
+	for _, entry := range entries {
+		ids = append(ids, entry.ProductID)
+	}
+	return ids, nil
+}
+
+func (r *EngagementRepository) UpsertReview(ctx context.Context, review *model.Review) error {
+	now := time.Now().UTC()
+	review.UpdatedAt = now
+	if review.ID.IsZero() {
+		review.ID = model.NewID()
+	}
+	_, err := r.reviews.UpdateOne(
+		ctx,
+		bson.M{"product_id": review.ProductID, "customer_id": review.CustomerID},
+		bson.M{
+			"$set": bson.M{
+				"customer_name": review.CustomerName,
+				"rating":        review.Rating, "title": review.Title, "body": review.Body,
+				"verified_purchase": true, "updated_at": now,
+			},
+			"$setOnInsert": bson.M{
+				"_id": review.ID, "product_id": review.ProductID,
+				"customer_id": review.CustomerID, "created_at": now,
+			},
+		},
+		options.UpdateOne().SetUpsert(true),
+	)
+	return err
+}
+
+func (r *EngagementRepository) ReviewPage(
+	ctx context.Context,
+	productID model.ID,
+	page, limit int,
+) (*model.ReviewPage, error) {
+	if page < 1 {
+		page = 1
+	}
+	if limit < 1 || limit > 50 {
+		limit = 20
+	}
+	filter := bson.M{"product_id": productID}
+	total, err := r.reviews.CountDocuments(ctx, filter)
+	if err != nil {
+		return nil, err
+	}
+	cursor, err := r.reviews.Find(
+		ctx,
+		filter,
+		options.Find().
+			SetSort(bson.D{{Key: "created_at", Value: -1}, {Key: "_id", Value: -1}}).
+			SetSkip(int64((page-1)*limit)).
+			SetLimit(int64(limit)),
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+	var reviews []model.Review
+	if err := cursor.All(ctx, &reviews); err != nil {
+		return nil, err
+	}
+	if reviews == nil {
+		reviews = []model.Review{}
+	}
+	summary, err := r.ReviewSummary(ctx, productID)
+	if err != nil {
+		return nil, err
+	}
+	totalPages := 0
+	if total > 0 {
+		totalPages = int((total + int64(limit) - 1) / int64(limit))
+	}
+	return &model.ReviewPage{
+		Items: reviews,
+		Meta: model.PageMeta{
+			Page: page, Limit: limit, Total: total, TotalPages: totalPages,
+			HasNext: page < totalPages, HasPrevious: page > 1,
+		},
+		Summary: summary,
+	}, nil
+}
+
+func (r *EngagementRepository) ReviewSummary(
+	ctx context.Context,
+	productID model.ID,
+) (model.ReviewSummary, error) {
+	cursor, err := r.reviews.Aggregate(ctx, mongo.Pipeline{
+		bson.D{{Key: "$match", Value: bson.M{"product_id": productID}}},
+		bson.D{{Key: "$group", Value: bson.M{
+			"_id": nil, "average": bson.M{"$avg": "$rating"}, "count": bson.M{"$sum": 1},
+		}}},
+	})
+	if err != nil {
+		return model.ReviewSummary{}, err
+	}
+	defer cursor.Close(ctx)
+	var summaries []model.ReviewSummary
+	if err := cursor.All(ctx, &summaries); err != nil {
+		return model.ReviewSummary{}, err
+	}
+	if len(summaries) == 0 {
+		return model.ReviewSummary{}, nil
+	}
+	return summaries[0], nil
+}

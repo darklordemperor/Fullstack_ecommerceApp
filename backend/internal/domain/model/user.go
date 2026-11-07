@@ -1,0 +1,57 @@
+package model
+
+import (
+	"time"
+)
+
+type User struct {
+	ID             ID        `json:"id"`
+	Name           string    `json:"name"`
+	Lastname       string    `json:"lastname"`
+	Age            int       `json:"age"`
+	Gender         string    `json:"gender,omitempty"`
+	Email          string    `json:"email"`
+	Password       string    `json:"-"`
+	Role           []string  `json:"role"`
+	Banned         bool      `json:"banned"`
+	Address        string    `json:"address,omitempty"`
+	ProfileImage   string    `json:"profile_image,omitempty"`
+	ShopName       string    `json:"shop_name,omitempty"`
+	ShopLocation   string    `json:"shop_location,omitempty"`
+	TaxPayerNumber string    `json:"tax_payer_number,omitempty"`
+	SellerStatus   string    `json:"seller_status,omitempty"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"-"`
+}
+
+type RegisterRequest struct {
+	Name            string `json:"name"`
+	Lastname        string `json:"lastname"`
+	Age             int    `json:"age"`
+	Gender          string `json:"gender"`
+	Email           string `json:"email"`
+	Address         string `json:"address"`
+	ProfileImage    string `json:"profile_image"`
+	Password        string `json:"password"`
+	ConfirmPassword string `json:"confirm_password"`
+}
+
+type LoginRequest struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+type UpdateProfileRequest struct {
+	Name         string `json:"name"`
+	Lastname     string `json:"lastname"`
+	Age          int    `json:"age"`
+	Gender       string `json:"gender"`
+	Address      string `json:"address"`
+	ProfileImage string `json:"profile_image"`
+}
+
+type SellerApplyRequest struct {
+	ShopName       string `json:"shop_name"`
+	ShopLocation   string `json:"shop_location"`
+	TaxPayerNumber string `json:"tax_payer_number"`
+}

@@ -7,9 +7,11 @@ info:
 
     Conventions:
     - Every successful response is wrapped: `{ "data": <payload>, "message": <string> }`.
-    - Every error response is `{ "error": <string>, "code": <machine-code>, "request_id": <id> }`.
-      The `code` is stable and safe to branch on; `request_id` (also returned in the
-      `X-Request-ID` response header) correlates the failure to server logs.
+    - Every error response is `{ "error": <string>, "code": <machine-code>,
+      "request_id": <id>, "trace_id": <id> }`. The `code` is stable and safe
+      to branch on. `request_id` and the W3C `trace_id` are also returned in
+      `X-Request-ID` and `X-Trace-ID`, linking client reports, server logs, and
+      the distributed trace without searching by message text.
     - Auth uses a short-lived JWT access token (Bearer) plus a rotating refresh token.
 
 servers:
@@ -26,6 +28,12 @@ tags:
   - name: users
   - name: products
   - name: cart
+  - name: payments
+  - name: engagement
+  - name: promotions
+  - name: notifications
+  - name: support
+  - name: refunds
   - name: seller
   - name: admin
   - name: ops
@@ -159,6 +167,17 @@ paths:
         "200": { description: OK }
         "400": { $ref: "#/components/responses/Error" }
 
+  /users/seller-approve/{id}:
+    post:
+      tags: [admin]
+      summary: Approve a seller application (admin only)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Seller approved }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /products:
     get:
       tags: [products]
@@ -167,6 +186,9 @@ paths:
       parameters:
         - { name: category, in: query, schema: { type: string } }
         - { name: search, in: query, schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [relevance, newest, price_asc, price_desc, rating, popular, bestseller] } }
+        - { name: min_price, in: query, schema: { type: number, minimum: 0 } }
+        - { name: max_price, in: query, schema: { type: number, minimum: 0 } }
         - { name: page, in: query, schema: { type: integer, default: 1 } }
         - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 50 } }
       responses:
@@ -179,8 +201,7 @@ paths:
                   - $ref: "#/components/schemas/Envelope"
                   - properties:
                       data:
-                        type: array
-                        items: { $ref: "#/components/schemas/Product" }
+                        $ref: "#/components/schemas/ProductPage"
     post:
       tags: [products]
       summary: Create a product (approved sellers only)
@@ -241,6 +262,57 @@ paths:
       summary: Delete a product (owner seller only)
       responses:
         "200": { description: OK }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /products/{id}/reviews:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [engagement]
+      summary: List verified-purchase product reviews
+      security: []
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        "200":
+          description: Paginated reviews and rating summary
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ReviewPage" } }
+    put:
+      tags: [engagement]
+      summary: Create or update the authenticated customer's review
+      description: Requires a delivered purchase containing this product.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReviewRequest" }
+      responses:
+        "200": { description: Review saved and product rating recalculated }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /products/{id}/review-eligibility:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [engagement]
+      summary: Check whether the authenticated customer can review a product
+      description: Returns eligible only when the customer has a delivered order containing this product. Review submission independently revalidates this rule.
+      responses:
+        "200":
+          description: Compact review eligibility projection
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ReviewEligibility" } }
+        "401": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
 
   /cart:
@@ -304,6 +376,7 @@ paths:
       summary: Remove an item from the cart
       parameters:
         - { name: product_id, in: path, required: true, schema: { type: string } }
+        - { name: variant_id, in: query, schema: { type: string }, description: Required to remove a specific variant line. }
       responses:
         "200":
           description: OK
@@ -325,32 +398,379 @@ paths:
     post:
       tags: [cart]
       summary: Check out selected cart items (empty selection = whole cart)
+      description: Atomically reserves stock and creates pending-payment orders.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
         content:
           application/json:
-            schema:
-              type: object
-              properties:
-                product_ids:
-                  type: array
-                  items: { type: string }
+            schema: { $ref: "#/components/schemas/CartCheckoutRequest" }
       responses:
         "200":
-          description: OK
+          description: Orders reserved and payment session prepared
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/CheckoutResult"
         "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
 
   /cart/buy-now:
     post:
       tags: [cart]
       summary: Buy a single product immediately
+      description: Atomically reserves stock and creates a pending-payment order.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: "#/components/schemas/CartQuantityRequest" }
       responses:
-        "200": { description: OK }
+        "200":
+          description: Order reserved and payment session prepared
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/CheckoutResult"
         "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /payments/mock/confirm:
+    post:
+      tags: [payments]
+      summary: Confirm a development-only mock payment
+      description: Available only when PAYMENT_PROVIDER=mock. Production startup rejects mock mode.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reference]
+              properties:
+                reference: { type: string, example: mock_pi_66a123 }
+      responses:
+        "200": { description: Mock payment marked paid }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /payments/stripe/webhook:
+    post:
+      tags: [payments]
+      summary: Receive verified Stripe payment and refund events
+      description: Verifies the Stripe signature and idempotently reconciles PaymentIntent and refund lifecycle events.
+      security: []
+      parameters:
+        - name: Stripe-Signature
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: Event accepted }
+        "400": { $ref: "#/components/responses/Error" }
+
+  /sellers:
+    get:
+      tags: [seller]
+      summary: Discover active public seller storefronts
+      security: []
+      parameters:
+        - { name: search, in: query, schema: { type: string, maxLength: 120 } }
+        - { name: sort, in: query, schema: { type: string, enum: [popular, newest] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        "200":
+          description: Public seller page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/SellerProfilePage" } }
+
+  /sellers/{seller}:
+    parameters:
+      - name: seller
+        in: path
+        required: true
+        description: Stable seller slug or seller ObjectID.
+        schema: { type: string }
+    get:
+      tags: [seller]
+      summary: Get a public seller storefront
+      security: []
+      responses:
+        "200":
+          description: Public profile only; no email, address, or tax data.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/SellerProfile" } }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /sellers/{seller}/products:
+    parameters:
+      - { name: seller, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [seller, products]
+      summary: List a public seller's products
+      security: []
+      parameters:
+        - { name: category, in: query, schema: { type: string } }
+        - { name: search, in: query, schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [relevance, newest, price_asc, price_desc, rating, popular, bestseller] } }
+        - { name: min_price, in: query, schema: { type: number, minimum: 0 } }
+        - { name: max_price, in: query, schema: { type: number, minimum: 0 } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        "200":
+          description: Seller product page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ProductPage" } }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /sellers/{seller}/vouchers:
+    parameters:
+      - name: seller
+        in: path
+        required: true
+        description: Stable seller slug or seller ObjectID.
+        schema: { type: string }
+    get:
+      tags: [seller, promotions]
+      summary: List active public vouchers for a seller storefront
+      operationId: listSellerVouchers
+      security: []
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        "200":
+          description: Safe voucher projection without budgets or usage counters.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: array
+                        items: { $ref: "#/components/schemas/ShopVoucher" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /sellers/{seller}/follow-status:
+    get:
+      tags: [seller]
+      summary: Get the current user's follow state for a seller
+      parameters:
+        - { name: seller, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Follow status
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/SellerFollowStatus" } }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /sellers/{seller}/follow:
+    parameters:
+      - { name: seller, in: path, required: true, schema: { type: string } }
+    put:
+      tags: [seller]
+      summary: Follow a seller idempotently
+      responses:
+        "200":
+          description: Authoritative follow state and follower count
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/SellerFollowStatus" } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [seller]
+      summary: Unfollow a seller idempotently
+      responses:
+        "200":
+          description: Authoritative follow state and follower count
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/SellerFollowStatus" } }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /sellers/{seller}/follow/notifications:
+    parameters:
+      - { name: seller, in: path, required: true, schema: { type: string } }
+    patch:
+      tags: [seller]
+      summary: Enable or disable new-product and voucher alerts for a followed shop
+      operationId: setSellerFollowNotifications
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled]
+              properties:
+                enabled: { type: boolean }
+      responses:
+        "200":
+          description: Updated authoritative follow state
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/SellerFollowStatus" } }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /users/me/followed-sellers:
+    get:
+      tags: [users, seller]
+      summary: List storefronts followed by the current user
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        "200":
+          description: Followed seller page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/FollowedSellerPage" } }
+
+  /seller/profile:
+    get:
+      tags: [seller]
+      summary: Get the approved seller's own public profile
+      responses:
+        "200":
+          description: Seller profile
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/SellerProfile" } }
+        "403": { $ref: "#/components/responses/Error" }
+    put:
+      tags: [seller]
+      summary: Update the approved seller's public profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SellerProfileRequest" }
+      responses:
+        "200":
+          description: Updated public profile
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/SellerProfile" } }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /seller/coupons:
+    get:
+      tags: [seller, promotions]
+      summary: List coupons owned by the approved seller
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        "200":
+          description: Seller coupon page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/CouponPage" } }
+    post:
+      tags: [seller, promotions]
+      summary: Create a seller-funded shop or product coupon
+      description: Product-scoped coupons may reference only products owned by the authenticated seller.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CouponRequest" }
+      responses:
+        "201":
+          description: Seller coupon created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/Coupon" } }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /seller/coupons/{id}/status:
+    patch:
+      tags: [seller, promotions]
+      summary: Pause, resume, or schedule an owned seller coupon
+      description: |
+        The authenticated seller may update only a coupon owned by that seller.
+        Activating a future-dated coupon results in scheduled status. An ended
+        coupon cannot be reactivated.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CouponStatusRequest" }
+      responses:
+        "200":
+          description: Updated seller coupon
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/Coupon" } }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
 
   /seller/products:
     get:
@@ -368,6 +788,96 @@ paths:
         "200": { description: OK }
         "403": { $ref: "#/components/responses/Error" }
 
+  /seller/inventory-movements:
+    get:
+      operationId: sellerListInventoryMovements
+      tags: [seller]
+      summary: List the authenticated seller's immutable inventory movement ledger
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, minimum: 1, maximum: 50 } }
+      responses:
+        "200":
+          description: Newest reservation, commitment, and release movements
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/InventoryMovementPage" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /seller/orders/{id}/fulfillment:
+    put:
+      tags: [seller]
+      summary: Advance an owned order through fulfilment
+      description: Allows only paid to processing, processing to shipped, and shipped to delivered. Shipping requires carrier and tracking number.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FulfillmentRequest" }
+      responses:
+        "200": { description: Order status updated }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /orders:
+    get:
+      tags: [cart]
+      summary: List the authenticated customer's orders
+      responses:
+        "200":
+          description: Customer orders, newest first
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: array
+                        items: { $ref: "#/components/schemas/Order" }
+
+  /orders/{id}:
+    get:
+      tags: [cart]
+      summary: Get one order owned by the authenticated customer
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Customer order
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/Order" } }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /orders/{id}/checkout-status:
+    get:
+      operationId: customerGetCheckoutStatus
+      tags: [cart, payments]
+      summary: Get payment and stock-reservation status for an owned order
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Customer-safe checkout and reservation projection
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/CheckoutInventoryStatus" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /seller/stats:
     get:
       tags: [seller]
@@ -375,6 +885,408 @@ paths:
       responses:
         "200": { description: OK }
         "403": { $ref: "#/components/responses/Error" }
+
+  /seller/analytics:
+    get:
+      tags: [seller]
+      summary: Seller sales analytics for a bounded date range
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+      responses:
+        "200":
+          description: Revenue, orders, low-stock count, daily metrics, and top products
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/SellerAnalytics" } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /wishlist:
+    get:
+      tags: [engagement]
+      summary: List the current customer's wishlisted products
+      responses:
+        "200":
+          description: Wishlist products
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: array
+                        items: { $ref: "#/components/schemas/Product" }
+
+  /wishlist/{product_id}:
+    parameters:
+      - { name: product_id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [engagement]
+      summary: Get wishlist status for a product
+      responses:
+        "200": { description: Wishlist status }
+    put:
+      tags: [engagement]
+      summary: Add a product to the wishlist
+      responses:
+        "200": { description: Product wishlisted }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [engagement]
+      summary: Remove a product from the wishlist
+      responses:
+        "200": { description: Product removed from wishlist }
+
+  /recently-viewed:
+    get:
+      tags: [engagement]
+      summary: List recently viewed products
+      responses:
+        "200": { description: "Recently viewed products, newest first" }
+
+  /recently-viewed/{product_id}:
+    put:
+      tags: [engagement]
+      summary: Record an authenticated product view
+      parameters:
+        - { name: product_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: View recorded }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /promotions/quote:
+    post:
+      tags: [promotions]
+      summary: Validate a coupon against server-priced checkout lines
+      description: |
+        Send product, variant, and quantity identifiers. The server loads the
+        current price, stock, seller, and coupon scope; client totals are never
+        authoritative. `subtotal_satang` remains accepted only for backward
+        compatibility with platform-wide coupons.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CouponQuoteRequest" }
+      responses:
+        "200":
+          description: Coupon quote
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/CouponQuote" } }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /promotions/stack-quote:
+    post:
+      tags: [promotions]
+      summary: Quote one seller voucher and one platform voucher
+      description: |
+        Prices and eligibility are loaded by the server. At most one coupon
+        from each stacking group is accepted. The seller coupon is applied
+        first; the platform coupon is then applied to the remaining eligible
+        line balances. `coupon_code` is retained for legacy callers and cannot
+        be combined with either explicit coupon field.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CouponStackQuoteRequest" }
+      responses:
+        "200":
+          description: Deterministic seller-plus-platform coupon quote
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/CouponStackQuote" } }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /notifications:
+    get:
+      tags: [notifications]
+      summary: List the current user's in-app notifications
+      parameters:
+        - { name: unread_only, in: query, schema: { type: boolean, default: false } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        "200":
+          description: Paginated notifications and unread count
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/NotificationPage" } }
+
+  /notifications/read-all:
+    put:
+      tags: [notifications]
+      summary: Mark all current-user notifications read
+      responses:
+        "200": { description: Notifications marked read }
+
+  /notifications/{id}/read:
+    put:
+      tags: [notifications]
+      summary: Mark one owned notification read
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Notification marked read }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /support/tickets:
+    get:
+      tags: [support]
+      summary: List the current customer's support tickets
+      responses:
+        "200": { description: Support tickets }
+    post:
+      tags: [support]
+      summary: Create a customer support ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateSupportTicketRequest" }
+      responses:
+        "201": { description: Support ticket created }
+        "400": { $ref: "#/components/responses/Error" }
+
+  /support/tickets/{id}/messages:
+    post:
+      tags: [support]
+      summary: Reply to an owned support ticket
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SupportMessageRequest" }
+      responses:
+        "200": { description: Reply added }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /orders/{id}/refund-requests:
+    post:
+      tags: [refunds]
+      summary: Request a refund for an eligible delivered order
+      description: Applies eligibility and abuse-risk signals; it does not call the payment provider.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateRefundRequest" }
+      responses:
+        "201":
+          description: Refund request created with immutable payment identity and amount
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/RefundRequest" } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /refund-requests:
+    get:
+      tags: [refunds]
+      summary: List the current customer's refund requests
+      responses:
+        "200":
+          description: Refund requests including provider reconciliation status
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: array
+                        items: { $ref: "#/components/schemas/RefundRequest" }
+
+  /admin/coupons:
+    get:
+      tags: [admin, promotions]
+      summary: List coupons
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        "200":
+          description: Paginated coupons
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/CouponPage" } }
+    post:
+      tags: [admin, promotions]
+      summary: Create a platform-funded coupon
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CouponRequest" }
+      responses:
+        "201":
+          description: Platform coupon created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/Coupon" } }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /admin/coupons/{id}/status:
+    patch:
+      tags: [admin, promotions]
+      summary: Pause, resume, or schedule any coupon
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CouponStatusRequest" }
+      responses:
+        "200":
+          description: Updated coupon
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/Coupon" } }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /admin/coupons/{id}/redemptions:
+    get:
+      operationId: adminListCouponRedemptions
+      tags: [admin, promotions]
+      summary: Inspect the users and reservations consuming a coupon quota
+      description: Returns an admin-only user projection and never exposes passwords or tokens.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [reserved, redeemed, released] } }
+        - { name: page, in: query, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, minimum: 1, maximum: 50 } }
+      responses:
+        "200":
+          description: Coupon quota and redemption users
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/AdminCouponRedemptionPage" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /admin/support/tickets:
+    get:
+      tags: [admin, support]
+      summary: List and filter all support tickets
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [open, in_progress, resolved, closed] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+      responses:
+        "200": { description: Paginated support tickets }
+
+  /admin/support/tickets/{id}/messages:
+    post:
+      tags: [admin, support]
+      summary: Add an admin reply to a support ticket
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SupportMessageRequest" }
+      responses:
+        "200": { description: Reply added }
+
+  /admin/support/tickets/{id}/status:
+    put:
+      tags: [admin, support]
+      summary: Update support ticket status and priority
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SupportStatusRequest" }
+      responses:
+        "200": { description: Ticket updated }
+
+  /admin/refund-requests:
+    get:
+      tags: [admin, refunds]
+      summary: List refund requests with fraud-risk signals
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+      responses:
+        "200":
+          description: Paginated refund requests
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/RefundRequestPage" } }
+
+  /admin/refund-requests/{id}:
+    put:
+      tags: [admin, refunds]
+      summary: Reject a refund or approve it for provider processing
+      description: Approval atomically claims the request and submits an idempotent provider refund. Signed provider webhooks later move it to completed or provider_failed and update the order only after confirmed success.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ResolveRefundRequest" }
+      responses:
+        "200": { description: Refund request updated }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /admin/refund-requests/{id}/reconcile:
+    post:
+      tags: [admin, refunds]
+      summary: Requeue an existing provider refund status check
+      description: Clears an expired worker lease and schedules an immediate provider lookup. This endpoint never creates another financial refund.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "202": { description: Provider refund reconciliation queued }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "404": { $ref: "#/components/responses/Error" }
 
   /admin/stats:
     get:
@@ -410,6 +1322,150 @@ paths:
         "200": { description: OK }
         "403": { $ref: "#/components/responses/Error" }
 
+  /admin/seller-applications/{id}/approve:
+    put:
+      tags: [admin]
+      summary: Approve a pending seller application
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Seller approved }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /admin/orders:
+    get:
+      tags: [admin]
+      summary: List all platform orders
+      responses:
+        "200":
+          description: Platform orders, newest first
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: array
+                        items: { $ref: "#/components/schemas/Order" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /admin/operations/summary:
+    get:
+      operationId: adminGetOperationsSummary
+      tags: [admin]
+      summary: Load the compact marketplace operations control plane
+      description: Aggregates order, payment, fulfillment, coupon, worker, support, and refund state without downloading raw collections.
+      responses:
+        "200":
+          description: Current operations summary
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/AdminOperationsSummary" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /admin/operations/orders:
+    get:
+      operationId: adminListOperationOrders
+      tags: [admin]
+      summary: List paginated payment and transportation progress
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, minimum: 1, maximum: 50 } }
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending_payment, paid, processing, shipped, delivered, cancelled, refunded]
+        - name: payment_status
+          in: query
+          schema: { type: string, enum: [pending, paid, failed, refunded] }
+      responses:
+        "200":
+          description: Compact paginated order operations
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/AdminOrderPage" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /admin/operations/reservations:
+    get:
+      operationId: adminListReservationIssues
+      tags: [admin]
+      summary: List expired and stuck stock reservations
+      description: Reservations become stuck after remaining expired for five minutes without a terminal transition.
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, minimum: 1, maximum: 50 } }
+      responses:
+        "200":
+          description: Bounded operational exception page, oldest expiration first
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/AdminStockReservationPage" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /admin/audit-logs:
+    get:
+      operationId: adminListAuditLogs
+      tags: [admin]
+      summary: List attributable privileged admin changes
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 25, minimum: 1, maximum: 50 } }
+        - name: reference
+          in: query
+          description: Exact request_id or trace_id from a client error or audit row.
+          schema: { type: string, maxLength: 128 }
+      responses:
+        "200":
+          description: Admin audit records, newest first
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/AdminAuditPage" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /admin/admin-accounts:
+    post:
+      operationId: adminCreateAccount
+      tags: [admin]
+      summary: Create a standard admin account
+      description: Requires the admin_manager role. The new account receives admin only and cannot create more admins.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateAdminAccountRequest" }
+      responses:
+        "201":
+          description: Admin account created; the supplied password is never returned
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/User" } }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
   /admin/products/{id}:
     delete:
       tags: [admin]
@@ -421,6 +1477,14 @@ paths:
         "404": { $ref: "#/components/responses/Error" }
 
 components:
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Unique 16-128 character key reused when retrying the same checkout.
+      schema: { type: string, minLength: 16, maxLength: 128 }
+
   securitySchemes:
     bearerAuth:
       type: http
@@ -445,6 +1509,7 @@ components:
                 additionalProperties: { type: string }
               code: { type: string, example: validation_error }
               request_id: { type: string }
+              trace_id: { type: string }
 
   schemas:
     Envelope:
@@ -471,6 +1536,7 @@ components:
               rate_limited,
             ]
         request_id: { type: string }
+        trace_id: { type: string }
 
     AuthTokens:
       type: object
@@ -497,6 +1563,20 @@ components:
         tax_payer_number: { type: string }
         seller_status: { type: string }
 
+    CreateAdminAccountRequest:
+      type: object
+      required: [name, lastname, email, password]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        lastname: { type: string, minLength: 1, maxLength: 100 }
+        email: { type: string, format: email, maxLength: 254 }
+        password:
+          type: string
+          format: password
+          minLength: 12
+          maxLength: 72
+          description: Must include a lowercase letter, uppercase letter, and digit. Never logged or returned.
+
     Product:
       type: object
       properties:
@@ -506,20 +1586,75 @@ components:
         name: { type: string }
         description: { type: string }
         price: { type: number }
+        price_satang:
+          type: integer
+          format: int64
+          description: Canonical price in Thai satang.
         stock: { type: integer }
         category: { type: string }
         images: { type: array, items: { type: string } }
+        variants:
+          type: array
+          items: { $ref: "#/components/schemas/ProductVariant" }
+        rating_average: { type: number, format: double }
+        rating_count: { type: integer, format: int64 }
+        wishlist_count: { type: integer, format: int64 }
+        unique_view_count: { type: integer, format: int64 }
+        sold_count: { type: integer, format: int64, minimum: 0 }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
+
+    ProductVariant:
+      type: object
+      required: [id, sku, name, price_satang, stock, active]
+      properties:
+        id: { type: string, maxLength: 64 }
+        sku: { type: string, maxLength: 64 }
+        name: { type: string, maxLength: 120 }
+        options:
+          type: object
+          additionalProperties: { type: string }
+          example: { size: L, color: Black }
+        price: { type: number }
+        price_satang: { type: integer, format: int64 }
+        stock: { type: integer, minimum: 0, maximum: 1000000 }
+        active: { type: boolean }
+
+    PageMeta:
+      type: object
+      required: [page, limit, total, total_pages, has_next, has_previous]
+      properties:
+        page: { type: integer, minimum: 1 }
+        limit: { type: integer, minimum: 1, maximum: 50 }
+        total: { type: integer, format: int64 }
+        total_pages: { type: integer }
+        has_next: { type: boolean }
+        has_previous: { type: boolean }
+
+    ProductPage:
+      type: object
+      required: [items, meta]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Product" }
+        meta: { $ref: "#/components/schemas/PageMeta" }
 
     CartItem:
       type: object
       properties:
         product_id: { type: string }
+        variant_id: { type: string }
+        variant_sku: { type: string }
+        variant_name: { type: string }
         seller_id: { type: string }
         seller_name: { type: string }
         name: { type: string }
         price: { type: number }
+        price_satang:
+          type: integer
+          format: int64
+          description: Canonical checkout price in Thai satang.
         image: { type: string }
         quantity: { type: integer }
 
@@ -532,6 +1667,288 @@ components:
           type: array
           items: { $ref: "#/components/schemas/CartItem" }
         updated_at: { type: string, format: date-time }
+
+    PaymentSession:
+      type: object
+      required: [provider, client_secret, reference, status, is_mock]
+      properties:
+        provider:
+          type: string
+          enum: [stripe, mock]
+        publishable_key:
+          type: string
+          description: Stripe publishable key; omitted for mock mode.
+        client_secret:
+          type: string
+          description: Short-lived client secret for this authenticated checkout. Never log it.
+        reference: { type: string }
+        status: { type: string, example: pending }
+        is_mock:
+          type: boolean
+          description: True only in explicitly configured development mock mode.
+
+    CheckoutResult:
+      type: object
+      required: [checkout_id, order_ids, orders_created, payment]
+      properties:
+        checkout_id:
+          type: string
+          description: Durable checkout receipt identifier.
+        order_ids:
+          type: array
+          minItems: 1
+          description: Created order identifiers, one per seller group.
+          items: { type: string }
+        orders_created: { type: integer, minimum: 1 }
+        cart: { $ref: "#/components/schemas/Cart" }
+        payment: { $ref: "#/components/schemas/PaymentSession" }
+
+    Order:
+      type: object
+      required:
+        [id, customer_id, seller_id, items, total_satang, status, payment_status, delivery_address]
+      properties:
+        id: { type: string }
+        customer_id: { type: string }
+        customer_name: { type: string }
+        seller_id: { type: string }
+        seller_name: { type: string }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/CartItem" }
+        total: { type: number, description: Legacy baht display value }
+        subtotal_satang: { type: integer, format: int64 }
+        discount_satang: { type: integer, format: int64 }
+        seller_discount_satang: { type: integer, format: int64 }
+        platform_discount_satang: { type: integer, format: int64 }
+        coupon_code: { type: string }
+        coupon_applications:
+          type: array
+          items: { $ref: "#/components/schemas/OrderCouponApplication" }
+        total_satang: { type: integer, format: int64 }
+        status:
+          type: string
+          enum:
+            [pending_payment, paid, processing, shipped, delivered, cancelled, refunded]
+        payment_status:
+          type: string
+          enum: [pending, paid, failed, refunded]
+        payment_provider: { type: string }
+        payment_reference: { type: string }
+        delivery_address: { type: string }
+        shipping_method: { type: string, example: standard }
+        shipping_cost_satang: { type: integer, format: int64 }
+        tracking_carrier: { type: string }
+        tracking_number: { type: string }
+        shipped_at: { type: string, format: date-time }
+        delivered_at: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    CheckoutReservationLine:
+      type: object
+      required: [product_id, product_name, quantity, status]
+      properties:
+        product_id: { type: string }
+        product_name: { type: string }
+        variant_id: { type: string }
+        quantity: { type: integer, minimum: 1 }
+        status: { type: string, enum: [reserved, committed, released] }
+        reason: { type: string }
+
+    CheckoutInventoryStatus:
+      type: object
+      required: [checkout_id, order_id, payment_status, reservation_status, expires_at, updated_at, reservations]
+      properties:
+        checkout_id: { type: string }
+        order_id: { type: string }
+        payment_status: { type: string, enum: [pending, paid, failed, refunded] }
+        payment_provider: { type: string }
+        reservation_status: { type: string, enum: [reserved, committed, released, mixed, unavailable] }
+        expires_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        reservations:
+          type: array
+          items: { $ref: "#/components/schemas/CheckoutReservationLine" }
+
+    InventoryMovement:
+      type: object
+      required: [id, reservation_id, checkout_id, seller_id, product_id, product_name, quantity, delta, type, reason, created_at]
+      properties:
+        id: { type: string }
+        reservation_id: { type: string }
+        checkout_id: { type: string }
+        seller_id: { type: string }
+        product_id: { type: string }
+        product_name: { type: string }
+        variant_id: { type: string }
+        quantity: { type: integer, minimum: 1 }
+        delta: { type: integer, description: Change to available stock; commits are zero. }
+        type: { type: string, enum: [reserved, committed, released] }
+        reason: { type: string }
+        created_at: { type: string, format: date-time }
+
+    InventoryMovementPage:
+      type: object
+      required: [items, meta]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/InventoryMovement" }
+        meta: { $ref: "#/components/schemas/PageMeta" }
+
+    AdminStockReservationRow:
+      type: object
+      required: [id, checkout_id, user_id, product_id, quantity, status, payment_status, issue, overdue_seconds, expires_at, created_at, updated_at]
+      properties:
+        id: { type: string }
+        checkout_id: { type: string }
+        user_id: { type: string }
+        seller_id: { type: string }
+        product_id: { type: string }
+        product_name: { type: string }
+        variant_id: { type: string }
+        quantity: { type: integer, minimum: 1 }
+        status: { type: string, enum: [reserved] }
+        payment_status: { type: string, enum: [pending, paid, failed, refunded, unknown] }
+        issue: { type: string, enum: [expired, stuck] }
+        overdue_seconds: { type: integer, format: int64, minimum: 0 }
+        expires_at: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    AdminStockReservationPage:
+      type: object
+      required: [items, meta]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminStockReservationRow" }
+        meta: { $ref: "#/components/schemas/PageMeta" }
+
+    OrderCouponApplication:
+      type: object
+      required: [coupon_id, code, owner_type, coupon_type, funded_by, stacking_group, discount_satang]
+      properties:
+        coupon_id: { type: string }
+        code: { type: string }
+        owner_type: { type: string, enum: [platform, seller] }
+        coupon_type: { type: string, enum: [platform, shop, product] }
+        funded_by: { type: string, enum: [platform, seller] }
+        stacking_group: { type: string, enum: [seller, platform] }
+        discount_satang: { type: integer, format: int64 }
+
+    AdminOrderRow:
+      type: object
+      required:
+        [id, customer_id, seller_id, item_count, total_satang, status, payment_status, delivery_address, created_at]
+      properties:
+        id: { type: string }
+        customer_id: { type: string }
+        customer_name: { type: string }
+        seller_id: { type: string }
+        seller_name: { type: string }
+        item_count: { type: integer, format: int64, minimum: 0 }
+        subtotal_satang: { type: integer, format: int64 }
+        discount_satang: { type: integer, format: int64 }
+        seller_discount_satang: { type: integer, format: int64 }
+        platform_discount_satang: { type: integer, format: int64 }
+        coupon_applications:
+          type: array
+          items: { $ref: "#/components/schemas/OrderCouponApplication" }
+        total_satang: { type: integer, format: int64 }
+        status:
+          type: string
+          enum: [pending_payment, paid, processing, shipped, delivered, cancelled, refunded]
+        payment_status: { type: string, enum: [pending, paid, failed, refunded] }
+        payment_provider: { type: string }
+        payment_reference: { type: string }
+        delivery_address: { type: string }
+        shipping_method: { type: string }
+        shipping_cost_satang: { type: integer, format: int64 }
+        tracking_carrier: { type: string }
+        tracking_number: { type: string }
+        shipped_at: { type: string, format: date-time }
+        delivered_at: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    AdminOrderPage:
+      type: object
+      required: [items, meta]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminOrderRow" }
+        meta: { $ref: "#/components/schemas/PageMeta" }
+
+    AdminOperationsSummary:
+      type: object
+      required: [orders, coupons, queues, review_queue, generated_at]
+      properties:
+        orders: { $ref: "#/components/schemas/AdminOrderSummary" }
+        coupons: { $ref: "#/components/schemas/AdminCouponSummary" }
+        queues: { $ref: "#/components/schemas/AdminQueueSummary" }
+        review_queue: { $ref: "#/components/schemas/AdminReviewSummary" }
+        generated_at: { type: string, format: date-time }
+
+    AdminOrderSummary:
+      type: object
+      properties:
+        total: { type: integer, format: int64 }
+        paid_gmv_satang: { type: integer, format: int64 }
+        discount_satang: { type: integer, format: int64 }
+        awaiting_payment: { type: integer, format: int64 }
+        awaiting_shipment: { type: integer, format: int64 }
+        statuses:
+          type: object
+          additionalProperties: { type: integer, format: int64 }
+        payment_statuses:
+          type: object
+          additionalProperties: { type: integer, format: int64 }
+
+    AdminCouponSummary:
+      type: object
+      properties:
+        total: { type: integer, format: int64 }
+        active: { type: integer, format: int64 }
+        platform: { type: integer, format: int64 }
+        seller: { type: integer, format: int64 }
+        redeemed_uses: { type: integer, format: int64 }
+        reserved_uses: { type: integer, format: int64 }
+        budget_satang: { type: integer, format: int64 }
+        redeemed_budget_satang: { type: integer, format: int64 }
+        reserved_budget_satang: { type: integer, format: int64 }
+
+    AdminQueueSummary:
+      type: object
+      properties:
+        notification_outbox:
+          type: object
+          additionalProperties: { type: integer, format: int64 }
+        oldest_pending_at: { type: string, format: date-time }
+        last_failure: { type: string }
+
+    AdminReviewSummary:
+      type: object
+      properties:
+        open_support_tickets: { type: integer, format: int64 }
+        urgent_tickets: { type: integer, format: int64 }
+        pending_refunds: { type: integer, format: int64 }
+
+    FulfillmentRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [processing, shipped, delivered]
+        tracking_carrier:
+          type: string
+          description: Required when status is shipped.
+        tracking_number:
+          type: string
+          description: Required when status is shipped.
 
     RegisterRequest:
       type: object
@@ -573,20 +1990,601 @@ components:
         shop_location: { type: string }
         tax_payer_number: { type: string }
 
+    SellerProfile:
+      type: object
+      description: Public-only storefront projection. Sensitive user fields are intentionally absent.
+      required:
+        [id, seller_id, slug, shop_name, status, verified, preferred, follower_count, joined_at]
+      properties:
+        id: { type: string }
+        seller_id: { type: string }
+        slug: { type: string, example: demo-store-1234abcd }
+        shop_name: { type: string }
+        logo_url: { type: string, format: uri }
+        banner_url: { type: string, format: uri }
+        description: { type: string, maxLength: 1000 }
+        location: { type: string, maxLength: 120 }
+        shipping_policy: { type: string, maxLength: 2000 }
+        return_policy: { type: string, maxLength: 2000 }
+        categories:
+          type: array
+          items: { type: string }
+        metrics: { $ref: "#/components/schemas/SellerPublicMetrics" }
+        status: { type: string, enum: [active, suspended] }
+        verified: { type: boolean }
+        preferred: { type: boolean }
+        follower_count: { type: integer, format: int64, minimum: 0 }
+        product_count: { type: integer, format: int64, minimum: 0 }
+        joined_at: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    SellerProfileRequest:
+      type: object
+      properties:
+        description: { type: string, maxLength: 1000 }
+        logo_url:
+          type: string
+          format: uri
+          description: HTTPS URL or empty string.
+        banner_url:
+          type: string
+          format: uri
+          description: HTTPS URL or empty string.
+        location: { type: string, maxLength: 120 }
+        shipping_policy: { type: string, maxLength: 2000 }
+        return_policy: { type: string, maxLength: 2000 }
+
+    SellerPublicMetrics:
+      type: object
+      required:
+        [rating_average, rating_count, units_sold, response_rate, on_time_shipping_rate, average_ship_hours]
+      properties:
+        rating_average: { type: number, format: double, minimum: 0, maximum: 5 }
+        rating_count: { type: integer, format: int64, minimum: 0 }
+        units_sold: { type: integer, format: int64, minimum: 0 }
+        response_rate: { type: number, format: double, minimum: 0, maximum: 100 }
+        on_time_shipping_rate: { type: number, format: double, minimum: 0, maximum: 100 }
+        average_ship_hours: { type: number, format: double, minimum: 0 }
+
+    SellerProfilePage:
+      type: object
+      required: [items, meta]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/SellerProfile" }
+        meta: { $ref: "#/components/schemas/PageMeta" }
+
+    FollowedSeller:
+      allOf:
+        - $ref: "#/components/schemas/SellerProfile"
+        - type: object
+          required: [notifications_enabled]
+          properties:
+            notifications_enabled: { type: boolean }
+
+    FollowedSellerPage:
+      type: object
+      required: [items, meta]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/FollowedSeller" }
+        meta: { $ref: "#/components/schemas/PageMeta" }
+
+    SellerFollowStatus:
+      type: object
+      required: [seller_id, following, notifications_enabled, follower_count]
+      properties:
+        seller_id: { type: string }
+        following: { type: boolean }
+        notifications_enabled: { type: boolean }
+        follower_count: { type: integer, format: int64, minimum: 0 }
+        reward_coupon_code:
+          type: string
+          description: Present only when this user owns the seller's once-ever follow reward.
+
     ProductRequest:
       type: object
-      required: [name, description, price, stock, category]
+      required: [name, description, category]
       properties:
         name: { type: string }
         description: { type: string }
         price: { type: number, minimum: 1, maximum: 1000000 }
-        stock: { type: integer, minimum: 0, maximum: 99 }
+        stock: { type: integer, minimum: 0, maximum: 1000000 }
         category: { type: string }
-        images: { type: array, items: { type: string } }
+        images: { type: array, maxItems: 8, items: { type: string } }
+        variants:
+          type: array
+          maxItems: 50
+          description: When non-empty, each active SKU is stocked and priced independently; top-level price and stock are derived.
+          items: { $ref: "#/components/schemas/ProductVariantRequest" }
+
+    ProductVariantRequest:
+      type: object
+      required: [sku, name, price, stock]
+      properties:
+        id: { type: string, maxLength: 64, description: Omit when creating a new variant. }
+        sku: { type: string, maxLength: 64 }
+        name: { type: string, maxLength: 120 }
+        options:
+          type: object
+          additionalProperties: { type: string }
+        price: { type: number, exclusiveMinimum: true, minimum: 0 }
+        stock: { type: integer, minimum: 0, maximum: 1000000 }
+        active: { type: boolean, default: true }
 
     CartQuantityRequest:
       type: object
       required: [product_id, quantity]
       properties:
         product_id: { type: string }
+        variant_id:
+          type: string
+          description: Required when the product has variants.
         quantity: { type: integer, minimum: 1, maximum: 99 }
+        coupon_code:
+          type: string
+          description: Legacy single coupon. Cannot be combined with either explicit coupon field.
+        seller_coupon_code:
+          type: string
+          description: Optional seller-funded coupon applied before the platform coupon.
+        platform_coupon_code:
+          type: string
+          description: Optional platform-funded coupon applied to the remaining eligible total.
+
+    CartCheckoutLine:
+      type: object
+      required: [product_id]
+      properties:
+        product_id: { type: string }
+        variant_id: { type: string }
+
+    CartCheckoutRequest:
+      type: object
+      properties:
+        lines:
+          type: array
+          description: Exact cart lines to checkout. Omit or send an empty list to checkout the whole cart.
+          items: { $ref: "#/components/schemas/CartCheckoutLine" }
+        product_ids:
+          type: array
+          deprecated: true
+          description: Backward-compatible product selection; selects every variant line for each product.
+          items: { type: string }
+        coupon_code:
+          type: string
+          description: Legacy single coupon. Cannot be combined with either explicit coupon field.
+        seller_coupon_code:
+          type: string
+          description: Optional seller-funded coupon applied first.
+        platform_coupon_code:
+          type: string
+          description: Optional platform-funded coupon applied second.
+
+    Review:
+      type: object
+      required: [id, product_id, customer_name, rating, verified_purchase]
+      properties:
+        id: { type: string }
+        product_id: { type: string }
+        customer_name: { type: string }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        title: { type: string, maxLength: 120 }
+        body: { type: string, maxLength: 2000 }
+        verified_purchase: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    ReviewRequest:
+      type: object
+      required: [rating]
+      properties:
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        title: { type: string, maxLength: 120 }
+        body: { type: string, maxLength: 2000 }
+
+    ReviewEligibility:
+      type: object
+      required: [eligible, reason]
+      properties:
+        eligible:
+          type: boolean
+          example: false
+        reason:
+          type: string
+          enum: [eligible, delivered_purchase_required]
+          example: delivered_purchase_required
+
+    ReviewPage:
+      type: object
+      required: [items, meta, summary]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Review" }
+        meta: { $ref: "#/components/schemas/PageMeta" }
+        summary:
+          type: object
+          required: [average, count]
+          properties:
+            average: { type: number, format: double }
+            count: { type: integer, format: int64 }
+
+    CouponQuoteRequest:
+      type: object
+      required: [code]
+      anyOf:
+        - required: [lines]
+        - required: [subtotal_satang]
+      properties:
+        code: { type: string }
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: { $ref: "#/components/schemas/CouponQuoteLine" }
+        subtotal_satang:
+          type: integer
+          format: int64
+          minimum: 1
+          deprecated: true
+          description: Legacy platform-wide quote input. Prefer server-priced lines.
+
+    CouponQuoteLine:
+      type: object
+      required: [product_id, quantity]
+      properties:
+        product_id: { type: string }
+        variant_id: { type: string }
+        quantity: { type: integer, minimum: 1, maximum: 99 }
+
+    CouponQuote:
+      type: object
+      required:
+        [coupon_id, code, owner_type, coupon_type, funded_by, stacking_group, product_ids, subtotal_satang, eligible_subtotal_satang, discount_satang, total_satang]
+      properties:
+        coupon_id: { type: string }
+        code: { type: string }
+        owner_type: { type: string, enum: [platform, seller] }
+        owner_id: { type: string }
+        coupon_type: { type: string, enum: [platform, shop, product] }
+        funded_by: { type: string, enum: [platform, seller] }
+        stacking_group: { type: string, enum: [seller, platform] }
+        product_ids: { type: array, items: { type: string } }
+        subtotal_satang: { type: integer, format: int64 }
+        eligible_subtotal_satang: { type: integer, format: int64 }
+        discount_satang: { type: integer, format: int64 }
+        total_satang: { type: integer, format: int64 }
+
+    CouponStackQuoteRequest:
+      type: object
+      required: [lines]
+      anyOf:
+        - required: [coupon_code]
+        - required: [seller_coupon_code]
+        - required: [platform_coupon_code]
+      properties:
+        coupon_code:
+          type: string
+          description: Legacy single coupon. Mutually exclusive with explicit coupon fields.
+        seller_coupon_code: { type: string }
+        platform_coupon_code: { type: string }
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: { $ref: "#/components/schemas/CouponQuoteLine" }
+      example:
+        seller_coupon_code: SHOP10
+        platform_coupon_code: SAVE10
+        lines:
+          - { product_id: 66c000000000000000000001, quantity: 2 }
+
+    CouponStackQuote:
+      type: object
+      required:
+        [applications, subtotal_satang, seller_discount_satang, platform_discount_satang, total_discount_satang, total_satang]
+      properties:
+        applications:
+          type: array
+          maxItems: 2
+          description: Ordered seller first, then platform.
+          items: { $ref: "#/components/schemas/CouponQuote" }
+        subtotal_satang: { type: integer, format: int64 }
+        seller_discount_satang: { type: integer, format: int64 }
+        platform_discount_satang: { type: integer, format: int64 }
+        total_discount_satang: { type: integer, format: int64 }
+        total_satang: { type: integer, format: int64 }
+
+    CouponStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [draft, active, paused, scheduled]
+
+    CouponRequest:
+      type: object
+      required: [code, discount_type, discount_value, starts_at, ends_at]
+      properties:
+        code: { type: string }
+        description: { type: string }
+        coupon_type:
+          type: string
+          enum: [platform, shop, product]
+          description: Admin coupons default to platform; seller coupons default to shop.
+        scope_type:
+          type: string
+          enum: [all, products]
+        product_ids:
+          type: array
+          uniqueItems: true
+          items: { type: string }
+          description: Required for product scope. Sellers may reference only owned products.
+        status:
+          type: string
+          enum: [draft, scheduled, active, paused]
+        visibility:
+          type: string
+          enum: [public, code_only, followers]
+          description: followers is available only for seller-owned follow rewards.
+        discount_type: { type: string, enum: [percent, fixed] }
+        discount_value:
+          type: integer
+          format: int64
+          description: Percent integer for percent coupons, satang for fixed coupons.
+        max_discount_satang: { type: integer, format: int64, minimum: 0 }
+        min_spend_satang: { type: integer, format: int64, minimum: 0 }
+        max_uses:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Maximum global redemptions; 0 means unlimited.
+        per_user_limit:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Defaults to one when omitted or zero.
+        budget_satang:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Maximum funded discount; 0 means unlimited.
+        active: { type: boolean }
+        starts_at: { type: string, format: date-time }
+        ends_at: { type: string, format: date-time }
+
+    Coupon:
+      allOf:
+        - $ref: "#/components/schemas/CouponRequest"
+        - type: object
+          required:
+            [id, owner_type, funded_by, stacking_group, status, used_count, reserved_count, reserved_budget_satang, redeemed_budget_satang]
+          properties:
+            id: { type: string }
+            owner_type: { type: string, enum: [platform, seller] }
+            owner_id: { type: string }
+            created_by_id: { type: string }
+            created_by_role: { type: string, enum: [admin, seller, system, legacy_unknown] }
+            funded_by: { type: string, enum: [platform, seller] }
+            stacking_group: { type: string, enum: [seller, platform] }
+            used_count: { type: integer, format: int64, minimum: 0 }
+            reserved_count: { type: integer, format: int64, minimum: 0 }
+            reserved_budget_satang: { type: integer, format: int64, minimum: 0 }
+            redeemed_budget_satang: { type: integer, format: int64, minimum: 0 }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+
+    ShopVoucher:
+      type: object
+      description: Public storefront voucher projection with internal funding and usage fields removed.
+      required:
+        [id, code, description, coupon_type, discount_type, discount_value, min_spend_satang, starts_at, ends_at]
+      properties:
+        id: { type: string }
+        code: { type: string }
+        description: { type: string }
+        coupon_type: { type: string, enum: [shop, product] }
+        discount_type: { type: string, enum: [percent, fixed] }
+        discount_value: { type: integer, format: int64 }
+        max_discount_satang: { type: integer, format: int64, minimum: 0 }
+        min_spend_satang: { type: integer, format: int64, minimum: 0 }
+        starts_at: { type: string, format: date-time }
+        ends_at: { type: string, format: date-time }
+
+    CouponPage:
+      type: object
+      required: [items, meta]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Coupon" }
+        meta: { $ref: "#/components/schemas/PageMeta" }
+
+    AdminCouponRedemption:
+      type: object
+      required:
+        [id, user_id, user_name, user_email, checkout_key, discount_satang, status, reserved_at, created_at]
+      properties:
+        id: { type: string }
+        user_id: { type: string }
+        user_name: { type: string }
+        user_email: { type: string, format: email }
+        checkout_key: { type: string }
+        discount_satang: { type: integer, format: int64 }
+        status: { type: string, enum: [reserved, redeemed, released] }
+        reserved_at: { type: string, format: date-time }
+        redeemed_at: { type: string, format: date-time }
+        released_at: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }
+
+    AdminCouponRedemptionPage:
+      type: object
+      required: [coupon, items, meta]
+      properties:
+        coupon: { $ref: "#/components/schemas/Coupon" }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminCouponRedemption" }
+        meta: { $ref: "#/components/schemas/PageMeta" }
+
+    AdminAuditLog:
+      type: object
+      required: [id, actor_id, actor_email, action, target_type, target_id, created_at]
+      properties:
+        id: { type: string }
+        actor_id: { type: string }
+        actor_email: { type: string, format: email }
+        request_id: { type: string }
+        trace_id: { type: string }
+        action: { type: string }
+        target_type: { type: string }
+        target_id: { type: string }
+        metadata:
+          type: object
+          additionalProperties: { type: string }
+        created_at: { type: string, format: date-time }
+
+    AdminAuditPage:
+      type: object
+      required: [items, meta]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminAuditLog" }
+        meta: { $ref: "#/components/schemas/PageMeta" }
+
+    AppNotification:
+      type: object
+      required: [id, type, title, body, data, created_at]
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [payment, shipment, support, refund] }
+        title: { type: string }
+        body: { type: string }
+        data:
+          type: object
+          additionalProperties: { type: string }
+        read_at: { type: string, format: date-time, nullable: true }
+        created_at: { type: string, format: date-time }
+
+    NotificationPage:
+      type: object
+      required: [items, meta, unread_count]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AppNotification" }
+        meta: { $ref: "#/components/schemas/PageMeta" }
+        unread_count: { type: integer, format: int64 }
+
+    SellerAnalytics:
+      type: object
+      required:
+        [from, to, total_products, low_stock_products, paid_orders, units_sold, revenue_satang, average_order_satang, daily, top_products]
+      properties:
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        total_products: { type: integer, format: int64 }
+        low_stock_products: { type: integer, format: int64 }
+        paid_orders: { type: integer, format: int64 }
+        units_sold: { type: integer, format: int64 }
+        revenue_satang: { type: integer, format: int64 }
+        average_order_satang: { type: integer, format: int64 }
+        daily:
+          type: array
+          items:
+            type: object
+            properties:
+              date: { type: string, format: date }
+              orders: { type: integer, format: int64 }
+              revenue_satang: { type: integer, format: int64 }
+        top_products:
+          type: array
+          items:
+            type: object
+            properties:
+              product_id: { type: string }
+              name: { type: string }
+              units_sold: { type: integer, format: int64 }
+              sales_satang: { type: integer, format: int64 }
+
+    CreateSupportTicketRequest:
+      type: object
+      required: [subject, category, message]
+      properties:
+        subject: { type: string, minLength: 5, maxLength: 160 }
+        category: { type: string }
+        message: { type: string, minLength: 10, maxLength: 4000 }
+
+    SupportMessageRequest:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string, minLength: 1, maxLength: 4000 }
+
+    SupportStatusRequest:
+      type: object
+      required: [status, priority]
+      properties:
+        status: { type: string, enum: [open, in_progress, resolved, closed] }
+        priority: { type: string, enum: [low, normal, high, urgent] }
+
+    CreateRefundRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 20, maxLength: 2000 }
+
+    RefundRequest:
+      type: object
+      required:
+        [id, order_id, reason, status, risk_score, risk_signals, amount_satang, currency, payment_provider, payment_reference, created_at, updated_at]
+      properties:
+        id: { type: string }
+        order_id: { type: string }
+        reason: { type: string }
+        status:
+          type: string
+          enum: [pending, manual_review, approved_pending_provider, provider_failed, rejected, completed]
+        risk_score: { type: integer, minimum: 0, maximum: 100 }
+        risk_signals: { type: array, items: { type: string } }
+        resolution: { type: string }
+        amount_satang: { type: integer, format: int64, minimum: 1 }
+        currency: { type: string, minLength: 3, maxLength: 3, example: thb }
+        payment_provider: { type: string, example: stripe }
+        payment_reference: { type: string, example: pi_123 }
+        provider_refund_id: { type: string, example: re_123 }
+        provider_status:
+          type: string
+          enum: [pending, requires_action, succeeded, failed, canceled]
+        provider_failure_reason: { type: string }
+        provider_requested_at: { type: string, format: date-time }
+        next_reconcile_at:
+          type: string
+          format: date-time
+          description: Next scheduled provider status lookup while processing.
+        completed_at: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    RefundRequestPage:
+      type: object
+      required: [items, meta]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/RefundRequest" }
+        meta: { $ref: "#/components/schemas/PageMeta" }
+
+    ResolveRefundRequest:
+      type: object
+      required: [status, resolution]
+      properties:
+        status:
+          type: string
+          enum: [approved_pending_provider, rejected]
+        resolution: { type: string, minLength: 5, maxLength: 2000 }

@@ -1,0 +1,129 @@
+package middleware
+
+import (
+	"errors"
+	"net/http"
+	"strings"
+	"time"
+
+	"ecommerce/backend/internal/adapter/http/httpx"
+	"ecommerce/backend/internal/domain"
+	"ecommerce/backend/internal/domain/model"
+	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v5"
+)
+
+type Claims struct {
+	UserID string   `json:"user_id"`
+	Email  string   `json:"email"`
+	Role   []string `json:"role"`
+	jwt.RegisteredClaims
+}
+
+func GenerateToken(secret, userID, email string, role []string, ttl time.Duration) (string, error) {
+	claims := Claims{
+		UserID: userID,
+		Email:  email,
+		Role:   role,
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(ttl)),
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
+		},
+	}
+	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(secret))
+}
+
+func Auth(secret string) gin.HandlerFunc {
+	return authenticate(secret, nil)
+}
+
+// Authenticated validates the JWT and confirms that its user still exists and
+// is active. Production protected routes use this form so a ban takes effect
+// immediately instead of waiting for an already-issued access token to expire.
+func Authenticated(secret string, users domain.UserRepository) gin.HandlerFunc {
+	return authenticate(secret, users)
+}
+
+func authenticate(secret string, users domain.UserRepository) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		header := c.GetHeader("Authorization")
+		if !strings.HasPrefix(header, "Bearer ") {
+			abortError(c, http.StatusUnauthorized, httpx.CodeUnauthorized, "missing bearer token")
+			return
+		}
+		tokenString := strings.TrimPrefix(header, "Bearer ")
+		claims := &Claims{}
+		token, err := jwt.ParseWithClaims(tokenString, claims, func(token *jwt.Token) (interface{}, error) {
+			if token.Method != jwt.SigningMethodHS256 {
+				return nil, errors.New("unexpected signing method")
+			}
+			return []byte(secret), nil
+		})
+		if err != nil || !token.Valid {
+			abortError(c, http.StatusUnauthorized, httpx.CodeUnauthorized, "invalid or expired token")
+			return
+		}
+		userID, err := model.IDFromHex(claims.UserID)
+		if err != nil {
+			abortError(c, http.StatusUnauthorized, httpx.CodeUnauthorized, "invalid token subject")
+			return
+		}
+		c.Set("user_id", userID)
+		c.Set("email", claims.Email)
+		c.Set("role", claims.Role)
+		if users != nil {
+			user, err := users.FindByID(c.Request.Context(), userID)
+			if err != nil || user == nil || user.Banned {
+				abortError(
+					c,
+					http.StatusForbidden,
+					httpx.CodeForbidden,
+					"account is not allowed to perform this action",
+				)
+				return
+			}
+		}
+		c.Next()
+	}
+}
+
+func RequireRole(role string, users domain.UserRepository) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		userID := c.MustGet("user_id").(model.ID)
+		user, err := users.FindByID(c.Request.Context(), userID)
+		if err != nil || user == nil || user.Banned {
+			abortError(
+				c,
+				http.StatusForbidden,
+				httpx.CodeForbidden,
+				"account is not allowed to perform this action",
+			)
+			return
+		}
+		if !contains(user.Role, role) {
+			abortError(c, http.StatusForbidden, httpx.CodeForbidden, "insufficient role")
+			return
+		}
+		if role == "seller" {
+			if err != nil || user == nil || user.SellerStatus != "approved" {
+				abortError(c, http.StatusForbidden, httpx.CodeForbidden, "seller approval required")
+				return
+			}
+		}
+		c.Next()
+	}
+}
+
+func abortError(c *gin.Context, status int, code, message string) {
+	httpx.Error(c, status, code, message)
+	c.Abort()
+}
+
+func contains(values []string, target string) bool {
+	for _, value := range values {
+		if value == target {
+			return true
+		}
+	}
+	return false
+}

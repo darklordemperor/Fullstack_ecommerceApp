@@ -1,0 +1,67 @@
+package model
+
+import (
+	"time"
+)
+
+type Order struct {
+	ID                     ID                       `json:"id"`
+	CustomerID             ID                       `json:"customer_id"`
+	CustomerName           string                   `json:"customer_name"`
+	SellerID               ID                       `json:"seller_id"`
+	SellerName             string                   `json:"seller_name"`
+	Items                  []CartItem               `json:"items"`
+	SubtotalSatang         int64                    `json:"subtotal_satang"`
+	DiscountSatang         int64                    `json:"discount_satang"`
+	SellerDiscountSatang   int64                    `json:"seller_discount_satang"`
+	PlatformDiscountSatang int64                    `json:"platform_discount_satang"`
+	CouponCode             string                   `json:"coupon_code,omitempty"`
+	CouponApplications     []OrderCouponApplication `json:"coupon_applications"`
+	Total                  float64                  `json:"total"`
+	TotalSatang            int64                    `json:"total_satang"`
+	Status                 string                   `json:"status"`
+	PaymentStatus          string                   `json:"payment_status"`
+	PaymentProvider        string                   `json:"payment_provider,omitempty"`
+	PaymentReference       string                   `json:"payment_reference,omitempty"`
+	DeliveryAddress        string                   `json:"delivery_address"`
+	ShippingMethod         string                   `json:"shipping_method"`
+	ShippingCostSatang     int64                    `json:"shipping_cost_satang"`
+	TrackingCarrier        string                   `json:"tracking_carrier,omitempty"`
+	TrackingNumber         string                   `json:"tracking_number,omitempty"`
+	ShippedAt              *time.Time               `json:"shipped_at,omitempty"`
+	DeliveredAt            *time.Time               `json:"delivered_at,omitempty"`
+	IdempotencyKey         string                   `json:"-"`
+	CreatedAt              time.Time                `json:"created_at"`
+	UpdatedAt              time.Time                `json:"updated_at"`
+}
+
+type OrderCouponApplication struct {
+	CouponID       ID     `json:"coupon_id"`
+	Code           string `json:"code"`
+	OwnerType      string `json:"owner_type"`
+	CouponType     string `json:"coupon_type"`
+	FundedBy       string `json:"funded_by"`
+	StackingGroup  string `json:"stacking_group"`
+	DiscountSatang int64  `json:"discount_satang"`
+}
+
+const (
+	OrderStatusPendingPayment = "pending_payment"
+	OrderStatusPaid           = "paid"
+	OrderStatusProcessing     = "processing"
+	OrderStatusShipped        = "shipped"
+	OrderStatusDelivered      = "delivered"
+	OrderStatusCancelled      = "cancelled"
+	OrderStatusRefunded       = "refunded"
+
+	PaymentStatusPending  = "pending"
+	PaymentStatusPaid     = "paid"
+	PaymentStatusFailed   = "failed"
+	PaymentStatusRefunded = "refunded"
+)
+
+type FulfillmentRequest struct {
+	Status          string `json:"status"`
+	TrackingCarrier string `json:"tracking_carrier"`
+	TrackingNumber  string `json:"tracking_number"`
+}

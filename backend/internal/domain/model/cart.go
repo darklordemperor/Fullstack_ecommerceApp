@@ -1,0 +1,48 @@
+package model
+
+import (
+	"time"
+)
+
+type Cart struct {
+	ID        ID         `json:"id"`
+	UserID    ID         `json:"user_id"`
+	Items     []CartItem `json:"items"`
+	UpdatedAt time.Time  `json:"updated_at"`
+}
+
+type CartItem struct {
+	ProductID   ID      `json:"product_id"`
+	VariantID   string  `json:"variant_id,omitempty"`
+	VariantSKU  string  `json:"variant_sku,omitempty"`
+	VariantName string  `json:"variant_name,omitempty"`
+	SellerID    ID      `json:"seller_id,omitempty"`
+	SellerName  string  `json:"seller_name,omitempty"`
+	Name        string  `json:"name"`
+	Price       float64 `json:"price"`
+	PriceSatang int64   `json:"price_satang"`
+	Image       string  `json:"image"`
+	Quantity    int     `json:"quantity"`
+}
+
+type CartQuantityRequest struct {
+	ProductID          string `json:"product_id"`
+	VariantID          string `json:"variant_id"`
+	Quantity           int    `json:"quantity"`
+	CouponCode         string `json:"coupon_code"`
+	SellerCouponCode   string `json:"seller_coupon_code"`
+	PlatformCouponCode string `json:"platform_coupon_code"`
+}
+
+type CartCheckoutRequest struct {
+	ProductIDs         []string                  `json:"product_ids"`
+	Lines              []CartCheckoutLineRequest `json:"lines"`
+	CouponCode         string                    `json:"coupon_code"`
+	SellerCouponCode   string                    `json:"seller_coupon_code"`
+	PlatformCouponCode string                    `json:"platform_coupon_code"`
+}
+
+type CartCheckoutLineRequest struct {
+	ProductID string `json:"product_id"`
+	VariantID string `json:"variant_id"`
+}
