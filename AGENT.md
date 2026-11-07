@@ -1,173 +1,98 @@
-# Agent Guide
+# Project Agent Guide
 
-## Project Shape
+Current project guide: [docs/project-overview.md](docs/project-overview.md).
+Last source/status review: **2026-11-07**.
 
-This project is split into two root-level subprojects:
+Use the shared instructions in `D:/agent-context-vault/AGENTS.md` and
+`D:/agent-context-vault/context/CODING_STANDARDS.md` on this Windows machine.
+Read applicable skills before changing their code areas.
+This document describes the current repository; old flat Flutter folders,
+`/api` URLs, and Go 1.23 descriptions are superseded.
 
-- `backend/`: Go 1.23, Gin, MongoDB driver v2, JWT v5, bcrypt.
-- `frontend/`: Flutter, Riverpod (Notifier/AsyncNotifier), Dio, GoRouter, secure token storage, image picker, permission handler.
+## Purpose and applications
 
-Keep backend routes under `/api`. Successful responses should use:
+This is a multi-seller commerce marketplace with three application roots:
 
-```json
-{ "data": "...", "message": "..." }
-```
+- `backend/`: Go/Gin API, MongoDB replica-set persistence, payment/refund adapters,
+  inventory reservations, recovery workers, and operational controls.
+- `frontend/`: localized EN/TH Flutter shopping app, seller tools, Flutter admin UI.
+- `web_dashboard/`: Angular admin control plane and role-scoped seller inventory ledger.
 
-Failures should use:
+The backend module declares Go 1.26.0 and selects go1.26.10.
+Inspect manifests and lockfiles for dependency versions rather than guessing them.
 
-```json
-{ "error": "..." }
-```
+## Ownership and dependency rules
 
-## Frontend Architecture Rules
+Backend ownership is
+`cmd/api -> internal/app -> adapters/application/domain`, with concrete wiring in
+`internal/app/application.go` and lifecycle in `internal/app/app.go`.
 
-The Flutter app is feature-first: `lib/features/<feature>/{model,repository,provider,screen,widget}` plus shared infrastructure in `lib/core`.
+- Domain: storage-neutral IDs/entities, errors, ports; no Gin/MongoDB/BSON concerns.
+- Application: business workflows depend on domain and the standard library.
+- Adapters: HTTP delivery, MongoDB persistence, payment/refund providers.
+- Platform: config, logging, tracing, metrics.
+- `internal/architecture` tests enforce dependency direction.
+- Changes to endpoints require validation, tests, and `api/openapi.yaml` updates.
 
-- All HTTP goes through the shared `Dio` from `dioProvider` in `frontend/lib/core/network/dio_provider.dart`. It attaches the bearer token, reports 401s to the auth layer, and (dev only, when `API_BASE_URL` is not defined) retries connectivity failures against candidate hosts.
-- Repositories receive `Dio` via constructor. Never call `Dio` directly from widgets or notifiers; add a repository method instead.
-- Backend responses are unwrapped with `apiPayload<T>(response)`; do not index `response.data` manually.
-- Widgets must not perform mutations through repositories. Mutations go through notifier methods: `AuthNotifier` (login/register/logout/updateProfile), `CartNotifier` (add/updateQuantity/remove/checkout/buyNow). Read-only data uses `FutureProvider`s.
-- `AuthState` is a sealed hierarchy: `AuthInitial`, `Authenticating`, `Authenticated`, `Unauthenticated`. Add new session states as new variants; do not add boolean flags.
-- Never navigate from the data layer. Session loss is expressed as `Unauthenticated` state; the GoRouter `redirect` (which listens to `authProvider`) performs all auth/role routing, including admin-only routing and open-redirect-safe `next` deep links.
-- `CartNotifier` mutations are optimistic with rollback; keep that contract when adding cart operations (apply local change, replace with server cart, restore previous state and rethrow on failure).
-- Tokens are stored only in `flutter_secure_storage` under `StorageKeys.token`.
-- `analysis_options.yaml` enables `strict-casts`, `strict-inference`, and `strict-raw-types`. Cast JSON fields explicitly in `fromJson` factories (`json['x'] as String? ?? ''`). `flutter analyze` must stay at zero issues.
-- Tests: state logic is tested with `ProviderContainer` + repository overrides (see `test/auth_provider_test.dart`, `test/cart_provider_test.dart`); screens with widget tests. New notifier methods need both success and failure-path tests.
+Flutter uses `lib/features/<feature>/{data,domain,presentation}`:
 
-Environments are selected at build time with `--dart-define-from-file=env/{dev,staging,prod}.json` (see `frontend/env/`). `EnvConfig` (`frontend/lib/core/config/env_config.dart`) exposes the current environment; `ApiConstants` throws at startup if a non-dev build has no `API_BASE_URL`, and non-prod builds render a DEV/STAGING corner banner. The platform-aware dev fallback URLs live in `frontend/lib/core/constants/api_constants.dart`.
+- `domain/entities`, `domain/repositories`, and optional `domain/usecases` hold
+  feature contracts. `data/repositories` implements HTTP access.
+- `presentation/providers`, `screens`, and `widgets` own feature state/UI.
+- All providers use Riverpod annotations/code generation. Keep `.g.dart` outputs
+  with their source; typed marketplace routes also have generated output.
+- HTTP uses the shared Dio and `apiPayload<T>`; widgets dispatch provider actions.
+- Secure storage holds auth tokens; session state drives router redirects.
+- Shared infrastructure, telemetry, theme, settings, session and routing live in
+  `lib/core`; translations and generated localizations live in `lib/l10n`.
+- Read the active Flutter skill and run package-root `dart analyze` after Dart
+  changes. Keep strict analysis and architecture tests intact.
 
-## Platform URLs
+Angular uses `features/{auth,admin,seller}/{domain,data-access,application,presentation}`:
 
-- Android emulator uses `http://10.0.2.2:8080/api`.
-- Flutter web, desktop, and iOS simulator use `http://localhost:8080/api`.
-- Physical devices need the computer LAN IP.
-- Flutter web admin is expected to run on `http://localhost:8082`.
+- Core owns token storage, runtime API configuration and HTTP concerns.
+- Signal stores coordinate features; standalone OnPush components render them.
+- Root `app.ts` composes feature surfaces; do not couple feature internals.
+- Run `npm run check:architecture` and keep colocated tests with source.
 
-Backend CORS must allow `Authorization` for web admin/client requests from `localhost:8082`.
+## Contracts that must survive changes
 
-## Auth, Roles, and Routing
+- Business API prefix is `/api/v1`. Operational health/metrics and public landing/
+  association routes live outside it.
+- Errors carry `error`, `code`, `request_id`, and `trace_id`; validation errors may
+  contain a field-message map. Preserve client envelope handling.
+- Seller access requires role plus approval. Admin creation additionally requires
+  `admin_manager`. Public marketplace links are an intentional Flutter routing exception.
+- Checkout creates durable pending orders and transactional stock reservations.
+  Do not replace checkout with a cart-clear operation.
+- Payment success comes from verified provider events, not a client callback.
+  Production rejects the development mock provider.
+- Preserve idempotency keys, webhook receipts, reservation release semantics,
+  inventory-ledger writes, and leased refund reconciliation.
+- Keep `backend/.env`, signing files, credentials, binaries and coverage artifacts
+  out of staging. Preserve local files when removing tracked secret/config files.
 
-Registration requires:
+## Commands and verification boundaries
 
-- `name`
-- `lastname`
-- `age >= 18`
-- `gender`
-- `address`
-- valid email
-- `password`
-- `confirm_password`
+From `backend/`: `go test ./...`, `go vet ./...`, `go build ./...`;
+`./scripts/test-integration.ps1` runs the disposable MongoDB suite.
 
-Passwords must match:
+From `frontend/`: `dart analyze`, `flutter test --exclude-tags integration`,
+`flutter test --tags integration --exclude-tags real-backend`.
 
-```text
-^[a-z0-9]{8,}$
-```
+From `web_dashboard/`: `npm run check:architecture`, `npm run check:types`,
+`npm run test:coverage`, `npm run build`, `npm run e2e:ci`.
 
-Roles are stored directly on the user document:
+[The project guide](docs/project-overview.md#verification-and-current-results)
+has the opt-in real-backend commands and the locally verified results.
+Do not claim Stripe external execution, signed releases, iOS, or production
+readiness from passing mock/backend/client tests.
 
-- Customer: `["customer"]`
-- Seller: `["customer", "seller"]`
-- Admin: `["admin"]`
+Normal local API: `http://localhost:8080/api/v1`; Android emulator host:
+`http://10.0.2.2:8080/api/v1`. Disposable E2E uses API port `18080`.
+The environment example's host Mongo URI needs the service address when the API
+runs inside Compose. Do not overwrite an existing local environment file.
 
-Seller access requires both:
-
-- role contains `seller`
-- `seller_status == "approved"`
-
-Admin access requires:
-
-- role contains `admin`
-
-Admin is a management-only role. Admin users should route to `/admin` and should not access shopping, seller, cart, checkout, or product detail routes.
-
-Banned users cannot log in or perform protected actions.
-
-Seeded accounts:
-
-- `test@example.com` / `abc12345`: customer
-- `seller@example.com` / `abc12345`: approved seller
-- `admin@example.com` / `abc12345`: admin
-
-## Product Rules
-
-Product creation/editing must enforce both frontend and backend validation:
-
-- name required
-- description required
-- price must be `> 0` and `<= 1,000,000`
-- price input should allow at most 7 digits before the decimal and 2 decimal places
-- stock must be `0-99`
-- stock input should allow at most 2 digits
-- at least one image is expected in the Flutter seller form
-
-Images are currently stored as URL strings or data-image strings for demo simplicity. Use `AppProductImage` to render product/profile images because it handles both.
-
-Before opening gallery/camera, use `ensureImagePermission`. It must not crash if a native permission plugin is unavailable.
-
-## Checkout and Orders
-
-Checkout is real now:
-
-- `POST /api/cart/checkout` creates order records grouped by seller and clears the cart.
-- `POST /api/cart/buy-now` creates a direct order for one product.
-- Seller dashboard orders come from persisted order records.
-
-Do not make checkout only clear the cart.
-
-## Admin APIs
-
-Admin-only endpoints:
-
-- `GET /api/admin/stats`
-- `GET /api/admin/users`
-- `GET /api/admin/products`
-- `PUT /api/admin/users/:id/ban`
-- `DELETE /api/admin/products/:id`
-
-Use `middleware.RequireRole("admin", userRepo)` for admin endpoints.
-
-## Frontend State and UX
-
-- Riverpod `authProvider` (sealed `AuthState`) is the source of truth for current user state.
-- Startup should bootstrap auth from secure token storage before routing to login/home/admin (`AuthInitial` keeps the router on `/splash`).
-- Expired or invalid JWTs should clear token storage and show a friendly login message (`Unauthenticated(message: ...)`).
-- User-facing screens should not display raw Dart/programming errors. Use `AppErrorState`, `AppEmptyState`, and log technical details.
-- Common image rendering should use `AppProductImage`.
-- Admin ban UI must clearly say `Ban user` or `Unban user`, with visible `Active`/`Banned` status.
-
-## Performance Notes
-
-Keep large lists lazy:
-
-- Home products: `SliverGrid` with builder
-- Cart: `ListView.builder`
-- Seller products/orders: builder-based lists
-- Admin users/products: builder-based lists
-
-Avoid eager mapping to widgets for large collections unless the collection is known to be tiny.
-
-## Testing
-
-Backend:
-
-```bash
-cd backend
-go test ./...
-```
-
-Frontend:
-
-```bash
-cd frontend
-flutter analyze
-flutter test
-```
-
-When native Flutter plugins change, do a full rebuild:
-
-```bash
-flutter clean
-flutter pub get
-flutter run
-```
+The seven implementation commits were explicitly approved and created locally.
+A request to edit or document the project does not authorize additional commits,
+a push, or a pull request; obtain explicit authorization for those actions.

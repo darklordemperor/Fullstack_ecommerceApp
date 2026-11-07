@@ -1,5 +1,12 @@
 # Local change commit plan
 
+Current-status update, 2026-11-07: the later Docker-enabled backend integration
+suite, Angular real-backend journey, and Android real-backend authentication
+journey passed. Test services and the emulator were cleaned up. The earlier
+Docker-unavailable statements below remain historical execution notes.
+External Stripe tests remained skipped. See [the current project guide](project-overview.md)
+for the tooling workaround, verification boundaries, and release follow-ups.
+
 Original snapshot: 2026-11-07, C:/projects/Fullstack_ecommerceApp. The user approved this sequence and it was implemented as seven local commits. The manifests below preserve the original planning snapshot; see the execution record at the end. No push or publication was performed.
 
 The initial Git inventory contains 443 changed paths. Seven commit sections account for 439 paths; four generated artifacts are excluded. backend/.env is assigned only for a future index removal, never for staging its current content. Counts are paths reported by Git before rename detection, so a deleted old path and its untracked replacement are counted separately.
@@ -592,3 +599,20 @@ Verification on the complete working snapshot before the feature commits:
 A final git -c core.longpaths=true status check revealed an additional untracked Android DEX file under ecommerce/frontend/build/ that the initial filename-too-long warning had hidden. The original 443-path inventory therefore covered visible paths only. That residual build tree was preserved and excluded through the local .git/info/exclude rule /ecommerce/frontend/build/; no repository-wide ignore rule or Git configuration change was added for it.
 
 The historical "not performed" statements in the proposed sections describe the planning phase. This execution record supersedes those statements for the actions and checks explicitly listed above.
+
+## Documentation and UI follow-up - 2026-11-07
+
+The user approved current project documentation and a responsive UI pass, then
+approved the remaining-screen verification and local commit grouping.
+
+| Commit | Scope | Verification |
+| --- | --- | --- |
+| `02fa3a0` | Flutter contrast, touch targets, product/cart/checkout/forms, scrollable dashboard headers/tabs and regression fixtures | `dart analyze`: no issues; 189 tests passed, including the deterministic customer journey |
+| `50735da` | Angular mobile navigation, filter labels, login layout, focus/contrast and viewport regressions | Architecture/types/build passed; 52 unit tests; six browser tests passed and one opt-in real-backend case skipped in the UI test run |
+| Documentation follow-up | Purpose, roles, source structure, run instructions and verification boundaries | Links and owning sources reviewed; staged whitespace checks passed |
+
+Responsive regression scenarios and remaining release gaps are documented in
+[the project overview](project-overview.md). A browser check at 320 px also
+confirmed that registration fields fit and the submit action is reachable by
+scrolling. Temporary preview services were stopped after verification. No push
+or remote CI run was performed.

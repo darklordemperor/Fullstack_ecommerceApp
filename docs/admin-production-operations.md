@@ -84,8 +84,11 @@ idempotency key or verified provider state.
 - Consume shipping-carrier webhooks and display scan-level tracking events;
   the current model stores seller-entered carrier/tracking and shipped/delivered
   milestones.
-- Complete real provider refund execution and reconciliation. Admin approval
-  currently queues `approved_pending_provider` and never fakes completion.
+- Verify external Stripe test-mode refund execution before release. Provider
+  refund submission, signed webhook handling, and leased reconciliation are
+  implemented; admin approval leaves `approved_pending_provider` until provider
+  outcome. External Stripe tests were skipped on 2026-11-07 because no test key
+  was configured. See [current project status](project-overview.md).
 - Stream immutable audit records to retention-controlled external storage or a
   SIEM; MongoDB is currently the online operational copy.
 - Materialize long-range business analytics into warehouse/time-bucket

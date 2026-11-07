@@ -1,0 +1,313 @@
+# Project purpose, structure, and current status
+
+Verified local snapshot: **2026-11-07 (Asia/Bangkok)**.
+Repository: `C:/projects/Fullstack_ecommerceApp`.
+Branch: `main`. Baseline before the documentation/UI updates: `0b66177`.
+
+This guide records the implemented project and the checks performed in this
+session. It does not assert that a production deployment exists or that every
+implemented screen has been exercised against a real backend.
+
+## Purpose and product boundaries
+
+The project is a multi-seller commerce application: customers discover and buy
+products; sellers manage supply and fulfillment; platform operators manage trust,
+promotions, support, refunds, and operational exceptions.
+
+The implementation also demonstrates feature ownership and dependency boundaries
+across three clients/services. It combines interactive shopping features with the
+backend controls needed to handle payment retries, temporary stock holds,
+notification delivery, auditability, and recovery after a process restart.
+
+| Surface | Responsibility | Boundary |
+| --- | --- | --- |
+| Go API | Authoritative business rules, access checks, persistence, payments, recovery | Clients do not decide payment success or inventory truth |
+| Flutter | Customer journeys, seller tools, localized UI, Flutter admin screens | Generated Riverpod providers coordinate state; repositories own HTTP |
+| Angular | Admin operations and a seller inventory-ledger surface | It is not a second full customer shopping application |
+| MongoDB | Marketplace data, transactions, indexes, validators, durable receipts/outbox | Transactional checkout needs a replica set |
+| Monitoring | Prometheus metrics/alerts, Grafana data sources, Jaeger trace collector | Configuration exists; runtime monitoring was not exercised |
+
+## Roles and implemented capabilities
+
+| Actor | Implemented capabilities |
+| --- | --- |
+| Visitor | Browse products, reviews, public storefronts and vouchers; open shared product/seller links |
+| Customer | Register/login/refresh/logout, profile, cart/buy-now, checkout, orders and reservation status, wishlist, recently viewed, promotion quotes, follows, notifications, support, refund requests |
+| Approved seller | Product management, paid-order fulfillment, storefront editing, coupons, statistics/analytics, inventory movement history |
+| Admin | User/product moderation, seller approval, order/payment filters, reservation issues, campaigns and redemptions, support/refund queues, audit investigation |
+| Admin manager | Admin capabilities plus bounded creation of standard admin accounts |
+
+Seller API access checks both seller role and approval status.
+Admin-account creation additionally requires `admin_manager`.
+The Flutter router sends admins to `/admin`; public marketplace links are an
+explicit exception to its management-only routing.
+Role enforcement remains on the API as well as in client navigation.
+
+Features visible in source are not all equivalent to tested journeys.
+The Android real-backend test covers authentication and logout.
+The Angular real-backend test covers admin authentication and persisted banning.
+The wider commerce workflows are exercised by backend integration tests and
+deterministic Flutter client tests, not by a complete real-device purchase test.
+
+## System flow
+
+~~~mermaid
+flowchart LR
+  F[Flutter shopping and seller app] --> H[Go HTTP adapters]
+  A[Angular operations dashboard] --> H
+  H --> U[Application use cases]
+  U --> P[Domain ports and models]
+  U --> M[MongoDB adapters]
+  M --> DB[(MongoDB replica set)]
+  U --> G[Payment gateway adapter]
+  G --> S[Stripe or development mock]
+  S --> W[Verified webhook handler]
+  W --> U
+  R[Managed recovery workers] --> U
+~~~
+
+`backend/internal/app/application.go` composes concrete repositories, gateways,
+use cases, handlers, middleware, routes, and workers.
+`backend/internal/app/app.go` owns configuration, tracing setup, connection,
+migrations, HTTP server lifecycle, and coordinated worker shutdown.
+
+## Source structure and ownership
+
+| Path | Purpose |
+| --- | --- |
+| `backend/cmd/api/main.go` | Minimal API executable entrypoint |
+| `backend/internal/domain/model/` | Business entities and storage-neutral IDs |
+| `backend/internal/domain/ports.go` | Repository, transaction, payment/refund contracts |
+| `backend/internal/domain/errors.go` | Business error vocabulary |
+| `backend/internal/application/usecase/` | Auth, cart, checkout, orders, payment, reservations, growth, seller, admin and recovery rules |
+| `backend/internal/adapter/http/` | Gin handlers, HTTP error mapping, auth/rate-limit/observability middleware |
+| `backend/internal/adapter/mongodb/` | ObjectID/document codecs, connection, migrations, repository/transaction implementations |
+| `backend/internal/adapter/payment/` | Mock and Stripe payment/refund adapters |
+| `backend/internal/platform/` | Environment configuration, metrics, structured logging and tracing |
+| `backend/internal/architecture/` | Automated package-boundary rules |
+| `backend/api/openapi.yaml` | Versioned API contract |
+| `backend/scripts/` and `backend/testdata/` | Disposable MongoDB integration harness |
+| `frontend/lib/core/` | Config, networking, session, routing, settings, theme/UI, extensions, sharing, telemetry, test keys |
+| `frontend/lib/features/` | `admin`, `auth`, `cart`, `checkout`, `growth`, `home`, `order`, `product`, `profile`, `seller` |
+| `frontend/lib/l10n/` | English/Thai ARB resources and generated localization code |
+| `frontend/test/` and `frontend/integration_test/` | Unit/widget/provider/boundary tests and native journeys |
+| `web_dashboard/src/app/core/` | Token storage, runtime API configuration, HTTP envelopes/interceptor/errors |
+| `web_dashboard/src/app/shared/domain/` | Cross-feature types |
+| `web_dashboard/src/app/features/` | Auth, admin operations, seller inventory; each separates domain/data-access/application/presentation |
+| `web_dashboard/tools/check-architecture.mjs` | Angular dependency-boundary enforcement |
+| `web_dashboard/e2e/` | Intercepted browser smoke and opt-in real-backend journey |
+| `testdata/docker-compose.e2e.yml` | Shared disposable API and MongoDB fixture |
+| `monitoring/` | Prometheus targets/alerts and Grafana data-source provisioning |
+| `.github/workflows/` | Stack-specific CI, including real-backend journeys |
+| `docs/` | Cross-stack product, deployment, operations and verification records |
+
+Go domain/application packages do not depend on Gin or MongoDB.
+Adapters translate external concerns into domain contracts; the composition root
+is allowed to know concrete implementations.
+Flutter features use `data/`, `domain/`, and `presentation/` folders.
+Generated providers/routes stay with their source declarations.
+Angular uses standalone OnPush components and signal stores, with the root shell
+composing auth, admin and seller surfaces.
+Architecture tests/checks enforce these boundaries.
+
+## Checkout, payments, and recovery
+
+1. The authenticated customer checks out cart items or buys a product directly.
+   Repository transactions reserve stock, create a checkout request and pending
+   orders grouped by seller, and record inventory movements.
+2. Canonical monetary fields use integer satang. Clients display baht and retain
+   compatibility parsing where supported; payment amounts come from server rules.
+3. The client receives a payment session and presents Stripe PaymentSheet, or the
+   explicit development mock flow.
+4. A verified payment event commits the reservation and marks associated orders
+   paid. Durable event receipts and idempotency keys prevent duplicate application.
+   A successful client callback alone is not proof of payment.
+5. Failed/expired unpaid reservations are released and stock is restored.
+   Active reservation expiry and terminal audit cleanup use different fields;
+   a TTL deletion must not replace the stock-release workflow.
+6. Sellers move paid orders through fulfillment. Carrier/tracking values are
+   seller-entered; carrier-webhook tracking is a remaining integration.
+7. Customer refund requests enter the admin workflow. Approval submits a provider
+   refund with a stable idempotency key and leaves it awaiting provider outcome.
+   Signed provider events or reconciliation determine completion/failure.
+
+The composition root starts three managed workers:
+
+| Worker | Purpose |
+| --- | --- |
+| Notification fanout | Process durable follower-notification outbox work |
+| Reservation expiry | Release overdue unpaid holds and reconcile stock/checkout state |
+| Refund reconciliation | Lease due refunds, check provider identity/state, retry with backoff and reconcile orders |
+
+The seller ledger distinguishes stock reserved, released, and committed.
+A commit movement has zero stock delta because reservation already reduced the
+available stock. Admin reservation views distinguish recently expired work from
+stuck holds requiring investigation.
+
+## API, security, and configuration
+
+Business API prefix: `/api/v1`. Main groups include `auth`, `users`, `products`,
+`sellers`, `cart`, `orders`, `refund-requests`, `wishlist`, `recently-viewed`,
+`promotions`, `notifications`, `support`, `seller`, and `admin`.
+
+`/healthz`, `/readyz`, and `/metrics` sit outside that prefix.
+Product/seller landing pages and platform association files are also root routes.
+Read [OpenAPI](../backend/api/openapi.yaml) and
+[route registration](../backend/internal/app/application.go) for exact endpoints.
+
+Errors carry `error`, `code`, `request_id`, and `trace_id`; validation may return
+a field-message map in `error`. Unknown internal failures return a generic message.
+JWT/session handling, banned-account checks and role/ownership validation belong
+to the server. Flutter token persistence uses secure storage.
+
+`backend/.env` is local and ignored. Environment templates contain placeholders.
+The development template's host Mongo URI must be changed to the Compose service
+address when running the API inside Docker.
+Production configuration rejects mock payments and requires production settings.
+Firebase telemetry is opt-in and requires platform identifiers.
+Deep-link release configuration needs real domains, app identities and certificates.
+Android release signing requires a private keystore supplied outside Git.
+
+## Runtime and tooling snapshot
+
+| Item | Observed version or declaration |
+| --- | --- |
+| Go module / selected toolchain | `1.26.0` / `go1.26.10` |
+| Gin / MongoDB driver / Stripe Go module | `v1.10.1` / `v2.4.2` / `v85.2.0` |
+| Locally exercised Flutter / Dart | `3.44.1` / `3.12.1` |
+| Flutter Riverpod / annotations / generator, locked | `3.4.3` / `4.0.7` / `4.0.9` |
+| GoRouter / builder, locked | `17.4.0` / `4.3.1` |
+| Dio / secure storage / Stripe Flutter, locked | `5.9.2` / `9.2.4` / `13.1.0` |
+| Angular declaration / TypeScript declaration | `^22.2.4` / `~6.0.2` |
+| Android project AGP / Kotlin / Gradle / pinned NDK | `8.9.1` / `2.1.0` / `8.12` / `27.0.12077973` |
+
+These are repository/local observations, not claims about latest upstream releases.
+The Flutter dependency override for `source_helper: 1.3.13` is documented in
+[pubspec.yaml](../frontend/pubspec.yaml); review its SDK compatibility before upgrades.
+
+## Verification and current results
+
+The following checks passed in this chat on 2026-11-07. Backend and native-device
+results come from the preceding validation work; client checks were also run
+while fixing responsive layouts.
+
+| Area | Result and scope |
+| --- | --- |
+| Go | Unit/package tests, vet and build passed |
+| MongoDB integration | Build-tagged production-router tests passed using a disposable replica set; includes authorization, checkout/orders, concurrency, indexes and recovery contracts |
+| Flutter static/client tests | `dart analyze`: no issues; 189 tests passed, including the deterministic customer journey |
+| Android real backend | Debug APK built and passed login, authenticated `/users/me`, and logout on the API 36 emulator |
+| Angular | Architecture/types passed; 16 files / 52 unit tests passed; production build passed |
+| Angular coverage | Statements 91.13%, branches 87.97%, functions 86.54%, lines 90.87%; configured aggregate minimums are 85% |
+| Angular browser smoke | Six intercepted-response browser tests passed, including five responsive viewport cases; one opt-in real-backend test skipped in that run |
+| Angular real backend | Chromium login, persisted user-ban update, cleanup/unban and logout passed |
+| Compose | Root, backend integration, and shared E2E configurations validated |
+| Git | Seven implementation commits plus local UI commits `02fa3a0` (Flutter) and `50735da` (Angular); no push performed |
+
+The backend integration script creates and cleans its isolated database service.
+
+### Responsive UI verification
+
+The UI pass improves color contrast, touch targets, desktop product layout,
+mobile admin navigation, persistent search/filter labels, and form/checkout
+layouts. Flutter admin and seller headers can scroll when keyboard insets or
+large text leave little vertical space; status chips no longer compete with
+order details in a fixed ListTile row.
+
+Regression coverage includes 24 product/cart/catalog viewport cases, a contrast
+check, and 70 cases covering login, registration, checkout, profile/edit, seller
+application/product/storefront/dashboard, and Flutter admin. The latter cases
+visit dashboard tabs and scroll form content. Scenarios include widths 320,
+390, 768, 840 and 1440, short landscape viewports, English/Thai, up to 200% text,
+dark mode and simulated keyboard insets. Angular checks cover widths 320, 390,
+768, 1024 and 1440 with navigation visibility and page overflow assertions.
+
+These checks establish the tested scenarios, not a guarantee for every possible
+content length, device keyboard, or native platform. Payment provider behavior
+and native release verification remain separate work.
+
+For client real-backend tests, start the shared fixture from the repository root:
+
+~~~powershell
+docker compose -p ecommerce-e2e -f testdata/docker-compose.e2e.yml up -d --build --wait
+~~~
+
+Then from `web_dashboard/`:
+
+~~~powershell
+$env:E2E_REAL_BACKEND = '1'
+$env:PLAYWRIGHT_API_BASE_URL = 'http://127.0.0.1:18080/api/v1'
+npm run e2e:real
+~~~
+
+From `frontend/`, with an Android emulator already booted:
+
+~~~powershell
+flutter test -d emulator-5554 integration_test/real_backend_auth_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:18080/api/v1 --reporter expanded
+~~~
+
+The device ID must match the running emulator.
+Finally, from the repository root:
+
+~~~powershell
+docker compose -p ecommerce-e2e -f testdata/docker-compose.e2e.yml down --volumes
+~~~
+
+This cleanup command is for the disposable test project; do not apply it to the
+normal persistent development database. The test services and emulator created
+for the validation were stopped afterward.
+
+### Windows Java build issue observed in this session
+
+Java selector creation failed with `Unable to establish loopback connection` /
+`UnixDomainSockets.connect0: Invalid argument` when using the Windows temporary
+directory. A standalone Java probe reproduced it independently of the app.
+
+Using a socket directory under the repository's Git directory made the probe and
+Gradle startup succeed. For this environment, apply the override to the current
+PowerShell test process only, from the repository root:
+
+~~~powershell
+$socketDir = Join-Path (Get-Location) '.git/java-sockets'
+New-Item -ItemType Directory -Path $socketDir -Force | Out-Null
+$env:JAVA_TOOL_OPTIONS = ($env:JAVA_TOOL_OPTIONS + " -Djdk.net.unixdomain.tmpdir=$socketDir").Trim()
+~~~
+
+This example assumes the current checkout's `.git` is a directory; linked worktrees
+must resolve a writable Git directory first. Remove the added option after testing
+or close the shell. No global Java/Flutter setting was changed.
+
+A separate cached Flutter Gradle plugin JAR was only 924 bytes and lacked its
+declared implementation class. Running `gradlew.bat help --no-daemon --rerun-tasks`
+from `frontend/android/` rebuilt the SDK plugin cache and succeeded.
+Gradle installed the missing pinned NDK during configuration.
+No application source change was required to pass the device test.
+
+### Remaining verification and release work
+
+- External Stripe payment/refund tests skipped because `STRIPE_TEST_SECRET_KEY`
+  was not configured. Local mock/webhook contracts do not prove external Stripe execution.
+- No complete real-device shopping-to-payment-to-refund journey has been run.
+- iOS, signed Android releases, production deep-link associations, activated
+  Firebase reporting, and production deployment were not verified.
+- Monitoring configuration exists; live metrics/alerts/traces were not audited.
+- Vulnerability scans and the backend race/coverage CI variant were not run locally.
+- Android tooling emitted future-support warnings for Gradle/AGP/Kotlin and an
+  NDK mismatch warning: the integration-test plugin requests `28.2.13676358`.
+  The debug build passed; release/toolchain alignment remains a planned follow-up.
+- CI definitions exist; no remote Actions run or push was performed in this work.
+
+## Commit organization and evidence
+
+The seven local implementation commits and subsequent UI commits are recorded in
+[the commit plan](local-change-commit-plan.md).
+Their manifests are a historical snapshot, not a current dirty-file count.
+
+Owning sources for this guide: `backend/internal/app/application.go`,
+`backend/internal/app/app.go`, domain ports/models, HTTP error helpers,
+[backend architecture](../backend/docs/architecture.md),
+[Flutter architecture](../frontend/docs/flutter_architecture.md),
+[Angular architecture](../web_dashboard/docs/architecture.md),
+the three dependency manifests and Flutter lockfile, Compose fixtures,
+the workflow files, and the integration tests. The verification results above
+come from commands executed in this chat, with skipped checks stated explicitly.

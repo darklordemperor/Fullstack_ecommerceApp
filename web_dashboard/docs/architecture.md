@@ -1,9 +1,9 @@
 # Angular dashboard architecture
 
 The dashboard uses standalone Angular components, signals for local/application
-state, and feature-first Clean Architecture. NgRx is intentionally not included:
-the application has one authenticated dashboard workflow and does not need a
-global event store.
+state, and feature-first Clean Architecture. The root shell selects the admin
+control plane or seller inventory dashboard from authenticated role state.
+Auth, admin, and seller workflows have their own stores; NgRx is not included.
 
 ```text
 src/app/
@@ -19,11 +19,16 @@ src/app/
 │   │   ├── data-access/
 │   │   ├── application/        # Signal-based AuthStore
 │   │   └── presentation/
-│   └── admin/
-│       ├── domain/
-│       ├── data-access/
-│       ├── application/        # Component-scoped AdminDashboardStore
-│       └── presentation/       # Shell plus focused standalone tab components
+│   ├── admin/
+│   │   ├── domain/
+│   │   ├── data-access/
+│   │   ├── application/        # Component-scoped AdminDashboardStore
+│   │   └── presentation/       # Shell plus focused standalone tab components
+│   └── seller/
+│       ├── domain/             # Inventory movement types
+│       ├── data-access/        # Seller API service
+│       ├── application/        # SellerDashboardStore
+│       └── presentation/       # Seller inventory ledger
 ├── app.ts                      # Minimal feature-composition shell
 └── app.config.ts               # Application providers
 ```
@@ -51,3 +56,11 @@ monitoring/audit, coupon, support, and refund panels. Templates use Angular
 control flow and stable identifiers for `@for` tracking.
 
 Run `npm run check:architecture` to enforce these rules.
+
+## Seller inventory surface
+
+`SellerDashboardComponent` provides its own `SellerDashboardStore`, loads the
+approved seller's inventory movements, and resets state when logging out.
+The root `App` composes this feature alongside auth and admin; the seller
+surface does not import admin feature internals. The broader shopping and
+seller-management UI remains in Flutter.
