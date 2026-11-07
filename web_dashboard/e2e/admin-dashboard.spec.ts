@@ -128,6 +128,7 @@ async function installApi(page: Page): Promise<{
       return;
     }
     if (
+      path === '/admin/operations/reservations' ||
       path === '/admin/coupons' ||
       path === '/admin/support/tickets' ||
       path === '/admin/refund-requests' ||
@@ -183,10 +184,51 @@ test('admin can sign in, manage a user, filter orders, and sign out', async ({ p
 
   await page.getByRole('button', { name: /Orders & payments/ }).click();
   await expect(page.getByText(order.id, { exact: true })).toBeVisible();
-  await page.getByRole('combobox').filter({ has: page.locator('option[value="paid"]') }).first().selectOption('paid');
+  await page
+    .getByRole('combobox')
+    .filter({ has: page.locator('option[value="paid"]') })
+    .first()
+    .selectOption('paid');
   await page.getByRole('button', { name: 'Apply filters' }).click();
-  await expect.poll(() => api.filteredOrderRequest()?.searchParams.get('payment_status')).toBe('paid');
+  await expect
+    .poll(() => api.filteredOrderRequest()?.searchParams.get('payment_status'))
+    .toBe('paid');
 
   await page.getByRole('button', { name: 'Logout' }).click();
   await expect(page.getByRole('button', { name: 'Sign in to dashboard' })).toBeVisible();
 });
+
+for (const viewport of [
+  { width: 320, height: 640 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
+  { width: 1440, height: 900 },
+]) {
+  test('dashboard remains usable at ' + viewport.width + 'px', async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await installApi(page);
+    await page.goto('/');
+    await page.getByLabel('Email', { exact: true }).fill('admin@example.com');
+    await page.getByLabel('Password', { exact: true }).fill('abc12345');
+    await page.getByRole('button', { name: 'Sign in to dashboard' }).click();
+    await expect(page.getByRole('heading', { name: 'Admin Dashboard' })).toBeVisible();
+    await expect(page.getByText('Total users', { exact: true })).toBeVisible();
+    const navigation = page.getByRole('navigation', { name: 'Dashboard sections' });
+    if (viewport.width < 1024) {
+      await expect(navigation).toBeVisible();
+      const bounds = await navigation.boundingBox();
+      expect(bounds!.y + bounds!.height).toBeLessThan(viewport.height);
+      await navigation.getByRole('button', { name: 'Products', exact: true }).click();
+      await navigation.getByRole('button', { name: 'Users', exact: true }).click();
+    }
+    await expect(page.getByLabel('First name', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Temporary password', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Search users, products and sellers')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Logout', exact: true })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflow).toBe(false);
+  });
+}

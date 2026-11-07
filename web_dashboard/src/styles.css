@@ -4,9 +4,9 @@
   --color-ink: #101828;
   --color-muted: #667085;
   --color-line: #e4e7ec;
-  --color-brand: #ef6359;
-  --color-brand-dark: #d94d43;
-  --color-mint: #00a6a6;
+  --color-brand: #b9382d;
+  --color-brand-dark: #962b24;
+  --color-mint: #007878;
 }
 
 html {
@@ -30,4 +30,10 @@ button,
 input,
 select {
   font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 3px;
 }

@@ -29,37 +29,53 @@
             New accounts receive admin only. They cannot grant more admin access.
           </p>
         </div>
-        <div class="grid flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <input
-            [ngModel]="store.newAdminName()"
-            (ngModelChange)="store.newAdminName.set($event)"
-            placeholder="First name"
-            autocomplete="off"
-            class="h-11 rounded-2xl border border-line px-4 text-sm font-semibold outline-none focus:border-brand"
-          />
-          <input
-            [ngModel]="store.newAdminLastname()"
-            (ngModelChange)="store.newAdminLastname.set($event)"
-            placeholder="Last name"
-            autocomplete="off"
-            class="h-11 rounded-2xl border border-line px-4 text-sm font-semibold outline-none focus:border-brand"
-          />
-          <input
-            type="email"
-            [ngModel]="store.newAdminEmail()"
-            (ngModelChange)="store.newAdminEmail.set($event)"
-            placeholder="admin@company.com"
-            autocomplete="off"
-            class="h-11 rounded-2xl border border-line px-4 text-sm font-semibold outline-none focus:border-brand"
-          />
-          <input
-            type="password"
-            [ngModel]="store.newAdminPassword()"
-            (ngModelChange)="store.newAdminPassword.set($event)"
-            placeholder="12+ chars, A-z, 0-9"
-            autocomplete="new-password"
-            class="h-11 rounded-2xl border border-line px-4 text-sm font-semibold outline-none focus:border-brand"
-          />
+        <div class="grid min-w-0 flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <label for="admin-first-name" class="block min-w-0 text-sm font-semibold text-ink"
+            >First name
+            <input
+              id="admin-first-name"
+              [ngModel]="store.newAdminName()"
+              (ngModelChange)="store.newAdminName.set($event)"
+              placeholder="First name"
+              autocomplete="off"
+              class="min-h-12 w-full min-w-0 rounded-2xl border border-line px-4 text-sm font-semibold outline-none focus:border-brand"
+            />
+          </label>
+          <label for="admin-last-name" class="block min-w-0 text-sm font-semibold text-ink"
+            >Last name
+            <input
+              id="admin-last-name"
+              [ngModel]="store.newAdminLastname()"
+              (ngModelChange)="store.newAdminLastname.set($event)"
+              placeholder="Last name"
+              autocomplete="off"
+              class="min-h-12 w-full min-w-0 rounded-2xl border border-line px-4 text-sm font-semibold outline-none focus:border-brand"
+            />
+          </label>
+          <label for="admin-email" class="block min-w-0 text-sm font-semibold text-ink"
+            >Admin email
+            <input
+              id="admin-email"
+              type="email"
+              [ngModel]="store.newAdminEmail()"
+              (ngModelChange)="store.newAdminEmail.set($event)"
+              placeholder="admin@company.com"
+              autocomplete="off"
+              class="min-h-12 w-full min-w-0 rounded-2xl border border-line px-4 text-sm font-semibold outline-none focus:border-brand"
+            />
+          </label>
+          <label for="admin-password" class="block min-w-0 text-sm font-semibold text-ink"
+            >Temporary password
+            <input
+              id="admin-password"
+              type="password"
+              [ngModel]="store.newAdminPassword()"
+              (ngModelChange)="store.newAdminPassword.set($event)"
+              placeholder="12+ chars, A-z, 0-9"
+              autocomplete="new-password"
+              class="min-h-12 w-full min-w-0 rounded-2xl border border-line px-4 text-sm font-semibold outline-none focus:border-brand"
+            />
+          </label>
         </div>
         <button
           type="button"
