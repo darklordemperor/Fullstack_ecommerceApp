@@ -99,16 +99,23 @@ class ProductCard extends StatelessWidget {
                       ),
                       AppSpace.gapXs,
                       Expanded(
-                        child: GestureDetector(
+                        child: InkWell(
                           onTap: onSellerTap,
-                          behavior: HitTestBehavior.opaque,
-                          child: Text(
-                            product.sellerName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: onSellerTap == null ? colors.onSurfaceVariant : colors.primary,
-                              decoration: onSellerTap == null ? null : TextDecoration.underline,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                product.sellerName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: onSellerTap == null
+                                      ? colors.onSurfaceVariant
+                                      : colors.primary,
+                                  decoration: onSellerTap == null ? null : TextDecoration.underline,
+                                ),
+                              ),
                             ),
                           ),
                         ),

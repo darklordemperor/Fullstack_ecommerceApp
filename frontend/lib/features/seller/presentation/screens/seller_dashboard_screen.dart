@@ -120,186 +120,190 @@ class SellerDashboardScreen extends ConsumerWidget {
           icon: const Icon(Icons.add),
           label: Text(tr(ref, 'Product', 'สินค้า')),
         ),
-        body: Column(
-          children: [
-            stats.when(
-              loading: () => const LinearProgressIndicator(),
-              error: (e, _) => Padding(
-                padding: const EdgeInsets.all(AppSpace.md),
-                child: AppErrorState(
-                  message: friendlyError(e),
-                  onRetry: () => ref.invalidate(sellerStatsProvider),
-                ),
-              ),
-              data: (s) => Padding(
-                padding: const EdgeInsets.all(AppSpace.md),
-                child: Row(
-                  children: [
-                    _StatCard(
-                      label: tr(ref, 'Products', 'สินค้า'),
-                      value: '${s['total_products'] ?? 0}',
-                    ),
-                    _StatCard(
-                      label: tr(ref, 'Orders', 'คำสั่งซื้อ'),
-                      value: '${s['total_orders'] ?? 0}',
-                    ),
-                    _StatCard(
-                      label: tr(ref, 'Revenue', 'รายได้'),
-                      value: NumberFormat.currency(
-                        locale: moneyLocale(ref),
-                        symbol: '\u0E3F',
-                      ).format(s['total_revenue'] ?? 0),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Expanded(
-              child: TabBarView(
+        body: NestedScrollView(
+          headerSliverBuilder: (context, innerBoxIsScrolled) => [
+            SliverToBoxAdapter(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  products.when(
-                    loading: () => const Center(child: CircularProgressIndicator()),
-                    error: (e, _) => AppErrorState(
-                      message: friendlyError(e),
-                      onRetry: () => ref.invalidate(sellerProductsProvider),
+                  stats.when(
+                    loading: () => const LinearProgressIndicator(),
+                    error: (e, _) => Padding(
+                      padding: const EdgeInsets.all(AppSpace.md),
+                      child: AppErrorState(
+                        message: friendlyError(e),
+                        onRetry: () => ref.invalidate(sellerStatsProvider),
+                      ),
                     ),
-                    data: (items) {
-                      if (items.isEmpty) {
-                        return AppEmptyState(
-                          icon: Icons.add_business_outlined,
-                          title: tr(ref, 'No products yet', 'ยังไม่มีสินค้า'),
-                          message: tr(
-                            ref,
-                            'Create your first product to start selling.',
-                            'สร้างสินค้าชิ้นแรกเพื่อเริ่มขาย',
+                    data: (s) => Padding(
+                      padding: const EdgeInsets.all(AppSpace.md),
+                      child: Row(
+                        children: [
+                          _StatCard(
+                            label: tr(ref, 'Products', 'สินค้า'),
+                            value: '${s['total_products'] ?? 0}',
                           ),
-                          action: FilledButton.icon(
-                            onPressed: () => context.push('/seller/product'),
-                            icon: const Icon(Icons.add),
-                            label: Text(
-                              tr(ref, 'Create product', 'สร้างสินค้า'),
-                            ),
+                          _StatCard(
+                            label: tr(ref, 'Orders', 'คำสั่งซื้อ'),
+                            value: '${s['total_orders'] ?? 0}',
                           ),
-                        );
-                      }
-                      return ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
-                        itemCount: items.length,
-                        separatorBuilder: (_, __) => AppSpace.gapSm,
-                        itemBuilder: (_, i) => Card(
-                          child: ListTile(
-                            contentPadding: const EdgeInsets.all(10),
-                            leading: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: AppProductImage(
-                                image: items[i].mainImage,
-                                width: 60,
-                                height: 60,
-                              ),
-                            ),
-                            title: Text(
-                              items[i].name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            subtitle: Text(
-                              '${NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F').format(items[i].price)} - ${tr(ref, 'Stock', 'คงเหลือ')} ${items[i].stock}',
-                            ),
-                            trailing: Wrap(
-                              children: [
-                                IconButton(
-                                  icon: const Icon(Icons.edit),
-                                  onPressed: () => context.push(
-                                    '/seller/product?id=${items[i].id}',
-                                  ),
-                                ),
-                                IconButton(
-                                  icon: productMutation.isDeleting(items[i].id)
-                                      ? const SizedBox.square(
-                                          dimension: 20,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                          ),
-                                        )
-                                      : const Icon(Icons.delete_outline),
-                                  onPressed: productMutation.operation == null
-                                      ? () => _confirmDelete(
-                                            context,
-                                            ref,
-                                            items[i].id,
-                                          )
-                                      : null,
-                                ),
-                              ],
-                            ),
+                          _StatCard(
+                            label: tr(ref, 'Revenue', 'รายได้'),
+                            value: NumberFormat.currency(
+                              locale: moneyLocale(ref),
+                              symbol: '\u0E3F',
+                            ).format(s['total_revenue'] ?? 0),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-                  orders.when(
-                    loading: () => const Center(child: CircularProgressIndicator()),
-                    error: (e, _) => AppErrorState(
-                      message: friendlyError(e),
-                      onRetry: () => ref.invalidate(sellerOrdersProvider),
+                        ],
+                      ),
                     ),
-                    data: (items) {
-                      if (items.isEmpty) {
-                        return AppEmptyState(
-                          icon: Icons.receipt_long_outlined,
-                          title: tr(ref, 'No orders yet', 'ยังไม่มีคำสั่งซื้อ'),
-                          message: tr(
-                            ref,
-                            'Orders from customers will appear here.',
-                            'คำสั่งซื้อจากลูกค้าจะแสดงที่นี่',
-                          ),
-                        );
-                      }
-                      return ListView.builder(
-                        padding: const EdgeInsets.all(AppSpace.md),
-                        itemCount: items.length,
-                        itemBuilder: (_, i) {
-                          final order = items[i];
-                          return Card(
-                            child: Padding(
-                              padding: const EdgeInsets.all(AppSpace.sm),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  ListTile(
-                                    title: Text(
-                                      order.customerName.isEmpty
-                                          ? tr(ref, 'Customer', 'ลูกค้า')
-                                          : order.customerName,
-                                    ),
-                                    subtitle: Text(
-                                      '${order.items.length} ${tr(ref, 'items', 'รายการ')} - ${NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F').format(order.totalBaht)}',
-                                    ),
-                                    trailing: Chip(
-                                      label: Text(
-                                        orderStatusLabel(ref, order.status),
-                                      ),
-                                    ),
-                                  ),
-                                  _FulfillmentAction(
-                                    orderId: order.id,
-                                    status: order.status,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    },
                   ),
-                  _AnalyticsTab(analytics: analytics),
-                  const SellerInventoryLedgerTab(),
-                  _CouponsTab(coupons: coupons),
                 ],
               ),
             ),
           ],
+          body: TabBarView(
+            children: [
+              products.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (e, _) => AppErrorState(
+                  message: friendlyError(e),
+                  onRetry: () => ref.invalidate(sellerProductsProvider),
+                ),
+                data: (items) {
+                  if (items.isEmpty) {
+                    return AppEmptyState(
+                      icon: Icons.add_business_outlined,
+                      title: tr(ref, 'No products yet', 'ยังไม่มีสินค้า'),
+                      message: tr(
+                        ref,
+                        'Create your first product to start selling.',
+                        'สร้างสินค้าชิ้นแรกเพื่อเริ่มขาย',
+                      ),
+                      action: FilledButton.icon(
+                        onPressed: () => context.push('/seller/product'),
+                        icon: const Icon(Icons.add),
+                        label: Text(
+                          tr(ref, 'Create product', 'สร้างสินค้า'),
+                        ),
+                      ),
+                    );
+                  }
+                  return ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
+                    itemCount: items.length,
+                    separatorBuilder: (_, __) => AppSpace.gapSm,
+                    itemBuilder: (_, i) => Card(
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.all(10),
+                        leading: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: AppProductImage(
+                            image: items[i].mainImage,
+                            width: 60,
+                            height: 60,
+                          ),
+                        ),
+                        title: Text(
+                          items[i].name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: Text(
+                          '${NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F').format(items[i].price)} - ${tr(ref, 'Stock', 'คงเหลือ')} ${items[i].stock}',
+                        ),
+                        trailing: Wrap(
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.edit),
+                              onPressed: () => context.push(
+                                '/seller/product?id=${items[i].id}',
+                              ),
+                            ),
+                            IconButton(
+                              icon: productMutation.isDeleting(items[i].id)
+                                  ? const SizedBox.square(
+                                      dimension: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(Icons.delete_outline),
+                              onPressed: productMutation.operation == null
+                                  ? () => _confirmDelete(
+                                        context,
+                                        ref,
+                                        items[i].id,
+                                      )
+                                  : null,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              orders.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (e, _) => AppErrorState(
+                  message: friendlyError(e),
+                  onRetry: () => ref.invalidate(sellerOrdersProvider),
+                ),
+                data: (items) {
+                  if (items.isEmpty) {
+                    return AppEmptyState(
+                      icon: Icons.receipt_long_outlined,
+                      title: tr(ref, 'No orders yet', 'ยังไม่มีคำสั่งซื้อ'),
+                      message: tr(
+                        ref,
+                        'Orders from customers will appear here.',
+                        'คำสั่งซื้อจากลูกค้าจะแสดงที่นี่',
+                      ),
+                    );
+                  }
+                  return ListView.builder(
+                    padding: const EdgeInsets.all(AppSpace.md),
+                    itemCount: items.length,
+                    itemBuilder: (_, i) {
+                      final order = items[i];
+                      return Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpace.sm),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    order.customerName.isEmpty
+                                        ? tr(ref, 'Customer', 'ลูกค้า')
+                                        : order.customerName,
+                                  ),
+                                  Text(
+                                    '${order.items.length} ${tr(ref, 'items', 'รายการ')} - ${NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F').format(order.totalBaht)}',
+                                  ),
+                                  Chip(label: Text(orderStatusLabel(ref, order.status))),
+                                ],
+                              ),
+                              _FulfillmentAction(
+                                orderId: order.id,
+                                status: order.status,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+              _AnalyticsTab(analytics: analytics),
+              const SellerInventoryLedgerTab(),
+              _CouponsTab(coupons: coupons),
+            ],
+          ),
         ),
       ),
     );
@@ -945,6 +949,7 @@ class _TabLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Icon(icon, size: 18),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
@@ -266,6 +267,7 @@ class _CartItemCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
     final colors = Theme.of(context).colorScheme;
     return Padding(
@@ -317,27 +319,34 @@ class _CartItemCard extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Row(
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    _QuantityButton(
-                      icon: Icons.remove_rounded,
-                      onPressed: onDecrease,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CartQuantityButton(
+                          tooltip: l10n.decreaseQuantity,
+                          icon: Icons.remove_rounded,
+                          onPressed: onDecrease,
+                        ),
+                        Container(
+                          width: 38,
+                          height: 32,
+                          alignment: Alignment.center,
+                          color: colors.surfaceContainerHighest,
+                          child: Text(
+                            '${item.quantity}',
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                        CartQuantityButton(
+                          tooltip: l10n.increaseQuantity,
+                          icon: Icons.add_rounded,
+                          onPressed: onIncrease,
+                        ),
+                      ],
                     ),
-                    Container(
-                      width: 38,
-                      height: 32,
-                      alignment: Alignment.center,
-                      color: colors.surfaceContainerHighest,
-                      child: Text(
-                        '${item.quantity}',
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                    _QuantityButton(
-                      icon: Icons.add_rounded,
-                      onPressed: onIncrease,
-                    ),
-                    const Spacer(),
                     IconButton(
                       tooltip: tr(ref, 'Remove', 'ลบ'),
                       icon: const Icon(Icons.delete_outline_rounded),
@@ -354,8 +363,15 @@ class _CartItemCard extends ConsumerWidget {
   }
 }
 
-class _QuantityButton extends StatelessWidget {
-  const _QuantityButton({required this.icon, required this.onPressed});
+class CartQuantityButton extends StatelessWidget {
+  const CartQuantityButton({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String tooltip;
 
   final IconData icon;
   final VoidCallback? onPressed;
@@ -363,9 +379,10 @@ class _QuantityButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 34,
-      height: 32,
+      width: 48,
+      height: 48,
       child: IconButton(
+        tooltip: tooltip,
         padding: EdgeInsets.zero,
         iconSize: 18,
         icon: Icon(icon),
@@ -395,59 +412,52 @@ class _CartFooter extends ConsumerWidget {
     final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
     return SafeArea(
       child: Container(
-        padding: const EdgeInsets.fromLTRB(10, 10, 14, 14),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
-          border: Border(
-            top: BorderSide(
-              color: Theme.of(context).colorScheme.outlineVariant,
-            ),
-          ),
-          boxShadow: const [
-            BoxShadow(color: Color(0x12000000), blurRadius: 12),
-          ],
+          border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
         ),
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Checkbox(
-              value: allSelected,
-              onChanged: (value) => onSelectAll(value ?? false),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(5),
-              ),
-            ),
-            Text(
-              tr(ref, 'All', 'ทั้งหมด'),
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
-            const Spacer(),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
+            Row(
               children: [
-                Text(
-                  tr(ref, 'Total', 'รวมทั้งหมด'),
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                Checkbox(
+                  value: allSelected,
+                  onChanged: (value) => onSelectAll(value ?? false),
+                ),
+                Expanded(
+                  child: Text(
+                    tr(ref, 'All', 'ทั้งหมด'),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ),
-                Text(
-                  money.format(selectedTotal),
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
+                Flexible(
+                  child: Text(
+                    tr(ref, 'Total', 'รวมทั้งหมด'),
+                    textAlign: TextAlign.end,
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
               ],
             ),
-            const SizedBox(width: 12),
+            Text(
+              money.format(selectedTotal),
+              textAlign: TextAlign.end,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w900,
+                  ),
+            ),
+            const SizedBox(height: 12),
             FilledButton(
               key: AppWidgetKeys.cartCheckoutButton,
               onPressed: onCheckout,
-              child: Text('${tr(ref, 'Checkout', 'ชำระเงิน')} ($selectedCount)'),
+              child: Text(
+                '${tr(ref, 'Checkout', 'ชำระเงิน')} ($selectedCount)',
+                textAlign: TextAlign.center,
+              ),
             ),
           ],
         ),

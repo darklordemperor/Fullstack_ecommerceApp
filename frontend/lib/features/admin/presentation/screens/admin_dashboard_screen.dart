@@ -83,104 +83,109 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             ],
           ),
         ),
-        body: Column(
-          children: [
-            stats.when(
-              loading: () => const LinearProgressIndicator(),
-              error: (error, _) => AppErrorState(
-                message: friendlyError(error),
-                onRetry: () => ref.invalidate(adminStatsProvider),
-              ),
-              data: (value) => Padding(
-                padding: const EdgeInsets.all(AppSpace.md),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _Stat(
-                      label: l10n.users,
-                      value: '${value['total_users'] ?? 0}',
-                    ),
-                    _Stat(
-                      label: l10n.products,
-                      value: '${value['total_products'] ?? 0}',
-                    ),
-                    _Stat(
-                      label: l10n.orders,
-                      value: '${value['total_orders'] ?? 0}',
-                    ),
-                    _Stat(
-                      label: tr(ref, 'Revenue', 'รายได้'),
-                      value: NumberFormat.currency(
-                        locale: moneyLocale(ref),
-                        symbol: '\u0E3F',
-                      ).format(value['total_revenue'] ?? 0),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: TextField(
-                controller: searchController,
-                onChanged: (value) => setState(() => query = value.trim()),
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: l10n.search,
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: query.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: l10n.cancel,
-                          onPressed: () {
-                            searchController.clear();
-                            setState(() => query = '');
-                          },
-                          icon: const Icon(Icons.close_rounded),
-                        ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: TabBarView(
+        body: NestedScrollView(
+          headerSliverBuilder: (context, innerBoxIsScrolled) => [
+            SliverToBoxAdapter(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  users.when(
-                    loading: _loading,
+                  stats.when(
+                    loading: () => const LinearProgressIndicator(),
                     error: (error, _) => AppErrorState(
                       message: friendlyError(error),
-                      onRetry: () => ref.invalidate(adminUsersProvider),
+                      onRetry: () => ref.invalidate(adminStatsProvider),
                     ),
-                    data: (items) => _usersTab(
-                      context,
-                      items.where(_matchesUser).toList(),
-                      mutation,
+                    data: (value) => Padding(
+                      padding: const EdgeInsets.all(AppSpace.md),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          _Stat(
+                            label: l10n.users,
+                            value: '${value['total_users'] ?? 0}',
+                          ),
+                          _Stat(
+                            label: l10n.products,
+                            value: '${value['total_products'] ?? 0}',
+                          ),
+                          _Stat(
+                            label: l10n.orders,
+                            value: '${value['total_orders'] ?? 0}',
+                          ),
+                          _Stat(
+                            label: tr(ref, 'Revenue', 'รายได้'),
+                            value: NumberFormat.currency(
+                              locale: moneyLocale(ref),
+                              symbol: '\u0E3F',
+                            ).format(value['total_revenue'] ?? 0),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  products.when(
-                    loading: _loading,
-                    error: (error, _) => AppErrorState(
-                      message: friendlyError(error),
-                      onRetry: () => ref.invalidate(adminProductsProvider),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: TextField(
+                      controller: searchController,
+                      onChanged: (value) => setState(() => query = value.trim()),
+                      textInputAction: TextInputAction.search,
+                      decoration: InputDecoration(
+                        hintText: l10n.search,
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        suffixIcon: query.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: l10n.cancel,
+                                onPressed: () {
+                                  searchController.clear();
+                                  setState(() => query = '');
+                                },
+                                icon: const Icon(Icons.close_rounded),
+                              ),
+                      ),
                     ),
-                    data: (items) => _productsTab(
-                      context,
-                      items.where(_matchesProduct).toList(),
-                      mutation,
-                    ),
-                  ),
-                  orders.when(
-                    loading: _loading,
-                    error: (error, _) => AppErrorState(
-                      message: friendlyError(error),
-                      onRetry: () => ref.invalidate(adminOrdersProvider),
-                    ),
-                    data: (items) => _ordersTab(items.where(_matchesOrder).toList()),
                   ),
                 ],
               ),
             ),
           ],
+          body: TabBarView(
+            children: [
+              users.when(
+                loading: _loading,
+                error: (error, _) => AppErrorState(
+                  message: friendlyError(error),
+                  onRetry: () => ref.invalidate(adminUsersProvider),
+                ),
+                data: (items) => _usersTab(
+                  context,
+                  items.where(_matchesUser).toList(),
+                  mutation,
+                ),
+              ),
+              products.when(
+                loading: _loading,
+                error: (error, _) => AppErrorState(
+                  message: friendlyError(error),
+                  onRetry: () => ref.invalidate(adminProductsProvider),
+                ),
+                data: (items) => _productsTab(
+                  context,
+                  items.where(_matchesProduct).toList(),
+                  mutation,
+                ),
+              ),
+              orders.when(
+                loading: _loading,
+                error: (error, _) => AppErrorState(
+                  message: friendlyError(error),
+                  onRetry: () => ref.invalidate(adminOrdersProvider),
+                ),
+                data: (items) => _ordersTab(items.where(_matchesOrder).toList()),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -354,14 +359,20 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         itemBuilder: (_, index) {
           final order = items[index];
           return Card(
-            child: ListTile(
-              title: Text(order.customerName),
-              subtitle: Text(
-                '${order.items.length} ${tr(ref, 'items', 'รายการ')} - '
-                '${NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F').format(order.totalBaht)}',
-              ),
-              trailing: Chip(
-                label: Text(orderStatusLabel(ref, order.status)),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpace.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(order.customerName),
+                  Text(
+                    '${order.items.length} ${tr(ref, 'items', 'รายการ')} - '
+                    '${NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F').format(order.totalBaht)}',
+                  ),
+                  Chip(
+                    label: Text(orderStatusLabel(ref, order.status)),
+                  ),
+                ],
               ),
             ),
           );
@@ -459,6 +470,7 @@ class _TabLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Icon(icon, size: 18),

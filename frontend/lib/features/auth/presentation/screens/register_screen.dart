@@ -225,10 +225,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             ),
                           ),
                           AppSpace.gapMd,
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Expanded(
+                              SizedBox(
+                                width: double.infinity,
                                 child: TextFormField(
                                   controller: age,
                                   textInputAction: TextInputAction.next,
@@ -251,9 +252,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 ),
                               ),
                               AppSpace.gapMd,
-                              Expanded(
+                              SizedBox(
+                                width: double.infinity,
                                 child: DropdownButtonFormField<String>(
                                   initialValue: gender,
+                                  isExpanded: true,
                                   decoration: InputDecoration(
                                     labelText: tr(ref, 'Gender', 'เพศ'),
                                     prefixIcon: const Icon(Icons.wc_outlined),
@@ -516,9 +519,11 @@ class _SectionTitle extends StatelessWidget {
           child: Icon(icon, size: 19, color: colors.primary),
         ),
         AppSpace.gapSm,
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+        Expanded(
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+          ),
         ),
       ],
     );

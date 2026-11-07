@@ -214,9 +214,10 @@ class HomeScreen extends ConsumerWidget {
                               // Columns derived from the available width, so the grid
                               // reflows: ~1-2 in a narrow split-view pane, 4+ on a tablet
                               // or wide window — no device/orientation checks needed.
-                              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                                 maxCrossAxisExtent: 200,
-                                childAspectRatio: .64,
+                                mainAxisExtent:
+                                    340 + 120 * (MediaQuery.textScalerOf(context).scale(1) - 1),
                                 crossAxisSpacing: 14,
                                 mainAxisSpacing: 14,
                               ),
@@ -590,7 +591,7 @@ class _RecentlyViewedSection extends ConsumerWidget {
               ),
               const SizedBox(height: 10),
               SizedBox(
-                height: 252,
+                height: 340 + 120 * (MediaQuery.textScalerOf(context).scale(1) - 1),
                 child: ListView.separated(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   scrollDirection: Axis.horizontal,

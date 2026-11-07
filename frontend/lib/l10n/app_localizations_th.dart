@@ -9,6 +9,12 @@ class AppLocalizationsTh extends AppLocalizations {
   AppLocalizationsTh([String locale = 'th']) : super(locale);
 
   @override
+  String get increaseQuantity => 'เพิ่มจำนวน';
+
+  @override
+  String get decreaseQuantity => 'ลดจำนวน';
+
+  @override
   String get appTitle => 'ShopApp';
 
   @override

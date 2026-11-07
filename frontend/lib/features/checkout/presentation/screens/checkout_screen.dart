@@ -395,35 +395,41 @@ class _ProductSection extends ConsumerWidget {
       child: Column(
         children: [
           for (final item in items)
-            ListTile(
-              leading: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: AppProductImage(
-                  image: item.image,
-                  width: 64,
-                  height: 64,
-                ),
-              ),
-              title: Text(
-                item.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              subtitle: Text(
-                [
-                  item.sellerName.isEmpty ? tr(ref, 'Seller', 'ผู้ขาย') : item.sellerName,
-                  if (item.variantName.isNotEmpty) item.variantName,
-                ].join(' • '),
-              ),
-              trailing: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.end,
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: AppProductImage(image: item.image, width: 64, height: 64),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+                            Text(
+                              [
+                                item.sellerName.isEmpty
+                                    ? tr(ref, 'Seller', 'ผู้ขาย')
+                                    : item.sellerName,
+                                if (item.variantName.isNotEmpty) item.variantName,
+                              ].join(' • '),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
                   Text(
-                    NumberFormat.currency(
-                      locale: moneyLocale(ref),
-                      symbol: '\u0E3F',
-                    ).format(item.price),
+                    NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F')
+                        .format(item.price),
                   ),
                   Text('x${item.quantity}'),
                 ],
@@ -662,23 +668,16 @@ class _CheckoutFooter extends ConsumerWidget {
     return SafeArea(
       child: Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          boxShadow: const [
-            BoxShadow(color: Color(0x22000000), blurRadius: 10),
-          ],
-        ),
-        child: Row(
+        color: Theme.of(context).colorScheme.surface,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: Text(
-                '${tr(ref, 'Total', 'รวมทั้งหมด')} ${NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F').format(total)}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w900),
-              ),
+            Text(
+              '${tr(ref, 'Total', 'รวมทั้งหมด')} ${NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F').format(total)}',
+              style: const TextStyle(fontWeight: FontWeight.w900),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(height: 12),
             FilledButton(
               key: AppWidgetKeys.checkoutPlaceOrderButton,
               onPressed: total <= 0 || isSubmitting || !enabled ? null : onPlaceOrder,
@@ -687,7 +686,10 @@ class _CheckoutFooter extends ConsumerWidget {
                       dimension: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(tr(ref, 'Place order & pay', 'สั่งซื้อและชำระเงิน')),
+                  : Text(
+                      tr(ref, 'Place order & pay', 'สั่งซื้อและชำระเงิน'),
+                      textAlign: TextAlign.center,
+                    ),
             ),
           ],
         ),

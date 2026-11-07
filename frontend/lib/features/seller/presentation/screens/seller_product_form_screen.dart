@@ -245,6 +245,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                         AppSpace.gapMd,
                       ],
                       DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue: category,
                         items: categories
                             .map(

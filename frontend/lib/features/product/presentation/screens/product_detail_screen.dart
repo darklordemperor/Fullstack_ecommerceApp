@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
@@ -155,196 +156,217 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final displayStock = selectedVariant?.stock ?? item.stock;
     final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
 
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-          child: Stack(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(26),
-                child: AspectRatio(
-                  aspectRatio: 4 / 3,
-                  child: PageView.builder(
-                    itemCount: images.length,
-                    onPageChanged: (value) => setState(() => imagePage = value),
-                    itemBuilder: (_, index) => AppProductImage(image: images[index]),
-                  ),
-                ),
-              ),
-              Positioned(
-                right: 12,
-                bottom: 12,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: .6),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    '${imagePage + 1}/${images.length}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                item.name,
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w900),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                money.format(displayPrice),
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.w900,
-                    ),
-              ),
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  _MetaChip(
-                    icon: Icons.storefront_outlined,
-                    label: item.sellerName,
-                    onTap: () => SellerProfileRoute(seller: item.sellerId).push<void>(
-                      context,
-                    ),
-                  ),
-                  _MetaChip(
-                    icon: Icons.inventory_2_outlined,
-                    label: '${tr(ref, 'Stock', 'คงเหลือ')} $displayStock',
-                  ),
-                  _MetaChip(
-                    icon: Icons.category_outlined,
-                    label: categoryLabel(ref, item.category),
-                    highlighted: true,
-                  ),
-                  if (item.ratingCount > 0)
-                    _MetaChip(
-                      icon: Icons.star_rounded,
-                      label: '${item.ratingAverage.toStringAsFixed(1)} (${item.ratingCount})',
-                      highlighted: true,
-                    ),
-                  _MetaChip(
-                    icon: Icons.favorite_outline_rounded,
-                    label: '${item.wishlistCount} saved',
-                  ),
-                  _MetaChip(
-                    icon: Icons.visibility_outlined,
-                    label: '${item.uniqueViewCount} views',
-                  ),
-                ],
-              ),
-              if (item.variants.isNotEmpty) ...[
-                const SizedBox(height: 22),
-                Text(
-                  tr(ref, 'Choose an option', 'เลือกตัวเลือกสินค้า'),
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w900),
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final option in item.variants)
-                      ChoiceChip(
-                        label: Text(
-                          '${option.name} • ${money.format(option.price)}',
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 840;
+        final imageWidth = wide ? constraints.maxWidth * .48 : constraints.maxWidth;
+        final detailsWidth = wide ? constraints.maxWidth * .52 : constraints.maxWidth;
+        return ListView(
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            Flex(
+              direction: wide ? Axis.horizontal : Axis.vertical,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: imageWidth,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+                    child: Stack(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(26),
+                          child: AspectRatio(
+                            aspectRatio: 4 / 3,
+                            child: PageView.builder(
+                              itemCount: images.length,
+                              onPageChanged: (value) => setState(() => imagePage = value),
+                              itemBuilder: (_, index) =>
+                                  AppProductImage(image: images[index], semanticLabel: item.name),
+                            ),
+                          ),
                         ),
-                        selected: selectedVariantId == option.id,
-                        onSelected: option.isAvailable
-                            ? (_) => setState(() {
-                                  selectedVariantId = option.id;
-                                  quantity = 1;
-                                })
-                            : null,
-                      ),
-                  ],
-                ),
-                if (selectedVariantId == null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(
-                      tr(
-                        ref,
-                        'Select an available option before purchasing.',
-                        'เลือกตัวเลือกที่พร้อมจำหน่ายก่อนสั่งซื้อ',
-                      ),
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                        fontWeight: FontWeight.w700,
-                      ),
+                        Positioned(
+                          right: 12,
+                          bottom: 12,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: .6),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              '${imagePage + 1}/${images.length}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-              ],
-              const SizedBox(height: 18),
-              _QuantityStepper(
-                value: quantity,
-                canDecrease: quantity > 1,
-                canIncrease: quantity < displayStock && quantity < 99,
-                onDecrease: () => setState(() => quantity--),
-                onIncrease: () => setState(() => quantity++),
-              ),
-              const SizedBox(height: 18),
-              ProductSellerCard(
-                productId: item.id,
-                sellerKey: item.sellerId,
-              ),
-              const SizedBox(height: 18),
-              AppInfoPanel(
-                padding: const EdgeInsets.all(18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tr(ref, 'Description', 'รายละเอียด'),
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w900),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      item.description.trim().isEmpty
-                          ? tr(
-                              ref,
-                              'No product description has been added yet.',
-                              'ยังไม่มีรายละเอียดสินค้า',
-                            )
-                          : item.description.trim(),
-                      style: const TextStyle(height: 1.55),
-                    ),
-                  ],
                 ),
-              ),
-              const SizedBox(height: 18),
-              ProductReviewsSection(
-                productId: item.id,
-                onWriteReview: () => _writeReview(item.id),
-              ),
-            ],
-          ),
-        ),
-      ],
+                SizedBox(
+                  width: detailsWidth,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.name,
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w900),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          money.format(displayPrice),
+                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontWeight: FontWeight.w900,
+                              ),
+                        ),
+                        const SizedBox(height: 14),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            _MetaChip(
+                              icon: Icons.storefront_outlined,
+                              label: item.sellerName,
+                              onTap: () => SellerProfileRoute(seller: item.sellerId).push<void>(
+                                context,
+                              ),
+                            ),
+                            _MetaChip(
+                              icon: Icons.inventory_2_outlined,
+                              label: '${tr(ref, 'Stock', 'คงเหลือ')} $displayStock',
+                            ),
+                            _MetaChip(
+                              icon: Icons.category_outlined,
+                              label: categoryLabel(ref, item.category),
+                              highlighted: true,
+                            ),
+                            if (item.ratingCount > 0)
+                              _MetaChip(
+                                icon: Icons.star_rounded,
+                                label:
+                                    '${item.ratingAverage.toStringAsFixed(1)} (${item.ratingCount})',
+                                highlighted: true,
+                              ),
+                            _MetaChip(
+                              icon: Icons.favorite_outline_rounded,
+                              label: '${item.wishlistCount} saved',
+                            ),
+                            _MetaChip(
+                              icon: Icons.visibility_outlined,
+                              label: '${item.uniqueViewCount} views',
+                            ),
+                          ],
+                        ),
+                        if (item.variants.isNotEmpty) ...[
+                          const SizedBox(height: 22),
+                          Text(
+                            tr(ref, 'Choose an option', 'เลือกตัวเลือกสินค้า'),
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w900),
+                          ),
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final option in item.variants)
+                                ChoiceChip(
+                                  label: Text(
+                                    '${option.name} • ${money.format(option.price)}',
+                                  ),
+                                  selected: selectedVariantId == option.id,
+                                  onSelected: option.isAvailable
+                                      ? (_) => setState(() {
+                                            selectedVariantId = option.id;
+                                            quantity = 1;
+                                          })
+                                      : null,
+                                ),
+                            ],
+                          ),
+                          if (selectedVariantId == null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                tr(
+                                  ref,
+                                  'Select an available option before purchasing.',
+                                  'เลือกตัวเลือกที่พร้อมจำหน่ายก่อนสั่งซื้อ',
+                                ),
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                        ],
+                        const SizedBox(height: 18),
+                        ProductQuantityStepper(
+                          value: quantity,
+                          canDecrease: quantity > 1,
+                          canIncrease: quantity < displayStock && quantity < 99,
+                          onDecrease: () => setState(() => quantity--),
+                          onIncrease: () => setState(() => quantity++),
+                        ),
+                        const SizedBox(height: 18),
+                        ProductSellerCard(
+                          productId: item.id,
+                          sellerKey: item.sellerId,
+                        ),
+                        const SizedBox(height: 18),
+                        AppInfoPanel(
+                          padding: const EdgeInsets.all(18),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                tr(ref, 'Description', 'รายละเอียด'),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.w900),
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                item.description.trim().isEmpty
+                                    ? tr(
+                                        ref,
+                                        'No product description has been added yet.',
+                                        'ยังไม่มีรายละเอียดสินค้า',
+                                      )
+                                    : item.description.trim(),
+                                style: const TextStyle(height: 1.55),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        ProductReviewsSection(
+                          productId: item.id,
+                          onWriteReview: () => _writeReview(item.id),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -948,6 +970,7 @@ class _MetaChip extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final foreground = highlighted ? colors.primary : colors.onSurfaceVariant;
     final chip = Container(
+      constraints: const BoxConstraints(minHeight: 48),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
         color: highlighted ? colors.primary.withValues(alpha: .1) : colors.surfaceContainerHighest,
@@ -959,12 +982,16 @@ class _MetaChip extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: foreground),
           const SizedBox(width: 6),
-          Text(
-            label,
-            style: TextStyle(
-              color: foreground,
-              fontWeight: FontWeight.w800,
-              fontSize: 12,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: foreground,
+                fontWeight: FontWeight.w800,
+                fontSize: 12,
+              ),
             ),
           ),
         ],
@@ -985,8 +1012,9 @@ class _MetaChip extends StatelessWidget {
   }
 }
 
-class _QuantityStepper extends StatelessWidget {
-  const _QuantityStepper({
+class ProductQuantityStepper extends StatelessWidget {
+  const ProductQuantityStepper({
+    super.key,
     required this.value,
     required this.canDecrease,
     required this.canIncrease,
@@ -1002,10 +1030,13 @@ class _QuantityStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton.filledTonal(
+          tooltip: l10n.decreaseQuantity,
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           onPressed: canDecrease ? onDecrease : null,
           icon: const Icon(Icons.remove_rounded),
         ),
@@ -1018,6 +1049,8 @@ class _QuantityStepper extends StatelessWidget {
           ),
         ),
         IconButton.filledTonal(
+          tooltip: l10n.increaseQuantity,
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           onPressed: canIncrease ? onIncrease : null,
           icon: const Icon(Icons.add_rounded),
         ),

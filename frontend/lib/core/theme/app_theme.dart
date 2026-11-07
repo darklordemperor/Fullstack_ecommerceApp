@@ -2,11 +2,11 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  static const primary = Color(0xFFFF6B5F);
-  static const primaryDark = Color(0xFFE94F43);
+  static const primary = Color(0xFFB9382D);
+  static const primaryDark = Color(0xFF962B24);
   static const background = Color(0xFFF7F8FA);
   static const card = Color(0xFFFFFFFF);
-  static const accent = Color(0xFF00A6A6);
+  static const accent = Color(0xFF007878);
   static const text = Color(0xFF151922);
   static const subtext = Color(0xFF6B7280);
   static const line = Color(0xFFE7EAF0);
@@ -118,7 +118,7 @@ class AppTheme {
           foregroundColor: Colors.white,
           elevation: 0,
           textStyle: const TextStyle(fontWeight: FontWeight.w800),
-          minimumSize: const Size.fromHeight(52),
+          minimumSize: const Size(0, 52),
           shape: const RoundedRectangleBorder(borderRadius: AppRadius.brMd),
         ),
       ),
@@ -157,7 +157,7 @@ class AppTheme {
     final scheme = ColorScheme.fromSeed(
       seedColor: primary,
       brightness: Brightness.dark,
-      primary: primary,
+      primary: const Color(0xFFFFB4AA),
       secondary: accent,
     );
     return ThemeData(
@@ -186,15 +186,15 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: primary,
-          foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(48),
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
+          minimumSize: const Size(0, 48),
           shape: const RoundedRectangleBorder(borderRadius: AppRadius.brMd),
         ),
       ),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: primary,
-        foregroundColor: Colors.white,
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
       ),
     );
   }

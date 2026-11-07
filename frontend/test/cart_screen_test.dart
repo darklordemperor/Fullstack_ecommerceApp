@@ -3,6 +3,7 @@ import 'package:ecommerce_frontend/features/cart/domain/repositories/cart_reposi
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/screens/cart_screen.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/checkout_result.dart';
+import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +16,11 @@ void main() {
         overrides: [
           cartRepositoryProvider.overrideWithValue(_CartRepository()),
         ],
-        child: const MaterialApp(home: CartScreen()),
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: CartScreen(),
+        ),
       ),
     );
     await tester.pumpAndSettle();

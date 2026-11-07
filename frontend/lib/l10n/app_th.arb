@@ -1,5 +1,7 @@
 {
   "@@locale": "th",
+  "increaseQuantity": "เพิ่มจำนวน",
+  "decreaseQuantity": "ลดจำนวน",
   "appTitle": "ShopApp",
   "settings": "การตั้งค่า",
   "theme": "ธีม",

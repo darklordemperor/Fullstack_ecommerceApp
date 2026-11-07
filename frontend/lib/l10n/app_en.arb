@@ -1,5 +1,7 @@
 {
   "@@locale": "en",
+  "increaseQuantity": "Increase quantity",
+  "decreaseQuantity": "Decrease quantity",
   "appTitle": "ShopApp",
   "settings": "Settings",
   "theme": "Theme",
