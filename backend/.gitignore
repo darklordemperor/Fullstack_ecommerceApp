@@ -1,0 +1,7 @@
+.env
+
+# Local binaries and coverage output.
+/api.exe
+/build/
+/$cover
+/coverage
