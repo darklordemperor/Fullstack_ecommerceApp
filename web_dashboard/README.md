@@ -1,6 +1,8 @@
-# Web Dashboard
+# Operations Dashboard
 
-Angular + Tailwind admin dashboard for the e-commerce backend.
+Angular + Tailwind operations dashboard for the e-commerce backend. Admins get
+reservation monitoring and platform controls; sellers get a role-scoped
+inventory movement ledger.
 
 ## Run
 
@@ -30,16 +32,35 @@ Backend API:
 http://localhost:8080/api
 ```
 
-Seeded admin login:
+Seeded dashboard logins:
 
 ```text
 admin@example.com
+abc12345
+
+seller@example.com
 abc12345
 ```
 
 ## Checks
 
 ```bash
+npm run check:architecture
+npm run check:types
 npm run build
 npm test -- --watch=false
+npm run test:coverage
+npm run e2e
 ```
+
+The feature-first dependency rules and folder layout are documented in
+[`docs/architecture.md`](docs/architecture.md).
+
+Coverage includes all production TypeScript under `src/app`, generates text,
+JSON summary, and HTML reports under `coverage/`, and enforces 85% minimums for
+statements, branches, functions, and lines. See
+[`docs/testing.md`](docs/testing.md) for the testing strategy.
+
+The Playwright smoke suite starts the Angular dev server automatically and
+intercepts the backend API with deterministic responses. Install its Chromium
+runtime once with `npx playwright install chromium` before the first local run.

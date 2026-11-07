@@ -1,0 +1,128 @@
+<main class="min-h-screen bg-[#f5f7fb] text-ink">
+  <header class="border-b border-line bg-white px-5 py-4 shadow-sm sm:px-8">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4">
+      <div>
+        <p class="text-xs font-black uppercase tracking-[0.18em] text-brand">Seller operations</p>
+        <h1 class="mt-1 text-2xl font-black">Inventory movement ledger</h1>
+        <p class="mt-1 text-sm font-semibold text-muted">
+          {{ seller().shop_name || seller().name }} · {{ store.meta().total }} movements
+        </p>
+      </div>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          (click)="store.load(store.meta().page)"
+          [disabled]="store.loading()"
+          class="rounded-xl border border-line px-4 py-2 text-sm font-black disabled:opacity-50"
+        >
+          Refresh
+        </button>
+        <button
+          type="button"
+          (click)="logout()"
+          class="rounded-xl bg-ink px-4 py-2 text-sm font-black text-white"
+        >
+          Sign out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="mx-auto max-w-7xl p-5 sm:p-8">
+    @if (store.error()) {
+      <p
+        class="mb-5 rounded-2xl border border-red-200 bg-red-50 p-4 font-bold text-red-700"
+        role="alert"
+      >
+        {{ store.error() }}
+      </p>
+    }
+
+    @if (store.loading()) {
+      <div
+        class="h-1 overflow-hidden rounded-full bg-line"
+        role="status"
+        aria-label="Loading inventory movements"
+      >
+        <div class="h-full w-1/2 animate-pulse rounded-full bg-brand"></div>
+      </div>
+    } @else {
+      <div class="overflow-hidden rounded-[28px] border border-line bg-white shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-left text-sm">
+            <thead class="bg-[#f8fafc] text-xs font-black uppercase tracking-wide text-muted">
+              <tr>
+                <th class="px-5 py-4">Movement</th>
+                <th class="px-5 py-4">Product</th>
+                <th class="px-5 py-4">Checkout</th>
+                <th class="px-5 py-4">Available delta</th>
+                <th class="px-5 py-4">Recorded</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line">
+              @for (movement of store.movements(); track movement.id) {
+                <tr>
+                  <td class="px-5 py-4 font-black text-ink">
+                    {{ movementLabel(movement.type) }}
+                  </td>
+                  <td class="px-5 py-4">
+                    <p class="font-black text-ink">{{ movement.product_name }}</p>
+                    <p class="mt-1 text-xs font-semibold text-muted">
+                      Quantity {{ movement.quantity }}
+                      @if (movement.variant_id) {
+                        · {{ movement.variant_id }}
+                      }
+                    </p>
+                  </td>
+                  <td class="max-w-48 break-all px-5 py-4 font-mono text-xs text-muted">
+                    {{ movement.checkout_id }}
+                  </td>
+                  <td
+                    class="px-5 py-4 text-lg font-black"
+                    [class.text-emerald-700]="movement.delta > 0"
+                    [class.text-red-700]="movement.delta < 0"
+                    [class.text-brand]="movement.delta === 0"
+                  >
+                    {{ movement.delta > 0 ? '+' : '' }}{{ movement.delta }}
+                  </td>
+                  <td class="whitespace-nowrap px-5 py-4 text-xs font-semibold text-muted">
+                    {{ movement.created_at | date: 'medium' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (!store.movements().length) {
+            <p class="p-10 text-center font-semibold text-muted">
+              Reservations, releases, and payment confirmations will appear here.
+            </p>
+          }
+        </div>
+
+        @if (store.meta().total_pages > 1) {
+          <div class="flex items-center justify-between border-t border-line p-4 text-sm font-bold">
+            <button
+              type="button"
+              (click)="store.load(store.meta().page - 1)"
+              [disabled]="store.meta().page <= 1 || store.loading()"
+              class="rounded-xl border border-line px-4 py-2 disabled:opacity-50"
+            >
+              Previous
+            </button>
+            <span class="text-muted"
+              >Page {{ store.meta().page }} of {{ store.meta().total_pages }}</span
+            >
+            <button
+              type="button"
+              (click)="store.load(store.meta().page + 1)"
+              [disabled]="store.meta().page >= store.meta().total_pages || store.loading()"
+              class="rounded-xl border border-line px-4 py-2 disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </section>
+</main>

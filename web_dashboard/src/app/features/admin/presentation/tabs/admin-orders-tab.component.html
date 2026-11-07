@@ -1,0 +1,187 @@
+<section class="mt-5 space-y-5">
+  <article class="rounded-[28px] border border-line bg-white shadow-sm">
+    <div
+      class="flex flex-col gap-4 border-b border-line p-5 xl:flex-row xl:items-end xl:justify-between"
+    >
+      <div>
+        <p class="text-sm font-black uppercase tracking-[0.16em] text-brand">Transaction control</p>
+        <h2 class="mt-2 text-xl font-black text-ink">Payment and delivery progress</h2>
+        <p class="mt-1 text-sm font-semibold text-muted">
+          Paginated server-side view of payment references, coupons, carriers, and tracking.
+        </p>
+      </div>
+      <div class="flex flex-col gap-2 sm:flex-row">
+        <select
+          [ngModel]="store.paymentStatus()"
+          (ngModelChange)="store.paymentStatus.set($event)"
+          class="h-11 rounded-2xl border border-line bg-[#f8fafc] px-4 text-sm font-bold"
+        >
+          <option value="">All payments</option>
+          <option value="pending">Pending</option>
+          <option value="paid">Paid</option>
+          <option value="failed">Failed</option>
+          <option value="refunded">Refunded</option>
+        </select>
+        <select
+          [ngModel]="store.orderStatus()"
+          (ngModelChange)="store.orderStatus.set($event)"
+          class="h-11 rounded-2xl border border-line bg-[#f8fafc] px-4 text-sm font-bold"
+        >
+          <option value="">All fulfillment</option>
+          <option value="pending_payment">Pending payment</option>
+          <option value="paid">Paid</option>
+          <option value="processing">Processing</option>
+          <option value="shipped">Shipped</option>
+          <option value="delivered">Delivered</option>
+          <option value="cancelled">Cancelled</option>
+          <option value="refunded">Refunded</option>
+        </select>
+        <button
+          type="button"
+          (click)="store.loadOrders(1)"
+          [disabled]="store.actionLoading() === 'orders'"
+          class="h-11 rounded-2xl bg-ink px-5 text-sm font-black text-white disabled:opacity-60"
+        >
+          Apply filters
+        </button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-[1180px] w-full text-left text-sm">
+        <thead class="bg-[#f8fafc] text-xs font-black uppercase tracking-wide text-muted">
+          <tr>
+            <th class="px-5 py-4">Order</th>
+            <th class="px-5 py-4">Customer / seller</th>
+            <th class="px-5 py-4">Payment</th>
+            <th class="px-5 py-4">Amount & coupon</th>
+            <th class="px-5 py-4">Transportation</th>
+            <th class="px-5 py-4">Updated</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          @for (order of store.orders(); track order.id) {
+            <tr class="align-top hover:bg-[#fcfcfd]">
+              <td class="px-5 py-4">
+                <p class="font-black text-ink">{{ order.id }}</p>
+                <p class="mt-1 text-xs font-semibold text-muted">
+                  {{ order.item_count }} item(s) · {{ formatDate(order.created_at) }}
+                </p>
+                <span
+                  class="mt-2 inline-flex rounded-full bg-[#eef4ff] px-2.5 py-1 text-xs font-black text-[#3538cd]"
+                >
+                  {{ order.status }}
+                </span>
+              </td>
+              <td class="px-5 py-4">
+                <p class="font-black text-ink">
+                  {{ order.customer_name || order.customer_id }}
+                </p>
+                <p class="mt-1 text-xs font-semibold text-muted">
+                  Seller: {{ order.seller_name || order.seller_id }}
+                </p>
+                <p class="mt-2 max-w-56 text-xs leading-5 text-muted">
+                  {{ order.delivery_address }}
+                </p>
+              </td>
+              <td class="px-5 py-4">
+                <span
+                  class="rounded-full px-2.5 py-1 text-xs font-black"
+                  [class.bg-emerald-50]="order.payment_status === 'paid'"
+                  [class.text-emerald-700]="order.payment_status === 'paid'"
+                  [class.bg-red-50]="order.payment_status === 'failed'"
+                  [class.text-red-700]="order.payment_status === 'failed'"
+                  [class.bg-amber-50]="
+                    order.payment_status !== 'paid' && order.payment_status !== 'failed'
+                  "
+                  [class.text-amber-700]="
+                    order.payment_status !== 'paid' && order.payment_status !== 'failed'
+                  "
+                >
+                  {{ order.payment_status }}
+                </span>
+                <p class="mt-2 text-xs font-bold text-muted">
+                  {{ order.payment_provider || 'not assigned' }}
+                </p>
+                <p class="mt-1 max-w-48 break-all text-xs font-semibold text-muted">
+                  {{ order.payment_reference || 'No provider reference' }}
+                </p>
+              </td>
+              <td class="px-5 py-4">
+                <p class="text-base font-black text-ink">
+                  {{ formatSatang(order.total_satang) }}
+                </p>
+                <p class="mt-1 text-xs font-bold text-muted">
+                  Discount {{ formatSatang(order.discount_satang) }}
+                </p>
+                <div class="mt-2 flex max-w-56 flex-wrap gap-1">
+                  @for (coupon of order.coupon_applications; track coupon.coupon_id) {
+                    <span
+                      class="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-black text-violet-700"
+                    >
+                      {{ coupon.code }} · {{ coupon.funded_by }}
+                    </span>
+                  }
+                  @if (!order.coupon_applications.length) {
+                    <span class="text-xs font-semibold text-muted"> No coupon </span>
+                  }
+                </div>
+              </td>
+              <td class="px-5 py-4">
+                <p class="font-black text-ink">{{ order.shipping_method || 'standard' }}</p>
+                <p class="mt-1 text-xs font-semibold text-muted">
+                  {{ order.tracking_carrier || 'Carrier pending' }}
+                </p>
+                <p class="mt-1 break-all text-xs font-black text-brand-dark">
+                  {{ order.tracking_number || 'Tracking not assigned' }}
+                </p>
+                <p class="mt-2 text-xs font-semibold text-muted">
+                  Shipped: {{ formatDate(order.shipped_at) }}
+                </p>
+                <p class="mt-1 text-xs font-semibold text-muted">
+                  Delivered: {{ formatDate(order.delivered_at) }}
+                </p>
+              </td>
+              <td class="px-5 py-4 text-xs font-semibold text-muted">
+                {{ formatDate(order.updated_at) }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (!store.orders().length) {
+        <p class="p-10 text-center font-semibold text-muted">
+          No store.orders match these filters.
+        </p>
+      }
+    </div>
+
+    <div class="flex items-center justify-between border-t border-line p-5">
+      <p class="text-sm font-bold text-muted">
+        Page {{ store.orderMeta().page }} of {{ store.orderMeta().total_pages || 1 }} ·
+        {{ store.orderMeta().total }} store.orders
+      </p>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          (click)="store.loadOrders(store.orderMeta().page - 1)"
+          [disabled]="store.orderMeta().page <= 1 || store.actionLoading() === 'orders'"
+          class="rounded-xl border border-line px-4 py-2 text-xs font-black text-ink disabled:opacity-40"
+        >
+          Previous
+        </button>
+        <button
+          type="button"
+          (click)="store.loadOrders(store.orderMeta().page + 1)"
+          [disabled]="
+            store.orderMeta().page >= store.orderMeta().total_pages ||
+            store.actionLoading() === 'orders'
+          "
+          class="rounded-xl bg-ink px-4 py-2 text-xs font-black text-white disabled:opacity-40"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  </article>
+</section>

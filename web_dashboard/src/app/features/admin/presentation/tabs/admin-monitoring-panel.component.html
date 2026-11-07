@@ -1,0 +1,217 @@
+<div class="grid gap-5 xl:grid-cols-[0.8fr_1.2fr]">
+  <article class="rounded-[28px] border border-line bg-white p-5 shadow-sm">
+    <p class="text-sm font-black uppercase tracking-[0.16em] text-brand">Runtime signals</p>
+    <h2 class="mt-2 text-xl font-black text-ink">Queue and review health</h2>
+    <div class="mt-5 grid grid-cols-2 gap-3">
+      <div class="rounded-2xl bg-[#f8fafc] p-4">
+        <p class="text-xs font-black text-muted">Fanout pending</p>
+        <p class="mt-2 text-2xl font-black text-ink">{{ store.pendingOutbox() }}</p>
+      </div>
+      <div class="rounded-2xl p-4" [ngClass]="store.failedOutbox() ? 'bg-red-50' : 'bg-emerald-50'">
+        <p class="text-xs font-black text-muted">Fanout failed</p>
+        <p
+          class="mt-2 text-2xl font-black"
+          [ngClass]="store.failedOutbox() ? 'text-red-700' : 'text-emerald-700'"
+        >
+          {{ store.failedOutbox() }}
+        </p>
+      </div>
+      <div class="rounded-2xl bg-[#f8fafc] p-4">
+        <p class="text-xs font-black text-muted">Urgent tickets</p>
+        <p class="mt-2 text-2xl font-black text-ink">
+          {{ store.operationsSummary().review_queue.urgent_tickets }}
+        </p>
+      </div>
+      <div class="rounded-2xl bg-[#f8fafc] p-4">
+        <p class="text-xs font-black text-muted">Refund review</p>
+        <p class="mt-2 text-2xl font-black text-ink">
+          {{ store.operationsSummary().review_queue.pending_refunds }}
+        </p>
+      </div>
+    </div>
+    <div class="mt-4 rounded-2xl border border-line p-4 text-xs font-semibold text-muted">
+      <p>
+        Oldest pending event:
+        {{ formatDate(store.operationsSummary().queues.oldest_pending_at) }}
+      </p>
+      @if (store.operationsSummary().queues.last_failure) {
+        <p class="mt-2 text-red-700">
+          Latest worker error: {{ store.operationsSummary().queues.last_failure }}
+        </p>
+      }
+      <p class="mt-2">Snapshot: {{ formatDate(store.operationsSummary().generated_at) }}</p>
+    </div>
+  </article>
+
+  <article class="rounded-[28px] border border-line bg-white shadow-sm">
+    <div class="border-b border-line p-5">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-sm font-black uppercase tracking-[0.16em] text-brand">Traceability</p>
+          <h2 class="mt-2 text-xl font-black text-ink">Privileged admin audit</h2>
+          <p class="mt-1 text-sm font-semibold text-muted">
+            Search an exact request or trace reference with no log-message guessing.
+          </p>
+        </div>
+        <div class="flex gap-2">
+          <input
+            [ngModel]="store.auditReference()"
+            (ngModelChange)="store.auditReference.set($event)"
+            placeholder="Request or trace ID"
+            class="h-10 min-w-0 rounded-xl border border-line px-3 text-sm font-semibold outline-none focus:border-brand sm:w-56"
+          />
+          <button
+            type="button"
+            (click)="store.loadAuditLogs()"
+            [disabled]="store.actionLoading() === 'audit'"
+            class="h-10 rounded-xl bg-ink px-4 text-xs font-black text-white disabled:opacity-60"
+          >
+            Search
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="max-h-[390px] divide-y divide-line overflow-y-auto">
+      @for (audit of store.auditLogs(); track audit.id) {
+        <div class="flex gap-3 p-4">
+          <div class="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-brand"></div>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="font-black text-ink">{{ audit.action }}</p>
+              <p class="text-xs font-semibold text-muted">
+                {{ formatDate(audit.created_at) }}
+              </p>
+            </div>
+            <p class="mt-1 text-sm font-semibold text-muted">
+              {{ audit.actor_email }} -> {{ audit.target_type }} {{ audit.target_id }}
+            </p>
+            @if (audit.metadata?.['email']) {
+              <p class="mt-1 text-xs text-muted">
+                {{ audit.metadata['email'] }}
+              </p>
+            }
+            @if (audit.request_id || audit.trace_id) {
+              <p class="mt-1 break-all text-xs text-muted">
+                Reference: {{ audit.request_id || '-' }} | Trace: {{ audit.trace_id || '-' }}
+              </p>
+            }
+          </div>
+        </div>
+      }
+      @if (!store.auditLogs().length) {
+        <p class="p-8 text-center font-semibold text-muted">
+          No privileged changes recorded since audit deployment.
+        </p>
+      }
+    </div>
+  </article>
+</div>
+
+<article class="mt-5 overflow-hidden rounded-[28px] border border-line bg-white shadow-sm">
+  <div
+    class="flex flex-col gap-3 border-b border-line p-5 sm:flex-row sm:items-end sm:justify-between"
+  >
+    <div>
+      <p class="text-sm font-black uppercase tracking-[0.16em] text-brand">Inventory safety</p>
+      <h2 class="mt-2 text-xl font-black text-ink">Expired and stuck reservations</h2>
+      <p class="mt-1 text-sm font-semibold text-muted">
+        Reserved stock past its checkout deadline, oldest first.
+      </p>
+    </div>
+    <button
+      type="button"
+      (click)="store.loadReservationIssues(store.reservationIssueMeta().page)"
+      [disabled]="store.actionLoading() === 'reservations'"
+      class="h-10 rounded-xl bg-ink px-4 text-xs font-black text-white disabled:opacity-60"
+    >
+      Refresh
+    </button>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="min-w-full text-left text-sm">
+      <thead class="bg-[#f8fafc] text-xs font-black uppercase tracking-wide text-muted">
+        <tr>
+          <th class="px-5 py-3">Issue</th>
+          <th class="px-5 py-3">Product</th>
+          <th class="px-5 py-3">Checkout</th>
+          <th class="px-5 py-3">Payment</th>
+          <th class="px-5 py-3">Overdue</th>
+          <th class="px-5 py-3">Expired at</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-line">
+        @for (reservation of store.reservationIssues(); track reservation.id) {
+          <tr>
+            <td class="px-5 py-4">
+              <span
+                class="rounded-full px-2.5 py-1 text-xs font-black uppercase"
+                [ngClass]="
+                  reservation.issue === 'stuck'
+                    ? 'bg-red-100 text-red-700'
+                    : 'bg-amber-100 text-amber-800'
+                "
+              >
+                {{ reservation.issue }}
+              </span>
+            </td>
+            <td class="px-5 py-4">
+              <p class="font-black text-ink">{{ reservation.product_name }}</p>
+              <p class="mt-1 text-xs font-semibold text-muted">
+                Qty {{ reservation.quantity }}
+                @if (reservation.variant_id) {
+                  · {{ reservation.variant_id }}
+                }
+              </p>
+            </td>
+            <td class="max-w-48 break-all px-5 py-4 font-mono text-xs text-muted">
+              {{ reservation.checkout_id }}
+            </td>
+            <td class="px-5 py-4 font-bold text-ink">{{ reservation.payment_status }}</td>
+            <td class="px-5 py-4 font-black text-red-700">
+              {{ overdueDuration(reservation.overdue_seconds) }}
+            </td>
+            <td class="whitespace-nowrap px-5 py-4 text-xs font-semibold text-muted">
+              {{ formatDate(reservation.expires_at) }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (!store.reservationIssues().length) {
+      <p class="p-8 text-center font-semibold text-muted">
+        No expired or stuck stock reservations.
+      </p>
+    }
+  </div>
+
+  @if (store.reservationIssueMeta().total_pages > 1) {
+    <div class="flex items-center justify-between border-t border-line p-4 text-sm font-bold">
+      <button
+        type="button"
+        (click)="store.loadReservationIssues(store.reservationIssueMeta().page - 1)"
+        [disabled]="
+          store.reservationIssueMeta().page <= 1 || store.actionLoading() === 'reservations'
+        "
+        class="rounded-xl border border-line px-4 py-2 disabled:opacity-50"
+      >
+        Previous
+      </button>
+      <span class="text-muted">
+        Page {{ store.reservationIssueMeta().page }} of
+        {{ store.reservationIssueMeta().total_pages }}
+      </span>
+      <button
+        type="button"
+        (click)="store.loadReservationIssues(store.reservationIssueMeta().page + 1)"
+        [disabled]="
+          store.reservationIssueMeta().page >= store.reservationIssueMeta().total_pages ||
+          store.actionLoading() === 'reservations'
+        "
+        class="rounded-xl border border-line px-4 py-2 disabled:opacity-50"
+      >
+        Next
+      </button>
+    </div>
+  }
+</article>

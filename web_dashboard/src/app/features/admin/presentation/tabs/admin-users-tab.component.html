@@ -1,0 +1,148 @@
+<section class="mt-5 rounded-[28px] border border-line bg-white shadow-sm">
+  <div
+    class="flex flex-col gap-3 border-b border-line p-5 sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h2 class="text-lg font-black text-ink">User management</h2>
+      <p class="mt-1 text-sm font-semibold text-muted">
+        Filter, audit, ban, and restore marketplace users.
+      </p>
+    </div>
+    <select
+      [ngModel]="store.userFilter()"
+      (ngModelChange)="store.userFilter.set($event)"
+      class="h-11 rounded-2xl border border-line bg-[#f8fafc] px-4 text-sm font-bold outline-none"
+    >
+      <option value="all">All users</option>
+      <option value="active">Active</option>
+      <option value="banned">Banned</option>
+      <option value="admin">Admins</option>
+    </select>
+  </div>
+
+  @if (canManageAdmins()) {
+    <div class="border-b border-line bg-[#fcfcfd] p-5">
+      <div class="flex flex-col gap-4 xl:flex-row xl:items-end">
+        <div class="min-w-52">
+          <p class="text-sm font-black text-ink">Create another admin</p>
+          <p class="mt-1 text-xs font-semibold leading-5 text-muted">
+            New accounts receive admin only. They cannot grant more admin access.
+          </p>
+        </div>
+        <div class="grid flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <input
+            [ngModel]="store.newAdminName()"
+            (ngModelChange)="store.newAdminName.set($event)"
+            placeholder="First name"
+            autocomplete="off"
+            class="h-11 rounded-2xl border border-line px-4 text-sm font-semibold outline-none focus:border-brand"
+          />
+          <input
+            [ngModel]="store.newAdminLastname()"
+            (ngModelChange)="store.newAdminLastname.set($event)"
+            placeholder="Last name"
+            autocomplete="off"
+            class="h-11 rounded-2xl border border-line px-4 text-sm font-semibold outline-none focus:border-brand"
+          />
+          <input
+            type="email"
+            [ngModel]="store.newAdminEmail()"
+            (ngModelChange)="store.newAdminEmail.set($event)"
+            placeholder="admin@company.com"
+            autocomplete="off"
+            class="h-11 rounded-2xl border border-line px-4 text-sm font-semibold outline-none focus:border-brand"
+          />
+          <input
+            type="password"
+            [ngModel]="store.newAdminPassword()"
+            (ngModelChange)="store.newAdminPassword.set($event)"
+            placeholder="12+ chars, A-z, 0-9"
+            autocomplete="new-password"
+            class="h-11 rounded-2xl border border-line px-4 text-sm font-semibold outline-none focus:border-brand"
+          />
+        </div>
+        <button
+          type="button"
+          (click)="store.createAdminAccount()"
+          [disabled]="store.actionLoading() === 'admin-create'"
+          class="h-11 shrink-0 rounded-2xl bg-ink px-5 text-sm font-black text-white disabled:opacity-60"
+        >
+          {{ store.actionLoading() === 'admin-create' ? 'Creating...' : 'Create admin' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <div class="overflow-x-auto">
+    <table class="min-w-full text-left text-sm">
+      <thead class="bg-[#f8fafc] text-xs font-black uppercase tracking-wide text-muted">
+        <tr>
+          <th class="px-5 py-4">User</th>
+          <th class="px-5 py-4">Role</th>
+          <th class="px-5 py-4">Seller</th>
+          <th class="px-5 py-4">Status</th>
+          <th class="px-5 py-4 text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-line">
+        @for (user of store.filteredUsers(); track user.id) {
+          <tr class="hover:bg-[#fcfcfd]">
+            <td class="px-5 py-4">
+              <div class="flex items-center gap-3">
+                <div
+                  class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand/10 text-sm font-black text-brand-dark"
+                >
+                  {{ initials(user) || 'U' }}
+                </div>
+                <div>
+                  <p class="font-black text-ink">{{ user.name }} {{ user.lastname }}</p>
+                  <p class="text-xs font-semibold text-muted">{{ user.email }}</p>
+                </div>
+              </div>
+            </td>
+            <td class="px-5 py-4">
+              <div class="flex flex-wrap gap-1.5">
+                @for (role of user.role; track role) {
+                  <span
+                    class="rounded-full bg-[#eef4ff] px-2.5 py-1 text-xs font-black text-[#3538cd]"
+                  >
+                    {{ role }}
+                  </span>
+                }
+              </div>
+            </td>
+            <td class="px-5 py-4 font-semibold text-muted">
+              {{ user.seller_status || 'none' }}
+            </td>
+            <td class="px-5 py-4">
+              <span
+                class="rounded-full px-3 py-1 text-xs font-black"
+                [class.bg-red-50]="user.banned"
+                [class.text-red-700]="user.banned"
+                [class.bg-emerald-50]="!user.banned"
+                [class.text-emerald-700]="!user.banned"
+              >
+                {{ user.banned ? 'Banned' : 'Active' }}
+              </span>
+            </td>
+            <td class="px-5 py-4 text-right">
+              @if (!user.role.includes('admin')) {
+                <button
+                  type="button"
+                  (click)="store.setUserBanned(user, !user.banned)"
+                  [disabled]="store.actionLoading() === user.id"
+                  class="rounded-2xl border border-line px-3 py-2 text-xs font-black text-ink transition hover:bg-[#f8fafc] disabled:opacity-60"
+                >
+                  {{ user.banned ? 'Unban' : 'Ban' }}
+                </button>
+              }
+              @if (user.role.includes('admin')) {
+                <span class="text-xs font-black text-muted"> Protected </span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

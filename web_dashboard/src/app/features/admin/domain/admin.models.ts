@@ -1,0 +1,256 @@
+export interface AdminStats {
+  total_users: number;
+  total_products: number;
+  total_orders: number;
+  total_revenue: number;
+}
+
+export interface ProductModel {
+  id: string;
+  seller_id: string;
+  seller_name: string;
+  name: string;
+  description: string;
+  price: number;
+  price_satang?: number;
+  stock: number;
+  category: string;
+  images: string[];
+}
+
+export interface PagedData<T> {
+  items: T[];
+  meta: PageMeta;
+}
+
+export interface PageMeta {
+  page: number;
+  limit: number;
+  total: number;
+  total_pages: number;
+  has_next?: boolean;
+  has_previous?: boolean;
+}
+
+export interface CouponModel {
+  id: string;
+  code: string;
+  description: string;
+  discount_type: 'percent' | 'fixed';
+  discount_value: number;
+  max_discount_satang: number;
+  min_spend_satang: number;
+  max_uses: number;
+  used_count: number;
+  reserved_count: number;
+  per_user_limit: number;
+  budget_satang: number;
+  redeemed_budget_satang: number;
+  reserved_budget_satang: number;
+  active: boolean;
+  status: 'draft' | 'scheduled' | 'active' | 'paused' | 'exhausted' | 'expired';
+  owner_type: 'platform' | 'seller';
+  owner_id?: string;
+  created_by_id?: string;
+  created_by_role: 'admin' | 'seller' | 'system' | 'legacy_unknown';
+  visibility: 'public' | 'code_only' | 'followers';
+  coupon_type: 'platform' | 'shop' | 'product';
+  scope_type: 'all' | 'products';
+  stacking_group: 'seller' | 'platform';
+  funded_by: 'seller' | 'platform';
+  starts_at: string;
+  ends_at: string;
+}
+
+export interface CouponDraft {
+  code: string;
+  description: string;
+  discount_type: 'percent' | 'fixed';
+  discount_value: number;
+  max_discount_satang: number;
+  min_spend_satang: number;
+  max_uses: number;
+  per_user_limit: number;
+  budget_satang: number;
+  visibility: 'public' | 'code_only';
+  status: 'draft' | 'scheduled' | 'active';
+  active: boolean;
+  starts_at: string;
+  ends_at: string;
+}
+
+export interface SupportMessageModel {
+  id: string;
+  author_role: string;
+  body: string;
+  created_at: string;
+}
+
+export interface SupportTicketModel {
+  id: string;
+  subject: string;
+  category: string;
+  status: 'open' | 'in_progress' | 'resolved' | 'closed';
+  priority: 'low' | 'normal' | 'high' | 'urgent';
+  messages: SupportMessageModel[];
+  updated_at: string;
+}
+
+export interface RefundRequestModel {
+  id: string;
+  order_id: string;
+  reason: string;
+  status:
+    | 'pending'
+    | 'manual_review'
+    | 'approved_pending_provider'
+    | 'provider_failed'
+    | 'rejected'
+    | 'completed';
+  risk_score: number;
+  risk_signals: string[];
+  resolution?: string;
+  amount_satang: number;
+  currency: string;
+  payment_provider: string;
+  payment_reference: string;
+  provider_refund_id?: string;
+  provider_status?: 'pending' | 'requires_action' | 'succeeded' | 'failed' | 'canceled';
+  provider_failure_reason?: string;
+  provider_requested_at?: string;
+  next_reconcile_at?: string;
+  completed_at?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminOperationsSummary {
+  orders: {
+    total: number;
+    paid_gmv_satang: number;
+    discount_satang: number;
+    awaiting_payment: number;
+    awaiting_shipment: number;
+    statuses: Record<string, number>;
+    payment_statuses: Record<string, number>;
+  };
+  coupons: {
+    total: number;
+    active: number;
+    platform: number;
+    seller: number;
+    redeemed_uses: number;
+    reserved_uses: number;
+    budget_satang: number;
+    redeemed_budget_satang: number;
+    reserved_budget_satang: number;
+  };
+  queues: {
+    notification_outbox: Record<string, number>;
+    oldest_pending_at?: string;
+    last_failure?: string;
+  };
+  review_queue: {
+    open_support_tickets: number;
+    urgent_tickets: number;
+    pending_refunds: number;
+  };
+  generated_at: string;
+}
+
+export interface OrderCouponApplicationModel {
+  coupon_id: string;
+  code: string;
+  owner_type: 'seller' | 'platform';
+  coupon_type: string;
+  funded_by: 'seller' | 'platform';
+  stacking_group: 'seller' | 'platform';
+  discount_satang: number;
+}
+
+export interface AdminOrderModel {
+  id: string;
+  customer_id: string;
+  customer_name: string;
+  seller_id: string;
+  seller_name: string;
+  item_count: number;
+  subtotal_satang: number;
+  discount_satang: number;
+  seller_discount_satang: number;
+  platform_discount_satang: number;
+  coupon_applications: OrderCouponApplicationModel[];
+  total_satang: number;
+  status:
+    'pending_payment' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded';
+  payment_status: 'pending' | 'paid' | 'failed' | 'refunded';
+  payment_provider?: string;
+  payment_reference?: string;
+  delivery_address: string;
+  shipping_method: string;
+  shipping_cost_satang: number;
+  tracking_carrier?: string;
+  tracking_number?: string;
+  shipped_at?: string;
+  delivered_at?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CouponRedemptionModel {
+  id: string;
+  user_id: string;
+  user_name: string;
+  user_email: string;
+  checkout_key: string;
+  discount_satang: number;
+  status: 'reserved' | 'redeemed' | 'released';
+  reserved_at: string;
+  redeemed_at?: string;
+  released_at?: string;
+  created_at: string;
+}
+
+export interface CouponRedemptionPage {
+  coupon: CouponModel;
+  items: CouponRedemptionModel[];
+  meta: PageMeta;
+}
+
+export interface AdminAuditLogModel {
+  id: string;
+  actor_id: string;
+  actor_email: string;
+  request_id?: string;
+  trace_id?: string;
+  action: string;
+  target_type: string;
+  target_id: string;
+  metadata?: Record<string, string>;
+  created_at: string;
+}
+
+export interface AdminStockReservationModel {
+  id: string;
+  checkout_id: string;
+  user_id: string;
+  seller_id: string;
+  product_id: string;
+  product_name: string;
+  variant_id?: string;
+  quantity: number;
+  status: string;
+  payment_status: string;
+  issue: 'expired' | 'stuck';
+  overdue_seconds: number;
+  expires_at: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateAdminAccountDraft {
+  name: string;
+  lastname: string;
+  email: string;
+  password: string;
+}

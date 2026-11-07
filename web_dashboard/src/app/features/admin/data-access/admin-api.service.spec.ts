@@ -1,0 +1,326 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+
+import { AdminApiService } from './admin-api.service';
+
+describe('AdminApiService', () => {
+  let api: AdminApiService;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    api = TestBed.inject(AdminApiService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('uses the versioned backend API contract', () => {
+    api.stats().subscribe();
+    const request = http.expectOne(
+      `${window.location.protocol}//${window.location.hostname}:8080/api/v1/admin/stats`,
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      data: { total_users: 0, total_products: 0, total_orders: 0, total_revenue: 0 },
+    });
+  });
+
+  it('unwraps paginated coupon items', () => {
+    let result: unknown;
+    api.coupons().subscribe((items) => (result = items));
+
+    const request = http.expectOne(
+      `${window.location.protocol}//${window.location.hostname}:8080/api/v1/admin/coupons`,
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      data: {
+        items: [
+          {
+            id: 'coupon-1',
+            code: 'SAVE10',
+            description: 'Launch offer',
+            discount_type: 'percent',
+            discount_value: 10,
+            max_discount_satang: 10000,
+            min_spend_satang: 50000,
+            max_uses: 100,
+            used_count: 2,
+            active: true,
+            starts_at: '2026-07-01T00:00:00Z',
+            ends_at: '2026-08-01T00:00:00Z',
+          },
+        ],
+        meta: { page: 1, limit: 20, total: 1, total_pages: 1 },
+      },
+    });
+
+    expect(result).toEqual([expect.objectContaining({ code: 'SAVE10' })]);
+  });
+
+  it('sends refund decisions as provider-pending, never completed', () => {
+    api.resolveRefund('refund-1', 'approved_pending_provider', 'Evidence checked').subscribe();
+
+    const request = http.expectOne(
+      `${window.location.protocol}//${window.location.hostname}:8080/api/v1/admin/refund-requests/refund-1`,
+    );
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({
+      status: 'approved_pending_provider',
+      resolution: 'Evidence checked',
+    });
+    request.flush({ data: null });
+  });
+
+  it('requeues only an existing provider refund status lookup', () => {
+    api.retryRefundReconciliation('refund-1').subscribe();
+
+    const request = http.expectOne(
+      `${window.location.protocol}//${window.location.hostname}:8080/api/v1/admin/refund-requests/refund-1/reconcile`,
+    );
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({});
+    request.flush({ data: null });
+  });
+
+  it('updates coupon lifecycle with PATCH and returns the server state', () => {
+    let result: unknown;
+    api.updateCouponStatus('coupon-1', 'paused').subscribe((coupon) => (result = coupon));
+
+    const request = http.expectOne(
+      `${window.location.protocol}//${window.location.hostname}:8080/api/v1/admin/coupons/coupon-1/status`,
+    );
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({ status: 'paused' });
+    request.flush({
+      data: {
+        id: 'coupon-1',
+        code: 'SAVE10',
+        status: 'paused',
+        active: false,
+      },
+    });
+
+    expect(result).toEqual(expect.objectContaining({ status: 'paused', active: false }));
+  });
+
+  it('requests a compact paginated transaction and transport projection', () => {
+    api.operationOrders(2, 'shipped', 'paid').subscribe();
+
+    const request = http.expectOne(
+      (candidate) =>
+        candidate.url.endsWith('/admin/operations/orders') &&
+        candidate.params.get('page') === '2' &&
+        candidate.params.get('limit') === '20' &&
+        candidate.params.get('status') === 'shipped' &&
+        candidate.params.get('payment_status') === 'paid',
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      data: {
+        items: [],
+        meta: { page: 2, limit: 20, total: 21, total_pages: 2 },
+      },
+    });
+  });
+
+  it('loads coupon users with a server-side redemption filter', () => {
+    api.couponRedemptions('coupon-1', 'redeemed', 1).subscribe();
+
+    const request = http.expectOne(
+      (candidate) =>
+        candidate.url.endsWith('/admin/coupons/coupon-1/redemptions') &&
+        candidate.params.get('status') === 'redeemed',
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      data: {
+        coupon: { id: 'coupon-1', code: 'SAVE10' },
+        items: [],
+        meta: { page: 1, limit: 20, total: 0, total_pages: 0 },
+      },
+    });
+  });
+
+  it('creates a standard admin without putting the password in the response contract', () => {
+    api
+      .createAdminAccount({
+        name: 'Ops',
+        lastname: 'Admin',
+        email: 'ops@example.com',
+        password: 'StrongPassword123',
+      })
+      .subscribe();
+
+    const request = http.expectOne(
+      `${window.location.protocol}//${window.location.hostname}:8080/api/v1/admin/admin-accounts`,
+    );
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      name: 'Ops',
+      lastname: 'Admin',
+      email: 'ops@example.com',
+      password: 'StrongPassword123',
+    });
+    request.flush({
+      data: {
+        id: 'admin-2',
+        name: 'Ops',
+        lastname: 'Admin',
+        email: 'ops@example.com',
+        role: ['admin'],
+        banned: false,
+      },
+    });
+  });
+
+  it('searches admin audit by an exact request or trace reference', () => {
+    api.auditLogs('trace-123').subscribe();
+
+    const request = http.expectOne(
+      (candidate) =>
+        candidate.url.endsWith('/admin/audit-logs') &&
+        candidate.params.get('limit') === '25' &&
+        candidate.params.get('reference') === 'trace-123',
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      data: {
+        items: [],
+        meta: { page: 1, limit: 25, total: 0, total_pages: 0 },
+      },
+    });
+  });
+
+  it('loads collection endpoints and applies safe empty fallbacks', () => {
+    let users: unknown;
+    api.users().subscribe((value) => (users = value));
+    http.expectOne((request) => request.url.endsWith('/admin/users')).flush({ data: null });
+    expect(users).toEqual([]);
+
+    let products: unknown;
+    api.products().subscribe((value) => (products = value));
+    http.expectOne((request) => request.url.endsWith('/admin/products')).flush({ data: null });
+    expect(products).toEqual([]);
+
+    api.operationsSummary().subscribe();
+    http
+      .expectOne((request) => request.url.endsWith('/admin/operations/summary'))
+      .flush({
+        data: { orders: {}, coupons: {}, queues: {}, review_queue: {}, generated_at: '' },
+      });
+
+    api.reservationIssues(2).subscribe();
+    const reservations = http.expectOne(
+      (request) =>
+        request.url.endsWith('/admin/operations/reservations') &&
+        request.params.get('page') === '2' &&
+        request.params.get('limit') === '20',
+    );
+    expect(reservations.request.method).toBe('GET');
+    reservations.flush({
+      data: { items: [], meta: { page: 2, limit: 20, total: 0, total_pages: 0 } },
+    });
+
+    api.couponPage(3).subscribe();
+    const couponPage = http.expectOne(
+      (request) => request.url.endsWith('/admin/coupons') && request.params.get('page') === '3',
+    );
+    couponPage.flush({ data: { items: [], meta: { page: 3 } } });
+
+    let tickets: unknown;
+    api.supportTickets().subscribe((value) => (tickets = value));
+    http
+      .expectOne((request) => request.url.endsWith('/admin/support/tickets'))
+      .flush({ data: null });
+    expect(tickets).toEqual([]);
+
+    let refunds: unknown;
+    api.refundRequests().subscribe((value) => (refunds = value));
+    http
+      .expectOne((request) => request.url.endsWith('/admin/refund-requests'))
+      .flush({ data: null });
+    expect(refunds).toEqual([]);
+  });
+
+  it('uses the expected methods and bodies for admin mutations', () => {
+    api.setBanned('user-1', true).subscribe();
+    const ban = http.expectOne(
+      `${window.location.protocol}//${window.location.hostname}:8080/api/v1/admin/users/user-1/ban`,
+    );
+    expect(ban.request.method).toBe('PUT');
+    expect(ban.request.body).toEqual({ banned: true });
+    ban.flush({});
+
+    api.deleteProduct('product-1').subscribe();
+    const deletion = http.expectOne(
+      `${window.location.protocol}//${window.location.hostname}:8080/api/v1/admin/products/product-1`,
+    );
+    expect(deletion.request.method).toBe('DELETE');
+    deletion.flush({});
+
+    const draft = {
+      code: 'SAVE10',
+      description: 'Offer',
+      discount_type: 'percent' as const,
+      discount_value: 10,
+      max_discount_satang: 0,
+      min_spend_satang: 0,
+      max_uses: 100,
+      per_user_limit: 1,
+      budget_satang: 0,
+      visibility: 'public' as const,
+      status: 'active' as const,
+      active: true,
+      starts_at: '2026-11-01T00:00:00Z',
+      ends_at: '2026-12-01T00:00:00Z',
+    };
+    api.createCoupon(draft).subscribe();
+    const coupon = http.expectOne(
+      `${window.location.protocol}//${window.location.hostname}:8080/api/v1/admin/coupons`,
+    );
+    expect(coupon.request.method).toBe('POST');
+    expect(coupon.request.body).toEqual(draft);
+    coupon.flush({ data: { id: 'coupon-1', ...draft } });
+
+    api.replySupportTicket('ticket-1', 'Reply').subscribe();
+    const reply = http.expectOne(
+      `${window.location.protocol}//${window.location.hostname}:8080/api/v1/admin/support/tickets/ticket-1/messages`,
+    );
+    expect(reply.request.method).toBe('POST');
+    expect(reply.request.body).toEqual({ message: 'Reply' });
+    reply.flush({});
+
+    api.updateSupportTicket('ticket-1', 'resolved', 'normal').subscribe();
+    const update = http.expectOne(
+      `${window.location.protocol}//${window.location.hostname}:8080/api/v1/admin/support/tickets/ticket-1/status`,
+    );
+    expect(update.request.method).toBe('PUT');
+    expect(update.request.body).toEqual({ status: 'resolved', priority: 'normal' });
+    update.flush({});
+  });
+
+  it('omits optional query parameters when filters are empty', () => {
+    api.operationOrders().subscribe();
+    const orders = http.expectOne((request) => request.url.endsWith('/admin/operations/orders'));
+    expect(orders.request.params.has('status')).toBe(false);
+    expect(orders.request.params.has('payment_status')).toBe(false);
+    orders.flush({ data: { items: [], meta: {} } });
+
+    api.couponRedemptions('coupon-1').subscribe();
+    const redemptions = http.expectOne((request) =>
+      request.url.endsWith('/admin/coupons/coupon-1/redemptions'),
+    );
+    expect(redemptions.request.params.has('status')).toBe(false);
+    redemptions.flush({ data: { coupon: {}, items: [], meta: {} } });
+
+    api.auditLogs('   ').subscribe();
+    const audit = http.expectOne((request) => request.url.endsWith('/admin/audit-logs'));
+    expect(audit.request.params.has('reference')).toBe(false);
+    audit.flush({ data: { items: [], meta: {} } });
+  });
+});

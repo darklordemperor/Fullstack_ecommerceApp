@@ -1,0 +1,135 @@
+<article class="rounded-[28px] border border-line bg-white shadow-sm">
+  <div class="border-b border-line p-5">
+    <p class="text-sm font-black uppercase tracking-[0.16em] text-brand">Refund operations</p>
+    <h2 class="mt-2 text-xl font-black text-ink">Review and provider recovery</h2>
+    <p class="mt-1 text-sm font-semibold text-muted">
+      Recheck only reads an existing provider refund. It never issues a second payment refund.
+    </p>
+  </div>
+  <div class="grid gap-4 p-5 xl:grid-cols-2">
+    @for (refund of store.refundRequests(); track refund.id) {
+      <div class="rounded-[24px] border border-line p-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="font-black text-ink">Order {{ refund.order_id }}</p>
+            <p class="mt-1 text-sm font-semibold text-muted">{{ refund.reason }}</p>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-black text-slate-700">
+              {{ refund.status }}
+            </span>
+            <span
+              class="rounded-full px-3 py-1 text-xs font-black"
+              [ngClass]="
+                refund.risk_score >= 50 ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700'
+              "
+            >
+              Risk {{ refund.risk_score }}
+            </span>
+          </div>
+        </div>
+
+        <dl class="mt-4 grid gap-2 rounded-2xl bg-slate-50 p-3 text-xs sm:grid-cols-2">
+          <div>
+            <dt class="font-bold text-muted">Refund amount</dt>
+            <dd class="mt-1 font-black text-ink">{{ formatSatang(refund.amount_satang) }}</dd>
+          </div>
+          <div>
+            <dt class="font-bold text-muted">Payment provider</dt>
+            <dd class="mt-1 font-black text-ink">
+              {{ refund.payment_provider || 'Not submitted' }}
+            </dd>
+          </div>
+          @if (refund.provider_status) {
+            <div>
+              <dt class="font-bold text-muted">Provider status</dt>
+              <dd class="mt-1 font-black text-ink">{{ refund.provider_status }}</dd>
+            </div>
+          }
+          @if (refund.provider_refund_id) {
+            <div>
+              <dt class="font-bold text-muted">Provider refund</dt>
+              <dd class="mt-1 break-all font-mono font-bold text-ink">
+                {{ refund.provider_refund_id }}
+              </dd>
+            </div>
+          }
+          @if (refund.next_reconcile_at) {
+            <div class="sm:col-span-2">
+              <dt class="font-bold text-muted">Next automatic recheck</dt>
+              <dd class="mt-1 font-black text-ink">{{ formatDate(refund.next_reconcile_at) }}</dd>
+            </div>
+          }
+        </dl>
+
+        @if (refund.provider_failure_reason) {
+          <p
+            class="mt-3 rounded-2xl border border-red-200 bg-red-50 p-3 text-sm font-bold text-red-700"
+          >
+            Provider response: {{ refund.provider_failure_reason }}
+          </p>
+        }
+
+        <div class="mt-3 flex flex-wrap gap-2">
+          @for (signal of refund.risk_signals; track signal) {
+            <span class="rounded-full bg-[#f8fafc] px-3 py-1 text-xs font-black text-muted">
+              {{ signal }}
+            </span>
+          }
+          @if (!refund.risk_signals.length) {
+            <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-700">
+              No elevated signal
+            </span>
+          }
+        </div>
+
+        @if (refund.status === 'pending' || refund.status === 'manual_review') {
+          <label
+            class="mt-4 block text-xs font-black text-muted"
+            [for]="'refund-note-' + refund.id"
+          >
+            Resolution note
+          </label>
+          <input
+            #resolution
+            [id]="'refund-note-' + refund.id"
+            placeholder="Required review note"
+            class="mt-2 h-11 w-full rounded-2xl border border-line px-4 text-sm outline-none focus:border-brand"
+          />
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              (click)="store.resolveRefund(refund, 'rejected', resolution.value)"
+              [disabled]="store.actionLoading() === 'refund-' + refund.id"
+              class="h-10 rounded-xl border border-red-200 bg-red-50 text-xs font-black text-red-700 disabled:opacity-60"
+            >
+              Reject
+            </button>
+            <button
+              type="button"
+              (click)="store.resolveRefund(refund, 'approved_pending_provider', resolution.value)"
+              [disabled]="store.actionLoading() === 'refund-' + refund.id"
+              class="h-10 rounded-xl bg-ink text-xs font-black text-white disabled:opacity-60"
+            >
+              Approve for provider
+            </button>
+          </div>
+        } @else if (refund.status === 'approved_pending_provider' && refund.provider_refund_id) {
+          <button
+            type="button"
+            (click)="store.retryRefundReconciliation(refund)"
+            [disabled]="store.actionLoading() === 'refund-reconcile-' + refund.id"
+            class="mt-4 h-10 w-full rounded-xl bg-ink text-xs font-black text-white disabled:opacity-60"
+          >
+            Recheck existing provider refund
+          </button>
+        }
+      </div>
+    }
+    @if (!store.refundRequests().length) {
+      <p class="p-8 text-center font-semibold text-muted xl:col-span-2">
+        No refund requests are available.
+      </p>
+    }
+  </div>
+</article>

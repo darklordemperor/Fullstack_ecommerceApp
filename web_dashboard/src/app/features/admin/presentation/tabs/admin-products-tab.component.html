@@ -1,0 +1,62 @@
+<section class="mt-5 rounded-[28px] border border-line bg-white shadow-sm">
+  <div class="border-b border-line p-5">
+    <h2 class="text-lg font-black text-ink">Product moderation</h2>
+    <p class="mt-1 text-sm font-semibold text-muted">
+      Review catalog quality, stock levels, sellers, and remove listings.
+    </p>
+  </div>
+
+  <div class="grid gap-4 p-5 md:grid-cols-2 xl:grid-cols-3">
+    @for (product of store.filteredProducts(); track product.id) {
+      <article
+        class="overflow-hidden rounded-[24px] border border-line bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+      >
+        <div class="aspect-[16/10] bg-[#f2f4f7]">
+          <img
+            [src]="productImage(product)"
+            [alt]="product.name"
+            class="h-full w-full object-cover"
+          />
+        </div>
+        <div class="p-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="truncate text-base font-black text-ink">{{ product.name }}</h3>
+              <p class="mt-1 truncate text-xs font-bold text-muted">
+                {{ product.seller_name || 'Unknown seller' }}
+              </p>
+            </div>
+            <span class="rounded-full bg-brand/10 px-3 py-1 text-xs font-black text-brand-dark">
+              {{ product.category || 'Uncategorized' }}
+            </span>
+          </div>
+          <p class="mt-3 line-clamp-2 min-h-10 text-sm leading-5 text-muted">
+            {{ product.description || 'No description provided.' }}
+          </p>
+          <div class="mt-4 flex items-center justify-between">
+            <div>
+              <p class="text-lg font-black text-ink">
+                {{ formatCurrency(product.price) }}
+              </p>
+              <p
+                class="text-xs font-black"
+                [class.text-brand]="product.stock <= 5"
+                [class.text-muted]="product.stock > 5"
+              >
+                Stock {{ product.stock }}
+              </p>
+            </div>
+            <button
+              type="button"
+              (click)="store.deleteProduct(product)"
+              [disabled]="store.actionLoading() === product.id"
+              class="rounded-2xl bg-ink px-4 py-2 text-xs font-black text-white transition hover:bg-black disabled:opacity-60"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+</section>

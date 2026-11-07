@@ -1,0 +1,83 @@
+import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+
+import { SellerApiService } from '../data-access/seller-api.service';
+import { SellerDashboardComponent } from './seller-dashboard.component';
+
+describe('SellerDashboardComponent', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SellerDashboardComponent],
+      providers: [
+        {
+          provide: SellerApiService,
+          useValue: {
+            inventoryMovements: () =>
+              of({
+                items: [
+                  movement('reserved', -1),
+                  movement('committed', 0),
+                  movement('released', 1),
+                ],
+                meta: { page: 1, limit: 20, total: 3, total_pages: 2 },
+              }),
+          },
+        },
+      ],
+    }).compileComponents();
+  });
+
+  it('renders the role-scoped movement ledger and pagination', () => {
+    const fixture = TestBed.createComponent(SellerDashboardComponent);
+    fixture.componentRef.setInput('seller', sellerUser());
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Example Shop');
+    expect(text).toContain('Stock reserved');
+    expect(text).toContain('Payment confirmed');
+    expect(text).toContain('Stock released');
+    expect(text).toContain('Page 1 of 2');
+  });
+
+  it('clears seller state before emitting logout', () => {
+    const fixture = TestBed.createComponent(SellerDashboardComponent);
+    fixture.componentRef.setInput('seller', sellerUser());
+    let emitted = false;
+    fixture.componentInstance.logoutRequested.subscribe(() => (emitted = true));
+
+    fixture.componentInstance.logout();
+
+    expect(emitted).toBe(true);
+    expect(fixture.componentInstance.store.movements()).toEqual([]);
+  });
+});
+
+function movement(type: 'reserved' | 'committed' | 'released', delta: number) {
+  return {
+    id: `movement-${type}`,
+    reservation_id: 'reservation-1',
+    checkout_id: 'checkout-1',
+    seller_id: 'seller-1',
+    product_id: 'product-1',
+    product_name: 'Keyboard',
+    quantity: 1,
+    delta,
+    type,
+    reason: 'checkout_transition',
+    created_at: '2026-11-06T00:00:00Z',
+  };
+}
+
+function sellerUser() {
+  return {
+    id: 'seller-1',
+    name: 'Seller',
+    lastname: 'User',
+    age: 30,
+    email: 'seller@example.com',
+    role: ['seller'],
+    banned: false,
+    shop_name: 'Example Shop',
+  };
+}

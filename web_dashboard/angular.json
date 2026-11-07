@@ -25,9 +25,7 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "src/styles.css"
-            ]
+            "styles": ["src/styles.css"]
           },
           "configurations": {
             "production": {
@@ -66,7 +64,28 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "configurations": {
+            "coverage": {
+              "coverage": true,
+              "coverageInclude": ["src/app/**/*.ts"],
+              "coverageExclude": ["src/app/**/*.spec.ts"],
+              "coverageReporters": ["text", "json-summary", "html"],
+              "coverageThresholds": {
+                "perFile": false,
+                "statements": 85,
+                "branches": 85,
+                "functions": 85,
+                "lines": 85
+              },
+              "coverageWatermarks": {
+                "statements": [70, 85],
+                "branches": [70, 85],
+                "functions": [70, 85],
+                "lines": [70, 85]
+              }
+            }
+          }
         }
       }
     }

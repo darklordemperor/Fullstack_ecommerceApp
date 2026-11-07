@@ -1,0 +1,159 @@
+import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+
+import { AdminApiService } from '../data-access/admin-api.service';
+import { AdminDashboardComponent } from './admin-dashboard.component';
+
+describe('AdminDashboardComponent', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AdminDashboardComponent],
+      providers: [
+        {
+          provide: AdminApiService,
+          useValue: emptyDashboardApi(),
+        },
+      ],
+    }).compileComponents();
+  });
+
+  it('composes one focused tab at a time', () => {
+    const fixture = TestBed.createComponent(AdminDashboardComponent);
+    fixture.componentRef.setInput('admin', adminUser());
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-admin-users-tab')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('app-admin-products-tab')).toBeNull();
+
+    fixture.componentInstance.activeTab.set('products');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-admin-users-tab')).toBeNull();
+    expect(fixture.nativeElement.querySelector('app-admin-products-tab')).toBeTruthy();
+
+    fixture.componentInstance.activeTab.set('operations');
+    fixture.componentInstance.store.reservationIssues.set([
+      {
+        id: 'reservation-1',
+        checkout_id: 'checkout-1',
+        user_id: 'user-1',
+        seller_id: 'seller-1',
+        product_id: 'product-1',
+        product_name: 'Limited keyboard',
+        quantity: 1,
+        status: 'reserved',
+        payment_status: 'pending',
+        issue: 'stuck',
+        overdue_seconds: 600,
+        expires_at: '2026-11-05T00:00:00Z',
+        created_at: '2026-11-05T00:00:00Z',
+        updated_at: '2026-11-05T00:00:00Z',
+      },
+    ]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-admin-monitoring-panel')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('app-admin-coupons-panel')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('app-admin-support-panel')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('app-admin-refunds-panel')).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('Limited keyboard');
+    expect(fixture.nativeElement.textContent).toContain('10m');
+  });
+
+  it('emits logout and clears dashboard state', () => {
+    const fixture = TestBed.createComponent(AdminDashboardComponent);
+    fixture.componentRef.setInput('admin', adminUser());
+    let emitted = false;
+    fixture.componentInstance.logoutRequested.subscribe(() => (emitted = true));
+    fixture.componentInstance.store.search.set('query');
+
+    fixture.componentInstance.logout();
+
+    expect(emitted).toBe(true);
+    expect(fixture.componentInstance.store.search()).toBe('');
+    expect(fixture.componentInstance.activeTab()).toBe('users');
+  });
+
+  it('shows provider recovery without offering a second refund', () => {
+    const fixture = TestBed.createComponent(AdminDashboardComponent);
+    fixture.componentRef.setInput('admin', adminUser());
+    fixture.componentInstance.activeTab.set('operations');
+    fixture.componentInstance.store.refundRequests.set([
+      {
+        id: 'refund-1',
+        order_id: 'order-1',
+        reason: 'The delivered item was damaged.',
+        status: 'approved_pending_provider',
+        risk_score: 10,
+        risk_signals: [],
+        amount_satang: 19900,
+        currency: 'thb',
+        payment_provider: 'stripe',
+        payment_reference: 'pi_paid_42',
+        provider_refund_id: 're_pending_42',
+        provider_status: 'pending',
+        next_reconcile_at: '2026-11-07T10:00:00Z',
+        created_at: '2026-11-07T09:00:00Z',
+        updated_at: '2026-11-07T09:30:00Z',
+      },
+    ]);
+
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Recheck existing provider refund');
+    expect(fixture.nativeElement.textContent).toContain('It never issues a second payment refund');
+    expect(fixture.nativeElement.textContent).not.toContain('Approve for provider');
+  });
+});
+
+function emptyDashboardApi(): Partial<AdminApiService> {
+  const meta = { page: 1, limit: 20, total: 0, total_pages: 0 };
+  return {
+    users: () => of([]),
+    products: () => of([]),
+    couponPage: () => of({ items: [], meta }),
+    supportTickets: () => of([]),
+    refundRequests: () => of([]),
+    operationsSummary: () =>
+      of({
+        orders: {
+          total: 0,
+          paid_gmv_satang: 0,
+          discount_satang: 0,
+          awaiting_payment: 0,
+          awaiting_shipment: 0,
+          statuses: {},
+          payment_statuses: {},
+        },
+        coupons: {
+          total: 0,
+          active: 0,
+          platform: 0,
+          seller: 0,
+          redeemed_uses: 0,
+          reserved_uses: 0,
+          budget_satang: 0,
+          redeemed_budget_satang: 0,
+          reserved_budget_satang: 0,
+        },
+        queues: { notification_outbox: {} },
+        review_queue: { open_support_tickets: 0, urgent_tickets: 0, pending_refunds: 0 },
+        generated_at: '',
+      }),
+    operationOrders: () => of({ items: [], meta }),
+    auditLogs: () => of({ items: [], meta }),
+    reservationIssues: () => of({ items: [], meta }),
+  };
+}
+
+function adminUser() {
+  return {
+    id: 'admin-1',
+    name: 'Admin',
+    lastname: 'User',
+    age: 30,
+    email: 'admin@example.com',
+    role: ['admin', 'admin_manager'],
+    banned: false,
+  };
+}

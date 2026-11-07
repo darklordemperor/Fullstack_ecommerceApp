@@ -1,0 +1,188 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
+
+import { API_BASE_URL } from '../../../core/config/api-base-url';
+import type { ApiEnvelope } from '../../../core/http/api-envelope';
+import type { UserModel } from '../../../shared/domain/user.model';
+import type {
+  AdminAuditLogModel,
+  AdminOperationsSummary,
+  AdminOrderModel,
+  AdminStats,
+  AdminStockReservationModel,
+  CouponDraft,
+  CouponModel,
+  CouponRedemptionPage,
+  CreateAdminAccountDraft,
+  PagedData,
+  ProductModel,
+  RefundRequestModel,
+  SupportTicketModel,
+} from '../domain/admin.models';
+
+@Injectable({ providedIn: 'root' })
+export class AdminApiService {
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = inject(API_BASE_URL);
+
+  stats(): Observable<AdminStats> {
+    return this.http
+      .get<ApiEnvelope<AdminStats>>(`${this.baseUrl}/admin/stats`)
+      .pipe(map((response) => response.data));
+  }
+
+  users(): Observable<UserModel[]> {
+    return this.http
+      .get<ApiEnvelope<UserModel[]>>(`${this.baseUrl}/admin/users`)
+      .pipe(map((response) => response.data ?? []));
+  }
+
+  products(): Observable<ProductModel[]> {
+    return this.http
+      .get<ApiEnvelope<ProductModel[]>>(`${this.baseUrl}/admin/products`)
+      .pipe(map((response) => response.data ?? []));
+  }
+
+  operationsSummary(): Observable<AdminOperationsSummary> {
+    return this.http
+      .get<ApiEnvelope<AdminOperationsSummary>>(`${this.baseUrl}/admin/operations/summary`)
+      .pipe(map((response) => response.data));
+  }
+
+  operationOrders(
+    page = 1,
+    status = '',
+    paymentStatus = '',
+  ): Observable<PagedData<AdminOrderModel>> {
+    let params = new HttpParams().set('page', page).set('limit', 20);
+    if (status) params = params.set('status', status);
+    if (paymentStatus) params = params.set('payment_status', paymentStatus);
+    return this.http
+      .get<ApiEnvelope<PagedData<AdminOrderModel>>>(`${this.baseUrl}/admin/operations/orders`, {
+        params,
+      })
+      .pipe(map((response) => response.data));
+  }
+
+  reservationIssues(page = 1): Observable<PagedData<AdminStockReservationModel>> {
+    const params = new HttpParams().set('page', page).set('limit', 20);
+    return this.http
+      .get<ApiEnvelope<PagedData<AdminStockReservationModel>>>(
+        `${this.baseUrl}/admin/operations/reservations`,
+        { params },
+      )
+      .pipe(map((response) => response.data));
+  }
+
+  setBanned(userId: string, banned: boolean): Observable<unknown> {
+    return this.http.put(`${this.baseUrl}/admin/users/${userId}/ban`, {
+      banned,
+    });
+  }
+
+  deleteProduct(productId: string): Observable<unknown> {
+    return this.http.delete(`${this.baseUrl}/admin/products/${productId}`);
+  }
+
+  coupons(): Observable<CouponModel[]> {
+    return this.http
+      .get<ApiEnvelope<PagedData<CouponModel>>>(`${this.baseUrl}/admin/coupons`)
+      .pipe(map((response) => response.data?.items ?? []));
+  }
+
+  couponPage(page = 1): Observable<PagedData<CouponModel>> {
+    const params = new HttpParams().set('page', page).set('limit', 20);
+    return this.http
+      .get<ApiEnvelope<PagedData<CouponModel>>>(`${this.baseUrl}/admin/coupons`, { params })
+      .pipe(map((response) => response.data));
+  }
+
+  createCoupon(draft: CouponDraft): Observable<CouponModel> {
+    return this.http
+      .post<ApiEnvelope<CouponModel>>(`${this.baseUrl}/admin/coupons`, draft)
+      .pipe(map((response) => response.data));
+  }
+
+  updateCouponStatus(
+    couponId: string,
+    status: 'draft' | 'scheduled' | 'active' | 'paused',
+  ): Observable<CouponModel> {
+    return this.http
+      .patch<ApiEnvelope<CouponModel>>(`${this.baseUrl}/admin/coupons/${couponId}/status`, {
+        status,
+      })
+      .pipe(map((response) => response.data));
+  }
+
+  couponRedemptions(couponId: string, status = '', page = 1): Observable<CouponRedemptionPage> {
+    let params = new HttpParams().set('page', page).set('limit', 20);
+    if (status) params = params.set('status', status);
+    return this.http
+      .get<ApiEnvelope<CouponRedemptionPage>>(
+        `${this.baseUrl}/admin/coupons/${couponId}/redemptions`,
+        { params },
+      )
+      .pipe(map((response) => response.data));
+  }
+
+  auditLogs(reference = ''): Observable<PagedData<AdminAuditLogModel>> {
+    let params = new HttpParams().set('limit', 25);
+    if (reference.trim()) params = params.set('reference', reference.trim());
+    return this.http
+      .get<ApiEnvelope<PagedData<AdminAuditLogModel>>>(`${this.baseUrl}/admin/audit-logs`, {
+        params,
+      })
+      .pipe(map((response) => response.data));
+  }
+
+  createAdminAccount(draft: CreateAdminAccountDraft): Observable<UserModel> {
+    return this.http
+      .post<ApiEnvelope<UserModel>>(`${this.baseUrl}/admin/admin-accounts`, draft)
+      .pipe(map((response) => response.data));
+  }
+
+  supportTickets(): Observable<SupportTicketModel[]> {
+    return this.http
+      .get<ApiEnvelope<PagedData<SupportTicketModel>>>(`${this.baseUrl}/admin/support/tickets`)
+      .pipe(map((response) => response.data?.items ?? []));
+  }
+
+  replySupportTicket(ticketId: string, message: string): Observable<unknown> {
+    return this.http.post(`${this.baseUrl}/admin/support/tickets/${ticketId}/messages`, {
+      message,
+    });
+  }
+
+  updateSupportTicket(
+    ticketId: string,
+    status: SupportTicketModel['status'],
+    priority: SupportTicketModel['priority'],
+  ): Observable<unknown> {
+    return this.http.put(`${this.baseUrl}/admin/support/tickets/${ticketId}/status`, {
+      status,
+      priority,
+    });
+  }
+
+  refundRequests(): Observable<RefundRequestModel[]> {
+    return this.http
+      .get<ApiEnvelope<PagedData<RefundRequestModel>>>(`${this.baseUrl}/admin/refund-requests`)
+      .pipe(map((response) => response.data?.items ?? []));
+  }
+
+  resolveRefund(
+    refundId: string,
+    status: 'approved_pending_provider' | 'rejected',
+    resolution: string,
+  ): Observable<unknown> {
+    return this.http.put(`${this.baseUrl}/admin/refund-requests/${refundId}`, {
+      status,
+      resolution,
+    });
+  }
+
+  retryRefundReconciliation(refundId: string): Observable<unknown> {
+    return this.http.post(`${this.baseUrl}/admin/refund-requests/${refundId}/reconcile`, {});
+  }
+}

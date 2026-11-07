@@ -1,0 +1,80 @@
+<article class="rounded-[28px] border border-line bg-white shadow-sm">
+  <div class="border-b border-line p-5">
+    <p class="text-sm font-black uppercase tracking-[0.16em] text-brand">Support</p>
+    <h2 class="mt-2 text-xl font-black text-ink">Ticket queue</h2>
+  </div>
+  <div class="grid gap-4 p-5 xl:grid-cols-2">
+    @for (ticket of store.supportTickets(); track ticket.id) {
+      <div class="rounded-[24px] border border-line bg-[#fcfcfd] p-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="font-black text-ink">{{ ticket.subject }}</h3>
+            <p class="mt-1 text-xs font-bold uppercase tracking-wide text-muted">
+              {{ ticket.category }} • {{ ticket.status }} • {{ ticket.priority }}
+            </p>
+          </div>
+          <span class="rounded-full bg-brand/10 px-3 py-1 text-xs font-black text-brand-dark">
+            {{ ticket.messages.length }} messages
+          </span>
+        </div>
+        <div class="mt-3 max-h-48 space-y-2 overflow-y-auto">
+          @for (message of ticket.messages; track message.id) {
+            <div
+              class="rounded-2xl p-3 text-sm"
+              [ngClass]="
+                message.author_role === 'customer'
+                  ? 'bg-white text-ink'
+                  : 'bg-[#eef4ff] text-[#3538cd]'
+              "
+            >
+              <p class="text-[10px] font-black uppercase">{{ message.author_role }}</p>
+              <p class="mt-1 leading-5">{{ message.body }}</p>
+            </div>
+          }
+        </div>
+        <div class="mt-4 grid gap-2 sm:grid-cols-2">
+          <select #ticketStatus class="h-10 rounded-xl border border-line px-3 text-sm">
+            <option value="open" [selected]="ticket.status === 'open'">Open</option>
+            <option value="in_progress" [selected]="ticket.status === 'in_progress'">
+              In progress
+            </option>
+            <option value="resolved" [selected]="ticket.status === 'resolved'">Resolved</option>
+            <option value="closed" [selected]="ticket.status === 'closed'">Closed</option>
+          </select>
+          <select #ticketPriority class="h-10 rounded-xl border border-line px-3 text-sm">
+            <option value="low" [selected]="ticket.priority === 'low'">Low</option>
+            <option value="normal" [selected]="ticket.priority === 'normal'">Normal</option>
+            <option value="high" [selected]="ticket.priority === 'high'">High</option>
+            <option value="urgent" [selected]="ticket.priority === 'urgent'">Urgent</option>
+          </select>
+        </div>
+        <button
+          type="button"
+          (click)="
+            store.updateSupportTicket(ticket, $any(ticketStatus.value), $any(ticketPriority.value))
+          "
+          class="mt-2 h-10 w-full rounded-xl border border-line bg-white text-xs font-black text-ink"
+        >
+          Update status
+        </button>
+        <textarea
+          #ticketReply
+          rows="2"
+          placeholder="Reply to customer..."
+          class="mt-3 w-full rounded-2xl border border-line p-3 text-sm outline-none focus:border-brand"
+        ></textarea>
+        <button
+          type="button"
+          (click)="store.replySupportTicket(ticket, ticketReply.value); ticketReply.value = ''"
+          [disabled]="store.actionLoading() === 'ticket-' + ticket.id"
+          class="mt-2 h-10 w-full rounded-xl bg-ink text-xs font-black text-white disabled:opacity-60"
+        >
+          Send reply
+        </button>
+      </div>
+    }
+    @if (!store.supportTickets().length) {
+      <p class="p-8 text-center font-semibold text-muted xl:col-span-2">Support queue is clear.</p>
+    }
+  </div>
+</article>

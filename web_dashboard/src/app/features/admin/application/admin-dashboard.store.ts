@@ -1,0 +1,590 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Observable, catchError, forkJoin, of } from 'rxjs';
+
+import { apiErrorMessage } from '../../../core/http/api-error-message';
+import type { UserModel } from '../../../shared/domain/user.model';
+import { AdminApiService } from '../data-access/admin-api.service';
+import type {
+  AdminAuditLogModel,
+  AdminOperationsSummary,
+  AdminOrderModel,
+  AdminStats,
+  AdminStockReservationModel,
+  CouponDraft,
+  CouponModel,
+  CouponRedemptionModel,
+  CreateAdminAccountDraft,
+  PageMeta,
+  ProductModel,
+  RefundRequestModel,
+  SupportTicketModel,
+} from '../domain/admin.models';
+
+@Injectable()
+export class AdminDashboardStore {
+  private readonly api = inject(AdminApiService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly loading = signal(false);
+  readonly actionLoading = signal('');
+  readonly error = signal('');
+  readonly sectionErrors = signal<Record<string, string>>({});
+  readonly search = signal('');
+  readonly userFilter = signal<'all' | 'active' | 'banned' | 'admin'>('all');
+
+  readonly stats = signal<AdminStats>({
+    total_users: 0,
+    total_products: 0,
+    total_orders: 0,
+    total_revenue: 0,
+  });
+  readonly users = signal<UserModel[]>([]);
+  readonly products = signal<ProductModel[]>([]);
+  readonly coupons = signal<CouponModel[]>([]);
+  readonly couponMeta = signal<PageMeta>(this.emptyMeta());
+  readonly supportTickets = signal<SupportTicketModel[]>([]);
+  readonly refundRequests = signal<RefundRequestModel[]>([]);
+  readonly orders = signal<AdminOrderModel[]>([]);
+  readonly orderMeta = signal<PageMeta>(this.emptyMeta());
+  readonly auditLogs = signal<AdminAuditLogModel[]>([]);
+  readonly reservationIssues = signal<AdminStockReservationModel[]>([]);
+  readonly reservationIssueMeta = signal<PageMeta>(this.emptyMeta());
+  readonly auditReference = signal('');
+  readonly operationsSummary = signal<AdminOperationsSummary>(this.emptyOperationsSummary());
+  readonly orderStatus = signal('');
+  readonly paymentStatus = signal('');
+  readonly selectedCoupon = signal<CouponModel | null>(null);
+  readonly couponRedemptions = signal<CouponRedemptionModel[]>([]);
+  readonly couponRedemptionMeta = signal<PageMeta>(this.emptyMeta());
+  readonly redemptionStatus = signal('');
+  readonly couponCode = signal('');
+  readonly couponDescription = signal('');
+  readonly couponType = signal<CouponDraft['discount_type']>('percent');
+  readonly couponValue = signal(10);
+  readonly couponMaxDiscount = signal(0);
+  readonly couponMinSpend = signal(0);
+  readonly couponMaxUses = signal(100);
+  readonly couponPerUserLimit = signal(1);
+  readonly couponBudget = signal(0);
+  readonly couponVisibility = signal<CouponDraft['visibility']>('public');
+  readonly couponStatus = signal<CouponDraft['status']>('active');
+  readonly couponStartsAt = signal(this.dateInputValue(new Date()));
+  readonly couponEndsAt = signal(
+    this.dateInputValue(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)),
+  );
+  readonly newAdminName = signal('');
+  readonly newAdminLastname = signal('');
+  readonly newAdminEmail = signal('');
+  readonly newAdminPassword = signal('');
+
+  readonly activeUsers = computed(() => this.users().filter((user) => !user.banned).length);
+  readonly bannedUsers = computed(() => this.users().filter((user) => user.banned).length);
+  readonly sellers = computed(
+    () => this.users().filter((user) => user.role.includes('seller')).length,
+  );
+  readonly lowStockProducts = computed(
+    () => this.products().filter((product) => product.stock <= 5).length,
+  );
+  readonly filteredUsers = computed(() => {
+    const query = this.search().trim().toLowerCase();
+    return this.users().filter((user) => {
+      const matchesQuery =
+        !query ||
+        `${user.name} ${user.lastname}`.toLowerCase().includes(query) ||
+        user.email.toLowerCase().includes(query) ||
+        user.role.join(',').toLowerCase().includes(query);
+      const filter = this.userFilter();
+      const matchesFilter =
+        filter === 'all' ||
+        (filter === 'active' && !user.banned) ||
+        (filter === 'banned' && user.banned) ||
+        (filter === 'admin' && user.role.includes('admin'));
+      return matchesQuery && matchesFilter;
+    });
+  });
+  readonly filteredProducts = computed(() => {
+    const query = this.search().trim().toLowerCase();
+    return this.products().filter((product) => {
+      return (
+        !query ||
+        product.name.toLowerCase().includes(query) ||
+        product.seller_name.toLowerCase().includes(query) ||
+        product.category.toLowerCase().includes(query)
+      );
+    });
+  });
+  readonly failedOutbox = computed(
+    () => this.operationsSummary().queues.notification_outbox['failed'] ?? 0,
+  );
+  readonly pendingOutbox = computed(
+    () => this.operationsSummary().queues.notification_outbox['pending'] ?? 0,
+  );
+
+  reset(): void {
+    this.users.set([]);
+    this.products.set([]);
+    this.coupons.set([]);
+    this.supportTickets.set([]);
+    this.refundRequests.set([]);
+    this.orders.set([]);
+    this.auditLogs.set([]);
+    this.reservationIssues.set([]);
+    this.reservationIssueMeta.set(this.emptyMeta());
+    this.operationsSummary.set(this.emptyOperationsSummary());
+    this.selectedCoupon.set(null);
+    this.couponRedemptions.set([]);
+    this.sectionErrors.set({});
+    this.search.set('');
+  }
+
+  loadDashboard(): void {
+    this.error.set('');
+    this.sectionErrors.set({});
+    this.loading.set(true);
+    forkJoin({
+      users: this.recoverSection('Users', this.api.users(), []),
+      products: this.recoverSection('Products', this.api.products(), []),
+      couponPage: this.recoverSection('Coupons', this.api.couponPage(1), {
+        items: [],
+        meta: this.emptyMeta(),
+      }),
+      supportTickets: this.recoverSection('Support', this.api.supportTickets(), []),
+      refundRequests: this.recoverSection('Refunds', this.api.refundRequests(), []),
+      operations: this.recoverSection(
+        'Operations monitoring',
+        this.api.operationsSummary(),
+        this.emptyOperationsSummary(),
+      ),
+      orderPage: this.recoverSection(
+        'Transactions and transport',
+        this.api.operationOrders(1, this.orderStatus(), this.paymentStatus()),
+        { items: [], meta: this.emptyMeta() },
+      ),
+      auditPage: this.recoverSection('Admin audit', this.api.auditLogs(), {
+        items: [],
+        meta: this.emptyMeta(),
+      }),
+      reservationPage: this.recoverSection(
+        'Inventory reservations',
+        this.api.reservationIssues(1),
+        { items: [], meta: this.emptyMeta() },
+      ),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({
+          users,
+          products,
+          couponPage,
+          supportTickets,
+          refundRequests,
+          operations,
+          orderPage,
+          auditPage,
+          reservationPage,
+        }) => {
+          this.stats.set({
+            total_users: users.length,
+            total_products: products.length,
+            total_orders: operations.orders.total,
+            total_revenue: operations.orders.paid_gmv_satang / 100,
+          });
+          this.users.set(users);
+          this.products.set(products);
+          this.coupons.set(couponPage.items);
+          this.couponMeta.set(couponPage.meta);
+          this.supportTickets.set(supportTickets);
+          this.refundRequests.set(refundRequests);
+          this.operationsSummary.set(operations);
+          this.orders.set(orderPage.items);
+          this.orderMeta.set(orderPage.meta);
+          this.auditLogs.set(auditPage.items);
+          this.reservationIssues.set(reservationPage.items);
+          this.reservationIssueMeta.set(reservationPage.meta);
+          this.loading.set(false);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to load dashboard.'));
+          this.loading.set(false);
+        },
+      });
+  }
+
+  setUserBanned(user: UserModel, banned: boolean): void {
+    this.actionLoading.set(user.id);
+    this.api
+      .setBanned(user.id, banned)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.users.update((users) =>
+            users.map((item) => (item.id === user.id ? { ...item, banned } : item)),
+          );
+          this.actionLoading.set('');
+          this.loadDashboard();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to update user.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  deleteProduct(product: ProductModel): void {
+    const confirmed = window.confirm(`Delete "${product.name}"?`);
+    if (!confirmed) return;
+
+    this.actionLoading.set(product.id);
+    this.api
+      .deleteProduct(product.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.products.update((products) => products.filter((item) => item.id !== product.id));
+          this.actionLoading.set('');
+          this.loadDashboard();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to delete product.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  createCoupon(): void {
+    const code = this.couponCode().trim().toUpperCase();
+    const description = this.couponDescription().trim();
+    if (
+      !code ||
+      !description ||
+      this.couponValue() <= 0 ||
+      this.couponMaxUses() < 0 ||
+      this.couponPerUserLimit() < 1 ||
+      this.couponPerUserLimit() > 10 ||
+      this.couponBudget() < 0
+    ) {
+      this.error.set('Check coupon value, quota, per-user limit, and budget.');
+      return;
+    }
+    const draft: CouponDraft = {
+      code,
+      description,
+      discount_type: this.couponType(),
+      discount_value: this.couponValue(),
+      max_discount_satang: this.couponMaxDiscount(),
+      min_spend_satang: this.couponMinSpend(),
+      max_uses: this.couponMaxUses(),
+      per_user_limit: this.couponPerUserLimit(),
+      budget_satang: this.couponBudget(),
+      visibility: this.couponVisibility(),
+      status: this.couponStatus(),
+      active: this.couponStatus() !== 'draft',
+      starts_at: new Date(`${this.couponStartsAt()}T00:00:00Z`).toISOString(),
+      ends_at: new Date(`${this.couponEndsAt()}T23:59:59Z`).toISOString(),
+    };
+    this.actionLoading.set('coupon-create');
+    this.api
+      .createCoupon(draft)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (coupon) => {
+          this.coupons.update((items) => [coupon, ...items]);
+          this.couponCode.set('');
+          this.couponDescription.set('');
+          this.actionLoading.set('');
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to create coupon.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  loadCoupons(page = 1): void {
+    this.actionLoading.set('coupons');
+    this.api
+      .couponPage(page)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.coupons.set(result.items);
+          this.couponMeta.set(result.meta);
+          this.actionLoading.set('');
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to load coupons.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  loadOrders(page = 1): void {
+    this.actionLoading.set('orders');
+    this.api
+      .operationOrders(page, this.orderStatus(), this.paymentStatus())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.orders.set(result.items);
+          this.orderMeta.set(result.meta);
+          this.actionLoading.set('');
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to load order operations.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  viewCouponUsage(coupon: CouponModel, page = 1): void {
+    this.selectedCoupon.set(coupon);
+    this.actionLoading.set(`coupon-usage-${coupon.id}`);
+    this.api
+      .couponRedemptions(coupon.id, this.redemptionStatus(), page)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.selectedCoupon.set(result.coupon);
+          this.couponRedemptions.set(result.items);
+          this.couponRedemptionMeta.set(result.meta);
+          this.actionLoading.set('');
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to load coupon usage.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  closeCouponUsage(): void {
+    this.selectedCoupon.set(null);
+    this.couponRedemptions.set([]);
+    this.redemptionStatus.set('');
+  }
+
+  createAdminAccount(): void {
+    const draft: CreateAdminAccountDraft = {
+      name: this.newAdminName().trim(),
+      lastname: this.newAdminLastname().trim(),
+      email: this.newAdminEmail().trim().toLowerCase(),
+      password: this.newAdminPassword(),
+    };
+    if (!draft.name || !draft.lastname || !draft.email || draft.password.length < 12) {
+      this.error.set('Admin name, email, and a 12+ character password are required.');
+      return;
+    }
+    this.actionLoading.set('admin-create');
+    this.api
+      .createAdminAccount(draft)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (user) => {
+          this.users.update((items) => [user, ...items]);
+          this.newAdminName.set('');
+          this.newAdminLastname.set('');
+          this.newAdminEmail.set('');
+          this.newAdminPassword.set('');
+          this.actionLoading.set('');
+          this.loadDashboard();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to create admin account.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  loadAuditLogs(): void {
+    this.actionLoading.set('audit');
+    this.api
+      .auditLogs(this.auditReference())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.auditLogs.set(result.items);
+          this.actionLoading.set('');
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to search the admin audit.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  loadReservationIssues(page = 1): void {
+    this.actionLoading.set('reservations');
+    this.api
+      .reservationIssues(page)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.reservationIssues.set(result.items);
+          this.reservationIssueMeta.set(result.meta);
+          this.actionLoading.set('');
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to load inventory reservation issues.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  updateCouponStatus(
+    coupon: CouponModel,
+    status: 'draft' | 'scheduled' | 'active' | 'paused',
+  ): void {
+    this.actionLoading.set(`coupon-${coupon.id}`);
+    this.api
+      .updateCouponStatus(coupon.id, status)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (updated) => {
+          this.coupons.update((items) =>
+            items.map((item) => (item.id === updated.id ? updated : item)),
+          );
+          this.actionLoading.set('');
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to update coupon status.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  replySupportTicket(ticket: SupportTicketModel, message: string): void {
+    const body = message.trim();
+    if (!body) return;
+    this.actionLoading.set(`ticket-${ticket.id}`);
+    this.api
+      .replySupportTicket(ticket.id, body)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.actionLoading.set('');
+          this.loadDashboard();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to send support reply.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  updateSupportTicket(
+    ticket: SupportTicketModel,
+    status: SupportTicketModel['status'],
+    priority: SupportTicketModel['priority'],
+  ): void {
+    this.actionLoading.set(`ticket-${ticket.id}`);
+    this.api
+      .updateSupportTicket(ticket.id, status, priority)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.actionLoading.set('');
+          this.loadDashboard();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to update support ticket.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  resolveRefund(
+    refund: RefundRequestModel,
+    status: 'approved_pending_provider' | 'rejected',
+    resolution: string,
+  ): void {
+    const note = resolution.trim();
+    if (!note) {
+      this.error.set('A resolution note is required.');
+      return;
+    }
+    this.actionLoading.set(`refund-${refund.id}`);
+    this.api
+      .resolveRefund(refund.id, status, note)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.actionLoading.set('');
+          this.loadDashboard();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to update refund request.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  retryRefundReconciliation(refund: RefundRequestModel): void {
+    this.actionLoading.set(`refund-reconcile-${refund.id}`);
+    this.api
+      .retryRefundReconciliation(refund.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.actionLoading.set('');
+          this.loadDashboard();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to recheck the provider refund.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  private dateInputValue(value: Date): string {
+    return value.toISOString().slice(0, 10);
+  }
+
+  private recoverSection<T>(section: string, request: Observable<T>, fallback: T): Observable<T> {
+    return request.pipe(
+      catchError((error: HttpErrorResponse) => {
+        this.sectionErrors.update((sections) => ({
+          ...sections,
+          [section]: apiErrorMessage(error, `${section} could not be loaded.`),
+        }));
+        return of(fallback);
+      }),
+    );
+  }
+
+  private emptyMeta(): PageMeta {
+    return { page: 1, limit: 20, total: 0, total_pages: 0 };
+  }
+
+  private emptyOperationsSummary(): AdminOperationsSummary {
+    return {
+      orders: {
+        total: 0,
+        paid_gmv_satang: 0,
+        discount_satang: 0,
+        awaiting_payment: 0,
+        awaiting_shipment: 0,
+        statuses: {},
+        payment_statuses: {},
+      },
+      coupons: {
+        total: 0,
+        active: 0,
+        platform: 0,
+        seller: 0,
+        redeemed_uses: 0,
+        reserved_uses: 0,
+        budget_satang: 0,
+        redeemed_budget_satang: 0,
+        reserved_budget_satang: 0,
+      },
+      queues: { notification_outbox: {} },
+      review_queue: {
+        open_support_tickets: 0,
+        urgent_tickets: 0,
+        pending_refunds: 0,
+      },
+      generated_at: '',
+    };
+  }
+}
