@@ -133,6 +133,22 @@ func (r *UserRepository) UpdatePassword(
 	return nil
 }
 
+func (r *UserRepository) MarkEmailVerified(ctx context.Context, id model.ID, verifiedAt time.Time) error {
+	verifiedAt = verifiedAt.UTC()
+	result, err := r.collection.UpdateOne(ctx, bson.M{"_id": id}, bson.M{"$set": bson.M{
+		"email_verified":    true,
+		"email_verified_at": verifiedAt,
+		"updated_at":        verifiedAt,
+	}})
+	if err != nil {
+		return err
+	}
+	if result.MatchedCount == 0 {
+		return domain.ErrNotFound
+	}
+	return nil
+}
+
 func (r *UserRepository) SaveAddresses(
 	ctx context.Context,
 	userID model.ID,

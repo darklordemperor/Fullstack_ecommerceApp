@@ -5,7 +5,9 @@ application, and an Angular operations dashboard. It connects product discovery,
 seller storefronts, cart checkout, inventory reservations, payments, order
 fulfillment, promotions, customer support, and platform administration.
 
-Current implementation and local verification snapshot: **2026-11-07**.
+Current implementation and local verification snapshot: **2026-11-07**, updated
+**2026-11-30** for the password change, customer address book and emailed
+reset/verification codes.
 The application has passed local backend, browser, and Android integration checks;
 production deployment and external Stripe test-mode execution remain unverified.
 
@@ -163,8 +165,9 @@ flutter test --exclude-tags integration
 flutter test --tags integration --exclude-tags real-backend
 ~~~
 
-The latest local Flutter run passed **205 tests** and package-root `dart analyze`
-reported no issues. The Android API 36 emulator also passed the real-backend
+The latest local Flutter run (2026-11-30) passed **235 tests** plus the
+deterministic journey, and package-root `dart analyze` reported no issues.
+On 2026-11-07 the Android API 36 emulator also passed the real-backend
 shopping journey in Thai with native 200% font scaling and keyboard-open forms:
 registration, cart updates, stock rejection/retry, mock payment, persisted order
 history after login, and logout. This verifies the development mock provider.

@@ -99,6 +99,144 @@ abstract class AppLocalizations {
   /// **'Not enough stock is available. Reduce the quantity and try again.'**
   String get insufficientStock;
 
+  /// No description provided for @forgotPasswordLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPasswordLink;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your account email and we will send a 6-digit code.'**
+  String get forgotPasswordIntro;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email'**
+  String get emailInvalid;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCode;
+
+  /// No description provided for @resendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get resendCode;
+
+  /// No description provided for @resendCodeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {seconds}s'**
+  String resendCodeIn(int seconds);
+
+  /// No description provided for @codeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account uses {email}, a code is on its way. It expires in 10 minutes.'**
+  String codeSentTo(String email);
+
+  /// No description provided for @codeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get codeLabel;
+
+  /// No description provided for @codeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code'**
+  String get codeInvalid;
+
+  /// No description provided for @codeIncorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is wrong or has expired. Request a new one if needed.'**
+  String get codeIncorrect;
+
+  /// No description provided for @codeRecentlySent.
+  ///
+  /// In en, this message translates to:
+  /// **'A code was sent recently. Wait a minute before requesting another.'**
+  String get codeRecentlySent;
+
+  /// No description provided for @changeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different email'**
+  String get changeEmail;
+
+  /// No description provided for @passwordResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset. Sign in with your new password.'**
+  String get passwordResetDone;
+
+  /// No description provided for @verifyEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify email'**
+  String get verifyEmailTitle;
+
+  /// No description provided for @verifyEmailIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'We will send a 6-digit code to {email}.'**
+  String verifyEmailIntro(String email);
+
+  /// No description provided for @verifyEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Code sent. Check your inbox.'**
+  String get verifyEmailSent;
+
+  /// No description provided for @verifyEmailSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get verifyEmailSubmit;
+
+  /// No description provided for @emailVerifiedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verified'**
+  String get emailVerifiedDone;
+
+  /// No description provided for @emailNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Email not verified'**
+  String get emailNotVerified;
+
+  /// No description provided for @verifyEmailAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify now'**
+  String get verifyEmailAction;
+
+  /// No description provided for @sellerApplyNeedsVerifiedEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email before applying as a seller.'**
+  String get sellerApplyNeedsVerifiedEmail;
+
   /// Address book screen title and profile entry
   ///
   /// In en, this message translates to:

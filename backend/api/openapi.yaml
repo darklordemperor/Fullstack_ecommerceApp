@@ -121,6 +121,43 @@ paths:
       responses:
         "200": { description: OK }
 
+  /auth/password/forgot:
+    post:
+      tags: [auth]
+      summary: Email a password reset code
+      description: >-
+        Always answers 202 for a well-formed email, whether or not an account
+        exists, is banned, was sent a code within the last minute, or delivery
+        failed, so the endpoint cannot be used to discover accounts. The code is
+        6 digits, valid for 10 minutes, single-use and allows 5 attempts.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ForgotPasswordRequest" }
+      responses:
+        "202": { description: Accepted }
+        "400": { $ref: "#/components/responses/ValidationError" }
+
+  /auth/password/reset:
+    post:
+      tags: [auth]
+      summary: Reset the password with an emailed code
+      description: >-
+        On success every session is ended and the email is marked verified;
+        sign in again with the new password. A wrong, expired, used or
+        exhausted code, or an unknown email, is the same 400 error on `code`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ResetPasswordRequest" }
+      responses:
+        "200": { description: Password reset }
+        "400": { $ref: "#/components/responses/ValidationError" }
+
   /users/me:
     get:
       tags: [users]
@@ -281,6 +318,44 @@ paths:
       responses:
         "200": { description: OK }
         "400": { $ref: "#/components/responses/Error" }
+        "403":
+          description: The email is not verified yet; code `email_not_verified`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+
+  /users/me/email/verification:
+    post:
+      tags: [users]
+      summary: Email a verification code to the signed-in user
+      description: >-
+        Registered under /users/me (not /auth) so clients refresh an expired
+        access token for it. Already-verified accounts get 202 and no email.
+      responses:
+        "202": { description: Code sent }
+        "401": { $ref: "#/components/responses/Error" }
+        "429":
+          description: A code was sent within the last minute; code `rate_limited`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+
+  /users/me/email/verify:
+    post:
+      tags: [users]
+      summary: Verify the signed-in user's email with the emailed code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VerifyEmailRequest" }
+      responses:
+        "200":
+          description: Verified; returns the updated user
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/User" } }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Error" }
 
   /users/seller-approve/{id}:
     post:
@@ -1689,6 +1764,29 @@ components:
         shop_location: { type: string }
         tax_payer_number: { type: string }
         seller_status: { type: string }
+        email_verified:
+          type: boolean
+          description: Set by email verification or a completed password reset; required before applying as a seller.
+
+    ForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email }
+
+    ResetPasswordRequest:
+      type: object
+      required: [email, code, new_password]
+      properties:
+        email: { type: string, format: email }
+        code: { type: string, pattern: "^[0-9]{6}$" }
+        new_password: { $ref: "#/components/schemas/CustomerPassword" }
+
+    VerifyEmailRequest:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, pattern: "^[0-9]{6}$" }
 
     CreateAdminAccountRequest:
       type: object

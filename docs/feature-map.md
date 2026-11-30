@@ -1,7 +1,9 @@
 # Implemented features and source map
 
 Source review: **2026-11-07 (Asia/Bangkok)**, local checkout on `main` at
-`e4a95ff`, including the existing uncommitted Android shopping changes.
+`e4a95ff` with the then-uncommitted Android shopping changes (since committed as
+`9d2bb04`). Updated **2026-11-30** for the password change and address book
+(`96c0be3`): accounts, address book, routes, HTTP surface, checkout and migrations.
 This is a source inventory, not a new runtime or production verification report.
 The [project overview](project-overview.md) retains earlier local test results;
 the [README](../README.md) contains startup commands.
@@ -73,7 +75,7 @@ Flutter feature names are relative to `frontend/lib/features/`.
 
 | Feature | Implemented behavior | Primary source ownership |
 | --- | --- | --- |
-| Accounts/session | Customer registration, bcrypt passwords with a shared policy (8+ characters, at most 72 bytes, a letter and a digit; `password_policy.go` mirrored by Flutter `PasswordPolicy`), access JWTs, hashed opaque refresh tokens, rotation, logout, signed-in password change that ends other sessions, banned-account rejection | `auth_usecase.go`; Flutter `auth`; Angular `features/auth` |
+| Accounts/session | Customer registration, bcrypt passwords with a shared policy (8+ characters, at most 72 bytes, a letter and a digit; `password_policy.go` mirrored by Flutter `PasswordPolicy`), access JWTs, hashed opaque refresh tokens, rotation, logout, signed-in password change that ends other sessions, emailed 6-digit codes for password reset and email verification (HMAC-stored, 10 minutes, single use, 5 attempts, 60-second resend cooldown), banned-account rejection | `auth_usecase.go`, `account_usecase.go`, `adapter/email`; Flutter `auth`; Angular `features/auth` |
 | Profile/seller application | Read/update own profile, seller application and admin approval | `user_usecase.go`; Flutter `profile`; admin handlers |
 | Address book | Up to 10 embedded entries with recipient, Thai phone and structured location; one default; optimistic-concurrency writes; legacy `address` field mirrors the default; legacy profile edits update the default's location; `needs_review` for converted free-text entries. Flutter: address book and form screens, checkout "Deliver to" card with a picker sheet sending `address_id`, order detail recipient/phone. Profile edits omit `address`, so they never overwrite the book | `address_usecase.go`, `user_repo.go`, `address_handler.go`, migration v17; Flutter `address` |
 | Product catalog | Search, category, sort, price range and page metadata; detail, images, rating/view/wishlist/sales counters | `product_usecase.go`, `product_repo.go`; Flutter `product` and `home` |
@@ -133,6 +135,8 @@ Route sources:
 | `/support`, `/refund-requests` | Customer service and refund requests |
 | `/profile`, `/seller-apply` | Account editing and seller application |
 | `/change-password` | Signed-in password change (typed route, opened from profile) |
+| `/forgot-password` | Signed-out password reset with an emailed code (typed route from login; allowed without a session) |
+| `/verify-email` | Signed-in email verification (typed route from profile and seller application) |
 | `/addresses`, `/addresses/form` | Address book and create/edit form (`id` query); typed routes opened from profile and checkout |
 | `/seller`, `/seller/product`, `/seller/profile` | Seller dashboard, product create/edit (`id` query), storefront editor |
 | `/admin` | Flutter admin dashboard |
@@ -159,6 +163,7 @@ This groups the registered surface without replacing request/response schemas.
 | Access | Methods and paths | Purpose |
 | --- | --- | --- |
 | Public/token exchange | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout` | Accounts and refresh lifecycle |
+| Public | `POST /auth/password/forgot` (always 202), `/auth/password/reset` | Emailed-code password reset |
 | Provider verification | `POST /payments/stripe/webhook` | Signature-verified payment/refund delivery |
 | Authenticated, mock provider only | `POST /payments/mock/confirm` | Explicit development payment confirmation |
 | Public | `GET /products`, `/products/{id}`, `/products/{id}/reviews` | Catalog, detail and reviews |
@@ -166,7 +171,7 @@ This groups the registered surface without replacing request/response schemas.
 | Approved seller | `POST /products`; `PUT`, `DELETE /products/{id}` | Own product mutations |
 | Public | `GET /sellers`, `/sellers/{seller}`, `/sellers/{seller}/products`, `/sellers/{seller}/vouchers` | Shop discovery and public projections |
 | Authenticated | `GET /sellers/{seller}/follow-status`; `PUT`, `DELETE /sellers/{seller}/follow`; `PATCH /sellers/{seller}/follow/notifications` | Follow state and notification preference |
-| Authenticated | `GET`, `PUT /users/me`; `PUT /users/me/password`; `POST /users/seller-apply`; `GET /users/me/followed-sellers` | Account, password change and following |
+| Authenticated | `GET`, `PUT /users/me`; `PUT /users/me/password`; `POST /users/me/email/verification`, `/users/me/email/verify`; `POST /users/seller-apply` (verified email required); `GET /users/me/followed-sellers` | Account, password change, email verification and following |
 | Authenticated | `GET`, `POST /users/me/addresses`; `PUT`, `DELETE /users/me/addresses/{id}`; `PUT /users/me/addresses/{id}/default` | Address book |
 | Admin | `POST /users/seller-approve/{id}` | Additional seller approval route |
 | Authenticated | `GET /cart`; `POST /cart/add`; `PUT /cart/update`; `DELETE /cart/remove/{product_id}`, `/cart/clear` | Cart |
@@ -252,12 +257,13 @@ The owning source is
 [`migrate.go`](../backend/internal/adapter/mongodb/db/migrate.go) and the
 [`MongoDB repositories`](../backend/internal/adapter/mongodb/repository/).
 Startup applies the ordered ledger and records versions in `schema_migrations`.
-The source currently declares versions **1-17**; this inventory does not assert
+The source currently declares versions **1-18**; this inventory does not assert
 which versions an arbitrary running database has applied.
 
 | Collections | Stored responsibility |
 | --- | --- |
-| `users`, `refresh_tokens` | Accounts, approval/ban state, embedded address book and hashed refresh records |
+| `users`, `refresh_tokens` | Accounts, approval/ban state, embedded address book, email verification and hashed refresh records |
+| `account_codes` | Emailed one-time code HMACs with attempt counts and expiry |
 | `products`, `product_sales_projection_events` | Catalog/variants/counters and sales projection deduplication |
 | `carts`, `checkout_requests`, `orders` | Cart lines, durable checkout/idempotency/payment state and seller-grouped orders |
 | `stock_reservations`, `inventory_movements` | Stock hold lifecycle and immutable reserve/release/commit history |
@@ -278,6 +284,7 @@ which versions an arbitrary running database has applied.
 | 12-13 | Stock reservations, payment event idempotency, checkout visibility and movement ledger |
 | 14-16 | Provider refunds, leased reconciliation, optimized refund claim index |
 | 17 | Convert each legacy free-text `address` into the first default address-book entry (idempotent) |
+| 18 | `account_codes`: unique (user_id, purpose) and TTL on `expires_at` |
 
 Important invariants include unique provider receipts, one movement per
 `(reservation_id, type)`, and unique provider/refund association. The v16 claim
@@ -295,8 +302,10 @@ retention, a 15-second reservation sweep, 2160-hour payment-event retention, and
 configuration defaults, not measurements of a running service.
 
 Production checks reject demo seeding/mock payments and require a strong JWT
-secret, Stripe credentials/webhook secret, trace endpoint, real HTTPS marketplace
-and CORS origins, and Android/Apple association identities. Firebase activation,
+secret, Stripe credentials/webhook secret, trace endpoint, SMTP email
+(`EMAIL_PROVIDER=smtp`, `SMTP_HOST`, a real `EMAIL_FROM`; the development `log`
+provider would put live codes in logs), real HTTPS marketplace and CORS origins,
+and Android/Apple association identities. Firebase activation,
 signing and release identities require deployment configuration. Normal API port
 is 8080, host MongoDB port 27018, backend integration MongoDB port 27019, and
 shared client E2E API port 18080. See the README for Compose versus host Mongo URI.

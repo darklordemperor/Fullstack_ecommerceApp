@@ -23,6 +23,30 @@ type UserRepository interface {
 	// UpdatePassword stores a new password hash and when it changed. It
 	// returns ErrNotFound when the user does not exist.
 	UpdatePassword(ctx context.Context, id model.ID, passwordHash string, changedAt time.Time) error
+	// MarkEmailVerified records that the user proved control of their email.
+	MarkEmailVerified(ctx context.Context, id model.ID, verifiedAt time.Time) error
+}
+
+// AccountCodeRepository stores emailed one-time codes, one per user and
+// purpose. Guesses are bounded by ClaimAttempt, which counts an attempt
+// atomically before the code is compared, so concurrent guesses cannot
+// exceed the limit; Consume deletes the code so it works only once.
+type AccountCodeRepository interface {
+	// Replace stores a new code for the user and purpose, discarding any
+	// previous one and its attempt count.
+	Replace(ctx context.Context, code *model.AccountCode) error
+	Find(ctx context.Context, userID model.ID, purpose string) (*model.AccountCode, error)
+	// ClaimAttempt counts one attempt while the code is unexpired and under
+	// maxAttempts. It returns false when the code is expired, used up or gone.
+	ClaimAttempt(ctx context.Context, id model.ID, maxAttempts int, now time.Time) (bool, error)
+	// Consume deletes the code; false means another request already used it.
+	Consume(ctx context.Context, id model.ID) (bool, error)
+}
+
+// EmailSender delivers transactional email (SMTP in production, a logger in
+// development).
+type EmailSender interface {
+	Send(ctx context.Context, message model.EmailMessage) error
 }
 
 // AddressBookRepository persists the address book embedded in a user record.

@@ -320,7 +320,7 @@ Checkbox(onChanged: (v) => onSelectAll(v ?? false))  // ⬆️ event ขึ้�
 - **3 ระดับ**: unit (logic ล้วน) / widget (pump + interact) / integration (เครื่องจริงทั้ง flow)
 - เทส provider: `ProviderContainer` + `overrides: [repoProvider.overrideWithValue(fake)]` — ไม่ยิง network จริง
 - ยึด pattern: ทุก state transition มีเทสทั้ง success และ failure path (เช่น optimistic update ต้องเทสว่า rollback จริง)
-- มี `integration_test` และ GitHub Actions แล้ว; local full Flutter suite ล่าสุดผ่าน 205 tests
+- มี `integration_test` และ GitHub Actions แล้ว; local full Flutter suite ล่าสุด (2026-11-30) ผ่าน 235 tests และ deterministic journey
 - Android CI ปัจจุบันรัน real-backend authentication บน API 35; full shopping ภาษาไทย/font scale 2.0 รันและผ่านบน local API 36
 - Golden baselines และ external Stripe/refund journey ยังไม่ใช่หลักฐานที่ยืนยันในรอบนี้
 

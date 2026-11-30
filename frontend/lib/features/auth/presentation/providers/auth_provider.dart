@@ -87,6 +87,8 @@ class Auth extends _$Auth {
   GetCurrentUserUseCase get _getCurrentUser => GetCurrentUserUseCase(_repository);
   UpdateProfileUseCase get _updateProfile => UpdateProfileUseCase(_repository);
   ChangePasswordUseCase get _changePassword => ChangePasswordUseCase(_repository);
+  ResetPasswordUseCase get _resetPassword => ResetPasswordUseCase(_repository);
+  VerifyEmailUseCase get _verifyEmail => VerifyEmailUseCase(_repository);
 
   @override
   AuthState build() {
@@ -224,6 +226,25 @@ class Auth extends _$Auth {
     if (!ref.mounted) return;
     state = Authenticated(result.user);
     unawaited(AnalyticsLog.event('password_change'));
+  }
+
+  /// Emails a password reset code. Session state is unchanged: the user is
+  /// signed out while recovering access.
+  Future<void> requestPasswordReset(String email) => _resetPassword.requestCode(email);
+
+  /// Sets a new password with the emailed code. Every session is ended
+  /// server-side; the user signs in afterwards.
+  Future<void> resetPassword(String email, String code, String newPassword) =>
+      _resetPassword(email, code, newPassword);
+
+  /// Emails a verification code to the signed-in user.
+  Future<void> requestEmailVerification() => _verifyEmail.requestCode();
+
+  /// Confirms the email and keeps the session with the updated user.
+  Future<void> verifyEmail(String code) async {
+    final user = await _verifyEmail(code);
+    if (!ref.mounted) return;
+    state = Authenticated(user);
   }
 
   Future<void> logout({String? message}) async {

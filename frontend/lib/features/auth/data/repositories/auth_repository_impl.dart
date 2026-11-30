@@ -79,6 +79,33 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<void> requestPasswordReset(String email) async {
+    await _dio.post<Object?>('/auth/password/forgot', data: {'email': email.trim()});
+  }
+
+  @override
+  Future<void> resetPassword(String email, String code, String newPassword) async {
+    await _dio.post<Object?>(
+      '/auth/password/reset',
+      data: {'email': email.trim(), 'code': code.trim(), 'new_password': newPassword},
+    );
+  }
+
+  @override
+  Future<void> requestEmailVerification() async {
+    await _dio.post<Object?>('/users/me/email/verification');
+  }
+
+  @override
+  Future<UserModel> verifyEmail(String code) async {
+    final response = await _dio.post<Object?>(
+      '/users/me/email/verify',
+      data: {'code': code.trim()},
+    );
+    return UserModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+  }
+
+  @override
   Future<void> logout(String refreshToken) async {
     await _dio.post<Object?>('/auth/logout', data: {'refresh_token': refreshToken});
   }

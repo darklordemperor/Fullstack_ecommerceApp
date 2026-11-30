@@ -101,7 +101,7 @@ flutter test --exclude-tags integration
 flutter test --tags integration --exclude-tags real-backend
 ~~~
 
-The latest full local `flutter test` run passed 205 tests, including the
+The latest full local `flutter test` run (2026-11-30) passed 235 tests, plus the
 deterministic journey. Layout checks include 24 product/cart/catalog scenarios,
 84 remaining-screen scenarios, a contrast check and localized stock errors.
 Native API 36 Android verification separately passed English auth and Thai

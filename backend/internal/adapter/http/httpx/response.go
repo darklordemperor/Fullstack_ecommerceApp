@@ -29,6 +29,8 @@ const (
 	// CodeDeliveryAddressRequired tells clients to send the customer to the
 	// address book instead of showing a generic checkout failure.
 	CodeDeliveryAddressRequired = "delivery_address_required"
+	// CodeEmailNotVerified asks clients to run email verification first.
+	CodeEmailNotVerified = "email_not_verified"
 )
 
 // Error writes a consistent single-message error response.

@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
@@ -43,6 +44,7 @@ type integrationServer struct {
 	client   *http.Client
 	database *mongo.Database
 	workers  []func(context.Context)
+	emails   *emailRecorder
 }
 
 type apiEnvelope struct {
@@ -1374,7 +1376,8 @@ func newIntegrationServerWithConfig(
 	if configure != nil {
 		configure(&cfg)
 	}
-	application, err := app.New(cfg, mongoDB)
+	emails := &emailRecorder{}
+	application, err := app.New(cfg, mongoDB, app.WithEmailSender(emails))
 	if err != nil {
 		t.Fatalf("build integration application: %v", err)
 	}
@@ -1385,6 +1388,7 @@ func newIntegrationServerWithConfig(
 		client:   &http.Client{Timeout: 15 * time.Second},
 		database: mongoDB.Database,
 		workers:  application.Workers,
+		emails:   emails,
 	}
 }
 
@@ -1848,4 +1852,145 @@ func TestAddressBookCheckoutSnapshotAndLegacyProfileSync(t *testing.T) {
 	foreign := server.request(t, http.MethodDelete, "/api/v1/users/me/addresses/"+home.ID.Hex(),
 		other.Token, "", nil)
 	requireError(t, foreign, http.StatusNotFound, "not_found")
+}
+
+// emailRecorder captures outbound email so tests can read emailed codes.
+type emailRecorder struct {
+	mu   sync.Mutex
+	sent []model.EmailMessage
+}
+
+func (r *emailRecorder) Send(_ context.Context, message model.EmailMessage) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.sent = append(r.sent, message)
+	return nil
+}
+
+func (r *emailRecorder) count(to string) int {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	count := 0
+	for _, message := range r.sent {
+		if message.To == to {
+			count++
+		}
+	}
+	return count
+}
+
+// latestCode returns the 6-digit code from the newest email to the address.
+func (r *emailRecorder) latestCode(t *testing.T, to string) string {
+	t.Helper()
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for i := len(r.sent) - 1; i >= 0; i-- {
+		if r.sent[i].To == to {
+			if code := regexp.MustCompile(`\b[0-9]{6}\b`).FindString(r.sent[i].Text); code != "" {
+				return code
+			}
+		}
+	}
+	t.Fatalf("no emailed code for %s", to)
+	return ""
+}
+
+func TestEmailedCodesResetPasswordAndVerifyEmail(t *testing.T) {
+	server := newIntegrationServer(t)
+	const email = "emailed.codes@example.com"
+	registerCustomer(t, server, email)
+	oldSession := login(t, server, email, testPassword)
+
+	// The response is the same whether or not an account exists.
+	unknown := server.request(t, http.MethodPost, "/api/v1/auth/password/forgot", "", "", map[string]any{
+		"email": "nobody.here@example.com",
+	})
+	requireSuccess(t, unknown, http.StatusAccepted)
+	forgot := server.request(t, http.MethodPost, "/api/v1/auth/password/forgot", "", "", map[string]any{
+		"email": email,
+	})
+	requireSuccess(t, forgot, http.StatusAccepted)
+	if server.emails.count("nobody.here@example.com") != 0 || server.emails.count(email) != 1 {
+		t.Fatal("only the existing account should receive a reset email")
+	}
+	code := server.emails.latestCode(t, email)
+	wrong := "000000"
+	if code == wrong {
+		wrong = "111111"
+	}
+
+	badCode := server.request(t, http.MethodPost, "/api/v1/auth/password/reset", "", "", map[string]any{
+		"email": email, "code": wrong, "new_password": "N3w-Password",
+	})
+	requireError(t, badCode, http.StatusBadRequest, "validation_error")
+	weak := server.request(t, http.MethodPost, "/api/v1/auth/password/reset", "", "", map[string]any{
+		"email": email, "code": code, "new_password": "short",
+	})
+	requireError(t, weak, http.StatusBadRequest, "validation_error")
+	reset := server.request(t, http.MethodPost, "/api/v1/auth/password/reset", "", "", map[string]any{
+		"email": email, "code": code, "new_password": "N3w-Password",
+	})
+	requireSuccess(t, reset, http.StatusOK)
+	reused := server.request(t, http.MethodPost, "/api/v1/auth/password/reset", "", "", map[string]any{
+		"email": email, "code": code, "new_password": "An0ther-Pass",
+	})
+	requireError(t, reused, http.StatusBadRequest, "validation_error")
+
+	staleRefresh := server.request(t, http.MethodPost, "/api/v1/auth/refresh", "", "", map[string]any{
+		"refresh_token": oldSession.RefreshToken,
+	})
+	requireError(t, staleRefresh, http.StatusUnauthorized, "unauthorized")
+	renewed := login(t, server, email, "N3w-Password")
+	if !renewed.User.EmailVerified {
+		t.Fatal("a completed reset should mark the email verified")
+	}
+
+	// Email verification gates seller applications.
+	const sellerEmail = "verify.me@example.com"
+	registerCustomer(t, server, sellerEmail)
+	applicant := login(t, server, sellerEmail, testPassword)
+	application := map[string]any{"shop_name": "Verified Shop", "shop_location": "Bangkok", "tax_payer_number": "1234567890"}
+	blocked := server.request(t, http.MethodPost, "/api/v1/users/seller-apply", applicant.Token, "", application)
+	requireError(t, blocked, http.StatusForbidden, "email_not_verified")
+
+	sent := server.request(t, http.MethodPost, "/api/v1/users/me/email/verification", applicant.Token, "", nil)
+	requireSuccess(t, sent, http.StatusAccepted)
+	tooSoon := server.request(t, http.MethodPost, "/api/v1/users/me/email/verification", applicant.Token, "", nil)
+	requireError(t, tooSoon, http.StatusTooManyRequests, "rate_limited")
+
+	// After the cooldown, a resend replaces the stored code in place (the
+	// upsert keeps the document's _id) and the previous code stops working.
+	firstCode := server.emails.latestCode(t, sellerEmail)
+	if _, err := server.database.Collection("account_codes").UpdateMany(
+		t.Context(), bson.M{}, bson.M{"$set": bson.M{"created_at": time.Now().Add(-2 * time.Minute)}},
+	); err != nil {
+		t.Fatalf("age stored codes: %v", err)
+	}
+	resent := server.request(t, http.MethodPost, "/api/v1/users/me/email/verification", applicant.Token, "", nil)
+	requireSuccess(t, resent, http.StatusAccepted)
+	secondCode := server.emails.latestCode(t, sellerEmail)
+	stored, err := server.database.Collection("account_codes").CountDocuments(
+		t.Context(), bson.M{"purpose": model.AccountCodeEmailVerification},
+	)
+	if err != nil || stored != 1 {
+		t.Fatalf("expected one stored verification code, got %d (%v)", stored, err)
+	}
+	if secondCode != firstCode {
+		stale := server.request(t, http.MethodPost, "/api/v1/users/me/email/verify", applicant.Token, "", map[string]any{
+			"code": firstCode,
+		})
+		requireError(t, stale, http.StatusBadRequest, "validation_error")
+	}
+	verified := server.request(t, http.MethodPost, "/api/v1/users/me/email/verify", applicant.Token, "", map[string]any{
+		"code": secondCode,
+	})
+	requireSuccess(t, verified, http.StatusOK)
+	assertSensitiveFieldsAbsent(t, verified.Data)
+	var user model.User
+	decodeJSON(t, verified.Data, &user)
+	if !user.EmailVerified {
+		t.Fatalf("verify should return the verified user: %s", verified.Data)
+	}
+	allowed := server.request(t, http.MethodPost, "/api/v1/users/seller-apply", applicant.Token, "", application)
+	requireSuccess(t, allowed, http.StatusOK)
 }

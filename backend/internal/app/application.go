@@ -6,6 +6,7 @@ import (
 	"os"
 	"time"
 
+	"ecommerce/backend/internal/adapter/email"
 	"ecommerce/backend/internal/adapter/http/handler"
 	"ecommerce/backend/internal/adapter/http/middleware"
 	"ecommerce/backend/internal/adapter/mongodb/db"
@@ -28,11 +29,34 @@ type Application struct {
 	Workers []func(context.Context)
 }
 
+// Option adjusts the dependency graph built by New; tests use it to observe
+// outbound side effects.
+type Option func(*options)
+
+type options struct {
+	emailSender domain.EmailSender
+}
+
+// WithEmailSender replaces the configured email adapter, for example with a
+// recorder in integration tests that need to read emailed codes.
+func WithEmailSender(sender domain.EmailSender) Option {
+	return func(o *options) { o.emailSender = sender }
+}
+
 // New builds the production dependency graph around an established MongoDB
 // connection. Database connection, migrations, process signals, and shutdown
 // remain owned by Run so callers can control those lifecycle boundaries.
-func New(cfg config.Config, mongoDB *db.Mongo) (*Application, error) {
+func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, error) {
+	var built options
+	for _, opt := range opts {
+		opt(&built)
+	}
+	emailSender := built.emailSender
+	if emailSender == nil {
+		emailSender = newEmailSender(cfg)
+	}
 	userRepo := repository.NewUserRepository(mongoDB.Database)
+	accountCodeRepo := repository.NewAccountCodeRepository(mongoDB.Database)
 	productRepo := repository.NewProductRepository(mongoDB.Database)
 	cartRepo := repository.NewCartRepository(mongoDB.Database)
 	orderRepo := repository.NewOrderRepository(mongoDB.Database)
@@ -127,6 +151,9 @@ func New(cfg config.Config, mongoDB *db.Mongo) (*Application, error) {
 		tokenIssuer,
 		cfg.AccessTokenTTL,
 		cfg.RefreshTokenTTL,
+	))
+	accountHandler := handler.NewAccountHandler(usecase.NewAccountUsecase(
+		userRepo, accountCodeRepo, refreshTokenRepo, emailSender, cfg.JWTSecret,
 	))
 	addressUsecase := usecase.NewAddressUsecase(userRepo, userRepo)
 	addressHandler := handler.NewAddressHandler(addressUsecase)
@@ -226,6 +253,7 @@ func New(cfg config.Config, mongoDB *db.Mongo) (*Application, error) {
 		auth:            authHandler,
 		user:            userHandler,
 		address:         addressHandler,
+		account:         accountHandler,
 		product:         productHandler,
 		cart:            cartHandler,
 		payment:         paymentHandler,
@@ -279,6 +307,7 @@ type routeHandlers struct {
 	auth            *handler.AuthHandler
 	user            *handler.UserHandler
 	address         *handler.AddressHandler
+	account         *handler.AccountHandler
 	product         *handler.ProductHandler
 	cart            *handler.CartHandler
 	payment         *handler.PaymentHandler
@@ -325,6 +354,8 @@ func registerRoutes(
 	auth.POST("/login", h.auth.Login)
 	auth.POST("/refresh", h.auth.Refresh)
 	auth.POST("/logout", h.auth.Logout)
+	auth.POST("/password/forgot", h.account.ForgotPassword)
+	auth.POST("/password/reset", h.account.ResetPassword)
 	api.POST("/payments/stripe/webhook", h.payment.StripeWebhook)
 	api.POST(
 		"/payments/mock/confirm",
@@ -336,6 +367,8 @@ func registerRoutes(
 	users.GET("/me", h.user.Me)
 	users.PUT("/me", h.user.UpdateMe)
 	users.PUT("/me/password", h.auth.ChangePassword)
+	users.POST("/me/email/verification", h.account.RequestEmailVerification)
+	users.POST("/me/email/verify", h.account.VerifyEmail)
 	users.GET("/me/addresses", h.address.List)
 	users.POST("/me/addresses", h.address.Create)
 	users.PUT("/me/addresses/:id", h.address.Update)
@@ -498,4 +531,17 @@ func registerRoutes(
 	admin.GET("/refund-requests", h.refund.AdminRequests)
 	admin.PUT("/refund-requests/:id", h.refund.Resolve)
 	admin.POST("/refund-requests/:id/reconcile", h.refund.Reconcile)
+}
+
+// newEmailSender picks the configured adapter. Config validation already
+// rejects unknown providers and the log provider in production.
+func newEmailSender(cfg config.Config) domain.EmailSender {
+	if cfg.EmailProvider == "smtp" {
+		return &email.SMTPSender{
+			Host: cfg.SMTPHost, Port: cfg.SMTPPort,
+			Username: cfg.SMTPUsername, Password: cfg.SMTPPassword,
+			From: cfg.EmailFrom,
+		}
+	}
+	return email.LogSender{}
 }

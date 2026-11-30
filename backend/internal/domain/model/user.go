@@ -29,6 +29,10 @@ type User struct {
 	// served only by the address-book endpoints, never with the user record.
 	// Address above mirrors the default entry for older clients.
 	Addresses []Address `json:"-"`
+	// EmailVerified is set after the user enters a code sent to Email (or
+	// resets their password by email). Seller applications require it.
+	EmailVerified   bool       `json:"email_verified"`
+	EmailVerifiedAt *time.Time `json:"-"`
 }
 
 // ChangePasswordRequest is an authenticated user's own password change.

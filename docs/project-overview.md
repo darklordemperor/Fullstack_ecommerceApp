@@ -1,9 +1,10 @@
 # Project purpose, structure, and current status
 
-Verified local snapshot: **2026-11-07 (Asia/Bangkok)**.
+Verified local snapshot: **2026-11-07 (Asia/Bangkok)**, with the password-change
+and address-book update verified on **2026-11-30**.
 Repository: `C:/projects/Fullstack_ecommerceApp`.
-Branch: `main`. Latest local commit: `e4a95ff`. Android shopping fixes/tests and
-the current documentation refresh are still uncommitted.
+Branch: `main`. Latest local commits: `9d2bb04` (Android shopping verification and
+UI fixes) and `96c0be3` (password change and address book); not pushed.
 
 This guide records the implemented project and previously recorded local checks.
 The documentation review on 2026-11-07 inspected current source; the earlier
@@ -180,7 +181,10 @@ to the server. Flutter token persistence uses secure storage.
 `backend/.env` is local and ignored. Environment templates contain placeholders.
 The development template's host Mongo URI must be changed to the Compose service
 address when running the API inside Docker.
-Production configuration rejects mock payments and requires production settings.
+Production configuration rejects mock payments and requires production settings,
+including SMTP account email (`EMAIL_PROVIDER=smtp`, `SMTP_HOST`, `SMTP_PORT`,
+a real `EMAIL_FROM`); the development `log` email provider is rejected because
+it writes live reset and verification codes to the API log.
 Firebase telemetry is opt-in and requires platform identifiers.
 Deep-link release configuration needs real domains, app identities and certificates.
 Android release signing requires a private keystore supplied outside Git.
@@ -219,9 +223,41 @@ this documentation-only refresh.
 | Angular browser smoke | Six intercepted-response browser tests passed, including five responsive viewport cases; one opt-in real-backend test skipped in that run |
 | Angular real backend | Chromium login, persisted user-ban update, cleanup/unban and logout passed |
 | Compose | Root, backend integration, and shared E2E configurations validated |
-| Git | Seven implementation commits plus `02fa3a0` (Flutter UI), `50735da` (Angular UI), and `e4a95ff` (documentation); Android follow-up remains uncommitted; no push performed |
+| Git | Seven implementation commits plus `02fa3a0` (Flutter UI), `50735da` (Angular UI), and `e4a95ff` (documentation); the Android follow-up was later committed as `9d2bb04`; no push performed |
 
 The backend integration script creates and cleans its isolated database service.
+
+### Password change and address book — 2026-11-30
+
+Committed as `96c0be3` on top of `9d2bb04`. These checks ran for that work:
+
+| Area | Result and scope |
+| --- | --- |
+| Go | gofmt, `go vet` (default and `integration` tags), build and unit tests passed |
+| MongoDB integration | Full build-tagged suite passed on a disposable replica set, including password change ending other sessions, address-book CRUD with checkout snapshots and legacy profile sync, and migration v17 run twice |
+| OpenAPI | YAML parsed and every `$ref` resolved; no OpenAPI linter is installed locally |
+| Flutter | `dart analyze`: no issues; 225 tests passed; the deterministic customer journey asserts checkout sends the default `address_id` |
+| Android commit alone | `9d2bb04` was checked in a separate worktree: `dart analyze` clean, 204 tests plus the journey passed |
+
+Not run for this work: native Android shopping (seeded users exercise the
+legacy-address checkout path, which has no native evidence yet), Angular suites
+(no Angular code changed) and any remote CI.
+
+### Emailed codes: password reset and email verification — 2026-11-30
+
+Uncommitted at the time of writing. Customers can reset a forgotten password
+and verify their email with 6-digit emailed codes; seller applications require
+a verified email.
+
+| Area | Result and scope |
+| --- | --- |
+| Go | Unit tests for the account use case (single use, 5-attempt limit, expiry, resend cooldown, no account disclosure), config checks and the SMTP adapter against an in-process SMTP server |
+| MongoDB integration | Full suite passed, including reset ending other sessions, verification gating seller applications, the 429 resend cooldown and a resend replacing the stored code (migration v18 indexes) |
+| OpenAPI | YAML parsed and every `$ref` resolved |
+| Flutter | `dart analyze`: no issues; 235 tests plus the deterministic journey, including the forgot-password and verify-email screens at 320 px in Thai at 200% text |
+
+Not verified: delivery through a real SMTP provider, native Android runs of
+these screens, and any remote CI.
 
 ### Responsive UI verification
 

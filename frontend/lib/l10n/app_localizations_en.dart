@@ -13,6 +13,82 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not enough stock is available. Reduce the quantity and try again.';
 
   @override
+  String get forgotPasswordLink => 'Forgot password?';
+
+  @override
+  String get forgotPasswordTitle => 'Reset password';
+
+  @override
+  String get forgotPasswordIntro => 'Enter your account email and we will send a 6-digit code.';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get emailInvalid => 'Enter a valid email';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get resendCode => 'Resend code';
+
+  @override
+  String resendCodeIn(int seconds) {
+    return 'Resend in ${seconds}s';
+  }
+
+  @override
+  String codeSentTo(String email) {
+    return 'If an account uses $email, a code is on its way. It expires in 10 minutes.';
+  }
+
+  @override
+  String get codeLabel => '6-digit code';
+
+  @override
+  String get codeInvalid => 'Enter the 6-digit code';
+
+  @override
+  String get codeIncorrect => 'The code is wrong or has expired. Request a new one if needed.';
+
+  @override
+  String get codeRecentlySent =>
+      'A code was sent recently. Wait a minute before requesting another.';
+
+  @override
+  String get changeEmail => 'Use a different email';
+
+  @override
+  String get passwordResetDone => 'Password reset. Sign in with your new password.';
+
+  @override
+  String get verifyEmailTitle => 'Verify email';
+
+  @override
+  String verifyEmailIntro(String email) {
+    return 'We will send a 6-digit code to $email.';
+  }
+
+  @override
+  String get verifyEmailSent => 'Code sent. Check your inbox.';
+
+  @override
+  String get verifyEmailSubmit => 'Verify';
+
+  @override
+  String get emailVerifiedDone => 'Email verified';
+
+  @override
+  String get emailNotVerified => 'Email not verified';
+
+  @override
+  String get verifyEmailAction => 'Verify now';
+
+  @override
+  String get sellerApplyNeedsVerifiedEmail => 'Verify your email before applying as a seller.';
+
+  @override
   String get addressBookTitle => 'Delivery addresses';
 
   @override

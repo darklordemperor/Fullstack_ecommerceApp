@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/network/api_error_reference.dart';
 import 'package:ecommerce_frontend/core/router/app_router.dart';
+import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
@@ -120,7 +122,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           tr(ref, 'Required', 'จำเป็นต้องกรอก'),
                         ),
                       ),
-                      AppSpace.gapLg,
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton(
+                          key: AppWidgetKeys.loginForgotPasswordButton,
+                          onPressed: () => ForgotPasswordRoute(
+                            email: email.text.trim().isEmpty ? null : email.text.trim(),
+                          ).push<void>(context),
+                          child: Text(context.l10n.forgotPasswordLink),
+                        ),
+                      ),
+                      AppSpace.gapSm,
                       ElevatedButton(
                         key: AppWidgetKeys.loginSubmitButton,
                         onPressed: loading ? null : submit,

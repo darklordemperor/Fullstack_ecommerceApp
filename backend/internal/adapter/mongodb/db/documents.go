@@ -35,6 +35,18 @@ type userDocument struct {
 
 	PasswordChangedAt *time.Time      `bson:"password_changed_at,omitempty"`
 	Addresses         []model.Address `bson:"addresses,omitempty"`
+	EmailVerified     bool            `bson:"email_verified,omitempty"`
+	EmailVerifiedAt   *time.Time      `bson:"email_verified_at,omitempty"`
+}
+
+type accountCodeDocument struct {
+	ID        model.ID  `bson:"_id,omitempty"`
+	UserID    model.ID  `bson:"user_id"`
+	Purpose   string    `bson:"purpose"`
+	CodeHash  string    `bson:"code_hash"`
+	Attempts  int       `bson:"attempts"`
+	ExpiresAt time.Time `bson:"expires_at"`
+	CreatedAt time.Time `bson:"created_at"`
 }
 
 // addressDocument is an embedded address-book entry. NeedsReview is derived
@@ -449,6 +461,7 @@ func registerDocumentCodecs(registry *bson.Registry) {
 		address.NeedsReview = !address.Complete()
 		return address
 	})
+	registerDocumentCodec(registry, func(value model.AccountCode) accountCodeDocument { return accountCodeDocument(value) }, func(value accountCodeDocument) model.AccountCode { return model.AccountCode(value) })
 	registerDocumentCodec(registry, func(value model.ShippingAddress) shippingAddressDocument {
 		return shippingAddressDocument(value)
 	}, func(value shippingAddressDocument) model.ShippingAddress {

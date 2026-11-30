@@ -40,7 +40,7 @@ final class CheckoutFlowProvider extends $NotifierProvider<CheckoutFlow, Checkou
   }
 }
 
-String _$checkoutFlowHash() => r'3c61f860db29837229be1b291f20e4075e160ad4';
+String _$checkoutFlowHash() => r'53ce3417a5aa25e2a0de50b570a39d6a113237ff';
 
 abstract class _$CheckoutFlow extends $Notifier<CheckoutFlowState> {
   CheckoutFlowState build();

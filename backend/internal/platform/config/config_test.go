@@ -34,6 +34,10 @@ func TestProductionProblemsAcceptsStrongSecret(t *testing.T) {
 		AndroidAppID:              "com.acme.shop",
 		AndroidSHA256Fingerprints: []string{strings.TrimSuffix(strings.Repeat("AA:", 32), ":")},
 		AppleAppID:                "A1B2C3D4E5.com.acme.shop",
+		EmailProvider:             "smtp",
+		SMTPHost:                  "smtp.acme.co.th",
+		SMTPPort:                  587,
+		EmailFrom:                 "Acme Shop <no-reply@acme.co.th>",
 	}
 	if problems := cfg.productionProblems(); len(problems) != 0 {
 		t.Fatalf("expected a strong secret to pass, got %v", problems)
@@ -123,5 +127,29 @@ func TestLoadReadsInventoryLifecycleDurations(t *testing.T) {
 		cfg.ReservationSweepInterval != 5*time.Second ||
 		cfg.PaymentEventRetention != 7*24*time.Hour {
 		t.Fatalf("unexpected configured inventory lifecycle: %+v", cfg)
+	}
+}
+
+func TestProductionProblemsRequireSMTPEmail(t *testing.T) {
+	tests := []struct {
+		name  string
+		cfg   Config
+		match string
+	}{
+		{name: "log provider", cfg: Config{AppEnv: "prod", EmailProvider: "log"}, match: "EMAIL_PROVIDER must be smtp"},
+		{name: "missing host", cfg: Config{AppEnv: "prod", EmailProvider: "smtp", SMTPPort: 587}, match: "SMTP_HOST and SMTP_PORT"},
+		{
+			name:  "localhost sender",
+			cfg:   Config{AppEnv: "prod", EmailProvider: "smtp", SMTPHost: "smtp.acme.co.th", SMTPPort: 587, EmailFrom: "Shop <no-reply@localhost>"},
+			match: "EMAIL_FROM must be a real sender",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			problems := strings.Join(tt.cfg.productionProblems(), "; ")
+			if !strings.Contains(problems, tt.match) {
+				t.Fatalf("expected %q in %q", tt.match, problems)
+			}
+		})
 	}
 }

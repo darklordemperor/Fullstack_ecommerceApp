@@ -64,8 +64,17 @@ func (u *UserUsecase) UpdateProfile(ctx context.Context, id model.ID, req model.
 	return u.Profile(ctx, id)
 }
 
-// ApplySeller records a seller application (status becomes "pending").
+// ApplySeller records a seller application (status becomes "pending"). A
+// seller account is reached by email for orders and payouts, so the address
+// must be verified first.
 func (u *UserUsecase) ApplySeller(ctx context.Context, id model.ID, req model.SellerApplyRequest) error {
+	user, err := u.Profile(ctx, id)
+	if err != nil {
+		return err
+	}
+	if !user.EmailVerified {
+		return domain.ErrEmailNotVerified
+	}
 	return u.users.ApplySeller(ctx, id, req)
 }
 

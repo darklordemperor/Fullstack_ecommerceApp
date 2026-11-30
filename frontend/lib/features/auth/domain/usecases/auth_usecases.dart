@@ -45,6 +45,27 @@ class ChangePasswordUseCase {
       _repository.changePassword(currentPassword, newPassword);
 }
 
+/// Signed-out password recovery with an emailed code.
+class ResetPasswordUseCase {
+  const ResetPasswordUseCase(this._repository);
+  final AuthRepository _repository;
+
+  Future<void> requestCode(String email) => _repository.requestPasswordReset(email);
+
+  Future<void> call(String email, String code, String newPassword) =>
+      _repository.resetPassword(email, code, newPassword);
+}
+
+/// Email verification for the signed-in user.
+class VerifyEmailUseCase {
+  const VerifyEmailUseCase(this._repository);
+  final AuthRepository _repository;
+
+  Future<void> requestCode() => _repository.requestEmailVerification();
+
+  Future<UserModel> call(String code) => _repository.verifyEmail(code);
+}
+
 /// Persists profile edits and returns the updated user.
 class UpdateProfileUseCase {
   const UpdateProfileUseCase(this._repository);

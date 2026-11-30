@@ -1,4 +1,7 @@
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
@@ -17,6 +20,7 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
   final shop = TextEditingController();
   final location = TextEditingController();
   final tax = TextEditingController();
+  bool _submitting = false;
 
   @override
   void dispose() {
@@ -28,6 +32,8 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // The API requires a verified email before a seller application.
+    final verified = ref.watch(authProvider.select((auth) => auth.user?.emailVerified ?? false));
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(fallback: '/profile'),
@@ -36,6 +42,26 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppSpace.lg),
         children: [
+          if (!verified) ...[
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpace.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(context.l10n.sellerApplyNeedsVerifiedEmail),
+                    AppSpace.gapSm,
+                    FilledButton.tonal(
+                      key: AppWidgetKeys.sellerApplyVerifyEmailButton,
+                      onPressed: () => const VerifyEmailRoute().push<void>(context),
+                      child: Text(context.l10n.verifyEmailAction),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            AppSpace.gapMd,
+          ],
           TextField(
             controller: shop,
             textInputAction: TextInputAction.next,
@@ -66,26 +92,31 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
           ),
           AppSpace.gapLg,
           ElevatedButton(
-            onPressed: () async {
-              await ref
-                  .read(authRepositoryProvider)
-                  .applySeller(shop.text, location.text, tax.text);
-              await ref.read(authProvider.notifier).refreshMe();
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      tr(ref, 'Application submitted', 'ส่งใบสมัครแล้ว'),
-                    ),
-                  ),
-                );
-                context.go('/home');
-              }
-            },
+            onPressed: !verified || _submitting ? null : _submit,
             child: Text(tr(ref, 'Submit', 'ส่งข้อมูล')),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _submit() async {
+    final context = this.context;
+    setState(() => _submitting = true);
+    try {
+      await ref.read(authRepositoryProvider).applySeller(shop.text, location.text, tax.text);
+      await ref.read(authProvider.notifier).refreshMe();
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr(ref, 'Application submitted', 'ส่งใบสมัครแล้ว'))),
+      );
+      context.go('/home');
+    } on Exception catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyError(error))));
+      }
+    } finally {
+      if (context.mounted) setState(() => _submitting = false);
+    }
   }
 }

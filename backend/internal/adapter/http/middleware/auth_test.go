@@ -91,6 +91,8 @@ func (*roleUserRepo) ApplySeller(context.Context, model.ID, model.SellerApplyReq
 }
 func (*roleUserRepo) ApproveSeller(context.Context, model.ID) error { return nil }
 
+func (*roleUserRepo) MarkEmailVerified(context.Context, model.ID, time.Time) error { return nil }
+
 func (*roleUserRepo) UpdatePassword(context.Context, model.ID, string, time.Time) error {
 	return nil
 }

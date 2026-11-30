@@ -493,6 +493,8 @@ func (*sellerUserFake) ApplySeller(
 }
 func (*sellerUserFake) ApproveSeller(context.Context, model.ID) error { return nil }
 
+func (*sellerUserFake) MarkEmailVerified(context.Context, model.ID, time.Time) error { return nil }
+
 func (*sellerUserFake) UpdatePassword(context.Context, model.ID, string, time.Time) error {
 	return nil
 }

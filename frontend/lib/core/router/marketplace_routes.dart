@@ -4,6 +4,8 @@ import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
 import 'package:ecommerce_frontend/features/address/presentation/screens/address_book_screen.dart';
 import 'package:ecommerce_frontend/features/address/presentation/screens/address_form_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/change_password_screen.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/screens/forgot_password_screen.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/screens/verify_email_screen.dart';
 import 'package:ecommerce_frontend/features/order/presentation/screens/order_detail_screen.dart';
 import 'package:ecommerce_frontend/features/order/presentation/screens/orders_screen.dart';
 import 'package:ecommerce_frontend/features/product/presentation/screens/product_detail_screen.dart';
@@ -119,6 +121,34 @@ class AddressFormRoute extends GoRouteData with $AddressFormRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return AddressFormScreen(addressId: id);
+  }
+}
+
+/// Signed-out password recovery with an emailed code; reached from login.
+/// Allowed without a session by the router redirect.
+@TypedGoRoute<ForgotPasswordRoute>(path: forgotPasswordPath)
+class ForgotPasswordRoute extends GoRouteData with $ForgotPasswordRoute {
+  const ForgotPasswordRoute({this.email});
+
+  /// Prefills the email typed on the login screen.
+  final String? email;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return ForgotPasswordScreen(initialEmail: email ?? '');
+  }
+}
+
+const forgotPasswordPath = '/forgot-password';
+
+/// Signed-in email verification; reached from the profile and seller apply.
+@TypedGoRoute<VerifyEmailRoute>(path: '/verify-email')
+class VerifyEmailRoute extends GoRouteData with $VerifyEmailRoute {
+  const VerifyEmailRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const VerifyEmailScreen();
   }
 }
 

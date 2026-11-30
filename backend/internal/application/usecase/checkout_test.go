@@ -681,6 +681,8 @@ func (*checkoutUserRepo) ApplySeller(context.Context, model.ID, model.SellerAppl
 }
 func (*checkoutUserRepo) ApproveSeller(context.Context, model.ID) error { return nil }
 
+func (*checkoutUserRepo) MarkEmailVerified(context.Context, model.ID, time.Time) error { return nil }
+
 func (*checkoutUserRepo) UpdatePassword(context.Context, model.ID, string, time.Time) error {
 	return nil
 }

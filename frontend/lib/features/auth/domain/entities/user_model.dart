@@ -14,6 +14,7 @@ class UserModel {
     this.shopLocation,
     this.taxPayerNumber,
     this.sellerStatus,
+    this.emailVerified = false,
   });
 
   final String id;
@@ -30,6 +31,10 @@ class UserModel {
   final String? shopLocation;
   final String? taxPayerNumber;
   final String? sellerStatus;
+
+  /// Whether the email was confirmed with an emailed code (or a password
+  /// reset). Seller applications require it.
+  final bool emailVerified;
 
   String get fullName => '$name $lastname';
   String get initials =>
@@ -54,5 +59,6 @@ class UserModel {
         shopLocation: json['shop_location'] as String?,
         taxPayerNumber: json['tax_payer_number'] as String?,
         sellerStatus: json['seller_status'] as String?,
+        emailVerified: json['email_verified'] as bool? ?? false,
       );
 }

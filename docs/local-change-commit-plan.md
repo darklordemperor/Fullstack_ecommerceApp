@@ -619,10 +619,25 @@ confirmed that registration fields fit and the submit action is reachable by
 scrolling. Temporary preview services were stopped after verification. No push
 or remote CI run was performed.
 
-## Current pending work — Android verification follow-up
+## Account and address-book commits - 2026-11-30
 
-This section describes the uncommitted working snapshot after `e4a95ff`, rather
-than changing the original seven-commit inventory.
+The user approved two local commits on `main`. Thirteen files contained both the
+pending Android follow-up below and the new work, so the Android-only version of
+each shared file was rebuilt, committed first, and checked on its own in a
+temporary worktree before `main` was moved to it.
+
+| Commit | Scope | Verification |
+| --- | --- | --- |
+| `9d2bb04` | The Android verification follow-up described in the next section | Separate worktree: `dart analyze` clean; 204 tests plus the deterministic journey passed |
+| `96c0be3` | Customer password policy and change, address book API/migration v17, checkout `address_id` and order snapshot, Flutter address and change-password screens, OpenAPI and docs | Go unit and disposable MongoDB integration suites; `dart analyze` clean; 225 Flutter tests plus the journey |
+
+No push or remote CI run was performed.
+
+## Android verification follow-up (committed as `9d2bb04`)
+
+This section described the uncommitted working snapshot after `e4a95ff`, rather
+than changing the original seven-commit inventory. It is kept as the record of
+what `9d2bb04` contains.
 
 - UI fixes cover catalog pagination wrapping, order/history/reservation layout,
   localized stock rejection, stale checkout notifications and drawer dismissal.
@@ -633,9 +648,8 @@ than changing the original seven-commit inventory.
   Android API 36 Thai shopping with native font scale 2.0 and keyboard checks passed.
 - Updated documentation includes the current structure, commands, verification
   boundaries and the [Android run record](android-shopping-verification.md).
-- Review the current Git diff before grouping these changes into new commits.
-  These pending changes have not been committed or pushed. External Stripe/
-  refund tests and a remote CI run are not implied by these results.
+- These changes were committed locally as `9d2bb04` and have not been pushed.
+  External Stripe/refund tests and a remote CI run are not implied by these results.
 
 Current commands use `dart analyze`. Earlier `flutter analyze` commands and
 Docker-unavailable notes above are preserved as historical execution evidence.

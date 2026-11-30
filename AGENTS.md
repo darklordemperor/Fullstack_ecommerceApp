@@ -2,7 +2,7 @@
 
 Current project guide: [docs/project-overview.md](docs/project-overview.md).
 Detailed implementation map: [docs/feature-map.md](docs/feature-map.md).
-Last source/status review: **2026-11-07**.
+Last source/status review: **2026-11-30**.
 
 Use the shared instructions in `D:/agent-context-vault/AGENTS.md` and
 `D:/agent-context-vault/context/CODING_STANDARDS.md` on this Windows machine.
@@ -77,6 +77,16 @@ product and seller detail links.
   Production rejects the development mock provider.
 - Preserve idempotency keys, webhook receipts, reservation release semantics,
   inventory-ledger writes, and leased refund reconciliation.
+- Orders keep an immutable `shipping_address` snapshot; an explicit checkout
+  `address_id` is part of the idempotency fingerprint. The user's legacy
+  `address` field mirrors the default address-book entry for older clients.
+- A password change deletes (does not revoke) the user's refresh tokens so
+  reuse detection cannot sign out the device that changed it.
+- `POST /auth/password/forgot` answers 202 for every well-formed email; never
+  let its response reveal whether an account exists. Emailed codes are stored
+  only as HMACs; attempts are claimed atomically before comparing.
+- Seller applications require a verified email (403 `email_not_verified`).
+  Production rejects the `log` email provider, which would log live codes.
 - Keep `backend/.env`, signing files, credentials, binaries and coverage artifacts
   out of staging. Preserve local files when removing tracked secret/config files.
 
@@ -118,11 +128,24 @@ scrolled catalog-footer checks, wrapping order/reservation content, localized
 stock errors, cleared retry notifications and mobile drawer dismissal.
 Widget-test keyboard insets and native keyboard checks are separate evidence.
 
+On 2026-11-30 the password-change and address-book work passed Go unit tests,
+the disposable MongoDB integration suite, package-root `dart analyze` and 225
+Flutter tests plus the deterministic customer journey. Native Android shopping
+was not rerun after it: seeded fixture users have only the legacy free-text
+address, which checkout still accepts, but that path has no native evidence.
+
+Later on 2026-11-30 the emailed-code work (password reset, email verification,
+SMTP adapter, migration v18) passed Go unit tests including an in-process SMTP
+server, the disposable MongoDB integration suite, `dart analyze` and 235 Flutter
+tests plus the journey. Delivery through a real SMTP provider is not verified.
+
 ## Git state and authorization
 
-Seven implementation commits and three subsequent UI/documentation commits were
-created locally; the latest is `e4a95ff`. The Android shopping fixes/tests and
-this documentation refresh remain uncommitted. The original 443-path inventory
-is historical, not a current dirty-file count.
+Local `main` holds seven implementation commits and three UI/documentation
+commits ending at `e4a95ff`, then `9d2bb04` (Android shopping verification and
+UI fixes) and `96c0be3` (password change and customer address book). As of
+2026-11-30 these are not pushed; check `git status` and
+`git log origin/main..main` for later local work. The original 443-path
+inventory is historical, not a current dirty-file count.
 A request to edit or document the project does not authorize additional commits,
 a push, or a pull request; obtain explicit authorization for those actions.

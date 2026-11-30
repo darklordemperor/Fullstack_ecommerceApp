@@ -25,6 +25,11 @@ var (
 	ErrCurrentPasswordIncorrect = errors.New("current password is incorrect")
 	ErrPasswordUnchanged        = errors.New("new password must be different from the current password")
 
+	// Emailed account codes
+	ErrInvalidAccountCode      = errors.New("code is invalid or expired")
+	ErrAccountCodeRecentlySent = errors.New("a code was sent recently; wait a minute before requesting another")
+	ErrEmailNotVerified        = errors.New("verify your email address first")
+
 	// Address book
 	ErrInvalidAddress          = errors.New("address data is invalid")
 	ErrAddressNotFound         = errors.New("address not found")

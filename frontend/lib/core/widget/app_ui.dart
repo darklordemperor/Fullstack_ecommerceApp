@@ -209,6 +209,9 @@ String _friendlyError(Object error) {
       final l10n = lookupAppLocalizations(Locale(AppLanguage.currentCode));
       return l10n.insufficientStock;
     }
+    if (data is Map && data['code'] == 'email_not_verified') {
+      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).sellerApplyNeedsVerifiedEmail;
+    }
     if (data is Map && data['code'] == 'delivery_address_required') {
       return lookupAppLocalizations(Locale(AppLanguage.currentCode)).checkoutAddressRequired;
     }

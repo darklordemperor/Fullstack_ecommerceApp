@@ -265,6 +265,19 @@ class _FakeAuthRepository implements AuthRepository {
       throw UnimplementedError();
 
   @override
+  Future<void> requestPasswordReset(String email) => throw UnimplementedError();
+
+  @override
+  Future<void> resetPassword(String email, String code, String newPassword) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> requestEmailVerification() => throw UnimplementedError();
+
+  @override
+  Future<UserModel> verifyEmail(String code) => throw UnimplementedError();
+
+  @override
   Future<void> logout(String refreshToken) => throw UnimplementedError();
 }
 

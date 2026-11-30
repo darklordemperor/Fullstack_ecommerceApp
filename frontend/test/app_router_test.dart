@@ -37,6 +37,18 @@ void main() {
     expect(isPublicMarketplaceLocation('/orders/o1'), isFalse);
   });
 
+  test('password recovery is open to signed-out users; verification is not', () {
+    expect(isSignedOutLocation('/login'), isTrue);
+    expect(isSignedOutLocation('/register'), isTrue);
+    expect(isSignedOutLocation(const ForgotPasswordRoute().location), isTrue);
+    expect(isSignedOutLocation(const VerifyEmailRoute().location), isFalse);
+    expect(isSignedOutLocation(const ChangePasswordRoute().location), isFalse);
+    expect(
+      const ForgotPasswordRoute(email: 'ada@example.com').location,
+      '/forgot-password?email=ada%40example.com',
+    );
+  });
+
   test('order routes keep list and detail locations aligned', () {
     expect(const OrdersRoute().location, '/orders');
     expect(const OrderDetailRoute(id: 'order-1').location, '/orders/order-1');

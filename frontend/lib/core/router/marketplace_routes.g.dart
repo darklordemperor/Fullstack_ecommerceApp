@@ -11,6 +11,8 @@ List<RouteBase> get $appRoutes => [
       $sellerProfileRoute,
       $followingSellersRoute,
       $addressBookRoute,
+      $forgotPasswordRoute,
+      $verifyEmailRoute,
       $changePasswordRoute,
       $ordersRoute,
     ];
@@ -146,6 +148,65 @@ mixin $AddressFormRoute on GoRouteData {
         queryParams: {
           if (_self.id != null) 'id': _self.id,
         },
+      );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $forgotPasswordRoute => GoRouteData.$route(
+      path: '/forgot-password',
+      factory: $ForgotPasswordRoute._fromState,
+    );
+
+mixin $ForgotPasswordRoute on GoRouteData {
+  static ForgotPasswordRoute _fromState(GoRouterState state) => ForgotPasswordRoute(
+        email: state.uri.queryParameters['email'],
+      );
+
+  ForgotPasswordRoute get _self => this as ForgotPasswordRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+        '/forgot-password',
+        queryParams: {
+          if (_self.email != null) 'email': _self.email,
+        },
+      );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $verifyEmailRoute => GoRouteData.$route(
+      path: '/verify-email',
+      factory: $VerifyEmailRoute._fromState,
+    );
+
+mixin $VerifyEmailRoute on GoRouteData {
+  static VerifyEmailRoute _fromState(GoRouterState state) => const VerifyEmailRoute();
+
+  @override
+  String get location => GoRouteData.$location(
+        '/verify-email',
       );
 
   @override

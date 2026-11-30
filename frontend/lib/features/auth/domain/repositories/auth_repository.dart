@@ -27,6 +27,19 @@ abstract interface class AuthRepository {
     String newPassword,
   );
 
+  /// Asks for a reset code by email. The API answers the same way whether or
+  /// not the email has an account.
+  Future<void> requestPasswordReset(String email);
+
+  /// Sets a new password with the emailed code; the user then signs in.
+  Future<void> resetPassword(String email, String code, String newPassword);
+
+  /// Emails a verification code to the signed-in user.
+  Future<void> requestEmailVerification();
+
+  /// Confirms the signed-in user's email and returns the updated user.
+  Future<UserModel> verifyEmail(String code);
+
   /// Revokes the refresh token server-side (best-effort on logout).
   Future<void> logout(String refreshToken);
 }

@@ -12,6 +12,81 @@ class AppLocalizationsTh extends AppLocalizations {
   String get insufficientStock => 'สินค้าในสต็อกไม่เพียงพอ กรุณาลดจำนวนแล้วลองอีกครั้ง';
 
   @override
+  String get forgotPasswordLink => 'ลืมรหัสผ่าน?';
+
+  @override
+  String get forgotPasswordTitle => 'รีเซ็ตรหัสผ่าน';
+
+  @override
+  String get forgotPasswordIntro => 'กรอกอีเมลของบัญชี แล้วเราจะส่งรหัส 6 หลักให้';
+
+  @override
+  String get emailLabel => 'อีเมล';
+
+  @override
+  String get emailInvalid => 'กรอกอีเมลให้ถูกต้อง';
+
+  @override
+  String get sendCode => 'ส่งรหัส';
+
+  @override
+  String get resendCode => 'ส่งรหัสอีกครั้ง';
+
+  @override
+  String resendCodeIn(int seconds) {
+    return 'ส่งอีกครั้งได้ใน $seconds วินาที';
+  }
+
+  @override
+  String codeSentTo(String email) {
+    return 'หาก $email มีบัญชีอยู่ รหัสกำลังถูกส่งไป ใช้ได้ภายใน 10 นาที';
+  }
+
+  @override
+  String get codeLabel => 'รหัส 6 หลัก';
+
+  @override
+  String get codeInvalid => 'กรอกรหัส 6 หลัก';
+
+  @override
+  String get codeIncorrect => 'รหัสไม่ถูกต้องหรือหมดอายุ ขอรหัสใหม่หากจำเป็น';
+
+  @override
+  String get codeRecentlySent => 'เพิ่งส่งรหัสไป กรุณารอ 1 นาทีก่อนขอใหม่';
+
+  @override
+  String get changeEmail => 'เปลี่ยนอีเมล';
+
+  @override
+  String get passwordResetDone => 'รีเซ็ตรหัสผ่านแล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่';
+
+  @override
+  String get verifyEmailTitle => 'ยืนยันอีเมล';
+
+  @override
+  String verifyEmailIntro(String email) {
+    return 'เราจะส่งรหัส 6 หลักไปที่ $email';
+  }
+
+  @override
+  String get verifyEmailSent => 'ส่งรหัสแล้ว กรุณาตรวจสอบกล่องจดหมาย';
+
+  @override
+  String get verifyEmailSubmit => 'ยืนยัน';
+
+  @override
+  String get emailVerifiedDone => 'ยืนยันอีเมลแล้ว';
+
+  @override
+  String get emailNotVerified => 'ยังไม่ได้ยืนยันอีเมล';
+
+  @override
+  String get verifyEmailAction => 'ยืนยันตอนนี้';
+
+  @override
+  String get sellerApplyNeedsVerifiedEmail => 'กรุณายืนยันอีเมลก่อนสมัครเป็นผู้ขาย';
+
+  @override
   String get addressBookTitle => 'ที่อยู่จัดส่ง';
 
   @override

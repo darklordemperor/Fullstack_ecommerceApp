@@ -325,7 +325,9 @@ func (s *addressStore) UpdateProfile(context.Context, model.ID, model.UpdateProf
 func (s *addressStore) ApplySeller(context.Context, model.ID, model.SellerApplyRequest) error {
 	return nil
 }
-func (s *addressStore) ApproveSeller(context.Context, model.ID) error { return nil }
+func (s *addressStore) ApproveSeller(context.Context, model.ID) error              { return nil }
+func (*addressStore) MarkEmailVerified(context.Context, model.ID, time.Time) error { return nil }
+
 func (s *addressStore) UpdatePassword(context.Context, model.ID, string, time.Time) error {
 	return nil
 }

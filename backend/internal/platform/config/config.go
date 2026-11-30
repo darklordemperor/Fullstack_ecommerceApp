@@ -2,6 +2,7 @@ package config
 
 import (
 	"log/slog"
+	"net/mail"
 	"net/url"
 	"os"
 	"regexp"
@@ -43,6 +44,13 @@ type Config struct {
 	AndroidAppID              string
 	AndroidSHA256Fingerprints []string
 	AppleAppID                string
+	// EmailProvider is "log" (development: codes go to the API log) or "smtp".
+	EmailProvider string
+	SMTPHost      string
+	SMTPPort      int
+	SMTPUsername  string
+	SMTPPassword  string
+	EmailFrom     string
 }
 
 // defaultInsecureSecret is the built-in dev secret. Signing production tokens
@@ -98,6 +106,12 @@ func Load() Config {
 			"http://localhost:4200",
 			"http://127.0.0.1:4200",
 		}),
+		EmailProvider: getEnv("EMAIL_PROVIDER", "log"),
+		SMTPHost:      getEnv("SMTP_HOST", ""),
+		SMTPPort:      getEnvInt("SMTP_PORT", 587),
+		SMTPUsername:  getEnv("SMTP_USERNAME", ""),
+		SMTPPassword:  getEnv("SMTP_PASSWORD", ""),
+		EmailFrom:     getEnv("EMAIL_FROM", "Marketplace <no-reply@localhost>"),
 	}
 	cfg.validate()
 	return cfg
@@ -109,6 +123,10 @@ func Load() Config {
 func (c Config) validate() {
 	if c.PaymentProvider != "mock" && c.PaymentProvider != "stripe" {
 		slog.Error("invalid PAYMENT_PROVIDER", "value", c.PaymentProvider)
+		os.Exit(1)
+	}
+	if c.EmailProvider != "log" && c.EmailProvider != "smtp" {
+		slog.Error("invalid EMAIL_PROVIDER", "value", c.EmailProvider)
 		os.Exit(1)
 	}
 	if c.AppEnv != "prod" {
@@ -144,6 +162,17 @@ func (c Config) productionProblems() []string {
 	}
 	if c.OTLPTracesEndpoint == "" {
 		problems = append(problems, "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT must be set in production")
+	}
+	// The log provider would write live password-reset codes into the logs.
+	if c.EmailProvider != "smtp" {
+		problems = append(problems, "EMAIL_PROVIDER must be smtp in production")
+	}
+	if c.SMTPHost == "" || c.SMTPPort <= 0 {
+		problems = append(problems, "SMTP_HOST and SMTP_PORT must be set in production")
+	}
+	if from, err := mail.ParseAddress(c.EmailFrom); err != nil ||
+		strings.HasSuffix(strings.ToLower(from.Address), "@localhost") {
+		problems = append(problems, "EMAIL_FROM must be a real sender address in production")
 	}
 	if !strings.HasPrefix(c.MarketplaceBaseURL, "https://") ||
 		isPlaceholderURL(c.MarketplaceBaseURL) {

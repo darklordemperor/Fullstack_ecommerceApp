@@ -272,6 +272,8 @@ func (*adminUserRepository) ApplySeller(
 	return nil
 }
 
+func (*adminUserRepository) MarkEmailVerified(context.Context, model.ID, time.Time) error { return nil }
+
 func (*adminUserRepository) UpdatePassword(context.Context, model.ID, string, time.Time) error {
 	return nil
 }

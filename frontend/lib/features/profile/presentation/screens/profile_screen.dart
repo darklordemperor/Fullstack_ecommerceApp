@@ -105,6 +105,43 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             alignment: WrapAlignment.center,
             children: user.role.map((r) => Chip(label: Text(roleLabel(ref, r)))).toList(),
           ),
+          if (!user.emailVerified) ...[
+            AppSpace.gapMd,
+            // The action sits below the text (not as a ListTile trailing)
+            // so it still fits on narrow phones with large Thai text.
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpace.md),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.mark_email_unread_outlined,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                    AppSpace.gapMd,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(context.l10n.emailNotVerified),
+                          Text(user.email, style: Theme.of(context).textTheme.bodySmall),
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: TextButton(
+                              key: AppWidgetKeys.profileVerifyEmailButton,
+                              onPressed: () => const VerifyEmailRoute().push<void>(context),
+                              child: Text(context.l10n.verifyEmailAction),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
           if (editing) ...[
             AppSpace.gapLg,
             TextField(

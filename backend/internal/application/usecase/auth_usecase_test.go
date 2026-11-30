@@ -291,6 +291,8 @@ type fakeUserRepo struct {
 	passwordChangedAt time.Time
 }
 
+func (*fakeUserRepo) MarkEmailVerified(context.Context, model.ID, time.Time) error { return nil }
+
 func (f *fakeUserRepo) UpdatePassword(_ context.Context, _ model.ID, hash string, changedAt time.Time) error {
 	f.passwordHash = hash
 	f.passwordChangedAt = changedAt

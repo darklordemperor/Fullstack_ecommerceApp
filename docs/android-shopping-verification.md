@@ -2,7 +2,7 @@
 
 Baseline: local UI/documentation commit `e4a95ff`. This follow-up changes no API
 contracts or dependencies. This Android follow-up was left local and uncommitted
-at the end of verification.
+at the end of verification; it was committed on 2026-11-30 as `9d2bb04`.
 
 ## Environment and checks
 

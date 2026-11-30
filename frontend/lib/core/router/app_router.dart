@@ -36,7 +36,7 @@ GoRouter appRouter(Ref ref) {
       final loggedIn = auth.isLoggedIn;
       final splashRoute = state.matchedLocation == '/splash';
       final publicMarketplace = isPublicMarketplaceLocation(state.matchedLocation);
-      final authRoute = state.matchedLocation == '/login' || state.matchedLocation == '/register';
+      final authRoute = isSignedOutLocation(state.matchedLocation);
       final adminRoute = state.matchedLocation == '/admin';
       final adminOnly = auth.user?.isAdmin == true;
       if (!auth.bootstrapped) {
@@ -156,6 +156,15 @@ GoRouter appRouter(Ref ref) {
       ),
     ],
   );
+}
+
+/// Pages for signed-out users: reachable without a session, and signed-in
+/// users are sent home from them. Password recovery belongs here because the
+/// user cannot sign in yet.
+bool isSignedOutLocation(String matchedLocation) {
+  return matchedLocation == '/login' ||
+      matchedLocation == '/register' ||
+      matchedLocation == forgotPasswordPath;
 }
 
 bool isPublicMarketplaceLocation(String location) {
