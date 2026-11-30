@@ -40,6 +40,10 @@ abstract final class AppWidgetKeys {
   static const verifyEmailSubmitButton = ValueKey<String>('verify-email-submit-button');
   static const profileVerifyEmailButton = ValueKey<String>('profile-verify-email-button');
   static const sellerApplyVerifyEmailButton = ValueKey<String>('seller-apply-verify-email-button');
+  static const profileDeleteAccountButton = ValueKey<String>('profile-delete-account-button');
+  static const deleteAccountPasswordField = ValueKey<String>('delete-account-password-field');
+  static const deleteAccountConfirmCheckbox = ValueKey<String>('delete-account-confirm-checkbox');
+  static const deleteAccountSubmitButton = ValueKey<String>('delete-account-submit-button');
   static const productAddToCartButton = ValueKey<String>('product-add-to-cart-button');
   static const cartCheckoutButton = ValueKey<String>('cart-checkout-button');
   static const checkoutPlaceOrderButton = ValueKey<String>('checkout-place-order-button');

@@ -40,6 +40,10 @@ abstract interface class AuthRepository {
   /// Confirms the signed-in user's email and returns the updated user.
   Future<UserModel> verifyEmail(String code);
 
+  /// Deletes the signed-in customer's account after re-checking the password.
+  /// The server erases personal data and ends every session.
+  Future<void> deleteAccount(String password);
+
   /// Revokes the refresh token server-side (best-effort on logout).
   Future<void> logout(String refreshToken);
 }

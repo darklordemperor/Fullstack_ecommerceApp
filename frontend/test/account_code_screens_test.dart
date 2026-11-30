@@ -356,5 +356,8 @@ class _AccountRepository implements AuthRepository {
       throw UnimplementedError();
 
   @override
+  Future<void> deleteAccount(String password) => throw UnimplementedError();
+
+  @override
   Future<void> logout(String refreshToken) => throw UnimplementedError();
 }

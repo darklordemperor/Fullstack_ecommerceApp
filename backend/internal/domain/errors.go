@@ -30,6 +30,11 @@ var (
 	ErrAccountCodeRecentlySent = errors.New("a code was sent recently; wait a minute before requesting another")
 	ErrEmailNotVerified        = errors.New("verify your email address first")
 
+	// Account deletion
+	ErrAccountHasOpenActivity = errors.New("finish or cancel open orders and refund requests before deleting the account")
+	ErrSellerAccountDeletion  = errors.New("seller accounts are closed through support")
+	ErrAdminAccountDeletion   = errors.New("admin accounts cannot be deleted from the app")
+
 	// Address book
 	ErrInvalidAddress          = errors.New("address data is invalid")
 	ErrAddressNotFound         = errors.New("address not found")

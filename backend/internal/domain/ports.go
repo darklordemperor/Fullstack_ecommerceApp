@@ -43,6 +43,17 @@ type AccountCodeRepository interface {
 	Consume(ctx context.Context, id model.ID) (bool, error)
 }
 
+// AccountErasureRepository removes a deleted account's personal data across
+// collections. Callers run it inside a transaction so the account is either
+// fully erased or untouched.
+type AccountErasureRepository interface {
+	// EraseAccount anonymizes the user record (making sign-in impossible),
+	// deletes sessions, codes, cart, wishlist, recently viewed, follows and
+	// notifications (keeping wishlist and follower counters consistent), and
+	// anonymizes the customer on retained orders and reviews.
+	EraseAccount(ctx context.Context, userID model.ID, at time.Time, unusablePasswordHash string) error
+}
+
 // EmailSender delivers transactional email (SMTP in production, a logger in
 // development).
 type EmailSender interface {

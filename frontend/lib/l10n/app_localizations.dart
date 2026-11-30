@@ -99,6 +99,84 @@ abstract class AppLocalizations {
   /// **'Not enough stock is available. Reduce the quantity and try again.'**
   String get insufficientStock;
 
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account cannot be undone.'**
+  String get deleteAccountIntro;
+
+  /// No description provided for @deleteAccountErased.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile, saved addresses, cart, wishlist, followed shops and notifications are deleted, and you are signed out everywhere.'**
+  String get deleteAccountErased;
+
+  /// No description provided for @deleteAccountKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Past orders and reviews are kept for accounting and other shoppers, shown as \"Deleted user\" without your phone number.'**
+  String get deleteAccountKept;
+
+  /// No description provided for @deleteAccountBlockers.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot delete the account while an order is unpaid, being prepared or shipped, or a refund is in progress.'**
+  String get deleteAccountBlockers;
+
+  /// No description provided for @deleteAccountPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get deleteAccountPasswordLabel;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand that this cannot be undone'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get deleteAccountSubmit;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted.'**
+  String get accountDeleted;
+
+  /// No description provided for @deleteAccountOpenActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish or cancel open orders and refund requests first.'**
+  String get deleteAccountOpenActivity;
+
+  /// No description provided for @deleteAccountSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller accounts are closed through support. Please contact us.'**
+  String get deleteAccountSeller;
+
+  /// No description provided for @deleteAccountAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin accounts cannot be deleted from the app.'**
+  String get deleteAccountAdmin;
+
+  /// No description provided for @passwordIncorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is incorrect'**
+  String get passwordIncorrect;
+
   /// No description provided for @forgotPasswordLink.
   ///
   /// In en, this message translates to:

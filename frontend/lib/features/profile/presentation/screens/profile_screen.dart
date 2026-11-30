@@ -246,6 +246,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             },
             child: Text(tr(ref, 'Logout', 'ออกจากระบบ')),
           ),
+          // Customer self-service deletion; sellers and admins are told by the
+          // API to use support instead.
+          if (!user.isAdmin) ...[
+            AppSpace.gapLg,
+            TextButton(
+              key: AppWidgetKeys.profileDeleteAccountButton,
+              style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+              onPressed: () => const DeleteAccountRoute().push<void>(context),
+              child: Text(context.l10n.deleteAccountTitle),
+            ),
+          ],
         ],
       ),
     );

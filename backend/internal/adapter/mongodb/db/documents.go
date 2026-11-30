@@ -37,6 +37,7 @@ type userDocument struct {
 	Addresses         []model.Address `bson:"addresses,omitempty"`
 	EmailVerified     bool            `bson:"email_verified,omitempty"`
 	EmailVerifiedAt   *time.Time      `bson:"email_verified_at,omitempty"`
+	DeletedAt         *time.Time      `bson:"deleted_at,omitempty"`
 }
 
 type accountCodeDocument struct {

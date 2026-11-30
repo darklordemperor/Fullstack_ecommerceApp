@@ -190,6 +190,33 @@ paths:
                   - $ref: "#/components/schemas/Envelope"
                   - properties: { data: { $ref: "#/components/schemas/User" } }
         "400": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [users]
+      summary: Delete the current customer account
+      description: >-
+        Re-checks the password, then in one transaction anonymizes the user
+        record (sign-in becomes impossible and the email can be registered
+        again), deletes sessions, emailed codes, cart, wishlist, recently viewed,
+        follows and notifications (adjusting wishlist and follower counters),
+        and keeps orders and reviews with the customer name replaced by
+        "Deleted user" and the phone removed from order shipping snapshots.
+        Refused while orders are pending payment, paid, processing or shipped,
+        or a refund request is unresolved (409 `account_has_open_activity`);
+        for sellers (409 `seller_account_deletion`, handled by support); and for
+        admins (403). Access tokens of the account are rejected afterwards.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DeleteAccountRequest" }
+      responses:
+        "200": { description: Account deleted }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409":
+          description: Open orders or refunds, or a seller account.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
 
   /users/me/password:
     put:
@@ -1767,6 +1794,10 @@ components:
         email_verified:
           type: boolean
           description: Set by email verification or a completed password reset; required before applying as a seller.
+        deleted_at:
+          type: string
+          format: date-time
+          description: Present on accounts the owner deleted (seen in admin user lists).
 
     ForgotPasswordRequest:
       type: object
@@ -1781,6 +1812,12 @@ components:
         email: { type: string, format: email }
         code: { type: string, pattern: "^[0-9]{6}$" }
         new_password: { $ref: "#/components/schemas/CustomerPassword" }
+
+    DeleteAccountRequest:
+      type: object
+      required: [password]
+      properties:
+        password: { type: string, format: password }
 
     VerifyEmailRequest:
       type: object

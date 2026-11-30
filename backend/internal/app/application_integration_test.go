@@ -1994,3 +1994,105 @@ func TestEmailedCodesResetPasswordAndVerifyEmail(t *testing.T) {
 	allowed := server.request(t, http.MethodPost, "/api/v1/users/seller-apply", applicant.Token, "", application)
 	requireSuccess(t, allowed, http.StatusOK)
 }
+
+func TestCustomerDeletesAccount(t *testing.T) {
+	server := newIntegrationServer(t)
+	seller := login(t, server, testSellerEmail, testPassword)
+	const email = "delete.me@example.com"
+	customerUser := registerCustomer(t, server, email)
+	customer := login(t, server, email, testPassword)
+
+	product, order := createPaidOrder(t, server, seller, customer, "Deletion Lamp")
+	wishlisted := server.request(t, http.MethodPut, "/api/v1/wishlist/"+product.ID.Hex(), customer.Token, "", nil)
+	requireSuccess(t, wishlisted, http.StatusOK)
+	followed := server.request(t, http.MethodPut, "/api/v1/sellers/"+seller.User.ID.Hex()+"/follow", customer.Token, "", nil)
+	requireSuccess(t, followed, http.StatusOK)
+	added := server.request(t, http.MethodPost, "/api/v1/cart/add", customer.Token, "", map[string]any{
+		"product_id": product.ID.Hex(), "quantity": 1,
+	})
+	requireSuccess(t, added, http.StatusOK)
+	counters := func() (int64, int64) {
+		t.Helper()
+		productResponse := server.request(t, http.MethodGet, "/api/v1/products/"+product.ID.Hex(), "", "", nil)
+		requireSuccess(t, productResponse, http.StatusOK)
+		var current model.Product
+		decodeJSON(t, productResponse.Data, &current)
+		profileResponse := server.request(t, http.MethodGet, "/api/v1/sellers/"+seller.User.ID.Hex(), "", "", nil)
+		requireSuccess(t, profileResponse, http.StatusOK)
+		var profile struct {
+			FollowerCount int64 `json:"follower_count"`
+		}
+		decodeJSON(t, profileResponse.Data, &profile)
+		return current.WishlistCount, profile.FollowerCount
+	}
+	wishlistBefore, followersBefore := counters()
+
+	wrong := server.request(t, http.MethodDelete, "/api/v1/users/me", customer.Token, "", map[string]any{"password": "wrong-pass1"})
+	requireError(t, wrong, http.StatusBadRequest, "validation_error")
+	blocked := server.request(t, http.MethodDelete, "/api/v1/users/me", customer.Token, "", map[string]any{"password": testPassword})
+	requireError(t, blocked, http.StatusConflict, "account_has_open_activity")
+
+	fulfillment := "/api/v1/seller/orders/" + order.ID.Hex() + "/fulfillment"
+	for _, step := range []map[string]any{
+		{"status": model.OrderStatusProcessing},
+		{"status": model.OrderStatusShipped, "tracking_carrier": "Integration Express", "tracking_number": "TRACK-DEL"},
+		{"status": model.OrderStatusDelivered},
+	} {
+		requireSuccess(t, server.request(t, http.MethodPut, fulfillment, seller.Token, "", step), http.StatusOK)
+	}
+
+	deleted := server.request(t, http.MethodDelete, "/api/v1/users/me", customer.Token, "", map[string]any{"password": testPassword})
+	requireSuccess(t, deleted, http.StatusOK)
+
+	// The session and the credentials are gone; the email is free again.
+	requireError(t, server.request(t, http.MethodGet, "/api/v1/users/me", customer.Token, "", nil), http.StatusUnauthorized, "unauthorized")
+	requireError(t, server.request(t, http.MethodPost, "/api/v1/auth/refresh", "", "", map[string]any{
+		"refresh_token": customer.RefreshToken,
+	}), http.StatusUnauthorized, "unauthorized")
+	requireError(t, server.request(t, http.MethodPost, "/api/v1/auth/login", "", "", map[string]any{
+		"email": email, "password": testPassword,
+	}), http.StatusUnauthorized, "unauthorized")
+	registerCustomer(t, server, email)
+
+	// Counters drop with the removed wishlist entry and follow.
+	wishlistAfter, followersAfter := counters()
+	if wishlistAfter != wishlistBefore-1 || followersAfter != followersBefore-1 {
+		t.Fatalf("counters: wishlist %d->%d followers %d->%d", wishlistBefore, wishlistAfter, followersBefore, followersAfter)
+	}
+
+	// The seller keeps the order with the customer anonymized.
+	sellerOrders := server.request(t, http.MethodGet, "/api/v1/seller/orders", seller.Token, "", nil)
+	requireSuccess(t, sellerOrders, http.StatusOK)
+	var orders []model.Order
+	decodeJSON(t, sellerOrders.Data, &orders)
+	var kept *model.Order
+	for i := range orders {
+		if orders[i].ID == order.ID {
+			kept = &orders[i]
+		}
+	}
+	if kept == nil || kept.CustomerName != "Deleted user" || kept.Status != model.OrderStatusDelivered ||
+		kept.ShippingAddress == nil || kept.ShippingAddress.Phone != "" ||
+		kept.ShippingAddress.RecipientName != "Deleted user" || kept.ShippingAddress.Line1 == "" {
+		t.Fatalf("retained order should be anonymized but kept: %+v", kept)
+	}
+
+	// No per-user data remains in the erased collections.
+	for _, collection := range []string{"carts", "wishlists", "seller_follows", "notifications", "refresh_tokens", "recently_viewed"} {
+		count, err := server.database.Collection(collection).CountDocuments(t.Context(), bson.M{"user_id": customerUser.ID})
+		if err != nil || count != 0 {
+			t.Fatalf("%s still has %d documents for the deleted user (%v)", collection, count, err)
+		}
+	}
+	var stored bson.M
+	if err := server.database.Collection("users").FindOne(t.Context(), bson.M{"_id": customerUser.ID}).Decode(&stored); err != nil {
+		t.Fatal(err)
+	}
+	if stored["email"] == email || stored["name"] != "Deleted" || stored["deleted_at"] == nil || stored["address"] != "" {
+		t.Fatalf("user record not anonymized: %v", stored)
+	}
+
+	// Sellers are offboarded through support.
+	sellerDelete := server.request(t, http.MethodDelete, "/api/v1/users/me", seller.Token, "", map[string]any{"password": testPassword})
+	requireError(t, sellerDelete, http.StatusConflict, "seller_account_deletion")
+}

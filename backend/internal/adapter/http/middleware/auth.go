@@ -82,6 +82,10 @@ func authenticate(secret string, users domain.UserRepository) gin.HandlerFunc {
 				)
 				return
 			}
+			if user.DeletedAt != nil {
+				abortError(c, http.StatusUnauthorized, httpx.CodeUnauthorized, "account was deleted")
+				return
+			}
 			if issuedBeforePasswordChange(claims, user) {
 				abortError(
 					c,

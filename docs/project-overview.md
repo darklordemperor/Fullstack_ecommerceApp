@@ -260,6 +260,23 @@ a verified email.
 Not verified: delivery through a real SMTP provider, native Android runs of
 these screens, and any remote CI.
 
+### Customer account deletion — 2026-11-30
+
+Committed together with this section (see `git log`). `DELETE /users/me` re-checks the password
+and is refused for open orders or refunds, sellers and admins. One transaction
+anonymizes the user (the email becomes reusable), deletes sessions, codes,
+cart, wishlist, recently viewed, follows and notifications with counter
+adjustments, and keeps orders and reviews as "Deleted user" without the phone.
+
+| Area | Result and scope |
+| --- | --- |
+| Go | Use-case table tests for every refusal and the transactional erasure; middleware rejects deleted accounts |
+| MongoDB integration | Full suite passed, including the erasure across collections, wishlist and follower counters, the anonymized retained order, a reused email and rejected tokens |
+| Flutter | `dart analyze`: no issues; 239 tests plus the journey, including the delete-account screen at 320 px in Thai at 200% text |
+
+Not verified: native Android runs and remote CI. Seller offboarding is a
+support process, not an in-app flow.
+
 ### Responsive UI verification
 
 The UI pass improves color contrast, touch targets, desktop product layout,

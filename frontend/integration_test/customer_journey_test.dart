@@ -197,6 +197,9 @@ class _JourneyAuthRepository implements AuthRepository {
   Future<UserModel> verifyEmail(String code) async => _customer;
 
   @override
+  Future<void> deleteAccount(String password) async {}
+
+  @override
   Future<void> logout(String refreshToken) async {}
 
   @override

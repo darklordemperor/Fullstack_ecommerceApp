@@ -4,6 +4,7 @@ import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
 import 'package:ecommerce_frontend/features/address/presentation/screens/address_book_screen.dart';
 import 'package:ecommerce_frontend/features/address/presentation/screens/address_form_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/change_password_screen.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/screens/delete_account_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/verify_email_screen.dart';
 import 'package:ecommerce_frontend/features/order/presentation/screens/order_detail_screen.dart';
@@ -149,6 +150,17 @@ class VerifyEmailRoute extends GoRouteData with $VerifyEmailRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const VerifyEmailScreen();
+  }
+}
+
+/// Signed-in customer account deletion; reached from the profile screen.
+@TypedGoRoute<DeleteAccountRoute>(path: '/delete-account')
+class DeleteAccountRoute extends GoRouteData with $DeleteAccountRoute {
+  const DeleteAccountRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const DeleteAccountScreen();
   }
 }
 

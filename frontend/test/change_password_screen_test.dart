@@ -240,6 +240,9 @@ class _ChangePasswordRepository implements AuthRepository {
   Future<UserModel> verifyEmail(String code) => throw UnimplementedError();
 
   @override
+  Future<void> deleteAccount(String password) => throw UnimplementedError();
+
+  @override
   Future<void> logout(String refreshToken) => throw UnimplementedError();
 }
 

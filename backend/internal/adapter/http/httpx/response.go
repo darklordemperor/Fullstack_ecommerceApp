@@ -31,6 +31,9 @@ const (
 	CodeDeliveryAddressRequired = "delivery_address_required"
 	// CodeEmailNotVerified asks clients to run email verification first.
 	CodeEmailNotVerified = "email_not_verified"
+	// Account deletion refusals clients explain instead of a generic conflict.
+	CodeAccountHasOpenActivity = "account_has_open_activity"
+	CodeSellerAccountDeletion  = "seller_account_deletion"
 )
 
 // Error writes a consistent single-message error response.

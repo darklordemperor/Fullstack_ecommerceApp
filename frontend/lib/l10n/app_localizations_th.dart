@@ -12,6 +12,48 @@ class AppLocalizationsTh extends AppLocalizations {
   String get insufficientStock => 'สินค้าในสต็อกไม่เพียงพอ กรุณาลดจำนวนแล้วลองอีกครั้ง';
 
   @override
+  String get deleteAccountTitle => 'ลบบัญชี';
+
+  @override
+  String get deleteAccountIntro => 'การลบบัญชีไม่สามารถย้อนกลับได้';
+
+  @override
+  String get deleteAccountErased =>
+      'ข้อมูลโปรไฟล์ ที่อยู่ที่บันทึกไว้ ตะกร้า รายการโปรด ร้านที่ติดตาม และการแจ้งเตือนจะถูกลบ และทุกอุปกรณ์จะออกจากระบบ';
+
+  @override
+  String get deleteAccountKept =>
+      'คำสั่งซื้อและรีวิวที่ผ่านมาจะถูกเก็บไว้เพื่อการบัญชีและผู้ซื้อคนอื่น โดยแสดงเป็น \"Deleted user\" และไม่มีเบอร์โทรของคุณ';
+
+  @override
+  String get deleteAccountBlockers =>
+      'ลบบัญชีไม่ได้หากยังมีคำสั่งซื้อที่รอชำระเงิน กำลังเตรียมหรือกำลังจัดส่ง หรือมีคำขอคืนเงินที่ยังดำเนินการอยู่';
+
+  @override
+  String get deleteAccountPasswordLabel => 'รหัสผ่าน';
+
+  @override
+  String get deleteAccountConfirm => 'ฉันเข้าใจว่าการลบนี้ไม่สามารถย้อนกลับได้';
+
+  @override
+  String get deleteAccountSubmit => 'ลบบัญชีของฉัน';
+
+  @override
+  String get accountDeleted => 'ลบบัญชีของคุณแล้ว';
+
+  @override
+  String get deleteAccountOpenActivity => 'กรุณาจัดการคำสั่งซื้อและคำขอคืนเงินที่ยังค้างอยู่ก่อน';
+
+  @override
+  String get deleteAccountSeller => 'บัญชีผู้ขายต้องปิดผ่านฝ่ายบริการลูกค้า กรุณาติดต่อเรา';
+
+  @override
+  String get deleteAccountAdmin => 'ไม่สามารถลบบัญชีผู้ดูแลระบบจากแอปได้';
+
+  @override
+  String get passwordIncorrect => 'รหัสผ่านไม่ถูกต้อง';
+
+  @override
   String get forgotPasswordLink => 'ลืมรหัสผ่าน?';
 
   @override

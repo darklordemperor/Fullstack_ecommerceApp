@@ -33,6 +33,14 @@ type User struct {
 	// resets their password by email). Seller applications require it.
 	EmailVerified   bool       `json:"email_verified"`
 	EmailVerifiedAt *time.Time `json:"-"`
+	// DeletedAt marks an account the user deleted. Its personal data has been
+	// erased or anonymized; the record stays so orders keep a valid owner.
+	DeletedAt *time.Time `json:"deleted_at,omitempty"`
+}
+
+// DeleteAccountRequest confirms account deletion with the current password.
+type DeleteAccountRequest struct {
+	Password string `json:"password"`
 }
 
 // ChangePasswordRequest is an authenticated user's own password change.

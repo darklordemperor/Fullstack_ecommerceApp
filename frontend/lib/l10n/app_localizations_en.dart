@@ -13,6 +13,49 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not enough stock is available. Reduce the quantity and try again.';
 
   @override
+  String get deleteAccountTitle => 'Delete account';
+
+  @override
+  String get deleteAccountIntro => 'Deleting your account cannot be undone.';
+
+  @override
+  String get deleteAccountErased =>
+      'Your profile, saved addresses, cart, wishlist, followed shops and notifications are deleted, and you are signed out everywhere.';
+
+  @override
+  String get deleteAccountKept =>
+      'Past orders and reviews are kept for accounting and other shoppers, shown as \"Deleted user\" without your phone number.';
+
+  @override
+  String get deleteAccountBlockers =>
+      'You cannot delete the account while an order is unpaid, being prepared or shipped, or a refund is in progress.';
+
+  @override
+  String get deleteAccountPasswordLabel => 'Password';
+
+  @override
+  String get deleteAccountConfirm => 'I understand that this cannot be undone';
+
+  @override
+  String get deleteAccountSubmit => 'Delete my account';
+
+  @override
+  String get accountDeleted => 'Your account was deleted.';
+
+  @override
+  String get deleteAccountOpenActivity => 'Finish or cancel open orders and refund requests first.';
+
+  @override
+  String get deleteAccountSeller =>
+      'Seller accounts are closed through support. Please contact us.';
+
+  @override
+  String get deleteAccountAdmin => 'Admin accounts cannot be deleted from the app.';
+
+  @override
+  String get passwordIncorrect => 'Password is incorrect';
+
+  @override
   String get forgotPasswordLink => 'Forgot password?';
 
   @override

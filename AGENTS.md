@@ -87,6 +87,9 @@ product and seller detail links.
   only as HMACs; attempts are claimed atomically before comparing.
 - Seller applications require a verified email (403 `email_not_verified`).
   Production rejects the `log` email provider, which would log live codes.
+- `DELETE /users/me` erases a customer in one transaction and keeps orders and
+  reviews as "Deleted user"; it is refused for open orders or refunds, sellers
+  (support offboarding) and admins. Deleted accounts get 401 on every token.
 - Keep `backend/.env`, signing files, credentials, binaries and coverage artifacts
   out of staging. Preserve local files when removing tracked secret/config files.
 
@@ -138,6 +141,11 @@ Later on 2026-11-30 the emailed-code work (password reset, email verification,
 SMTP adapter, migration v18) passed Go unit tests including an in-process SMTP
 server, the disposable MongoDB integration suite, `dart analyze` and 235 Flutter
 tests plus the journey. Delivery through a real SMTP provider is not verified.
+
+Also on 2026-11-30, customer account deletion passed Go unit tests, a
+MongoDB integration test of the full erasure (counters, anonymized order,
+reusable email, rejected tokens), `dart analyze` and 239 Flutter tests plus the
+journey. It is committed together with this note (see `git log`).
 
 ## Git state and authorization
 

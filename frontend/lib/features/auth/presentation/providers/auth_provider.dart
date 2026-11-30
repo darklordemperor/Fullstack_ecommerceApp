@@ -89,6 +89,7 @@ class Auth extends _$Auth {
   ChangePasswordUseCase get _changePassword => ChangePasswordUseCase(_repository);
   ResetPasswordUseCase get _resetPassword => ResetPasswordUseCase(_repository);
   VerifyEmailUseCase get _verifyEmail => VerifyEmailUseCase(_repository);
+  DeleteAccountUseCase get _deleteAccount => DeleteAccountUseCase(_repository);
 
   @override
   AuthState build() {
@@ -245,6 +246,18 @@ class Auth extends _$Auth {
     final user = await _verifyEmail(code);
     if (!ref.mounted) return;
     state = Authenticated(user);
+  }
+
+  /// Deletes the account, then drops the local session like a logout. The
+  /// server already ended every session, so no logout call is made. Errors
+  /// are rethrown with the session untouched.
+  Future<void> deleteAccount(String password, {String? message}) async {
+    await _deleteAccount(password);
+    await _clearTokens();
+    if (!ref.mounted) return;
+    state = Unauthenticated(message: message);
+    ref.read(sessionEpochProvider.notifier).advance();
+    unawaited(AnalyticsLog.event('account_delete'));
   }
 
   Future<void> logout({String? message}) async {

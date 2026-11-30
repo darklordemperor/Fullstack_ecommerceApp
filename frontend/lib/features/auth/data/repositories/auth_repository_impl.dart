@@ -106,6 +106,11 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<void> deleteAccount(String password) async {
+    await _dio.delete<Object?>('/users/me', data: {'password': password});
+  }
+
+  @override
   Future<void> logout(String refreshToken) async {
     await _dio.post<Object?>('/auth/logout', data: {'refresh_token': refreshToken});
   }

@@ -1,0 +1,140 @@
+package repository
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"ecommerce/backend/internal/domain"
+	"ecommerce/backend/internal/domain/model"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+)
+
+var _ domain.AccountErasureRepository = (*AccountErasureRepository)(nil)
+
+// DeletedUserName replaces the customer's name on records kept after
+// deletion (orders for accounting, reviews for other shoppers).
+const DeletedUserName = "Deleted user"
+
+// AccountErasureRepository erases one account across collections. Every
+// write uses the caller's context, so running it inside
+// TransactionManager.WithinTransaction makes the whole erasure atomic.
+type AccountErasureRepository struct {
+	db *mongo.Database
+}
+
+func NewAccountErasureRepository(db *mongo.Database) *AccountErasureRepository {
+	return &AccountErasureRepository{db: db}
+}
+
+func (r *AccountErasureRepository) EraseAccount(
+	ctx context.Context,
+	userID model.ID,
+	at time.Time,
+	unusablePasswordHash string,
+) error {
+	at = at.UTC()
+	users := r.db.Collection("users")
+	result, err := users.UpdateOne(ctx, bson.M{"_id": userID, "deleted_at": bson.M{"$exists": false}}, bson.M{
+		"$set": bson.M{
+			"name":     "Deleted",
+			"lastname": "user",
+			// A unique, undeliverable address frees the real one for a new
+			// account and keeps the unique email index satisfied.
+			"email":               fmt.Sprintf("deleted+%s@deleted.invalid", userID.Hex()),
+			"password":            unusablePasswordHash,
+			"password_changed_at": at,
+			"address":             "",
+			"addresses":           bson.A{},
+			"profile_image":       "",
+			"gender":              "",
+			"age":                 0,
+			"email_verified":      false,
+			"deleted_at":          at,
+			"updated_at":          at,
+		},
+		"$unset": bson.M{
+			"shop_name": "", "shop_location": "", "tax_payer_number": "",
+			"seller_status": "", "email_verified_at": "",
+		},
+	})
+	if err != nil {
+		return fmt.Errorf("anonymize user: %w", err)
+	}
+	if result.MatchedCount == 0 {
+		return domain.ErrNotFound
+	}
+
+	byUser := bson.M{"user_id": userID}
+	for _, collection := range []string{"refresh_tokens", "account_codes", "carts", "recently_viewed", "notifications"} {
+		if _, err := r.db.Collection(collection).DeleteMany(ctx, byUser); err != nil {
+			return fmt.Errorf("delete %s: %w", collection, err)
+		}
+	}
+
+	// Wishlist entries and follows feed public counters; decrement them for
+	// each removed entry so product and storefront figures stay correct.
+	productIDs, err := distinctIDs(ctx, r.db.Collection("wishlists"), "product_id", byUser)
+	if err != nil {
+		return err
+	}
+	if _, err := r.db.Collection("wishlists").DeleteMany(ctx, byUser); err != nil {
+		return fmt.Errorf("delete wishlist: %w", err)
+	}
+	if len(productIDs) > 0 {
+		if _, err := r.db.Collection("products").UpdateMany(ctx,
+			bson.M{"_id": bson.M{"$in": productIDs}, "wishlist_count": bson.M{"$gt": 0}},
+			bson.M{"$inc": bson.M{"wishlist_count": -1}},
+		); err != nil {
+			return fmt.Errorf("adjust wishlist counts: %w", err)
+		}
+	}
+	sellerIDs, err := distinctIDs(ctx, r.db.Collection("seller_follows"), "seller_id", byUser)
+	if err != nil {
+		return err
+	}
+	if _, err := r.db.Collection("seller_follows").DeleteMany(ctx, byUser); err != nil {
+		return fmt.Errorf("delete follows: %w", err)
+	}
+	if len(sellerIDs) > 0 {
+		if _, err := r.db.Collection("seller_profiles").UpdateMany(ctx,
+			bson.M{"seller_id": bson.M{"$in": sellerIDs}, "follower_count": bson.M{"$gt": 0}},
+			bson.M{"$inc": bson.M{"follower_count": -1}},
+		); err != nil {
+			return fmt.Errorf("adjust follower counts: %w", err)
+		}
+	}
+
+	// Orders stay for accounting and seller records; the delivery location
+	// is kept, the customer's name and phone are not.
+	byCustomer := bson.M{"customer_id": userID}
+	if _, err := r.db.Collection("orders").UpdateMany(ctx, byCustomer, bson.M{
+		"$set": bson.M{"customer_name": DeletedUserName, "updated_at": at},
+	}); err != nil {
+		return fmt.Errorf("anonymize orders: %w", err)
+	}
+	if _, err := r.db.Collection("orders").UpdateMany(ctx,
+		bson.M{"customer_id": userID, "shipping_address": bson.M{"$type": "object"}},
+		bson.M{
+			"$set":   bson.M{"shipping_address.recipient_name": DeletedUserName},
+			"$unset": bson.M{"shipping_address.phone": ""},
+		},
+	); err != nil {
+		return fmt.Errorf("anonymize shipping snapshots: %w", err)
+	}
+	if _, err := r.db.Collection("reviews").UpdateMany(ctx, byCustomer, bson.M{
+		"$set": bson.M{"customer_name": DeletedUserName},
+	}); err != nil {
+		return fmt.Errorf("anonymize reviews: %w", err)
+	}
+	return nil
+}
+
+func distinctIDs(ctx context.Context, collection *mongo.Collection, field string, filter bson.M) ([]model.ID, error) {
+	var ids []model.ID
+	if err := collection.Distinct(ctx, field, filter).Decode(&ids); err != nil {
+		return nil, fmt.Errorf("list %s.%s: %w", collection.Name(), field, err)
+	}
+	return ids, nil
+}

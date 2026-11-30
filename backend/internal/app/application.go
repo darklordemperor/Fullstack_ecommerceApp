@@ -155,6 +155,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	accountHandler := handler.NewAccountHandler(usecase.NewAccountUsecase(
 		userRepo, accountCodeRepo, refreshTokenRepo, emailSender, cfg.JWTSecret,
 	))
+	accountDeletionHandler := handler.NewAccountDeletionHandler(usecase.NewAccountDeletionUsecase(
+		userRepo, orderRepo, refundRepo, repository.NewAccountErasureRepository(mongoDB.Database), txManager,
+	))
 	addressUsecase := usecase.NewAddressUsecase(userRepo, userRepo)
 	addressHandler := handler.NewAddressHandler(addressUsecase)
 	userHandler := handler.NewUserHandler(
@@ -254,6 +257,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		user:            userHandler,
 		address:         addressHandler,
 		account:         accountHandler,
+		accountDeletion: accountDeletionHandler,
 		product:         productHandler,
 		cart:            cartHandler,
 		payment:         paymentHandler,
@@ -308,6 +312,7 @@ type routeHandlers struct {
 	user            *handler.UserHandler
 	address         *handler.AddressHandler
 	account         *handler.AccountHandler
+	accountDeletion *handler.AccountDeletionHandler
 	product         *handler.ProductHandler
 	cart            *handler.CartHandler
 	payment         *handler.PaymentHandler
@@ -366,6 +371,7 @@ func registerRoutes(
 	users := api.Group("/users", authenticated)
 	users.GET("/me", h.user.Me)
 	users.PUT("/me", h.user.UpdateMe)
+	users.DELETE("/me", h.accountDeletion.DeleteMe)
 	users.PUT("/me/password", h.auth.ChangePassword)
 	users.POST("/me/email/verification", h.account.RequestEmailVerification)
 	users.POST("/me/email/verify", h.account.VerifyEmail)

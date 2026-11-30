@@ -40,6 +40,12 @@ func respondError(c *gin.Context, err error) {
 		errors.Is(err, domain.ErrVariantNotFound),
 		errors.Is(err, usecase.ErrPaymentNotFound):
 		httpx.Error(c, http.StatusNotFound, httpx.CodeNotFound, err.Error())
+	case errors.Is(err, domain.ErrAccountHasOpenActivity):
+		httpx.Error(c, http.StatusConflict, httpx.CodeAccountHasOpenActivity, err.Error())
+	case errors.Is(err, domain.ErrSellerAccountDeletion):
+		httpx.Error(c, http.StatusConflict, httpx.CodeSellerAccountDeletion, err.Error())
+	case errors.Is(err, domain.ErrAdminAccountDeletion):
+		httpx.Error(c, http.StatusForbidden, httpx.CodeForbidden, err.Error())
 	case errors.Is(err, domain.ErrEmailNotVerified):
 		httpx.Error(c, http.StatusForbidden, httpx.CodeEmailNotVerified, err.Error())
 	case errors.Is(err, domain.ErrAccountCodeRecentlySent):

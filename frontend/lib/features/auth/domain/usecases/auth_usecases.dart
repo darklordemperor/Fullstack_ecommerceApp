@@ -66,6 +66,14 @@ class VerifyEmailUseCase {
   Future<UserModel> call(String code) => _repository.verifyEmail(code);
 }
 
+/// Permanently deletes the signed-in customer's account.
+class DeleteAccountUseCase {
+  const DeleteAccountUseCase(this._repository);
+  final AuthRepository _repository;
+
+  Future<void> call(String password) => _repository.deleteAccount(password);
+}
+
 /// Persists profile edits and returns the updated user.
 class UpdateProfileUseCase {
   const UpdateProfileUseCase(this._repository);

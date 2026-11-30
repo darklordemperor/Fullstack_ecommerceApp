@@ -234,3 +234,24 @@ func TestAuthenticatedRejectsTokenIssuedBeforePasswordChange(t *testing.T) {
 }
 
 func timePtr(value time.Time) *time.Time { return &value }
+
+func TestAuthenticatedRejectsDeletedAccount(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	userID := model.NewID()
+	token, err := GenerateToken("secret", userID.Hex(), "gone@example.com", []string{"customer"}, time.Hour)
+	if err != nil {
+		t.Fatal(err)
+	}
+	users := &roleUserRepo{user: &model.User{ID: userID, Role: []string{"customer"}, DeletedAt: timePtr(time.Now())}}
+	router := gin.New()
+	router.GET("/me", Authenticated("secret", users), func(c *gin.Context) { c.Status(http.StatusNoContent) })
+
+	req := httptest.NewRequest(http.MethodGet, "/me", nil)
+	req.Header.Set("Authorization", "Bearer "+token)
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("a deleted account's token must be rejected with 401, got %d", rec.Code)
+	}
+}
