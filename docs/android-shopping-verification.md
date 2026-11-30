@@ -240,3 +240,8 @@ passes. Two failures remained and were fixed:
 The golangci-lint job still fails: `golangci-lint-action@v6` resolves a v1
 binary built with Go 1.24, which cannot load a Go 1.26 module. It is marked
 advisory (`continue-on-error`) and is left for the backend lint task.
+
+The rerun at `8af891e` passed Angular and backend. The frontend Android job got
+past the app id and failed in Gradle: the runner's default JDK 25 is newer than
+Gradle 8.12 supports (`What went wrong: 25.0.5.1`). The workflow now installs
+Temurin 21 with `actions/setup-java`, the JDK the local build uses.
