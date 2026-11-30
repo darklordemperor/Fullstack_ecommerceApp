@@ -245,3 +245,10 @@ The rerun at `8af891e` passed Angular and backend. The frontend Android job got
 past the app id and failed in Gradle: the runner's default JDK 25 is newer than
 Gradle 8.12 supports (`What went wrong: 25.0.5.1`). The workflow now installs
 Temurin 21 with `actions/setup-java`, the JDK the local build uses.
+
+**Result:** at `8f43aae` all three workflows passed. The frontend run
+(`actions/runs/46484828916`) built on Temurin 21 and passed English auth and the
+full Thai shopping journey at font scale 2.0 on the API 35 emulator, uploading
+the `android-shopping-evidence` artifact. Backend and Angular last ran, and
+passed, at `8af891e`; `8f43aae` changed only the frontend workflow and this
+record. This is the first green remote run of the Android journey.

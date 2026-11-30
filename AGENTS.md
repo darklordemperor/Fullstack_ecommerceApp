@@ -171,16 +171,17 @@ On 2026-12-01 native Android was rerun (see the verification record): English
 auth and the Thai shopping journey at font scale 2.0 passed after updating
 both harnesses for the privacy checkbox and the longer profile. Dependencies
 were upgraded so govulncheck reports nothing reachable (otel 1.47,
-klauspost/compress 1.20.2, Go 1.26.11).
+klauspost/compress 1.20.2, Go 1.26.11). Remote CI then passed at `8f43aae`
+after fixing a gin test race, the Gradle `namespace` literal flutter_tools
+needs on clean checkouts, and the runner JDK (pinned to 21). Real SMTP delivery
+was deliberately left unverified.
 
 ## Git state and authorization
 
-Local `main` holds seven implementation commits and three UI/documentation
-commits ending at `e4a95ff`, then `9d2bb04` (Android shopping verification and
-UI fixes), `96c0be3` (password change and customer address book) and `b9f2c9c`
-(emailed password reset and email verification). As of 2026-11-30 these are
-not pushed; check `git status` and
-`git log origin/main..main` for later local work. The original 443-path
-inventory is historical, not a current dirty-file count.
+On 2026-12-01 `main` was pushed to `origin/main` with explicit authorization,
+through `8f43aae`. The backend, frontend (including the API 35 Android journey)
+and Angular workflows passed on that state; only the advisory golangci-lint
+job fails. Check `git status` and `git log origin/main..main` for later local
+work. The original 443-path inventory is historical, not a current count.
 A request to edit or document the project does not authorize additional commits,
 a push, or a pull request; obtain explicit authorization for those actions.
