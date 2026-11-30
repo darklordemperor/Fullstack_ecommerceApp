@@ -11,7 +11,6 @@ import (
 )
 
 func TestHealthLiveIsAlwaysOK(t *testing.T) {
-	gin.SetMode(gin.TestMode)
 	h := NewHealthHandler(func(context.Context) error { return nil })
 	r := gin.New()
 	r.GET("/healthz", h.Live)
@@ -24,7 +23,6 @@ func TestHealthLiveIsAlwaysOK(t *testing.T) {
 }
 
 func TestHealthReadyReflectsDependencyState(t *testing.T) {
-	gin.SetMode(gin.TestMode)
 	r := gin.New()
 	r.GET("/ready-ok", NewHealthHandler(func(context.Context) error { return nil }).Ready)
 	r.GET("/ready-bad", NewHealthHandler(func(context.Context) error { return errors.New("db down") }).Ready)

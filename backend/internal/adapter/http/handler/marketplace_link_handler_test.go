@@ -13,7 +13,6 @@ import (
 
 func TestMarketplaceAssociationDocumentsUseReleaseIdentity(t *testing.T) {
 	t.Parallel()
-	gin.SetMode(gin.TestMode)
 	handler := &MarketplaceLinkHandler{config: config.Config{
 		AndroidAppID: "com.company.shop",
 		AndroidSHA256Fingerprints: []string{
@@ -45,7 +44,6 @@ func TestMarketplaceAssociationDocumentsUseReleaseIdentity(t *testing.T) {
 
 func TestMarketplaceSharePageInternalErrorShowsTraceReference(t *testing.T) {
 	t.Parallel()
-	gin.SetMode(gin.TestMode)
 	recorder := httptest.NewRecorder()
 	context, _ := gin.CreateTestContext(recorder)
 	context.Request = httptest.NewRequest(
@@ -75,7 +73,6 @@ func TestMarketplaceSharePageInternalErrorShowsTraceReference(t *testing.T) {
 
 func TestMarketplaceMissingPageIsSafeNonCached404(t *testing.T) {
 	t.Parallel()
-	gin.SetMode(gin.TestMode)
 	recorder := httptest.NewRecorder()
 	context, _ := gin.CreateTestContext(recorder)
 

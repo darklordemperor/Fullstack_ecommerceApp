@@ -226,3 +226,17 @@ Still without native evidence: checkout with an address-book entry, emailed
 codes (the fixture logs codes and the device cannot read them), account
 deletion, the Privacy & data screen and export share sheet, and unpaid-order
 pay-again/cancel. Remote CI has not run any of this.
+
+### First remote CI run of this work — 2026-12-01
+
+Pushing `d7b9756` ran all three workflows. Angular passed. govulncheck now
+passes. Two failures remained and were fixed:
+
+| Workflow | Cause | Fix |
+| --- | --- | --- |
+| backend `go test -race` | Parallel `marketplace_link_handler` tests each called `gin.SetMode`, racing on gin's global mode | The handler package sets the mode once in `TestMain`; `go test -race ./...` passed in a `golang:1.26.11` Linux container |
+| frontend Android journey | On a clean checkout no APK exists, so flutter_tools reads the app id from the `namespace` literal in `app/build.gradle.kts`; it was a variable (`configuredApplicationId`), so the tool found no package (the same failure as the 2026-11-07 run). Local runs passed only because a prebuilt APK existed | `namespace` is now the literal `com.example.ecommerce_frontend` (MainActivity's package); `applicationId` still follows `ANDROID_APP_ID` |
+
+The golangci-lint job still fails: `golangci-lint-action@v6` resolves a v1
+binary built with Go 1.24, which cannot load a Go 1.26 module. It is marked
+advisory (`continue-on-error`) and is left for the backend lint task.

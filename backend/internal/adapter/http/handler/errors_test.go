@@ -11,7 +11,6 @@ import (
 )
 
 func TestRespondErrorMapsStockReservationConflicts(t *testing.T) {
-	gin.SetMode(gin.TestMode)
 	for _, err := range []error{
 		domain.ErrStockReservationExpired,
 		domain.ErrStockReservationState,

@@ -50,7 +50,10 @@ if (releaseRequested) {
 }
 
 android {
-    namespace = configuredApplicationId
+    // The namespace is the Kotlin/R package of MainActivity, so it stays fixed
+    // while applicationId follows ANDROID_APP_ID. flutter_tools also reads this
+    // literal to find the app before the first APK exists (clean CI checkouts).
+    namespace = "com.example.ecommerce_frontend"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "27.0.12077973"
 
