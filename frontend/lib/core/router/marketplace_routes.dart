@@ -9,6 +9,8 @@ import 'package:ecommerce_frontend/features/auth/presentation/screens/forgot_pas
 import 'package:ecommerce_frontend/features/auth/presentation/screens/verify_email_screen.dart';
 import 'package:ecommerce_frontend/features/order/presentation/screens/order_detail_screen.dart';
 import 'package:ecommerce_frontend/features/order/presentation/screens/orders_screen.dart';
+import 'package:ecommerce_frontend/features/privacy/presentation/screens/privacy_policy_screen.dart';
+import 'package:ecommerce_frontend/features/privacy/presentation/screens/privacy_settings_screen.dart';
 import 'package:ecommerce_frontend/features/product/presentation/screens/product_detail_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/following_sellers_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_storefront_screen.dart';
@@ -161,6 +163,31 @@ class DeleteAccountRoute extends GoRouteData with $DeleteAccountRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const DeleteAccountScreen();
+  }
+}
+
+/// The privacy policy, readable with or without a session (registration links
+/// here). The router lets both signed-in and signed-out users open it.
+@TypedGoRoute<PrivacyPolicyRoute>(path: privacyPolicyPath)
+class PrivacyPolicyRoute extends GoRouteData with $PrivacyPolicyRoute {
+  const PrivacyPolicyRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const PrivacyPolicyScreen();
+  }
+}
+
+const privacyPolicyPath = '/privacy-policy';
+
+/// Signed-in privacy controls: consents and the personal-data download.
+@TypedGoRoute<PrivacySettingsRoute>(path: '/privacy')
+class PrivacySettingsRoute extends GoRouteData with $PrivacySettingsRoute {
+  const PrivacySettingsRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const PrivacySettingsScreen();
   }
 }
 

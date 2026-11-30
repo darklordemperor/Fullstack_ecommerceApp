@@ -26,6 +26,10 @@ lib/
             └── widgets/          # Feature-owned reusable UI
 ```
 
+The `privacy` feature owns consents, the policy screen and the personal-data
+export; it shares the export through `core/share/file_share.dart`, whose
+gateway provider tests replace with a fake.
+
 Features that contain only UI composition, such as `home` and `profile`, may
 start with only a `presentation` layer. Add `domain` or `data` only when the
 feature gains business rules or infrastructure of its own.

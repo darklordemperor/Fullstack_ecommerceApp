@@ -14,6 +14,8 @@ List<RouteBase> get $appRoutes => [
       $forgotPasswordRoute,
       $verifyEmailRoute,
       $deleteAccountRoute,
+      $privacyPolicyRoute,
+      $privacySettingsRoute,
       $changePasswordRoute,
       $ordersRoute,
     ];
@@ -234,6 +236,58 @@ mixin $DeleteAccountRoute on GoRouteData {
   @override
   String get location => GoRouteData.$location(
         '/delete-account',
+      );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $privacyPolicyRoute => GoRouteData.$route(
+      path: '/privacy-policy',
+      factory: $PrivacyPolicyRoute._fromState,
+    );
+
+mixin $PrivacyPolicyRoute on GoRouteData {
+  static PrivacyPolicyRoute _fromState(GoRouterState state) => const PrivacyPolicyRoute();
+
+  @override
+  String get location => GoRouteData.$location(
+        '/privacy-policy',
+      );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $privacySettingsRoute => GoRouteData.$route(
+      path: '/privacy',
+      factory: $PrivacySettingsRoute._fromState,
+    );
+
+mixin $PrivacySettingsRoute on GoRouteData {
+  static PrivacySettingsRoute _fromState(GoRouterState state) => const PrivacySettingsRoute();
+
+  @override
+  String get location => GoRouteData.$location(
+        '/privacy',
       );
 
   @override

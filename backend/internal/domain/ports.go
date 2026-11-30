@@ -54,6 +54,20 @@ type AccountErasureRepository interface {
 	EraseAccount(ctx context.Context, userID model.ID, at time.Time, unusablePasswordHash string) error
 }
 
+// ConsentRepository records consents embedded in the user record.
+type ConsentRepository interface {
+	// SetConsent stores consent as the current state of its purpose,
+	// replacing an earlier one for the same purpose without touching others.
+	SetConsent(ctx context.Context, userID model.ID, consent model.Consent) error
+}
+
+// PersonalDataReader reads a user's engagement data for a data export.
+type PersonalDataReader interface {
+	// PersonalActivity returns the user's reviews, wishlist, recently viewed
+	// products, follows and notifications, oldest first.
+	PersonalActivity(ctx context.Context, userID model.ID) (*model.PersonalActivity, error)
+}
+
 // EmailSender delivers transactional email (SMTP in production, a logger in
 // development).
 type EmailSender interface {

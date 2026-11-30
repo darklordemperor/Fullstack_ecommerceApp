@@ -277,6 +277,35 @@ adjustments, and keeps orders and reviews as "Deleted user" without the phone.
 Not verified: native Android runs and remote CI. Seller offboarding is a
 support process, not an in-app flow.
 
+### Privacy consents and personal-data export — 2026-11-30
+
+Registration must send `accept_privacy_policy: true` with the current
+`privacy_policy_version` (`model.PrivacyPolicyVersion`, mirrored by Flutter
+`privacyPolicyVersion`); an older version is a validation error. Marketing
+consent is a separate, optional choice that starts off. Each purpose is stored
+on the user as its latest choice with time and version, and
+`GET`/`PUT /users/me/consents` reads and changes it; accounts created earlier
+report the policy as not accepted, and the Flutter profile asks them to review
+it without blocking anything. `GET /users/me/export` returns profile, address
+book, consents, orders, refunds, tickets, reviews, wishlist, recently viewed,
+follows and notifications; Flutter shares it as a JSON file. Deletion clears
+the consents.
+
+The policy text in the app is a draft written for this project. The operator
+must replace it with a reviewed policy, and bump both version constants
+together, before release.
+
+| Area | Result and scope |
+| --- | --- |
+| Go | Unit tests for registration consent, version checks, consent updates, a legacy account and the export (no password hash, lists never null); handler validation; consent codec round trip |
+| MongoDB integration | Full suite passed, including consents after registration, marketing opt-in, rejected requests, a legacy account accepting the policy, the export across collections with `no-store`, another customer's export staying empty, and deletion clearing consents |
+| OpenAPI | YAML parsed and every `$ref` resolved |
+| Flutter | `dart analyze`: no issues; 255 tests plus the journey, including registration requiring the policy, the Privacy & data and policy screens at 320 px in Thai at 200% text, and the profile banner |
+
+Not verified: native Android runs, the real platform share sheet (tests use a
+fake share gateway) and remote CI. Nothing sends marketing messages yet; the
+consent is recorded for when something does.
+
 ### Responsive UI verification
 
 The UI pass improves color contrast, touch targets, desktop product layout,

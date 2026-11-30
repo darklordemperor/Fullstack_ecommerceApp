@@ -56,6 +56,9 @@ func NewAuthUsecase(
 // concern handled at the HTTP layer; this method enforces the business rule
 // that emails are unique and persists a bcrypt-hashed password.
 func (u *AuthUsecase) Register(ctx context.Context, req model.RegisterRequest) (*model.User, error) {
+	if !req.AcceptPrivacyPolicy || req.PrivacyPolicyVersion != model.PrivacyPolicyVersion {
+		return nil, domain.ErrPrivacyPolicyNotAccepted
+	}
 	if err := ValidatePassword(req.Password); err != nil {
 		return nil, err
 	}
@@ -83,10 +86,12 @@ func (u *AuthUsecase) Register(ctx context.Context, req model.RegisterRequest) (
 		Password:     string(hash),
 		Role:         []string{"customer"},
 	}
+	now := time.Now().UTC()
+	user.Consents = registrationConsents(req.MarketingOptIn, now)
 	// The registration address seeds the address book. It is free text, so
 	// the entry needs review until the customer adds a phone and location.
 	if user.Address != "" {
-		user.Addresses = []model.Address{legacyAddress(user, user.Address, time.Now().UTC())}
+		user.Addresses = []model.Address{legacyAddress(user, user.Address, now)}
 	}
 	if err := u.users.Create(ctx, user); err != nil {
 		return nil, err

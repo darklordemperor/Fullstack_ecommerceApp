@@ -38,6 +38,7 @@ type userDocument struct {
 	EmailVerified     bool            `bson:"email_verified,omitempty"`
 	EmailVerifiedAt   *time.Time      `bson:"email_verified_at,omitempty"`
 	DeletedAt         *time.Time      `bson:"deleted_at,omitempty"`
+	Consents          []model.Consent `bson:"consents,omitempty"`
 }
 
 type accountCodeDocument struct {
@@ -66,6 +67,15 @@ type addressDocument struct {
 	NeedsReview   bool      `bson:"-"`
 	CreatedAt     time.Time `bson:"created_at"`
 	UpdatedAt     time.Time `bson:"updated_at"`
+}
+
+// consentDocument is an embedded consent; the user record keeps one per
+// purpose.
+type consentDocument struct {
+	Purpose   string    `bson:"purpose"`
+	Version   string    `bson:"version"`
+	Granted   bool      `bson:"granted"`
+	UpdatedAt time.Time `bson:"updated_at"`
 }
 
 type shippingAddressDocument struct {
@@ -462,6 +472,7 @@ func registerDocumentCodecs(registry *bson.Registry) {
 		address.NeedsReview = !address.Complete()
 		return address
 	})
+	registerDocumentCodec(registry, func(value model.Consent) consentDocument { return consentDocument(value) }, func(value consentDocument) model.Consent { return model.Consent(value) })
 	registerDocumentCodec(registry, func(value model.AccountCode) accountCodeDocument { return accountCodeDocument(value) }, func(value accountCodeDocument) model.AccountCode { return model.AccountCode(value) })
 	registerDocumentCodec(registry, func(value model.ShippingAddress) shippingAddressDocument {
 		return shippingAddressDocument(value)

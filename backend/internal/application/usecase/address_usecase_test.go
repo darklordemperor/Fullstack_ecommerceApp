@@ -246,7 +246,7 @@ func TestRegisterSeedsAddressBookFromRegistrationAddress(t *testing.T) {
 
 	user, err := uc.Register(context.Background(), model.RegisterRequest{
 		Name: "Ada", Lastname: "Lovelace", Email: "ada@example.com",
-		Address: " Bangkok ", Password: "abc12345",
+		Address: " Bangkok ", Password: "abc12345", AcceptPrivacyPolicy: true, PrivacyPolicyVersion: model.PrivacyPolicyVersion,
 	})
 	if err != nil {
 		t.Fatal(err)

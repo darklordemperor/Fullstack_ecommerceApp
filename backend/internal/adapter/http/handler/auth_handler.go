@@ -169,5 +169,11 @@ func validateRegister(req model.RegisterRequest) map[string]string {
 	} else if req.ConfirmPassword != req.Password {
 		errorsMap["confirm_password"] = "passwords must match"
 	}
+	if !req.AcceptPrivacyPolicy {
+		errorsMap["accept_privacy_policy"] = "accept the privacy policy to create an account"
+	} else if req.PrivacyPolicyVersion != model.PrivacyPolicyVersion {
+		// The client showed an older policy; it must show and accept the current one.
+		errorsMap["privacy_policy_version"] = "the privacy policy was updated; review and accept the current version"
+	}
 	return errorsMap
 }

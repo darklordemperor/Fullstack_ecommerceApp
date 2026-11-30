@@ -35,7 +35,10 @@ GoRouter appRouter(Ref ref) {
       final auth = ref.read(authProvider);
       final loggedIn = auth.isLoggedIn;
       final splashRoute = state.matchedLocation == '/splash';
-      final publicMarketplace = isPublicMarketplaceLocation(state.matchedLocation);
+      // Public pages open with or without a session: shared marketplace
+      // links and the privacy policy (linked from registration).
+      final publicMarketplace = isPublicMarketplaceLocation(state.matchedLocation) ||
+          isPublicDocumentLocation(state.matchedLocation);
       final authRoute = isSignedOutLocation(state.matchedLocation);
       final adminRoute = state.matchedLocation == '/admin';
       final adminOnly = auth.user?.isAdmin == true;
@@ -166,6 +169,9 @@ bool isSignedOutLocation(String matchedLocation) {
       matchedLocation == '/register' ||
       matchedLocation == forgotPasswordPath;
 }
+
+/// Documents anyone may read, signed in or not.
+bool isPublicDocumentLocation(String matchedLocation) => matchedLocation == privacyPolicyPath;
 
 bool isPublicMarketplaceLocation(String location) {
   final uri = Uri.tryParse(location);

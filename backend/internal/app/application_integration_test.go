@@ -59,6 +59,7 @@ type apiEnvelope struct {
 type apiResponse struct {
 	status int
 	body   []byte
+	header http.Header
 	apiEnvelope
 }
 
@@ -568,7 +569,7 @@ func TestAuthenticationAndAuthorizationContract(t *testing.T) {
 	var fields map[string]string
 	decodeJSON(t, invalid.Error, &fields)
 	for _, field := range []string{
-		"name", "lastname", "age", "gender", "email", "address", "password", "confirm_password",
+		"name", "lastname", "age", "gender", "email", "address", "password", "confirm_password", "accept_privacy_policy",
 	} {
 		if fields[field] == "" {
 			t.Fatalf("validation error missing %q: %s", field, invalid.body)
@@ -579,7 +580,8 @@ func TestAuthenticationAndAuthorizationContract(t *testing.T) {
 		"name": "Contract", "lastname": "Customer", "age": 28,
 		"gender": "Other", "email": "contract.customer@example.com",
 		"address": "Bangkok", "password": testPassword,
-		"confirm_password": testPassword,
+		"confirm_password":      testPassword,
+		"accept_privacy_policy": true, "privacy_policy_version": model.PrivacyPolicyVersion,
 	}
 	created := server.request(t, http.MethodPost, "/api/v1/auth/register", "", "", registration)
 	requireSuccess(t, created, http.StatusCreated)
@@ -656,6 +658,7 @@ func TestChangePasswordEndsOtherSessions(t *testing.T) {
 		"name": "Rotation", "lastname": "Customer", "age": 30,
 		"gender": "Other", "email": email, "address": "Bangkok",
 		"password": testPassword, "confirm_password": testPassword,
+		"accept_privacy_policy": true, "privacy_policy_version": model.PrivacyPolicyVersion,
 	})
 	requireSuccess(t, registered, http.StatusCreated)
 	otherDevice := login(t, server, email, testPassword)
@@ -1523,7 +1526,7 @@ func (s *integrationServer) request(
 	if err != nil {
 		t.Fatalf("read %s %s response: %v", method, path, err)
 	}
-	result := apiResponse{status: response.StatusCode, body: payload}
+	result := apiResponse{status: response.StatusCode, body: payload, header: response.Header}
 	if err := json.Unmarshal(payload, &result.apiEnvelope); err != nil {
 		t.Fatalf("decode %s %s response (%d): %v\n%s", method, path, response.StatusCode, err, payload)
 	}
@@ -1595,6 +1598,7 @@ func registerCustomer(t *testing.T, server *integrationServer, email string) mod
 		"name": "Other", "lastname": "Customer", "age": 30,
 		"gender": "Other", "email": email, "address": "Bangkok",
 		"password": testPassword, "confirm_password": testPassword,
+		"accept_privacy_policy": true, "privacy_policy_version": model.PrivacyPolicyVersion,
 	})
 	requireSuccess(t, response, http.StatusCreated)
 	var user model.User
@@ -2088,11 +2092,125 @@ func TestCustomerDeletesAccount(t *testing.T) {
 	if err := server.database.Collection("users").FindOne(t.Context(), bson.M{"_id": customerUser.ID}).Decode(&stored); err != nil {
 		t.Fatal(err)
 	}
-	if stored["email"] == email || stored["name"] != "Deleted" || stored["deleted_at"] == nil || stored["address"] != "" {
+	if stored["email"] == email || stored["name"] != "Deleted" || stored["deleted_at"] == nil || stored["address"] != "" ||
+		len(stored["consents"].(bson.A)) != 0 {
 		t.Fatalf("user record not anonymized: %v", stored)
 	}
 
 	// Sellers are offboarded through support.
 	sellerDelete := server.request(t, http.MethodDelete, "/api/v1/users/me", seller.Token, "", map[string]any{"password": testPassword})
 	requireError(t, sellerDelete, http.StatusConflict, "seller_account_deletion")
+}
+
+func TestPrivacyConsentsAndPersonalDataExport(t *testing.T) {
+	server := newIntegrationServer(t)
+	seller := login(t, server, testSellerEmail, testPassword)
+	const email = "privacy.customer@example.com"
+	customerUser := registerCustomer(t, server, email)
+	customer := login(t, server, email, testPassword)
+
+	// Registration recorded the policy acceptance and marketing left off.
+	consents := func() model.ConsentState {
+		t.Helper()
+		response := server.request(t, http.MethodGet, "/api/v1/users/me/consents", customer.Token, "", nil)
+		requireSuccess(t, response, http.StatusOK)
+		var state model.ConsentState
+		decodeJSON(t, response.Data, &state)
+		return state
+	}
+	if state := consents(); !state.PrivacyPolicyAccepted || state.Marketing ||
+		state.PrivacyPolicyVersion != model.PrivacyPolicyVersion || len(state.Consents) != 2 {
+		t.Fatalf("unexpected consents after registration: %+v", state)
+	}
+	if len(customerUser.Consents) != 2 {
+		t.Fatalf("the registered user should carry its consents: %+v", customerUser.Consents)
+	}
+
+	updated := server.request(t, http.MethodPut, "/api/v1/users/me/consents", customer.Token, "", map[string]any{"marketing": true})
+	requireSuccess(t, updated, http.StatusOK)
+	if state := consents(); !state.Marketing || !state.PrivacyPolicyAccepted {
+		t.Fatalf("marketing opt-in was not stored: %+v", state)
+	}
+	requireError(t, server.request(t, http.MethodPut, "/api/v1/users/me/consents", customer.Token, "", map[string]any{}),
+		http.StatusBadRequest, "validation_error")
+	requireError(t, server.request(t, http.MethodPut, "/api/v1/users/me/consents", customer.Token, "", map[string]any{
+		"accept_privacy_policy_version": "2020-01-01",
+	}), http.StatusBadRequest, "validation_error")
+
+	// An account created before consents existed has accepted nothing; it can
+	// accept the current policy, and marketing stays off.
+	if _, err := server.database.Collection("users").UpdateOne(t.Context(),
+		bson.M{"_id": customerUser.ID}, bson.M{"$unset": bson.M{"consents": ""}},
+	); err != nil {
+		t.Fatal(err)
+	}
+	if state := consents(); state.PrivacyPolicyAccepted || state.Marketing {
+		t.Fatalf("legacy account should report nothing accepted: %+v", state)
+	}
+	accepted := server.request(t, http.MethodPut, "/api/v1/users/me/consents", customer.Token, "", map[string]any{
+		"accept_privacy_policy_version": model.PrivacyPolicyVersion,
+	})
+	requireSuccess(t, accepted, http.StatusOK)
+	if state := consents(); !state.PrivacyPolicyAccepted || state.Marketing || len(state.Consents) != 1 {
+		t.Fatalf("legacy acceptance not stored: %+v", state)
+	}
+
+	// The export holds the customer's records across collections.
+	product, order := createPaidOrder(t, server, seller, customer, "Export Lamp")
+	requireSuccess(t, server.request(t, http.MethodPut, "/api/v1/wishlist/"+product.ID.Hex(), customer.Token, "", nil), http.StatusOK)
+	requireSuccess(t, server.request(t, http.MethodPut, "/api/v1/sellers/"+seller.User.ID.Hex()+"/follow", customer.Token, "", nil), http.StatusOK)
+
+	exported := server.request(t, http.MethodGet, "/api/v1/users/me/export", customer.Token, "", nil)
+	requireSuccess(t, exported, http.StatusOK)
+	if got := exported.header.Get("Cache-Control"); got != "no-store" {
+		t.Fatalf("export must not be cached, Cache-Control=%q", got)
+	}
+	if got := exported.header.Get("Content-Disposition"); !strings.Contains(got, "personal-data-") {
+		t.Fatalf("unexpected Content-Disposition %q", got)
+	}
+	var export model.PersonalDataExport
+	decodeJSON(t, exported.Data, &export)
+	if export.FormatVersion != model.DataExportFormatVersion || export.Profile == nil || export.Profile.Email != email {
+		t.Fatalf("unexpected export header/profile: %+v", export.Profile)
+	}
+	if len(export.Orders) != 1 || export.Orders[0].ID != order.ID {
+		t.Fatalf("export orders = %+v, want %s", export.Orders, order.ID.Hex())
+	}
+	if len(export.Addresses) == 0 || len(export.Profile.Consents) != 1 {
+		t.Fatalf("export is missing the address book or consents: %+v %+v", export.Addresses, export.Profile.Consents)
+	}
+	if len(export.Wishlist) != 1 || export.Wishlist[0].ProductID != product.ID {
+		t.Fatalf("export wishlist = %+v", export.Wishlist)
+	}
+	if len(export.FollowedSellers) != 1 || export.FollowedSellers[0].SellerID != seller.User.ID {
+		t.Fatalf("export follows = %+v", export.FollowedSellers)
+	}
+	var raw map[string]any
+	decodeJSON(t, exported.Data, &raw)
+	for _, list := range []string{"refund_requests", "support_tickets", "reviews", "recently_viewed", "notifications"} {
+		if _, isList := raw[list].([]any); !isList {
+			t.Fatalf("%s must be a list, got %v", list, raw[list])
+		}
+	}
+	assertSensitiveFieldsAbsent(t, mustJSON(t, raw["profile"]))
+
+	// Another customer's export contains none of it.
+	other := registerCustomer(t, server, "privacy.other@example.com")
+	otherSession := login(t, server, other.Email, testPassword)
+	otherExport := server.request(t, http.MethodGet, "/api/v1/users/me/export", otherSession.Token, "", nil)
+	requireSuccess(t, otherExport, http.StatusOK)
+	var otherData model.PersonalDataExport
+	decodeJSON(t, otherExport.Data, &otherData)
+	if len(otherData.Orders) != 0 || len(otherData.Wishlist) != 0 || len(otherData.FollowedSellers) != 0 {
+		t.Fatalf("another customer's export leaked data: %+v", otherData)
+	}
+}
+
+func mustJSON(t *testing.T, value any) json.RawMessage {
+	t.Helper()
+	encoded, err := json.Marshal(value)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return encoded
 }

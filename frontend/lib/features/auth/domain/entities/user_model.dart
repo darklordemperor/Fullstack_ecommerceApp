@@ -15,6 +15,7 @@ class UserModel {
     this.taxPayerNumber,
     this.sellerStatus,
     this.emailVerified = false,
+    this.acceptedPrivacyPolicyVersion,
   });
 
   final String id;
@@ -35,6 +36,10 @@ class UserModel {
   /// Whether the email was confirmed with an emailed code (or a password
   /// reset). Seller applications require it.
   final bool emailVerified;
+
+  /// The privacy policy version the user last accepted; null for accounts
+  /// created before consents were recorded.
+  final String? acceptedPrivacyPolicyVersion;
 
   String get fullName => '$name $lastname';
   String get initials =>
@@ -60,5 +65,18 @@ class UserModel {
         taxPayerNumber: json['tax_payer_number'] as String?,
         sellerStatus: json['seller_status'] as String?,
         emailVerified: json['email_verified'] as bool? ?? false,
+        acceptedPrivacyPolicyVersion: _acceptedPolicyVersion(json['consents']),
       );
+
+  static String? _acceptedPolicyVersion(Object? consents) {
+    if (consents is! List<Object?>) return null;
+    for (final consent in consents) {
+      if (consent is Map<String, Object?> &&
+          consent['purpose'] == 'privacy_policy' &&
+          consent['granted'] == true) {
+        return consent['version'] as String?;
+      }
+    }
+    return null;
+  }
 }

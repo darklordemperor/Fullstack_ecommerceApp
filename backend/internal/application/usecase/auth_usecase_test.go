@@ -22,7 +22,7 @@ func TestRegisterRejectsDuplicateEmail(t *testing.T) {
 	repo := &fakeUserRepo{existing: &model.User{Email: "taken@example.com"}}
 	uc := newAuthUsecase(repo, newFakeRefreshRepo())
 
-	_, err := uc.Register(context.Background(), model.RegisterRequest{Email: "taken@example.com", Password: "abc12345"})
+	_, err := uc.Register(context.Background(), model.RegisterRequest{Email: "taken@example.com", Password: "abc12345", AcceptPrivacyPolicy: true, PrivacyPolicyVersion: model.PrivacyPolicyVersion})
 	if !errors.Is(err, domain.ErrEmailAlreadyExists) {
 		t.Fatalf("expected ErrEmailAlreadyExists, got %v", err)
 	}
@@ -36,7 +36,7 @@ func TestRegisterHashesPasswordAndDefaultsToCustomer(t *testing.T) {
 	uc := newAuthUsecase(repo, newFakeRefreshRepo())
 
 	user, err := uc.Register(context.Background(), model.RegisterRequest{
-		Email: "New@Example.com ", Password: "abc12345", Name: " Ada ",
+		Email: "New@Example.com ", Password: "abc12345", Name: " Ada ", AcceptPrivacyPolicy: true, PrivacyPolicyVersion: model.PrivacyPolicyVersion,
 	})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -157,7 +157,7 @@ func TestRegisterRejectsWeakPassword(t *testing.T) {
 	repo := &fakeUserRepo{}
 	uc := newAuthUsecase(repo, newFakeRefreshRepo())
 
-	_, err := uc.Register(context.Background(), model.RegisterRequest{Email: "a@b.com", Password: "onlyletters"})
+	_, err := uc.Register(context.Background(), model.RegisterRequest{Email: "a@b.com", Password: "onlyletters", AcceptPrivacyPolicy: true, PrivacyPolicyVersion: model.PrivacyPolicyVersion})
 	if !errors.Is(err, domain.ErrWeakPassword) {
 		t.Fatalf("expected ErrWeakPassword, got %v", err)
 	}

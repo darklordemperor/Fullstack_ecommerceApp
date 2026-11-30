@@ -247,6 +247,71 @@ paths:
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
 
+  /users/me/consents:
+    get:
+      tags: [users]
+      summary: Read the current user's consents
+      description: >-
+        Privacy-policy acceptance and marketing consent. Accounts created before
+        consents were recorded report `privacy_policy_accepted: false` until the
+        user accepts the current version.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ConsentState" } }
+        "401": { $ref: "#/components/responses/Error" }
+    put:
+      tags: [users]
+      summary: Accept the current privacy policy or change marketing consent
+      description: >-
+        Each purpose is stored as its latest choice with the time and policy
+        version. Accepting a version other than the current one, or sending
+        neither field, is a 400 validation error. The policy itself cannot be
+        withdrawn here; deleting the account ends it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateConsentsRequest" }
+      responses:
+        "200":
+          description: Updated consents
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ConsentState" } }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Error" }
+
+  /users/me/export:
+    get:
+      tags: [users]
+      summary: Export the current user's personal data
+      description: >-
+        Returns everything stored about the user as JSON in the usual envelope,
+        with `Cache-Control: no-store` and a `Content-Disposition` attachment
+        name. It never contains the password hash, tokens or emailed codes.
+      responses:
+        "200":
+          description: The export
+          headers:
+            Content-Disposition:
+              schema: { type: string, example: 'attachment; filename="personal-data-2026-11-30.json"' }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/PersonalDataExport" } }
+        "401": { $ref: "#/components/responses/Error" }
+
   /users/me/addresses:
     get:
       tags: [users]
@@ -1798,6 +1863,87 @@ components:
           type: string
           format: date-time
           description: Present on accounts the owner deleted (seen in admin user lists).
+        consents:
+          type: array
+          description: Current privacy-policy and marketing consents (absent on accounts created before consents were recorded).
+          items: { $ref: "#/components/schemas/Consent" }
+
+    Consent:
+      type: object
+      required: [purpose, version, granted, updated_at]
+      properties:
+        purpose: { type: string, enum: [privacy_policy, marketing] }
+        version: { type: string, description: Privacy policy version the choice was made under. }
+        granted: { type: boolean }
+        updated_at: { type: string, format: date-time }
+
+    ConsentState:
+      type: object
+      required: [privacy_policy_version, privacy_policy_accepted, marketing, consents]
+      properties:
+        privacy_policy_version:
+          type: string
+          description: The current policy version, which acceptance must name.
+        privacy_policy_accepted:
+          type: boolean
+          description: True only when the user accepted the current version.
+        marketing: { type: boolean }
+        consents: { type: array, items: { $ref: "#/components/schemas/Consent" } }
+
+    UpdateConsentsRequest:
+      type: object
+      description: At least one field is required.
+      properties:
+        accept_privacy_policy_version:
+          type: string
+          description: Accepts the privacy policy; must equal the current version.
+        marketing:
+          type: boolean
+          description: Grants (true) or withdraws (false) marketing consent.
+
+    PersonalDataExport:
+      type: object
+      description: >-
+        Everything stored about the user. Lists are always present (possibly
+        empty). Seller business records are not included.
+      required: [format_version, exported_at, profile, addresses, orders, refund_requests,
+        support_tickets, reviews, wishlist, recently_viewed, followed_sellers, notifications]
+      properties:
+        format_version: { type: integer, enum: [1] }
+        exported_at: { type: string, format: date-time }
+        profile: { $ref: "#/components/schemas/User" }
+        addresses: { type: array, items: { $ref: "#/components/schemas/Address" } }
+        orders: { type: array, items: { $ref: "#/components/schemas/Order" } }
+        refund_requests: { type: array, items: { $ref: "#/components/schemas/RefundRequest" } }
+        support_tickets: { type: array, items: { type: object } }
+        reviews: { type: array, items: { $ref: "#/components/schemas/Review" } }
+        wishlist:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              product_id: { type: string }
+              created_at: { type: string, format: date-time }
+        recently_viewed:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              product_id: { type: string }
+              view_count: { type: integer }
+              created_at: { type: string, format: date-time }
+              updated_at: { type: string, format: date-time }
+        followed_sellers:
+          type: array
+          items:
+            type: object
+            properties:
+              seller_id: { type: string }
+              notifications_enabled: { type: boolean }
+              created_at: { type: string, format: date-time }
+        notifications: { type: array, items: { $ref: "#/components/schemas/AppNotification" } }
 
     ForgotPasswordRequest:
       type: object
@@ -2217,7 +2363,7 @@ components:
 
     RegisterRequest:
       type: object
-      required: [name, lastname, age, gender, address, email, password, confirm_password]
+      required: [name, lastname, age, gender, address, email, password, confirm_password, accept_privacy_policy, privacy_policy_version]
       properties:
         name: { type: string }
         lastname: { type: string }
@@ -2228,6 +2374,19 @@ components:
         email: { type: string, format: email }
         password: { $ref: "#/components/schemas/CustomerPassword" }
         confirm_password: { type: string }
+        accept_privacy_policy:
+          type: boolean
+          description: Must be true; registration is refused without it.
+        privacy_policy_version:
+          type: string
+          description: >-
+            Version of the policy the client showed. It must equal the current
+            version (see ConsentState); an older one is a validation error on
+            `privacy_policy_version`.
+        marketing_opt_in:
+          type: boolean
+          default: false
+          description: Optional marketing consent; can be withdrawn later.
 
     CustomerPassword:
       type: string

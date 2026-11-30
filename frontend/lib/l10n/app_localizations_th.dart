@@ -9,6 +9,102 @@ class AppLocalizationsTh extends AppLocalizations {
   AppLocalizationsTh([String locale = 'th']) : super(locale);
 
   @override
+  String get privacyPolicyTitle => 'นโยบายความเป็นส่วนตัว';
+
+  @override
+  String privacyPolicyVersionLabel(String version) {
+    return 'ฉบับวันที่ $version';
+  }
+
+  @override
+  String get privacyPolicyDraftNotice =>
+      'ข้อความฉบับร่าง: ผู้ให้บริการต้องแทนที่ด้วยนโยบายความเป็นส่วนตัวที่ผ่านการตรวจสอบแล้วก่อนเปิดใช้งานจริง';
+
+  @override
+  String get privacyPolicyCollectTitle => 'ข้อมูลที่เราเก็บ';
+
+  @override
+  String get privacyPolicyCollectBody =>
+      'ชื่อ อายุ เพศ อีเมล รูปโปรไฟล์ ที่อยู่จัดส่งและเบอร์โทร คำสั่งซื้อ รีวิว รายการโปรด ร้านที่ติดตาม ข้อความถึงฝ่ายบริการลูกค้า และสินค้าที่คุณเปิดดู';
+
+  @override
+  String get privacyPolicyUseTitle => 'เราใช้ข้อมูลเพื่ออะไร';
+
+  @override
+  String get privacyPolicyUseBody =>
+      'เพื่อดูแลบัญชีของคุณ จัดส่งคำสั่งซื้อ รับชำระเงินผ่านผู้ให้บริการชำระเงิน ดำเนินการคืนเงินและบริการลูกค้า และรักษาความปลอดภัยของตลาด ข้อความการตลาดจะส่งเมื่อคุณยินยอมเท่านั้น';
+
+  @override
+  String get privacyPolicyShareTitle => 'ใครเห็นข้อมูลของคุณ';
+
+  @override
+  String get privacyPolicyShareBody =>
+      'ผู้ขายเห็นชื่อ ที่อยู่ และเบอร์โทรที่จำเป็นต่อการจัดส่งคำสั่งซื้อ รีวิวจะแสดงชื่อของคุณ เราไม่ขายข้อมูลของคุณ';
+
+  @override
+  String get privacyPolicyRightsTitle => 'สิทธิ์ของคุณ';
+
+  @override
+  String get privacyPolicyRightsBody =>
+      'คุณดูและแก้ไขโปรไฟล์ ดาวน์โหลดสำเนาข้อมูล ถอนความยินยอมด้านการตลาด และลบบัญชีได้ที่ โปรไฟล์ > ความเป็นส่วนตัวและข้อมูล';
+
+  @override
+  String get registerAcceptPrivacy => 'ฉันได้อ่านและยอมรับนโยบายความเป็นส่วนตัว';
+
+  @override
+  String get registerAcceptPrivacyRequired => 'กรุณายอมรับนโยบายความเป็นส่วนตัวเพื่อสร้างบัญชี';
+
+  @override
+  String get registerMarketingOptIn => 'รับโปรโมชันและข่าวสาร (ไม่บังคับ)';
+
+  @override
+  String get readPrivacyPolicy => 'อ่านนโยบายความเป็นส่วนตัว';
+
+  @override
+  String get privacyPolicyOutdated =>
+      'นโยบายความเป็นส่วนตัวมีการอัปเดต กรุณาอัปเดตแอปแล้วลองอีกครั้ง';
+
+  @override
+  String get privacySettingsTitle => 'ความเป็นส่วนตัวและข้อมูล';
+
+  @override
+  String privacyPolicyAccepted(String version) {
+    return 'คุณยอมรับนโยบายความเป็นส่วนตัวแล้ว (ฉบับวันที่ $version)';
+  }
+
+  @override
+  String get privacyPolicyNeedsAcceptance => 'กรุณาอ่านและยอมรับนโยบายความเป็นส่วนตัวฉบับปัจจุบัน';
+
+  @override
+  String get acceptPrivacyPolicy => 'ยอมรับนโยบายความเป็นส่วนตัว';
+
+  @override
+  String get marketingConsentTitle => 'โปรโมชันและข่าวสาร';
+
+  @override
+  String get marketingConsentBody =>
+      'ข้อเสนอและข่าวสารของตลาดทางอีเมลและการแจ้งเตือน ปิดได้ทุกเมื่อ';
+
+  @override
+  String get marketingConsentSaved => 'บันทึกตัวเลือกของคุณแล้ว';
+
+  @override
+  String get exportDataTitle => 'ดาวน์โหลดข้อมูลของฉัน';
+
+  @override
+  String get exportDataBody =>
+      'ไฟล์ JSON ที่มีโปรไฟล์ ที่อยู่ คำสั่งซื้อ การคืนเงิน ข้อความถึงฝ่ายบริการลูกค้า รีวิว รายการโปรด ร้านที่ติดตาม และการแจ้งเตือนของคุณ';
+
+  @override
+  String get exportDataFailed => 'เตรียมข้อมูลของคุณไม่สำเร็จ กรุณาลองอีกครั้ง';
+
+  @override
+  String get privacySettingsLoadFailed => 'โหลดการตั้งค่าความเป็นส่วนตัวไม่สำเร็จ';
+
+  @override
+  String get retry => 'ลองอีกครั้ง';
+
+  @override
   String get insufficientStock => 'สินค้าในสต็อกไม่เพียงพอ กรุณาลดจำนวนแล้วลองอีกครั้ง';
 
   @override

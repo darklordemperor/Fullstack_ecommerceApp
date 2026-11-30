@@ -44,6 +44,15 @@ abstract final class AppWidgetKeys {
   static const deleteAccountPasswordField = ValueKey<String>('delete-account-password-field');
   static const deleteAccountConfirmCheckbox = ValueKey<String>('delete-account-confirm-checkbox');
   static const deleteAccountSubmitButton = ValueKey<String>('delete-account-submit-button');
+  static const registerPrivacyCheckbox = ValueKey<String>('register-privacy-checkbox');
+  static const registerMarketingCheckbox = ValueKey<String>('register-marketing-checkbox');
+  static const registerPrivacyPolicyLink = ValueKey<String>('register-privacy-policy-link');
+  static const profilePrivacyButton = ValueKey<String>('profile-privacy-button');
+  static const profilePrivacyBanner = ValueKey<String>('profile-privacy-banner');
+  static const privacyAcceptPolicyButton = ValueKey<String>('privacy-accept-policy-button');
+  static const privacyReadPolicyButton = ValueKey<String>('privacy-read-policy-button');
+  static const privacyMarketingSwitch = ValueKey<String>('privacy-marketing-switch');
+  static const privacyExportButton = ValueKey<String>('privacy-export-button');
   static const productAddToCartButton = ValueKey<String>('product-add-to-cart-button');
   static const cartCheckoutButton = ValueKey<String>('cart-checkout-button');
   static const checkoutPlaceOrderButton = ValueKey<String>('checkout-place-order-button');

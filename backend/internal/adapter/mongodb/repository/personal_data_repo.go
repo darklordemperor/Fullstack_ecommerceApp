@@ -1,0 +1,57 @@
+package repository
+
+import (
+	"context"
+	"fmt"
+
+	"ecommerce/backend/internal/domain"
+	"ecommerce/backend/internal/domain/model"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
+)
+
+var _ domain.PersonalDataReader = (*PersonalDataRepository)(nil)
+
+// PersonalDataRepository reads one user's engagement records for a data
+// export. Orders, refunds and tickets come from their own repositories.
+type PersonalDataRepository struct {
+	db *mongo.Database
+}
+
+func NewPersonalDataRepository(db *mongo.Database) *PersonalDataRepository {
+	return &PersonalDataRepository{db: db}
+}
+
+func (r *PersonalDataRepository) PersonalActivity(ctx context.Context, userID model.ID) (*model.PersonalActivity, error) {
+	activity := &model.PersonalActivity{}
+	byUser := bson.M{"user_id": userID}
+	if err := findAllOldestFirst(ctx, r.db.Collection("reviews"), bson.M{"customer_id": userID}, &activity.Reviews); err != nil {
+		return nil, err
+	}
+	if err := findAllOldestFirst(ctx, r.db.Collection("wishlists"), byUser, &activity.Wishlist); err != nil {
+		return nil, err
+	}
+	if err := findAllOldestFirst(ctx, r.db.Collection("recently_viewed"), byUser, &activity.RecentlyViewed); err != nil {
+		return nil, err
+	}
+	if err := findAllOldestFirst(ctx, r.db.Collection("seller_follows"), byUser, &activity.Follows); err != nil {
+		return nil, err
+	}
+	if err := findAllOldestFirst(ctx, r.db.Collection("notifications"), byUser, &activity.Notifications); err != nil {
+		return nil, err
+	}
+	return activity, nil
+}
+
+func findAllOldestFirst[T any](ctx context.Context, collection *mongo.Collection, filter bson.M, out *[]T) error {
+	cursor, err := collection.Find(ctx, filter, options.Find().SetSort(bson.D{{Key: "created_at", Value: 1}, {Key: "_id", Value: 1}}))
+	if err != nil {
+		return fmt.Errorf("read %s: %w", collection.Name(), err)
+	}
+	defer cursor.Close(ctx)
+	if err := cursor.All(ctx, out); err != nil {
+		return fmt.Errorf("decode %s: %w", collection.Name(), err)
+	}
+	return nil
+}

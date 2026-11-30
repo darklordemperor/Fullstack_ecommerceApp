@@ -49,6 +49,16 @@ void main() {
     );
   });
 
+  test('the privacy policy is public; privacy settings are not', () {
+    expect(isPublicDocumentLocation(const PrivacyPolicyRoute().location), isTrue);
+    expect(isPublicDocumentLocation(const PrivacySettingsRoute().location), isFalse);
+    expect(
+      isSignedOutLocation(const PrivacyPolicyRoute().location),
+      isFalse,
+      reason: 'signed-in users must not be sent home from the policy',
+    );
+  });
+
   test('order routes keep list and detail locations aligned', () {
     expect(const OrdersRoute().location, '/orders');
     expect(const OrderDetailRoute(id: 'order-1').location, '/orders/order-1');

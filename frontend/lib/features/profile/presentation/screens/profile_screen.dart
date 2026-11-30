@@ -7,6 +7,7 @@ import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:ecommerce_frontend/features/privacy/domain/entities/consent_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -142,6 +143,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             ),
           ],
+          // Accounts created before consents were recorded, or after the
+          // policy changed, are asked to review it. Nothing is blocked.
+          if (user.acceptedPrivacyPolicyVersion != privacyPolicyVersion) ...[
+            AppSpace.gapMd,
+            Card(
+              key: AppWidgetKeys.profilePrivacyBanner,
+              child: ListTile(
+                leading: Icon(Icons.policy_outlined, color: Theme.of(context).colorScheme.error),
+                title: Text(context.l10n.privacyPolicyNeedsAcceptance),
+                onTap: () => const PrivacySettingsRoute().push<void>(context),
+              ),
+            ),
+          ],
           if (editing) ...[
             AppSpace.gapLg,
             TextField(
@@ -206,6 +220,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => const AddressBookRoute().push<void>(context),
+            ),
+            ListTile(
+              key: AppWidgetKeys.profilePrivacyButton,
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: Text(context.l10n.privacySettingsTitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => const PrivacySettingsRoute().push<void>(context),
             ),
             AppSpace.gapLg,
             ElevatedButton(

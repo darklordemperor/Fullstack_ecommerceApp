@@ -9,6 +9,102 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get privacyPolicyTitle => 'Privacy policy';
+
+  @override
+  String privacyPolicyVersionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get privacyPolicyDraftNotice =>
+      'Draft text: the operator must replace this with a reviewed privacy policy before release.';
+
+  @override
+  String get privacyPolicyCollectTitle => 'What we collect';
+
+  @override
+  String get privacyPolicyCollectBody =>
+      'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders, reviews, wishlist, followed shops, support messages and the products you view.';
+
+  @override
+  String get privacyPolicyUseTitle => 'Why we use it';
+
+  @override
+  String get privacyPolicyUseBody =>
+      'To run your account, deliver orders, take payments through our payment provider, handle refunds and support, and keep the marketplace safe. Marketing messages are sent only if you agree.';
+
+  @override
+  String get privacyPolicyShareTitle => 'Who sees it';
+
+  @override
+  String get privacyPolicyShareBody =>
+      'Sellers see the name, address and phone number needed to deliver your order. Reviews show your name. We do not sell your data.';
+
+  @override
+  String get privacyPolicyRightsTitle => 'Your rights';
+
+  @override
+  String get privacyPolicyRightsBody =>
+      'You can see and correct your profile, download a copy of your data, withdraw marketing consent and delete your account from Profile > Privacy & data.';
+
+  @override
+  String get registerAcceptPrivacy => 'I have read and accept the privacy policy';
+
+  @override
+  String get registerAcceptPrivacyRequired => 'Accept the privacy policy to create an account';
+
+  @override
+  String get registerMarketingOptIn => 'Send me promotions and news (optional)';
+
+  @override
+  String get readPrivacyPolicy => 'Read the privacy policy';
+
+  @override
+  String get privacyPolicyOutdated =>
+      'The privacy policy was updated. Update the app and try again.';
+
+  @override
+  String get privacySettingsTitle => 'Privacy & data';
+
+  @override
+  String privacyPolicyAccepted(String version) {
+    return 'You accepted the privacy policy (version $version).';
+  }
+
+  @override
+  String get privacyPolicyNeedsAcceptance => 'Please review and accept the current privacy policy.';
+
+  @override
+  String get acceptPrivacyPolicy => 'Accept privacy policy';
+
+  @override
+  String get marketingConsentTitle => 'Promotions and news';
+
+  @override
+  String get marketingConsentBody =>
+      'Offers and marketplace news by email and notifications. You can turn this off at any time.';
+
+  @override
+  String get marketingConsentSaved => 'Your choice was saved.';
+
+  @override
+  String get exportDataTitle => 'Download my data';
+
+  @override
+  String get exportDataBody =>
+      'A JSON file with your profile, addresses, orders, refunds, support tickets, reviews, wishlist, followed shops and notifications.';
+
+  @override
+  String get exportDataFailed => 'Could not prepare your data. Please try again.';
+
+  @override
+  String get privacySettingsLoadFailed => 'Could not load your privacy settings.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
   String get insufficientStock =>
       'Not enough stock is available. Reduce the quantity and try again.';
 

@@ -3,11 +3,14 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/router/app_router.dart';
+import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/password_policy.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:ecommerce_frontend/features/privacy/domain/entities/consent_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,6 +38,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   String profileImage = '';
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
+  bool _acceptedPrivacy = false;
+  bool _marketingOptIn = false;
 
   @override
   void dispose() {
@@ -379,6 +384,49 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         ],
                       ),
                     ),
+                    AppSpace.gapMd,
+                    // PDPA: the policy must be accepted; marketing is a
+                    // separate, optional choice that starts unticked.
+                    FormField<bool>(
+                      initialValue: false,
+                      validator: (_) =>
+                          _acceptedPrivacy ? null : context.l10n.registerAcceptPrivacyRequired,
+                      builder: (field) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          CheckboxListTile(
+                            key: AppWidgetKeys.registerPrivacyCheckbox,
+                            contentPadding: EdgeInsets.zero,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            value: _acceptedPrivacy,
+                            onChanged: (value) {
+                              setState(() => _acceptedPrivacy = value ?? false);
+                              field.didChange(_acceptedPrivacy);
+                            },
+                            title: Text(context.l10n.registerAcceptPrivacy),
+                            subtitle: field.errorText == null
+                                ? null
+                                : Text(
+                                    field.errorText!,
+                                    style: TextStyle(color: colors.error),
+                                  ),
+                          ),
+                          TextButton(
+                            key: AppWidgetKeys.registerPrivacyPolicyLink,
+                            onPressed: () => const PrivacyPolicyRoute().push<void>(context),
+                            child: Text(context.l10n.readPrivacyPolicy),
+                          ),
+                        ],
+                      ),
+                    ),
+                    CheckboxListTile(
+                      key: AppWidgetKeys.registerMarketingCheckbox,
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: _marketingOptIn,
+                      onChanged: (value) => setState(() => _marketingOptIn = value ?? false),
+                      title: Text(context.l10n.registerMarketingOptIn),
+                    ),
                     AppSpace.gapLg,
                     ElevatedButton.icon(
                       onPressed: loading ? null : submit,
@@ -429,6 +477,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         'email': email.text.trim(),
         'password': password.text,
         'confirm_password': confirm.text,
+        'accept_privacy_policy': _acceptedPrivacy,
+        'privacy_policy_version': privacyPolicyVersion,
+        'marketing_opt_in': _marketingOptIn,
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -450,9 +501,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         final responseData = e.response?.data;
         final responseError =
             responseData is Map<String, dynamic> ? responseData['error'] as Object? : null;
+        // The server requires a newer policy than this build shows.
+        final policyOutdated =
+            responseError is Map && responseError.containsKey('privacy_policy_version');
         _showError(
           context,
-          responseError?.toString() ?? tr(ref, 'Registration failed', 'สมัครสมาชิกไม่สำเร็จ'),
+          policyOutdated
+              ? context.l10n.privacyPolicyOutdated
+              : responseError?.toString() ?? tr(ref, 'Registration failed', 'สมัครสมาชิกไม่สำเร็จ'),
         );
       }
     }

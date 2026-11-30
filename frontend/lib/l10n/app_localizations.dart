@@ -93,6 +93,174 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('th')];
 
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @privacyPolicyVersionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String privacyPolicyVersionLabel(String version);
+
+  /// No description provided for @privacyPolicyDraftNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft text: the operator must replace this with a reviewed privacy policy before release.'**
+  String get privacyPolicyDraftNotice;
+
+  /// No description provided for @privacyPolicyCollectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What we collect'**
+  String get privacyPolicyCollectTitle;
+
+  /// No description provided for @privacyPolicyCollectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders, reviews, wishlist, followed shops, support messages and the products you view.'**
+  String get privacyPolicyCollectBody;
+
+  /// No description provided for @privacyPolicyUseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why we use it'**
+  String get privacyPolicyUseTitle;
+
+  /// No description provided for @privacyPolicyUseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To run your account, deliver orders, take payments through our payment provider, handle refunds and support, and keep the marketplace safe. Marketing messages are sent only if you agree.'**
+  String get privacyPolicyUseBody;
+
+  /// No description provided for @privacyPolicyShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who sees it'**
+  String get privacyPolicyShareTitle;
+
+  /// No description provided for @privacyPolicyShareBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sellers see the name, address and phone number needed to deliver your order. Reviews show your name. We do not sell your data.'**
+  String get privacyPolicyShareBody;
+
+  /// No description provided for @privacyPolicyRightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rights'**
+  String get privacyPolicyRightsTitle;
+
+  /// No description provided for @privacyPolicyRightsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can see and correct your profile, download a copy of your data, withdraw marketing consent and delete your account from Profile > Privacy & data.'**
+  String get privacyPolicyRightsBody;
+
+  /// No description provided for @registerAcceptPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read and accept the privacy policy'**
+  String get registerAcceptPrivacy;
+
+  /// No description provided for @registerAcceptPrivacyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the privacy policy to create an account'**
+  String get registerAcceptPrivacyRequired;
+
+  /// No description provided for @registerMarketingOptIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send me promotions and news (optional)'**
+  String get registerMarketingOptIn;
+
+  /// No description provided for @readPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the privacy policy'**
+  String get readPrivacyPolicy;
+
+  /// No description provided for @privacyPolicyOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'The privacy policy was updated. Update the app and try again.'**
+  String get privacyPolicyOutdated;
+
+  /// No description provided for @privacySettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & data'**
+  String get privacySettingsTitle;
+
+  /// No description provided for @privacyPolicyAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'You accepted the privacy policy (version {version}).'**
+  String privacyPolicyAccepted(String version);
+
+  /// No description provided for @privacyPolicyNeedsAcceptance.
+  ///
+  /// In en, this message translates to:
+  /// **'Please review and accept the current privacy policy.'**
+  String get privacyPolicyNeedsAcceptance;
+
+  /// No description provided for @acceptPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept privacy policy'**
+  String get acceptPrivacyPolicy;
+
+  /// No description provided for @marketingConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotions and news'**
+  String get marketingConsentTitle;
+
+  /// No description provided for @marketingConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers and marketplace news by email and notifications. You can turn this off at any time.'**
+  String get marketingConsentBody;
+
+  /// No description provided for @marketingConsentSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choice was saved.'**
+  String get marketingConsentSaved;
+
+  /// No description provided for @exportDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download my data'**
+  String get exportDataTitle;
+
+  /// No description provided for @exportDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A JSON file with your profile, addresses, orders, refunds, support tickets, reviews, wishlist, followed shops and notifications.'**
+  String get exportDataBody;
+
+  /// No description provided for @exportDataFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not prepare your data. Please try again.'**
+  String get exportDataFailed;
+
+  /// No description provided for @privacySettingsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your privacy settings.'**
+  String get privacySettingsLoadFailed;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
   /// No description provided for @insufficientStock.
   ///
   /// In en, this message translates to:

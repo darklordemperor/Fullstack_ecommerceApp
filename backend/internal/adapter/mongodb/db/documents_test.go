@@ -198,3 +198,26 @@ func TestAddressBookAndShippingSnapshotRoundTrip(t *testing.T) {
 		t.Fatalf("shipping snapshot round trip = %#v, want %#v", decodedOrder.ShippingAddress, snapshot)
 	}
 }
+
+func TestConsentRoundTrip(t *testing.T) {
+	t.Parallel()
+
+	at := time.Date(2026, 11, 30, 9, 0, 0, 0, time.UTC)
+	consents := []model.Consent{
+		{Purpose: model.ConsentPrivacyPolicy, Version: model.PrivacyPolicyVersion, Granted: true, UpdatedAt: at},
+		{Purpose: model.ConsentMarketing, Version: model.PrivacyPolicyVersion, UpdatedAt: at},
+	}
+	raw := encodeDocument(t, model.User{ID: model.NewID(), Email: "ada@example.com", Consents: consents})
+	stored := raw.Lookup("consents").Array().Index(1).Document()
+	if got := stored.Lookup("purpose").StringValue(); got != model.ConsentMarketing {
+		t.Fatalf("stored purpose = %q", got)
+	}
+	if granted, ok := stored.Lookup("granted").BooleanOK(); !ok || granted {
+		t.Fatalf("a withdrawn consent must store granted=false, got %v (%v)", granted, ok)
+	}
+	var decoded model.User
+	decodeDocument(t, raw, &decoded)
+	if len(decoded.Consents) != 2 || decoded.Consents[0] != consents[0] || decoded.Consents[1] != consents[1] {
+		t.Fatalf("consent round trip = %#v, want %#v", decoded.Consents, consents)
+	}
+}

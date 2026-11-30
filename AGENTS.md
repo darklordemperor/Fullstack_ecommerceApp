@@ -90,6 +90,10 @@ product and seller detail links.
 - `DELETE /users/me` erases a customer in one transaction and keeps orders and
   reviews as "Deleted user"; it is refused for open orders or refunds, sellers
   (support offboarding) and admins. Deleted accounts get 401 on every token.
+- Registration requires accepting the current privacy policy version; bump
+  backend `model.PrivacyPolicyVersion`, Flutter `privacyPolicyVersion` and the
+  policy text together. Marketing consent stays optional and off by default.
+  `GET /users/me/export` must never include password hashes, tokens or codes.
 - Keep `backend/.env`, signing files, credentials, binaries and coverage artifacts
   out of staging. Preserve local files when removing tracked secret/config files.
 
@@ -146,6 +150,10 @@ Also on 2026-11-30, customer account deletion passed Go unit tests, a
 MongoDB integration test of the full erasure (counters, anonymized order,
 reusable email, rejected tokens), `dart analyze` and 239 Flutter tests plus the
 journey. It is committed together with this note (see `git log`).
+
+Privacy consents and the personal-data export then passed Go unit tests, the
+disposable MongoDB integration suite, `dart analyze` and 255 Flutter tests plus
+the journey. The in-app policy text is a draft the operator must replace.
 
 ## Git state and authorization
 

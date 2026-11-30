@@ -36,6 +36,8 @@ type User struct {
 	// DeletedAt marks an account the user deleted. Its personal data has been
 	// erased or anonymized; the record stays so orders keep a valid owner.
 	DeletedAt *time.Time `json:"deleted_at,omitempty"`
+	// Consents holds the current privacy-policy and marketing consents.
+	Consents []Consent `json:"consents,omitempty"`
 }
 
 // DeleteAccountRequest confirms account deletion with the current password.
@@ -59,6 +61,12 @@ type RegisterRequest struct {
 	ProfileImage    string `json:"profile_image"`
 	Password        string `json:"password"`
 	ConfirmPassword string `json:"confirm_password"`
+	// AcceptPrivacyPolicy and PrivacyPolicyVersion record acceptance of the
+	// policy text the client showed; the version must be current.
+	AcceptPrivacyPolicy  bool   `json:"accept_privacy_policy"`
+	PrivacyPolicyVersion string `json:"privacy_policy_version"`
+	// MarketingOptIn is optional consent to marketing messages.
+	MarketingOptIn bool `json:"marketing_opt_in"`
 }
 
 type LoginRequest struct {

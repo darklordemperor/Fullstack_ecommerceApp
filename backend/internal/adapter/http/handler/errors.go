@@ -50,6 +50,9 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusForbidden, httpx.CodeEmailNotVerified, err.Error())
 	case errors.Is(err, domain.ErrAccountCodeRecentlySent):
 		httpx.Error(c, http.StatusTooManyRequests, httpx.CodeRateLimited, err.Error())
+	case errors.Is(err, domain.ErrPrivacyPolicyNotAccepted),
+		errors.Is(err, domain.ErrInvalidConsent):
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, err.Error())
 	case errors.Is(err, domain.ErrInvalidAccountCode):
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, err.Error())
 	case errors.Is(err, domain.ErrDeliveryAddressRequired):

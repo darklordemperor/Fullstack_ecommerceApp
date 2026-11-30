@@ -47,6 +47,7 @@ func (r *AccountErasureRepository) EraseAccount(
 			"password_changed_at": at,
 			"address":             "",
 			"addresses":           bson.A{},
+			"consents":            bson.A{},
 			"profile_image":       "",
 			"gender":              "",
 			"age":                 0,

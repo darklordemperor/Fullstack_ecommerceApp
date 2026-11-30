@@ -155,6 +155,10 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	accountHandler := handler.NewAccountHandler(usecase.NewAccountUsecase(
 		userRepo, accountCodeRepo, refreshTokenRepo, emailSender, cfg.JWTSecret,
 	))
+	privacyHandler := handler.NewPrivacyHandler(usecase.NewPrivacyUsecase(
+		userRepo, userRepo, orderRepo, refundRepo, supportRepo,
+		repository.NewPersonalDataRepository(mongoDB.Database),
+	))
 	accountDeletionHandler := handler.NewAccountDeletionHandler(usecase.NewAccountDeletionUsecase(
 		userRepo, orderRepo, refundRepo, repository.NewAccountErasureRepository(mongoDB.Database), txManager,
 	))
@@ -258,6 +262,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		address:         addressHandler,
 		account:         accountHandler,
 		accountDeletion: accountDeletionHandler,
+		privacy:         privacyHandler,
 		product:         productHandler,
 		cart:            cartHandler,
 		payment:         paymentHandler,
@@ -313,6 +318,7 @@ type routeHandlers struct {
 	address         *handler.AddressHandler
 	account         *handler.AccountHandler
 	accountDeletion *handler.AccountDeletionHandler
+	privacy         *handler.PrivacyHandler
 	product         *handler.ProductHandler
 	cart            *handler.CartHandler
 	payment         *handler.PaymentHandler
@@ -373,6 +379,9 @@ func registerRoutes(
 	users.PUT("/me", h.user.UpdateMe)
 	users.DELETE("/me", h.accountDeletion.DeleteMe)
 	users.PUT("/me/password", h.auth.ChangePassword)
+	users.GET("/me/consents", h.privacy.Consents)
+	users.PUT("/me/consents", h.privacy.UpdateConsents)
+	users.GET("/me/export", h.privacy.Export)
 	users.POST("/me/email/verification", h.account.RequestEmailVerification)
 	users.POST("/me/email/verify", h.account.VerifyEmail)
 	users.GET("/me/addresses", h.address.List)

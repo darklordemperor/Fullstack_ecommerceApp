@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"time"
 
@@ -16,6 +17,7 @@ import (
 var (
 	_ domain.UserRepository        = (*UserRepository)(nil)
 	_ domain.AddressBookRepository = (*UserRepository)(nil)
+	_ domain.ConsentRepository     = (*UserRepository)(nil)
 )
 
 type UserRepository struct {
@@ -203,4 +205,46 @@ func (r *UserRepository) ApproveSeller(ctx context.Context, id model.ID) error {
 		return err
 	}
 	return ensureSellerProfileDocument(ctx, r.profiles, user)
+}
+
+// SetConsent replaces the entry for consent.Purpose, or appends one when the
+// user has none. Each update is a single atomic write, so concurrent changes
+// to different purposes never overwrite each other.
+func (r *UserRepository) SetConsent(ctx context.Context, userID model.ID, consent model.Consent) error {
+	consent.UpdatedAt = consent.UpdatedAt.UTC()
+	for range 3 {
+		replaced, err := r.collection.UpdateOne(ctx,
+			bson.M{"_id": userID, "consents.purpose": consent.Purpose},
+			bson.M{"$set": bson.M{"consents.$": consent, "updated_at": consent.UpdatedAt}},
+		)
+		if err != nil {
+			return err
+		}
+		if replaced.MatchedCount > 0 {
+			return nil
+		}
+		appended, err := r.collection.UpdateOne(ctx,
+			bson.M{"_id": userID, "consents.purpose": bson.M{"$ne": consent.Purpose}},
+			bson.M{
+				"$push": bson.M{"consents": consent},
+				"$set":  bson.M{"updated_at": consent.UpdatedAt},
+			},
+		)
+		if err != nil {
+			return err
+		}
+		if appended.MatchedCount > 0 {
+			return nil
+		}
+		// Neither matched: the user is gone, or a concurrent request appended
+		// this purpose between the two updates (then the replace will match).
+		exists, err := r.collection.CountDocuments(ctx, bson.M{"_id": userID})
+		if err != nil {
+			return err
+		}
+		if exists == 0 {
+			return domain.ErrNotFound
+		}
+	}
+	return fmt.Errorf("set %s consent: concurrent updates did not settle", consent.Purpose)
 }

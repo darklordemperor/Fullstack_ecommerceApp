@@ -30,6 +30,10 @@ var (
 	ErrAccountCodeRecentlySent = errors.New("a code was sent recently; wait a minute before requesting another")
 	ErrEmailNotVerified        = errors.New("verify your email address first")
 
+	// Consent
+	ErrPrivacyPolicyNotAccepted = errors.New("accept the current privacy policy")
+	ErrInvalidConsent           = errors.New("send accept_privacy_policy_version or marketing")
+
 	// Account deletion
 	ErrAccountHasOpenActivity = errors.New("finish or cancel open orders and refund requests before deleting the account")
 	ErrSellerAccountDeletion  = errors.New("seller accounts are closed through support")
