@@ -195,7 +195,7 @@ Android release signing requires a private keystore supplied outside Git.
 
 | Item | Observed version or declaration |
 | --- | --- |
-| Go module / selected toolchain | `1.26.0` / `go1.26.10` |
+| Go module / selected toolchain | `1.26.0` / `go1.26.11` |
 | Gin / MongoDB driver / Stripe Go module | `v1.10.1` / `v2.4.2` / `v85.2.0` |
 | Locally exercised Flutter / Dart | `3.44.1` / `3.12.1` |
 | Flutter Riverpod / annotations / generator, locked | `3.4.3` / `4.0.7` / `4.0.9` |

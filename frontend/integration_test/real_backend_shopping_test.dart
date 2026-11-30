@@ -4,6 +4,8 @@ import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/checkout/presentation/providers/checkout_flow_provider.dart';
+import 'package:ecommerce_frontend/features/privacy/domain/entities/consent_state.dart';
+import 'package:ecommerce_frontend/features/profile/presentation/screens/profile_screen.dart';
 import 'package:ecommerce_frontend/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -106,6 +108,15 @@ void main() {
       await ShoppingTest.screenshot(binding, 'registration-keyboard');
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pumpAndSettle();
+      // Registration requires accepting the current privacy policy.
+      final privacy = find.descendant(
+        of: find.byKey(AppWidgetKeys.registerPrivacyCheckbox),
+        matching: find.byType(Checkbox),
+      );
+      await ShoppingTest.reveal(tester, privacy);
+      await tester.tap(privacy);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Checkbox>(privacy).value, isTrue);
       final register = find.widgetWithText(ElevatedButton, text('Create account', 'สร้างบัญชี'));
       await ShoppingTest.reveal(tester, register);
       await tester.tap(register);
@@ -115,7 +126,20 @@ void main() {
       api.options.headers['Authorization'] = 'Bearer ${token as String}';
       final me = apiPayload<Map<String, dynamic>>(await api.get<dynamic>('/users/me'));
       expect(me['email'], email);
-      debugPrint('E2E: registration persisted; native keyboard verified');
+      final consents = (me['consents'] as List<dynamic>? ?? const [])
+          .map((item) => Map<String, dynamic>.from(item as Map))
+          .toList();
+      expect(
+        consents.where(
+          (consent) =>
+              consent['purpose'] == 'privacy_policy' &&
+              consent['granted'] == true &&
+              consent['version'] == privacyPolicyVersion,
+        ),
+        hasLength(1),
+        reason: 'registration should record the accepted privacy policy',
+      );
+      debugPrint('E2E: registration persisted with policy consent; native keyboard verified');
 
       // The home feed and detail screen use the real product API.
       final card = find.byKey(AppWidgetKeys.productCard(productId));
@@ -229,15 +253,13 @@ void main() {
       await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeProfileButton));
       await tester.tap(find.byKey(AppWidgetKeys.homeProfileButton));
-      final logout = find.byKey(AppWidgetKeys.profileLogoutButton);
-      await ShoppingTest.waitFor(tester, logout);
+      await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
       await ShoppingTest.waitUntil(
         tester,
         () => find.byType(SnackBar).evaluate().isEmpty,
         'checkout notification dismissal',
       );
-      await ShoppingTest.reveal(tester, logout);
-      await tester.tap(logout);
+      await ShoppingTest.tapProfileLogout(tester);
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
       await tester.enterText(find.byKey(AppWidgetKeys.loginEmailField), email);
       await tester.enterText(find.byKey(AppWidgetKeys.loginPasswordField), 'abc12345');
@@ -259,9 +281,8 @@ void main() {
         isFalse,
       );
       await tester.tap(find.byKey(AppWidgetKeys.homeProfileButton));
-      await ShoppingTest.waitFor(tester, logout);
-      await ShoppingTest.reveal(tester, logout);
-      await tester.tap(logout);
+      await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
+      await ShoppingTest.tapProfileLogout(tester);
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
       expect(await storage.read(key: StorageKeys.token), isNull);
       expect(tester.takeException(), isNull);
@@ -295,6 +316,21 @@ abstract final class ShoppingTest {
 
   static Future<void> waitFor(WidgetTester tester, Finder finder) =>
       waitUntil(tester, () => finder.evaluate().isNotEmpty, finder.toString());
+
+  /// Logout sits below the account actions on the profile; its lazy list
+  /// builds the button only once it is scrolled near.
+  static Future<void> tapProfileLogout(WidgetTester tester) async {
+    final logout = find.byKey(AppWidgetKeys.profileLogoutButton);
+    await tester.scrollUntilVisible(
+      logout,
+      160,
+      scrollable:
+          find.descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable)).first,
+    );
+    await tester.ensureVisible(logout);
+    await tester.pumpAndSettle();
+    await tester.tap(logout);
+  }
 
   static Future<void> reveal(WidgetTester tester, Finder finder) async {
     await tester.scrollUntilVisible(finder, 160, scrollable: find.byType(Scrollable).first);

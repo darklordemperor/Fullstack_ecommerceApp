@@ -191,3 +191,38 @@ backend behavior; the real journeys provide that evidence separately.
 
 Full unit/widget suites were not rerun for this CI-only change; their earlier
 results above remain separate. The workflow continues to run those suites.
+
+## Rerun after the account, privacy and order work — 2026-12-01
+
+The work committed since `9d2bb04` (address book, emailed codes, account
+deletion, privacy consent, unpaid-order cancel/pay-again and expiry intent
+cancellation) had no native evidence, and it broke both harnesses before this
+rerun:
+
+| Trigger | Cause | Fix |
+| --- | --- | --- |
+| UI registration could not submit | Registration now requires the privacy-policy checkbox | The shopping harness ticks it and asserts `/users/me` records `privacy_policy` granted at the current version |
+| Auth and shopping timed out finding logout | Profile actions added since then push logout below the lazily built list | Both harnesses scroll the profile list to logout; the auth harness also asserts the privacy banner for the seeded legacy account |
+
+Results on the local API 36 Pixel 10 Pro XL emulator with the exact
+`scripts/test-real-backend-android.sh` runner against the disposable fixture
+(`ecommerce-e2e`, rebuilt with `golang:1.26.11-alpine`):
+
+- English native authentication: passed, including the profile privacy banner.
+- Complete Thai shopping journey at font scale 2.0: passed — registration with
+  policy consent and native keyboard, cart update, stock rejection with no
+  order, retry to one paid order at the exact total, history, logout, login to
+  the new account and final logout. No layout exception or missed hit test.
+- Environment notes, not app defects: Gradle could not start inside this
+  session until `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=…` moved Java's
+  AF_UNIX pipe out of `%TEMP%` (`Unable to establish loopback connection`).
+  After several runs the long-running emulator rendered a black FlutterView and
+  every soft-keyboard request failed at `PHASE_CLIENT_VIEW_SERVED`; a cold boot
+  without a snapshot fixed it, as in the earlier record.
+- Settings ended at font scale 1.0 and IME setting 0; the task-started emulator
+  and the fixture were stopped and removed. Other containers were untouched.
+
+Still without native evidence: checkout with an address-book entry, emailed
+codes (the fixture logs codes and the device cannot read them), account
+deletion, the Privacy & data screen and export share sheet, and unpaid-order
+pay-again/cancel. Remote CI has not run any of this.

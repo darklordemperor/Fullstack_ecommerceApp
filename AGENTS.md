@@ -19,7 +19,7 @@ This is a multi-seller commerce marketplace with three application roots:
 - `frontend/`: localized EN/TH Flutter shopping app, seller tools, Flutter admin UI.
 - `web_dashboard/`: Angular admin control plane and role-scoped seller inventory ledger.
 
-The backend module declares Go 1.26.0 and selects go1.26.10.
+The backend module declares Go 1.26.0 and selects go1.26.11.
 Inspect manifests and lockfiles for dependency versions rather than guessing them.
 
 ## Ownership and dependency rules
@@ -166,6 +166,12 @@ stubbed Stripe intent cancel), the disposable MongoDB integration suite,
 started cancelling the provider intent (unit-tested, integration suite passed
 with the mock provider, 266 Flutter tests). A real Stripe cancel and native
 Android were not run.
+
+On 2026-12-01 native Android was rerun (see the verification record): English
+auth and the Thai shopping journey at font scale 2.0 passed after updating
+both harnesses for the privacy checkbox and the longer profile. Dependencies
+were upgraded so govulncheck reports nothing reachable (otel 1.47,
+klauspost/compress 1.20.2, Go 1.26.11).
 
 ## Git state and authorization
 

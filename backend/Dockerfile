@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- build stage ----
-FROM golang:1.26.10-alpine AS builder
+FROM golang:1.26.11-alpine AS builder
 WORKDIR /app
 # Download modules in their own layer so source edits don't re-fetch deps.
 COPY go.mod go.sum ./

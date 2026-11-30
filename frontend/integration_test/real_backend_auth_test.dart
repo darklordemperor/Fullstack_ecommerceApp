@@ -2,7 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/constants/api_constants.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/features/profile/presentation/screens/profile_screen.dart';
 import 'package:ecommerce_frontend/main.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,8 +51,21 @@ void main() {
       expect((me['role'] as List<dynamic>).cast<String>(), contains('customer'));
 
       await tester.tap(find.byKey(AppWidgetKeys.homeProfileButton));
-      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.profileLogoutButton));
-      await tester.tap(find.byKey(AppWidgetKeys.profileLogoutButton));
+      // The seeded account predates privacy consent, so the profile asks it
+      // to review the current policy.
+      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.profilePrivacyBanner));
+      // Logout sits below the account actions; the lazy list builds it only
+      // once it is scrolled near.
+      final logout = find.byKey(AppWidgetKeys.profileLogoutButton);
+      await tester.scrollUntilVisible(
+        logout,
+        200,
+        scrollable: find
+            .descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable))
+            .first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(logout);
       await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
       expect(await storage.read(key: StorageKeys.token), isNull);
       expect(await storage.read(key: StorageKeys.refreshToken), isNull);
