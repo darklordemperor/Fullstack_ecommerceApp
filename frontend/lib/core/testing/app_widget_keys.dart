@@ -18,4 +18,7 @@ abstract final class AppWidgetKeys {
 
   static ValueKey<String> cartLineCheckbox(String lineId) =>
       ValueKey<String>('cart-line-checkbox-$lineId');
+
+  static ValueKey<String> orderLine(String orderId, int index) =>
+      ValueKey<String>('order-line-$orderId:$index');
 }

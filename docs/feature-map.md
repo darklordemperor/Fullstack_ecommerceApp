@@ -1,0 +1,341 @@
+# Implemented features and source map
+
+Source review: **2026-11-07 (Asia/Bangkok)**, local checkout on `main` at
+`e4a95ff`, including the existing uncommitted Android shopping changes.
+This is a source inventory, not a new runtime or production verification report.
+The [project overview](project-overview.md) retains earlier local test results;
+the [README](../README.md) contains startup commands.
+
+## Repository and dependency ownership
+
+The repository contains three application roots. Root Compose starts the Go API
+and MongoDB; Flutter and Angular are launched separately. Its optional
+`monitoring` profile adds Prometheus, Grafana and Jaeger.
+
+| Location | Responsibility and important files |
+| --- | --- |
+| `backend/cmd/api/main.go` | Process entrypoint delegating to `app.Run` |
+| `backend/internal/app/app.go` | Configuration, tracing, MongoDB connection, migrations, optional demo seed through application construction, HTTP lifecycle and worker shutdown |
+| `backend/internal/app/application.go` | Concrete repository/gateway/use-case injection, middleware, all route registration, three managed workers |
+| `backend/internal/domain/` | `model/` entities and IDs, `ports.go` contracts, `errors.go` business errors |
+| `backend/internal/application/usecase/` | Business workflows, payment/reservation reconciliation and notification fanout |
+| `backend/internal/adapter/http/` | `handler/`, `middleware/`, `httpx/`; request validation, authentication, delivery and error mapping |
+| `backend/internal/adapter/mongodb/` | `db/` connection, document/ID codecs and ordered migrations; `repository/` persistence and transactions |
+| `backend/internal/adapter/payment/` | Mock and Stripe implementations of payment/refund ports |
+| `backend/internal/platform/` | `config/`, `metrics/`, `observability/` |
+| `backend/api/openapi.yaml` | API schemas and endpoint contract |
+| `frontend/lib/main.dart` | Flutter bootstrap and app shell |
+| `frontend/lib/core/` | Config/constants, Dio, session, router, sharing, settings, theme, responsive UI, telemetry, extensions and widget test keys |
+| `frontend/lib/features/` | Ten feature roots, listed below; `data`, `domain`, `presentation` layers where needed |
+| `frontend/lib/l10n/` | EN/TH ARB resources and generated localization classes |
+| `web_dashboard/src/app/` | Root composition/configuration, `core/`, `shared/domain/`, and layered auth/admin/seller features |
+| `backend/scripts/`, `backend/testdata/` | Disposable backend MongoDB integration harness |
+| `frontend/scripts/` | Android CI auth/shopping orchestration and command-stub failure/cleanup contracts |
+| `testdata/` | Cross-client API/MongoDB disposable Compose fixture |
+| `.github/workflows/` | Separate backend, Flutter and Angular CI definitions |
+| `monitoring/`, `docs/` | Monitoring configuration and operational/deployment runbooks |
+
+Go domain/application code owns business contracts; adapters own HTTP, BSON,
+MongoDB ObjectIDs and provider integration. The composition root connects them.
+Flutter repositories implement domain contracts; annotated Riverpod providers
+compose dependencies and state. Angular data-access services map HTTP contracts,
+signal stores coordinate state, and standalone OnPush components render it.
+See the [Go](../backend/docs/architecture.md),
+[Flutter](../frontend/docs/flutter_architecture.md) and
+[Angular](../web_dashboard/docs/architecture.md) architecture guides for rules.
+
+## Client capability matrix
+
+An API capability does not imply every client exposes it. These distinctions
+come from Flutter screens/repositories and Angular feature composition.
+
+| Capability | Flutter | Angular dashboard |
+| --- | --- | --- |
+| Authentication | Customer registration, login, bootstrap/refresh/logout | Admin and approved-seller login/session |
+| Catalog and storefronts | Catalog/search/filter/sort, product details, variants, seller storefronts and share links | Product moderation view for admins |
+| Shopping | Wishlist, recently viewed, cart, selected-line checkout/buy-now, coupons, payment presentation | No customer shopping surface |
+| Customer after-sales | Order history/detail, checkout/reservation status, reviews, notifications, support and refund requests | Admin support/refund operations |
+| Seller management | Products, orders/fulfillment, analytics, stock ledger, coupons, storefront editor | Seller stock ledger |
+| Admin moderation | Summary and three tabs: users, products, orders; ban/unban, seller approval and product deletion | Users, products, orders, plus operations panels |
+| Advanced administration | Not exposed by the Flutter admin repository | Reservation/payment operations, audit logs, campaign/redemption views, support, refunds/recheck, manager-only admin creation |
+| Language/settings | EN/TH, persisted theme/language; some copy still uses `tr(ref, en, th)` | Separate browser UI; do not assume Flutter localization coverage |
+
+Flutter's seller dashboard has five tabs: products, orders, analytics, stock
+ledger and coupons. Its storefront editor is a separate route. Angular's root
+`app.html` chooses admin, seller or login from `AuthStore`; these are composed
+surfaces rather than a copy of Flutter's route tree.
+
+## Feature catalog and backend owners
+
+Use-case filenames below are relative to
+[`backend/internal/application/usecase/`](../backend/internal/application/usecase/).
+Flutter feature names are relative to `frontend/lib/features/`.
+
+| Feature | Implemented behavior | Primary source ownership |
+| --- | --- | --- |
+| Accounts/session | Customer registration, bcrypt passwords, access JWTs, hashed opaque refresh tokens, rotation, logout, banned-account rejection | `auth_usecase.go`; Flutter `auth`; Angular `features/auth` |
+| Profile/seller application | Read/update own profile, delivery address, seller application and admin approval | `user_usecase.go`; Flutter `profile`; admin handlers |
+| Product catalog | Search, category, sort, price range and page metadata; detail, images, rating/view/wishlist/sales counters | `product_usecase.go`, `product_repo.go`; Flutter `product` and `home` |
+| Product variants | Stable variant IDs, SKU, option map, price, stock and active state; required variant selection for variant products | `domain/model/product.go`, `product_usecase.go`, `cart_usecase.go`; Flutter product/form/cart screens |
+| Cart | Add/update/remove/clear, quantity checks, product/variant line identity, refreshed server product details | `cart_usecase.go`; Flutter `cart` |
+| Checkout/buy-now | All or selected cart lines, direct purchase, seller-grouped pending orders, durable idempotency, stock holds and coupon reservations | `cart_usecase.go`, `payment_usecase.go`; Flutter `checkout` and cart providers |
+| Orders/fulfillment | Customer-owned history/detail/status; seller-scoped processing, shipment and delivery updates with notifications | `order_usecase.go`; Flutter `order` and seller dashboard |
+| Reviews | Public review list/summary; authenticated eligibility; create/update review only after a delivered purchase | `growth_usecase.go` engagement methods; Flutter product detail |
+| Wishlist/recent history | Wishlist membership/list, recently viewed records and product counters | `growth_usecase.go`, `engagement_repo.go`; Flutter `growth` and product providers |
+| Storefronts/follows | Public shop directory/profile/products/vouchers, seller profile editing, follow/unfollow, per-follow notification preference and follow rewards | `seller_profile_usecase.go`; Flutter seller storefront/editor/following screens |
+| Promotions | Platform/shop/product coupons, fixed/percent discounts, scope, scheduling/status, visibility, min spend, usage/per-user/budget limits, reservation/redemption/release | `growth_usecase.go`, `coupon_repo.go`; Flutter coupon stack and seller UI; Angular admin coupons |
+| Notifications | In-app list/unread count, mark one/all read; payment/shipment/support/refund events and follower product/voucher fanout | `growth_usecase.go`, `notification_fanout.go`; Flutter notifications |
+| Seller reporting | Product/order/statistics views, date-bounded analytics with daily/top-product metrics, inventory movement history | `seller_usecase.go`; Flutter seller dashboard; Angular seller ledger |
+| Support | Customer ticket creation/list/replies; admin replies, priority and status management | `growth_usecase.go`, `support_repo.go`; Flutter support; Angular support panel |
+| Refunds | Customer request, risk signals/manual review, admin resolution, idempotent provider submission, webhook and leased lookup reconciliation | `growth_usecase.go` refund methods, `refund_reconciliation_worker.go`; Flutter refunds; Angular refund panel |
+| Admin operations | Moderation, seller approvals, order/payment queries, expired/stuck reservations, coupon redemptions, audit trail and bounded admin creation | `admin_usecase.go`, `admin_operations_repo.go`; Flutter basic admin; Angular admin feature |
+| Sharing/telemetry | Product/seller landing pages, Android/Apple association files, typed Flutter links/share actions, correlation/trace IDs and opt-in Firebase | Marketplace link handler; Flutter `core/router`, `core/share`, `core/telemetry`; backend platform |
+
+### Access and session rules
+
+Protected API requests validate the access token and reload the account, so a
+ban can take effect before JWT expiry. Seller routes additionally require the
+seller role and approved seller status. Admin routes require `admin`; creating
+an admin also requires `admin_manager`. Resource use cases/repositories enforce
+ownership for customer orders and seller mutations.
+
+Refresh-token reuse revokes that user's refresh records; logout revokes the
+provided refresh token. Flutter stores access/refresh tokens through secure
+storage. Angular uses `localStorage` for its tokens and cached user through
+separate core token and feature session services. These are different storage
+implementations; neither cached roles nor router redirects replace API checks.
+
+## Flutter features and navigation
+
+The ten feature roots are `admin`, `auth`, `cart`, `checkout`, `growth`, `home`,
+`order`, `product`, `profile` and `seller`. `home` and `profile` currently compose
+presentation code without a full set of data/domain subfolders.
+
+Route sources:
+[`app_router.dart`](../frontend/lib/core/router/app_router.dart) and
+[`marketplace_routes.dart`](../frontend/lib/core/router/marketplace_routes.dart).
+
+| Paths | Screen/workflow |
+| --- | --- |
+| `/splash`, `/login`, `/register` | Session bootstrap and account entry |
+| `/home` | Catalog and shopping navigation |
+| `/products/:id`, `/sellers/:seller` | Public marketplace product/shop detail |
+| `/cart`, `/checkout` | Cart and checkout; checkout accepts `productId`, `variantId`, `quantity`, `cartLineIds` query parameters |
+| `/orders`, `/orders/:id` | Customer history and detail |
+| `/wishlist`, `/following`, `/notifications` | Saved products, followed shops and inbox |
+| `/support`, `/refund-requests` | Customer service and refund requests |
+| `/profile`, `/seller-apply` | Account editing and seller application |
+| `/seller`, `/seller/product`, `/seller/profile` | Seller dashboard, product create/edit (`id` query), storefront editor |
+| `/admin` | Flutter admin dashboard |
+
+Only product and seller detail paths are anonymous marketplace exceptions.
+The public API catalog does not make `/home` anonymously navigable. Other
+unauthenticated destinations redirect to login with a local `next` target.
+Admins redirect to `/admin` except when opening the public marketplace details.
+Seller authorization is enforced by the API; do not infer an additional seller
+role guard from the general router redirects.
+
+Order providers poll active history after 12 seconds and active detail after
+5 seconds for pending payment or 12 seconds otherwise. Delivered, cancelled and
+refunded orders stop active polling. This is timer-based refresh, not a socket
+subscription. Account-scoped providers watch the session epoch to reset state.
+
+## HTTP surface
+
+All paths in this table are relative to `/api/v1`. Exact registration is in
+[`application.go`](../backend/internal/app/application.go); payload schemas are
+in [OpenAPI](../backend/api/openapi.yaml). Braces indicate route parameters.
+This groups the registered surface without replacing request/response schemas.
+
+| Access | Methods and paths | Purpose |
+| --- | --- | --- |
+| Public/token exchange | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout` | Accounts and refresh lifecycle |
+| Provider verification | `POST /payments/stripe/webhook` | Signature-verified payment/refund delivery |
+| Authenticated, mock provider only | `POST /payments/mock/confirm` | Explicit development payment confirmation |
+| Public | `GET /products`, `/products/{id}`, `/products/{id}/reviews` | Catalog, detail and reviews |
+| Authenticated | `GET /products/{id}/review-eligibility`; `PUT /products/{id}/reviews` | Delivered-purchase review access |
+| Approved seller | `POST /products`; `PUT`, `DELETE /products/{id}` | Own product mutations |
+| Public | `GET /sellers`, `/sellers/{seller}`, `/sellers/{seller}/products`, `/sellers/{seller}/vouchers` | Shop discovery and public projections |
+| Authenticated | `GET /sellers/{seller}/follow-status`; `PUT`, `DELETE /sellers/{seller}/follow`; `PATCH /sellers/{seller}/follow/notifications` | Follow state and notification preference |
+| Authenticated | `GET`, `PUT /users/me`; `POST /users/seller-apply`; `GET /users/me/followed-sellers` | Account and following |
+| Admin | `POST /users/seller-approve/{id}` | Additional seller approval route |
+| Authenticated | `GET /cart`; `POST /cart/add`; `PUT /cart/update`; `DELETE /cart/remove/{product_id}`, `/cart/clear` | Cart |
+| Authenticated | `POST /cart/checkout`, `/cart/buy-now` | Stock reservation, orders and payment session |
+| Authenticated owner | `GET /orders`, `/orders/{id}`, `/orders/{id}/checkout-status`; `POST /orders/{id}/refund-requests`; `GET /refund-requests` | Orders, holds and refunds |
+| Authenticated | `GET /wishlist`, `/wishlist/{product_id}`; `PUT`, `DELETE /wishlist/{product_id}`; `GET /recently-viewed`; `PUT /recently-viewed/{product_id}` | Engagement |
+| Authenticated | `POST /promotions/quote`, `/promotions/stack-quote` | Server-priced promotion quotes |
+| Authenticated | `GET /notifications`; `PUT /notifications/read-all`, `/notifications/{id}/read` | Inbox |
+| Authenticated owner | `GET`, `POST /support/tickets`; `POST /support/tickets/{id}/messages` | Customer tickets |
+| Approved seller | `GET /seller/products`, `/seller/orders`, `/seller/inventory-movements`, `/seller/stats`, `/seller/analytics` | Seller reads/reporting |
+| Approved seller owner | `PUT /seller/orders/{id}/fulfillment`; `GET`, `PUT /seller/profile`; `GET`, `POST /seller/coupons`; `PATCH /seller/coupons/{id}/status` | Seller operations |
+| Admin | `GET /admin/stats`, `/admin/users`, `/admin/products`, `/admin/orders` | Basic administration |
+| Admin | `GET /admin/operations/summary`, `/admin/operations/orders`, `/admin/operations/reservations`, `/admin/audit-logs`, `/admin/coupons/{id}/redemptions` | Operations and audit |
+| Admin manager | `POST /admin/admin-accounts` | Create standard admin accounts |
+| Admin | `PUT /admin/seller-applications/{id}/approve`, `/admin/users/{id}/ban`; `DELETE /admin/products/{id}` | Moderation |
+| Admin | `GET`, `POST /admin/coupons`; `PATCH /admin/coupons/{id}/status` | Campaign administration |
+| Admin | `GET /admin/support/tickets`; `POST /admin/support/tickets/{id}/messages`; `PUT /admin/support/tickets/{id}/status` | Ticket operations |
+| Admin | `GET /admin/refund-requests`; `PUT /admin/refund-requests/{id}`; `POST /admin/refund-requests/{id}/reconcile` | Refund decisions and scheduled provider recheck |
+
+Outside the API prefix, `GET /healthz`, `/readyz`, `/metrics` expose operations.
+`GET /products/:id` and `/sellers/:seller` serve share landing pages;
+`/.well-known/assetlinks.json`, `/.well-known/apple-app-site-association` and
+`/apple-app-site-association` serve platform associations. Operational/root
+routes are registered outside the API rate-limiter group.
+
+Catalog query parameters are `search`, `category`, `sort`, `page`, `limit`,
+`min_price` and `max_price`. HTTP price filters are baht and convert to satang.
+Paged projections return `items` and `meta` (page, limit, total, total pages,
+next/previous flags). Some legacy admin/customer/seller list endpoints return
+arrays; do not describe every list as paginated.
+
+Business handlers commonly return a `data` envelope and message. Failures use
+`error`, `code`, `request_id`, `trace_id`; validation can place a field-message
+map in `error`. Unknown internal errors become a generic server error. These
+contracts are owned by the handlers and `httpx/response.go`.
+
+## Checkout, payment and recovery contracts
+
+1. Cart checkout accepts an empty selection for the whole cart, legacy
+   `product_ids`, or product/variant `lines`. Unselected cart items remain.
+   Buy-now creates the purchase directly. The account needs a delivery address.
+2. Both operations require a 16-128 character `Idempotency-Key`. A persisted
+   checkout fingerprint detects conflicting reuse and supports replay.
+3. A MongoDB transaction reserves product/variant stock, records reservations
+   and movement entries, reserves coupon usage, creates orders grouped by seller,
+   and persists the checkout receipt. Cart checkout also saves the remaining cart.
+4. Canonical prices/totals/discounts use integer satang. Quote lines resolve
+   product/variant prices on the server. A selection can use one seller coupon
+   and one platform coupon; the legacy single `coupon_code` cannot be combined
+   with the explicit groups.
+5. Payment preparation returns a session. Flutter presents Stripe PaymentSheet
+   for Stripe or explicitly confirms through the mock endpoint. Presentation
+   success alone does not mark orders paid.
+6. Verified provider events reconcile orders, coupons, stock and sales. Durable
+   event receipts prevent repeated application. Reservation commit has zero
+   stock delta because available stock was reduced at reservation time.
+7. Failed/expired unpaid holds release stock. `expires_at` drives business
+   recovery; only terminal records receive `purge_at` for TTL audit cleanup.
+8. Seller fulfillment permits `paid -> processing -> shipped -> delivered`;
+   shipment requires carrier and tracking number. Customer notifications are
+   written with the fulfillment transaction.
+9. Admin refund approval submits an idempotent provider request and waits in
+   `approved_pending_provider`. A verified provider outcome/reconciliation marks
+   completion or provider failure; clicking approval is not final settlement.
+
+The composition root starts notification fanout, reservation expiry and refund
+reconciliation workers. Fanout uses a durable outbox for follower events.
+Refund reconciliation leases due requests, checks immutable provider identity,
+reconciles transactionally and backs off failed lookups. Admin recheck schedules
+a lookup rather than submitting another refund. There is no separate queue
+service in the root Compose definition.
+
+## Persistence and migration history
+
+The owning source is
+[`migrate.go`](../backend/internal/adapter/mongodb/db/migrate.go) and the
+[`MongoDB repositories`](../backend/internal/adapter/mongodb/repository/).
+Startup applies the ordered ledger and records versions in `schema_migrations`.
+The source currently declares versions **1-16**; this inventory does not assert
+which versions an arbitrary running database has applied.
+
+| Collections | Stored responsibility |
+| --- | --- |
+| `users`, `refresh_tokens` | Accounts, approval/ban state and hashed refresh records |
+| `products`, `product_sales_projection_events` | Catalog/variants/counters and sales projection deduplication |
+| `carts`, `checkout_requests`, `orders` | Cart lines, durable checkout/idempotency/payment state and seller-grouped orders |
+| `stock_reservations`, `inventory_movements` | Stock hold lifecycle and immutable reserve/release/commit history |
+| `payment_webhook_events` | Durable provider event receipts |
+| `wishlists`, `recently_viewed`, `reviews` | Customer engagement and delivered-purchase reviews |
+| `seller_profiles`, `seller_follows`, `seller_follow_rewards` | Public shop projection, follow preferences and reward deduplication |
+| `coupons`, `coupon_redemptions`, `coupon_user_counters` | Promotion definitions, reserved/redeemed/released usage and per-user counters |
+| `notifications`, `notification_outbox` | Customer inbox and durable follower delivery work |
+| `support_tickets`, `refund_requests`, `admin_audit_logs` | Customer service, refund/provider/recovery state and admin mutation audit |
+| `schema_migrations`, `product_quarantine` | Migration ledger and invalid historical product-price quarantine |
+
+| Versions | Implemented migration purpose |
+| --- | --- |
+| 1-3 | Core indexes, canonical money/checkout idempotency, payment references |
+| 4-5 | Growth/catalog indexes, seller storefronts/follows |
+| 6-8 | Coupon ownership/reservations/stacking, storefront trust, follow rewards and fanout |
+| 9-11 | Admin audit/attribution, price quarantine, query indexes and schema validation |
+| 12-13 | Stock reservations, payment event idempotency, checkout visibility and movement ledger |
+| 14-16 | Provider refunds, leased reconciliation, optimized refund claim index |
+
+Important invariants include unique provider receipts, one movement per
+`(reservation_id, type)`, and unique provider/refund association. The v16 claim
+index orders `(status, next_reconcile_at, _id, reconcile_lease_until)` to support
+the recovery worker's deterministic due-time ordering. Replica-set transactions
+are required for transactional commerce workflows.
+
+## Configuration and operational limits
+
+Backend defaults and production checks live in
+[`config.go`](../backend/internal/platform/config/config.go). Default values
+include 15-minute access tokens/checkout holds, 720-hour refresh/reservation
+retention, a 15-second reservation sweep, 2160-hour payment-event retention, and
+15-second refund reconciliation with a 60-second lease. These are overridable
+configuration defaults, not measurements of a running service.
+
+Production checks reject demo seeding/mock payments and require a strong JWT
+secret, Stripe credentials/webhook secret, trace endpoint, real HTTPS marketplace
+and CORS origins, and Android/Apple association identities. Firebase activation,
+signing and release identities require deployment configuration. Normal API port
+is 8080, host MongoDB port 27018, backend integration MongoDB port 27019, and
+shared client E2E API port 18080. See the README for Compose versus host Mongo URI.
+
+Shipping is seller-entered tracking, order updates use polling, and notifications
+are persisted in-app records. Those features do not establish carrier-webhook,
+WebSocket, mobile push or email delivery integrations. Stripe adapters and
+Firebase hooks in source likewise do not establish external execution/activation.
+
+## Verification sources and maintenance
+
+| Source | What it checks or configures |
+| --- | --- |
+| `backend/internal/architecture/architecture_test.go` | Dependency direction, no domain BSON tags, no legacy root packages |
+| Backend use-case/handler/repository tests | Business rules and adapter contracts using package fixtures/doubles |
+| `backend/internal/app/application_integration_test.go` | Production router with MongoDB; auth, commerce, audit/pagination, overselling, restart recovery, index plans and atomic refund claims |
+| `backend/scripts/test-integration.ps1` | Disposable MongoDB runner; tagged integration tests; external Stripe cases require their test configuration |
+| `frontend/test/architecture/feature_layer_boundary_test.dart` | Flutter domain/data imports and feature folder boundaries |
+| `frontend/test/` | Providers, models, routes, session/settings, responsive layouts and widget behavior |
+| `frontend/integration_test/customer_journey_test.dart` | Deterministic shopping flow with overridden repositories/payment presenter |
+| `frontend/integration_test/real_backend_auth_test.dart` | Native auth against an actual API |
+| `frontend/integration_test/real_backend_shopping_test.dart` | Disposable-backend shopping and persisted state; host screenshot driver in `test_driver/` |
+| `web_dashboard/tools/check-architecture.mjs` | Angular relative-import boundaries and OnPush convention |
+| Angular colocated `.spec.ts` and `e2e/` | Unit coverage, intercepted browser smoke and opt-in real-backend admin journey |
+
+The backend workflow configures format/vet/build, vulnerability scan, race and
+coverage tests, and MongoDB integration; lint is advisory. Flutter CI configures
+package-root `dart analyze`, runner contract checks, unit/widget/deterministic
+journeys, and API 35 English auth followed by Thai shopping at 200% font scale.
+Its Bash runner restores emulator settings; the workflow captures backend logs,
+cleans its fixture and uploads Android evidence even after failure.
+Angular CI configures audit, architecture/types/coverage/build, Chromium smoke
+and a disposable-backend journey. Workflow presence is not a successful CI run.
+The local Android shopping/native-font record is
+[documented separately](android-shopping-verification.md).
+
+For documentation changes, verify local links, referenced source paths, routes
+and Markdown diffs. Re-run application suites when behavior changes; retain
+dates and limitations on prior test evidence. When adding a feature, update its
+owning layer guide, this inventory, and OpenAPI if its API changes. Keep setup
+commands in the README and operational procedures in their focused runbooks.
+
+### Checks performed during this documentation review
+
+On 2026-11-07, the following checks passed against the current local checkout:
+
+| Check | Result |
+| --- | --- |
+| Local Markdown targets/heading anchors and fence balance | Four edited/new documents; 51 local links checked |
+| Route inventory against `registerRoutes` | All 94 registered method/path entries have their paths represented above |
+| `go test ./internal/architecture` from `backend/` | Passed |
+| `flutter test test/architecture/feature_layer_boundary_test.dart --reporter expanded` from `frontend/` | Two tests passed |
+| `npm run check:architecture` from `web_dashboard/` | Passed for 31 source files |
+| `git diff --check` | Passed |
+
+No application behavior was changed and no new tests were added. Full business
+unit suites, MongoDB integration, native shopping, browser journeys, provider
+calls and deployment were not rerun for this documentation update. Existing
+local implementation/documentation edits were preserved; no commit or remote
+operation was performed.

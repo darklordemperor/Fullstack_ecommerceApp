@@ -13,6 +13,7 @@ permissions:
 jobs:
   analyze-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: frontend
@@ -24,7 +25,9 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter analyze
+      - run: dart analyze
+      - name: Android journey runner contracts
+        run: bash scripts/test-real-backend-android.test.sh
       - name: Unit and widget tests
         run: flutter test --exclude-tags integration
       - name: Customer journey integration test
@@ -37,16 +40,32 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Real-backend Android journey
+      - name: Real-backend Android authentication and shopping
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          E2E_ARTIFACT_DIR: ${{ github.workspace }}/artifacts/android-shopping
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_7
           working-directory: frontend
-          script: flutter test -d emulator-$EMULATOR_PORT integration_test/real_backend_auth_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:18080/api/v1
+          script: bash scripts/test-real-backend-android.sh
+      - name: Collect disposable backend logs
+        if: always()
+        working-directory: .
+        run: |
+          mkdir -p artifacts/android-shopping
+          docker compose -p ecommerce-e2e -f testdata/docker-compose.e2e.yml logs --no-color > artifacts/android-shopping/backend.log 2>&1
       - name: Stop disposable real backend
         if: always()
         working-directory: .
         run: docker compose -p ecommerce-e2e -f testdata/docker-compose.e2e.yml down -v
+      - name: Upload Android journey evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-shopping-evidence
+          path: artifacts/android-shopping
+          if-no-files-found: warn
+          retention-days: 7

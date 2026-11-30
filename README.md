@@ -12,6 +12,10 @@ production deployment and external Stripe test-mode execution remain unverified.
 Start with [Project purpose, structure, and current status](docs/project-overview.md)
 for the complete ownership map, workflows, verification evidence, and release gaps.
 
+For implementation detail, see the [feature and source map](docs/feature-map.md):
+feature ownership, client capability differences, Flutter routes, API groups,
+MongoDB collections/migrations, recovery workers, and verification boundaries.
+
 ## Applications and users
 
 | Component | Purpose | Main users |
@@ -48,6 +52,7 @@ frontend/
   lib/l10n/                        EN/TH resources and generated localizations
   test/                            Unit, provider, widget, architecture tests
   integration_test/                Native-device customer journeys
+  test_driver/                     Host driver and screenshot/result export
 web_dashboard/
   src/app/core/                    Auth storage, configuration, HTTP boundary
   src/app/shared/domain/           Shared types
@@ -66,7 +71,7 @@ docs/                              Product, architecture, deployment, runbooks
 Detailed architecture: [backend](backend/docs/architecture.md),
 [Flutter](frontend/docs/flutter_architecture.md),
 [Angular](web_dashboard/docs/architecture.md).
-Contributor guidance: [AGENT.md](AGENT.md).
+Contributor guidance: [AGENTS.md](AGENTS.md) (Claude Code loads it through [CLAUDE.md](CLAUDE.md)).
 
 ## Run locally
 
@@ -158,6 +163,20 @@ flutter test --exclude-tags integration
 flutter test --tags integration --exclude-tags real-backend
 ~~~
 
+The latest local Flutter run passed **205 tests** and package-root `dart analyze`
+reported no issues. The Android API 36 emulator also passed the real-backend
+shopping journey in Thai with native 200% font scaling and keyboard-open forms:
+registration, cart updates, stock rejection/retry, mock payment, persisted order
+history after login, and logout. This verifies the development mock provider.
+
+See [Android shopping verification](docs/android-shopping-verification.md) for
+the `flutter drive` command, disposable-fixture guard, screenshot export,
+Windows Java workaround, and settings/data cleanup. The Android CI definition
+now runs English authentication followed by Thai shopping at native 200% font
+scale on API 35, and uploads logs/screenshots as `android-shopping-evidence`.
+The API 36 results above remain local evidence; the updated workflow has not
+been executed remotely in this work.
+
 From `web_dashboard/`:
 
 ~~~powershell
@@ -176,6 +195,7 @@ journeys make actual HTTP requests to the disposable backend.
 ## Operational documentation
 
 - [Backend integration contracts](backend/docs/integration-testing.md)
+- [Android shopping results and repeatable commands](docs/android-shopping-verification.md)
 - [Admin roles and operational queues](docs/admin-production-operations.md)
 - [Promotions, storefronts, and follower notifications](docs/p3-marketplace-growth.md)
 - [Product/seller deep-link deployment](docs/p3-deep-link-deployment.md)

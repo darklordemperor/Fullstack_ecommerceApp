@@ -1,6 +1,7 @@
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
@@ -58,20 +59,30 @@ class OrderDetailScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(AppSpace.md),
               children: [
                 Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.local_shipping_outlined),
-                    title: Text(orderStatusLabel(ref, value.status)),
-                    subtitle: Text(value.deliveryAddress),
-                    trailing: value.sellerName.isEmpty
-                        ? null
-                        : TextButton(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpace.md),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.local_shipping_outlined),
+                            AppSpace.gapSm,
+                            Expanded(child: Text(orderStatusLabel(ref, value.status))),
+                          ],
+                        ),
+                        AppSpace.gapSm,
+                        Text(value.deliveryAddress),
+                        if (value.sellerName.isNotEmpty)
+                          TextButton(
                             onPressed: value.sellerId.isEmpty
                                 ? null
-                                : () => SellerProfileRoute(
-                                      seller: value.sellerId,
-                                    ).push<void>(context),
+                                : () =>
+                                    SellerProfileRoute(seller: value.sellerId).push<void>(context),
                             child: Text(value.sellerName),
                           ),
+                      ],
+                    ),
                   ),
                 ),
                 Card(
@@ -99,26 +110,36 @@ class OrderDetailScreen extends ConsumerWidget {
                 ),
                 CheckoutReservationStatusCard(orderId: id),
                 AppSpace.gapSm,
-                for (final item in value.items)
+                for (final (index, item) in value.items.indexed)
                   Card(
-                    child: ListTile(
-                      leading: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: AppProductImage(
-                          image: item.image,
-                          width: 56,
-                          height: 56,
-                        ),
+                    key: AppWidgetKeys.orderLine(id, index),
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpace.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: AppProductImage(image: item.image, width: 56, height: 56),
+                              ),
+                              AppSpace.gapSm,
+                              Expanded(child: Text(item.name)),
+                            ],
+                          ),
+                          AppSpace.gapSm,
+                          Text(
+                            [
+                              if (item.variantName.isNotEmpty) item.variantName,
+                              if (item.variantSku.isNotEmpty) item.variantSku,
+                              'x${item.quantity}',
+                            ].join(' • '),
+                          ),
+                          Text(money.format(item.priceSatang / 100)),
+                        ],
                       ),
-                      title: Text(item.name),
-                      subtitle: Text(
-                        [
-                          if (item.variantName.isNotEmpty) item.variantName,
-                          if (item.variantSku.isNotEmpty) item.variantSku,
-                          'x${item.quantity}',
-                        ].join(' • '),
-                      ),
-                      trailing: Text(money.format(item.priceSatang / 100)),
                     ),
                   ),
                 AppSpace.gapSm,

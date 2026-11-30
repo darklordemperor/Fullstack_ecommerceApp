@@ -639,11 +639,14 @@ class _CatalogPagination extends ConsumerWidget {
                 : null,
             icon: const Icon(Icons.chevron_left_rounded),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Text(
-              'Page ${meta.page} of ${meta.totalPages} • ${meta.total} products',
-              style: const TextStyle(fontWeight: FontWeight.w800),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Text(
+                'Page ${meta.page} of ${meta.totalPages} • ${meta.total} products',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
             ),
           ),
           IconButton.filledTonal(
@@ -693,7 +696,13 @@ class _DrawerTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
-          onTap: onTap,
+          onTap: () {
+            final scaffold = Scaffold.maybeOf(context);
+            if (scaffold != null && scaffold.isDrawerOpen) {
+              scaffold.closeDrawer();
+            }
+            onTap();
+          },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             child: Row(

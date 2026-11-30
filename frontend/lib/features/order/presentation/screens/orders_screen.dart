@@ -62,21 +62,16 @@ class OrdersScreen extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
+                                Wrap(
+                                  spacing: AppSpace.sm,
+                                  runSpacing: AppSpace.sm,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
-                                    Expanded(
-                                      child: Text(
-                                        '#${order.shortId}',
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                      ),
+                                    Text(
+                                      '#${order.shortId}',
+                                      style: const TextStyle(fontWeight: FontWeight.w900),
                                     ),
-                                    Chip(
-                                      label: Text(
-                                        orderStatusLabel(ref, order.status),
-                                      ),
-                                    ),
+                                    Chip(label: Text(orderStatusLabel(ref, order.status))),
                                   ],
                                 ),
                                 Text(

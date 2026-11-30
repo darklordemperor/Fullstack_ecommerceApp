@@ -2,11 +2,17 @@
 
 Verified local snapshot: **2026-11-07 (Asia/Bangkok)**.
 Repository: `C:/projects/Fullstack_ecommerceApp`.
-Branch: `main`. Baseline before the documentation/UI updates: `0b66177`.
+Branch: `main`. Latest local commit: `e4a95ff`. Android shopping fixes/tests and
+the current documentation refresh are still uncommitted.
 
-This guide records the implemented project and the checks performed in this
-session. It does not assert that a production deployment exists or that every
+This guide records the implemented project and previously recorded local checks.
+The documentation review on 2026-11-07 inspected current source; the earlier
+application test results below are retained as historical evidence. It does not
+assert that a production deployment exists or that every
 implemented screen has been exercised against a real backend.
+
+Read the [detailed feature and source map](feature-map.md) for per-feature
+ownership, client differences, exact route groups, persistence and migrations.
 
 ## Purpose and product boundaries
 
@@ -43,11 +49,21 @@ The Flutter router sends admins to `/admin`; public marketplace links are an
 explicit exception to its management-only routing.
 Role enforcement remains on the API as well as in client navigation.
 
+The capabilities above describe the system as a whole. Flutter's admin screen
+has three tabs (users, products and orders); Angular supplies the additional
+operations, coupon, support, refund, audit and admin-account controls.
+Angular's seller surface is the inventory ledger; the other seller tools live
+in Flutter. Anonymous Flutter navigation permits `/products/:id` and
+`/sellers/:seller`; `/home` still redirects to login even though the API catalog
+is public. See the [client matrix](feature-map.md#client-capability-matrix).
+
 Features visible in source are not all equivalent to tested journeys.
-The Android real-backend test covers authentication and logout.
+The Android real-backend checks cover authentication plus UI registration,
+shopping, stock rejection/retry, mock payment, persisted order history and logout.
 The Angular real-backend test covers admin authentication and persisted banning.
-The wider commerce workflows are exercised by backend integration tests and
-deterministic Flutter client tests, not by a complete real-device purchase test.
+The wider commerce workflows also have backend integration and deterministic
+Flutter client tests. External Stripe and physical-device purchase/refund
+verification remain separate from the emulator's mock-payment journey.
 
 ## System flow
 
@@ -91,6 +107,7 @@ migrations, HTTP server lifecycle, and coordinated worker shutdown.
 | `frontend/lib/features/` | `admin`, `auth`, `cart`, `checkout`, `growth`, `home`, `order`, `product`, `profile`, `seller` |
 | `frontend/lib/l10n/` | English/Thai ARB resources and generated localization code |
 | `frontend/test/` and `frontend/integration_test/` | Unit/widget/provider/boundary tests and native journeys |
+| `frontend/test_driver/shopping_driver.dart` | Host driver for native shopping screenshots/results |
 | `web_dashboard/src/app/core/` | Token storage, runtime API configuration, HTTP envelopes/interceptor/errors |
 | `web_dashboard/src/app/shared/domain/` | Cross-feature types |
 | `web_dashboard/src/app/features/` | Auth, admin operations, seller inventory; each separates domain/data-access/application/presentation |
@@ -187,22 +204,22 @@ The Flutter dependency override for `source_helper: 1.3.13` is documented in
 
 ## Verification and current results
 
-The following checks passed in this chat on 2026-11-07. Backend and native-device
-results come from the preceding validation work; client checks were also run
-while fixing responsive layouts.
+The following checks passed during local validation on 2026-11-07. They are
+recorded evidence from the implementation/UI/Android work, not tests rerun for
+this documentation-only refresh.
 
 | Area | Result and scope |
 | --- | --- |
 | Go | Unit/package tests, vet and build passed |
 | MongoDB integration | Build-tagged production-router tests passed using a disposable replica set; includes authorization, checkout/orders, concurrency, indexes and recovery contracts |
-| Flutter static/client tests | `dart analyze`: no issues; 189 tests passed, including the deterministic customer journey |
-| Android real backend | Debug APK built and passed login, authenticated `/users/me`, and logout on the API 36 emulator |
+| Flutter static/client tests | `dart analyze`: no issues; 205 tests passed, including the deterministic customer journey |
+| Android real backend | API 36 emulator passed English auth plus Thai shopping at native 200% font scale: registration, keyboard-open forms, cart, stock rejection/retry, paid mock order, persisted history after login and logout |
 | Angular | Architecture/types passed; 16 files / 52 unit tests passed; production build passed |
 | Angular coverage | Statements 91.13%, branches 87.97%, functions 86.54%, lines 90.87%; configured aggregate minimums are 85% |
 | Angular browser smoke | Six intercepted-response browser tests passed, including five responsive viewport cases; one opt-in real-backend test skipped in that run |
 | Angular real backend | Chromium login, persisted user-ban update, cleanup/unban and logout passed |
 | Compose | Root, backend integration, and shared E2E configurations validated |
-| Git | Seven implementation commits plus local UI commits `02fa3a0` (Flutter) and `50735da` (Angular); no push performed |
+| Git | Seven implementation commits plus `02fa3a0` (Flutter UI), `50735da` (Angular UI), and `e4a95ff` (documentation); Android follow-up remains uncommitted; no push performed |
 
 The backend integration script creates and cleans its isolated database service.
 
@@ -215,12 +232,18 @@ large text leave little vertical space; status chips no longer compete with
 order details in a fixed ListTile row.
 
 Regression coverage includes 24 product/cart/catalog viewport cases, a contrast
-check, and 70 cases covering login, registration, checkout, profile/edit, seller
+check, and 84 cases covering login, registration, checkout, order history/detail, profile/edit, seller
 application/product/storefront/dashboard, and Flutter admin. The latter cases
 visit dashboard tabs and scroll form content. Scenarios include widths 320,
 390, 768, 840 and 1440, short landscape viewports, English/Thai, up to 200% text,
 dark mode and simulated keyboard insets. Angular checks cover widths 320, 390,
 768, 1024 and 1440 with navigation visibility and page overflow assertions.
+
+The subsequent [Android shopping verification](android-shopping-verification.md)
+also exercised native font scaling and keyboard insets against the real API,
+and fixed catalog pagination, order/reservation layouts, stock-error messaging,
+retry notifications and mobile drawer dismissal. Its test includes independent
+API checks of totals, stock, cart contents and paid orders.
 
 These checks establish the tested scenarios, not a guarantee for every possible
 content length, device keyboard, or native platform. Payment provider behavior
@@ -246,7 +269,15 @@ From `frontend/`, with an Android emulator already booted:
 flutter test -d emulator-5554 integration_test/real_backend_auth_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:18080/api/v1 --reporter expanded
 ~~~
 
-The device ID must match the running emulator.
+This command checks authentication only. For the complete shopping journey,
+native font/keyboard settings, the `E2E_DISPOSABLE` guard and host screenshot
+driver, use [the Android verification record](android-shopping-verification.md).
+The device ID must match the running emulator. The updated Android CI definition
+runs English auth followed by Thai shopping at native font scale 2.0 on API 35.
+It uses `frontend/scripts/test-real-backend-android.sh`, restores device settings
+on exit and uploads `android-shopping-evidence` (test logs, logcat, backend logs,
+screenshots and driver result when available). The API 36 results above remain
+local evidence; no remote workflow run has been performed for this change.
 Finally, from the repository root:
 
 ~~~powershell
@@ -257,7 +288,7 @@ This cleanup command is for the disposable test project; do not apply it to the
 normal persistent development database. The test services and emulator created
 for the validation were stopped afterward.
 
-### Windows Java build issue observed in this session
+### Windows Java build issue recorded during earlier validation
 
 Java selector creation failed with `Unable to establish loopback connection` /
 `UnixDomainSockets.connect0: Invalid argument` when using the Windows temporary
@@ -287,7 +318,8 @@ No application source change was required to pass the device test.
 
 - External Stripe payment/refund tests skipped because `STRIPE_TEST_SECRET_KEY`
   was not configured. Local mock/webhook contracts do not prove external Stripe execution.
-- No complete real-device shopping-to-payment-to-refund journey has been run.
+- The emulator shopping journey used mock payment. Physical-device purchases
+  and a complete external-provider payment-to-refund journey remain unverified.
 - iOS, signed Android releases, production deep-link associations, activated
   Firebase reporting, and production deployment were not verified.
 - Monitoring configuration exists; live metrics/alerts/traces were not audited.
@@ -296,10 +328,13 @@ No application source change was required to pass the device test.
   NDK mismatch warning: the integration-test plugin requests `28.2.13676358`.
   The debug build passed; release/toolchain alignment remains a planned follow-up.
 - CI definitions exist; no remote Actions run or push was performed in this work.
+- The frontend workflow now uses package-root `dart analyze` and configures both
+  native auth and Thai shopping at 200% font scale. Running the updated workflow
+  on a remote runner remains unverified; local tests do not establish a CI pass.
 
 ## Commit organization and evidence
 
-The seven local implementation commits and subsequent UI commits are recorded in
+The seven local implementation commits and subsequent UI/documentation commits are recorded in
 [the commit plan](local-change-commit-plan.md).
 Their manifests are a historical snapshot, not a current dirty-file count.
 
@@ -310,4 +345,7 @@ Owning sources for this guide: `backend/internal/app/application.go`,
 [Angular architecture](../web_dashboard/docs/architecture.md),
 the three dependency manifests and Flutter lockfile, Compose fixtures,
 the workflow files, and the integration tests. The verification results above
-come from commands executed in this chat, with skipped checks stated explicitly.
+are retained from the earlier local validation record, with skipped checks
+stated explicitly. They were not rerun as part of the source/documentation
+review. Source inspection establishes implementation presence; it does not
+establish a new end-to-end test result.

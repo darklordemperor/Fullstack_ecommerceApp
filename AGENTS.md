@@ -1,6 +1,7 @@
 # Project Agent Guide
 
 Current project guide: [docs/project-overview.md](docs/project-overview.md).
+Detailed implementation map: [docs/feature-map.md](docs/feature-map.md).
 Last source/status review: **2026-11-07**.
 
 Use the shared instructions in `D:/agent-context-vault/AGENTS.md` and
@@ -55,6 +56,13 @@ Angular uses `features/{auth,admin,seller}/{domain,data-access,application,prese
 - Root `app.ts` composes feature surfaces; do not couple feature internals.
 - Run `npm run check:architecture` and keep colocated tests with source.
 
+Keep client capabilities explicit in documentation: Flutter admin currently has
+users/products/orders tabs; Angular owns the broader operations panels. Angular's
+seller UI exposes inventory movements, while Flutter owns seller product,
+fulfillment, analytics, coupon and storefront management. Public API catalog
+access does not make Flutter `/home` public: its anonymous route exceptions are
+product and seller detail links.
+
 ## Contracts that must survive changes
 
 - Business API prefix is `/api/v1`. Operational health/metrics and public landing/
@@ -85,6 +93,14 @@ From `web_dashboard/`: `npm run check:architecture`, `npm run check:types`,
 
 [The project guide](docs/project-overview.md#verification-and-current-results)
 has the opt-in real-backend commands and the locally verified results.
+[The Android verification record](docs/android-shopping-verification.md) documents
+the complete shopping harness and native font/keyboard checks. Its host driver is
+`frontend/test_driver/shopping_driver.dart`; `E2E_ARTIFACT_DIR` is required.
+Run it only against the disposable fixture with `E2E_DISPOSABLE=true`.
+The Android CI definition invokes `frontend/scripts/test-real-backend-android.sh`
+from `frontend/`: English auth, then Thai shopping at native 200% font scale,
+with settings restoration and evidence upload. Its orchestration contract test
+uses command stubs; this is separate from native end-to-end evidence.
 Do not claim Stripe external execution, signed releases, iOS, or production
 readiness from passing mock/backend/client tests.
 
@@ -93,6 +109,20 @@ Normal local API: `http://localhost:8080/api/v1`; Android emulator host:
 The environment example's host Mongo URI needs the service address when the API
 runs inside Compose. Do not overwrite an existing local environment file.
 
-The seven implementation commits were explicitly approved and created locally.
+## Current UI and verification state
+
+The 2026-11-07 local snapshot passed package-root `dart analyze` and 205 Flutter
+tests. Native Android shopping passed with Thai text at font scale 2.0, real API
+and MongoDB persistence, and the development mock payment provider. Preserve the
+scrolled catalog-footer checks, wrapping order/reservation content, localized
+stock errors, cleared retry notifications and mobile drawer dismissal.
+Widget-test keyboard insets and native keyboard checks are separate evidence.
+
+## Git state and authorization
+
+Seven implementation commits and three subsequent UI/documentation commits were
+created locally; the latest is `e4a95ff`. The Android shopping fixes/tests and
+this documentation refresh remain uncommitted. The original 443-path inventory
+is historical, not a current dirty-file count.
 A request to edit or document the project does not authorize additional commits,
 a push, or a pull request; obtain explicit authorization for those actions.

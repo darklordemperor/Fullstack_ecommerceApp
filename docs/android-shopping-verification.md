@@ -1,0 +1,193 @@
+# Android shopping verification — 2026-11-07
+
+Baseline: local UI/documentation commit `e4a95ff`. This follow-up changes no API
+contracts or dependencies. This Android follow-up was left local and uncommitted
+at the end of verification.
+
+## Environment and checks
+
+Pixel 10 Pro XL, Android API 36, 1344 × 2992 pixels at density 480.
+The disposable `ecommerce-e2e` Compose project supplies a MongoDB replica set
+and Go API on port 18080; Android uses `http://10.0.2.2:18080/api/v1`.
+Payments use the development mock provider with real HTTP, repositories,
+reservation/confirmation logic and database persistence.
+
+The run uses a unique UI-registered customer and a unique seller-created product.
+Normal-size English authentication is checked separately. The shopping journey
+uses Thai with Android `font_scale=2.0`, and asserts native keyboard insets during
+registration and checkout. Screenshots capture Flutter content, excluding native
+IME pixels. The harness constructs production `ShopApp` with real providers;
+production `main.dart` and Firebase bootstrap are outside this harness.
+
+The shopping test checks:
+
+1. Registration, authenticated `/users/me`, product discovery and cart updates.
+2. Checkout disabled with no selected line.
+3. Cart quantity two with seller stock reduced from three to one: rejection,
+   no order created, cart preserved, stock unchanged.
+4. Stock restored to three: retry creates exactly one paid order for two units
+   at 1,290 baht, total 258,000 satang, stock one, and empty cart.
+5. History/detail navigation, logout, login to the new account, persisted history,
+   and final logout with token cleanup.
+
+Independent API reads verify remote state. Missed UI hit tests and Flutter layout
+exceptions fail the native test.
+
+## Final results
+
+- English native authentication baseline: passed.
+- Complete Thai native shopping journey at font scale 2.0: passed, including
+  native keyboard insets, stock rejection/retry, persisted history after login,
+  drawer closure on return and final logout.
+- Package-root `dart analyze`: no issues, with both analyzer plugins active.
+- Full Flutter suite: 205 tests passed, including the deterministic customer
+  journey, 84 screen/viewport cases, scrolled catalog footers and two localized
+  stock-error checks.
+- No Flutter layout exception or missed UI hit test in the final native run.
+- Emulator font scale restored to 1.0 and hardware-keyboard IME setting to 0;
+  the task-started emulator and app stopped. Disposable Compose services/data
+  removed. Unrelated containers were preserved.
+- No commit, push, dependency upgrade, API change or external Stripe execution.
+
+Host artifacts include `registration-keyboard.png`, `checkout-keyboard.png`,
+`paid-order.png`, `order-history.png`, the driver result, and final logs. Earlier
+failed iterations were used for diagnosis; the results above describe the final
+run. Screenshots are supporting evidence, not substitutes for behavior/API checks.
+
+## Defects corrected
+
+| Trigger | Cause | Fix |
+| --- | --- | --- |
+| Large text in catalog footer | Unconstrained page-count text between arrow buttons | Constrain and wrap the text |
+| Checkout stock rejection | Every Dio exception fell through to a connection message | Actionable EN/TH stock copy with trace reference |
+| Successful retry | Old error snackbar survived route navigation | Clear prior checkout notifications on success |
+| Long shop names, prices and translated statuses | Trailing ListTile content/fixed rows consumed available width | Wrap/stack order headers, history, items and reservation lines |
+| Returning from a drawer destination | Navigation pushed a page while the drawer stayed open underneath | Close the mobile drawer on selection; preserve the desktop sidebar |
+
+Stock copy recognizes the current HTTP 400 error message
+`quantity is greater than available stock`. The backend currently uses its
+generic `BAD_REQUEST` code for this domain error.
+
+## Reproduce
+
+Start an emulator and confirm its ID with `flutter devices`. From the repo root:
+
+~~~powershell
+docker compose -p ecommerce-e2e -f testdata/docker-compose.e2e.yml up -d --build --wait
+~~~
+
+From `frontend/`, with `emulator-5554` replaced if needed:
+
+~~~powershell
+$savedFontScale = adb -s emulator-5554 shell settings get system font_scale
+$savedImeSetting = adb -s emulator-5554 shell settings get secure show_ime_with_hard_keyboard
+$savedJavaOptions = $env:JAVA_TOOL_OPTIONS
+$savedEvidenceDirectory = $env:E2E_ARTIFACT_DIR
+$socketDirectory = Join-Path (Resolve-Path ../.git).Path 'java-sockets'
+New-Item -ItemType Directory -Path $socketDirectory -Force | Out-Null
+$env:JAVA_TOOL_OPTIONS = ($savedJavaOptions + " -Djdk.net.unixdomain.tmpdir=$socketDirectory").Trim()
+$env:E2E_ARTIFACT_DIR = Join-Path $env:TEMP 'ecommerce-android-shopping'
+try {
+  adb -s emulator-5554 shell settings put system font_scale 2.0
+  adb -s emulator-5554 shell settings put secure show_ime_with_hard_keyboard 1
+  flutter drive -d emulator-5554 --driver=test_driver/shopping_driver.dart --target=integration_test/real_backend_shopping_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:18080/api/v1 --dart-define=E2E_DISPOSABLE=true --dart-define=E2E_LANGUAGE=th
+  if ($LASTEXITCODE -ne 0) { throw 'Android shopping test failed.' }
+} finally {
+  adb -s emulator-5554 shell settings put system font_scale $savedFontScale
+  if ($savedImeSetting.Trim() -eq 'null') {
+    adb -s emulator-5554 shell settings delete secure show_ime_with_hard_keyboard
+  } else {
+    adb -s emulator-5554 shell settings put secure show_ime_with_hard_keyboard $savedImeSetting
+  }
+  adb -s emulator-5554 shell am force-stop com.example.ecommerce_frontend
+  $env:JAVA_TOOL_OPTIONS = $savedJavaOptions
+  $env:E2E_ARTIFACT_DIR = $savedEvidenceDirectory
+  docker compose -p ecommerce-e2e -f ../testdata/docker-compose.e2e.yml down --volumes
+}
+~~~
+
+Cleanup targets only the disposable project, removing its customer, product and
+orders with the isolated database. Stop an emulator only if this run started it.
+The Java override addresses the previously reproduced Windows socket issue.
+Linked worktrees must resolve a writable Git directory instead of assuming
+`.git` is a directory. For English shopping, use font scale 1.0 and
+`--dart-define=E2E_LANGUAGE=en`. The explicit disposable guard is required.
+
+## Source and change manifest
+
+- Native test and screenshot export: `frontend/integration_test/real_backend_shopping_test.dart`,
+  `frontend/test_driver/shopping_driver.dart` and `core/testing/app_widget_keys.dart`.
+- UI fixes: `core/widget/app_ui.dart`, home/checkout/order presentation screens,
+  `order/presentation/widgets/checkout_reservation_status_card.dart`.
+- Localization: EN/TH ARB and three generated localization files.
+- Regression tests: `checkout_error_message_test.dart`, `ui_responsive_test.dart`,
+  `remaining_screens_responsive_test.dart` and `helpers/responsive_fixtures.dart`.
+- Documentation: this record and `docs/project-overview.md`.
+
+The abbreviated Flutter paths above are under `frontend/lib/` or `frontend/test/`.
+Owning contracts inspected: backend OpenAPI, domain errors/HTTP error mapping,
+Flutter cart/order repositories and providers, existing real-backend auth test,
+shared Compose fixture, and installed Flutter integration-test APIs.
+
+External Stripe payments/refunds, physical devices, iOS, signed releases,
+Firebase bootstrap and production deployment remain outside this run.
+The existing Android NDK/Gradle/Kotlin support warnings remain.
+The API 36 results above came from the local emulator. The subsequently updated
+frontend CI definition now configures English authentication and this Thai
+shopping/native 200% font-scale scenario on API 35. No remote workflow run has
+been performed for this change.
+
+## CI orchestration
+
+The workflow runs package-root `dart analyze`, unit/widget and deterministic
+journey tests, then starts the same disposable Compose fixture. Within the
+emulator action it invokes, from `frontend/`:
+
+~~~bash
+E2E_ARTIFACT_DIR=/absolute/path/to/evidence bash scripts/test-real-backend-android.sh
+~~~
+
+`EMULATOR_PORT` defaults to 5554 and is supplied by the emulator action in CI.
+The runner uses the fixed disposable API URL `http://10.0.2.2:18080/api/v1`.
+It saves native font/IME settings, runs auth at font scale 1.0, then enables
+font scale 2.0 and the native IME for Thai shopping. The existing host driver
+receives `E2E_ARTIFACT_DIR`; the target receives the explicit disposable guard.
+An exit trap captures logcat, restores settings and force-stops the app while
+preserving a failing test's exit status through the `tee` log pipelines.
+
+The workflow collects Compose logs before teardown and uploads the evidence
+directory as `android-shopping-evidence` on success or failure, retained for
+seven days. Screenshots and `result.json` are available only if the driver got
+far enough to produce them. Test logs/logcat support earlier-failure diagnosis.
+
+Run `bash scripts/test-real-backend-android.test.sh` from `frontend/` to check
+orchestration without an emulator. Command stubs exercise successful execution,
+auth failure (shopping skipped), shopping failure, custom emulator port, quoted
+artifact paths, exact fixture/driver flags, log files, and restoration of both
+unset and existing IME settings. These contract checks do not prove native UI or
+backend behavior; the real journeys provide that evidence separately.
+
+### CI follow-up validation on 2026-11-07
+
+- Package-root `dart analyze`: no issues; existing plugin wiring was preserved.
+- `bash -n` for both runner scripts: passed. All three command-stub scenarios
+  passed, including preservation of exit code 23 through the logging pipelines.
+- `actionlint` v1.7.7: updated frontend workflow passed (ShellCheck integration
+  disabled because the local executable was unavailable).
+- The exact `scripts/test-real-backend-android.sh` runner passed under Git Bash
+  on the local API 36 emulator: English auth, then the full Thai shopping journey
+  at native font scale 2.0 with keyboard assertions and real API state checks.
+  Screenshot/result/log export completed. This is not an API 35 Linux CI result.
+- Runner cleanup restored font scale 1.0 and IME setting 0 and stopped the app;
+  the task-created emulator and disposable Compose services/volumes were then
+  stopped/removed. Other project containers were left running.
+- The first local shopping attempt timed out waiting for the native keyboard.
+  `dumpsys window` showed an Android System UI ANR dialog holding window focus.
+  After a cold boot without loading a snapshot, using 4096 MB emulator memory,
+  the full runner passed without app/test changes or manual UI intervention.
+  The failed attempt's logs were retained separately from the successful rerun.
+- Local documentation links and `git diff --check` passed. Existing application
+  edits were preserved; no dependency upgrade, commit, push or remote CI run.
+
+Full unit/widget suites were not rerun for this CI-only change; their earlier
+results above remain separate. The workflow continues to run those suites.

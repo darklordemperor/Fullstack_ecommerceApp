@@ -80,7 +80,9 @@ class CheckoutScreen extends ConsumerWidget {
         }
         ref.read(couponStackProvider.notifier).clear();
         refreshSeller(ref);
-        ScaffoldMessenger.of(context).showSnackBar(
+        final messenger = ScaffoldMessenger.of(context);
+        messenger.clearSnackBars();
+        messenger.showSnackBar(
           SnackBar(
             content: Text(
               tr(

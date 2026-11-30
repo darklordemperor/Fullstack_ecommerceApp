@@ -82,6 +82,20 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+        if (screen == 'catalog') {
+          await tester.scrollUntilVisible(
+            find.byTooltip('Next page'),
+            250,
+            scrollable: find
+                .descendant(
+                  of: find.byType(CustomScrollView),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
         if (screen == 'product' && scenario.size.width >= 840) {
           expect(tester.getTopLeft(find.text(product.name)).dy, lessThan(160));
         }

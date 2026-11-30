@@ -1,9 +1,11 @@
 import 'dart:convert';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/api_error_reference.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -199,6 +201,15 @@ String friendlyError(Object error) => withApiErrorReference(_friendlyError(error
 
 String _friendlyError(Object error) {
   debugPrint('App error: $error');
+  if (error case DioException(response: final response?)) {
+    final data = response.data;
+    if (response.statusCode == 400 &&
+        data is Map &&
+        data['error'] == 'quantity is greater than available stock') {
+      final l10n = lookupAppLocalizations(Locale(AppLanguage.currentCode));
+      return l10n.insufficientStock;
+    }
+  }
   final text = error.toString().toLowerCase();
   if (text.contains('401') || text.contains('unauthorized')) {
     return AppLanguage.text(

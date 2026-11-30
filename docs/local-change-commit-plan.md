@@ -2,8 +2,10 @@
 
 Current-status update, 2026-11-07: the later Docker-enabled backend integration
 suite, Angular real-backend journey, and Android real-backend authentication
-journey passed. Test services and the emulator were cleaned up. The earlier
-Docker-unavailable statements below remain historical execution notes.
+and full Thai shopping/mock-payment journey passed. Flutter now has 205 passing
+tests and clean package-root `dart analyze`. Test services and the emulator were
+cleaned up. The earlier Docker-unavailable statements below remain historical
+execution notes.
 External Stripe tests remained skipped. See [the current project guide](project-overview.md)
 for the tooling workaround, verification boundaries, and release follow-ups.
 
@@ -609,10 +611,31 @@ approved the remaining-screen verification and local commit grouping.
 | --- | --- | --- |
 | `02fa3a0` | Flutter contrast, touch targets, product/cart/checkout/forms, scrollable dashboard headers/tabs and regression fixtures | `dart analyze`: no issues; 189 tests passed, including the deterministic customer journey |
 | `50735da` | Angular mobile navigation, filter labels, login layout, focus/contrast and viewport regressions | Architecture/types/build passed; 52 unit tests; six browser tests passed and one opt-in real-backend case skipped in the UI test run |
-| Documentation follow-up | Purpose, roles, source structure, run instructions and verification boundaries | Links and owning sources reviewed; staged whitespace checks passed |
+| `e4a95ff` | Purpose, roles, source structure, run instructions and verification boundaries | Links and owning sources reviewed; staged whitespace checks passed |
 
 Responsive regression scenarios and remaining release gaps are documented in
 [the project overview](project-overview.md). A browser check at 320 px also
 confirmed that registration fields fit and the submit action is reachable by
 scrolling. Temporary preview services were stopped after verification. No push
 or remote CI run was performed.
+
+## Current pending work — Android verification follow-up
+
+This section describes the uncommitted working snapshot after `e4a95ff`, rather
+than changing the original seven-commit inventory.
+
+- UI fixes cover catalog pagination wrapping, order/history/reservation layout,
+  localized stock rejection, stale checkout notifications and drawer dismissal.
+- Native shopping test and screenshot driver verify real API/database state:
+  registration, cart, rejected stock reduction, retry, exactly one paid mock order,
+  remaining stock, empty cart, persisted history after login and logout.
+- Final local checks: package-root `dart analyze` clean; 205 Flutter tests passed;
+  Android API 36 Thai shopping with native font scale 2.0 and keyboard checks passed.
+- Updated documentation includes the current structure, commands, verification
+  boundaries and the [Android run record](android-shopping-verification.md).
+- Review the current Git diff before grouping these changes into new commits.
+  These pending changes have not been committed or pushed. External Stripe/
+  refund tests and a remote CI run are not implied by these results.
+
+Current commands use `dart analyze`. Earlier `flutter analyze` commands and
+Docker-unavailable notes above are preserved as historical execution evidence.

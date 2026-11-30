@@ -8,6 +8,9 @@ import 'package:ecommerce_frontend/features/auth/presentation/screens/register_s
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/checkout/presentation/screens/checkout_screen.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
+import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
+import 'package:ecommerce_frontend/features/order/presentation/screens/order_detail_screen.dart';
+import 'package:ecommerce_frontend/features/order/presentation/screens/orders_screen.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/profile_screen.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/seller_apply_screen.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/inventory_movement.dart';
@@ -37,11 +40,14 @@ void main() {
   final order = OrderModel.fromJson({
     'id': 'responsive-order',
     'customer_name': responsiveUser.fullName,
+    'seller_name': product.sellerName,
+    'seller_id': product.sellerId,
+    'delivery_address': responsiveUser.address,
     'total_satang': 99999999,
-    'status': 'paid',
+    'status': 'delivered',
     'payment_status': 'paid',
     'items': [
-      {'name': product.name, 'quantity': 1, 'price': product.price},
+      {'name': product.name, 'quantity': 1, 'price_satang': 99999999},
     ],
   });
 
@@ -50,6 +56,8 @@ void main() {
       'login',
       'register',
       'checkout',
+      'orders',
+      'order-detail',
       'profile',
       'profile-edit',
       'seller-apply',
@@ -86,6 +94,7 @@ void main() {
             adminUsersProvider.overrideWith((ref) async => [responsiveUser]),
             adminProductsProvider.overrideWith((ref) async => [product]),
             adminOrdersProvider.overrideWith((ref) async => [order]),
+            orderRepositoryProvider.overrideWithValue(OrderRepositoryStub(order)),
             sellerStatsProvider.overrideWith(
               (ref) async => {
                 'total_products': 99999,
@@ -106,6 +115,8 @@ void main() {
           'login' => const LoginScreen(),
           'register' => const RegisterScreen(),
           'checkout' => const CheckoutScreen(),
+          'orders' => const OrdersScreen(),
+          'order-detail' => OrderDetailScreen(id: order.id),
           'profile' || 'profile-edit' => const ProfileScreen(),
           'seller-apply' => const SellerApplyScreen(),
           'seller-product' => const SellerProductFormScreen(),

@@ -1,4 +1,5 @@
 {
+  "insufficientStock": "Not enough stock is available. Reduce the quantity and try again.",
   "@@locale": "en",
   "increaseQuantity": "Increase quantity",
   "decreaseQuantity": "Decrease quantity",

@@ -9,6 +9,10 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get insufficientStock =>
+      'Not enough stock is available. Reduce the quantity and try again.';
+
+  @override
   String get increaseQuantity => 'Increase quantity';
 
   @override

@@ -4,9 +4,14 @@ The Flutter application uses feature-first Clean Architecture. Each feature owns
 its data, domain, and presentation code instead of sharing feature internals
 through global folders.
 
+Source/status review: **2026-11-07**. The application serves customer shopping,
+approved-seller management and Flutter admin workflows in English and Thai.
+See [the project guide](../../docs/project-overview.md) for the cross-stack map.
+
 ```text
 lib/
 ├── core/                         # Cross-cutting platform and application code
+├── l10n/                         # EN/TH ARB and generated localization code
 └── features/
     └── <feature>/
         ├── data/
@@ -41,3 +46,79 @@ feature gains business rules or infrastructure of its own.
 The architecture test under `test/architecture` enforces the dependency rule
 and prevents the former `model`, `provider`, `screen`, and `widget` folders from
 returning at a feature root.
+
+## Application composition and data flow
+
+- `lib/main.dart` bootstraps opt-in telemetry and the production `ShopApp`.
+  The app shell binds the router, theme, locale and localization delegates.
+- `core/router/app_router.dart` owns session/role redirects; generated
+  marketplace route helpers live with `marketplace_routes.dart`.
+- Annotated Riverpod providers compose repository implementations and feature
+  state. Generated `.g.dart` files stay beside their declarations.
+- Shared Dio infrastructure owns API configuration, authentication headers,
+  refresh/retry and response envelopes. Secure storage holds access/refresh
+  tokens; session changes invalidate account-scoped state.
+- Theme/language preferences persist through the settings repository backed by
+  SharedPreferences. ARB/gen-l10n supports EN/TH; legacy `tr(ref, en, th)` copy
+  still exists, so localization migration is not complete.
+
+Cart mutations refetch or reconcile server state. Checkout preserves idempotency
+keys across retry, reserves stock on the API and obtains a payment session.
+Stripe UI success does not determine order payment status. The development mock
+flow explicitly confirms through the API; production rejects that provider.
+Order/history providers query the server and poll active order state.
+
+## Responsive UI behavior
+
+Catalog/product/cart layouts adapt to available width and text scaling.
+Catalog pagination text wraps between its navigation buttons. Registration and
+checkout avoid competing fixed-width fields/actions. Admin/seller headers scroll
+when little vertical space remains; tabs scroll horizontally. Order history,
+seller names, amounts and reservation status content can wrap or stack.
+Mobile drawer destinations close the drawer before returning to the home page.
+
+A stock rejection displays actionable EN/TH copy with the API trace reference.
+Successful checkout retry clears previous notifications. These behaviors have
+regression/native coverage; they are not a guarantee for all content/devices.
+
+## Test structure and verification
+
+| Path | Role |
+| --- | --- |
+| `test/` | Unit, provider, widget, architecture and deterministic app-journey tests |
+| `test/helpers/responsive_fixtures.dart` | Shared layout fixtures and order repository stub |
+| `integration_test/customer_journey_test.dart` | Customer journey using repository test doubles |
+| `integration_test/real_backend_auth_test.dart` | Native login, authenticated profile and logout against the real API |
+| `integration_test/real_backend_shopping_test.dart` | UI registration, cart, stock rejection/retry, mock payment and persisted history against the real API |
+| `test_driver/shopping_driver.dart` | Host-side screenshot/result export for `flutter drive` |
+| `lib/core/testing/app_widget_keys.dart` | Stable selectors shared by widgets and integration tests |
+
+From `frontend/`:
+
+~~~powershell
+dart analyze
+flutter test --exclude-tags integration
+flutter test --tags integration --exclude-tags real-backend
+~~~
+
+The latest full local `flutter test` run passed 205 tests, including the
+deterministic journey. Layout checks include 24 product/cart/catalog scenarios,
+84 remaining-screen scenarios, a contrast check and localized stock errors.
+Native API 36 Android verification separately passed English auth and Thai
+shopping with Android font scale 2.0 and keyboard-open registration/checkout.
+See [the Android verification record](../../docs/android-shopping-verification.md)
+for commands, actor/data isolation, screenshot limitations and cleanup.
+
+The GitHub Actions definition uses package-root `dart analyze` and runs the
+real-backend journeys on API 35 through `scripts/test-real-backend-android.sh`:
+English auth at font scale 1.0, followed by Thai shopping at font scale 2.0 with
+native keyboard enabled. The runner restores settings and stops the app on exit;
+the workflow captures backend logs, removes its disposable fixture and uploads
+test/device/backend logs plus available screenshots/results for seven days.
+`bash scripts/test-real-backend-android.test.sh` checks runner success/failure
+propagation and cleanup using command stubs before starting the fixture.
+
+The earlier API 36 native result remains local evidence, not a remote CI result.
+External Stripe/refund execution, physical devices, iOS, signed releases,
+production Firebase activation and execution of the updated remote workflow
+remain separate verification work.

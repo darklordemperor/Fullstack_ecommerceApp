@@ -93,6 +93,12 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('th')];
 
+  /// No description provided for @insufficientStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough stock is available. Reduce the quantity and try again.'**
+  String get insufficientStock;
+
   /// No description provided for @increaseQuantity.
   ///
   /// In en, this message translates to:

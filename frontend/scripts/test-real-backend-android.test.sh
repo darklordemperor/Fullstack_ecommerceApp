@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Exercise orchestration and failure cleanup without a device or Flutter SDK.
+runner="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/test-real-backend-android.sh"
+test_root=$(mktemp -d)
+trap 'rm -rf -- "$test_root"' EXIT
+mkdir -p "$test_root/bin"
+
+cat > "$test_root/bin/adb" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$COMMAND_LOG"
+case "$*" in
+  *'settings get system font_scale') printf '1.25\r\n' ;;
+  *'settings get secure show_ime_with_hard_keyboard') printf '%s\r\n' "$INITIAL_IME" ;;
+  *'logcat -d') printf 'device logs\n' ;;
+esac
+STUB
+cat > "$test_root/bin/flutter" <<'STUB'
+#!/usr/bin/env bash
+printf 'flutter %s\n' "$*" >> "$COMMAND_LOG"
+printf 'flutter %s output\n' "$1"
+if [[ "$1" == "$FAIL_PHASE" ]]; then exit 23; fi
+STUB
+chmod +x "$test_root/bin/adb" "$test_root/bin/flutter"
+export PATH="$test_root/bin:$PATH"
+
+require_line() {
+  if ! grep -F -- "$1" "$COMMAND_LOG" > /dev/null; then
+    printf 'Missing expected command: %s\n' "$1" >&2
+    cat "$COMMAND_LOG" >&2
+    exit 1
+  fi
+}
+
+for scenario in success auth-failure shopping-failure; do
+  export COMMAND_LOG="$test_root/$scenario.commands"
+  export E2E_ARTIFACT_DIR="$test_root/$scenario evidence"
+  export EMULATOR_PORT=5580 INITIAL_IME=null FAIL_PHASE=none
+  expected_status=0
+  case "$scenario" in
+    auth-failure) FAIL_PHASE=test; expected_status=23 ;;
+    shopping-failure) FAIL_PHASE=drive; INITIAL_IME=0; expected_status=23 ;;
+  esac
+  set +e
+  bash "$runner"
+  status=$?
+  set -e
+  if [[ "$status" -ne "$expected_status" ]]; then
+    printf '%s: expected status %s, got %s\n' "$scenario" "$expected_status" "$status" >&2
+    exit 1
+  fi
+  require_line '-s emulator-5580 shell settings put system font_scale 1.0'
+  require_line 'flutter test -d emulator-5580 integration_test/real_backend_auth_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:18080/api/v1'
+  require_line '-s emulator-5580 shell settings put system font_scale 1.25'
+  require_line '-s emulator-5580 shell am force-stop com.example.ecommerce_frontend'
+  if [[ "$INITIAL_IME" == null ]]; then
+    require_line '-s emulator-5580 shell settings delete secure show_ime_with_hard_keyboard'
+  else
+    require_line '-s emulator-5580 shell settings put secure show_ime_with_hard_keyboard 0'
+  fi
+  test -s "$E2E_ARTIFACT_DIR/auth.log"
+  test -s "$E2E_ARTIFACT_DIR/logcat.txt"
+  if [[ "$scenario" == auth-failure ]]; then
+    if grep -F 'flutter drive' "$COMMAND_LOG" > /dev/null; then
+      printf 'Shopping must not run after failed authentication.\n' >&2
+      exit 1
+    fi
+  else
+    require_line '-s emulator-5580 shell settings put system font_scale 2.0'
+    require_line '-s emulator-5580 shell settings put secure show_ime_with_hard_keyboard 1'
+    require_line 'flutter drive -d emulator-5580 --driver=test_driver/shopping_driver.dart --target=integration_test/real_backend_shopping_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:18080/api/v1 --dart-define=E2E_DISPOSABLE=true --dart-define=E2E_LANGUAGE=th'
+    test -s "$E2E_ARTIFACT_DIR/shopping.log"
+  fi
+  printf 'PASS: %s (exit status, fixture/driver flags, logs and settings cleanup)\n' "$scenario"
+done

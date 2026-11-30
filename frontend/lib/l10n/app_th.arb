@@ -1,4 +1,5 @@
 {
+  "insufficientStock": "สินค้าในสต็อกไม่เพียงพอ กรุณาลดจำนวนแล้วลองอีกครั้ง",
   "@@locale": "th",
   "increaseQuantity": "เพิ่มจำนวน",
   "decreaseQuantity": "ลดจำนวน",

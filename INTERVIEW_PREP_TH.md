@@ -1,7 +1,10 @@
 # 📘 คู่มือเตรียมสัมภาษณ์ Flutter Developer (AIS)
 
 > สรุปจากการวิเคราะห์โปรเจกต์ Fullstack_ecommerceApp + Q&A concept ทั้งหมด
-> อัพเดทล่าสุด: กรกฎาคม 2026
+> อัพเดทส่วนที่อ้างอิงโปรเจกต์: 7 พฤศจิกายน 2026
+> สถานะและขอบเขตการทดสอบ: [Project overview](docs/project-overview.md) และ
+> [Android shopping verification](docs/android-shopping-verification.md)
+> ตัวอย่างในส่วน Q&A ใช้อธิบายแนวคิด ไม่ใช่สำเนา implementation ปัจจุบันทุกบรรทัด
 
 ---
 
@@ -12,7 +15,7 @@
 3. [Multi-Environment & Flavors](#3-multi-environment--flavors)
 4. [Q&A Concept รายตัว](#4-qa-concept-รายตัว)
 5. [เทียบ Riverpod ↔ BLoC ↔ GetX](#5-เทียบ-riverpod--bloc--getx)
-6. [Concept ที่โปรเจกต์ยังไม่มี (ต้องอ่านเพิ่ม)](#6-concept-ที่ยังไม่มีในโปรเจกต์)
+6. [Concept ที่ควรอ่านเพิ่มและสถานะปัจจุบัน](#6-concept-ที่ควรอ่านเพิ่มและสถานะปัจจุบัน)
 7. [คำถามสัมภาษณ์ที่คาดว่าจะโดน + แนวตอบ](#7-คำถามสัมภาษณ์ที่น่าจะโดนถาม)
 
 ---
@@ -21,19 +24,21 @@
 
 เปิดด้วยพวกนี้เวลาโดนถาม **"เล่าโปรเจกต์ให้ฟังหน่อย"**
 
-- **Feature-first clean architecture** — `lib/features/<feature>/{model, repository, provider, screen}` + `lib/core`
+- **Feature-first clean architecture** — `lib/features/<feature>/{data, domain, presentation}` + `lib/core` และ `lib/l10n`
   พูดคำว่า *"separation of concerns — แยก UI, state, data layer"*
-- **Riverpod state management** — `NotifierProvider` (auth), `AsyncNotifierProvider` (cart),
-  `FutureProvider` (products), `FutureProvider.family` (product detail)
+- **Riverpod state management** — ประกาศผ่าน `@riverpod` / `@Riverpod` และเก็บไฟล์ `.g.dart` คู่กับ source:
+  `Auth`, `Cart`, `products` และ family `productDetail` ไม่ได้ประกาศ provider แบบ manual
   จุดเด็ด: `productsProvider` watch `categoryProvider` + `searchProvider` → เปลี่ยน filter แล้ว refetch อัตโนมัติ (declarative dependency graph)
 - **GoRouter + auth guard รวมศูนย์** — `redirect` เดียวคุมทั้งแอพ, role-based routing (admin/user),
   **open-redirect protection** ใน `postLoginLocation` (reject URL ที่มี scheme/authority หรือ `//`) — พูดเองไม่ต้องรอถาม เป็นแต้มใหญ่สำหรับ telecom
 - **Networking** — Dio interceptor แนบ Bearer token อัตโนมัติ, จัดการ 401 แบบ state-driven,
   base-URL failover เฉพาะ dev, JWT เก็บใน `flutter_secure_storage` (Keychain/EncryptedSharedPreferences)
-- **Dart 3 สมัยใหม่** — records `({String token, UserModel user})`, sealed classes, switch expressions
+- **Dart 3 สมัยใหม่** — records `({String token, String refreshToken, UserModel user})`, sealed classes, switch expressions
 - **UI quality** — `AsyncValue.when` ครบ loading/error/data, `friendlyError()` ไม่โชว์ raw exception,
   slivers + builder delegates (lazy), `ValueKey` บน `Dismissible`, `cached_network_image`, dark mode, EN/TH
-- **มีเทสจริง 31 ตัว** — provider tests (ProviderContainer + override), widget tests, router guard tests
+- **ผลทดสอบล่าสุด 205 ตัวผ่าน** — unit/provider/widget/architecture และ deterministic customer journey;
+  แยก native Android real-backend journey ที่ผ่าน registration, cart, stock rejection/retry,
+  mock payment, order history และ logout ด้วยภาษาไทย/font scale 2.0
 
 ---
 
@@ -47,23 +52,24 @@
 |---|---|
 | `AuthState` เป็น boolean-flag soup (`loading`, `bootstrapped`, `user?` ประกอบเป็น state ที่เป็นไปไม่ได้) | **Sealed class hierarchy**: `AuthInitial / Authenticating / Authenticated / Unauthenticated` — impossible states เขียนไม่ได้ตั้งแต่ compile |
 | `DioClient` static singleton — mock ไม่ได้ ทำลาย DI | **`dioProvider`** + repository รับ `Dio` ผ่าน **constructor injection** — เทสด้วย `overrideWithValue` ได้ |
-| Interceptor 401 navigate เองผ่าน GlobalKey (data layer สั่ง UI) | 401 → แจ้ง `AuthNotifier.handleUnauthorized()` → state เปลี่ยน → **router redirect ตาม state** (และไม่ทำงานตอน login ล้มเหลว เพราะรหัสผิด ≠ session หมดอายุ) |
-| Business logic ใน `CartScreen` (เรียก repository ตรง + invalidate ทุกครั้ง) | **`CartNotifier` (AsyncNotifier)** พร้อม **optimistic update + rollback** เมื่อ fail |
-| `StateNotifier` (legacy Riverpod) | Migrate เป็น `Notifier` / `AsyncNotifier` (Riverpod 2.x) |
+| Interceptor 401 navigate เองผ่าน GlobalKey (data layer สั่ง UI) | Request ที่ไม่ใช่ auth ลอง refresh/retry หนึ่งครั้ง โดยแชร์ refresh ที่กำลังทำงาน; ถ้าล้มเหลวจึงแจ้ง `Auth.handleUnauthorized()` ให้ router redirect ตาม state |
+| Business logic ใน `CartScreen` (เรียก repository ตรง + invalidate ทุกครั้ง) | **`Cart extends _$Cart`** ที่ generate ผ่าน Riverpod พร้อม optimistic update/rollback สำหรับการแก้จำนวนและลบสินค้า |
+| `StateNotifier` (legacy Riverpod) | ใช้ annotation/codegen ของ Riverpod; lockfile ปัจจุบัน resolve `flutter_riverpod 3.4.3` |
 | `analysis_options.yaml` แทบว่าง | เปิด `strict-casts / strict-inference / strict-raw-types` + lint เพิ่ม, analyze = 0 issues |
 | `flutter_hooks`/`hooks_riverpod` ค้างใน pubspec แต่ไม่ได้ใช้ | ลบทิ้งแล้ว |
 | Base-URL failover มี recursive retry risk | ใส่ flag กัน retry ซ้อน + ปิดตัวเองเมื่อมี `API_BASE_URL` |
 | มี environment เดียว | เพิ่ม **dev/staging/prod** ผ่าน `--dart-define-from-file` (ดูหัวข้อ 3) |
 
-## ⏳ ยังไม่แก้ (เตรียมคำตอบ "ผมรู้ และจะแก้แบบนี้")
+## ⏳ สถานะปัจจุบันและงานที่ยังติดตาม
 
-- **i18n เขียนเอง** — `tr(ref, 'EN', 'ไทย')` ใช้ได้แต่ไม่ scale → ของจริงคือ **ARB files + `flutter gen-l10n`** (มี plural/ICU) — บริษัทไทยถามแน่
-- **Theming ไม่สม่ำเสมอ** — มี hardcode `AppTheme.primary`, `Colors.white` ปนกับ `colorScheme` → ควรผ่าน `Theme.of(context)` ทั้งหมด
-- **ไม่มี pagination** — repo รองรับ page/limit แล้วแต่ UI ยังไม่ infinite scroll
-- **ไม่มี refresh token** — token หมดอายุ = บังคับ logout
-- **ไม่มี crash reporting** — `FlutterError.onError` + Crashlytics/Sentry
-- **fromJson เขียนมือ** — พูดถึง `freezed` + `json_serializable` + `build_runner` ได้
-- **ไม่มี debounce ตอน search**, ไม่มี `select()` ลด rebuild ของ cart badge
+- **i18n มี ARB/gen-l10n แล้ว** แต่ยังมี legacy `tr(ref, 'EN', 'ไทย')` อยู่ จึงยังไม่ใช่การย้ายครบทุกข้อความ
+- **UI/UX** ปรับ contrast, touch targets, overflow และการกลับจาก drawer แล้ว; ยังต้องตรวจอุปกรณ์/content เพิ่ม ไม่ควรอ้างว่าใช้ได้ครบทุกกรณี
+- **Pagination มีแล้ว** — catalog มี page controls และ API รองรับ page/limit; infinite scroll เป็นอีกทางเลือกของ UX
+- **Refresh token มีแล้ว** — เก็บใน secure storage พร้อม refresh/retry ใน Dio; ไม่ใช่ทุก token expiry ที่ต้อง logout ทันที
+- **Crash/analytics/performance มี integration code แล้ว** — เปิดใช้ Firebase แบบ opt-in และต้องมี platform config; ยังไม่ได้ยืนยัน production reporting
+- **fromJson หลาย model ยังเขียนมือ** — annotation codegen ของ provider/routes ไม่ได้แปลว่าทุก model ใช้ Freezed/JSON codegen แล้ว
+- **Search ใช้ submit เพื่อค้นหา** — ถ้าจะเปลี่ยนเป็น typeahead จึงค่อยเพิ่ม debounce และวัด rebuild
+- **การชำระเงินจริงกับ provider ยังไม่ตรวจครบ** — Android journey ที่ผ่านใช้ mock; Stripe test-mode/refund, physical device, iOS และ signed release เป็นงานถัดไป
 
 ---
 
@@ -96,6 +102,8 @@ flutter build apk --dart-define-from-file=env/prod.json
 | ลง dev+prod คู่กันในเครื่อง | ❌ | ✅ |
 | ชื่อแอพ/ไอคอนแยก | ❌ | ✅ |
 | `google-services.json` แยก env | ❌ | ✅ (วางใน `src/dev/`, `src/prod/`) |
+
+ตัวอย่าง flavors ต่อไปนี้เป็นแนวคิดเพิ่มเติม ไม่ใช่ configuration หรือไฟล์ entrypoint ที่มีอยู่แล้วใน repo:
 
 ```groovy
 // android/app/build.gradle
@@ -312,7 +320,9 @@ Checkbox(onChanged: (v) => onSelectAll(v ?? false))  // ⬆️ event ขึ้�
 - **3 ระดับ**: unit (logic ล้วน) / widget (pump + interact) / integration (เครื่องจริงทั้ง flow)
 - เทส provider: `ProviderContainer` + `overrides: [repoProvider.overrideWithValue(fake)]` — ไม่ยิง network จริง
 - ยึด pattern: ทุก state transition มีเทสทั้ง success และ failure path (เช่น optimistic update ต้องเทสว่า rollback จริง)
-- ที่ยังไม่มี: golden tests, integration_test, CI pipeline
+- มี `integration_test` และ GitHub Actions แล้ว; local full Flutter suite ล่าสุดผ่าน 205 tests
+- Android CI ปัจจุบันรัน real-backend authentication บน API 35; full shopping ภาษาไทย/font scale 2.0 รันและผ่านบน local API 36
+- Golden baselines และ external Stripe/refund journey ยังไม่ใช่หลักฐานที่ยืนยันในรอบนี้
 
 ---
 
@@ -338,19 +348,19 @@ Checkbox(onChanged: (v) => onSelectAll(v ?? false))  // ⬆️ event ขึ้�
 
 ---
 
-# 6. Concept ที่ยังไม่มีในโปรเจกต์
+# 6. Concept ที่ควรอ่านเพิ่มและสถานะปัจจุบัน
 
-เรียงตามโอกาสโดนถาม (ควรอ่านเพิ่ม):
+รายการสำหรับอ่านและฝึกเพิ่มเติม ไม่ได้หมายความว่าทั้งหมดไม่มีใน source:
 
 1. **Streams & StreamBuilder** — พื้นของ BLoC (สรุปไว้แล้วใน 4.11 — ซ้อมเขียน StreamController + countdown จากมือเปล่า)
 2. **Isolates & compute()** — สรุปใน 4.4 — ซ้อมตอบปากเปล่า "parse JSON 10MB ไม่ให้ UI ค้าง"
 3. **Animations** — บันได: implicit (`AnimatedContainer`) → `AnimationController` + `Tween` + `AnimatedBuilder` → `Hero`
-4. **Codegen**: `freezed` + `json_serializable` + `build_runner` — enterprise ใช้กันแทบทุกที่
-5. **ARB l10n** (`flutter gen-l10n`) — บริษัทไทยถามเรื่อง TH/EN แน่นอน
-6. **Local persistence** — `shared_preferences` (settings) / Hive / sqflite / Drift (offline cache)
+4. **Codegen** — โปรเจกต์ใช้ Riverpod/GoRouter codegen และ `build_runner` แล้ว; ฝึก Freezed/JSON codegen เพิ่มโดยแยกจาก implementation ที่ยังเขียนมือ
+5. **ARB l10n** (`flutter gen-l10n`) — มี EN/TH และ plural/status messages แล้ว; ฝึก migration ของ legacy copy ต่อ
+6. **Local persistence** — settings ใช้ `shared_preferences` และ auth ใช้ secure storage แล้ว; offline cache แบบ Hive/sqflite/Drift เป็นโจทย์เพิ่มเติม
 7. **Platform channels** — `MethodChannel` คุยกับ Kotlin/Swift
 8. **Push notifications (FCM) + flavors**
-9. **Integration/golden tests + CI** (GitHub Actions: analyze + test)
+9. **Integration/golden tests + CI** — integration และ workflow มีแล้ว; อ่านการขยาย native shopping เข้า CI และ golden baselines โดยไม่สับสนกับผล local
 10. **Rendering internals** — 3 trees, BuildContext = Element, RepaintBoundary, DevTools (สรุปใน 4.5, 4.14)
 11. **WebSockets/gRPC** — telco ชอบ real-time (รู้จัก `web_socket_channel` + วางใน repository เป็น stream)
 

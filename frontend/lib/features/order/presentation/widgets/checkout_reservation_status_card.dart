@@ -43,13 +43,10 @@ class CheckoutReservationStatusCard extends ConsumerWidget {
                             ),
                       ),
                     ),
-                    Chip(
-                      label: Text(
-                        l10n.reservationStatus(value.reservationStatus),
-                      ),
-                    ),
                   ],
                 ),
+                AppSpace.gapSm,
+                Chip(label: Text(l10n.reservationStatus(value.reservationStatus))),
                 if (value.reservationStatus == 'reserved' && expiresAt != null) ...[
                   AppSpace.gapSm,
                   Text(
@@ -83,16 +80,20 @@ class ReservationLineTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      dense: true,
-      title: Text(line.productName),
-      subtitle: line.variantId.isEmpty ? null : Text(line.variantId),
-      trailing: Text(
-        l10n.reservationLineStatus(
-          line.quantity,
-          l10n.reservationStatus(line.status),
-        ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(line.productName),
+          if (line.variantId.isNotEmpty) Text(line.variantId),
+          Text(
+            l10n.reservationLineStatus(
+              line.quantity,
+              l10n.reservationStatus(line.status),
+            ),
+          ),
+        ],
       ),
     );
   }

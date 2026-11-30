@@ -16,7 +16,7 @@ Then run the dashboard:
 
 ```bash
 cd web_dashboard
-npm install
+npm ci
 npm start
 ```
 
@@ -32,7 +32,7 @@ Backend API:
 http://localhost:8080/api/v1
 ```
 
-Seeded dashboard logins:
+Demo dashboard logins are available only when `SEED_DEMO_DATA=true`:
 
 ```text
 admin@example.com
@@ -61,8 +61,9 @@ JSON summary, and HTML reports under `coverage/`, and enforces 85% minimums for
 statements, branches, functions, and lines. See
 [`docs/testing.md`](docs/testing.md) for the testing strategy.
 
-The Playwright smoke suite starts the Angular dev server automatically and
-intercepts the backend API with deterministic responses. Install its Chromium
+The Playwright smoke/responsive suite starts the Angular dev server automatically
+and intercepts the backend API with deterministic responses. It checks widths
+320–1440, navigation visibility, labels, logout and page overflow. Install its Chromium
 runtime once with `npx playwright install chromium` before the first local run.
 
 The opt-in real-backend journey is separate: it verifies admin authentication,
