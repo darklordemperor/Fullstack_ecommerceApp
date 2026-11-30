@@ -20,6 +20,18 @@ var (
 	ErrInvalidAdminAccount = errors.New("admin account data is invalid")
 	ErrInvalidAdminQuery   = errors.New("admin query filter is invalid")
 
+	// Account security
+	ErrWeakPassword             = errors.New("password must be 8-72 characters and include a letter and a number")
+	ErrCurrentPasswordIncorrect = errors.New("current password is incorrect")
+	ErrPasswordUnchanged        = errors.New("new password must be different from the current password")
+
+	// Address book
+	ErrInvalidAddress          = errors.New("address data is invalid")
+	ErrAddressNotFound         = errors.New("address not found")
+	ErrAddressBookFull         = errors.New("address book is full")
+	ErrAddressBookChanged      = errors.New("address book changed at the same time; please retry")
+	ErrDeliveryAddressRequired = errors.New("add a delivery address before checkout")
+
 	// Product
 	ErrProductNotOwned = errors.New("product not found or not owned by seller")
 	ErrInvalidProduct  = errors.New("product or variant data is invalid")

@@ -33,8 +33,10 @@ func (h *UserHandler) UpdateMe(c *gin.Context) {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
 		return
 	}
-	if strings.TrimSpace(req.Name) == "" || strings.TrimSpace(req.Lastname) == "" || req.Age < 18 || strings.TrimSpace(req.Gender) == "" || strings.TrimSpace(req.Address) == "" {
-		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "name, lastname, age >= 18, gender, and address are required")
+	// address is optional: clients with the address book omit it, and the
+	// stored value (the default entry's mirror) is kept.
+	if strings.TrimSpace(req.Name) == "" || strings.TrimSpace(req.Lastname) == "" || req.Age < 18 || strings.TrimSpace(req.Gender) == "" {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "name, lastname, age >= 18, and gender are required")
 		return
 	}
 	user, err := h.users.UpdateProfile(c.Request.Context(), c.MustGet("user_id").(model.ID), req)

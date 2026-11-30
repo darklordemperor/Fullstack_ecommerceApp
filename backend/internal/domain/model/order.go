@@ -24,6 +24,7 @@ type Order struct {
 	PaymentProvider        string                   `json:"payment_provider,omitempty"`
 	PaymentReference       string                   `json:"payment_reference,omitempty"`
 	DeliveryAddress        string                   `json:"delivery_address"`
+	ShippingAddress        *ShippingAddress         `json:"shipping_address,omitempty"`
 	ShippingMethod         string                   `json:"shipping_method"`
 	ShippingCostSatang     int64                    `json:"shipping_cost_satang"`
 	TrackingCarrier        string                   `json:"tracking_carrier,omitempty"`

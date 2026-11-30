@@ -10,11 +10,19 @@ import (
 
 // UserUsecase holds profile and seller-application business rules.
 type UserUsecase struct {
-	users domain.UserRepository
+	users     domain.UserRepository
+	addresses *AddressUsecase
 }
 
 func NewUserUsecase(users domain.UserRepository) *UserUsecase {
 	return &UserUsecase{users: users}
+}
+
+// WithAddressBook keeps the address book in step with the legacy
+// single-address profile field that older clients still edit.
+func (u *UserUsecase) WithAddressBook(addresses *AddressUsecase) *UserUsecase {
+	u.addresses = addresses
+	return u
 }
 
 // Profile returns the current user's profile or domain.ErrNotFound.
@@ -37,8 +45,21 @@ func (u *UserUsecase) UpdateProfile(ctx context.Context, id model.ID, req model.
 	req.Gender = strings.TrimSpace(req.Gender)
 	req.Address = strings.TrimSpace(req.Address)
 	req.ProfileImage = strings.TrimSpace(req.ProfileImage)
+	if req.Address == "" {
+		// Address-book clients omit the legacy field; keep the stored mirror.
+		current, err := u.Profile(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		req.Address = current.Address
+	}
 	if err := u.users.UpdateProfile(ctx, id, req); err != nil {
 		return nil, err
+	}
+	if u.addresses != nil {
+		if err := u.addresses.ApplyLegacyText(ctx, id, req.Address); err != nil {
+			return nil, err
+		}
 	}
 	return u.Profile(ctx, id)
 }

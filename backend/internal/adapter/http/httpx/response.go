@@ -26,6 +26,9 @@ const (
 	CodeValidation   = "validation_error"
 	CodeInternal     = "internal_error"
 	CodeRateLimited  = "rate_limited"
+	// CodeDeliveryAddressRequired tells clients to send the customer to the
+	// address book instead of showing a generic checkout failure.
+	CodeDeliveryAddressRequired = "delivery_address_required"
 )
 
 // Error writes a consistent single-message error response.

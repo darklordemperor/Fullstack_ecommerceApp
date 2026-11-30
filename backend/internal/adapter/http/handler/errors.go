@@ -40,6 +40,19 @@ func respondError(c *gin.Context, err error) {
 		errors.Is(err, domain.ErrVariantNotFound),
 		errors.Is(err, usecase.ErrPaymentNotFound):
 		httpx.Error(c, http.StatusNotFound, httpx.CodeNotFound, err.Error())
+	case errors.Is(err, domain.ErrDeliveryAddressRequired):
+		httpx.Error(c, http.StatusUnprocessableEntity, httpx.CodeDeliveryAddressRequired, err.Error())
+	case errors.Is(err, domain.ErrAddressNotFound):
+		httpx.Error(c, http.StatusNotFound, httpx.CodeNotFound, err.Error())
+	case errors.Is(err, domain.ErrAddressBookFull),
+		errors.Is(err, domain.ErrAddressBookChanged):
+		httpx.Error(c, http.StatusConflict, httpx.CodeConflict, err.Error())
+	case errors.Is(err, domain.ErrInvalidAddress):
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, err.Error())
+	case errors.Is(err, domain.ErrWeakPassword),
+		errors.Is(err, domain.ErrCurrentPasswordIncorrect),
+		errors.Is(err, domain.ErrPasswordUnchanged):
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, err.Error())
 	case errors.Is(err, domain.ErrCartEmpty),
 		errors.Is(err, domain.ErrNoItemsSelected),
 		errors.Is(err, domain.ErrInsufficientStock),

@@ -13,7 +13,10 @@ import (
 )
 
 // Compile-time proof that the MongoDB implementation satisfies the domain port.
-var _ domain.UserRepository = (*UserRepository)(nil)
+var (
+	_ domain.UserRepository        = (*UserRepository)(nil)
+	_ domain.AddressBookRepository = (*UserRepository)(nil)
+)
 
 type UserRepository struct {
 	collection *mongo.Collection
@@ -107,6 +110,53 @@ func (r *UserRepository) UpdateProfile(ctx context.Context, id model.ID, req mod
 		"updated_at": time.Now().UTC(),
 	}})
 	return err
+}
+
+func (r *UserRepository) UpdatePassword(
+	ctx context.Context,
+	id model.ID,
+	passwordHash string,
+	changedAt time.Time,
+) error {
+	changedAt = changedAt.UTC()
+	result, err := r.collection.UpdateOne(ctx, bson.M{"_id": id}, bson.M{"$set": bson.M{
+		"password":            passwordHash,
+		"password_changed_at": changedAt,
+		"updated_at":          changedAt,
+	}})
+	if err != nil {
+		return err
+	}
+	if result.MatchedCount == 0 {
+		return domain.ErrNotFound
+	}
+	return nil
+}
+
+func (r *UserRepository) SaveAddresses(
+	ctx context.Context,
+	userID model.ID,
+	expectedUpdatedAt time.Time,
+	addresses []model.Address,
+	legacyAddress string,
+	now time.Time,
+) (bool, error) {
+	if addresses == nil {
+		addresses = []model.Address{}
+	}
+	result, err := r.collection.UpdateOne(
+		ctx,
+		bson.M{"_id": userID, "updated_at": expectedUpdatedAt.UTC()},
+		bson.M{"$set": bson.M{
+			"addresses":  addresses,
+			"address":    legacyAddress,
+			"updated_at": now.UTC(),
+		}},
+	)
+	if err != nil {
+		return false, err
+	}
+	return result.MatchedCount == 1, nil
 }
 
 func (r *UserRepository) ApplySeller(ctx context.Context, id model.ID, req model.SellerApplyRequest) error {

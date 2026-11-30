@@ -82,9 +82,32 @@ func authenticate(secret string, users domain.UserRepository) gin.HandlerFunc {
 				)
 				return
 			}
+			if issuedBeforePasswordChange(claims, user) {
+				abortError(
+					c,
+					http.StatusUnauthorized,
+					httpx.CodeUnauthorized,
+					"session ended after a password change",
+				)
+				return
+			}
 		}
 		c.Next()
 	}
+}
+
+// issuedBeforePasswordChange reports whether an access token predates the
+// user's last password change. JWT issue times have whole-second precision,
+// so the change time is truncated the same way: the token issued to the device
+// that made the change, in the same second, stays valid.
+func issuedBeforePasswordChange(claims *Claims, user *model.User) bool {
+	if user.PasswordChangedAt == nil {
+		return false
+	}
+	if claims.IssuedAt == nil {
+		return true
+	}
+	return claims.IssuedAt.Time.Before(user.PasswordChangedAt.Truncate(time.Second))
 }
 
 func RequireRole(role string, users domain.UserRepository) gin.HandlerFunc {

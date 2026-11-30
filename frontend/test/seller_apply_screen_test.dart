@@ -85,5 +85,12 @@ class _SellerApplyRepository implements AuthRepository {
   Future<UserModel> updateProfile(Map<String, dynamic> body) => throw UnimplementedError();
 
   @override
+  Future<({String token, String refreshToken, UserModel user})> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) =>
+      throw UnimplementedError();
+
+  @override
   Future<void> logout(String refreshToken) => throw UnimplementedError();
 }

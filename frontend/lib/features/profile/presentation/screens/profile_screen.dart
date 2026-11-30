@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
@@ -24,7 +26,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   final name = TextEditingController();
   final lastname = TextEditingController();
   final age = TextEditingController();
-  final address = TextEditingController();
   String gender = 'Other';
   String profileImage = '';
 
@@ -33,7 +34,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     name.dispose();
     lastname.dispose();
     age.dispose();
-    address.dispose();
     super.dispose();
   }
 
@@ -47,7 +47,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       name.text = user.name;
       lastname.text = user.lastname;
       age.text = '${user.age}';
-      address.text = user.address ?? '';
       gender = user.gender.isEmpty ? 'Other' : user.gender;
       profileImage = user.profileImage ?? '';
     }
@@ -138,15 +137,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   .toList(),
               onChanged: (value) => setState(() => gender = value ?? gender),
             ),
-            AppSpace.gapSm,
-            TextField(
-              controller: address,
-              minLines: 2,
-              maxLines: 3,
-              decoration: InputDecoration(
-                labelText: tr(ref, 'Delivery address', 'ที่อยู่จัดส่ง'),
-              ),
-            ),
             AppSpace.gapMd,
             ElevatedButton(
               onPressed: saveProfile,
@@ -166,12 +156,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ? tr(ref, 'Not set', 'ยังไม่ได้ตั้งค่า')
                   : genderLabel(ref, user.gender),
             ),
-            _InfoTile(
-              icon: Icons.location_on_outlined,
-              label: tr(ref, 'Address', 'ที่อยู่'),
-              value: user.address?.isNotEmpty == true
-                  ? user.address!
-                  : tr(ref, 'Not set', 'ยังไม่ได้ตั้งค่า'),
+            // Addresses are managed in the address book; the profile's
+            // address is only the default entry's one-line mirror.
+            ListTile(
+              key: AppWidgetKeys.profileAddressesButton,
+              leading: const Icon(Icons.location_on_outlined),
+              title: Text(context.l10n.addressBookTitle),
+              subtitle: Text(
+                user.address?.isNotEmpty == true
+                    ? user.address!
+                    : tr(ref, 'Not set', 'ยังไม่ได้ตั้งค่า'),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => const AddressBookRoute().push<void>(context),
             ),
             AppSpace.gapLg,
             ElevatedButton(
@@ -197,6 +194,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             ),
           AppSpace.gapXl,
+          OutlinedButton.icon(
+            key: AppWidgetKeys.profileChangePasswordButton,
+            icon: const Icon(Icons.lock_reset_outlined),
+            onPressed: () => const ChangePasswordRoute().push<void>(context),
+            label: Text(context.l10n.changePasswordTitle),
+          ),
+          AppSpace.gapSm,
           OutlinedButton(
             key: AppWidgetKeys.profileLogoutButton,
             onPressed: () async {
@@ -229,27 +233,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (name.text.trim().isEmpty ||
         lastname.text.trim().isEmpty ||
         parsedAge == null ||
-        parsedAge < 18 ||
-        address.text.trim().isEmpty) {
+        parsedAge < 18) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             tr(
               ref,
-              'Please complete name, age, gender, and address.',
-              'กรุณากรอกชื่อ อายุ เพศ และที่อยู่ให้ครบถ้วน',
+              'Please complete name, age, and gender.',
+              'กรุณากรอกชื่อ อายุ และเพศให้ครบถ้วน',
             ),
           ),
         ),
       );
       return;
     }
+    // `address` is omitted: the API keeps the stored value, so a profile edit
+    // never overwrites the address book (managed on its own screen).
     await ref.read(authProvider.notifier).updateProfile({
       'name': name.text.trim(),
       'lastname': lastname.text.trim(),
       'age': parsedAge,
       'gender': gender,
-      'address': address.text.trim(),
       'profile_image': profileImage,
     });
     if (mounted) setState(() => editing = false);

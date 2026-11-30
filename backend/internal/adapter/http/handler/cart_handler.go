@@ -93,13 +93,13 @@ func (h *CartHandler) Checkout(c *gin.Context) {
 	if !ok {
 		return
 	}
-	selected, coupons, ok := bindCheckoutRequest(c)
+	selected, coupons, addressID, ok := bindCheckoutRequest(c)
 	if !ok {
 		return
 	}
 	count, cart, err := h.cart.CheckoutCoupons(
 		c.Request.Context(), c.MustGet("user_id").(model.ID),
-		selected, idempotencyKey, coupons,
+		selected, idempotencyKey, coupons, addressID,
 	)
 	if err != nil {
 		respondError(c, err)
@@ -126,6 +126,10 @@ func (h *CartHandler) BuyNow(c *gin.Context) {
 	if !ok {
 		return
 	}
+	addressID, ok := parseOptionalAddressID(c, req.AddressID)
+	if !ok {
+		return
+	}
 	count, err := h.cart.BuyNowCoupons(
 		c.Request.Context(), c.MustGet("user_id").(model.ID), productID,
 		strings.TrimSpace(req.VariantID), req.Quantity, idempotencyKey,
@@ -134,6 +138,7 @@ func (h *CartHandler) BuyNow(c *gin.Context) {
 			SellerCode:   strings.TrimSpace(req.SellerCouponCode),
 			PlatformCode: strings.TrimSpace(req.PlatformCouponCode),
 		},
+		addressID,
 	)
 	if err != nil {
 		respondError(c, err)
@@ -179,18 +184,38 @@ func bindCartQuantity(c *gin.Context, req *model.CartQuantityRequest) (model.ID,
 	return productID, true
 }
 
-// bindCheckoutProductIDs parses the optional {product_ids} selection. An empty
-// body or empty list means "check out the whole cart" (nil selection).
+// parseOptionalAddressID reads an optional address-book entry id. Empty means
+// "use the default address".
+func parseOptionalAddressID(c *gin.Context, raw string) (model.ID, bool) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return model.ID(""), true
+	}
+	id, err := model.IDFromHex(raw)
+	if err != nil {
+		httpx.ValidationError(c, map[string]string{"address_id": "address_id must be a valid id"})
+		return model.ID(""), false
+	}
+	return id, true
+}
+
+// bindCheckoutRequest parses the optional line selection, coupons and
+// delivery address. An empty body or empty selection means "check out the
+// whole cart" (nil selection) to the default address.
 func bindCheckoutRequest(
 	c *gin.Context,
-) (map[string]bool, model.CouponSelection, bool) {
+) (map[string]bool, model.CouponSelection, model.ID, bool) {
 	var req model.CartCheckoutRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		if err.Error() == "EOF" {
-			return nil, model.CouponSelection{}, true
+			return nil, model.CouponSelection{}, model.ID(""), true
 		}
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
-		return nil, model.CouponSelection{}, false
+		return nil, model.CouponSelection{}, model.ID(""), false
+	}
+	addressID, ok := parseOptionalAddressID(c, req.AddressID)
+	if !ok {
+		return nil, model.CouponSelection{}, model.ID(""), false
 	}
 	coupons := model.CouponSelection{
 		LegacyCode:   strings.TrimSpace(req.CouponCode),
@@ -198,14 +223,14 @@ func bindCheckoutRequest(
 		PlatformCode: strings.TrimSpace(req.PlatformCouponCode),
 	}
 	if len(req.ProductIDs) == 0 && len(req.Lines) == 0 {
-		return nil, coupons, true
+		return nil, coupons, addressID, true
 	}
 	selected := make(map[string]bool, len(req.ProductIDs)+len(req.Lines))
 	for _, rawID := range req.ProductIDs {
 		id, err := model.IDFromHex(rawID)
 		if err != nil {
 			httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "valid product_ids are required")
-			return nil, model.CouponSelection{}, false
+			return nil, model.CouponSelection{}, model.ID(""), false
 		}
 		selected[id.Hex()+":*"] = true
 	}
@@ -214,9 +239,9 @@ func bindCheckoutRequest(
 		variantID := strings.TrimSpace(line.VariantID)
 		if err != nil || len(variantID) > 64 {
 			httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "valid checkout lines are required")
-			return nil, model.CouponSelection{}, false
+			return nil, model.CouponSelection{}, model.ID(""), false
 		}
 		selected[id.Hex()+":"+variantID] = true
 	}
-	return selected, coupons, true
+	return selected, coupons, addressID, true
 }

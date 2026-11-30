@@ -17,6 +17,7 @@ abstract interface class CartRepository {
     String? couponCode,
     String? sellerCouponCode,
     String? platformCouponCode,
+    String? addressId,
   });
   Future<CheckoutResult> buyNow(
     String productId,
@@ -26,6 +27,7 @@ abstract interface class CartRepository {
     String? couponCode,
     String? sellerCouponCode,
     String? platformCouponCode,
+    String? addressId,
   });
   Future<void> confirmMockPayment(String reference);
 }

@@ -9,6 +9,25 @@ abstract final class AppWidgetKeys {
   static const homeProfileButton = ValueKey<String>('home-profile-button');
   static const homeCartButton = ValueKey<String>('home-cart-button');
   static const profileLogoutButton = ValueKey<String>('profile-logout-button');
+  static const profileChangePasswordButton = ValueKey<String>('profile-change-password-button');
+  static const changePasswordCurrentField = ValueKey<String>('change-password-current-field');
+  static const changePasswordNewField = ValueKey<String>('change-password-new-field');
+  static const changePasswordConfirmField = ValueKey<String>('change-password-confirm-field');
+  static const changePasswordSubmitButton = ValueKey<String>('change-password-submit-button');
+  static const profileAddressesButton = ValueKey<String>('profile-addresses-button');
+  static const addressAddButton = ValueKey<String>('address-add-button');
+  static const addressSaveButton = ValueKey<String>('address-save-button');
+  static const addressRecipientField = ValueKey<String>('address-recipient-field');
+  static const addressPhoneField = ValueKey<String>('address-phone-field');
+  static const addressLine1Field = ValueKey<String>('address-line1-field');
+  static const addressLine2Field = ValueKey<String>('address-line2-field');
+  static const addressSubdistrictField = ValueKey<String>('address-subdistrict-field');
+  static const addressDistrictField = ValueKey<String>('address-district-field');
+  static const addressProvinceField = ValueKey<String>('address-province-field');
+  static const addressPostalCodeField = ValueKey<String>('address-postal-code-field');
+  static const addressDefaultSwitch = ValueKey<String>('address-default-switch');
+  static const checkoutAddressCard = ValueKey<String>('checkout-address-card');
+  static const checkoutManageAddressesButton = ValueKey<String>('checkout-manage-addresses-button');
   static const productAddToCartButton = ValueKey<String>('product-add-to-cart-button');
   static const cartCheckoutButton = ValueKey<String>('cart-checkout-button');
   static const checkoutPlaceOrderButton = ValueKey<String>('checkout-place-order-button');
@@ -18,6 +37,15 @@ abstract final class AppWidgetKeys {
 
   static ValueKey<String> cartLineCheckbox(String lineId) =>
       ValueKey<String>('cart-line-checkbox-$lineId');
+
+  static ValueKey<String> addressCard(String addressId) =>
+      ValueKey<String>('address-card-$addressId');
+
+  static ValueKey<String> addressMenu(String addressId) =>
+      ValueKey<String>('address-menu-$addressId');
+
+  static ValueKey<String> checkoutAddressOption(String addressId) =>
+      ValueKey<String>('checkout-address-option-$addressId');
 
   static ValueKey<String> orderLine(String orderId, int index) =>
       ValueKey<String>('order-line-$orderId:$index');

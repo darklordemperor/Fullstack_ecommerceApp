@@ -1,4 +1,6 @@
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/features/address/domain/entities/address_model.dart';
+import 'package:ecommerce_frontend/features/address/domain/repositories/address_repository.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
@@ -116,4 +118,45 @@ class OrderRepositoryStub implements OrderRepository {
           {'product_name': product.name, 'quantity': 1, 'status': 'committed'},
         ],
       });
+}
+
+/// Address book with one complete default entry and one legacy entry that
+/// needs review, both long enough to exercise wrapping.
+class AddressRepositoryStub implements AddressRepository {
+  static const book = [
+    AddressModel(
+      id: 'addr-home',
+      recipientName: 'A customer with a deliberately long recipient name',
+      phone: '0812345678',
+      line1: '999/99 Long Building Name, Floor 25, Soi Sukhumvit 101/1',
+      line2: 'Leave the parcel with the building reception desk',
+      subdistrict: 'Bang Chak',
+      district: 'Phra Khanong',
+      province: 'Bangkok',
+      postalCode: '10260',
+      isDefault: true,
+    ),
+    AddressModel(
+      id: 'addr-legacy',
+      recipientName: 'A customer',
+      phone: '',
+      line1: 'A long delivery address with building, street, district and postcode.',
+      needsReview: true,
+    ),
+  ];
+
+  @override
+  Future<List<AddressModel>> list() async => book;
+
+  @override
+  Future<AddressModel> create(AddressDraft draft) async => book.first;
+
+  @override
+  Future<AddressModel> update(String id, AddressDraft draft) async => book.first;
+
+  @override
+  Future<List<AddressModel>> delete(String id) async => book;
+
+  @override
+  Future<List<AddressModel>> setDefault(String id) async => book;
 }

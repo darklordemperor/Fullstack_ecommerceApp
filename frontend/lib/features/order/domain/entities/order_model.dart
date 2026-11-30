@@ -41,6 +41,8 @@ class OrderModel {
     required this.status,
     required this.paymentStatus,
     required this.deliveryAddress,
+    this.shippingRecipient = '',
+    this.shippingPhone = '',
     required this.shippingMethod,
     required this.createdAt,
     this.trackingCarrier,
@@ -59,6 +61,11 @@ class OrderModel {
   final String status;
   final String paymentStatus;
   final String deliveryAddress;
+
+  /// Recipient and phone from the order's `shipping_address` snapshot.
+  /// Empty for orders placed before the address book existed.
+  final String shippingRecipient;
+  final String shippingPhone;
   final String shippingMethod;
   final String? trackingCarrier;
   final String? trackingNumber;
@@ -66,6 +73,9 @@ class OrderModel {
 
   factory OrderModel.fromJson(Map<String, dynamic> json) {
     final rawItems = json['items'] as List<dynamic>? ?? const [];
+    final shipping = json['shipping_address'] is Map
+        ? Map<String, dynamic>.from(json['shipping_address'] as Map)
+        : const <String, dynamic>{};
     return OrderModel(
       id: json['id'] as String,
       customerName: json['customer_name'] as String? ?? '',
@@ -83,6 +93,8 @@ class OrderModel {
       status: json['status'] as String? ?? 'pending_payment',
       paymentStatus: json['payment_status'] as String? ?? 'pending',
       deliveryAddress: json['delivery_address'] as String? ?? '',
+      shippingRecipient: shipping['recipient_name'] as String? ?? '',
+      shippingPhone: shipping['phone'] as String? ?? '',
       shippingMethod: json['shipping_method'] as String? ?? 'standard',
       trackingCarrier: json['tracking_carrier'] as String?,
       trackingNumber: json['tracking_number'] as String?,

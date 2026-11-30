@@ -1,4 +1,7 @@
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/features/address/domain/entities/address_model.dart';
+import 'package:ecommerce_frontend/features/address/domain/repositories/address_repository.dart';
+import 'package:ecommerce_frontend/features/address/presentation/providers/address_provider.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/auth/domain/repositories/auth_repository.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
@@ -52,6 +55,7 @@ void registerCustomerJourneyTests() {
             cartRepositoryProvider.overrideWithValue(cartRepository),
             paymentPresenterProvider.overrideWithValue(const _NoopPaymentPresenter()),
             orderRepositoryProvider.overrideWithValue(const _JourneyOrderRepository()),
+            addressRepositoryProvider.overrideWithValue(const _JourneyAddressRepository()),
             growthRepositoryProvider.overrideWithValue(const _JourneyGrowthRepository()),
             sellerStorefrontRepositoryProvider.overrideWithValue(
               const _JourneySellerRepository(),
@@ -97,6 +101,11 @@ void registerCustomerJourneyTests() {
       await _pumpUntilFound(tester, find.text('Order Details'));
       expect(find.text('Mechanical Keyboard'), findsOneWidget);
       expect(cartRepository.confirmedPaymentReferences, ['mock-payment-e2e']);
+      expect(
+        cartRepository.checkoutAddressId,
+        'address-e2e-1',
+        reason: 'checkout should deliver to the default book entry',
+      );
     },
     tags: 'integration',
   );
@@ -190,6 +199,13 @@ class _JourneyAuthRepository implements AuthRepository {
     String shopLocation,
     String taxPayerNumber,
   ) async {}
+
+  @override
+  Future<({String refreshToken, String token, UserModel user})> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) async =>
+      (token: 'test-token', refreshToken: 'test-refresh-token', user: _customer);
 }
 
 class _JourneyProductRepository implements ProductRepository {
@@ -223,6 +239,7 @@ class _JourneyProductRepository implements ProductRepository {
 class _JourneyCartRepository implements CartRepository {
   CartModel _cart = const CartModel(id: 'cart-e2e-1', items: []);
   final List<String> confirmedPaymentReferences = [];
+  String? checkoutAddressId;
 
   @override
   Future<CartModel> get() async => _cart;
@@ -253,7 +270,9 @@ class _JourneyCartRepository implements CartRepository {
     String? couponCode,
     String? sellerCouponCode,
     String? platformCouponCode,
+    String? addressId,
   }) async {
+    checkoutAddressId = addressId;
     _cart = CartModel(id: _cart.id, items: const []);
     return CheckoutResult(
       checkoutId: 'checkout-e2e-1',
@@ -296,6 +315,7 @@ class _JourneyCartRepository implements CartRepository {
     String? couponCode,
     String? sellerCouponCode,
     String? platformCouponCode,
+    String? addressId,
   }) =>
       throw UnimplementedError();
 }
@@ -465,4 +485,35 @@ class _JourneySellerRepository implements SellerStorefrontRepository {
   @override
   Future<FollowedSellerPageModel> followedSellers({int page = 1, int limit = 50}) async =>
       const FollowedSellerPageModel(items: []);
+}
+
+class _JourneyAddressRepository implements AddressRepository {
+  const _JourneyAddressRepository();
+
+  static const _home = AddressModel(
+    id: 'address-e2e-1',
+    recipientName: 'Journey Customer',
+    phone: '0812345678',
+    line1: '1 Integration Rd',
+    subdistrict: 'Khlong Toei',
+    district: 'Khlong Toei',
+    province: 'Bangkok',
+    postalCode: '10110',
+    isDefault: true,
+  );
+
+  @override
+  Future<List<AddressModel>> list() async => const [_home];
+
+  @override
+  Future<AddressModel> create(AddressDraft draft) async => _home;
+
+  @override
+  Future<AddressModel> update(String id, AddressDraft draft) async => _home;
+
+  @override
+  Future<List<AddressModel>> delete(String id) async => const [];
+
+  @override
+  Future<List<AddressModel>> setDefault(String id) async => const [_home];
 }

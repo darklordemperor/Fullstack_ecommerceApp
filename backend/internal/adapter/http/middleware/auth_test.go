@@ -91,6 +91,10 @@ func (*roleUserRepo) ApplySeller(context.Context, model.ID, model.SellerApplyReq
 }
 func (*roleUserRepo) ApproveSeller(context.Context, model.ID) error { return nil }
 
+func (*roleUserRepo) UpdatePassword(context.Context, model.ID, string, time.Time) error {
+	return nil
+}
+
 func TestAuthMiddlewareRejectsMissingBearerToken(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 
@@ -187,3 +191,44 @@ func TestAuthenticatedChecksCurrentAccountStatus(t *testing.T) {
 		})
 	}
 }
+
+func TestAuthenticatedRejectsTokenIssuedBeforePasswordChange(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	userID := model.NewID()
+	token, err := GenerateToken("secret", userID.Hex(), "buyer@example.com", []string{"customer"}, time.Hour)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name      string
+		changedAt *time.Time
+		want      int
+	}{
+		{name: "never changed", changedAt: nil, want: http.StatusNoContent},
+		{name: "changed before token was issued", changedAt: timePtr(time.Now().Add(-2 * time.Second)), want: http.StatusNoContent},
+		{name: "changed after token was issued", changedAt: timePtr(time.Now().Add(2 * time.Second)), want: http.StatusUnauthorized},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			users := &roleUserRepo{user: &model.User{
+				ID: userID, Role: []string{"customer"}, PasswordChangedAt: tt.changedAt,
+			}}
+			router := gin.New()
+			router.GET("/me", Authenticated("secret", users), func(c *gin.Context) {
+				c.Status(http.StatusNoContent)
+			})
+
+			req := httptest.NewRequest(http.MethodGet, "/me", nil)
+			req.Header.Set("Authorization", "Bearer "+token)
+			rec := httptest.NewRecorder()
+			router.ServeHTTP(rec, req)
+
+			if rec.Code != tt.want {
+				t.Fatalf("expected %d, got %d body=%s", tt.want, rec.Code, rec.Body.String())
+			}
+		})
+	}
+}
+
+func timePtr(value time.Time) *time.Time { return &value }

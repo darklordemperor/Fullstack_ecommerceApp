@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
+import 'package:ecommerce_frontend/features/address/presentation/screens/address_book_screen.dart';
+import 'package:ecommerce_frontend/features/address/presentation/screens/address_form_screen.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/screens/change_password_screen.dart';
 import 'package:ecommerce_frontend/features/order/presentation/screens/order_detail_screen.dart';
 import 'package:ecommerce_frontend/features/order/presentation/screens/orders_screen.dart';
 import 'package:ecommerce_frontend/features/product/presentation/screens/product_detail_screen.dart';
@@ -88,6 +91,45 @@ class FollowingSellersRoute extends GoRouteData with $FollowingSellersRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const FollowingSellersScreen();
+  }
+}
+
+/// The customer's address book, with the create/edit form as a child route.
+@TypedGoRoute<AddressBookRoute>(
+  path: '/addresses',
+  routes: [
+    TypedGoRoute<AddressFormRoute>(path: 'form'),
+  ],
+)
+class AddressBookRoute extends GoRouteData with $AddressBookRoute {
+  const AddressBookRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const AddressBookScreen();
+  }
+}
+
+/// Creates an entry, or edits the entry with [id].
+class AddressFormRoute extends GoRouteData with $AddressFormRoute {
+  const AddressFormRoute({this.id});
+
+  final String? id;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return AddressFormScreen(addressId: id);
+  }
+}
+
+/// Signed-in password change; reached from the profile screen.
+@TypedGoRoute<ChangePasswordRoute>(path: '/change-password')
+class ChangePasswordRoute extends GoRouteData with $ChangePasswordRoute {
+  const ChangePasswordRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const ChangePasswordScreen();
   }
 }
 

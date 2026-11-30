@@ -86,6 +86,7 @@ class Auth extends _$Auth {
   RegisterUseCase get _register => RegisterUseCase(_repository);
   GetCurrentUserUseCase get _getCurrentUser => GetCurrentUserUseCase(_repository);
   UpdateProfileUseCase get _updateProfile => UpdateProfileUseCase(_repository);
+  ChangePasswordUseCase get _changePassword => ChangePasswordUseCase(_repository);
 
   @override
   AuthState build() {
@@ -211,6 +212,18 @@ class Auth extends _$Auth {
 
   Future<void> updateProfile(Map<String, dynamic> body) async {
     state = Authenticated(await _updateProfile(body));
+  }
+
+  /// Changes the password and stores the token pair the server issues for this
+  /// device; every other session was ended server-side. The account does not
+  /// change, so the session epoch is not advanced and account-scoped state
+  /// (cart, orders) is kept. Errors are rethrown for the form to show.
+  Future<void> changePassword(String currentPassword, String newPassword) async {
+    final result = await _changePassword(currentPassword, newPassword);
+    await _persistTokens(result.token, result.refreshToken);
+    if (!ref.mounted) return;
+    state = Authenticated(result.user);
+    unawaited(AnalyticsLog.event('password_change'));
   }
 
   Future<void> logout({String? message}) async {

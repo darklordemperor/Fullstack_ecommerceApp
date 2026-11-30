@@ -12,6 +12,130 @@ class AppLocalizationsTh extends AppLocalizations {
   String get insufficientStock => 'สินค้าในสต็อกไม่เพียงพอ กรุณาลดจำนวนแล้วลองอีกครั้ง';
 
   @override
+  String get addressBookTitle => 'ที่อยู่จัดส่ง';
+
+  @override
+  String get addressAdd => 'เพิ่มที่อยู่';
+
+  @override
+  String get addressNewTitle => 'ที่อยู่ใหม่';
+
+  @override
+  String get addressEditTitle => 'แก้ไขที่อยู่';
+
+  @override
+  String get addressEmptyTitle => 'ยังไม่มีที่อยู่ที่บันทึกไว้';
+
+  @override
+  String get addressEmptyMessage => 'เพิ่มที่อยู่จัดส่งเพื่อสั่งซื้อได้รวดเร็วขึ้น';
+
+  @override
+  String get addressDefaultBadge => 'ค่าเริ่มต้น';
+
+  @override
+  String get addressNeedsReview => 'กรุณาเพิ่มเบอร์โทรและรายละเอียดที่อยู่ให้ครบ';
+
+  @override
+  String get addressComplete => 'กรอกให้ครบ';
+
+  @override
+  String get addressSetDefault => 'ตั้งเป็นค่าเริ่มต้น';
+
+  @override
+  String get addressEdit => 'แก้ไข';
+
+  @override
+  String get addressDelete => 'ลบ';
+
+  @override
+  String get addressDeleteConfirmTitle => 'ลบที่อยู่นี้หรือไม่?';
+
+  @override
+  String get addressDeleteConfirmMessage => 'คำสั่งซื้อที่สั่งไปแล้วจะยังใช้ที่อยู่เดิม';
+
+  @override
+  String get addressCancel => 'ยกเลิก';
+
+  @override
+  String get addressDeleted => 'ลบที่อยู่แล้ว';
+
+  @override
+  String get addressSaved => 'บันทึกที่อยู่แล้ว';
+
+  @override
+  String get addressSave => 'บันทึกที่อยู่';
+
+  @override
+  String get addressActions => 'ตัวเลือกที่อยู่';
+
+  @override
+  String get addressRecipientLabel => 'ชื่อผู้รับ';
+
+  @override
+  String get addressPhoneLabel => 'เบอร์โทรศัพท์';
+
+  @override
+  String get addressPhoneHint => 'เช่น 0812345678';
+
+  @override
+  String get addressLine1Label => 'บ้านเลขที่ อาคาร ถนน';
+
+  @override
+  String get addressLine2Label => 'รายละเอียดเพิ่มเติม (ไม่บังคับ)';
+
+  @override
+  String get addressSubdistrictLabel => 'แขวง/ตำบล';
+
+  @override
+  String get addressDistrictLabel => 'เขต/อำเภอ';
+
+  @override
+  String get addressProvinceLabel => 'จังหวัด';
+
+  @override
+  String get addressPostalCodeLabel => 'รหัสไปรษณีย์';
+
+  @override
+  String get addressMakeDefaultLabel => 'ใช้เป็นที่อยู่เริ่มต้น';
+
+  @override
+  String get addressRequiredError => 'จำเป็นต้องกรอก';
+
+  @override
+  String get addressPhoneError => 'กรอกเบอร์โทรไทย เช่น 0812345678';
+
+  @override
+  String get addressPostalCodeError => 'กรอกรหัสไปรษณีย์ 5 หลัก';
+
+  @override
+  String get addressBookFull => 'บันทึกที่อยู่ได้สูงสุด 10 รายการ';
+
+  @override
+  String get addressRetry => 'ลองอีกครั้ง';
+
+  @override
+  String get checkoutDeliverTo => 'จัดส่งถึง';
+
+  @override
+  String get checkoutChangeAddress => 'เปลี่ยน';
+
+  @override
+  String get checkoutChooseAddress => 'เลือกที่อยู่จัดส่ง';
+
+  @override
+  String get checkoutManageAddresses => 'จัดการที่อยู่';
+
+  @override
+  String get checkoutAddressRequired => 'กรุณาเพิ่มที่อยู่จัดส่งก่อนสั่งซื้อ';
+
+  @override
+  String get checkoutLegacyAddressHint =>
+      'บันทึกเป็นที่อยู่แบบเต็มพร้อมเบอร์โทร เพื่อการจัดส่งที่ราบรื่นขึ้น';
+
+  @override
+  String get orderShipTo => 'จัดส่งถึง';
+
+  @override
   String get increaseQuantity => 'เพิ่มจำนวน';
 
   @override
@@ -152,6 +276,48 @@ class AppLocalizationsTh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get changePasswordTitle => 'เปลี่ยนรหัสผ่าน';
+
+  @override
+  String get changePasswordIntro => 'เมื่อเปลี่ยนรหัสผ่าน อุปกรณ์อื่นทั้งหมดจะถูกออกจากระบบ';
+
+  @override
+  String get currentPasswordLabel => 'รหัสผ่านปัจจุบัน';
+
+  @override
+  String get newPasswordLabel => 'รหัสผ่านใหม่';
+
+  @override
+  String get confirmNewPasswordLabel => 'ยืนยันรหัสผ่านใหม่';
+
+  @override
+  String get passwordPolicyHint => 'อย่างน้อย 8 ตัวอักษร มีทั้งตัวอักษรและตัวเลข';
+
+  @override
+  String get passwordPolicyError => 'ใช้อย่างน้อย 8 ตัวอักษร และต้องมีทั้งตัวอักษรและตัวเลข';
+
+  @override
+  String get currentPasswordRequired => 'กรุณากรอกรหัสผ่านปัจจุบัน';
+
+  @override
+  String get currentPasswordIncorrect => 'รหัสผ่านปัจจุบันไม่ถูกต้อง';
+
+  @override
+  String get passwordUnchanged => 'กรุณาใช้รหัสผ่านที่ต่างจากรหัสผ่านปัจจุบัน';
+
+  @override
+  String get passwordsMustMatch => 'รหัสผ่านต้องตรงกัน';
+
+  @override
+  String get passwordChanged => 'เปลี่ยนรหัสผ่านแล้ว อุปกรณ์อื่นถูกออกจากระบบเรียบร้อย';
+
+  @override
+  String get showPassword => 'แสดงรหัสผ่าน';
+
+  @override
+  String get hidePassword => 'ซ่อนรหัสผ่าน';
 
   @override
   String inventoryDelta(String delta) {

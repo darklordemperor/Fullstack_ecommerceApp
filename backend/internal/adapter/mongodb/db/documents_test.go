@@ -160,3 +160,41 @@ func assertString(t *testing.T, raw bson.Raw, key, want string) {
 		t.Fatalf("%s = %q, want %q", key, got, want)
 	}
 }
+
+func TestAddressBookAndShippingSnapshotRoundTrip(t *testing.T) {
+	t.Parallel()
+
+	now := time.Date(2026, 11, 30, 9, 0, 0, 0, time.UTC)
+	complete := model.Address{
+		ID: model.NewID(), RecipientName: "Ada", Phone: "0812345678", Line1: "99/1",
+		Subdistrict: "Khlong Toei", District: "Khlong Toei", Province: "Bangkok",
+		PostalCode: "10110", IsDefault: true, CreatedAt: now, UpdatedAt: now,
+	}
+	legacy := model.Address{
+		ID: model.NewID(), RecipientName: "Ada", Line1: "Bangkok",
+		NeedsReview: true, CreatedAt: now, UpdatedAt: now,
+	}
+	user := model.User{ID: model.NewID(), Email: "ada@example.com", Addresses: []model.Address{complete, legacy}}
+
+	raw := encodeDocument(t, user)
+	stored := raw.Lookup("addresses").Array().Index(1).Document()
+	if _, err := stored.LookupErr("needs_review"); err == nil {
+		t.Fatal("needs_review is derived and must not be persisted")
+	}
+	var decoded model.User
+	decodeDocument(t, raw, &decoded)
+	if len(decoded.Addresses) != 2 || decoded.Addresses[0].NeedsReview || !decoded.Addresses[1].NeedsReview {
+		t.Fatalf("needs_review should be derived on read: %+v", decoded.Addresses)
+	}
+	if decoded.Addresses[0] != complete {
+		t.Fatalf("address round trip = %#v, want %#v", decoded.Addresses[0], complete)
+	}
+
+	snapshot := complete.Snapshot()
+	order := model.Order{ID: model.NewID(), ShippingAddress: &snapshot}
+	var decodedOrder model.Order
+	decodeDocument(t, encodeDocument(t, order), &decodedOrder)
+	if decodedOrder.ShippingAddress == nil || *decodedOrder.ShippingAddress != snapshot {
+		t.Fatalf("shipping snapshot round trip = %#v, want %#v", decodedOrder.ShippingAddress, snapshot)
+	}
+}

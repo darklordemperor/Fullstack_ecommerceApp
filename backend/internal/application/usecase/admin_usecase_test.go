@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/domain/model"
@@ -268,6 +269,10 @@ func (*adminUserRepository) ApplySeller(
 	model.ID,
 	model.SellerApplyRequest,
 ) error {
+	return nil
+}
+
+func (*adminUserRepository) UpdatePassword(context.Context, model.ID, string, time.Time) error {
 	return nil
 }
 

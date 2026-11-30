@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
@@ -72,6 +73,14 @@ class OrderDetailScreen extends ConsumerWidget {
                           ],
                         ),
                         AppSpace.gapSm,
+                        if (value.shippingRecipient.isNotEmpty)
+                          Text(
+                            [
+                              '${context.l10n.orderShipTo}: ${value.shippingRecipient}',
+                              if (value.shippingPhone.isNotEmpty) value.shippingPhone,
+                            ].join(' · '),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
                         Text(value.deliveryAddress),
                         if (value.sellerName.isNotEmpty)
                           TextButton(

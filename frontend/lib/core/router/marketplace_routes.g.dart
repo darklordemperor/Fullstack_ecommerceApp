@@ -10,6 +10,8 @@ List<RouteBase> get $appRoutes => [
       $productDetailRoute,
       $sellerProfileRoute,
       $followingSellersRoute,
+      $addressBookRoute,
+      $changePasswordRoute,
       $ordersRoute,
     ];
 
@@ -84,6 +86,92 @@ mixin $FollowingSellersRoute on GoRouteData {
   @override
   String get location => GoRouteData.$location(
         '/following',
+      );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $addressBookRoute => GoRouteData.$route(
+      path: '/addresses',
+      factory: $AddressBookRoute._fromState,
+      routes: [
+        GoRouteData.$route(
+          path: 'form',
+          factory: $AddressFormRoute._fromState,
+        ),
+      ],
+    );
+
+mixin $AddressBookRoute on GoRouteData {
+  static AddressBookRoute _fromState(GoRouterState state) => const AddressBookRoute();
+
+  @override
+  String get location => GoRouteData.$location(
+        '/addresses',
+      );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $AddressFormRoute on GoRouteData {
+  static AddressFormRoute _fromState(GoRouterState state) => AddressFormRoute(
+        id: state.uri.queryParameters['id'],
+      );
+
+  AddressFormRoute get _self => this as AddressFormRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+        '/addresses/form',
+        queryParams: {
+          if (_self.id != null) 'id': _self.id,
+        },
+      );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) => context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $changePasswordRoute => GoRouteData.$route(
+      path: '/change-password',
+      factory: $ChangePasswordRoute._fromState,
+    );
+
+mixin $ChangePasswordRoute on GoRouteData {
+  static ChangePasswordRoute _fromState(GoRouterState state) => const ChangePasswordRoute();
+
+  @override
+  String get location => GoRouteData.$location(
+        '/change-password',
       );
 
   @override

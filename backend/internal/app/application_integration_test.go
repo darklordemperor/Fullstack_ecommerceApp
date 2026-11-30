@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -643,6 +644,65 @@ func TestAuthenticationAndAuthorizationContract(t *testing.T) {
 		"email": "contract.customer@example.com", "password": testPassword,
 	})
 	requireError(t, bannedLogin, http.StatusForbidden, "forbidden")
+}
+
+func TestChangePasswordEndsOtherSessions(t *testing.T) {
+	server := newIntegrationServer(t)
+	const email = "rotation.customer@example.com"
+	const newPassword = "N3w-Password!"
+	registered := server.request(t, http.MethodPost, "/api/v1/auth/register", "", "", map[string]any{
+		"name": "Rotation", "lastname": "Customer", "age": 30,
+		"gender": "Other", "email": email, "address": "Bangkok",
+		"password": testPassword, "confirm_password": testPassword,
+	})
+	requireSuccess(t, registered, http.StatusCreated)
+	otherDevice := login(t, server, email, testPassword)
+	thisDevice := login(t, server, email, testPassword)
+	// JWT issue times have one-second precision; wait so the existing access
+	// tokens are unambiguously older than the password change.
+	time.Sleep(1100 * time.Millisecond)
+
+	wrongCurrent := server.request(t, http.MethodPut, "/api/v1/users/me/password", thisDevice.Token, "", map[string]any{
+		"current_password": "wrong-pass1", "new_password": newPassword,
+	})
+	requireError(t, wrongCurrent, http.StatusBadRequest, "validation_error")
+	weak := server.request(t, http.MethodPut, "/api/v1/users/me/password", thisDevice.Token, "", map[string]any{
+		"current_password": testPassword, "new_password": "onlyletters",
+	})
+	requireError(t, weak, http.StatusBadRequest, "validation_error")
+
+	changed := server.request(t, http.MethodPut, "/api/v1/users/me/password", thisDevice.Token, "", map[string]any{
+		"current_password": testPassword, "new_password": newPassword,
+	})
+	requireSuccess(t, changed, http.StatusOK)
+	assertSensitiveFieldsAbsent(t, changed.Data)
+	var renewed sessionData
+	decodeJSON(t, changed.Data, &renewed)
+	if renewed.Token == "" || renewed.RefreshToken == "" {
+		t.Fatalf("password change did not return a token pair: %s", changed.body)
+	}
+
+	oldAccess := server.request(t, http.MethodGet, "/api/v1/users/me", otherDevice.Token, "", nil)
+	requireError(t, oldAccess, http.StatusUnauthorized, "unauthorized")
+	oldRefresh := server.request(t, http.MethodPost, "/api/v1/auth/refresh", "", "", map[string]any{
+		"refresh_token": otherDevice.RefreshToken,
+	})
+	requireError(t, oldRefresh, http.StatusUnauthorized, "unauthorized")
+
+	// The old refresh attempt above must not sign out the device that changed
+	// the password through refresh-token reuse detection.
+	stillSignedIn := server.request(t, http.MethodPost, "/api/v1/auth/refresh", "", "", map[string]any{
+		"refresh_token": renewed.RefreshToken,
+	})
+	requireSuccess(t, stillSignedIn, http.StatusOK)
+	me := server.request(t, http.MethodGet, "/api/v1/users/me", renewed.Token, "", nil)
+	requireSuccess(t, me, http.StatusOK)
+
+	oldLogin := server.request(t, http.MethodPost, "/api/v1/auth/login", "", "", map[string]any{
+		"email": email, "password": testPassword,
+	})
+	requireError(t, oldLogin, http.StatusUnauthorized, "unauthorized")
+	_ = login(t, server, email, newPassword)
 }
 
 func TestProductCartCheckoutAndOrderWorkflow(t *testing.T) {
@@ -1645,4 +1705,147 @@ func decodeJSON(t *testing.T, payload []byte, target any) {
 	if err := json.Unmarshal(payload, target); err != nil {
 		t.Fatalf("decode JSON contract: %v\n%s", err, payload)
 	}
+}
+
+func TestAddressBookCheckoutSnapshotAndLegacyProfileSync(t *testing.T) {
+	server := newIntegrationServer(t)
+	seller := login(t, server, testSellerEmail, testPassword)
+	product := createProduct(t, server, seller.Token, validProduct("Address Book Lamp", 250))
+	registered := registerCustomer(t, server, "address.book@example.com")
+	customer := login(t, server, registered.Email, testPassword)
+	listAddresses := func() []model.Address {
+		t.Helper()
+		response := server.request(t, http.MethodGet, "/api/v1/users/me/addresses", customer.Token, "", nil)
+		requireSuccess(t, response, http.StatusOK)
+		var book []model.Address
+		decodeJSON(t, response.Data, &book)
+		return book
+	}
+
+	// Registration seeds the book from the free-text address.
+	book := listAddresses()
+	if len(book) != 1 || book[0].Line1 != "Bangkok" || !book[0].IsDefault || !book[0].NeedsReview {
+		t.Fatalf("registration should seed one default entry needing review: %+v", book)
+	}
+	legacyID := book[0].ID
+
+	invalid := server.request(t, http.MethodPost, "/api/v1/users/me/addresses", customer.Token, "", map[string]any{
+		"recipient_name": "Ada", "phone": "123", "line1": "x", "postal_code": "1",
+	})
+	requireError(t, invalid, http.StatusBadRequest, "validation_error")
+	var fields map[string]string
+	decodeJSON(t, invalid.Error, &fields)
+	for _, field := range []string{"phone", "postal_code", "subdistrict", "district", "province"} {
+		if fields[field] == "" {
+			t.Fatalf("missing %s validation error: %s", field, invalid.body)
+		}
+	}
+
+	homeBody := map[string]any{
+		"recipient_name": "Ada Lovelace", "phone": "081-234-5678",
+		"line1": "99/1 Sukhumvit Rd", "subdistrict": "Khlong Toei", "district": "Khlong Toei",
+		"province": "Bangkok", "postal_code": "10110", "is_default": true,
+	}
+	created := server.request(t, http.MethodPost, "/api/v1/users/me/addresses", customer.Token, "", homeBody)
+	requireSuccess(t, created, http.StatusCreated)
+	var home model.Address
+	decodeJSON(t, created.Data, &home)
+	if !home.IsDefault || home.NeedsReview || home.Phone != "0812345678" {
+		t.Fatalf("complete entry should be default with a normalized phone: %+v", home)
+	}
+	me := server.request(t, http.MethodGet, "/api/v1/users/me", customer.Token, "", nil)
+	requireSuccess(t, me, http.StatusOK)
+	var profile model.User
+	decodeJSON(t, me.Data, &profile)
+	if profile.Address != home.Formatted() {
+		t.Fatalf("legacy address should mirror the default entry, got %q", profile.Address)
+	}
+	if strings.Contains(string(me.Data), "0812345678") || strings.Contains(string(me.Data), "addresses") {
+		t.Fatalf("user record must not expose the address book: %s", me.Data)
+	}
+	if book = listAddresses(); len(book) != 2 || book[0].ID != home.ID {
+		t.Fatalf("default entry should be listed first: %+v", book)
+	}
+
+	// Check out to the non-default legacy entry and keep that snapshot.
+	added := server.request(t, http.MethodPost, "/api/v1/cart/add", customer.Token, "", map[string]any{
+		"product_id": product.ID.Hex(), "quantity": 1,
+	})
+	requireSuccess(t, added, http.StatusOK)
+	badID := server.request(t, http.MethodPost, "/api/v1/cart/checkout", customer.Token,
+		"address-checkout-bad-01", map[string]any{"address_id": "not-an-id"})
+	requireError(t, badID, http.StatusBadRequest, "validation_error")
+	unknown := server.request(t, http.MethodPost, "/api/v1/cart/checkout", customer.Token,
+		"address-checkout-unknown", map[string]any{"address_id": model.NewID().Hex()})
+	requireError(t, unknown, http.StatusNotFound, "not_found")
+
+	checkoutResponse := server.request(t, http.MethodPost, "/api/v1/cart/checkout", customer.Token,
+		"address-checkout-0001", map[string]any{"address_id": legacyID.Hex()})
+	requireSuccess(t, checkoutResponse, http.StatusOK)
+	var checkout checkoutData
+	decodeJSON(t, checkoutResponse.Data, &checkout)
+	readOrder := func() model.Order {
+		t.Helper()
+		response := server.request(t, http.MethodGet, "/api/v1/orders/"+checkout.OrderIDs[0], customer.Token, "", nil)
+		requireSuccess(t, response, http.StatusOK)
+		var order model.Order
+		decodeJSON(t, response.Data, &order)
+		return order
+	}
+	order := readOrder()
+	if order.ShippingAddress == nil || order.ShippingAddress.AddressID != legacyID ||
+		order.ShippingAddress.Line1 != "Bangkok" || order.DeliveryAddress != "Bangkok" {
+		t.Fatalf("order should snapshot the chosen entry: %+v %q", order.ShippingAddress, order.DeliveryAddress)
+	}
+
+	completed := maps.Clone(homeBody)
+	completed["line1"], completed["is_default"] = "500 Rama IV Rd", false
+	updated := server.request(t, http.MethodPut, "/api/v1/users/me/addresses/"+legacyID.Hex(),
+		customer.Token, "", completed)
+	requireSuccess(t, updated, http.StatusOK)
+	if order = readOrder(); order.ShippingAddress.Line1 != "Bangkok" {
+		t.Fatalf("editing the book must not change an existing order: %+v", order.ShippingAddress)
+	}
+
+	// Address-book clients omit the legacy field; the book is untouched.
+	nameOnly := server.request(t, http.MethodPut, "/api/v1/users/me", customer.Token, "", map[string]any{
+		"name": "Renamed", "lastname": "Customer", "age": 30, "gender": "Other",
+	})
+	requireSuccess(t, nameOnly, http.StatusOK)
+	decodeJSON(t, nameOnly.Data, &profile)
+	if profile.Name != "Renamed" || profile.Address != home.Formatted() {
+		t.Fatalf("profile edit without address should keep the mirror: %+v", profile)
+	}
+	if book = listAddresses(); book[0].ID != home.ID || book[0].PostalCode != "10110" {
+		t.Fatalf("profile edit without address must not change the book: %+v", book[0])
+	}
+
+	// Older clients still edit the single profile address.
+	profileEdit := server.request(t, http.MethodPut, "/api/v1/users/me", customer.Token, "", map[string]any{
+		"name": "Other", "lastname": "Customer", "age": 30, "gender": "Other",
+		"address": "77 Charoen Krung Rd, Bangkok",
+	})
+	requireSuccess(t, profileEdit, http.StatusOK)
+	book = listAddresses()
+	if book[0].ID != home.ID || book[0].Line1 != "77 Charoen Krung Rd, Bangkok" ||
+		book[0].Phone != "0812345678" || !book[0].NeedsReview {
+		t.Fatalf("legacy profile edit should update the default entry's location: %+v", book[0])
+	}
+
+	defaulted := server.request(t, http.MethodPut, "/api/v1/users/me/addresses/"+legacyID.Hex()+"/default",
+		customer.Token, "", nil)
+	requireSuccess(t, defaulted, http.StatusOK)
+	deleted := server.request(t, http.MethodDelete, "/api/v1/users/me/addresses/"+legacyID.Hex(),
+		customer.Token, "", nil)
+	requireSuccess(t, deleted, http.StatusOK)
+	decodeJSON(t, deleted.Data, &book)
+	if len(book) != 1 || book[0].ID != home.ID || !book[0].IsDefault {
+		t.Fatalf("deleting the default should promote the remaining entry: %+v", book)
+	}
+
+	// Another customer cannot address someone else's entry.
+	other := login(t, server, registerCustomer(t, server, "address.other@example.com").Email, testPassword)
+	foreign := server.request(t, http.MethodDelete, "/api/v1/users/me/addresses/"+home.ID.Hex(),
+		other.Token, "", nil)
+	requireError(t, foreign, http.StatusNotFound, "not_found")
 }

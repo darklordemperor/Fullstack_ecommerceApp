@@ -1,0 +1,218 @@
+import 'dart:async';
+
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/address/presentation/providers/address_provider.dart';
+import 'package:ecommerce_frontend/features/address/presentation/widgets/address_summary.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Checkout's "Deliver to" card. Shows the chosen or default entry and opens
+/// [CheckoutAddressSheet] to change it. Accounts without a book but with the
+/// legacy free-text address can still check out (the API falls back to it);
+/// they are offered to save a full address instead.
+class CheckoutAddressSection extends ConsumerWidget {
+  const CheckoutAddressSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final book = ref.watch(addressBookProvider);
+    final selectedId = ref.watch(checkoutAddressSelectionProvider);
+    final legacyAddress = ref.watch(authProvider.select((auth) => auth.user?.address ?? ''));
+    final fullName = ref.watch(authProvider.select((auth) => auth.user?.fullName ?? ''));
+    final resolved = resolveCheckoutAddress(book.value ?? const [], selectedId);
+
+    final Widget content;
+    if (book.isLoading && !book.hasValue) {
+      content = const Padding(
+        padding: EdgeInsets.all(AppSpace.lg),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    } else if (resolved != null) {
+      content = InkWell(
+        onTap: () => _openSheet(context),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.md, AppSpace.sm, AppSpace.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.location_on_outlined, color: theme.colorScheme.primary),
+              AppSpace.gapMd,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.checkoutDeliverTo, style: theme.textTheme.labelLarge),
+                    AppSpace.gapXs,
+                    AddressSummary(
+                      addressId: resolved.id,
+                      showDefaultBadge: false,
+                      onComplete: () => AddressFormRoute(id: resolved.id).push<void>(context),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton(
+                onPressed: () => _openSheet(context),
+                child: Text(l10n.checkoutChangeAddress),
+              ),
+            ],
+          ),
+        ),
+      );
+    } else {
+      final hasLegacy = legacyAddress.trim().isNotEmpty;
+      content = Padding(
+        padding: const EdgeInsets.all(AppSpace.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  hasLegacy ? Icons.location_on_outlined : Icons.location_off_outlined,
+                  color: hasLegacy ? theme.colorScheme.primary : theme.colorScheme.error,
+                ),
+                AppSpace.gapMd,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.checkoutDeliverTo, style: theme.textTheme.labelLarge),
+                      AppSpace.gapXs,
+                      if (hasLegacy) ...[
+                        Text(fullName, style: theme.textTheme.titleSmall),
+                        Text(legacyAddress),
+                        AppSpace.gapXs,
+                        Text(l10n.checkoutLegacyAddressHint, style: theme.textTheme.bodySmall),
+                      ] else
+                        Text(
+                          book.hasError ? friendlyError(book.error!) : l10n.checkoutAddressRequired,
+                          style: TextStyle(color: theme.colorScheme.error),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            AppSpace.gapSm,
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: book.hasError
+                  ? TextButton(
+                      onPressed: () => ref.invalidate(addressBookProvider),
+                      child: Text(l10n.addressRetry),
+                    )
+                  : FilledButton.tonalIcon(
+                      onPressed: () => const AddressFormRoute().push<void>(context),
+                      icon: const Icon(Icons.add_location_alt_outlined),
+                      label: Text(l10n.addressAdd),
+                    ),
+            ),
+          ],
+        ),
+      );
+    }
+    return Card(key: AppWidgetKeys.checkoutAddressCard, child: content);
+  }
+
+  Future<void> _openSheet(BuildContext context) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => const CheckoutAddressSheet(),
+    );
+  }
+}
+
+/// Bottom sheet listing the address book for checkout. Tapping an entry
+/// selects it for this checkout only; the default is changed in the book.
+class CheckoutAddressSheet extends ConsumerWidget {
+  const CheckoutAddressSheet({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final book = ref.watch(addressBookProvider).value ?? const [];
+    final selected = resolveCheckoutAddress(book, ref.watch(checkoutAddressSelectionProvider));
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.6,
+      minChildSize: 0.3,
+      maxChildSize: 0.95,
+      builder: (context, controller) => ListView(
+        controller: controller,
+        padding: const EdgeInsets.fromLTRB(AppSpace.lg, 0, AppSpace.lg, AppSpace.lg),
+        children: [
+          Text(
+            l10n.checkoutChooseAddress,
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          AppSpace.gapMd,
+          for (final address in book)
+            Card(
+              key: AppWidgetKeys.checkoutAddressOption(address.id),
+              child: InkWell(
+                onTap: () {
+                  ref.read(checkoutAddressSelectionProvider.notifier).select(address.id);
+                  Navigator.of(context).pop();
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpace.md),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        address.id == selected?.id
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_unchecked,
+                        color: theme.colorScheme.primary,
+                      ),
+                      AppSpace.gapMd,
+                      Expanded(child: AddressSummary(addressId: address.id)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          AppSpace.gapSm,
+          Wrap(
+            spacing: AppSpace.sm,
+            runSpacing: AppSpace.sm,
+            alignment: WrapAlignment.end,
+            children: [
+              OutlinedButton.icon(
+                key: AppWidgetKeys.checkoutManageAddressesButton,
+                onPressed: () {
+                  // The sheet context is gone after pop; the navigator's is not.
+                  final navigator = Navigator.of(context)..pop();
+                  unawaited(const AddressBookRoute().push<void>(navigator.context));
+                },
+                icon: const Icon(Icons.edit_location_alt_outlined),
+                label: Text(l10n.checkoutManageAddresses),
+              ),
+              FilledButton.tonalIcon(
+                onPressed: () {
+                  final navigator = Navigator.of(context)..pop();
+                  unawaited(const AddressFormRoute().push<void>(navigator.context));
+                },
+                icon: const Icon(Icons.add_location_alt_outlined),
+                label: Text(l10n.addressAdd),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

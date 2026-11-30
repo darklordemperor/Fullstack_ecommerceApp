@@ -56,6 +56,9 @@ func NewAuthUsecase(
 // concern handled at the HTTP layer; this method enforces the business rule
 // that emails are unique and persists a bcrypt-hashed password.
 func (u *AuthUsecase) Register(ctx context.Context, req model.RegisterRequest) (*model.User, error) {
+	if err := ValidatePassword(req.Password); err != nil {
+		return nil, err
+	}
 	existing, err := u.users.FindByEmail(ctx, req.Email)
 	if err != nil {
 		return nil, err
@@ -79,6 +82,11 @@ func (u *AuthUsecase) Register(ctx context.Context, req model.RegisterRequest) (
 		Email:        strings.ToLower(strings.TrimSpace(req.Email)),
 		Password:     string(hash),
 		Role:         []string{"customer"},
+	}
+	// The registration address seeds the address book. It is free text, so
+	// the entry needs review until the customer adds a phone and location.
+	if user.Address != "" {
+		user.Addresses = []model.Address{legacyAddress(user, user.Address, time.Now().UTC())}
 	}
 	if err := u.users.Create(ctx, user); err != nil {
 		return nil, err
@@ -149,6 +157,55 @@ func (u *AuthUsecase) Logout(ctx context.Context, refreshToken string) error {
 		return nil
 	}
 	return u.refresh.Revoke(ctx, stored.ID)
+}
+
+// ChangePassword replaces the signed-in user's password after verifying the
+// current one. Every existing refresh token is deleted before the new hash is
+// stored, so a failure part-way leaves other sessions signed out rather than
+// still valid. Deletion (not revocation) matters: other devices will present
+// their old refresh token, and a revoked one would trigger reuse detection
+// and sign out the new session too. The returned token pair keeps only the
+// calling device signed in; access tokens issued before the change are
+// rejected by the auth middleware through User.PasswordChangedAt.
+func (u *AuthUsecase) ChangePassword(
+	ctx context.Context,
+	userID model.ID,
+	req model.ChangePasswordRequest,
+) (Tokens, *model.User, error) {
+	user, err := u.users.FindByID(ctx, userID)
+	if err != nil {
+		return Tokens{}, nil, err
+	}
+	if user == nil {
+		return Tokens{}, nil, domain.ErrNotFound
+	}
+	if user.Banned {
+		return Tokens{}, nil, domain.ErrAccountBanned
+	}
+	if bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.CurrentPassword)) != nil {
+		return Tokens{}, nil, domain.ErrCurrentPasswordIncorrect
+	}
+	if req.NewPassword == req.CurrentPassword {
+		return Tokens{}, nil, domain.ErrPasswordUnchanged
+	}
+	if err := ValidatePassword(req.NewPassword); err != nil {
+		return Tokens{}, nil, err
+	}
+	hash, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), bcrypt.DefaultCost)
+	if err != nil {
+		return Tokens{}, nil, err
+	}
+
+	if err := u.refresh.DeleteAllForUser(ctx, user.ID); err != nil {
+		return Tokens{}, nil, err
+	}
+	changedAt := time.Now().UTC()
+	if err := u.users.UpdatePassword(ctx, user.ID, string(hash), changedAt); err != nil {
+		return Tokens{}, nil, err
+	}
+	user.Password = string(hash)
+	user.PasswordChangedAt = &changedAt
+	return u.issueTokens(ctx, user)
 }
 
 // issueTokens mints an access token and persists a new (hashed) refresh token.

@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/address/presentation/providers/address_provider.dart';
+import 'package:ecommerce_frontend/features/address/presentation/widgets/checkout_address_section.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
@@ -101,7 +104,6 @@ class CheckoutScreen extends ConsumerWidget {
       }
     });
 
-    final user = ref.watch(authProvider).user;
     final checkoutFlow = ref.watch(checkoutFlowProvider);
     final directProduct = productId == null ? null : ref.watch(productDetailProvider(productId!));
     final cart = ref.watch(cartProvider);
@@ -167,24 +169,7 @@ class CheckoutScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(12),
           children: [
-            _Section(
-              child: ListTile(
-                leading: Icon(
-                  Icons.location_on_outlined,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                title: Text(user?.fullName ?? tr(ref, 'Customer', 'ลูกค้า')),
-                subtitle: Text(
-                  user?.address?.isNotEmpty == true
-                      ? user!.address!
-                      : tr(
-                          ref,
-                          'Add your delivery address in Profile.',
-                          'เพิ่มที่อยู่จัดส่งในหน้าโปรไฟล์',
-                        ),
-                ),
-              ),
-            ),
+            const CheckoutAddressSection(),
             const SizedBox(height: 10),
             if (isBuyNow)
               directProduct!.when(
@@ -284,16 +269,21 @@ class CheckoutScreen extends ConsumerWidget {
     int subtotalSatang,
     List<CartItemModel> selectedCartItems,
   ) {
-    final user = ref.read(authProvider).user;
-    if (user?.address?.isNotEmpty != true) {
+    // The chosen or default book entry. While the book is still loading, or
+    // for an account with only the legacy free-text address, no id is sent
+    // and the API uses the default entry or that legacy address.
+    final book = ref.read(addressBookProvider).value;
+    final address = book == null
+        ? null
+        : resolveCheckoutAddress(book, ref.read(checkoutAddressSelectionProvider));
+    final hasLegacyAddress = ref.read(authProvider).user?.address?.trim().isNotEmpty == true;
+    if (book != null && address == null && !hasLegacyAddress) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            tr(
-              ref,
-              'Please add your delivery address in Profile before checkout.',
-              'กรุณาเพิ่มที่อยู่จัดส่งในโปรไฟล์ก่อนชำระเงิน',
-            ),
+          content: Text(context.l10n.checkoutAddressRequired),
+          action: SnackBarAction(
+            label: context.l10n.addressAdd,
+            onPressed: () => const AddressFormRoute().push<void>(context),
           ),
         ),
       );
@@ -310,6 +300,7 @@ class CheckoutScreen extends ConsumerWidget {
               variantId: variantId,
               sellerCouponCode: selection?.sellerCode,
               platformCouponCode: selection?.platformCode,
+              addressId: address?.id,
             ),
       );
     } else {
@@ -320,6 +311,7 @@ class CheckoutScreen extends ConsumerWidget {
                   : selectedCartItems.map((item) => item.selection).toList(growable: false),
               sellerCouponCode: selection?.sellerCode,
               platformCouponCode: selection?.platformCode,
+              addressId: address?.id,
             ),
       );
     }

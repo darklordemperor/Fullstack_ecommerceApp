@@ -26,7 +26,7 @@ and MongoDB; Flutter and Angular are launched separately. Its optional
 | `backend/api/openapi.yaml` | API schemas and endpoint contract |
 | `frontend/lib/main.dart` | Flutter bootstrap and app shell |
 | `frontend/lib/core/` | Config/constants, Dio, session, router, sharing, settings, theme, responsive UI, telemetry, extensions and widget test keys |
-| `frontend/lib/features/` | Ten feature roots, listed below; `data`, `domain`, `presentation` layers where needed |
+| `frontend/lib/features/` | Eleven feature roots, listed below; `data`, `domain`, `presentation` layers where needed |
 | `frontend/lib/l10n/` | EN/TH ARB resources and generated localization classes |
 | `web_dashboard/src/app/` | Root composition/configuration, `core/`, `shared/domain/`, and layered auth/admin/seller features |
 | `backend/scripts/`, `backend/testdata/` | Disposable backend MongoDB integration harness |
@@ -53,7 +53,7 @@ come from Flutter screens/repositories and Angular feature composition.
 | --- | --- | --- |
 | Authentication | Customer registration, login, bootstrap/refresh/logout | Admin and approved-seller login/session |
 | Catalog and storefronts | Catalog/search/filter/sort, product details, variants, seller storefronts and share links | Product moderation view for admins |
-| Shopping | Wishlist, recently viewed, cart, selected-line checkout/buy-now, coupons, payment presentation | No customer shopping surface |
+| Shopping | Wishlist, recently viewed, cart, selected-line checkout/buy-now, address-book delivery selection, coupons, payment presentation | No customer shopping surface |
 | Customer after-sales | Order history/detail, checkout/reservation status, reviews, notifications, support and refund requests | Admin support/refund operations |
 | Seller management | Products, orders/fulfillment, analytics, stock ledger, coupons, storefront editor | Seller stock ledger |
 | Admin moderation | Summary and three tabs: users, products, orders; ban/unban, seller approval and product deletion | Users, products, orders, plus operations panels |
@@ -73,8 +73,9 @@ Flutter feature names are relative to `frontend/lib/features/`.
 
 | Feature | Implemented behavior | Primary source ownership |
 | --- | --- | --- |
-| Accounts/session | Customer registration, bcrypt passwords, access JWTs, hashed opaque refresh tokens, rotation, logout, banned-account rejection | `auth_usecase.go`; Flutter `auth`; Angular `features/auth` |
-| Profile/seller application | Read/update own profile, delivery address, seller application and admin approval | `user_usecase.go`; Flutter `profile`; admin handlers |
+| Accounts/session | Customer registration, bcrypt passwords with a shared policy (8+ characters, at most 72 bytes, a letter and a digit; `password_policy.go` mirrored by Flutter `PasswordPolicy`), access JWTs, hashed opaque refresh tokens, rotation, logout, signed-in password change that ends other sessions, banned-account rejection | `auth_usecase.go`; Flutter `auth`; Angular `features/auth` |
+| Profile/seller application | Read/update own profile, seller application and admin approval | `user_usecase.go`; Flutter `profile`; admin handlers |
+| Address book | Up to 10 embedded entries with recipient, Thai phone and structured location; one default; optimistic-concurrency writes; legacy `address` field mirrors the default; legacy profile edits update the default's location; `needs_review` for converted free-text entries. Flutter: address book and form screens, checkout "Deliver to" card with a picker sheet sending `address_id`, order detail recipient/phone. Profile edits omit `address`, so they never overwrite the book | `address_usecase.go`, `user_repo.go`, `address_handler.go`, migration v17; Flutter `address` |
 | Product catalog | Search, category, sort, price range and page metadata; detail, images, rating/view/wishlist/sales counters | `product_usecase.go`, `product_repo.go`; Flutter `product` and `home` |
 | Product variants | Stable variant IDs, SKU, option map, price, stock and active state; required variant selection for variant products | `domain/model/product.go`, `product_usecase.go`, `cart_usecase.go`; Flutter product/form/cart screens |
 | Cart | Add/update/remove/clear, quantity checks, product/variant line identity, refreshed server product details | `cart_usecase.go`; Flutter `cart` |
@@ -100,15 +101,21 @@ an admin also requires `admin_manager`. Resource use cases/repositories enforce
 ownership for customer orders and seller mutations.
 
 Refresh-token reuse revokes that user's refresh records; logout revokes the
-provided refresh token. Flutter stores access/refresh tokens through secure
+provided refresh token. A password change deletes (rather than revokes) the
+user's refresh records, so other devices presenting their old token are not
+treated as reuse and cannot sign out the device that made the change. The
+stored `password_changed_at` makes the auth middleware reject access tokens
+issued before the change with 401; JWT issue times have one-second precision,
+so a token issued in the same second as the change stays valid until expiry.
+Flutter stores access/refresh tokens through secure
 storage. Angular uses `localStorage` for its tokens and cached user through
 separate core token and feature session services. These are different storage
 implementations; neither cached roles nor router redirects replace API checks.
 
 ## Flutter features and navigation
 
-The ten feature roots are `admin`, `auth`, `cart`, `checkout`, `growth`, `home`,
-`order`, `product`, `profile` and `seller`. `home` and `profile` currently compose
+The eleven feature roots are `address`, `admin`, `auth`, `cart`, `checkout`, `growth`,
+`home`, `order`, `product`, `profile` and `seller`. `home` and `profile` currently compose
 presentation code without a full set of data/domain subfolders.
 
 Route sources:
@@ -125,6 +132,8 @@ Route sources:
 | `/wishlist`, `/following`, `/notifications` | Saved products, followed shops and inbox |
 | `/support`, `/refund-requests` | Customer service and refund requests |
 | `/profile`, `/seller-apply` | Account editing and seller application |
+| `/change-password` | Signed-in password change (typed route, opened from profile) |
+| `/addresses`, `/addresses/form` | Address book and create/edit form (`id` query); typed routes opened from profile and checkout |
 | `/seller`, `/seller/product`, `/seller/profile` | Seller dashboard, product create/edit (`id` query), storefront editor |
 | `/admin` | Flutter admin dashboard |
 
@@ -157,7 +166,8 @@ This groups the registered surface without replacing request/response schemas.
 | Approved seller | `POST /products`; `PUT`, `DELETE /products/{id}` | Own product mutations |
 | Public | `GET /sellers`, `/sellers/{seller}`, `/sellers/{seller}/products`, `/sellers/{seller}/vouchers` | Shop discovery and public projections |
 | Authenticated | `GET /sellers/{seller}/follow-status`; `PUT`, `DELETE /sellers/{seller}/follow`; `PATCH /sellers/{seller}/follow/notifications` | Follow state and notification preference |
-| Authenticated | `GET`, `PUT /users/me`; `POST /users/seller-apply`; `GET /users/me/followed-sellers` | Account and following |
+| Authenticated | `GET`, `PUT /users/me`; `PUT /users/me/password`; `POST /users/seller-apply`; `GET /users/me/followed-sellers` | Account, password change and following |
+| Authenticated | `GET`, `POST /users/me/addresses`; `PUT`, `DELETE /users/me/addresses/{id}`; `PUT /users/me/addresses/{id}/default` | Address book |
 | Admin | `POST /users/seller-approve/{id}` | Additional seller approval route |
 | Authenticated | `GET /cart`; `POST /cart/add`; `PUT /cart/update`; `DELETE /cart/remove/{product_id}`, `/cart/clear` | Cart |
 | Authenticated | `POST /cart/checkout`, `/cart/buy-now` | Stock reservation, orders and payment session |
@@ -197,9 +207,16 @@ contracts are owned by the handlers and `httpx/response.go`.
 
 1. Cart checkout accepts an empty selection for the whole cart, legacy
    `product_ids`, or product/variant `lines`. Unselected cart items remain.
-   Buy-now creates the purchase directly. The account needs a delivery address.
+   Buy-now creates the purchase directly. Both accept an optional `address_id`;
+   without it the default address-book entry is used, then the legacy profile
+   address for accounts without a book. With none, checkout returns 422
+   `delivery_address_required`. Each order stores an immutable
+   `shipping_address` snapshot plus the formatted `delivery_address` string.
+   Entries without a phone (converted legacy text) are still accepted.
 2. Both operations require a 16-128 character `Idempotency-Key`. A persisted
-   checkout fingerprint detects conflicting reuse and supports replay.
+   checkout fingerprint detects conflicting reuse and supports replay. An
+   explicit `address_id` is part of the fingerprint; default-address requests
+   keep the earlier fingerprint format so stored receipts still replay.
 3. A MongoDB transaction reserves product/variant stock, records reservations
    and movement entries, reserves coupon usage, creates orders grouped by seller,
    and persists the checkout receipt. Cart checkout also saves the remaining cart.
@@ -235,12 +252,12 @@ The owning source is
 [`migrate.go`](../backend/internal/adapter/mongodb/db/migrate.go) and the
 [`MongoDB repositories`](../backend/internal/adapter/mongodb/repository/).
 Startup applies the ordered ledger and records versions in `schema_migrations`.
-The source currently declares versions **1-16**; this inventory does not assert
+The source currently declares versions **1-17**; this inventory does not assert
 which versions an arbitrary running database has applied.
 
 | Collections | Stored responsibility |
 | --- | --- |
-| `users`, `refresh_tokens` | Accounts, approval/ban state and hashed refresh records |
+| `users`, `refresh_tokens` | Accounts, approval/ban state, embedded address book and hashed refresh records |
 | `products`, `product_sales_projection_events` | Catalog/variants/counters and sales projection deduplication |
 | `carts`, `checkout_requests`, `orders` | Cart lines, durable checkout/idempotency/payment state and seller-grouped orders |
 | `stock_reservations`, `inventory_movements` | Stock hold lifecycle and immutable reserve/release/commit history |
@@ -260,6 +277,7 @@ which versions an arbitrary running database has applied.
 | 9-11 | Admin audit/attribution, price quarantine, query indexes and schema validation |
 | 12-13 | Stock reservations, payment event idempotency, checkout visibility and movement ledger |
 | 14-16 | Provider refunds, leased reconciliation, optimized refund claim index |
+| 17 | Convert each legacy free-text `address` into the first default address-book entry (idempotent) |
 
 Important invariants include unique provider receipts, one movement per
 `(reservation_id, type)`, and unique provider/refund association. The v16 claim

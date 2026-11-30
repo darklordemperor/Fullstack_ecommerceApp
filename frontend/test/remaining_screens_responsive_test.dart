@@ -1,5 +1,6 @@
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/theme/app_theme.dart';
+import 'package:ecommerce_frontend/features/address/presentation/providers/address_provider.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/providers/admin_provider.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/screens/admin_dashboard_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
@@ -95,6 +96,7 @@ void main() {
             adminProductsProvider.overrideWith((ref) async => [product]),
             adminOrdersProvider.overrideWith((ref) async => [order]),
             orderRepositoryProvider.overrideWithValue(OrderRepositoryStub(order)),
+            addressRepositoryProvider.overrideWithValue(AddressRepositoryStub()),
             sellerStatsProvider.overrideWith(
               (ref) async => {
                 'total_products': 99999,

@@ -183,6 +183,25 @@ void main() {
       expect(container.read(authProvider), isA<Unauthenticated>());
     });
 
+    test('changePassword stores the new token pair and keeps the session', () async {
+      FlutterSecureStorage.setMockInitialValues({
+        StorageKeys.token: _jwt(ttl: const Duration(hours: 1)),
+        StorageKeys.refreshToken: 'old-refresh',
+      });
+      final repository = _ChangePasswordAuthRepository();
+      final container = containerWith(repository);
+      final notifier = container.read(authProvider.notifier);
+      expect(await settle(container), isA<Authenticated>());
+
+      await notifier.changePassword('abc12345', 'N3w-Password');
+
+      expect(repository.currentPassword, 'abc12345');
+      expect(repository.newPassword, 'N3w-Password');
+      expect(container.read(authProvider), isA<Authenticated>());
+      expect(await storage.read(key: StorageKeys.token), 'rotated-access');
+      expect(await storage.read(key: StorageKeys.refreshToken), 'rotated-refresh');
+    });
+
     test('logout clears the stored token', () async {
       FlutterSecureStorage.setMockInitialValues({
         StorageKeys.token: _jwt(ttl: const Duration(hours: 1)),
@@ -239,7 +258,34 @@ class _FakeAuthRepository implements AuthRepository {
       throw UnimplementedError();
 
   @override
+  Future<({String token, String refreshToken, UserModel user})> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) =>
+      throw UnimplementedError();
+
+  @override
   Future<void> logout(String refreshToken) => throw UnimplementedError();
+}
+
+/// Signed-in session that accepts a password change and returns a new pair.
+class _ChangePasswordAuthRepository extends _RestoreAuthRepository {
+  String? currentPassword;
+  String? newPassword;
+
+  @override
+  Future<({String token, String refreshToken, UserModel user})> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
+    this.currentPassword = currentPassword;
+    this.newPassword = newPassword;
+    return (
+      token: 'rotated-access',
+      refreshToken: 'rotated-refresh',
+      user: _user('restored@example.com'),
+    );
+  }
 }
 
 class _FailingAuthRepository extends _FakeAuthRepository {

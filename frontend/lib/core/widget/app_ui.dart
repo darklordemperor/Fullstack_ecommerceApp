@@ -209,6 +209,9 @@ String _friendlyError(Object error) {
       final l10n = lookupAppLocalizations(Locale(AppLanguage.currentCode));
       return l10n.insufficientStock;
     }
+    if (data is Map && data['code'] == 'delivery_address_required') {
+      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).checkoutAddressRequired;
+    }
   }
   final text = error.toString().toLowerCase();
   if (text.contains('401') || text.contains('unauthorized')) {

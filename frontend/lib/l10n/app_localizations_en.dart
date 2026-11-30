@@ -13,6 +13,130 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not enough stock is available. Reduce the quantity and try again.';
 
   @override
+  String get addressBookTitle => 'Delivery addresses';
+
+  @override
+  String get addressAdd => 'Add address';
+
+  @override
+  String get addressNewTitle => 'New address';
+
+  @override
+  String get addressEditTitle => 'Edit address';
+
+  @override
+  String get addressEmptyTitle => 'No saved addresses';
+
+  @override
+  String get addressEmptyMessage => 'Add a delivery address to check out faster.';
+
+  @override
+  String get addressDefaultBadge => 'Default';
+
+  @override
+  String get addressNeedsReview => 'Add a phone number and full address details';
+
+  @override
+  String get addressComplete => 'Complete';
+
+  @override
+  String get addressSetDefault => 'Set as default';
+
+  @override
+  String get addressEdit => 'Edit';
+
+  @override
+  String get addressDelete => 'Delete';
+
+  @override
+  String get addressDeleteConfirmTitle => 'Delete this address?';
+
+  @override
+  String get addressDeleteConfirmMessage => 'Orders already placed keep their delivery address.';
+
+  @override
+  String get addressCancel => 'Cancel';
+
+  @override
+  String get addressDeleted => 'Address deleted';
+
+  @override
+  String get addressSaved => 'Address saved';
+
+  @override
+  String get addressSave => 'Save address';
+
+  @override
+  String get addressActions => 'Address actions';
+
+  @override
+  String get addressRecipientLabel => 'Recipient name';
+
+  @override
+  String get addressPhoneLabel => 'Phone number';
+
+  @override
+  String get addressPhoneHint => 'e.g. 0812345678';
+
+  @override
+  String get addressLine1Label => 'House no., building, street';
+
+  @override
+  String get addressLine2Label => 'More details (optional)';
+
+  @override
+  String get addressSubdistrictLabel => 'Subdistrict';
+
+  @override
+  String get addressDistrictLabel => 'District';
+
+  @override
+  String get addressProvinceLabel => 'Province';
+
+  @override
+  String get addressPostalCodeLabel => 'Postal code';
+
+  @override
+  String get addressMakeDefaultLabel => 'Use as my default address';
+
+  @override
+  String get addressRequiredError => 'Required';
+
+  @override
+  String get addressPhoneError => 'Enter a Thai phone number, e.g. 0812345678';
+
+  @override
+  String get addressPostalCodeError => 'Enter a 5-digit postal code';
+
+  @override
+  String get addressBookFull => 'You can save up to 10 addresses.';
+
+  @override
+  String get addressRetry => 'Try again';
+
+  @override
+  String get checkoutDeliverTo => 'Deliver to';
+
+  @override
+  String get checkoutChangeAddress => 'Change';
+
+  @override
+  String get checkoutChooseAddress => 'Choose a delivery address';
+
+  @override
+  String get checkoutManageAddresses => 'Manage addresses';
+
+  @override
+  String get checkoutAddressRequired => 'Add a delivery address before placing your order.';
+
+  @override
+  String get checkoutLegacyAddressHint =>
+      'Save it as a full address with a phone number for smoother delivery.';
+
+  @override
+  String get orderShipTo => 'Ship to';
+
+  @override
   String get increaseQuantity => 'Increase quantity';
 
   @override
@@ -155,6 +279,48 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get changePasswordTitle => 'Change password';
+
+  @override
+  String get changePasswordIntro => 'Changing your password signs you out on every other device.';
+
+  @override
+  String get currentPasswordLabel => 'Current password';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get confirmNewPasswordLabel => 'Confirm new password';
+
+  @override
+  String get passwordPolicyHint => 'At least 8 characters, with a letter and a number';
+
+  @override
+  String get passwordPolicyError => 'Use at least 8 characters, including a letter and a number';
+
+  @override
+  String get currentPasswordRequired => 'Enter your current password';
+
+  @override
+  String get currentPasswordIncorrect => 'Current password is incorrect';
+
+  @override
+  String get passwordUnchanged => 'Choose a password different from your current one';
+
+  @override
+  String get passwordsMustMatch => 'Passwords must match';
+
+  @override
+  String get passwordChanged => 'Password changed. Other devices have been signed out.';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
 
   @override
   String inventoryDelta(String delta) {

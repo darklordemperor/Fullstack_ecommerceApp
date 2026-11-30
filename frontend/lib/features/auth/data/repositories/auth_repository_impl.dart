@@ -12,7 +12,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<UserModel> register(Map<String, dynamic> body) async {
-    final response = await _dio.post<dynamic>('/auth/register', data: body);
+    final response = await _dio.post<Object?>('/auth/register', data: body);
     return UserModel.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
@@ -21,7 +21,7 @@ class AuthRepositoryImpl implements AuthRepository {
     String email,
     String password,
   ) async {
-    final response = await _dio.post<dynamic>(
+    final response = await _dio.post<Object?>(
       '/auth/login',
       data: {'email': email, 'password': password},
     );
@@ -35,13 +35,13 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<UserModel> me() async {
-    final response = await _dio.get<dynamic>('/users/me');
+    final response = await _dio.get<Object?>('/users/me');
     return UserModel.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<UserModel> updateProfile(Map<String, dynamic> body) async {
-    final response = await _dio.put<dynamic>('/users/me', data: body);
+    final response = await _dio.put<Object?>('/users/me', data: body);
     return UserModel.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
@@ -51,7 +51,7 @@ class AuthRepositoryImpl implements AuthRepository {
     String shopLocation,
     String taxPayerNumber,
   ) async {
-    await _dio.post<dynamic>(
+    await _dio.post<Object?>(
       '/users/seller-apply',
       data: {
         'shop_name': shopName,
@@ -62,7 +62,24 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<({String token, String refreshToken, UserModel user})> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
+    final response = await _dio.put<Object?>(
+      '/users/me/password',
+      data: {'current_password': currentPassword, 'new_password': newPassword},
+    );
+    final data = apiPayload<Map<String, dynamic>>(response);
+    return (
+      token: data['token'] as String,
+      refreshToken: data['refresh_token'] as String? ?? '',
+      user: UserModel.fromJson(data['user'] as Map<String, dynamic>)
+    );
+  }
+
+  @override
   Future<void> logout(String refreshToken) async {
-    await _dio.post<dynamic>('/auth/logout', data: {'refresh_token': refreshToken});
+    await _dio.post<Object?>('/auth/logout', data: {'refresh_token': refreshToken});
   }
 }

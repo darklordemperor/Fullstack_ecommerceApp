@@ -32,6 +32,39 @@ type userDocument struct {
 	SellerStatus   string    `bson:"seller_status,omitempty"`
 	CreatedAt      time.Time `bson:"created_at"`
 	UpdatedAt      time.Time `bson:"updated_at"`
+
+	PasswordChangedAt *time.Time      `bson:"password_changed_at,omitempty"`
+	Addresses         []model.Address `bson:"addresses,omitempty"`
+}
+
+// addressDocument is an embedded address-book entry. NeedsReview is derived
+// from the stored fields on every read, so it is never persisted.
+type addressDocument struct {
+	ID            model.ID  `bson:"id"`
+	RecipientName string    `bson:"recipient_name"`
+	Phone         string    `bson:"phone"`
+	Line1         string    `bson:"line1"`
+	Line2         string    `bson:"line2,omitempty"`
+	Subdistrict   string    `bson:"subdistrict,omitempty"`
+	District      string    `bson:"district,omitempty"`
+	Province      string    `bson:"province,omitempty"`
+	PostalCode    string    `bson:"postal_code,omitempty"`
+	IsDefault     bool      `bson:"is_default"`
+	NeedsReview   bool      `bson:"-"`
+	CreatedAt     time.Time `bson:"created_at"`
+	UpdatedAt     time.Time `bson:"updated_at"`
+}
+
+type shippingAddressDocument struct {
+	AddressID     model.ID `bson:"address_id,omitempty"`
+	RecipientName string   `bson:"recipient_name"`
+	Phone         string   `bson:"phone,omitempty"`
+	Line1         string   `bson:"line1"`
+	Line2         string   `bson:"line2,omitempty"`
+	Subdistrict   string   `bson:"subdistrict,omitempty"`
+	District      string   `bson:"district,omitempty"`
+	Province      string   `bson:"province,omitempty"`
+	PostalCode    string   `bson:"postal_code,omitempty"`
 }
 
 type productDocument struct {
@@ -142,6 +175,7 @@ type orderDocument struct {
 	PaymentProvider        string                         `bson:"payment_provider,omitempty"`
 	PaymentReference       string                         `bson:"payment_reference,omitempty"`
 	DeliveryAddress        string                         `bson:"delivery_address"`
+	ShippingAddress        *model.ShippingAddress         `bson:"shipping_address,omitempty"`
 	ShippingMethod         string                         `bson:"shipping_method"`
 	ShippingCostSatang     int64                          `bson:"shipping_cost_satang"`
 	TrackingCarrier        string                         `bson:"tracking_carrier,omitempty"`
@@ -410,6 +444,16 @@ type adminAuditLogDocument struct {
 
 func registerDocumentCodecs(registry *bson.Registry) {
 	registerDocumentCodec(registry, func(value model.User) userDocument { return userDocument(value) }, func(value userDocument) model.User { return model.User(value) })
+	registerDocumentCodec(registry, func(value model.Address) addressDocument { return addressDocument(value) }, func(value addressDocument) model.Address {
+		address := model.Address(value)
+		address.NeedsReview = !address.Complete()
+		return address
+	})
+	registerDocumentCodec(registry, func(value model.ShippingAddress) shippingAddressDocument {
+		return shippingAddressDocument(value)
+	}, func(value shippingAddressDocument) model.ShippingAddress {
+		return model.ShippingAddress(value)
+	})
 	registerDocumentCodec(registry, func(value model.Product) productDocument { return productDocument(value) }, func(value productDocument) model.Product { return model.Product(value) })
 	registerDocumentCodec(registry, func(value model.Cart) cartDocument { return cartDocument(value) }, func(value cartDocument) model.Cart { return model.Cart(value) })
 	registerDocumentCodec(registry, func(value model.CheckoutRequest) checkoutRequestDocument { return checkoutRequestDocument(value) }, func(value checkoutRequestDocument) model.CheckoutRequest { return model.CheckoutRequest(value) })

@@ -104,7 +104,7 @@ migrations, HTTP server lifecycle, and coordinated worker shutdown.
 | `backend/api/openapi.yaml` | Versioned API contract |
 | `backend/scripts/` and `backend/testdata/` | Disposable MongoDB integration harness |
 | `frontend/lib/core/` | Config, networking, session, routing, settings, theme/UI, extensions, sharing, telemetry, test keys |
-| `frontend/lib/features/` | `admin`, `auth`, `cart`, `checkout`, `growth`, `home`, `order`, `product`, `profile`, `seller` |
+| `frontend/lib/features/` | `address`, `admin`, `auth`, `cart`, `checkout`, `growth`, `home`, `order`, `product`, `profile`, `seller` |
 | `frontend/lib/l10n/` | English/Thai ARB resources and generated localization code |
 | `frontend/test/` and `frontend/integration_test/` | Unit/widget/provider/boundary tests and native journeys |
 | `frontend/test_driver/shopping_driver.dart` | Host driver for native shopping screenshots/results |

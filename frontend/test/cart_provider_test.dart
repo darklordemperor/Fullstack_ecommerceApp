@@ -91,6 +91,31 @@ void main() {
     expect(repository.platformCouponCode, 'SAVE10');
   });
 
+  test('checkout sends the chosen address and retries with a new key after changing it', () async {
+    final repository = _FakeCartRepository()..failMutations = true;
+    final container = containerWith(repository);
+    await container.read(cartProvider.future);
+    final notifier = container.read(cartProvider.notifier);
+    const lines = [CartLineSelection(productId: 'p1')];
+
+    await expectLater(notifier.checkout(lines, addressId: 'home'), throwsA(isA<DioException>()));
+    await expectLater(notifier.checkout(lines, addressId: 'office'), throwsA(isA<DioException>()));
+    repository.failMutations = false;
+    await notifier.checkout(lines, addressId: 'office');
+
+    expect(repository.addressIds, ['home', 'office', 'office']);
+    expect(
+      repository.checkoutKeys[0],
+      isNot(repository.checkoutKeys[1]),
+      reason: 'the API rejects reusing a key with another address',
+    );
+    expect(
+      repository.checkoutKeys[1],
+      repository.checkoutKeys[2],
+      reason: 'a retry to the same address replays the same checkout',
+    );
+  });
+
   test('checkout flow exposes created order IDs for detail navigation', () async {
     final container = containerWith(_FakeCartRepository());
     await container.read(cartProvider.future);
@@ -177,6 +202,7 @@ class _FakeCartRepository implements CartRepository {
   bool failMutations = false;
   int getCalls = 0;
   final List<String> checkoutKeys = [];
+  final List<String?> addressIds = [];
   final List<String> confirmedPaymentReferences = [];
   String? sellerCouponCode;
   String? platformCouponCode;
@@ -242,8 +268,10 @@ class _FakeCartRepository implements CartRepository {
     String? couponCode,
     String? sellerCouponCode,
     String? platformCouponCode,
+    String? addressId,
   }) async {
     checkoutKeys.add(idempotencyKey);
+    addressIds.add(addressId);
     this.sellerCouponCode = sellerCouponCode;
     this.platformCouponCode = platformCouponCode;
     _maybeFail('/cart/checkout');
@@ -272,6 +300,7 @@ class _FakeCartRepository implements CartRepository {
     String? couponCode,
     String? sellerCouponCode,
     String? platformCouponCode,
+    String? addressId,
   }) =>
       throw UnimplementedError();
 

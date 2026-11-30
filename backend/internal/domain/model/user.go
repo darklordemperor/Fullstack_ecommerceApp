@@ -22,6 +22,19 @@ type User struct {
 	SellerStatus   string    `json:"seller_status,omitempty"`
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"-"`
+	// PasswordChangedAt invalidates access tokens issued before the last
+	// password change. It is security state and is never serialized.
+	PasswordChangedAt *time.Time `json:"-"`
+	// Addresses is the embedded address book. It holds phone numbers, so it is
+	// served only by the address-book endpoints, never with the user record.
+	// Address above mirrors the default entry for older clients.
+	Addresses []Address `json:"-"`
+}
+
+// ChangePasswordRequest is an authenticated user's own password change.
+type ChangePasswordRequest struct {
+	CurrentPassword string `json:"current_password"`
+	NewPassword     string `json:"new_password"`
 }
 
 type RegisterRequest struct {

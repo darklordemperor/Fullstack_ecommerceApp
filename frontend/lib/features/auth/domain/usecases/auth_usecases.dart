@@ -33,6 +33,18 @@ class GetCurrentUserUseCase {
   Future<UserModel> call() => _repository.me();
 }
 
+/// Changes the password; returns the new token pair for this device.
+class ChangePasswordUseCase {
+  const ChangePasswordUseCase(this._repository);
+  final AuthRepository _repository;
+
+  Future<({String token, String refreshToken, UserModel user})> call(
+    String currentPassword,
+    String newPassword,
+  ) =>
+      _repository.changePassword(currentPassword, newPassword);
+}
+
 /// Persists profile edits and returns the updated user.
 class UpdateProfileUseCase {
   const UpdateProfileUseCase(this._repository);

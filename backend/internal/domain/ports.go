@@ -20,6 +20,27 @@ type UserRepository interface {
 	UpdateProfile(ctx context.Context, id model.ID, req model.UpdateProfileRequest) error
 	ApplySeller(ctx context.Context, id model.ID, req model.SellerApplyRequest) error
 	ApproveSeller(ctx context.Context, id model.ID) error
+	// UpdatePassword stores a new password hash and when it changed. It
+	// returns ErrNotFound when the user does not exist.
+	UpdatePassword(ctx context.Context, id model.ID, passwordHash string, changedAt time.Time) error
+}
+
+// AddressBookRepository persists the address book embedded in a user record.
+// Reads go through UserRepository.FindByID, which returns the book with the
+// user. The book is read, changed in the use case and written back whole.
+type AddressBookRepository interface {
+	// SaveAddresses replaces the book and the legacy single-address mirror,
+	// but only while the user record still has expectedUpdatedAt. It returns
+	// false, with no error, when another write changed the record first, so
+	// the caller can reload and retry instead of losing that write.
+	SaveAddresses(
+		ctx context.Context,
+		userID model.ID,
+		expectedUpdatedAt time.Time,
+		addresses []model.Address,
+		legacyAddress string,
+		now time.Time,
+	) (bool, error)
 }
 
 // ProductRepository is the persistence port for products.
@@ -338,4 +359,9 @@ type RefreshTokenRepository interface {
 	FindByHash(ctx context.Context, hash string) (*model.RefreshToken, error)
 	Revoke(ctx context.Context, id model.ID) error
 	RevokeAllForUser(ctx context.Context, userID model.ID) error
+	// DeleteAllForUser ends every session of a user. Unlike revocation it
+	// leaves no record, so a later presentation of one of those tokens is an
+	// unknown token rather than reuse of a rotated one, and does not trigger
+	// the family revocation that would also sign out the newly issued session.
+	DeleteAllForUser(ctx context.Context, userID model.ID) error
 }

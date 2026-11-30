@@ -1,12 +1,14 @@
 package handler
 
 import (
+	"errors"
 	"net/http"
 	"regexp"
 	"strings"
 
 	"ecommerce/backend/internal/adapter/http/httpx"
 	"ecommerce/backend/internal/application/usecase"
+	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/domain/model"
 	"github.com/gin-gonic/gin"
 )
@@ -95,6 +97,50 @@ func (h *AuthHandler) Logout(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "logged out"})
 }
 
+// ChangePassword updates the signed-in user's password, signs out every other
+// session and returns a fresh token pair for this device. A wrong current
+// password is a 400 field error, not a 401: the session itself is still valid,
+// and clients treat 401 as "session expired".
+func (h *AuthHandler) ChangePassword(c *gin.Context) {
+	var req model.ChangePasswordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
+		return
+	}
+	errorsMap := map[string]string{}
+	if req.CurrentPassword == "" {
+		errorsMap["current_password"] = "current password is required"
+	}
+	if err := usecase.ValidatePassword(req.NewPassword); err != nil {
+		errorsMap["new_password"] = err.Error()
+	}
+	if len(errorsMap) > 0 {
+		httpx.ValidationError(c, errorsMap)
+		return
+	}
+
+	tokens, user, err := h.auth.ChangePassword(
+		c.Request.Context(),
+		c.MustGet("user_id").(model.ID),
+		req,
+	)
+	switch {
+	case errors.Is(err, domain.ErrCurrentPasswordIncorrect):
+		httpx.ValidationError(c, map[string]string{"current_password": err.Error()})
+		return
+	case errors.Is(err, domain.ErrPasswordUnchanged), errors.Is(err, domain.ErrWeakPassword):
+		httpx.ValidationError(c, map[string]string{"new_password": err.Error()})
+		return
+	case err != nil:
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"data":    gin.H{"token": tokens.Access, "refresh_token": tokens.Refresh, "user": user},
+		"message": "password changed",
+	})
+}
+
 func validateRegister(req model.RegisterRequest) map[string]string {
 	errorsMap := map[string]string{}
 	if strings.TrimSpace(req.Name) == "" {
@@ -115,8 +161,8 @@ func validateRegister(req model.RegisterRequest) map[string]string {
 	if !regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`).MatchString(strings.TrimSpace(req.Email)) {
 		errorsMap["email"] = "valid email is required"
 	}
-	if !regexp.MustCompile(`^[a-z0-9]{8,}$`).MatchString(req.Password) {
-		errorsMap["password"] = "password must use lowercase letters and numbers only, min 8 characters"
+	if err := usecase.ValidatePassword(req.Password); err != nil {
+		errorsMap["password"] = err.Error()
 	}
 	if req.ConfirmPassword == "" {
 		errorsMap["confirm_password"] = "confirm password is required"

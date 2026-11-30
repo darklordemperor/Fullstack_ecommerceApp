@@ -185,6 +185,7 @@ func (u *CartUsecase) Checkout(
 		selected,
 		idempotencyKey,
 		model.CouponSelection{LegacyCode: couponCode},
+		model.ID(""),
 	)
 }
 
@@ -194,12 +195,15 @@ func (u *CartUsecase) CheckoutCoupons(
 	selected map[string]bool,
 	idempotencyKey string,
 	couponSelection model.CouponSelection,
+	addressID model.ID,
 ) (int, *model.Cart, error) {
 	couponSelection, err := canonicalCouponSelection(couponSelection)
 	if err != nil {
 		return 0, nil, err
 	}
-	fingerprint := checkoutStackFingerprint(selected, couponSelection)
+	fingerprint := withAddressFingerprint(
+		checkoutStackFingerprint(selected, couponSelection), addressID,
+	)
 	if receipt, err := u.replayedCheckout(ctx, userID, idempotencyKey, fingerprint); receipt != nil || err != nil {
 		if err != nil {
 			return 0, nil, err
@@ -216,8 +220,9 @@ func (u *CartUsecase) CheckoutCoupons(
 		if user == nil {
 			return domain.ErrNotFound
 		}
-		if strings.TrimSpace(user.Address) == "" {
-			return domain.ErrForbidden
+		shipping, err := ShippingAddressFor(user, addressID)
+		if err != nil {
+			return err
 		}
 
 		cart, err := u.carts.Get(txCtx, userID)
@@ -239,6 +244,7 @@ func (u *CartUsecase) CheckoutCoupons(
 			txCtx,
 			checkoutID,
 			user,
+			shipping,
 			checkoutItems,
 			idempotencyKey,
 			expiresAt,
@@ -302,6 +308,7 @@ func (u *CartUsecase) BuyNow(
 		quantity,
 		idempotencyKey,
 		model.CouponSelection{LegacyCode: couponCode},
+		model.ID(""),
 	)
 }
 
@@ -312,13 +319,15 @@ func (u *CartUsecase) BuyNowCoupons(
 	quantity int,
 	idempotencyKey string,
 	couponSelection model.CouponSelection,
+	addressID model.ID,
 ) (int, error) {
 	couponSelection, err := canonicalCouponSelection(couponSelection)
 	if err != nil {
 		return 0, err
 	}
-	fingerprint := buyNowStackFingerprint(
-		productID, variantID, quantity, couponSelection,
+	fingerprint := withAddressFingerprint(
+		buyNowStackFingerprint(productID, variantID, quantity, couponSelection),
+		addressID,
 	)
 	if receipt, err := u.replayedCheckout(ctx, userID, idempotencyKey, fingerprint); receipt != nil || err != nil {
 		if err != nil {
@@ -336,8 +345,9 @@ func (u *CartUsecase) BuyNowCoupons(
 		if user == nil {
 			return domain.ErrNotFound
 		}
-		if strings.TrimSpace(user.Address) == "" {
-			return domain.ErrForbidden
+		shipping, err := ShippingAddressFor(user, addressID)
+		if err != nil {
+			return err
 		}
 		product, err := u.products.FindByID(txCtx, productID)
 		if err != nil {
@@ -375,7 +385,7 @@ func (u *CartUsecase) BuyNowCoupons(
 		if err := u.appendReservedMovements(txCtx, stockReservations); err != nil {
 			return err
 		}
-		order := newPendingOrder(user, product.SellerID, []model.CartItem{item}, idempotencyKey)
+		order := newPendingOrder(user, shipping, product.SellerID, []model.CartItem{item}, idempotencyKey)
 		orders := []model.Order{order}
 		if err := u.applyCouponStack(
 			txCtx, userID, idempotencyKey, couponSelection, orders,
@@ -410,6 +420,7 @@ func (u *CartUsecase) buildAndReserveOrders(
 	ctx context.Context,
 	checkoutID model.ID,
 	user *model.User,
+	shipping model.ShippingAddress,
 	items []model.CartItem,
 	idempotencyKey string,
 	expiresAt time.Time,
@@ -450,7 +461,7 @@ func (u *CartUsecase) buildAndReserveOrders(
 
 	orders := make([]model.Order, 0, len(grouped))
 	for sellerID, groupedItems := range grouped {
-		orders = append(orders, newPendingOrder(user, sellerID, groupedItems, idempotencyKey))
+		orders = append(orders, newPendingOrder(user, shipping, sellerID, groupedItems, idempotencyKey))
 	}
 	sort.Slice(orders, func(i, j int) bool {
 		return orders[i].SellerID.Hex() < orders[j].SellerID.Hex()
@@ -511,6 +522,7 @@ func (u *CartUsecase) persist(ctx context.Context, cart *model.Cart) (*model.Car
 
 func newPendingOrder(
 	user *model.User,
+	shipping model.ShippingAddress,
 	sellerID model.ID,
 	items []model.CartItem,
 	idempotencyKey string,
@@ -526,7 +538,8 @@ func newPendingOrder(
 		SubtotalSatang: totalSatang, Total: satangToBaht(totalSatang), TotalSatang: totalSatang,
 		CouponApplications: []model.OrderCouponApplication{},
 		Status:             model.OrderStatusPendingPayment, PaymentStatus: model.PaymentStatusPending,
-		DeliveryAddress: user.Address, ShippingMethod: "standard",
+		DeliveryAddress: shipping.Formatted(), ShippingAddress: &shipping,
+		ShippingMethod:     "standard",
 		ShippingCostSatang: 0, IdempotencyKey: idempotencyKey,
 	}
 }
@@ -916,4 +929,16 @@ func eligibleOrderSubtotal(
 		subtotal += item.PriceSatang * int64(item.Quantity)
 	}
 	return subtotal
+}
+
+// withAddressFingerprint adds an explicitly chosen delivery address to a
+// checkout fingerprint, so reusing an idempotency key with a different address
+// is a conflict instead of a replay. Requests that use the default address
+// keep their earlier fingerprint, so receipts stored before address selection
+// existed still replay.
+func withAddressFingerprint(fingerprint string, addressID model.ID) string {
+	if addressID.IsZero() {
+		return fingerprint
+	}
+	return hashFingerprint(fingerprint + ":address:" + addressID.Hex())
 }

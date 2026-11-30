@@ -20,6 +20,13 @@ abstract interface class AuthRepository {
     String taxPayerNumber,
   );
 
+  /// Changes the signed-in user's password. The server ends every other
+  /// session and returns a fresh token pair for this device.
+  Future<({String token, String refreshToken, UserModel user})> changePassword(
+    String currentPassword,
+    String newPassword,
+  );
+
   /// Revokes the refresh token server-side (best-effort on logout).
   Future<void> logout(String refreshToken);
 }

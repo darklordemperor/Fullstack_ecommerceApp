@@ -99,6 +99,252 @@ abstract class AppLocalizations {
   /// **'Not enough stock is available. Reduce the quantity and try again.'**
   String get insufficientStock;
 
+  /// Address book screen title and profile entry
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery addresses'**
+  String get addressBookTitle;
+
+  /// No description provided for @addressAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add address'**
+  String get addressAdd;
+
+  /// No description provided for @addressNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New address'**
+  String get addressNewTitle;
+
+  /// No description provided for @addressEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit address'**
+  String get addressEditTitle;
+
+  /// No description provided for @addressEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved addresses'**
+  String get addressEmptyTitle;
+
+  /// No description provided for @addressEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a delivery address to check out faster.'**
+  String get addressEmptyMessage;
+
+  /// No description provided for @addressDefaultBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get addressDefaultBadge;
+
+  /// No description provided for @addressNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a phone number and full address details'**
+  String get addressNeedsReview;
+
+  /// No description provided for @addressComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get addressComplete;
+
+  /// No description provided for @addressSetDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as default'**
+  String get addressSetDefault;
+
+  /// No description provided for @addressEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get addressEdit;
+
+  /// No description provided for @addressDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get addressDelete;
+
+  /// No description provided for @addressDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this address?'**
+  String get addressDeleteConfirmTitle;
+
+  /// No description provided for @addressDeleteConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders already placed keep their delivery address.'**
+  String get addressDeleteConfirmMessage;
+
+  /// No description provided for @addressCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get addressCancel;
+
+  /// No description provided for @addressDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Address deleted'**
+  String get addressDeleted;
+
+  /// No description provided for @addressSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Address saved'**
+  String get addressSaved;
+
+  /// No description provided for @addressSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save address'**
+  String get addressSave;
+
+  /// No description provided for @addressActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Address actions'**
+  String get addressActions;
+
+  /// No description provided for @addressRecipientLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient name'**
+  String get addressRecipientLabel;
+
+  /// No description provided for @addressPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get addressPhoneLabel;
+
+  /// No description provided for @addressPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 0812345678'**
+  String get addressPhoneHint;
+
+  /// No description provided for @addressLine1Label.
+  ///
+  /// In en, this message translates to:
+  /// **'House no., building, street'**
+  String get addressLine1Label;
+
+  /// No description provided for @addressLine2Label.
+  ///
+  /// In en, this message translates to:
+  /// **'More details (optional)'**
+  String get addressLine2Label;
+
+  /// No description provided for @addressSubdistrictLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subdistrict'**
+  String get addressSubdistrictLabel;
+
+  /// No description provided for @addressDistrictLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'District'**
+  String get addressDistrictLabel;
+
+  /// No description provided for @addressProvinceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Province'**
+  String get addressProvinceLabel;
+
+  /// No description provided for @addressPostalCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Postal code'**
+  String get addressPostalCodeLabel;
+
+  /// No description provided for @addressMakeDefaultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as my default address'**
+  String get addressMakeDefaultLabel;
+
+  /// No description provided for @addressRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get addressRequiredError;
+
+  /// No description provided for @addressPhoneError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a Thai phone number, e.g. 0812345678'**
+  String get addressPhoneError;
+
+  /// No description provided for @addressPostalCodeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 5-digit postal code'**
+  String get addressPostalCodeError;
+
+  /// No description provided for @addressBookFull.
+  ///
+  /// In en, this message translates to:
+  /// **'You can save up to 10 addresses.'**
+  String get addressBookFull;
+
+  /// No description provided for @addressRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get addressRetry;
+
+  /// No description provided for @checkoutDeliverTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver to'**
+  String get checkoutDeliverTo;
+
+  /// No description provided for @checkoutChangeAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get checkoutChangeAddress;
+
+  /// No description provided for @checkoutChooseAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a delivery address'**
+  String get checkoutChooseAddress;
+
+  /// No description provided for @checkoutManageAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage addresses'**
+  String get checkoutManageAddresses;
+
+  /// No description provided for @checkoutAddressRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a delivery address before placing your order.'**
+  String get checkoutAddressRequired;
+
+  /// No description provided for @checkoutLegacyAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save it as a full address with a phone number for smoother delivery.'**
+  String get checkoutLegacyAddressHint;
+
+  /// No description provided for @orderShipTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Ship to'**
+  String get orderShipTo;
+
   /// No description provided for @increaseQuantity.
   ///
   /// In en, this message translates to:
@@ -308,6 +554,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{type, select, reserved{Reserved} committed{Payment confirmed} released{Released} other{Stock updated}}'**
   String inventoryMovementType(String type);
+
+  /// Change-password screen title and profile action
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePasswordTitle;
+
+  /// No description provided for @changePasswordIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing your password signs you out on every other device.'**
+  String get changePasswordIntro;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPasswordLabel;
+
+  /// No description provided for @confirmNewPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get confirmNewPasswordLabel;
+
+  /// Helper text describing the customer password rule
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters, with a letter and a number'**
+  String get passwordPolicyHint;
+
+  /// No description provided for @passwordPolicyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters, including a letter and a number'**
+  String get passwordPolicyError;
+
+  /// No description provided for @currentPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password'**
+  String get currentPasswordRequired;
+
+  /// No description provided for @currentPasswordIncorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password is incorrect'**
+  String get currentPasswordIncorrect;
+
+  /// No description provided for @passwordUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password different from your current one'**
+  String get passwordUnchanged;
+
+  /// No description provided for @passwordsMustMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords must match'**
+  String get passwordsMustMatch;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Other devices have been signed out.'**
+  String get passwordChanged;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
 
   /// Accessibility label for an inventory stock delta
   ///

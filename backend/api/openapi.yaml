@@ -154,6 +154,121 @@ paths:
                   - properties: { data: { $ref: "#/components/schemas/User" } }
         "400": { $ref: "#/components/responses/Error" }
 
+  /users/me/password:
+    put:
+      tags: [users]
+      summary: Change the current user's password
+      description: >-
+        Verifies the current password, stores the new one and ends every other
+        session: their refresh tokens are deleted and access tokens issued before
+        the change are rejected with 401. The response carries a fresh token
+        pair for the calling device. A wrong current password is a 400
+        validation error on `current_password`, not a 401, because the session
+        itself is still valid.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChangePasswordRequest" }
+      responses:
+        "200":
+          description: Password changed; this device receives new tokens
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/AuthTokens" } }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /users/me/addresses:
+    get:
+      tags: [users]
+      summary: List the current user's address book
+      description: >-
+        At most 10 entries, default first. The book is embedded in the user
+        record but is served only here, never with `/users/me`; the profile's
+        `address` field mirrors the default entry for older clients.
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { $ref: "#/components/schemas/AddressList" } } }
+        "401": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [users]
+      summary: Add an address-book entry
+      description: The first entry, or one sent with `is_default`, becomes the default.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AddressRequest" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/Address" } }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "409":
+          description: The book already has 10 entries, or it changed concurrently (retry).
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+
+  /users/me/addresses/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    put:
+      tags: [users]
+      summary: Replace an address-book entry
+      description: >-
+        `is_default: true` makes it the default; `false` on the current default
+        is ignored (choose another default instead).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AddressRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/Address" } }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [users]
+      summary: Delete an address-book entry
+      description: Deleting the default promotes the most recently updated remaining entry.
+      responses:
+        "200":
+          description: Remaining entries
+          content: { application/json: { schema: { $ref: "#/components/schemas/AddressList" } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /users/me/addresses/{id}/default:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    put:
+      tags: [users]
+      summary: Make an entry the default delivery address
+      responses:
+        "200":
+          description: Updated book
+          content: { application/json: { schema: { $ref: "#/components/schemas/AddressList" } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
   /users/seller-apply:
     post:
       tags: [users]
@@ -417,7 +532,13 @@ paths:
                       data:
                         $ref: "#/components/schemas/CheckoutResult"
         "400": { $ref: "#/components/responses/Error" }
+        "404":
+          description: The requested address_id is not in the customer's address book.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
         "409": { $ref: "#/components/responses/Error" }
+        "422":
+          description: No delivery address; code `delivery_address_required`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
 
   /cart/buy-now:
     post:
@@ -443,7 +564,13 @@ paths:
                       data:
                         $ref: "#/components/schemas/CheckoutResult"
         "400": { $ref: "#/components/responses/Error" }
+        "404":
+          description: The requested address_id is not in the customer's address book.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
         "409": { $ref: "#/components/responses/Error" }
+        "422":
+          description: No delivery address; code `delivery_address_required`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
 
   /payments/mock/confirm:
     post:
@@ -1735,7 +1862,10 @@ components:
           enum: [pending, paid, failed, refunded]
         payment_provider: { type: string }
         payment_reference: { type: string }
-        delivery_address: { type: string }
+        delivery_address:
+          type: string
+          description: One-line delivery location (the snapshot below, formatted); kept for older clients.
+        shipping_address: { $ref: "#/components/schemas/ShippingAddress" }
         shipping_method: { type: string, example: standard }
         shipping_cost_satang: { type: integer, format: int64 }
         tracking_carrier: { type: string }
@@ -1961,8 +2091,24 @@ components:
         address: { type: string }
         profile_image: { type: string }
         email: { type: string, format: email }
-        password: { type: string, description: "lowercase letters and digits, min 8" }
+        password: { $ref: "#/components/schemas/CustomerPassword" }
         confirm_password: { type: string }
+
+    CustomerPassword:
+      type: string
+      format: password
+      minLength: 8
+      description: >-
+        At least 8 characters and at most 72 bytes (the bcrypt input limit),
+        with at least one letter and one digit. Upper case, symbols, spaces and
+        non-Latin letters are allowed.
+
+    ChangePasswordRequest:
+      type: object
+      required: [current_password, new_password]
+      properties:
+        current_password: { type: string, format: password }
+        new_password: { $ref: "#/components/schemas/CustomerPassword" }
 
     LoginRequest:
       type: object
@@ -1973,13 +2119,15 @@ components:
 
     UpdateProfileRequest:
       type: object
-      required: [name, lastname, age, gender, address]
+      required: [name, lastname, age, gender]
       properties:
         name: { type: string }
         lastname: { type: string }
         age: { type: integer, minimum: 18 }
         gender: { type: string }
-        address: { type: string }
+        address:
+          type: string
+          description: Legacy single address. Omit to keep the stored value; when sent, it replaces the default address-book entry's location.
         profile_image: { type: string }
 
     SellerApplyRequest:
@@ -2133,6 +2281,7 @@ components:
         platform_coupon_code:
           type: string
           description: Optional platform-funded coupon applied to the remaining eligible total.
+        address_id: { $ref: "#/components/schemas/CheckoutAddressId" }
 
     CartCheckoutLine:
       type: object
@@ -2162,6 +2311,77 @@ components:
         platform_coupon_code:
           type: string
           description: Optional platform-funded coupon applied second.
+        address_id: { $ref: "#/components/schemas/CheckoutAddressId" }
+
+    CheckoutAddressId:
+      type: string
+      description: >-
+        Optional address-book entry to deliver to. Omit to use the default entry
+        (or, for accounts without a book, the legacy profile address). An
+        explicit id is part of the idempotency fingerprint: reusing a key with a
+        different address_id is a 409 conflict.
+
+    Address:
+      type: object
+      required: [id, recipient_name, phone, line1, is_default, needs_review]
+      properties:
+        id: { type: string }
+        recipient_name: { type: string }
+        phone: { type: string, description: "Local Thai number, digits only, e.g. 0812345678. Empty on entries converted from the legacy address." }
+        line1: { type: string }
+        line2: { type: string }
+        subdistrict: { type: string }
+        district: { type: string }
+        province: { type: string }
+        postal_code: { type: string }
+        is_default: { type: boolean, description: Exactly one entry is the default when the book is not empty. }
+        needs_review:
+          type: boolean
+          description: >-
+            True when a field a courier needs is missing, as on entries converted
+            from the legacy single address. Such entries are still accepted at
+            checkout; clients should ask the customer to complete them.
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    AddressRequest:
+      type: object
+      required: [recipient_name, phone, line1, subdistrict, district, province, postal_code]
+      properties:
+        recipient_name: { type: string, maxLength: 100 }
+        phone:
+          type: string
+          description: Thai number; spaces, dashes, brackets and a +66 prefix are normalized to 0XXXXXXXXX (9-10 digits).
+        line1: { type: string, maxLength: 200 }
+        line2: { type: string, maxLength: 200 }
+        subdistrict: { type: string, maxLength: 100 }
+        district: { type: string, maxLength: 100 }
+        province: { type: string, maxLength: 100 }
+        postal_code: { type: string, pattern: "^[0-9]{5}$" }
+        is_default: { type: boolean, default: false }
+
+    ShippingAddress:
+      type: object
+      description: Delivery snapshot copied onto the order at checkout; later address-book edits do not change it.
+      properties:
+        address_id: { type: string, description: Source entry; absent for the legacy free-text address. }
+        recipient_name: { type: string }
+        phone: { type: string }
+        line1: { type: string }
+        line2: { type: string }
+        subdistrict: { type: string }
+        district: { type: string }
+        province: { type: string }
+        postal_code: { type: string }
+
+    AddressList:
+      allOf:
+        - $ref: "#/components/schemas/Envelope"
+        - properties:
+            data:
+              type: array
+              description: Default entry first.
+              items: { $ref: "#/components/schemas/Address" }
 
     Review:
       type: object

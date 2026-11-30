@@ -128,7 +128,11 @@ func New(cfg config.Config, mongoDB *db.Mongo) (*Application, error) {
 		cfg.AccessTokenTTL,
 		cfg.RefreshTokenTTL,
 	))
-	userHandler := handler.NewUserHandler(usecase.NewUserUsecase(userRepo))
+	addressUsecase := usecase.NewAddressUsecase(userRepo, userRepo)
+	addressHandler := handler.NewAddressHandler(addressUsecase)
+	userHandler := handler.NewUserHandler(
+		usecase.NewUserUsecase(userRepo).WithAddressBook(addressUsecase),
+	)
 	productUsecase := usecase.NewProductUsecase(productRepo, userRepo).
 		WithFollowerFanout(notificationOutboxRepo, txManager)
 	productHandler := handler.NewProductHandler(productUsecase)
@@ -221,6 +225,7 @@ func New(cfg config.Config, mongoDB *db.Mongo) (*Application, error) {
 	registerRoutes(router, cfg, routeHandlers{
 		auth:            authHandler,
 		user:            userHandler,
+		address:         addressHandler,
 		product:         productHandler,
 		cart:            cartHandler,
 		payment:         paymentHandler,
@@ -273,6 +278,7 @@ func New(cfg config.Config, mongoDB *db.Mongo) (*Application, error) {
 type routeHandlers struct {
 	auth            *handler.AuthHandler
 	user            *handler.UserHandler
+	address         *handler.AddressHandler
 	product         *handler.ProductHandler
 	cart            *handler.CartHandler
 	payment         *handler.PaymentHandler
@@ -329,6 +335,12 @@ func registerRoutes(
 	users := api.Group("/users", authenticated)
 	users.GET("/me", h.user.Me)
 	users.PUT("/me", h.user.UpdateMe)
+	users.PUT("/me/password", h.auth.ChangePassword)
+	users.GET("/me/addresses", h.address.List)
+	users.POST("/me/addresses", h.address.Create)
+	users.PUT("/me/addresses/:id", h.address.Update)
+	users.DELETE("/me/addresses/:id", h.address.Delete)
+	users.PUT("/me/addresses/:id/default", h.address.SetDefault)
 	users.POST("/seller-apply", h.user.SellerApply)
 	users.GET("/me/followed-sellers", h.sellerProfile.Followed)
 	users.POST(

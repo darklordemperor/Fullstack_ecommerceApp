@@ -30,7 +30,7 @@ func TestValidateRegisterReturnsFieldErrors(t *testing.T) {
 		Lastname:        "",
 		Age:             17,
 		Email:           "not-an-email",
-		Password:        "ABC12345",
+		Password:        "onlyletters",
 		ConfirmPassword: "abc12345",
 	}
 
@@ -39,6 +39,23 @@ func TestValidateRegisterReturnsFieldErrors(t *testing.T) {
 		if _, ok := errs[field]; !ok {
 			t.Fatalf("expected validation error for %s, got %v", field, errs)
 		}
+	}
+}
+
+func TestValidateRegisterAcceptsMixedCaseAndSymbolPasswords(t *testing.T) {
+	req := model.RegisterRequest{
+		Name:            "Ada",
+		Lastname:        "Lovelace",
+		Age:             28,
+		Gender:          "Other",
+		Email:           "ada@example.com",
+		Address:         "Bangkok, Thailand",
+		Password:        "Str0ng-Pass!",
+		ConfirmPassword: "Str0ng-Pass!",
+	}
+
+	if errs := validateRegister(req); len(errs) != 0 {
+		t.Fatalf("expected mixed-case password with symbols to pass, got %v", errs)
 	}
 }
 

@@ -49,3 +49,8 @@ func (r *RefreshTokenRepository) RevokeAllForUser(ctx context.Context, userID mo
 	_, err := r.collection.UpdateMany(ctx, bson.M{"user_id": userID}, bson.M{"$set": bson.M{"revoked": true}})
 	return err
 }
+
+func (r *RefreshTokenRepository) DeleteAllForUser(ctx context.Context, userID model.ID) error {
+	_, err := r.collection.DeleteMany(ctx, bson.M{"user_id": userID})
+	return err
+}

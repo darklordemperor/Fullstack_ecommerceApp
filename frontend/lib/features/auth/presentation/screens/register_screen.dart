@@ -1,10 +1,12 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/router/app_router.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/auth/domain/entities/password_policy.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -29,7 +31,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final password = TextEditingController();
   final confirm = TextEditingController();
   final picker = ImagePicker();
-  final passwordRegex = RegExp(r'^[a-z0-9]{8,}$');
   String gender = 'Other';
   String profileImage = '';
   bool _obscurePassword = true;
@@ -333,11 +334,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             autofillHints: const [AutofillHints.newPassword],
                             decoration: InputDecoration(
                               labelText: tr(ref, 'Password', 'รหัสผ่าน'),
-                              helperText: tr(
-                                ref,
-                                'Lowercase letters and numbers only, min 8 characters',
-                                'ใช้ตัวพิมพ์เล็กและตัวเลขเท่านั้น อย่างน้อย 8 ตัว',
-                              ),
+                              helperText: context.l10n.passwordPolicyHint,
+                              helperMaxLines: 3,
+                              errorMaxLines: 3,
                               prefixIcon: const Icon(Icons.password_rounded),
                               suffixIcon: _ObscureToggle(
                                 obscured: _obscurePassword,
@@ -346,13 +345,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 ),
                               ),
                             ),
-                            validator: (v) => passwordRegex.hasMatch(v ?? '')
+                            validator: (v) => PasswordPolicy.isValid(v ?? '')
                                 ? null
-                                : tr(
-                                    ref,
-                                    'Invalid password',
-                                    'รหัสผ่านไม่ถูกต้อง',
-                                  ),
+                                : context.l10n.passwordPolicyError,
                           ),
                           AppSpace.gapMd,
                           TextFormField(

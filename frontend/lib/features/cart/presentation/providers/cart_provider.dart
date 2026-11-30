@@ -93,6 +93,7 @@ class Cart extends _$Cart {
     String? couponCode,
     String? sellerCouponCode,
     String? platformCouponCode,
+    String? addressId,
   }) async {
     if (_checkoutInFlight) return null;
     _checkoutInFlight = true;
@@ -100,7 +101,10 @@ class Cart extends _$Cart {
       ...lines.map((line) => line.lineId),
     ]..sort()}:coupon:${couponCode ?? ''}'
         ':seller-coupon:${sellerCouponCode ?? ''}'
-        ':platform-coupon:${platformCouponCode ?? ''}';
+        ':platform-coupon:${platformCouponCode ?? ''}'
+        // A different address is a different checkout, so it needs a new
+        // key; the API rejects key reuse with another address_id.
+        ':address:${addressId ?? ''}';
     final key = _pendingCheckoutKeys.putIfAbsent(fingerprint, _newIdempotencyKey);
     final previous = state;
     final selectedLineIds = lines.map((line) => line.lineId).toSet();
@@ -129,6 +133,7 @@ class Cart extends _$Cart {
         couponCode: couponCode,
         sellerCouponCode: sellerCouponCode,
         platformCouponCode: platformCouponCode,
+        addressId: addressId,
       );
       createdCheckout = result;
       await ref.read(paymentPresenterProvider).present(result.payment);
@@ -171,13 +176,15 @@ class Cart extends _$Cart {
     String? couponCode,
     String? sellerCouponCode,
     String? platformCouponCode,
+    String? addressId,
   }) async {
     if (_checkoutInFlight) return null;
     _checkoutInFlight = true;
     final fingerprint = 'buy-now:$productId:${variantId ?? ''}:$quantity'
         ':coupon:${couponCode ?? ''}'
         ':seller-coupon:${sellerCouponCode ?? ''}'
-        ':platform-coupon:${platformCouponCode ?? ''}';
+        ':platform-coupon:${platformCouponCode ?? ''}'
+        ':address:${addressId ?? ''}';
     final key = _pendingCheckoutKeys.putIfAbsent(fingerprint, _newIdempotencyKey);
     final previous = state;
     final matchedItem = previous.value?.items
@@ -212,6 +219,7 @@ class Cart extends _$Cart {
         couponCode: couponCode,
         sellerCouponCode: sellerCouponCode,
         platformCouponCode: platformCouponCode,
+        addressId: addressId,
       );
       createdCheckout = result;
       await ref.read(paymentPresenterProvider).present(result.payment);

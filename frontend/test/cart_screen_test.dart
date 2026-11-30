@@ -81,6 +81,7 @@ class _CartRepository implements CartRepository {
     String? couponCode,
     String? sellerCouponCode,
     String? platformCouponCode,
+    String? addressId,
   }) =>
       throw UnimplementedError();
 
@@ -93,6 +94,7 @@ class _CartRepository implements CartRepository {
     String? couponCode,
     String? sellerCouponCode,
     String? platformCouponCode,
+    String? addressId,
   }) =>
       throw UnimplementedError();
 

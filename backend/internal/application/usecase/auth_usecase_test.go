@@ -153,14 +153,148 @@ func TestLogoutRevokesRefreshToken(t *testing.T) {
 	}
 }
 
+func TestRegisterRejectsWeakPassword(t *testing.T) {
+	repo := &fakeUserRepo{}
+	uc := newAuthUsecase(repo, newFakeRefreshRepo())
+
+	_, err := uc.Register(context.Background(), model.RegisterRequest{Email: "a@b.com", Password: "onlyletters"})
+	if !errors.Is(err, domain.ErrWeakPassword) {
+		t.Fatalf("expected ErrWeakPassword, got %v", err)
+	}
+	if repo.created != nil {
+		t.Fatal("no user should be created with a weak password")
+	}
+}
+
+func newPasswordUser(t *testing.T, password string) *model.User {
+	t.Helper()
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.MinCost)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &model.User{ID: model.NewID(), Email: "a@b.com", Password: string(hash), Role: []string{"customer"}}
+}
+
+func TestChangePasswordStoresHashRevokesSessionsAndIssuesTokens(t *testing.T) {
+	user := newPasswordUser(t, "abc12345")
+	repo := &fakeUserRepo{existing: user}
+	refresh := newFakeRefreshRepo()
+	uc := newAuthUsecase(repo, refresh)
+	otherDevice, _, err := uc.Login(context.Background(), "a@b.com", "abc12345")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	before := time.Now().UTC()
+	tokens, updated, err := uc.ChangePassword(context.Background(), user.ID, model.ChangePasswordRequest{
+		CurrentPassword: "abc12345",
+		NewPassword:     "N3w-Password",
+	})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if tokens.Access == "" || tokens.Refresh == "" {
+		t.Fatal("the calling device should receive a fresh token pair")
+	}
+	if bcrypt.CompareHashAndPassword([]byte(repo.passwordHash), []byte("N3w-Password")) != nil {
+		t.Fatal("stored password should be a bcrypt hash of the new password")
+	}
+	if repo.passwordChangedAt.Before(before) {
+		t.Fatalf("password change time %v should not predate the call %v", repo.passwordChangedAt, before)
+	}
+	if updated.PasswordChangedAt == nil || !updated.PasswordChangedAt.Equal(repo.passwordChangedAt) {
+		t.Fatal("returned user should carry the stored change time")
+	}
+	if !refresh.deleteAllCalled {
+		t.Fatal("changing the password must end existing refresh sessions")
+	}
+	// The other device refreshing first is the realistic order: its access
+	// token is rejected, so it tries its old refresh token straight away.
+	if _, _, err := uc.Refresh(context.Background(), otherDevice.Refresh); !errors.Is(err, domain.ErrInvalidRefreshToken) {
+		t.Fatalf("another device's refresh token must stop working, got %v", err)
+	}
+	if refresh.revokeAllCalled {
+		t.Fatal("an ended session must not trigger reuse detection")
+	}
+	if _, _, err := uc.Refresh(context.Background(), tokens.Refresh); err != nil {
+		t.Fatalf("the device that changed the password must stay signed in, got %v", err)
+	}
+}
+
+func TestChangePasswordRejectsInvalidRequests(t *testing.T) {
+	tests := []struct {
+		name    string
+		banned  bool
+		req     model.ChangePasswordRequest
+		wantErr error
+	}{
+		{
+			name:    "wrong current password",
+			req:     model.ChangePasswordRequest{CurrentPassword: "wrong1234", NewPassword: "N3w-Password"},
+			wantErr: domain.ErrCurrentPasswordIncorrect,
+		},
+		{
+			name:    "same password",
+			req:     model.ChangePasswordRequest{CurrentPassword: "abc12345", NewPassword: "abc12345"},
+			wantErr: domain.ErrPasswordUnchanged,
+		},
+		{
+			name:    "weak new password",
+			req:     model.ChangePasswordRequest{CurrentPassword: "abc12345", NewPassword: "short1"},
+			wantErr: domain.ErrWeakPassword,
+		},
+		{
+			name:    "banned account",
+			banned:  true,
+			req:     model.ChangePasswordRequest{CurrentPassword: "abc12345", NewPassword: "N3w-Password"},
+			wantErr: domain.ErrAccountBanned,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			user := newPasswordUser(t, "abc12345")
+			user.Banned = tt.banned
+			repo := &fakeUserRepo{existing: user}
+			refresh := newFakeRefreshRepo()
+			uc := newAuthUsecase(repo, refresh)
+
+			_, _, err := uc.ChangePassword(context.Background(), user.ID, tt.req)
+			if !errors.Is(err, tt.wantErr) {
+				t.Fatalf("expected %v, got %v", tt.wantErr, err)
+			}
+			if repo.passwordHash != "" || refresh.deleteAllCalled {
+				t.Fatal("a rejected change must not update the password or revoke sessions")
+			}
+		})
+	}
+}
+
+func TestChangePasswordUnknownUser(t *testing.T) {
+	uc := newAuthUsecase(&fakeUserRepo{}, newFakeRefreshRepo())
+	_, _, err := uc.ChangePassword(context.Background(), model.NewID(), model.ChangePasswordRequest{
+		CurrentPassword: "abc12345", NewPassword: "N3w-Password",
+	})
+	if !errors.Is(err, domain.ErrNotFound) {
+		t.Fatalf("expected ErrNotFound, got %v", err)
+	}
+}
+
 func stubIssuer(userID, email string, role []string, ttl time.Duration) (string, error) {
 	return "signed-token", nil
 }
 
 // fakeUserRepo is an in-memory domain.UserRepository for usecase tests.
 type fakeUserRepo struct {
-	existing *model.User
-	created  *model.User
+	existing          *model.User
+	created           *model.User
+	passwordHash      string
+	passwordChangedAt time.Time
+}
+
+func (f *fakeUserRepo) UpdatePassword(_ context.Context, _ model.ID, hash string, changedAt time.Time) error {
+	f.passwordHash = hash
+	f.passwordChangedAt = changedAt
+	return nil
 }
 
 func (f *fakeUserRepo) Create(_ context.Context, user *model.User) error {
@@ -194,6 +328,17 @@ func (f *fakeUserRepo) ApproveSeller(_ context.Context, _ model.ID) error { retu
 type fakeRefreshRepo struct {
 	tokens          map[string]*model.RefreshToken
 	revokeAllCalled bool
+	deleteAllCalled bool
+}
+
+func (f *fakeRefreshRepo) DeleteAllForUser(_ context.Context, userID model.ID) error {
+	f.deleteAllCalled = true
+	for hash, t := range f.tokens {
+		if t.UserID == userID {
+			delete(f.tokens, hash)
+		}
+	}
+	return nil
 }
 
 func newFakeRefreshRepo() *fakeRefreshRepo {

@@ -57,6 +57,7 @@ class CheckoutFlow extends _$CheckoutFlow {
     String? couponCode,
     String? sellerCouponCode,
     String? platformCouponCode,
+    String? addressId,
   }) async {
     if (state.isSubmitting) return;
     state = state.copyWith(
@@ -70,6 +71,7 @@ class CheckoutFlow extends _$CheckoutFlow {
             couponCode: couponCode,
             sellerCouponCode: sellerCouponCode,
             platformCouponCode: platformCouponCode,
+            addressId: addressId,
           );
       if (result == null) {
         state = state.copyWith(isSubmitting: false);
@@ -100,6 +102,7 @@ class CheckoutFlow extends _$CheckoutFlow {
     String? couponCode,
     String? sellerCouponCode,
     String? platformCouponCode,
+    String? addressId,
   }) async {
     if (state.isSubmitting) return;
     state = state.copyWith(
@@ -115,6 +118,7 @@ class CheckoutFlow extends _$CheckoutFlow {
             couponCode: couponCode,
             sellerCouponCode: sellerCouponCode,
             platformCouponCode: platformCouponCode,
+            addressId: addressId,
           );
       if (result == null) {
         state = state.copyWith(isSubmitting: false);

@@ -145,6 +145,7 @@ func TestCheckoutCouponsReservesSellerThenPlatformAndSnapshotsFunding(
 			SellerCode:   "SHOP10",
 			PlatformCode: "SAVE10",
 		},
+		model.ID(""),
 	)
 	if err != nil {
 		t.Fatalf("stacked checkout failed: %v", err)
@@ -679,3 +680,99 @@ func (*checkoutUserRepo) ApplySeller(context.Context, model.ID, model.SellerAppl
 	return nil
 }
 func (*checkoutUserRepo) ApproveSeller(context.Context, model.ID) error { return nil }
+
+func (*checkoutUserRepo) UpdatePassword(context.Context, model.ID, string, time.Time) error {
+	return nil
+}
+
+func TestCheckoutSnapshotsChosenAddressAndRejectsKeyReuseWithAnotherAddress(t *testing.T) {
+	userID := model.NewID()
+	sellerID := model.NewID()
+	productID := model.NewID()
+	product := &model.Product{
+		ID: productID, SellerID: sellerID, Name: "Keyboard", PriceSatang: 10000, Stock: 5,
+	}
+	home := model.Address{
+		ID: model.NewID(), RecipientName: "Ada Lovelace", Phone: "0812345678",
+		Line1: "99/1 Sukhumvit Rd", Subdistrict: "Khlong Toei", District: "Khlong Toei",
+		Province: "Bangkok", PostalCode: "10110", IsDefault: true,
+	}
+	office := home
+	office.ID, office.Line1, office.IsDefault = model.NewID(), "1 Silom Rd", false
+	user := &model.User{
+		ID: userID, Name: "Ada", Lastname: "Lovelace", Address: home.Formatted(),
+		Addresses: []model.Address{home, office},
+	}
+	orders := &checkoutOrderRepo{}
+	uc := NewCartUsecase(
+		&checkoutCartRepo{cart: &model.Cart{ID: model.NewID(), UserID: userID}},
+		&checkoutProductRepo{products: map[model.ID]*model.Product{productID: product}},
+		&checkoutUserRepo{user: user},
+		orders,
+		&checkoutReceiptRepo{items: map[string]*model.CheckoutRequest{}},
+		&stockReservationFake{},
+		15*time.Minute,
+		checkoutTx{},
+		nil,
+	)
+	ctx := context.Background()
+
+	const key = "buy-now-address-0001"
+	if _, err := uc.BuyNowCoupons(
+		ctx, userID, productID, "", 1, key, model.CouponSelection{}, office.ID,
+	); err != nil {
+		t.Fatalf("buy now failed: %v", err)
+	}
+	order := orders.orders[0]
+	if order.ShippingAddress == nil || order.ShippingAddress.AddressID != office.ID ||
+		order.ShippingAddress.Phone != "0812345678" ||
+		order.DeliveryAddress != "1 Silom Rd, Khlong Toei, Khlong Toei, Bangkok 10110" {
+		t.Fatalf("order should snapshot the chosen address: %+v %q", order.ShippingAddress, order.DeliveryAddress)
+	}
+
+	// Editing the book afterwards must not change the stored snapshot.
+	user.Addresses[1].Line1 = "changed later"
+	if order.ShippingAddress.Line1 != "1 Silom Rd" {
+		t.Fatal("order snapshot must be a copy, not a reference to the book")
+	}
+
+	if _, err := uc.BuyNowCoupons(
+		ctx, userID, productID, "", 1, key, model.CouponSelection{}, home.ID,
+	); !errors.Is(err, domain.ErrIdempotencyConflict) {
+		t.Fatalf("reusing a key with another address must conflict, got %v", err)
+	}
+	if _, err := uc.BuyNowCoupons(
+		ctx, userID, productID, "", 1, "buy-now-address-0002", model.CouponSelection{}, model.NewID(),
+	); !errors.Is(err, domain.ErrAddressNotFound) {
+		t.Fatalf("unknown address should be rejected, got %v", err)
+	}
+	if len(orders.orders) != 1 || product.Stock != 4 {
+		t.Fatalf("rejected requests must not create orders or hold stock: orders=%d stock=%d", len(orders.orders), product.Stock)
+	}
+}
+
+func TestCheckoutWithoutAnyAddressAsksForOne(t *testing.T) {
+	userID := model.NewID()
+	productID := model.NewID()
+	uc := NewCartUsecase(
+		&checkoutCartRepo{cart: &model.Cart{
+			ID: model.NewID(), UserID: userID,
+			Items: []model.CartItem{{ProductID: productID, Quantity: 1}},
+		}},
+		&checkoutProductRepo{products: map[model.ID]*model.Product{productID: {
+			ID: productID, SellerID: model.NewID(), Name: "Mouse", PriceSatang: 5000, Stock: 1,
+		}}},
+		&checkoutUserRepo{user: &model.User{ID: userID, Name: "Ada"}},
+		&checkoutOrderRepo{},
+		&checkoutReceiptRepo{items: map[string]*model.CheckoutRequest{}},
+		&stockReservationFake{},
+		15*time.Minute,
+		checkoutTx{},
+		nil,
+	)
+
+	_, _, err := uc.Checkout(context.Background(), userID, nil, "checkout-no-address-01", "")
+	if !errors.Is(err, domain.ErrDeliveryAddressRequired) {
+		t.Fatalf("expected ErrDeliveryAddressRequired, got %v", err)
+	}
+}
