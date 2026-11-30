@@ -23,6 +23,7 @@ type unpaidCheckout struct {
 	reservations *stockReservationFake
 	coupons      *couponFake
 	gateway      *fakePaymentGateway
+	inventory    *StockReservationUsecase
 	payments     *PaymentUsecase
 }
 
@@ -61,12 +62,12 @@ func newUnpaidCheckout(t *testing.T, expiresAt time.Time) *unpaidCheckout {
 			Status: model.StockReservationReserved, ExpiresAt: expiresAt,
 		})
 	}
-	inventory := NewStockReservationUsecase(
+	f.inventory = NewStockReservationUsecase(
 		f.reservations, f.products, f.receipts, f.orders, f.coupons, checkoutTx{}, 24*time.Hour,
 	).WithInventoryMovements(&inventoryMovementFake{})
 	f.payments = NewPaymentUsecase(f.gateway, f.receipts, f.orders, checkoutTx{}).
 		WithCoupons(f.coupons).
-		WithInventoryReconciliation(inventory, &paymentEventFake{}, 24*time.Hour).
+		WithInventoryReconciliation(f.inventory, &paymentEventFake{}, 24*time.Hour).
 		WithOrderCheckouts(f.receipts)
 	return f
 }
@@ -225,5 +226,89 @@ func TestPrepareOrderAfterTheReservationExpired(t *testing.T) {
 	}
 	if f.gateway.created != 0 {
 		t.Fatalf("an expired checkout must not create a payment intent")
+	}
+}
+
+func TestExpiryCancelsThePaymentIntentBeforeReleasingStock(t *testing.T) {
+	f := newUnpaidCheckout(t, time.Now().UTC().Add(-time.Minute))
+	f.inventory.WithPaymentCancellation(f.gateway)
+	f.checkout().PaymentReference = "pi_expired"
+
+	processed, err := f.inventory.ExpireDue(context.Background(), time.Now().UTC(), 10)
+	if err != nil || processed != 1 {
+		t.Fatalf("expire due: processed=%d err=%v", processed, err)
+	}
+	if len(f.gateway.cancelled) != 1 || f.gateway.cancelled[0] != "pi_expired" {
+		t.Fatalf("expiry should cancel the provider intent, got %v", f.gateway.cancelled)
+	}
+	if f.checkout().PaymentStatus != model.PaymentStatusFailed ||
+		f.products.products[f.productID].Stock != 5 ||
+		f.reservations.items[0].Reason != "checkout_expired" {
+		t.Fatalf("expiry should cancel the checkout and restore stock")
+	}
+}
+
+func TestExpiryWithoutPaymentIntentSkipsTheProvider(t *testing.T) {
+	f := newUnpaidCheckout(t, time.Now().UTC().Add(-time.Minute))
+	f.inventory.WithPaymentCancellation(f.gateway)
+
+	expired, err := f.inventory.ExpireCheckout(context.Background(), f.checkoutID, time.Now().UTC())
+	if err != nil || !expired {
+		t.Fatalf("expire checkout: expired=%v err=%v", expired, err)
+	}
+	if len(f.gateway.cancelled) != 0 {
+		t.Fatalf("a checkout without an intent has nothing to cancel at the provider")
+	}
+}
+
+func TestExpiryWaitsForAPaymentInProgress(t *testing.T) {
+	f := newUnpaidCheckout(t, time.Now().UTC().Add(-time.Minute))
+	f.inventory.WithPaymentCancellation(f.gateway)
+	f.checkout().PaymentReference = "pi_processing"
+	f.gateway.cancelErr = domain.ErrPaymentInProgress
+	ctx := context.Background()
+
+	processed, err := f.inventory.ExpireDue(ctx, time.Now().UTC(), 10)
+	if err != nil || processed != 0 {
+		t.Fatalf("a processing payment must defer expiry: processed=%d err=%v", processed, err)
+	}
+	if f.checkout().PaymentStatus != model.PaymentStatusPending ||
+		f.products.products[f.productID].Stock != 3 ||
+		f.reservations.items[0].Status != model.StockReservationReserved {
+		t.Fatalf("a deferred expiry must keep the checkout and its stock reserved")
+	}
+	if _, err := f.payments.PrepareOrder(ctx, f.userID, f.orderIDs[0]); !errors.Is(err, domain.ErrPaymentInProgress) {
+		t.Fatalf("pay-again during a processing payment should say so, got %v", err)
+	}
+
+	f.gateway.event = paymentProviderEvent("evt_late_success", "pi_processing", model.PaymentStatusPaid, 39800)
+	if err := f.payments.HandleWebhook(ctx, nil, ""); err != nil {
+		t.Fatalf("late payment webhook: %v", err)
+	}
+	if f.checkout().PaymentStatus != model.PaymentStatusPaid ||
+		f.orders.orders[0].Status != model.OrderStatusPaid ||
+		f.reservations.items[0].Status != model.StockReservationCommitted {
+		t.Fatalf("the provider's success should still pay the order")
+	}
+}
+
+func TestExpiryRetriesAfterAProviderError(t *testing.T) {
+	f := newUnpaidCheckout(t, time.Now().UTC().Add(-time.Minute))
+	f.inventory.WithPaymentCancellation(f.gateway)
+	f.checkout().PaymentReference = "pi_unreachable"
+	f.gateway.cancelErr = errors.New("provider unavailable")
+	ctx := context.Background()
+
+	if _, err := f.inventory.ExpireDue(ctx, time.Now().UTC(), 10); err == nil {
+		t.Fatal("a provider error should be reported to the worker")
+	}
+	if f.checkout().PaymentStatus != model.PaymentStatusPending {
+		t.Fatalf("stock must not be released while the intent may still be paid")
+	}
+
+	f.gateway.cancelErr = nil
+	processed, err := f.inventory.ExpireDue(ctx, time.Now().UTC(), 10)
+	if err != nil || processed != 1 {
+		t.Fatalf("the next sweep should expire it: processed=%d err=%v", processed, err)
 	}
 }

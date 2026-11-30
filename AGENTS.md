@@ -95,9 +95,10 @@ product and seller detail links.
   policy text together. Marketing consent stays optional and off by default.
   `GET /users/me/export` must never include password hashes, tokens or codes.
 - Customer cancel (`POST /orders/{id}/cancel`) and expiry share one release
-  path and cover every order of the checkout. Cancel the provider payment
-  first and refuse it (409 `payment_in_progress`) once the provider is
-  processing or has completed it; pay-again reuses the checkout's intent.
+  path and cover every order of the checkout. Both cancel the provider payment
+  before releasing stock; once the provider is processing or has completed it,
+  cancel is refused (409 `payment_in_progress`) and expiry waits for the
+  webhook. Pay-again reuses the checkout's intent.
 - Keep `backend/.env`, signing files, credentials, binaries and coverage artifacts
   out of staging. Preserve local files when removing tracked secret/config files.
 
@@ -161,8 +162,10 @@ the journey. The in-app policy text is a draft the operator must replace.
 
 Cancel and pay-again for unpaid orders then passed Go unit tests (including
 stubbed Stripe intent cancel), the disposable MongoDB integration suite,
-`dart analyze` and 265 Flutter tests plus the journey. A real Stripe cancel and
-native Android were not run.
+`dart analyze` and 265 Flutter tests plus the journey. On 2026-12-01 expiry also
+started cancelling the provider intent (unit-tested, integration suite passed
+with the mock provider, 266 Flutter tests). A real Stripe cancel and native
+Android were not run.
 
 ## Git state and authorization
 

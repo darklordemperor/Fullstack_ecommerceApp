@@ -1104,7 +1104,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentInProgress.
   ///
   /// In en, this message translates to:
-  /// **'Your payment is already being processed, so the order cannot be cancelled. Check again shortly.'**
+  /// **'Your payment is already being processed. This order updates when it completes.'**
   String get paymentInProgress;
 
   /// No description provided for @reservationExpiredCancelled.

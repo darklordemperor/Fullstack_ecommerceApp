@@ -257,15 +257,21 @@ type RefundResult struct {
 	FailureReason    string
 }
 
+// PaymentIntentCanceller stops a provider payment that has not started, so
+// an unpaid checkout can release its stock without a later charge.
+type PaymentIntentCanceller interface {
+	// CancelIntent returns nil when the intent is cancelled (now or before)
+	// and ErrPaymentInProgress when the provider is processing or has
+	// completed it.
+	CancelIntent(ctx context.Context, reference string) error
+}
+
 type PaymentGateway interface {
 	Provider() string
 	PublishableKey() string
 	IsMock() bool
 	CreateIntent(ctx context.Context, amountSatang int64, checkoutID, idempotencyKey string) (*PaymentIntent, error)
-	// CancelIntent stops a payment that has not started. It returns nil when
-	// the intent is already cancelled and ErrPaymentInProgress when the
-	// provider is processing or has completed it.
-	CancelIntent(ctx context.Context, reference string) error
+	PaymentIntentCanceller
 	ParseWebhook(payload []byte, signature string) (*ProviderWebhookEvent, error)
 }
 

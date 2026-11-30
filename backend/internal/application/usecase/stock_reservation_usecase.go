@@ -24,7 +24,18 @@ type StockReservationUsecase struct {
 	orders       domain.OrderRepository
 	coupons      domain.CouponRepository
 	tx           domain.TransactionManager
+	payments     domain.PaymentIntentCanceller
 	retention    time.Duration
+}
+
+// WithPaymentCancellation makes expiry cancel the checkout's provider payment
+// before releasing stock, so a customer cannot be charged for an order that
+// expired while the payment sheet was still open.
+func (u *StockReservationUsecase) WithPaymentCancellation(
+	payments domain.PaymentIntentCanceller,
+) *StockReservationUsecase {
+	u.payments = payments
+	return u
 }
 
 func (u *StockReservationUsecase) WithInventoryMovements(
@@ -200,9 +211,34 @@ func (u *StockReservationUsecase) ExpireCheckout(
 	checkoutID model.ID,
 	now time.Time,
 ) (bool, error) {
-	return u.cancelPending(ctx, checkoutID, "checkout_expired", func(checkout *model.CheckoutRequest) bool {
+	due := func(checkout *model.CheckoutRequest) bool {
 		return !checkout.ExpiresAt.IsZero() && !now.Before(checkout.ExpiresAt)
-	})
+	}
+	if u.payments != nil {
+		checkout, err := u.checkouts.FindByID(ctx, checkoutID)
+		if err != nil {
+			return false, fmt.Errorf("find checkout to expire: %w", err)
+		}
+		if checkout == nil || checkout.PaymentStatus != model.PaymentStatusPending || !due(checkout) {
+			return false, nil
+		}
+		if checkout.PaymentReference != "" {
+			// The provider call stays outside the transaction. Once it
+			// succeeds the intent cannot be paid, so releasing is safe.
+			err := u.payments.CancelIntent(ctx, checkout.PaymentReference)
+			if errors.Is(err, domain.ErrPaymentInProgress) {
+				// The provider is taking the money; its webhook decides the
+				// order, and the stock stays reserved until then.
+				slog.InfoContext(ctx, "checkout expiry deferred while its payment is in progress",
+					"checkout_id", checkout.ID.Hex())
+				return false, nil
+			}
+			if err != nil {
+				return false, fmt.Errorf("cancel expired checkout payment: %w", err)
+			}
+		}
+	}
+	return u.cancelPending(ctx, checkoutID, "checkout_expired", due)
 }
 
 // CancelCheckout cancels an unpaid checkout and every order it created,

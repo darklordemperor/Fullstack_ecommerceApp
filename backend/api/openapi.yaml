@@ -1199,7 +1199,9 @@ paths:
         "409":
           description: >-
             `order_not_pending` when the order is paid, cancelled or expired;
-            `conflict` when the reservation expired just now.
+            `conflict` when the reservation expired just now;
+            `payment_in_progress` when it expired while the provider is
+            processing the payment (its webhook decides the order).
           content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
 
   /orders/{id}/cancel:

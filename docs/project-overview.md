@@ -336,8 +336,17 @@ cancelling an already cancelled order succeeds. Checkout status now includes
 | Flutter | `dart analyze`: no issues; 265 tests plus the journey, including pay-again with the mock provider, a closed payment sheet, the multi-order warning, keeping the order, refused requests and the card and dialog at 320 px in Thai at 200% text |
 
 Not verified: a real Stripe intent cancel (the gateway is tested with stubbed
-Stripe calls), native Android and remote CI. Expiry still releases stock
-without cancelling the Stripe intent; that gap predates this change.
+Stripe calls), native Android and remote CI.
+
+Expiry now cancels the Stripe intent too (2026-12-01). The expiry worker, and
+pay-again or mock confirmation on an expired checkout, cancel the provider
+payment before releasing stock. If the provider is processing or has completed
+the payment, expiry is deferred and the stock stays reserved until the webhook
+decides; pay-again then answers 409 `payment_in_progress`. A provider error
+leaves the checkout pending and the next 15-second sweep retries. Unit tests
+cover all four paths, including a late success webhook still paying the order;
+the integration suite passed with the mock provider, whose cancel is a no-op,
+so a real Stripe expiry cancel is not verified.
 
 ### Responsive UI verification
 

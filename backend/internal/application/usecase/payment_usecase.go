@@ -209,16 +209,7 @@ func (u *PaymentUsecase) prepare(
 	checkout *model.CheckoutRequest,
 ) (*PaymentSession, error) {
 	if !checkout.ExpiresAt.IsZero() && !time.Now().UTC().Before(checkout.ExpiresAt) {
-		if u.inventory != nil {
-			if _, err := u.inventory.ExpireCheckout(
-				ctx,
-				checkout.ID,
-				time.Now().UTC(),
-			); err != nil {
-				return nil, err
-			}
-		}
-		return nil, domain.ErrStockReservationExpired
+		return nil, u.expire(ctx, checkout)
 	}
 	if checkout.PaymentReference == "" {
 		intent, err := u.gateway.CreateIntent(
@@ -274,16 +265,7 @@ func (u *PaymentUsecase) ConfirmMock(
 		return ErrPaymentNotFound
 	}
 	if !checkout.ExpiresAt.IsZero() && !time.Now().UTC().Before(checkout.ExpiresAt) {
-		if u.inventory != nil {
-			if _, err := u.inventory.ExpireCheckout(
-				ctx,
-				checkout.ID,
-				time.Now().UTC(),
-			); err != nil {
-				return err
-			}
-		}
-		return domain.ErrStockReservationExpired
+		return u.expire(ctx, checkout)
 	}
 	return u.applyPaymentStatus(ctx, checkout, model.PaymentStatusPaid)
 }
@@ -457,4 +439,27 @@ func (u *PaymentUsecase) applyPaymentStatusInTransaction(
 			"payment_reference": checkout.PaymentReference,
 		},
 	}})
+}
+
+// expire cancels an unpaid checkout whose reservation ran out and returns
+// the error the customer should see: the reservation expired, or the
+// provider is already processing the payment and its webhook decides.
+func (u *PaymentUsecase) expire(ctx context.Context, checkout *model.CheckoutRequest) error {
+	if u.inventory == nil {
+		return domain.ErrStockReservationExpired
+	}
+	expired, err := u.inventory.ExpireCheckout(ctx, checkout.ID, time.Now().UTC())
+	if err != nil {
+		return err
+	}
+	if !expired {
+		latest, err := u.checkouts.FindByID(ctx, checkout.ID)
+		if err != nil {
+			return err
+		}
+		if latest != nil && latest.PaymentStatus == model.PaymentStatusPending {
+			return domain.ErrPaymentInProgress
+		}
+	}
+	return domain.ErrStockReservationExpired
 }

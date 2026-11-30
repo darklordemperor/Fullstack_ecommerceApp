@@ -118,6 +118,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		orderRepo,
 		notificationRepo,
 	).WithProvider(refundGateway)
+	stockReservationUsecase.WithPaymentCancellation(paymentGateway)
 	paymentUsecase := usecase.NewPaymentUsecase(
 		paymentGateway,
 		checkoutRequestRepo,

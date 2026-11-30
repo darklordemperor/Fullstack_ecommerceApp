@@ -593,7 +593,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentInProgress =>
-      'Your payment is already being processed, so the order cannot be cancelled. Check again shortly.';
+      'Your payment is already being processed. This order updates when it completes.';
 
   @override
   String get reservationExpiredCancelled => 'The reservation expired and the order was cancelled.';

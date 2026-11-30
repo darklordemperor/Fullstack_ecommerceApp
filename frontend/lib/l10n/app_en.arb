@@ -215,6 +215,6 @@
   "payAgainSucceeded": "Payment submitted. This page updates when it is confirmed.",
   "payAgainSheetClosed": "Payment not completed. You can pay again before the reservation expires.",
   "orderNotPending": "This order is no longer awaiting payment. It has been refreshed.",
-  "paymentInProgress": "Your payment is already being processed, so the order cannot be cancelled. Check again shortly.",
+  "paymentInProgress": "Your payment is already being processed. This order updates when it completes.",
   "reservationExpiredCancelled": "The reservation expired and the order was cancelled."
 }

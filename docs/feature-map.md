@@ -241,8 +241,9 @@ contracts are owned by the handlers and `httpx/response.go`.
    event receipts prevent repeated application. Reservation commit has zero
    stock delta because available stock was reduced at reservation time.
 7. Failed, expired or customer-cancelled unpaid holds release stock through one
-   path (`POST /orders/{id}/cancel` cancels the whole checkout; a Stripe intent
-   that is processing or paid refuses it). `POST /orders/{id}/payment` returns
+   path (`POST /orders/{id}/cancel` cancels the whole checkout). Cancel and
+   expiry first cancel the provider intent; one that is processing or paid
+   refuses the cancel and defers the expiry until its webhook arrives. `POST /orders/{id}/payment` returns
    the existing session to pay again. `expires_at` drives business
    recovery; only terminal records receive `purge_at` for TTL audit cleanup.
 8. Seller fulfillment permits `paid -> processing -> shipped -> delivered`;

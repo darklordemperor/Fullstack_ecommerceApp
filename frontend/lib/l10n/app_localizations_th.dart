@@ -585,7 +585,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get paymentInProgress =>
-      'การชำระเงินของคุณกำลังดำเนินการอยู่ จึงยกเลิกคำสั่งซื้อไม่ได้ กรุณาตรวจสอบอีกครั้งในอีกสักครู่';
+      'การชำระเงินของคุณกำลังดำเนินการอยู่ คำสั่งซื้อนี้จะอัปเดตเมื่อชำระเสร็จ';
 
   @override
   String get reservationExpiredCancelled => 'การจองหมดเวลาและคำสั่งซื้อถูกยกเลิกแล้ว';

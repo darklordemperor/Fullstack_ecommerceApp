@@ -149,6 +149,23 @@ void main() {
     await _unmount(tester);
   });
 
+  testWidgets('paying again while the provider is processing says so', (tester) async {
+    final orders = _OrderRepositoryFake()
+      ..retryError = _conflict('payment_in_progress', 'payment is already being processed');
+    final presenter = _PaymentPresenterFake();
+    await _pump(tester, orders: orders, presenter: presenter);
+
+    await tapInList(tester, find.byKey(AppWidgetKeys.orderPayAgainButton));
+
+    expect(
+      find.text('Your payment is already being processed. This order updates when it completes.'),
+      findsOneWidget,
+    );
+    expect(presenter.presented, isEmpty, reason: 'no second payment sheet');
+    expect(find.byKey(AppWidgetKeys.orderPayAgainButton), findsOneWidget);
+    await _unmount(tester);
+  });
+
   testWidgets('a paid order shows no unpaid actions', (tester) async {
     final orders = _OrderRepositoryFake()..status = ('paid', 'paid');
     await _pump(tester, orders: orders);
@@ -281,8 +298,10 @@ class _OrderRepositoryFake implements OrderRepository {
   Future<PaymentSession> retryPayment(String orderId) async {
     retries.add(orderId);
     if (retryError case final error?) {
-      // The server already moved the order on; reloading shows its state.
-      status = ('cancelled', 'failed');
+      // A refusal for an order that moved on reloads its new state.
+      if ((error.response?.data as Map?)?['code'] == 'order_not_pending') {
+        status = ('cancelled', 'failed');
+      }
       throw error;
     }
     return PaymentSession(
