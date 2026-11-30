@@ -364,6 +364,14 @@ class _JourneyOrderRepository implements OrderRepository {
       reservations: const [],
     );
   }
+
+  @override
+  Future<PaymentSession> retryPayment(String orderId) =>
+      throw UnsupportedError('Paid orders cannot be paid again');
+
+  @override
+  Future<List<String>> cancel(String orderId) =>
+      throw UnsupportedError('Paid orders cannot be cancelled');
 }
 
 class _JourneyGrowthRepository implements GrowthRepository {

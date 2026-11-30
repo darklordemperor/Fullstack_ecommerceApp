@@ -130,6 +130,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		paymentWebhookEventRepo,
 		paymentEventRetention,
 	).WithRefundReconciliation(refundUsecase)
+	paymentUsecase.WithOrderCheckouts(checkoutRequestRepo)
 
 	if cfg.SeedDemoData {
 		if err := seedDefaultTestUser(userRepo); err != nil {
@@ -470,6 +471,8 @@ func registerRoutes(
 	orders.GET("/:id/checkout-status", h.order.CustomerCheckoutStatus)
 	orders.GET("/:id", h.order.CustomerOrder)
 	orders.POST("/:id/refund-requests", h.refund.Create)
+	orders.POST("/:id/payment", h.payment.RetryOrderPayment)
+	orders.POST("/:id/cancel", h.payment.CancelOrder)
 
 	refunds := api.Group("/refund-requests", authenticated)
 	refunds.GET("", h.refund.CustomerRequests)

@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 
@@ -5,4 +6,12 @@ abstract interface class OrderRepository {
   Future<List<OrderModel>> list();
   Future<OrderModel> detail(String id);
   Future<CheckoutInventoryStatus> checkoutStatus(String orderId);
+
+  /// The payment session of the unpaid checkout that created [orderId]; it
+  /// pays every order of that checkout.
+  Future<PaymentSession> retryPayment(String orderId);
+
+  /// Cancels the unpaid checkout that created [orderId] and returns the IDs
+  /// of every order it cancelled.
+  Future<List<String>> cancel(String orderId);
 }

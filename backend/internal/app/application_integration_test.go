@@ -2214,3 +2214,135 @@ func mustJSON(t *testing.T, value any) json.RawMessage {
 	}
 	return encoded
 }
+
+func TestCustomerCancelsAndPaysAgainForUnpaidOrders(t *testing.T) {
+	server := newIntegrationServer(t)
+	seller := login(t, server, testSellerEmail, testPassword)
+	customer := login(t, server, testCustomerEmail, testPassword)
+	product := createProduct(t, server, seller.Token, validProduct("Unpaid Order Lamp", 120))
+
+	checkoutUnpaid := func(key string) checkoutData {
+		t.Helper()
+		added := server.request(t, http.MethodPost, "/api/v1/cart/add", customer.Token, "", map[string]any{
+			"product_id": product.ID.Hex(), "quantity": 2,
+		})
+		requireSuccess(t, added, http.StatusOK)
+		response := server.request(t, http.MethodPost, "/api/v1/cart/checkout", customer.Token, key, map[string]any{})
+		requireSuccess(t, response, http.StatusOK)
+		var checkout checkoutData
+		decodeJSON(t, response.Data, &checkout)
+		if len(checkout.OrderIDs) != 1 || checkout.Payment.Reference == "" {
+			t.Fatalf("unexpected checkout: %+v", checkout)
+		}
+		return checkout
+	}
+	productStock := func() int {
+		t.Helper()
+		response := server.request(t, http.MethodGet, "/api/v1/products/"+product.ID.Hex(), "", "", nil)
+		requireSuccess(t, response, http.StatusOK)
+		var current model.Product
+		decodeJSON(t, response.Data, &current)
+		return current.Stock
+	}
+	orderPath := func(orderID, action string) string {
+		return "/api/v1/orders/" + orderID + "/" + action
+	}
+
+	// Pay again returns the checkout's existing payment session.
+	abandoned := checkoutUnpaid("integration-unpaid-order-0001")
+	if stock := productStock(); stock != 8 {
+		t.Fatalf("checkout should reserve two units, stock=%d", stock)
+	}
+	statusResponse := server.request(t, http.MethodGet, orderPath(abandoned.OrderIDs[0], "checkout-status"), customer.Token, "", nil)
+	requireSuccess(t, statusResponse, http.StatusOK)
+	var status model.CheckoutInventoryStatus
+	decodeJSON(t, statusResponse.Data, &status)
+	if len(status.OrderIDs) != 1 || status.OrderIDs[0].Hex() != abandoned.OrderIDs[0] {
+		t.Fatalf("checkout status should list the checkout's orders: %+v", status.OrderIDs)
+	}
+	retry := server.request(t, http.MethodPost, orderPath(abandoned.OrderIDs[0], "payment"), customer.Token, "", nil)
+	requireSuccess(t, retry, http.StatusOK)
+	var retried checkoutData
+	decodeJSON(t, retry.Data, &retried)
+	if retried.Payment.Reference != abandoned.Payment.Reference ||
+		retried.CheckoutID != abandoned.CheckoutID || len(retried.OrderIDs) != 1 {
+		t.Fatalf("pay again should reuse the payment session: %+v", retried)
+	}
+
+	// Only the owner can cancel, and the id must be valid.
+	requireError(t,
+		server.request(t, http.MethodPost, orderPath(abandoned.OrderIDs[0], "cancel"), seller.Token, "", nil),
+		http.StatusNotFound, "not_found")
+	requireError(t,
+		server.request(t, http.MethodPost, orderPath("not-an-id", "cancel"), customer.Token, "", nil),
+		http.StatusBadRequest, "validation_error")
+
+	cancel := server.request(t, http.MethodPost, orderPath(abandoned.OrderIDs[0], "cancel"), customer.Token, "", nil)
+	requireSuccess(t, cancel, http.StatusOK)
+	var cancelled struct {
+		OrderIDs []string `json:"cancelled_order_ids"`
+	}
+	decodeJSON(t, cancel.Data, &cancelled)
+	if len(cancelled.OrderIDs) != 1 || cancelled.OrderIDs[0] != abandoned.OrderIDs[0] {
+		t.Fatalf("unexpected cancelled orders: %+v", cancelled)
+	}
+	if stock := productStock(); stock != 10 {
+		t.Fatalf("cancel should restore the reserved units, stock=%d", stock)
+	}
+	orderResponse := server.request(t, http.MethodGet, "/api/v1/orders/"+abandoned.OrderIDs[0], customer.Token, "", nil)
+	requireSuccess(t, orderResponse, http.StatusOK)
+	var order model.Order
+	decodeJSON(t, orderResponse.Data, &order)
+	if order.Status != model.OrderStatusCancelled || order.PaymentStatus != model.PaymentStatusFailed {
+		t.Fatalf("order should be cancelled: status=%q payment=%q", order.Status, order.PaymentStatus)
+	}
+	checkoutID, err := model.IDFromHex(abandoned.CheckoutID)
+	if err != nil {
+		t.Fatalf("parse checkout id: %v", err)
+	}
+	var reservation model.StockReservation
+	if err := server.database.Collection("stock_reservations").FindOne(
+		t.Context(), bson.M{"checkout_id": checkoutID},
+	).Decode(&reservation); err != nil {
+		t.Fatalf("find stock reservation: %v", err)
+	}
+	if reservation.Status != model.StockReservationReleased || reservation.Reason != "customer_cancelled" {
+		t.Fatalf("reservation should be released by the customer: %+v", reservation)
+	}
+	released, err := server.database.Collection("inventory_movements").CountDocuments(
+		t.Context(),
+		bson.M{"checkout_id": checkoutID, "type": model.InventoryMovementReleased, "reason": "customer_cancelled"},
+	)
+	if err != nil || released != 1 {
+		t.Fatalf("cancel should write one released movement: count=%d err=%v", released, err)
+	}
+
+	// A cancelled order cannot be paid; cancelling it again succeeds.
+	requireError(t,
+		server.request(t, http.MethodPost, orderPath(abandoned.OrderIDs[0], "payment"), customer.Token, "", nil),
+		http.StatusConflict, "order_not_pending")
+	requireSuccess(t,
+		server.request(t, http.MethodPost, orderPath(abandoned.OrderIDs[0], "cancel"), customer.Token, "", nil),
+		http.StatusOK)
+	confirmCancelled := server.request(t, http.MethodPost, "/api/v1/payments/mock/confirm", customer.Token, "", map[string]any{
+		"reference": abandoned.Payment.Reference,
+	})
+	requireError(t, confirmCancelled, http.StatusConflict, "conflict")
+
+	// Paying again completes the order, which can then no longer be cancelled.
+	paid := checkoutUnpaid("integration-unpaid-order-0002")
+	retry = server.request(t, http.MethodPost, orderPath(paid.OrderIDs[0], "payment"), customer.Token, "", nil)
+	requireSuccess(t, retry, http.StatusOK)
+	decodeJSON(t, retry.Data, &retried)
+	requireSuccess(t,
+		server.request(t, http.MethodPost, "/api/v1/payments/mock/confirm", customer.Token, "", map[string]any{
+			"reference": retried.Payment.Reference,
+		}),
+		http.StatusOK)
+	requireError(t,
+		server.request(t, http.MethodPost, orderPath(paid.OrderIDs[0], "cancel"), customer.Token, "", nil),
+		http.StatusConflict, "order_not_pending")
+	if stock := productStock(); stock != 8 {
+		t.Fatalf("a paid order keeps its units, stock=%d", stock)
+	}
+}

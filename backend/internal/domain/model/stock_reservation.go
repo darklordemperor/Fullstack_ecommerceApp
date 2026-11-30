@@ -36,8 +36,11 @@ type StockReservation struct {
 // CheckoutInventoryStatus is the customer-safe projection of checkout,
 // payment, and inventory state for one owned order.
 type CheckoutInventoryStatus struct {
-	CheckoutID        ID                        `json:"checkout_id"`
-	OrderID           ID                        `json:"order_id"`
+	CheckoutID ID `json:"checkout_id"`
+	OrderID    ID `json:"order_id"`
+	// OrderIDs lists every order of the checkout; cancel and pay-again act
+	// on all of them together.
+	OrderIDs          []ID                      `json:"order_ids"`
 	PaymentStatus     string                    `json:"payment_status"`
 	PaymentProvider   string                    `json:"payment_provider,omitempty"`
 	ReservationStatus string                    `json:"reservation_status"`

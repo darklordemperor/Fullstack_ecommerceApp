@@ -200,14 +200,35 @@ func (u *StockReservationUsecase) ExpireCheckout(
 	checkoutID model.ID,
 	now time.Time,
 ) (bool, error) {
-	expired := false
+	return u.cancelPending(ctx, checkoutID, "checkout_expired", func(checkout *model.CheckoutRequest) bool {
+		return !checkout.ExpiresAt.IsZero() && !now.Before(checkout.ExpiresAt)
+	})
+}
+
+// CancelCheckout cancels an unpaid checkout and every order it created,
+// releasing reserved stock and coupons exactly like an expiry. It reports
+// false when the checkout was no longer pending.
+func (u *StockReservationUsecase) CancelCheckout(
+	ctx context.Context,
+	checkoutID model.ID,
+	reason string,
+) (bool, error) {
+	return u.cancelPending(ctx, checkoutID, reason, func(*model.CheckoutRequest) bool { return true })
+}
+
+func (u *StockReservationUsecase) cancelPending(
+	ctx context.Context,
+	checkoutID model.ID,
+	reason string,
+	due func(*model.CheckoutRequest) bool,
+) (bool, error) {
+	cancelled := false
 	err := u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
 		checkout, err := u.checkouts.FindByID(txCtx, checkoutID)
 		if err != nil {
-			return fmt.Errorf("find checkout for expiration: %w", err)
+			return fmt.Errorf("find checkout to cancel: %w", err)
 		}
-		if checkout == nil || checkout.PaymentStatus != model.PaymentStatusPending ||
-			checkout.ExpiresAt.IsZero() || now.Before(checkout.ExpiresAt) {
+		if checkout == nil || checkout.PaymentStatus != model.PaymentStatusPending || !due(checkout) {
 			return nil
 		}
 		changed, err := u.checkouts.TransitionPaymentStatus(
@@ -217,12 +238,12 @@ func (u *StockReservationUsecase) ExpireCheckout(
 			model.PaymentStatusFailed,
 		)
 		if err != nil {
-			return fmt.Errorf("expire checkout status: %w", err)
+			return fmt.Errorf("cancel checkout status: %w", err)
 		}
 		if !changed {
 			return nil
 		}
-		if err := u.Release(txCtx, checkout.ID, "checkout_expired"); err != nil {
+		if err := u.Release(txCtx, checkout.ID, reason); err != nil {
 			return err
 		}
 		if err := u.orders.UpdatePaymentByIDs(
@@ -233,17 +254,17 @@ func (u *StockReservationUsecase) ExpireCheckout(
 			model.PaymentStatusFailed,
 			model.OrderStatusCancelled,
 		); err != nil {
-			return fmt.Errorf("cancel expired checkout orders: %w", err)
+			return fmt.Errorf("cancel checkout orders: %w", err)
 		}
 		if u.coupons != nil {
 			if err := u.coupons.ReleaseCheckout(txCtx, checkout.Key); err != nil {
-				return fmt.Errorf("release expired checkout coupons: %w", err)
+				return fmt.Errorf("release cancelled checkout coupons: %w", err)
 			}
 		}
-		expired = true
+		cancelled = true
 		return nil
 	})
-	return expired, err
+	return cancelled, err
 }
 
 func (u *StockReservationUsecase) ExpireDue(

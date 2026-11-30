@@ -17,6 +17,8 @@ type StripeGateway struct {
 	publishableKey string
 	webhookSecret  string
 	createIntent   func(context.Context, *stripe.PaymentIntentCreateParams) (*stripe.PaymentIntent, error)
+	getIntent      func(context.Context, string, *stripe.PaymentIntentRetrieveParams) (*stripe.PaymentIntent, error)
+	cancelIntent   func(context.Context, string, *stripe.PaymentIntentCancelParams) (*stripe.PaymentIntent, error)
 	createRefund   func(context.Context, *stripe.RefundCreateParams) (*stripe.Refund, error)
 	getRefund      func(context.Context, string, *stripe.RefundRetrieveParams) (*stripe.Refund, error)
 }
@@ -27,6 +29,8 @@ func NewStripeGateway(secretKey, publishableKey, webhookSecret string) *StripeGa
 		publishableKey: publishableKey,
 		webhookSecret:  webhookSecret,
 		createIntent:   client.V1PaymentIntents.Create,
+		getIntent:      client.V1PaymentIntents.Retrieve,
+		cancelIntent:   client.V1PaymentIntents.Cancel,
 		createRefund:   client.V1Refunds.Create,
 		getRefund:      client.V1Refunds.Retrieve,
 	}
@@ -69,6 +73,32 @@ func (g *StripeGateway) CreateIntent(
 	return &domain.PaymentIntent{
 		Reference: intent.ID, ClientSecret: intent.ClientSecret, Status: string(intent.Status),
 	}, nil
+}
+
+// CancelIntent reads the intent first so a payment that is processing or
+// already succeeded is refused instead of racing the provider's webhook.
+func (g *StripeGateway) CancelIntent(ctx context.Context, reference string) error {
+	intent, err := g.getIntent(ctx, reference, nil)
+	if err != nil {
+		return fmt.Errorf("retrieve stripe payment intent: %w", err)
+	}
+	switch intent.Status {
+	case stripe.PaymentIntentStatusCanceled:
+		return nil
+	case stripe.PaymentIntentStatusSucceeded,
+		stripe.PaymentIntentStatusProcessing,
+		stripe.PaymentIntentStatusRequiresCapture:
+		return domain.ErrPaymentInProgress
+	}
+	params := &stripe.PaymentIntentCancelParams{
+		CancellationReason: stripe.String(
+			string(stripe.PaymentIntentCancellationReasonRequestedByCustomer),
+		),
+	}
+	if _, err := g.cancelIntent(ctx, reference, params); err != nil {
+		return fmt.Errorf("cancel stripe payment intent: %w", err)
+	}
+	return nil
 }
 
 func (g *StripeGateway) CreateRefund(
@@ -183,6 +213,10 @@ func (*MockGateway) CreateIntent(
 		Reference: reference, ClientSecret: "mock_secret_" + checkoutID, Status: "requires_confirmation",
 	}, nil
 }
+
+// CancelIntent has nothing to stop: mock payments only complete through the
+// explicit development confirm endpoint.
+func (*MockGateway) CancelIntent(context.Context, string) error { return nil }
 
 func (g *MockGateway) CreateRefund(
 	_ context.Context,

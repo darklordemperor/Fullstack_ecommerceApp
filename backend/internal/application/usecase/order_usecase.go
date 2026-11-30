@@ -89,6 +89,7 @@ func (u *OrderUsecase) CustomerCheckoutStatus(
 	return &model.CheckoutInventoryStatus{
 		CheckoutID:        checkout.ID,
 		OrderID:           orderID,
+		OrderIDs:          checkout.OrderIDs,
 		PaymentStatus:     checkout.PaymentStatus,
 		PaymentProvider:   checkout.PaymentProvider,
 		ReservationStatus: aggregateReservationStatus(reservations),

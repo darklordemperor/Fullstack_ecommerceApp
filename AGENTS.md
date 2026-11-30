@@ -94,6 +94,10 @@ product and seller detail links.
   backend `model.PrivacyPolicyVersion`, Flutter `privacyPolicyVersion` and the
   policy text together. Marketing consent stays optional and off by default.
   `GET /users/me/export` must never include password hashes, tokens or codes.
+- Customer cancel (`POST /orders/{id}/cancel`) and expiry share one release
+  path and cover every order of the checkout. Cancel the provider payment
+  first and refuse it (409 `payment_in_progress`) once the provider is
+  processing or has completed it; pay-again reuses the checkout's intent.
 - Keep `backend/.env`, signing files, credentials, binaries and coverage artifacts
   out of staging. Preserve local files when removing tracked secret/config files.
 
@@ -154,6 +158,11 @@ journey. It is committed together with this note (see `git log`).
 Privacy consents and the personal-data export then passed Go unit tests, the
 disposable MongoDB integration suite, `dart analyze` and 255 Flutter tests plus
 the journey. The in-app policy text is a draft the operator must replace.
+
+Cancel and pay-again for unpaid orders then passed Go unit tests (including
+stubbed Stripe intent cancel), the disposable MongoDB integration suite,
+`dart analyze` and 265 Flutter tests plus the journey. A real Stripe cancel and
+native Android were not run.
 
 ## Git state and authorization
 

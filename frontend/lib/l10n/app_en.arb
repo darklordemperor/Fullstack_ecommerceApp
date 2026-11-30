@@ -194,5 +194,27 @@
   "@inventoryDelta": {
     "description": "Accessibility label for an inventory stock delta",
     "placeholders": {"delta": {"type": "String"}}
-  }
+  },
+  "unpaidOrderTitle": "Complete your payment",
+  "unpaidOrderBody": "Pay before the stock reservation expires, or cancel to release the items.",
+  "payAgainButton": "Pay now",
+  "cancelOrderButton": "Cancel order",
+  "cancelOrderConfirmTitle": "Cancel this order?",
+  "cancelOrderConfirmBody": "The reserved items go back on sale and any coupon you used is returned.",
+  "cancelOrderConfirmMultiple": "This checkout created {count} orders from different shops. All of them will be cancelled.",
+  "@cancelOrderConfirmMultiple": {
+    "description": "Warning that cancelling one order cancels every order of its checkout",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "cancelOrderKeep": "Keep order",
+  "ordersCancelled": "{count, plural, =1{Order cancelled} other{{count} orders cancelled}}",
+  "@ordersCancelled": {
+    "description": "Confirmation after the customer cancelled unpaid orders",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "payAgainSucceeded": "Payment submitted. This page updates when it is confirmed.",
+  "payAgainSheetClosed": "Payment not completed. You can pay again before the reservation expires.",
+  "orderNotPending": "This order is no longer awaiting payment. It has been refreshed.",
+  "paymentInProgress": "Your payment is already being processed, so the order cannot be cancelled. Check again shortly.",
+  "reservationExpiredCancelled": "The reservation expired and the order was cancelled."
 }

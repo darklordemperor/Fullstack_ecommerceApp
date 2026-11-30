@@ -5,6 +5,7 @@ import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
+import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/repositories/order_repository.dart';
@@ -118,6 +119,14 @@ class OrderRepositoryStub implements OrderRepository {
           {'product_name': product.name, 'quantity': 1, 'status': 'committed'},
         ],
       });
+
+  @override
+  Future<PaymentSession> retryPayment(String orderId) =>
+      throw UnsupportedError('Paid orders cannot be paid again');
+
+  @override
+  Future<List<String>> cancel(String orderId) =>
+      throw UnsupportedError('Paid orders cannot be cancelled');
 }
 
 /// Address book with one complete default entry and one legacy entry that

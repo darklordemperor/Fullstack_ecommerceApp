@@ -287,8 +287,19 @@ func (f *paymentEventFake) Record(
 }
 
 type fakePaymentGateway struct {
-	mock  bool
-	event *domain.ProviderWebhookEvent
+	mock      bool
+	event     *domain.ProviderWebhookEvent
+	cancelErr error
+	cancelled []string
+	created   int
+}
+
+func (g *fakePaymentGateway) CancelIntent(_ context.Context, reference string) error {
+	if g.cancelErr != nil {
+		return g.cancelErr
+	}
+	g.cancelled = append(g.cancelled, reference)
+	return nil
 }
 
 func (g *fakePaymentGateway) Provider() string       { return "mock" }
@@ -297,6 +308,7 @@ func (g *fakePaymentGateway) IsMock() bool           { return g.mock }
 func (g *fakePaymentGateway) CreateIntent(
 	_ context.Context, _ int64, checkoutID, _ string,
 ) (*domain.PaymentIntent, error) {
+	g.created++
 	return &domain.PaymentIntent{
 		Reference: "mock_pi_" + checkoutID, ClientSecret: "mock_secret", Status: "requires_confirmation",
 	}, nil

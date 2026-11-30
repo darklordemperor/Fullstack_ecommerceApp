@@ -31,6 +31,7 @@ final class CheckoutInventoryStatus {
   const CheckoutInventoryStatus({
     required this.checkoutId,
     required this.orderId,
+    this.orderIds = const [],
     required this.paymentStatus,
     required this.paymentProvider,
     required this.reservationStatus,
@@ -44,6 +45,9 @@ final class CheckoutInventoryStatus {
     return CheckoutInventoryStatus(
       checkoutId: json['checkout_id'] as String? ?? '',
       orderId: json['order_id'] as String? ?? '',
+      orderIds: (json['order_ids'] as List<dynamic>? ?? const [])
+          .map((id) => id.toString())
+          .toList(growable: false),
       paymentStatus: json['payment_status'] as String? ?? 'pending',
       paymentProvider: json['payment_provider'] as String? ?? '',
       reservationStatus: json['reservation_status'] as String? ?? 'unavailable',
@@ -61,6 +65,9 @@ final class CheckoutInventoryStatus {
 
   final String checkoutId;
   final String orderId;
+
+  /// Every order of the checkout; cancel and pay-again act on all of them.
+  final List<String> orderIds;
   final String paymentStatus;
   final String paymentProvider;
   final String reservationStatus;

@@ -1172,6 +1172,73 @@ paths:
                       data: { $ref: "#/components/schemas/CheckoutInventoryStatus" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /orders/{id}/payment:
+    post:
+      operationId: customerRetryOrderPayment
+      tags: [payments]
+      summary: Pay again for an owned unpaid order
+      description: >-
+        Returns the payment session of the pending checkout that created the
+        order, reusing its existing payment intent. Paying covers every order
+        of that checkout (one per seller). A checkout whose stock reservation
+        has expired is cancelled and refused with 409.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Payment session prepared
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/OrderPaymentRetry" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409":
+          description: >-
+            `order_not_pending` when the order is paid, cancelled or expired;
+            `conflict` when the reservation expired just now.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+
+  /orders/{id}/cancel:
+    post:
+      operationId: customerCancelOrder
+      tags: [payments]
+      summary: Cancel an owned unpaid order
+      description: >-
+        Cancels the pending checkout that created the order together with all
+        of its orders, releases their reserved stock (ledger reason
+        `customer_cancelled`) and returns checkout coupons. The provider
+        payment is cancelled first. Repeating the cancel succeeds.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Orders cancelled
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: object
+                        required: [cancelled_order_ids]
+                        properties:
+                          cancelled_order_ids:
+                            type: array
+                            items: { type: string }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409":
+          description: >-
+            `order_not_pending` when the order is already paid;
+            `payment_in_progress` when the provider is processing or has
+            completed the payment.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+
   /seller/stats:
     get:
       tags: [seller]
@@ -2169,10 +2236,14 @@ components:
 
     CheckoutInventoryStatus:
       type: object
-      required: [checkout_id, order_id, payment_status, reservation_status, expires_at, updated_at, reservations]
+      required: [checkout_id, order_id, order_ids, payment_status, reservation_status, expires_at, updated_at, reservations]
       properties:
         checkout_id: { type: string }
         order_id: { type: string }
+        order_ids:
+          description: Every order of the checkout; cancel and pay-again act on all of them.
+          type: array
+          items: { type: string }
         payment_status: { type: string, enum: [pending, paid, failed, refunded] }
         payment_provider: { type: string }
         reservation_status: { type: string, enum: [reserved, committed, released, mixed, unavailable] }
@@ -2181,6 +2252,16 @@ components:
         reservations:
           type: array
           items: { $ref: "#/components/schemas/CheckoutReservationLine" }
+
+    OrderPaymentRetry:
+      type: object
+      required: [checkout_id, order_ids, payment]
+      properties:
+        checkout_id: { type: string }
+        order_ids:
+          type: array
+          items: { type: string }
+        payment: { $ref: "#/components/schemas/PaymentSession" }
 
     InventoryMovement:
       type: object

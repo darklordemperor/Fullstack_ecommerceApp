@@ -262,6 +262,10 @@ type PaymentGateway interface {
 	PublishableKey() string
 	IsMock() bool
 	CreateIntent(ctx context.Context, amountSatang int64, checkoutID, idempotencyKey string) (*PaymentIntent, error)
+	// CancelIntent stops a payment that has not started. It returns nil when
+	// the intent is already cancelled and ErrPaymentInProgress when the
+	// provider is processing or has completed it.
+	CancelIntent(ctx context.Context, reference string) error
 	ParseWebhook(payload []byte, signature string) (*ProviderWebhookEvent, error)
 }
 

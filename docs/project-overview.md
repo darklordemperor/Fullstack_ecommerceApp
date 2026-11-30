@@ -141,7 +141,8 @@ Architecture tests/checks enforce these boundaries.
 4. A verified payment event commits the reservation and marks associated orders
    paid. Durable event receipts and idempotency keys prevent duplicate application.
    A successful client callback alone is not proof of payment.
-5. Failed/expired unpaid reservations are released and stock is restored.
+5. Failed, expired or customer-cancelled unpaid reservations are released and
+   stock is restored; customers can also pay again before expiry.
    Active reservation expiry and terminal audit cleanup use different fields;
    a TTL deletion must not replace the stock-release workflow.
 6. Sellers move paid orders through fulfillment. Carrier/tracking values are
@@ -305,6 +306,38 @@ together, before release.
 Not verified: native Android runs, the real platform share sheet (tests use a
 fake share gateway) and remote CI. Nothing sends marketing messages yet; the
 consent is recorded for when something does.
+
+### Cancel and pay again for unpaid orders — 2026-11-30
+
+An order still awaiting payment now has two customer actions on its detail
+screen. **Pay now** calls `POST /orders/{id}/payment`, which returns the
+existing payment session of the checkout that created the order (the same
+payment intent), so a customer who closed the payment sheet can finish before
+the reservation countdown runs out. **Cancel order** calls
+`POST /orders/{id}/cancel`, which cancels that checkout through the same path
+as an expiry: reserved stock is released with ledger reason
+`customer_cancelled`, coupons are returned and the orders become
+`cancelled`/`failed`. A checkout makes one order per seller, so both actions
+cover all of them; the confirmation dialog says so when there is more than one.
+
+For Stripe, cancel reads the payment intent first: a cancelled intent is
+fine, a `processing`, `requires_capture` or `succeeded` intent is refused with
+409 `payment_in_progress` (the webhook then decides the order), anything else
+is cancelled at Stripe before stock is released. An order that is paid, or
+already cancelled/expired, is refused with 409 `order_not_pending`;
+cancelling an already cancelled order succeeds. Checkout status now includes
+`order_ids`.
+
+| Area | Result and scope |
+| --- | --- |
+| Go | Unit tests for cancelling a two-order checkout (stock, reservations, coupons, provider cancel once, repeat cancel), a checkout without an intent, a payment in progress, a paid order, another customer, pay-again reusing one intent and an expired checkout; Stripe gateway cancel per intent status |
+| MongoDB integration | Full suite passed, including pay-again reusing the session, owner-only cancel, restored stock, a `customer_cancelled` release movement, refusing payment after cancel, and refusing cancel after payment |
+| OpenAPI | YAML parsed and every `$ref` resolved |
+| Flutter | `dart analyze`: no issues; 265 tests plus the journey, including pay-again with the mock provider, a closed payment sheet, the multi-order warning, keeping the order, refused requests and the card and dialog at 320 px in Thai at 200% text |
+
+Not verified: a real Stripe intent cancel (the gateway is tested with stubbed
+Stripe calls), native Android and remote CI. Expiry still releases stock
+without cancelling the Stripe intent; that gap predates this change.
 
 ### Responsive UI verification
 

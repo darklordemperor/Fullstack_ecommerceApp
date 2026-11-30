@@ -248,3 +248,118 @@ final class CustomerCheckoutStatusFamily extends $Family
   @override
   String toString() => r'customerCheckoutStatusProvider';
 }
+
+/// Pay-again and cancel for one unpaid order. Both act on every order of the
+/// checkout that created it. The running action disables both buttons;
+/// failures are rethrown for the screen to explain.
+
+@ProviderFor(UnpaidOrderActions)
+final unpaidOrderActionsProvider = UnpaidOrderActionsFamily._();
+
+/// Pay-again and cancel for one unpaid order. Both act on every order of the
+/// checkout that created it. The running action disables both buttons;
+/// failures are rethrown for the screen to explain.
+final class UnpaidOrderActionsProvider
+    extends $NotifierProvider<UnpaidOrderActions, UnpaidOrderAction?> {
+  /// Pay-again and cancel for one unpaid order. Both act on every order of the
+  /// checkout that created it. The running action disables both buttons;
+  /// failures are rethrown for the screen to explain.
+  UnpaidOrderActionsProvider._(
+      {required UnpaidOrderActionsFamily super.from, required String super.argument})
+      : super(
+          retry: null,
+          name: r'unpaidOrderActionsProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$unpaidOrderActionsHash();
+
+  @override
+  String toString() {
+    return r'unpaidOrderActionsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  UnpaidOrderActions create() => UnpaidOrderActions();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(UnpaidOrderAction? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<UnpaidOrderAction?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is UnpaidOrderActionsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$unpaidOrderActionsHash() => r'fc21af8793a1ac8611fafe61545c746a37ef239d';
+
+/// Pay-again and cancel for one unpaid order. Both act on every order of the
+/// checkout that created it. The running action disables both buttons;
+/// failures are rethrown for the screen to explain.
+
+final class UnpaidOrderActionsFamily extends $Family
+    with
+        $ClassFamilyOverride<UnpaidOrderActions, UnpaidOrderAction?, UnpaidOrderAction?,
+            UnpaidOrderAction?, String> {
+  UnpaidOrderActionsFamily._()
+      : super(
+          retry: null,
+          name: r'unpaidOrderActionsProvider',
+          dependencies: null,
+          $allTransitiveDependencies: null,
+          isAutoDispose: true,
+        );
+
+  /// Pay-again and cancel for one unpaid order. Both act on every order of the
+  /// checkout that created it. The running action disables both buttons;
+  /// failures are rethrown for the screen to explain.
+
+  UnpaidOrderActionsProvider call(
+    String orderId,
+  ) =>
+      UnpaidOrderActionsProvider._(argument: orderId, from: this);
+
+  @override
+  String toString() => r'unpaidOrderActionsProvider';
+}
+
+/// Pay-again and cancel for one unpaid order. Both act on every order of the
+/// checkout that created it. The running action disables both buttons;
+/// failures are rethrown for the screen to explain.
+
+abstract class _$UnpaidOrderActions extends $Notifier<UnpaidOrderAction?> {
+  late final _$args = ref.$arg as String;
+  String get orderId => _$args;
+
+  UnpaidOrderAction? build(
+    String orderId,
+  );
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<UnpaidOrderAction?, UnpaidOrderAction?>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<UnpaidOrderAction?, UnpaidOrderAction?>, UnpaidOrderAction?, Object?, Object?>;
+    return element.handleCreate(
+        ref,
+        () => build(
+              _$args,
+            ));
+  }
+}

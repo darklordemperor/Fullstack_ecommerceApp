@@ -50,3 +50,45 @@ func (h *PaymentHandler) StripeWebhook(c *gin.Context) {
 	}
 	c.Status(http.StatusOK)
 }
+
+// RetryOrderPayment returns the payment session of an owned unpaid order so
+// the customer can pay again before its stock reservation expires.
+func (h *PaymentHandler) RetryOrderPayment(c *gin.Context) {
+	orderID, err := model.IDFromHex(c.Param("id"))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "invalid order id")
+		return
+	}
+	payment, err := h.payments.PrepareOrder(
+		c.Request.Context(), c.MustGet("user_id").(model.ID), orderID,
+	)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": gin.H{
+		"checkout_id": payment.CheckoutID, "order_ids": payment.OrderIDs,
+		"payment": payment,
+	}, "message": "payment prepared"})
+}
+
+// CancelOrder cancels an owned unpaid order together with the other orders
+// of its checkout and releases their reserved stock.
+func (h *PaymentHandler) CancelOrder(c *gin.Context) {
+	orderID, err := model.IDFromHex(c.Param("id"))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "invalid order id")
+		return
+	}
+	cancelled, err := h.payments.CancelOrder(
+		c.Request.Context(), c.MustGet("user_id").(model.ID), orderID,
+	)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"data":    gin.H{"cancelled_order_ids": cancelled},
+		"message": "order cancelled",
+	})
+}

@@ -536,4 +536,57 @@ class AppLocalizationsTh extends AppLocalizations {
   String inventoryDelta(String delta) {
     return 'การเปลี่ยนแปลงสต็อกพร้อมขาย $delta';
   }
+
+  @override
+  String get unpaidOrderTitle => 'ชำระเงินให้เสร็จ';
+
+  @override
+  String get unpaidOrderBody => 'ชำระเงินก่อนการจองสินค้าหมดเวลา หรือยกเลิกเพื่อคืนสินค้าที่จองไว้';
+
+  @override
+  String get payAgainButton => 'ชำระเงินตอนนี้';
+
+  @override
+  String get cancelOrderButton => 'ยกเลิกคำสั่งซื้อ';
+
+  @override
+  String get cancelOrderConfirmTitle => 'ยกเลิกคำสั่งซื้อนี้ใช่ไหม';
+
+  @override
+  String get cancelOrderConfirmBody => 'สินค้าที่จองไว้จะกลับไปวางขาย และคูปองที่ใช้จะได้คืน';
+
+  @override
+  String cancelOrderConfirmMultiple(int count) {
+    return 'การสั่งซื้อครั้งนี้มีคำสั่งซื้อจาก $count ร้าน ทุกคำสั่งซื้อจะถูกยกเลิกพร้อมกัน';
+  }
+
+  @override
+  String get cancelOrderKeep => 'เก็บคำสั่งซื้อไว้';
+
+  @override
+  String ordersCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ยกเลิกคำสั่งซื้อแล้ว $count รายการ',
+      one: 'ยกเลิกคำสั่งซื้อแล้ว',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get payAgainSucceeded => 'ส่งการชำระเงินแล้ว หน้านี้จะอัปเดตเมื่อยืนยันเสร็จ';
+
+  @override
+  String get payAgainSheetClosed => 'ยังไม่ได้ชำระเงิน คุณชำระได้อีกครั้งก่อนการจองหมดเวลา';
+
+  @override
+  String get orderNotPending => 'คำสั่งซื้อนี้ไม่ได้รอชำระเงินแล้ว ระบบอัปเดตข้อมูลให้แล้ว';
+
+  @override
+  String get paymentInProgress =>
+      'การชำระเงินของคุณกำลังดำเนินการอยู่ จึงยกเลิกคำสั่งซื้อไม่ได้ กรุณาตรวจสอบอีกครั้งในอีกสักครู่';
+
+  @override
+  String get reservationExpiredCancelled => 'การจองหมดเวลาและคำสั่งซื้อถูกยกเลิกแล้ว';
 }

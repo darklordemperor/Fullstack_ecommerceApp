@@ -541,4 +541,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String inventoryDelta(String delta) {
     return 'Available stock change $delta';
   }
+
+  @override
+  String get unpaidOrderTitle => 'Complete your payment';
+
+  @override
+  String get unpaidOrderBody =>
+      'Pay before the stock reservation expires, or cancel to release the items.';
+
+  @override
+  String get payAgainButton => 'Pay now';
+
+  @override
+  String get cancelOrderButton => 'Cancel order';
+
+  @override
+  String get cancelOrderConfirmTitle => 'Cancel this order?';
+
+  @override
+  String get cancelOrderConfirmBody =>
+      'The reserved items go back on sale and any coupon you used is returned.';
+
+  @override
+  String cancelOrderConfirmMultiple(int count) {
+    return 'This checkout created $count orders from different shops. All of them will be cancelled.';
+  }
+
+  @override
+  String get cancelOrderKeep => 'Keep order';
+
+  @override
+  String ordersCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders cancelled',
+      one: 'Order cancelled',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get payAgainSucceeded => 'Payment submitted. This page updates when it is confirmed.';
+
+  @override
+  String get payAgainSheetClosed =>
+      'Payment not completed. You can pay again before the reservation expires.';
+
+  @override
+  String get orderNotPending => 'This order is no longer awaiting payment. It has been refreshed.';
+
+  @override
+  String get paymentInProgress =>
+      'Your payment is already being processed, so the order cannot be cancelled. Check again shortly.';
+
+  @override
+  String get reservationExpiredCancelled => 'The reservation expired and the order was cancelled.';
 }

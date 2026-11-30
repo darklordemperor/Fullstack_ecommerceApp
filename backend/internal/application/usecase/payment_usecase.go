@@ -43,7 +43,17 @@ type PaymentUsecase struct {
 	inventory      *StockReservationUsecase
 	events         domain.PaymentWebhookEventRepository
 	refunds        RefundEventReconciler
+	orderCheckouts domain.CheckoutStatusRepository
 	eventRetention time.Duration
+}
+
+// WithOrderCheckouts enables the customer's per-order cancel and pay-again
+// actions, which find the checkout that created an owned order.
+func (u *PaymentUsecase) WithOrderCheckouts(
+	orderCheckouts domain.CheckoutStatusRepository,
+) *PaymentUsecase {
+	u.orderCheckouts = orderCheckouts
+	return u
 }
 
 func (u *PaymentUsecase) WithInventoryReconciliation(
@@ -110,6 +120,94 @@ func (u *PaymentUsecase) Prepare(
 	if checkout == nil {
 		return nil, ErrPaymentNotFound
 	}
+	return u.prepare(ctx, checkout)
+}
+
+// PrepareOrder returns the payment session of the unpaid checkout that
+// created an owned order, so a customer who closed the payment sheet can pay
+// again before the stock reservation expires. One checkout can create one
+// order per seller; paying covers all of them.
+func (u *PaymentUsecase) PrepareOrder(
+	ctx context.Context,
+	userID, orderID model.ID,
+) (*PaymentSession, error) {
+	checkout, err := u.orderCheckout(ctx, userID, orderID)
+	if err != nil {
+		return nil, err
+	}
+	if checkout.PaymentStatus != model.PaymentStatusPending {
+		return nil, domain.ErrOrderNotPending
+	}
+	return u.prepare(ctx, checkout)
+}
+
+// CancelOrder cancels the unpaid checkout that created an owned order and
+// returns the IDs of every order it cancelled. The provider payment is
+// cancelled first, so a payment that is already processing is refused
+// instead of succeeding after the stock was released. Cancelling an order
+// that is already cancelled succeeds.
+func (u *PaymentUsecase) CancelOrder(
+	ctx context.Context,
+	userID, orderID model.ID,
+) ([]model.ID, error) {
+	if u.inventory == nil {
+		return nil, errors.New("order cancellation needs inventory reconciliation")
+	}
+	checkout, err := u.orderCheckout(ctx, userID, orderID)
+	if err != nil {
+		return nil, err
+	}
+	switch checkout.PaymentStatus {
+	case model.PaymentStatusFailed:
+		return checkout.OrderIDs, nil
+	case model.PaymentStatusPending:
+	default:
+		return nil, domain.ErrOrderNotPending
+	}
+	if checkout.PaymentReference != "" {
+		if err := u.gateway.CancelIntent(ctx, checkout.PaymentReference); err != nil {
+			return nil, err
+		}
+	}
+	cancelled, err := u.inventory.CancelCheckout(ctx, checkout.ID, "customer_cancelled")
+	if err != nil {
+		return nil, err
+	}
+	if !cancelled {
+		// Another request changed the checkout first: an expiry or a second
+		// cancel leaves it failed (fine); a confirmed payment does not.
+		latest, err := u.checkouts.FindByID(ctx, checkout.ID)
+		if err != nil {
+			return nil, err
+		}
+		if latest == nil || latest.PaymentStatus != model.PaymentStatusFailed {
+			return nil, domain.ErrOrderNotPending
+		}
+	}
+	return checkout.OrderIDs, nil
+}
+
+func (u *PaymentUsecase) orderCheckout(
+	ctx context.Context,
+	userID, orderID model.ID,
+) (*model.CheckoutRequest, error) {
+	if u.orderCheckouts == nil {
+		return nil, domain.ErrNotFound
+	}
+	checkout, err := u.orderCheckouts.FindByOrder(ctx, userID, orderID)
+	if err != nil {
+		return nil, err
+	}
+	if checkout == nil {
+		return nil, domain.ErrNotFound
+	}
+	return checkout, nil
+}
+
+func (u *PaymentUsecase) prepare(
+	ctx context.Context,
+	checkout *model.CheckoutRequest,
+) (*PaymentSession, error) {
 	if !checkout.ExpiresAt.IsZero() && !time.Now().UTC().Before(checkout.ExpiresAt) {
 		if u.inventory != nil {
 			if _, err := u.inventory.ExpireCheckout(
@@ -124,7 +222,7 @@ func (u *PaymentUsecase) Prepare(
 	}
 	if checkout.PaymentReference == "" {
 		intent, err := u.gateway.CreateIntent(
-			ctx, checkout.TotalSatang, checkout.ID.Hex(), idempotencyKey,
+			ctx, checkout.TotalSatang, checkout.ID.Hex(), checkout.Key,
 		)
 		if err != nil {
 			return nil, err

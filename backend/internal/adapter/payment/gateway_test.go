@@ -189,3 +189,57 @@ var (
 	_ domain.PaymentGateway = (*MockGateway)(nil)
 	_ domain.RefundGateway  = (*MockGateway)(nil)
 )
+
+func TestStripeGatewayCancelIntentFollowsTheIntentStatus(t *testing.T) {
+	tests := []struct {
+		status     stripe.PaymentIntentStatus
+		wantCancel bool
+		wantErr    error
+	}{
+		{status: stripe.PaymentIntentStatusRequiresPaymentMethod, wantCancel: true},
+		{status: stripe.PaymentIntentStatusRequiresAction, wantCancel: true},
+		{status: stripe.PaymentIntentStatusCanceled},
+		{status: stripe.PaymentIntentStatusProcessing, wantErr: domain.ErrPaymentInProgress},
+		{status: stripe.PaymentIntentStatusSucceeded, wantErr: domain.ErrPaymentInProgress},
+		{status: stripe.PaymentIntentStatusRequiresCapture, wantErr: domain.ErrPaymentInProgress},
+	}
+	for _, tt := range tests {
+		t.Run(string(tt.status), func(t *testing.T) {
+			gateway := NewStripeGateway("sk_test_unused", "pk_test_unused", "whsec_unused")
+			gateway.getIntent = func(_ context.Context, id string, _ *stripe.PaymentIntentRetrieveParams) (*stripe.PaymentIntent, error) {
+				if id != "pi_test_cancel" {
+					t.Fatalf("unexpected intent id %q", id)
+				}
+				return &stripe.PaymentIntent{ID: id, Status: tt.status}, nil
+			}
+			cancelled := false
+			gateway.cancelIntent = func(_ context.Context, id string, params *stripe.PaymentIntentCancelParams) (*stripe.PaymentIntent, error) {
+				if params.CancellationReason == nil ||
+					*params.CancellationReason != string(stripe.PaymentIntentCancellationReasonRequestedByCustomer) {
+					t.Fatalf("missing cancellation reason: %+v", params)
+				}
+				cancelled = true
+				return &stripe.PaymentIntent{ID: id, Status: stripe.PaymentIntentStatusCanceled}, nil
+			}
+
+			err := gateway.CancelIntent(context.Background(), "pi_test_cancel")
+			if !errors.Is(err, tt.wantErr) {
+				t.Fatalf("expected %v, got %v", tt.wantErr, err)
+			}
+			if cancelled != tt.wantCancel {
+				t.Fatalf("cancel called=%v, want %v", cancelled, tt.wantCancel)
+			}
+		})
+	}
+}
+
+func TestStripeGatewayCancelIntentWrapsProviderErrors(t *testing.T) {
+	gateway := NewStripeGateway("sk_test_unused", "pk_test_unused", "whsec_unused")
+	gateway.getIntent = func(context.Context, string, *stripe.PaymentIntentRetrieveParams) (*stripe.PaymentIntent, error) {
+		return nil, errors.New("provider unavailable")
+	}
+	err := gateway.CancelIntent(context.Background(), "pi_test")
+	if err == nil || err.Error() != "retrieve stripe payment intent: provider unavailable" {
+		t.Fatalf("unexpected wrapped error: %v", err)
+	}
+}

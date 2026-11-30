@@ -1028,6 +1028,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Available stock change {delta}'**
   String inventoryDelta(String delta);
+
+  /// No description provided for @unpaidOrderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your payment'**
+  String get unpaidOrderTitle;
+
+  /// No description provided for @unpaidOrderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay before the stock reservation expires, or cancel to release the items.'**
+  String get unpaidOrderBody;
+
+  /// No description provided for @payAgainButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay now'**
+  String get payAgainButton;
+
+  /// No description provided for @cancelOrderButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order'**
+  String get cancelOrderButton;
+
+  /// No description provided for @cancelOrderConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this order?'**
+  String get cancelOrderConfirmTitle;
+
+  /// No description provided for @cancelOrderConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The reserved items go back on sale and any coupon you used is returned.'**
+  String get cancelOrderConfirmBody;
+
+  /// Warning that cancelling one order cancels every order of its checkout
+  ///
+  /// In en, this message translates to:
+  /// **'This checkout created {count} orders from different shops. All of them will be cancelled.'**
+  String cancelOrderConfirmMultiple(int count);
+
+  /// No description provided for @cancelOrderKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep order'**
+  String get cancelOrderKeep;
+
+  /// Confirmation after the customer cancelled unpaid orders
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Order cancelled} other{{count} orders cancelled}}'**
+  String ordersCancelled(int count);
+
+  /// No description provided for @payAgainSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment submitted. This page updates when it is confirmed.'**
+  String get payAgainSucceeded;
+
+  /// No description provided for @payAgainSheetClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment not completed. You can pay again before the reservation expires.'**
+  String get payAgainSheetClosed;
+
+  /// No description provided for @orderNotPending.
+  ///
+  /// In en, this message translates to:
+  /// **'This order is no longer awaiting payment. It has been refreshed.'**
+  String get orderNotPending;
+
+  /// No description provided for @paymentInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment is already being processed, so the order cannot be cancelled. Check again shortly.'**
+  String get paymentInProgress;
+
+  /// No description provided for @reservationExpiredCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The reservation expired and the order was cancelled.'**
+  String get reservationExpiredCancelled;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

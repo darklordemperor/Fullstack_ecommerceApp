@@ -28,3 +28,8 @@ class StripePaymentPresenter implements PaymentPresenter {
     await Stripe.instance.presentPaymentSheet();
   }
 }
+
+/// Whether [error] means the customer closed the payment sheet without
+/// paying, which is a choice rather than a failure.
+bool isPaymentSheetCancelled(Object error) =>
+    error is StripeException && error.error.code == FailureCode.Canceled;

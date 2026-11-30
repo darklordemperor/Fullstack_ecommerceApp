@@ -26,6 +26,10 @@ func respondError(c *gin.Context, err error) {
 	case errors.Is(err, domain.ErrStockReservationExpired),
 		errors.Is(err, domain.ErrStockReservationState):
 		httpx.Error(c, http.StatusConflict, httpx.CodeConflict, err.Error())
+	case errors.Is(err, domain.ErrOrderNotPending):
+		httpx.Error(c, http.StatusConflict, httpx.CodeOrderNotPending, err.Error())
+	case errors.Is(err, domain.ErrPaymentInProgress):
+		httpx.Error(c, http.StatusConflict, httpx.CodePaymentInProgress, err.Error())
 	case errors.Is(err, domain.ErrInvalidCredentials),
 		errors.Is(err, domain.ErrInvalidRefreshToken):
 		httpx.Error(c, http.StatusUnauthorized, httpx.CodeUnauthorized, err.Error())

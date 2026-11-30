@@ -34,6 +34,10 @@ const (
 	// Account deletion refusals clients explain instead of a generic conflict.
 	CodeAccountHasOpenActivity = "account_has_open_activity"
 	CodeSellerAccountDeletion  = "seller_account_deletion"
+	// Unpaid-order refusals: the order already left pending payment, or the
+	// provider is processing a payment that can no longer be cancelled.
+	CodeOrderNotPending   = "order_not_pending"
+	CodePaymentInProgress = "payment_in_progress"
 )
 
 // Error writes a consistent single-message error response.

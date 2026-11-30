@@ -215,6 +215,17 @@ String _friendlyError(Object error) {
     if (data is Map && data['code'] == 'delivery_address_required') {
       return lookupAppLocalizations(Locale(AppLanguage.currentCode)).checkoutAddressRequired;
     }
+    if (data is Map && data['code'] == 'order_not_pending') {
+      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).orderNotPending;
+    }
+    if (data is Map && data['code'] == 'payment_in_progress') {
+      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).paymentInProgress;
+    }
+    if (response.statusCode == 409 &&
+        data is Map &&
+        data['error'] == 'checkout inventory reservation has expired') {
+      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).reservationExpiredCancelled;
+    }
   }
   final text = error.toString().toLowerCase();
   if (text.contains('401') || text.contains('unauthorized')) {

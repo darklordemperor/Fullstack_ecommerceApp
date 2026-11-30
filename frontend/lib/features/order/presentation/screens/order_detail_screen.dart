@@ -8,6 +8,7 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/checkout_reservation_status_card.dart';
+import 'package:ecommerce_frontend/features/order/presentation/widgets/unpaid_order_actions_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -117,6 +118,8 @@ class OrderDetailScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+                if (value.status == 'pending_payment' && value.paymentStatus == 'pending')
+                  UnpaidOrderActionsCard(orderId: id),
                 CheckoutReservationStatusCard(orderId: id),
                 AppSpace.gapSm,
                 for (final (index, item) in value.items.indexed)

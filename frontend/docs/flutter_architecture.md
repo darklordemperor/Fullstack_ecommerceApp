@@ -28,7 +28,9 @@ lib/
 
 The `privacy` feature owns consents, the policy screen and the personal-data
 export; it shares the export through `core/share/file_share.dart`, whose
-gateway provider tests replace with a fake.
+gateway provider tests replace with a fake. The `order` feature owns pay-again
+and cancel for unpaid orders (`UnpaidOrderActions`); it reuses the checkout
+feature's payment presenter and the cart repository's mock confirmation.
 
 Features that contain only UI composition, such as `home` and `profile`, may
 start with only a `presentation` layer. Add `domain` or `data` only when the
@@ -105,7 +107,7 @@ flutter test --exclude-tags integration
 flutter test --tags integration --exclude-tags real-backend
 ~~~
 
-The latest full local `flutter test` run (2026-11-30) passed 235 tests, plus the
+The latest full local `flutter test` run (2026-11-30) passed 265 tests, plus the
 deterministic journey. Layout checks include 24 product/cart/catalog scenarios,
 84 remaining-screen scenarios, a contrast check and localized stock errors.
 Native API 36 Android verification separately passed English auth and Thai

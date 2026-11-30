@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
+import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
+import 'package:ecommerce_frontend/features/checkout/data/payment_presenter.dart';
 import 'package:ecommerce_frontend/features/order/data/repositories/order_repository_impl.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
@@ -61,4 +63,65 @@ Future<CheckoutInventoryStatus> customerCheckoutStatus(Ref ref, String orderId) 
 
 bool _isActive(OrderModel order) {
   return order.status != 'delivered' && order.status != 'cancelled' && order.status != 'refunded';
+}
+
+enum UnpaidOrderAction { payAgain, cancel }
+
+/// Outcome of paying again for an unpaid order.
+enum PayAgainResult { paid, sheetClosed }
+
+/// Pay-again and cancel for one unpaid order. Both act on every order of the
+/// checkout that created it. The running action disables both buttons;
+/// failures are rethrown for the screen to explain.
+@riverpod
+class UnpaidOrderActions extends _$UnpaidOrderActions {
+  @override
+  UnpaidOrderAction? build(String orderId) => null;
+
+  Future<PayAgainResult> payAgain() async {
+    state = UnpaidOrderAction.payAgain;
+    // The order can turn paid and remove the screen's actions while the
+    // payment sheet is open; keep this provider alive until the action ends.
+    final link = ref.keepAlive();
+    try {
+      final session = await ref.read(orderRepositoryProvider).retryPayment(orderId);
+      try {
+        await ref.read(paymentPresenterProvider).present(session);
+      } on Exception catch (error) {
+        if (isPaymentSheetCancelled(error)) return PayAgainResult.sheetClosed;
+        rethrow;
+      }
+      if (session.isMock) {
+        await ref.read(cartRepositoryProvider).confirmMockPayment(session.reference);
+      }
+      return PayAgainResult.paid;
+    } finally {
+      _finish();
+      link.close();
+    }
+  }
+
+  /// Returns how many orders the cancel covered.
+  Future<int> cancel() async {
+    state = UnpaidOrderAction.cancel;
+    final link = ref.keepAlive();
+    try {
+      final cancelled = await ref.read(orderRepositoryProvider).cancel(orderId);
+      return cancelled.length;
+    } finally {
+      _finish();
+      link.close();
+    }
+  }
+
+  // Every outcome, including a refusal because the order changed meanwhile,
+  // leaves the orders to reload from the server.
+  void _finish() {
+    if (!ref.mounted) return;
+    ref
+      ..invalidate(customerOrdersProvider)
+      ..invalidate(customerOrderProvider)
+      ..invalidate(customerCheckoutStatusProvider);
+    state = null;
+  }
 }

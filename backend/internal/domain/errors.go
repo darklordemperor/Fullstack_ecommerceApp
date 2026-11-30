@@ -61,6 +61,12 @@ var (
 	ErrIdempotencyConflict     = errors.New("idempotency key was already used for a different checkout")
 	ErrStockReservationExpired = errors.New("checkout inventory reservation has expired")
 	ErrStockReservationState   = errors.New("checkout inventory reservation state changed")
+	// ErrOrderNotPending refuses cancel or pay-again for an order that is no
+	// longer awaiting payment (paid, cancelled or expired).
+	ErrOrderNotPending = errors.New("order is no longer awaiting payment")
+	// ErrPaymentInProgress refuses a cancel while the provider is processing
+	// or has completed the payment; its webhook decides the order.
+	ErrPaymentInProgress = errors.New("payment is already being processed")
 
 	// Growth
 	ErrReviewNotVerified         = errors.New("only customers with a delivered purchase can review this product")

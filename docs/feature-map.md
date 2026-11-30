@@ -181,7 +181,7 @@ This groups the registered surface without replacing request/response schemas.
 | Admin | `POST /users/seller-approve/{id}` | Additional seller approval route |
 | Authenticated | `GET /cart`; `POST /cart/add`; `PUT /cart/update`; `DELETE /cart/remove/{product_id}`, `/cart/clear` | Cart |
 | Authenticated | `POST /cart/checkout`, `/cart/buy-now` | Stock reservation, orders and payment session |
-| Authenticated owner | `GET /orders`, `/orders/{id}`, `/orders/{id}/checkout-status`; `POST /orders/{id}/refund-requests`; `GET /refund-requests` | Orders, holds and refunds |
+| Authenticated owner | `GET /orders`, `/orders/{id}`, `/orders/{id}/checkout-status`; `POST /orders/{id}/payment`, `/orders/{id}/cancel`, `/orders/{id}/refund-requests`; `GET /refund-requests` | Orders, holds, pay-again/cancel of unpaid checkouts, refunds |
 | Authenticated | `GET /wishlist`, `/wishlist/{product_id}`; `PUT`, `DELETE /wishlist/{product_id}`; `GET /recently-viewed`; `PUT /recently-viewed/{product_id}` | Engagement |
 | Authenticated | `POST /promotions/quote`, `/promotions/stack-quote` | Server-priced promotion quotes |
 | Authenticated | `GET /notifications`; `PUT /notifications/read-all`, `/notifications/{id}/read` | Inbox |
@@ -240,7 +240,10 @@ contracts are owned by the handlers and `httpx/response.go`.
 6. Verified provider events reconcile orders, coupons, stock and sales. Durable
    event receipts prevent repeated application. Reservation commit has zero
    stock delta because available stock was reduced at reservation time.
-7. Failed/expired unpaid holds release stock. `expires_at` drives business
+7. Failed, expired or customer-cancelled unpaid holds release stock through one
+   path (`POST /orders/{id}/cancel` cancels the whole checkout; a Stripe intent
+   that is processing or paid refuses it). `POST /orders/{id}/payment` returns
+   the existing session to pay again. `expires_at` drives business
    recovery; only terminal records receive `purge_at` for TTL audit cleanup.
 8. Seller fulfillment permits `paid -> processing -> shipped -> delivered`;
    shipment requires carrier and tracking number. Customer notifications are
