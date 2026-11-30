@@ -143,8 +143,9 @@ tests plus the journey. Delivery through a real SMTP provider is not verified.
 
 Local `main` holds seven implementation commits and three UI/documentation
 commits ending at `e4a95ff`, then `9d2bb04` (Android shopping verification and
-UI fixes) and `96c0be3` (password change and customer address book). As of
-2026-11-30 these are not pushed; check `git status` and
+UI fixes), `96c0be3` (password change and customer address book) and `b9f2c9c`
+(emailed password reset and email verification). As of 2026-11-30 these are
+not pushed; check `git status` and
 `git log origin/main..main` for later local work. The original 443-path
 inventory is historical, not a current dirty-file count.
 A request to edit or document the project does not authorize additional commits,

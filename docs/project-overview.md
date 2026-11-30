@@ -4,7 +4,8 @@ Verified local snapshot: **2026-11-07 (Asia/Bangkok)**, with the password-change
 and address-book update verified on **2026-11-30**.
 Repository: `C:/projects/Fullstack_ecommerceApp`.
 Branch: `main`. Latest local commits: `9d2bb04` (Android shopping verification and
-UI fixes) and `96c0be3` (password change and address book); not pushed.
+UI fixes), `96c0be3` (password change and address book) and `b9f2c9c` (emailed
+password reset and email verification); not pushed.
 
 This guide records the implemented project and previously recorded local checks.
 The documentation review on 2026-11-07 inspected current source; the earlier
@@ -245,7 +246,7 @@ legacy-address checkout path, which has no native evidence yet), Angular suites
 
 ### Emailed codes: password reset and email verification — 2026-11-30
 
-Uncommitted at the time of writing. Customers can reset a forgotten password
+Committed as `b9f2c9c` on top of `96c0be3`. Customers can reset a forgotten password
 and verify their email with 6-digit emailed codes; seller applications require
 a verified email.
 

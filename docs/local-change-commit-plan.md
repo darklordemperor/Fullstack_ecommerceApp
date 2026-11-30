@@ -619,7 +619,7 @@ confirmed that registration fields fit and the submit action is reachable by
 scrolling. Temporary preview services were stopped after verification. No push
 or remote CI run was performed.
 
-## Account and address-book commits - 2026-11-30
+## Account, address-book and email-code commits - 2026-11-30
 
 The user approved two local commits on `main`. Thirteen files contained both the
 pending Android follow-up below and the new work, so the Android-only version of
@@ -630,6 +630,7 @@ temporary worktree before `main` was moved to it.
 | --- | --- | --- |
 | `9d2bb04` | The Android verification follow-up described in the next section | Separate worktree: `dart analyze` clean; 204 tests plus the deterministic journey passed |
 | `96c0be3` | Customer password policy and change, address book API/migration v17, checkout `address_id` and order snapshot, Flutter address and change-password screens, OpenAPI and docs | Go unit and disposable MongoDB integration suites; `dart analyze` clean; 225 Flutter tests plus the journey |
+| `b9f2c9c` | Emailed password reset and email verification (SMTP adapter, account codes, migration v18), Flutter forgot-password and verify-email screens, seller-application gate, docs and the Git-state refresh | Go unit (including an in-process SMTP server) and disposable MongoDB integration suites; `dart analyze` clean; 235 Flutter tests plus the journey |
 
 No push or remote CI run was performed.
 

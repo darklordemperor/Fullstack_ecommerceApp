@@ -3,7 +3,8 @@
 Source review: **2026-11-07 (Asia/Bangkok)**, local checkout on `main` at
 `e4a95ff` with the then-uncommitted Android shopping changes (since committed as
 `9d2bb04`). Updated **2026-11-30** for the password change and address book
-(`96c0be3`): accounts, address book, routes, HTTP surface, checkout and migrations.
+(`96c0be3`) and for emailed reset/verification codes (`b9f2c9c`): accounts,
+address book, routes, HTTP surface, checkout, configuration and migrations.
 This is a source inventory, not a new runtime or production verification report.
 The [project overview](project-overview.md) retains earlier local test results;
 the [README](../README.md) contains startup commands.
