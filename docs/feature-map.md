@@ -181,6 +181,8 @@ This groups the registered surface without replacing request/response schemas.
 | Admin | `POST /users/seller-approve/{id}` | Additional seller approval route |
 | Authenticated | `GET /cart`; `POST /cart/add`; `PUT /cart/update`; `DELETE /cart/remove/{product_id}`, `/cart/clear` | Cart |
 | Authenticated | `POST /cart/checkout`, `/cart/buy-now` | Stock reservation, orders and payment session |
+| Authenticated | `POST /cart/shipping-quote` | Per-shop delivery charges for selected lines |
+| Authenticated | `POST /users/me/profile-image`; approved seller `POST /seller/images` (multipart `file`) | Image uploads stored outside MongoDB |
 | Authenticated owner | `GET /orders`, `/orders/{id}`, `/orders/{id}/checkout-status`; `POST /orders/{id}/payment`, `/orders/{id}/cancel`, `/orders/{id}/refund-requests`; `GET /refund-requests` | Orders, holds, pay-again/cancel of unpaid checkouts, refunds |
 | Authenticated | `GET /wishlist`, `/wishlist/{product_id}`; `PUT`, `DELETE /wishlist/{product_id}`; `GET /recently-viewed`; `PUT /recently-viewed/{product_id}` | Engagement |
 | Authenticated | `POST /promotions/quote`, `/promotions/stack-quote` | Server-priced promotion quotes |
@@ -274,6 +276,7 @@ which versions an arbitrary running database has applied.
 | `users`, `refresh_tokens` | Accounts, approval/ban state, embedded address book, email verification, privacy-policy and marketing consents, deletion marker and hashed refresh records |
 | `account_codes` | Emailed one-time code HMACs with attempt counts and expiry |
 | `products`, `product_sales_projection_events` | Catalog/variants/counters and sales projection deduplication |
+| Media storage (S3 bucket or local `/media`) | Uploaded product and profile images, `<hash>.jpg` plus `-thumb.jpg`; documents keep references only |
 | `carts`, `checkout_requests`, `orders` | Cart lines, durable checkout/idempotency/payment state and seller-grouped orders |
 | `stock_reservations`, `inventory_movements` | Stock hold lifecycle and immutable reserve/release/commit history |
 | `payment_webhook_events` | Durable provider event receipts |
@@ -341,7 +344,7 @@ Firebase hooks in source likewise do not establish external execution/activation
 | Angular colocated `.spec.ts` and `e2e/` | Unit coverage, intercepted browser smoke and opt-in real-backend admin journey |
 
 The backend workflow configures format/vet/build, vulnerability scan, race and
-coverage tests, and MongoDB integration; lint is advisory. Flutter CI configures
+coverage tests, MongoDB integration and blocking golangci-lint v2. Flutter CI configures
 package-root `dart analyze`, runner contract checks, unit/widget/deterministic
 journeys, and API 35 English auth followed by Thai shopping at 200% font scale.
 Its Bash runner restores emulator settings; the workflow captures backend logs,

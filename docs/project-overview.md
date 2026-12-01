@@ -348,6 +348,245 @@ cover all four paths, including a late success webhook still paying the order;
 the integration suite passed with the mock provider, whose cancel is a no-op,
 so a real Stripe expiry cancel is not verified.
 
+### Image storage outside MongoDB — 2026-12-01
+
+Product photos and profile photos were base64 data URLs inside documents (and
+copied into cart, order and checkout snapshots). They are now files:
+`POST /seller/images` (approved sellers) and `POST /users/me/profile-image`
+take a multipart `file` (JPEG, PNG or WebP, at most 10 MB and 40 megapixels).
+The API re-encodes it as JPEG, which drops metadata such as GPS location,
+at most 1600 px plus a 400 px `-thumb.jpg`, under a content-hash key, and
+returns the references. Products and profiles store only references; new
+data URLs are refused (`inline_image_not_allowed`), while an inline value a
+record already holds may be resent until the startup backfill moves it.
+
+Storage is a port with two adapters: S3-compatible (AWS S3, Cloudflare R2,
+MinIO; required in production with an HTTPS `MEDIA_PUBLIC_BASE_URL`) and local
+disk for development, served by the API at `/media/` with immutable caching
+and no folder listings. Local references are API-relative, so Flutter and the
+Angular dashboard resolve them against the API origin they use; small image
+slots load the thumbnail. A startup backfill (`MEDIA_BACKFILL`) moves existing
+data URLs from products, users, carts, orders and checkout receipts, replacing
+each copy atomically; undecodable values are left in place and logged.
+Registration no longer carries a photo: Flutter uploads it right after the new
+session exists and keeps the account if that upload fails.
+
+| Area | Result and scope |
+| --- | --- |
+| Go | Processor (resize, transparency, EXIF/GPS removal, unsupported data, decompression-bomb header), local store (paths, traversal), upload/profile/backfill usecases, inline checks for products, profiles and registration, production config |
+| MongoDB integration | Full suite passed, including upload, serving headers, folder 404, size/type/role refusals, product references, inline refusal, profile photo, and the backfill across all five collections (idempotent) |
+| S3 | Upload stored as JPEG objects in an `adobe/s3mock:4.10.0` bucket (MinIO images are no longer published) |
+| Docker | Image builds; the non-root API creates `/app/data/media` and starts healthy |
+| Flutter / Angular | `dart analyze` clean; Flutter tests plus journey; media URL resolution, multipart upload, registration photo upload and failure; Angular architecture, types and 55 tests |
+
+Not verified: a real AWS/R2 bucket, a CDN, native Android photo picking, and
+orphaned uploads (a photo picked but never saved stays stored; no cleanup job).
+
+### Shop shipping fees — 2026-12-01
+
+Each shop can set, on its storefront profile, `shipping_fee_satang` (charged
+once per order from that shop, up to 1,000 baht) and
+`free_shipping_min_satang` (orders whose merchandise subtotal before
+discounts reaches it ship free). Both default to 0, so shops that set nothing
+keep shipping free and existing totals are unchanged. Checkout adds the fee
+to each seller order after coupons (coupons never discount shipping), stores
+it in `shipping_cost_satang`, and includes it in the payment amount; refunds of
+the order total therefore include it. `POST /cart/shipping-quote` quotes the
+charges per shop for the selected lines, and Flutter shows them as the
+checkout Shipping line (Calculating…, Free or the amount) and on order details;
+the storefront editor has the two fields. A failure to read shop rates fails
+the checkout instead of guessing a fee.
+
+| Area | Result and scope |
+| --- | --- |
+| Go | Fee rule, two-shop checkout (fee, free shop, payment total), threshold, rate read failure, quote grouping and refusals, profile bounds |
+| MongoDB integration | Full suite passed, including rate update and bounds, quote, a charged and paid order, and a free order over the threshold |
+| OpenAPI | YAML parsed and every `$ref` resolved |
+| Flutter | `dart analyze` clean; quote key, parsing, checkout total and Free shipping widget tests |
+
+Not verified natively on Android; the Thai copy of the new labels was not
+checked at 200% text on a device.
+
+### Seller delivery details and the customer order timeline — 2026-12-01
+
+Seller order cards now show who to ship to (recipient, phone and the address
+snapshot) with a button that copies them for a shipping label. Orders record
+`paid_at`, `processing_at`, `cancelled_at` and `refunded_at` alongside the
+existing `shipped_at`/`delivered_at`, and the customer's order details show a
+timeline: placed → payment confirmed → preparing → shipped (with carrier,
+tracking number and a copy button) → delivered, or placed → cancelled, with a
+refund appended to the stages reached. Orders placed before these times were
+recorded still show the stages they reached, without times.
+
+Writing the timeline exposed a bug in the unpaid-order card: the cancel dialog
+read the checkout's order count from a provider only another card loaded, so
+the "all orders of this checkout" warning could disappear; the card now
+watches it.
+
+| Area | Result and scope |
+| --- | --- |
+| MongoDB integration | Full app suite passed, including paid → processing → shipped → delivered times in order, the seller's recipient snapshot, and cancelled_at without paid_at |
+| Flutter | `dart analyze` clean; timeline stages (unpaid, shipped, legacy, cancelled, refunded), tracking copy and recipient copy widget tests; full suite and journey |
+
+Push notifications for status changes were not added; order screens still
+poll.
+
+### Flutter copy in ARB files — 2026-12-01
+
+The remaining inline `tr(ref, en, th)` copy (198 call sites) moved to the
+English and Thai ARB files and is read through `context.l10n`; the `tr` helper
+is gone. Both files hold the same 427 messages (170 before), and
+`test/l10n_parity_test.dart` fails when a message exists in one language only
+or carries a leftover Dart escape. `dart analyze` clean; full Flutter suite and
+journey passed. The Thai wording of the moved messages was carried over, not
+reviewed by a native speaker.
+
+### Flutter gate debt and typed routes — 2026-12-01
+
+The building-flutter-apps gate findings named in the backlog were cleared:
+private widget classes (37) are public (`@visibleForTesting` where
+file-internal), bare `mounted` checks (12) use `context.mounted`, hard-coded
+copy moved to ARB, and every page is now a typed `go_router_builder` route. The
+remaining sixteen `GoRoute(path: '/…')` entries became route classes beside the
+marketplace routes, with the same paths and query names (`/checkout?productId=…`
+and `cartLineIds=…`), so links and tests keep working. Screens navigate with
+`SomeRoute(...).go/push(context)`; the back button opens a typed route when
+there is nothing to pop, and it pops the local, then the root navigator before falling back. The one
+location-string navigation left is `continueAfterSignIn`, which opens the
+validated `next` target after sign-in. Inline currency formatting uses
+`num.asCurrency(locale)`, and the login form no longer uses a shrink-wrapped
+`ListView`.
+
+The rest of the gate debt was then cleared too; the gate reports 0 findings
+over every hand-written file in `frontend/lib` (checked with both `/` and `\`
+paths, since the editor hook passes Windows paths):
+
+- **SnackBars (49).** Widgets no longer call `ScaffoldMessenger.of`. They use
+  `appMessengerProvider` (`core/feedback/app_messenger.dart`): `show(context, …)`,
+  or `of(context)` captured before an `await` for `show`/`clear`.
+- **Prop drilling (39).** Widgets take plain values, callbacks, controllers or
+  child widgets instead of entities. Examples: `ProductCard`, `CartItemCard`,
+  `CheckoutLineTile`, `SupportTicketCard` (with `SupportMessageBubble`
+  children), `ShopVoucherCard` and `CatalogPagination` take fields;
+  `CartShopSection`, `CheckoutProductSection`, `SellerProductRail` and
+  `SellerVoucherSection` take the child widgets their parent builds;
+  `SellerAnalyticsTab`, `SellerStorefrontContent` and `SellerProfileHeader`
+  watch their provider themselves; `SellerVariantEditor` takes the draft's six
+  `TextEditingController`s; checkout coupons take an `onApply(seller, platform)`
+  callback and the cart lines are recomputed from `cartProvider` when the order
+  is placed. `AppBackButton` takes an `onNothingToPop` callback (home by
+  default) and `AppProductImage` always covers its box (no caller passed `fit`).
+- **Build helper.** `ProductDetailScreen._buildProduct` became
+  `ProductDetailBody`, with a stateful `ProductImageGallery` owning the photo
+  page; the screen keeps the option and quantity choice.
+- **Storage (6).** `core/storage/session_token_datasource.dart`
+  (`SessionTokenDatasource`, `StorageKeys`) is the only secure-storage user;
+  the auth notifier and the Dio interceptor go through it.
+  `core/storage/app_settings_local_datasource.dart` holds the
+  SharedPreferences settings repository; `app_settings.dart` re-exports it and
+  the state/interface moved to `app_settings_repository.dart`.
+
+| Area | Result and scope |
+| --- | --- |
+| Flutter | `dart analyze` clean; 287 tests (typed route locations included) and the deterministic journey |
+| Backend / Angular (unchanged by this) | gofmt, vet, unit tests and golangci-lint (0 issues); Angular architecture, types, 55 tests and build |
+
+Native Android was rerun on this state with `scripts/test-real-backend-android.sh`
+against the disposable fixture, on a cold-booted API 36 emulator: English auth
+passed, and the Thai shopping journey at font scale 2.0 passed (registration
+with policy consent and native keyboard, cart update, stock rejection with no
+order, one paid order at the exact total, history, login/logout). Font scale
+and IME settings were restored (1.0 / 0); the fixture and the emulator were
+removed. Checkout still ran with the mock payment provider only.
+
+### Backend lint, list paging and per-account auth limits — 2026-12-01
+
+**Lint.** `backend/.golangci.yml` is a golangci-lint v2 config. The workflow
+uses `golangci-lint-action@v8` with v2.15.0, whose release is built with a Go
+that reads go 1.26 modules (the v1 binary failed on them). Locally v2.15.0
+reports 0 issues (six findings were fixed: two ineffective assignments, a
+redundant selector and three unused functions or variables), so the job is now
+blocking. It has not run remotely yet; a remote failure would block the
+backend workflow.
+
+**Paging.** Eight lists that returned every record now return one page:
+`GET /orders`, `/seller/orders`, `/seller/products`, `/support/tickets`,
+`/refund-requests`, `/admin/users`, `/admin/products` and `/admin/orders`.
+They take optional `page` and `limit` (default and maximum 100), sort newest
+first with `_id` as a tie-breaker, and keep `data` as the array clients already
+read, adding `meta` (page, limit, total, total_pages, has_next, has_previous)
+beside it. Exports, account deletion and statistics still read every record
+through the unpaged repository methods.
+
+**Per-account limit.** Sign-in, registration, password reset and email
+verification are limited per email (lower-cased) or, on the signed-in
+verification endpoints, per user, across all client IPs, on top of the per-IP
+limit: 10 at once, then 20 per hour (`AUTH_ACCOUNT_RATE_LIMIT_BURST`,
+`AUTH_ACCOUNT_RATE_LIMIT_PER_HOUR`; 0 disables). Over the limit the API answers
+429 `rate_limited` with `Retry-After`, the same way whether or not the account
+exists, so `POST /auth/password/forgot` still reveals nothing.
+
+| Area | Result and scope |
+| --- | --- |
+| Go | Page clamping and meta; per-account keying (normalized email, signed-in user, no key), body restored for the handler, Retry-After, slow buckets kept until refilled; `go vet`, gofmt, golangci-lint v2.15.0 0 issues |
+| MongoDB integration | Full suite passed, including two-page seller products without repeats, capped limit, every paged endpoint's `meta`, and a 429 on login then forgot-password for the same email in different letter case |
+| OpenAPI | `ListPage`/`ListLimit` parameters and `AccountRateLimited` response; YAML parsed and all 394 `$ref`s resolved |
+
+**Client paging (added after).** Both clients now read `meta`:
+
+- Flutter requests 20 records a page (`ApiConstants.listPageSize`) on all eight
+  lists. Repositories return a `PagedList<T>` (`core/paging/paged_list.dart`,
+  parsed by `apiPagedList`). The providers are notifiers with the
+  `PagedListNotifier` mixin, so each list ends in an `AppLoadMoreFooter` with
+  Load more, a spinner, and Try again after a failed page; the items already
+  loaded stay. Repeats across pages are dropped by id, and a page that arrives
+  after a refresh is discarded. The background refreshes of active orders and
+  processing refunds re-fetch every loaded page instead of dropping back to
+  page 1. Pull to refresh and mutations still start again from page 1. The
+  admin search box filters only the loaded pages; when nothing matches, the
+  Load more button stays available.
+- Angular's admin users and products tabs page 50 at a time with Previous/Next
+  (`loadUsers`, `loadProducts`), like the orders tab. The users and products
+  KPI totals come from `meta.total`; the active and low-stock counts beside
+  them now say "on this page".
+- A response without `meta` (an older API) is read as one complete page.
+
+| Area | Result and scope |
+| --- | --- |
+| Flutter | `dart analyze` clean, gate 0 findings, 296 tests (meta parsing, de-duplication, load more, failed page and retry, a late page after a refresh, reloading the loaded pages, the orders screen's Load more) and the journey |
+| Angular | architecture, types, 57 tests (page/limit params, meta-based totals, `loadUsers`/`loadProducts` success and failure), build and mocked Playwright e2e |
+| Native Android | English auth and Thai shopping at font scale 2.0 against the disposable real API, cold-booted API 36 emulator; order history now reads the paged endpoint |
+
+No list in the fixture has more than one page, so Load more has only been
+exercised against test doubles, never the real API.
+
+**Shared limits through Redis (added after).** With `RATE_LIMIT_REDIS_URL` set,
+the per-IP and per-account limiters draw from token buckets in Redis
+(`internal/adapter/redisratelimit`), so every API instance shares one bucket
+per client and per account and adding instances does not multiply the limit.
+Without it the buckets stay in memory per instance, as before.
+
+- A Lua script refills and takes a token atomically, using Redis `TIME` so
+  instance clocks do not matter. Keys are `ratelimit:` plus a SHA-256 hash of
+  the limiter name and IP or email, so Redis holds no addresses or emails, and
+  each key expires once a full refill would have topped it up.
+- A Redis call gets 150 ms. On an error or timeout the request is checked
+  against the instance's own buckets instead and a warning is logged at most
+  once a minute, so an outage degrades to per-instance limits rather than
+  failing or waving traffic through. A malformed URL stops startup; an
+  unreachable server at startup is only logged. The client closes on shutdown.
+
+| Area | Result and scope |
+| --- | --- |
+| Go unit | Shared store decides, namespacing by limiter, fallback on errors, nil store stays local, per-account middleware through the shared store; key hashing, TTL, bad URL, unreachable server |
+| Redis integration (`redis:7.4-alpine`) | Burst, refill, separate clients, TTL, no IPs in keys; two clients share one bucket |
+| App integration | Two API instances on one database and Redis: one wrong login on each spends the shared burst, then both answer 429; with Redis unreachable the API starts and limits per instance |
+| Checks | gofmt, vet, unit and full integration suites, `go test -race` for the HTTP, Redis and app packages in `golang:1.26.11`, golangci-lint 0 issues, govulncheck nothing reachable |
+
+The integration Compose file, `scripts/test-integration.ps1` and the CI
+integration step now start Redis on port 6380 (`RATE_LIMIT_TEST_REDIS_URL`).
+A managed or clustered Redis in a real deployment has not been tried.
+
 ### Responsive UI verification
 
 The UI pass improves color contrast, touch targets, desktop product layout,

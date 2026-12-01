@@ -252,3 +252,25 @@ full Thai shopping journey at font scale 2.0 on the API 35 emulator, uploading
 the `android-shopping-evidence` artifact. Backend and Angular last ran, and
 passed, at `8af891e`; `8f43aae` changed only the frontend workflow and this
 record. This is the first green remote run of the Android journey.
+
+## Rerun after the uncommitted Flutter refactors — 2026-12-01
+
+The working tree adds uploaded images, per-shop shipping on checkout, the order
+timeline, ARB-only copy and the Flutter gate refactors (messenger provider,
+leaf-value widgets, `ProductDetailBody`, storage datasources). The exact
+`scripts/test-real-backend-android.sh` runner was run against the rebuilt
+disposable fixture on a cold-booted API 36 Pixel 10 Pro XL emulator (no
+snapshot, 4096 MB), with `JAVA_TOOL_OPTIONS` moving Java's socket directory:
+
+- English native authentication: passed.
+- Thai shopping journey at font scale 2.0: passed — registration with policy
+  consent and native keyboard, cart update to quantity 2, stock rejection with
+  no order and the cart kept, one paid order with the exact total and items,
+  order history, new-account login and logout. No harness change was needed.
+- Evidence (logs, `result.json`, four screenshots) was written to a local
+  temporary directory, not committed. Settings ended at font scale 1.0 and IME
+  setting 0; the fixture volumes and the task-started emulator were removed.
+
+Still without native evidence: image upload from the device, a non-zero shop
+shipping fee (fixture shops use the free default), address-book checkout,
+emailed codes, account deletion and unpaid-order pay-again/cancel.

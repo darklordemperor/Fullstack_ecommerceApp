@@ -40,6 +40,8 @@ Flutter uses `lib/features/<feature>/{data,domain,presentation}`:
 - `domain/entities`, `domain/repositories`, and optional `domain/usecases` hold
   feature contracts. `data/repositories` implements HTTP access.
 - `presentation/providers`, `screens`, and `widgets` own feature state/UI.
+- Every page is a typed route (`core/router/marketplace_routes.dart`);
+  navigate with route classes, never location strings.
 - All providers use Riverpod annotations/code generation. Keep `.g.dart` outputs
   with their source; typed marketplace routes also have generated output.
 - HTTP uses the shared Dio and `apiPayload<T>`; widgets dispatch provider actions.
@@ -99,6 +101,19 @@ product and seller detail links.
   before releasing stock; once the provider is processing or has completed it,
   cancel is refused (409 `payment_in_progress`) and expiry waits for the
   webhook. Pay-again reuses the checkout's intent.
+- Shipping is a per-shop fee per order (free from an optional threshold),
+  added after coupons and included in the payment amount. Defaults are 0.
+- Images are stored through the ImageStore port (S3 in production, local
+  `/media` in development); documents keep references only. Never accept new
+  base64 data URLs, and keep the backfill idempotent.
+- Customer, seller and admin lists are paged (`page`, `limit` default/max
+  100): `data` stays the array older clients read and `meta` sits beside it.
+  Flutter reads them through `PagedList`/`PagedListNotifier` (Load more) and
+  Angular admin users/products through Previous/Next; keep both reading `meta`.
+- Sign-in, registration and emailed-code endpoints are also limited per
+  email (or signed-in user) across IPs; the 429 must look the same whether or
+  not the account exists. With `RATE_LIMIT_REDIS_URL` both limiters share
+  buckets in Redis across instances (hashed keys, per-instance fallback).
 - Keep `backend/.env`, signing files, credentials, binaries and coverage artifacts
   out of staging. Preserve local files when removing tracked secret/config files.
 
@@ -176,12 +191,23 @@ after fixing a gin test race, the Gradle `namespace` literal flutter_tools
 needs on clean checkouts, and the runner JDK (pinned to 21). Real SMTP delivery
 was deliberately left unverified.
 
+Later on 2026-12-01 the uncommitted images, shipping, order timeline, ARB-only
+copy, Flutter gate debt and backend lint/paging work passed Go unit and
+integration suites (MongoDB plus an S3 mock), golangci-lint (0 issues), Angular
+checks, `dart analyze`, 287 Flutter tests plus the journey, the Flutter gate
+with 0 findings, and native Android (English auth, Thai shopping at font scale
+2.0) on a cold-booted API 36 emulator. Client paging of the eight lists was
+added afterwards and passed 296 Flutter tests, the journey, the gate, 57
+Angular tests with build and e2e, and the same native Android run. Remote CI
+has not run this work.
+
 ## Git state and authorization
 
 On 2026-12-01 `main` was pushed to `origin/main` with explicit authorization,
 through `8f43aae`. The backend, frontend (including the API 35 Android journey)
-and Angular workflows passed on that state; only the advisory golangci-lint
-job fails. Check `git status` and `git log origin/main..main` for later local
+and Angular workflows passed on that state; the then-advisory golangci-lint
+job failed. The uncommitted 2026-12-01 work makes lint blocking (0 issues
+locally); it has not run remotely. Check `git status` and `git log origin/main..main` for later local
 work. The original 443-path inventory is historical, not a current count.
 A request to edit or document the project does not authorize additional commits,
 a push, or a pull request; obtain explicit authorization for those actions.
