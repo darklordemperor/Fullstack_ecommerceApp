@@ -50,6 +50,47 @@ describe('AdminDashboardStore', () => {
     expect(store.reservationIssues()[0]?.issue).toBe('stuck');
   });
 
+  it('totals users and products from meta and pages through them', () => {
+    responses = {
+      ...responses,
+      users: of({
+        items: [userFixture('user-1')],
+        meta: { page: 1, limit: 50, total: 120, total_pages: 3, has_next: true },
+      }),
+      products: of({
+        items: [],
+        meta: { page: 1, limit: 50, total: 75, total_pages: 2, has_next: true },
+      }),
+    };
+    const store = TestBed.inject(AdminDashboardStore);
+
+    store.loadDashboard();
+    expect(store.stats().total_users).toBe(120);
+    expect(store.stats().total_products).toBe(75);
+    expect(store.userMeta().total_pages).toBe(3);
+
+    responses = {
+      ...responses,
+      users: of({
+        items: [userFixture('user-51')],
+        meta: { page: 2, limit: 50, total: 120, total_pages: 3, has_next: true },
+      }),
+    };
+    store.loadUsers(2);
+    expect(store.users().map((user) => user.id)).toEqual(['user-51']);
+    expect(store.userMeta().page).toBe(2);
+    expect(store.actionLoading()).toBe('');
+
+    responses = {
+      ...responses,
+      products: throwError(() => new HttpErrorResponse({ status: 503 })),
+    };
+    store.loadProducts(2);
+    expect(store.error()).toContain('Unable to load products');
+    expect(store.productMeta().page).toBe(1);
+    expect(store.actionLoading()).toBe('');
+  });
+
   it('keeps successful sections when one request fails', () => {
     responses = {
       ...responses,
@@ -155,9 +196,13 @@ describe('AdminDashboardStore', () => {
   });
 });
 
+function onePage<T>(items: T[]): { items: T[]; meta: PageMeta } {
+  return { items, meta: { page: 1, limit: 50, total: items.length, total_pages: 1 } };
+}
+
 interface DashboardResponses {
-  users: Observable<UserModel[]>;
-  products: Observable<ProductModel[]>;
+  users: Observable<{ items: UserModel[]; meta: PageMeta }>;
+  products: Observable<{ items: ProductModel[]; meta: PageMeta }>;
   couponPage: Observable<{ items: CouponModel[]; meta: PageMeta }>;
   supportTickets: Observable<SupportTicketModel[]>;
   refundRequests: Observable<RefundRequestModel[]>;
@@ -231,30 +276,34 @@ function defaultResponses(): DashboardResponses {
     updated_at: '2026-11-05T00:00:00Z',
   };
   return {
-    users: of([
-      {
-        id: 'user-1',
-        name: 'Buyer',
-        lastname: 'One',
-        age: 25,
-        email: 'buyer@example.com',
-        role: ['customer'],
-        banned: false,
-      },
-    ]),
-    products: of([
-      {
-        id: 'product-1',
-        seller_id: 'seller-1',
-        seller_name: 'Seller',
-        name: 'Product',
-        description: 'Description',
-        price: 100,
-        stock: 4,
-        category: 'General',
-        images: [],
-      },
-    ]),
+    users: of(
+      onePage([
+        {
+          id: 'user-1',
+          name: 'Buyer',
+          lastname: 'One',
+          age: 25,
+          email: 'buyer@example.com',
+          role: ['customer'],
+          banned: false,
+        },
+      ]),
+    ),
+    products: of(
+      onePage([
+        {
+          id: 'product-1',
+          seller_id: 'seller-1',
+          seller_name: 'Seller',
+          name: 'Product',
+          description: 'Description',
+          price: 100,
+          stock: 4,
+          category: 'General',
+          images: [],
+        },
+      ]),
+    ),
     couponPage: of({ items: [couponFixture()], meta: { ...meta, total: 1, total_pages: 1 } }),
     supportTickets: of([supportTicket]),
     refundRequests: of([refund]),
@@ -342,5 +391,17 @@ function couponFixture(): CouponModel {
     funded_by: 'platform',
     starts_at: '2026-11-01T00:00:00Z',
     ends_at: '2026-12-01T00:00:00Z',
+  };
+}
+
+function userFixture(id: string): UserModel {
+  return {
+    id,
+    name: 'Buyer',
+    lastname: 'One',
+    age: 25,
+    email: `${id}@example.com`,
+    role: ['customer'],
+    banned: false,
   };
 }

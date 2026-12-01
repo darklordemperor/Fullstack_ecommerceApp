@@ -15,11 +15,29 @@ import type {
   CouponModel,
   CouponRedemptionPage,
   CreateAdminAccountDraft,
+  PageMeta,
   PagedData,
   ProductModel,
   RefundRequestModel,
   SupportTicketModel,
 } from '../domain/admin.models';
+
+/** Admin users and products are requested this many at a time. */
+export const ADMIN_LIST_PAGE_SIZE = 50;
+
+/** A paged list answers `{ data: [...], meta: {...} }`. */
+interface ListEnvelope<T> extends ApiEnvelope<T[] | null> {
+  readonly meta?: PageMeta;
+}
+
+/** Reads a paged list; a response without meta (older API) is one page. */
+function pagedList<T>(response: ListEnvelope<T>): PagedData<T> {
+  const items = response.data ?? [];
+  return {
+    items,
+    meta: response.meta ?? { page: 1, limit: items.length, total: items.length, total_pages: 1 },
+  };
+}
 
 @Injectable({ providedIn: 'root' })
 export class AdminApiService {
@@ -32,16 +50,18 @@ export class AdminApiService {
       .pipe(map((response) => response.data));
   }
 
-  users(): Observable<UserModel[]> {
+  users(page = 1): Observable<PagedData<UserModel>> {
+    const params = new HttpParams().set('page', page).set('limit', ADMIN_LIST_PAGE_SIZE);
     return this.http
-      .get<ApiEnvelope<UserModel[]>>(`${this.baseUrl}/admin/users`)
-      .pipe(map((response) => response.data ?? []));
+      .get<ListEnvelope<UserModel>>(`${this.baseUrl}/admin/users`, { params })
+      .pipe(map(pagedList));
   }
 
-  products(): Observable<ProductModel[]> {
+  products(page = 1): Observable<PagedData<ProductModel>> {
+    const params = new HttpParams().set('page', page).set('limit', ADMIN_LIST_PAGE_SIZE);
     return this.http
-      .get<ApiEnvelope<ProductModel[]>>(`${this.baseUrl}/admin/products`)
-      .pipe(map((response) => response.data ?? []));
+      .get<ListEnvelope<ProductModel>>(`${this.baseUrl}/admin/products`, { params })
+      .pipe(map(pagedList));
   }
 
   operationsSummary(): Observable<AdminOperationsSummary> {

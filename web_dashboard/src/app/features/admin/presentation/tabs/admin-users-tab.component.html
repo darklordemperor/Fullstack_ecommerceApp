@@ -161,4 +161,30 @@
       </tbody>
     </table>
   </div>
+  <div class="flex items-center justify-between border-t border-line p-5">
+    <p class="text-sm font-bold text-muted">
+      Page {{ store.userMeta().page }} of {{ store.userMeta().total_pages || 1 }} ·
+      {{ store.userMeta().total }} users
+    </p>
+    <div class="flex gap-2">
+      <button
+        type="button"
+        (click)="store.loadUsers(store.userMeta().page - 1)"
+        [disabled]="store.userMeta().page <= 1 || store.actionLoading() === 'users'"
+        class="rounded-xl border border-line px-4 py-2 text-xs font-black text-ink disabled:opacity-40"
+      >
+        Previous
+      </button>
+      <button
+        type="button"
+        (click)="store.loadUsers(store.userMeta().page + 1)"
+        [disabled]="
+          store.userMeta().page >= store.userMeta().total_pages || store.actionLoading() === 'users'
+        "
+        class="rounded-xl bg-ink px-4 py-2 text-xs font-black text-white disabled:opacity-40"
+      >
+        Next
+      </button>
+    </div>
+  </div>
 </section>

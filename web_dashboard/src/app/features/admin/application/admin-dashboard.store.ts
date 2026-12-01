@@ -42,6 +42,8 @@ export class AdminDashboardStore {
   });
   readonly users = signal<UserModel[]>([]);
   readonly products = signal<ProductModel[]>([]);
+  readonly userMeta = signal<PageMeta>(this.emptyMeta());
+  readonly productMeta = signal<PageMeta>(this.emptyMeta());
   readonly coupons = signal<CouponModel[]>([]);
   readonly couponMeta = signal<PageMeta>(this.emptyMeta());
   readonly supportTickets = signal<SupportTicketModel[]>([]);
@@ -125,6 +127,8 @@ export class AdminDashboardStore {
   reset(): void {
     this.users.set([]);
     this.products.set([]);
+    this.userMeta.set(this.emptyMeta());
+    this.productMeta.set(this.emptyMeta());
     this.coupons.set([]);
     this.supportTickets.set([]);
     this.refundRequests.set([]);
@@ -144,8 +148,14 @@ export class AdminDashboardStore {
     this.sectionErrors.set({});
     this.loading.set(true);
     forkJoin({
-      users: this.recoverSection('Users', this.api.users(), []),
-      products: this.recoverSection('Products', this.api.products(), []),
+      userPage: this.recoverSection('Users', this.api.users(1), {
+        items: [],
+        meta: this.emptyMeta(),
+      }),
+      productPage: this.recoverSection('Products', this.api.products(1), {
+        items: [],
+        meta: this.emptyMeta(),
+      }),
       couponPage: this.recoverSection('Coupons', this.api.couponPage(1), {
         items: [],
         meta: this.emptyMeta(),
@@ -175,8 +185,8 @@ export class AdminDashboardStore {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({
-          users,
-          products,
+          userPage,
+          productPage,
           couponPage,
           supportTickets,
           refundRequests,
@@ -186,13 +196,15 @@ export class AdminDashboardStore {
           reservationPage,
         }) => {
           this.stats.set({
-            total_users: users.length,
-            total_products: products.length,
+            total_users: userPage.meta.total,
+            total_products: productPage.meta.total,
             total_orders: operations.orders.total,
             total_revenue: operations.orders.paid_gmv_satang / 100,
           });
-          this.users.set(users);
-          this.products.set(products);
+          this.users.set(userPage.items);
+          this.userMeta.set(userPage.meta);
+          this.products.set(productPage.items);
+          this.productMeta.set(productPage.meta);
           this.coupons.set(couponPage.items);
           this.couponMeta.set(couponPage.meta);
           this.supportTickets.set(supportTickets);
@@ -315,6 +327,42 @@ export class AdminDashboardStore {
         },
         error: (error: HttpErrorResponse) => {
           this.error.set(apiErrorMessage(error, 'Unable to load coupons.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  loadUsers(page = 1): void {
+    this.actionLoading.set('users');
+    this.api
+      .users(page)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.users.set(result.items);
+          this.userMeta.set(result.meta);
+          this.actionLoading.set('');
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to load users.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  loadProducts(page = 1): void {
+    this.actionLoading.set('products');
+    this.api
+      .products(page)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.products.set(result.items);
+          this.productMeta.set(result.meta);
+          this.actionLoading.set('');
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to load products.'));
           this.actionLoading.set('');
         },
       });

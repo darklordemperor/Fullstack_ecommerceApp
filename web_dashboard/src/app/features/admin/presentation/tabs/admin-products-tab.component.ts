@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
+import { API_BASE_URL } from '../../../../core/config/api-base-url';
+import type { ProductModel } from '../../domain/admin.models';
 import { AdminDashboardStore } from '../../application/admin-dashboard.store';
 import { formatCurrency, productImage } from '../admin-view';
 
@@ -10,6 +12,7 @@ import { formatCurrency, productImage } from '../admin-view';
 })
 export class AdminProductsTabComponent {
   readonly store = inject(AdminDashboardStore);
+  private readonly apiBaseUrl = inject(API_BASE_URL);
   readonly formatCurrency = formatCurrency;
-  readonly productImage = productImage;
+  readonly productImage = (product: ProductModel): string => productImage(product, this.apiBaseUrl);
 }

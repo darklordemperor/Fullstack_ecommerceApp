@@ -196,16 +196,34 @@ describe('AdminApiService', () => {
     });
   });
 
+  it('requests one page of users and products and reads meta', () => {
+    const meta = { page: 2, limit: 50, total: 120, total_pages: 3, has_next: true };
+    let users: unknown;
+    api.users(2).subscribe((value) => (users = value));
+    const usersRequest = http.expectOne((request) => request.url.endsWith('/admin/users'));
+    expect(usersRequest.request.params.get('page')).toBe('2');
+    expect(usersRequest.request.params.get('limit')).toBe('50');
+    usersRequest.flush({ data: [{ id: 'user-51' }], meta });
+    expect(users).toEqual({ items: [{ id: 'user-51' }], meta });
+
+    let products: unknown;
+    api.products(3).subscribe((value) => (products = value));
+    const productsRequest = http.expectOne((request) => request.url.endsWith('/admin/products'));
+    expect(productsRequest.request.params.get('page')).toBe('3');
+    productsRequest.flush({ data: [], meta: { ...meta, page: 3, has_next: false } });
+    expect(products).toEqual({ items: [], meta: { ...meta, page: 3, has_next: false } });
+  });
+
   it('loads collection endpoints and applies safe empty fallbacks', () => {
     let users: unknown;
     api.users().subscribe((value) => (users = value));
     http.expectOne((request) => request.url.endsWith('/admin/users')).flush({ data: null });
-    expect(users).toEqual([]);
+    expect(users).toEqual({ items: [], meta: { page: 1, limit: 0, total: 0, total_pages: 1 } });
 
     let products: unknown;
     api.products().subscribe((value) => (products = value));
     http.expectOne((request) => request.url.endsWith('/admin/products')).flush({ data: null });
-    expect(products).toEqual([]);
+    expect(products).toEqual({ items: [], meta: { page: 1, limit: 0, total: 0, total_pages: 1 } });
 
     api.operationsSummary().subscribe();
     http

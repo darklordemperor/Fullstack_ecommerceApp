@@ -109,8 +109,8 @@ describe('AdminDashboardComponent', () => {
 function emptyDashboardApi(): Partial<AdminApiService> {
   const meta = { page: 1, limit: 20, total: 0, total_pages: 0 };
   return {
-    users: () => of([]),
-    products: () => of([]),
+    users: () => of({ items: [], meta: { page: 1, limit: 50, total: 0, total_pages: 0 } }),
+    products: () => of({ items: [], meta: { page: 1, limit: 50, total: 0, total_pages: 0 } }),
     couponPage: () => of({ items: [], meta }),
     supportTickets: () => of([]),
     refundRequests: () => of([]),

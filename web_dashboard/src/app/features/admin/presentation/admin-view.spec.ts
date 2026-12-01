@@ -27,8 +27,21 @@ describe('admin view helpers', () => {
   });
 
   it('uses product images with a stable fallback', () => {
-    expect(productImage(productFixture())).toBe('https://example.com/product.png');
-    expect(productImage({ ...productFixture(), images: [] })).toContain('/seed/product-1/');
+    expect(productImage(productFixture(), 'http://localhost:8080/api/v1')).toBe(
+      'https://example.com/product.png',
+    );
+    expect(
+      productImage({ ...productFixture(), images: [] }, 'http://localhost:8080/api/v1'),
+    ).toContain('/seed/product-1/');
+    expect(
+      productImage(
+        {
+          ...productFixture(),
+          images: ['/media/images/product/0123456789abcdef0123456789abcdef.jpg'],
+        },
+        'http://localhost:8080/api/v1',
+      ),
+    ).toBe('http://localhost:8080/media/images/product/0123456789abcdef0123456789abcdef-thumb.jpg');
   });
 
   it('formats coupon quota and budget remaining', () => {

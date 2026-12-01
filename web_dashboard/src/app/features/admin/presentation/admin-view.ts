@@ -1,3 +1,4 @@
+import { resolveMediaUrl } from '../../../core/config/media-url';
 import type { UserModel } from '../../../shared/domain/user.model';
 import { remainingCouponUses } from '../domain/admin-display';
 import type { CouponModel, ProductModel } from '../domain/admin.models';
@@ -26,8 +27,11 @@ export function userInitials(user: UserModel): string {
   return `${user.name?.[0] ?? ''}${user.lastname?.[0] ?? ''}`.toUpperCase();
 }
 
-export function productImage(product: ProductModel): string {
-  return product.images?.find(Boolean) ?? `https://picsum.photos/seed/${product.id}/160`;
+export function productImage(product: ProductModel, apiBaseUrl: string): string {
+  const image = product.images?.find(Boolean);
+  return image
+    ? resolveMediaUrl(image, apiBaseUrl, true)
+    : `https://picsum.photos/seed/${product.id}/160`;
 }
 
 export function couponRemainingBudget(coupon: CouponModel): string {
