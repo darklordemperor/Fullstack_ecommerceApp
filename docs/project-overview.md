@@ -506,8 +506,8 @@ uses `golangci-lint-action@v8` with v2.15.0, whose release is built with a Go
 that reads go 1.26 modules (the v1 binary failed on them). Locally v2.15.0
 reports 0 issues (six findings were fixed: two ineffective assignments, a
 redundant selector and three unused functions or variables), so the job is now
-blocking. It has not run remotely yet; a remote failure would block the
-backend workflow.
+blocking. Its first remote run, at `562dfb8`, passed with 0 issues
+(`actions/runs/46593171433`).
 
 **Paging.** Eight lists that returned every record now return one page:
 `GET /orders`, `/seller/orders`, `/seller/products`, `/support/tickets`,

@@ -198,16 +198,17 @@ checks, `dart analyze`, 287 Flutter tests plus the journey, the Flutter gate
 with 0 findings, and native Android (English auth, Thai shopping at font scale
 2.0) on a cold-booted API 36 emulator. Client paging of the eight lists was
 added afterwards and passed 296 Flutter tests, the journey, the gate, 57
-Angular tests with build and e2e, and the same native Android run. Remote CI
-has not run this work.
+Angular tests with build and e2e, and the same native Android run. The shared
+Redis limiter followed (unit, Redis and two-instance integration tests).
 
 ## Git state and authorization
 
 On 2026-12-01 `main` was pushed to `origin/main` with explicit authorization,
-through `8f43aae`. The backend, frontend (including the API 35 Android journey)
-and Angular workflows passed on that state; the then-advisory golangci-lint
-job failed. The uncommitted 2026-12-01 work makes lint blocking (0 issues
-locally); it has not run remotely. Check `git status` and `git log origin/main..main` for later local
-work. The original 443-path inventory is historical, not a current count.
+through `562dfb8` (backend, dashboard, frontend and docs commits for the work
+above). All three workflows passed on it: backend with the now-blocking
+golangci-lint v2.15.0 job (0 issues), race tests and the MongoDB, S3-mock and
+Redis integration suites; the frontend with 296 tests and the API 35 Android
+journey; and the Angular quality gate. Check `git status` and
+`git log origin/main..main` for later local work. The original 443-path inventory is historical, not a current count.
 A request to edit or document the project does not authorize additional commits,
 a push, or a pull request; obtain explicit authorization for those actions.

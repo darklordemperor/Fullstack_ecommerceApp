@@ -274,3 +274,11 @@ snapshot, 4096 MB), with `JAVA_TOOL_OPTIONS` moving Java's socket directory:
 Still without native evidence: image upload from the device, a non-zero shop
 shipping fee (fixture shops use the free default), address-book checkout,
 emailed codes, account deletion and unpaid-order pay-again/cancel.
+
+### Remote CI at `562dfb8` — 2026-12-01
+
+The pushed refactors, client paging and shared limiter ran in all three
+workflows, and all passed. The frontend run (`actions/runs/46593171420`) ran
+296 tests and, on the API 35 emulator, English auth and the Thai shopping
+journey at font scale 2.0, and uploaded the `android-shopping-evidence`
+artifact.
