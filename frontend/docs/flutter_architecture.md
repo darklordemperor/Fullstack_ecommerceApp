@@ -72,7 +72,9 @@ returning at a feature root.
   SharedPreferences (`core/storage/app_settings_local_datasource.dart`).
 - Paged API lists return `PagedList<T>` (`core/paging`); their providers mix
   in `PagedListNotifier` (first page on build, `loadMore`, reload of every
-  loaded page) and screens end the list with `AppLoadMoreFooter`.
+  loaded page) and screens end the list with `AppLoadMoreFooter`. A filter
+  belongs on the server: admin lists watch `adminSearchProvider` and send it
+  as `search`, so a new search reloads from page 1 instead of filtering pages.
 - Widgets show messages through `appMessengerProvider`, never
   `ScaffoldMessenger.of`, and take plain values, callbacks, controllers or child
   widgets rather than entities; a child that needs more watches its provider. ARB/gen-l10n supports EN/TH; all UI copy comes from ARB

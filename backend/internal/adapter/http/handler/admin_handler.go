@@ -2,6 +2,8 @@ package handler
 
 import (
 	"net/http"
+	"strings"
+	"unicode/utf8"
 
 	"ecommerce/backend/internal/adapter/http/httpx"
 	"ecommerce/backend/internal/application/usecase"
@@ -27,7 +29,11 @@ func (h *AdminHandler) Stats(c *gin.Context) {
 }
 
 func (h *AdminHandler) Users(c *gin.Context) {
-	users, meta, err := h.admin.Users(c.Request.Context(), listPage(c))
+	search, ok := listSearch(c)
+	if !ok {
+		return
+	}
+	users, meta, err := h.admin.Users(c.Request.Context(), listPage(c), search)
 	if err != nil {
 		respondError(c, err)
 		return
@@ -36,7 +42,11 @@ func (h *AdminHandler) Users(c *gin.Context) {
 }
 
 func (h *AdminHandler) Products(c *gin.Context) {
-	products, meta, err := h.admin.Products(c.Request.Context(), listPage(c))
+	search, ok := listSearch(c)
+	if !ok {
+		return
+	}
+	products, meta, err := h.admin.Products(c.Request.Context(), listPage(c), search)
 	if err != nil {
 		respondError(c, err)
 		return
@@ -45,7 +55,11 @@ func (h *AdminHandler) Products(c *gin.Context) {
 }
 
 func (h *AdminHandler) Orders(c *gin.Context) {
-	orders, meta, err := h.admin.Orders(c.Request.Context(), listPage(c))
+	search, ok := listSearch(c)
+	if !ok {
+		return
+	}
+	orders, meta, err := h.admin.Orders(c.Request.Context(), listPage(c), search)
 	if err != nil {
 		respondError(c, err)
 		return
@@ -221,4 +235,15 @@ func adminActor(c *gin.Context) model.AdminActor {
 		RequestID: c.GetString("request_id"),
 		TraceID:   c.GetString("trace_id"),
 	}
+}
+
+// listSearch reads the optional search of an admin list. A search longer
+// than model.MaxListSearchLength characters is a validation error.
+func listSearch(c *gin.Context) (string, bool) {
+	search := strings.TrimSpace(c.Query("search"))
+	if utf8.RuneCountInString(search) > model.MaxListSearchLength {
+		httpx.ValidationError(c, map[string]string{"search": "must be at most 100 characters"})
+		return "", false
+	}
+	return search, true
 }

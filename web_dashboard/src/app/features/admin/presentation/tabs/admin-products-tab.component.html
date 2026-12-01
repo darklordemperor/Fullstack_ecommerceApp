@@ -7,7 +7,7 @@
   </div>
 
   <div class="grid gap-4 p-5 md:grid-cols-2 xl:grid-cols-3">
-    @for (product of store.filteredProducts(); track product.id) {
+    @for (product of store.products(); track product.id) {
       <article
         class="overflow-hidden rounded-[24px] border border-line bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
       >

@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, catchError, forkJoin, of } from 'rxjs';
+import { Observable, Subscription, catchError, forkJoin, of } from 'rxjs';
 
 import { apiErrorMessage } from '../../../core/http/api-error-message';
 import type { UserModel } from '../../../shared/domain/user.model';
@@ -22,16 +22,31 @@ import type {
   SupportTicketModel,
 } from '../domain/admin.models';
 
+/** How long typing pauses before the admin lists are searched on the server. */
+export const ADMIN_SEARCH_DEBOUNCE_MS = 350;
+/** Longest search the API accepts for an admin list. */
+export const ADMIN_SEARCH_MAX_LENGTH = 100;
+
 @Injectable()
 export class AdminDashboardStore {
   private readonly api = inject(AdminApiService);
   private readonly destroyRef = inject(DestroyRef);
+  private searchTimer: ReturnType<typeof setTimeout> | undefined;
+  private userRequest: Subscription | undefined;
+  private productRequest: Subscription | undefined;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => clearTimeout(this.searchTimer));
+  }
 
   readonly loading = signal(false);
   readonly actionLoading = signal('');
   readonly error = signal('');
   readonly sectionErrors = signal<Record<string, string>>({});
+  /** The text in the search box. */
   readonly search = signal('');
+  /** The search the user and product lists were last loaded with. */
+  readonly appliedSearch = signal('');
   readonly userFilter = signal<'all' | 'active' | 'banned' | 'admin'>('all');
 
   readonly stats = signal<AdminStats>({
@@ -89,33 +104,16 @@ export class AdminDashboardStore {
   readonly lowStockProducts = computed(
     () => this.products().filter((product) => product.stock <= 5).length,
   );
+  /** The loaded page of users (already searched on the server), by status. */
   readonly filteredUsers = computed(() => {
-    const query = this.search().trim().toLowerCase();
-    return this.users().filter((user) => {
-      const matchesQuery =
-        !query ||
-        `${user.name} ${user.lastname}`.toLowerCase().includes(query) ||
-        user.email.toLowerCase().includes(query) ||
-        user.role.join(',').toLowerCase().includes(query);
-      const filter = this.userFilter();
-      const matchesFilter =
+    const filter = this.userFilter();
+    return this.users().filter(
+      (user) =>
         filter === 'all' ||
         (filter === 'active' && !user.banned) ||
         (filter === 'banned' && user.banned) ||
-        (filter === 'admin' && user.role.includes('admin'));
-      return matchesQuery && matchesFilter;
-    });
-  });
-  readonly filteredProducts = computed(() => {
-    const query = this.search().trim().toLowerCase();
-    return this.products().filter((product) => {
-      return (
-        !query ||
-        product.name.toLowerCase().includes(query) ||
-        product.seller_name.toLowerCase().includes(query) ||
-        product.category.toLowerCase().includes(query)
-      );
-    });
+        (filter === 'admin' && user.role.includes('admin')),
+    );
   });
   readonly failedOutbox = computed(
     () => this.operationsSummary().queues.notification_outbox['failed'] ?? 0,
@@ -140,7 +138,26 @@ export class AdminDashboardStore {
     this.selectedCoupon.set(null);
     this.couponRedemptions.set([]);
     this.sectionErrors.set({});
+    clearTimeout(this.searchTimer);
     this.search.set('');
+    this.appliedSearch.set('');
+  }
+
+  /** Records the typed search and applies it once typing pauses. */
+  setSearch(value: string): void {
+    this.search.set(value);
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.applySearch(value), ADMIN_SEARCH_DEBOUNCE_MS);
+  }
+
+  /** Reloads users and products from their first page when the search changed. */
+  applySearch(value: string): void {
+    clearTimeout(this.searchTimer);
+    const next = value.trim();
+    if (next === this.appliedSearch()) return;
+    this.appliedSearch.set(next);
+    this.loadUsers(1);
+    this.loadProducts(1);
   }
 
   loadDashboard(): void {
@@ -148,11 +165,11 @@ export class AdminDashboardStore {
     this.sectionErrors.set({});
     this.loading.set(true);
     forkJoin({
-      userPage: this.recoverSection('Users', this.api.users(1), {
+      userPage: this.recoverSection('Users', this.api.users(1, this.appliedSearch()), {
         items: [],
         meta: this.emptyMeta(),
       }),
-      productPage: this.recoverSection('Products', this.api.products(1), {
+      productPage: this.recoverSection('Products', this.api.products(1, this.appliedSearch()), {
         items: [],
         meta: this.emptyMeta(),
       }),
@@ -195,9 +212,12 @@ export class AdminDashboardStore {
           auditPage,
           reservationPage,
         }) => {
+          // While a search is applied, the page totals count matches, not
+          // every account or product, so the KPIs keep their last totals.
+          const searching = this.appliedSearch() !== '';
           this.stats.set({
-            total_users: userPage.meta.total,
-            total_products: productPage.meta.total,
+            total_users: searching ? this.stats().total_users : userPage.meta.total,
+            total_products: searching ? this.stats().total_products : productPage.meta.total,
             total_orders: operations.orders.total,
             total_revenue: operations.orders.paid_gmv_satang / 100,
           });
@@ -334,8 +354,10 @@ export class AdminDashboardStore {
 
   loadUsers(page = 1): void {
     this.actionLoading.set('users');
-    this.api
-      .users(page)
+    // A newer page or search replaces a request still in flight.
+    this.userRequest?.unsubscribe();
+    this.userRequest = this.api
+      .users(page, this.appliedSearch())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {
@@ -352,8 +374,9 @@ export class AdminDashboardStore {
 
   loadProducts(page = 1): void {
     this.actionLoading.set('products');
-    this.api
-      .products(page)
+    this.productRequest?.unsubscribe();
+    this.productRequest = this.api
+      .products(page, this.appliedSearch())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {

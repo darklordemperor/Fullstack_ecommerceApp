@@ -14,10 +14,12 @@ part 'dio_provider.g.dart';
 /// Unwraps the `{"data": ...}` envelope every backend endpoint responds with.
 T apiPayload<T>(Response<Object?> response) => (response.data as Map<String, dynamic>)['data'] as T;
 
-/// Query parameters asking a paged list endpoint for one page.
-Map<String, Object> listPageQuery(int page) => {
+/// Query parameters asking a paged list endpoint for one page, filtered by
+/// [search] on endpoints that accept one (a blank search is not sent).
+Map<String, Object> listPageQuery(int page, {String search = ''}) => {
       'page': page,
       'limit': ApiConstants.listPageSize,
+      if (search.trim().isNotEmpty) 'search': search.trim(),
     };
 
 /// Reads a paged list response: the page's items in `data` and `meta`

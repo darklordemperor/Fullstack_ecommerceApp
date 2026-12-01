@@ -7,10 +7,11 @@ import 'package:ecommerce_frontend/features/product/domain/entities/product_mode
 abstract interface class AdminRepository {
   Future<Map<String, dynamic>> stats();
 
-  /// One page (1-based) of each list, newest first.
-  Future<PagedList<UserModel>> users({int page = 1});
-  Future<PagedList<ProductModel>> products({int page = 1});
-  Future<PagedList<OrderModel>> orders({int page = 1});
+  /// One page (1-based) of each list, newest first. The server applies
+  /// [search] to every record, so later pages hold the remaining matches.
+  Future<PagedList<UserModel>> users({int page = 1, String search = ''});
+  Future<PagedList<ProductModel>> products({int page = 1, String search = ''});
+  Future<PagedList<OrderModel>> orders({int page = 1, String search = ''});
   Future<void> setBanned(String userId, {required bool banned});
   Future<void> approveSeller(String userId);
   Future<void> deleteProduct(String productId);

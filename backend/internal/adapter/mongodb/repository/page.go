@@ -2,12 +2,40 @@ package repository
 
 import (
 	"context"
+	"regexp"
 
 	"ecommerce/backend/internal/domain/model"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
+
+// searchFilter matches records in which every term of search appears,
+// case-insensitively, in at least one of fields; a term that is a whole ID
+// also matches the record with that _id. Terms are escaped, so the input is
+// never interpreted as a regular expression. A blank search matches all.
+//
+// The unanchored patterns cannot use an index. That is acceptable for the
+// admin lists this serves: they are paged and admin-only.
+func searchFilter(search string, fields ...string) bson.M {
+	terms := model.SearchTerms(search)
+	if len(terms) == 0 {
+		return bson.M{}
+	}
+	clauses := make(bson.A, 0, len(terms))
+	for _, term := range terms {
+		pattern := bson.Regex{Pattern: regexp.QuoteMeta(term), Options: "i"}
+		anyField := make(bson.A, 0, len(fields)+1)
+		for _, field := range fields {
+			anyField = append(anyField, bson.M{field: pattern})
+		}
+		if id, err := model.IDFromHex(term); err == nil {
+			anyField = append(anyField, bson.M{"_id": id})
+		}
+		clauses = append(clauses, bson.M{"$or": anyField})
+	}
+	return bson.M{"$and": clauses}
+}
 
 // findPage counts the records matching filter and reads one page of them in
 // sort order. It always returns a non-nil slice so responses encode [].

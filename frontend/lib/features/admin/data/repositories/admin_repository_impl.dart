@@ -19,28 +19,28 @@ class AdminRepositoryImpl implements AdminRepository {
   }
 
   @override
-  Future<PagedList<UserModel>> users({int page = 1}) async {
+  Future<PagedList<UserModel>> users({int page = 1, String search = ''}) async {
     final response = await _dio.get<Object?>(
       '/admin/users',
-      queryParameters: listPageQuery(page),
+      queryParameters: listPageQuery(page, search: search),
     );
     return apiPagedList(response, UserModel.fromJson);
   }
 
   @override
-  Future<PagedList<ProductModel>> products({int page = 1}) async {
+  Future<PagedList<ProductModel>> products({int page = 1, String search = ''}) async {
     final response = await _dio.get<Object?>(
       '/admin/products',
-      queryParameters: listPageQuery(page),
+      queryParameters: listPageQuery(page, search: search),
     );
     return apiPagedList(response, ProductModel.fromJson);
   }
 
   @override
-  Future<PagedList<OrderModel>> orders({int page = 1}) async {
+  Future<PagedList<OrderModel>> orders({int page = 1, String search = ''}) async {
     final response = await _dio.get<Object?>(
       '/admin/orders',
-      queryParameters: listPageQuery(page),
+      queryParameters: listPageQuery(page, search: search),
     );
     return apiPagedList(response, OrderModel.fromJson);
   }

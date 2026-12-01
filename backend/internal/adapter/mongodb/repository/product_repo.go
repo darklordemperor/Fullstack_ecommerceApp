@@ -406,12 +406,15 @@ func (r *ProductRepository) ApplyPaidSales(
 	return err
 }
 
-// PageAdmin returns one page of all products, newest first.
+// PageAdmin returns one page of all products matching search (name, shop or
+// category), newest first.
 func (r *ProductRepository) PageAdmin(
 	ctx context.Context,
 	page model.PageRequest,
+	search string,
 ) ([]model.Product, model.PageMeta, error) {
-	return findPage[model.Product](ctx, r.collection, bson.M{},
+	filter := searchFilter(search, "name", "seller_name", "category")
+	return findPage[model.Product](ctx, r.collection, filter,
 		bson.D{{Key: "created_at", Value: -1}, {Key: "_id", Value: -1}}, page)
 }
 

@@ -15,7 +15,7 @@ import type {
   RefundRequestModel,
   SupportTicketModel,
 } from '../domain/admin.models';
-import { AdminDashboardStore } from './admin-dashboard.store';
+import { ADMIN_SEARCH_DEBOUNCE_MS, AdminDashboardStore } from './admin-dashboard.store';
 
 describe('AdminDashboardStore', () => {
   let responses: DashboardResponses;
@@ -89,6 +89,50 @@ describe('AdminDashboardStore', () => {
     expect(store.error()).toContain('Unable to load products');
     expect(store.productMeta().page).toBe(1);
     expect(store.actionLoading()).toBe('');
+  });
+
+  it('searches users and products on the server once typing pauses', () => {
+    vi.useFakeTimers();
+    try {
+      const api = TestBed.inject(AdminApiService);
+      const users = vi.spyOn(api, 'users');
+      const products = vi.spyOn(api, 'products');
+      const store = TestBed.inject(AdminDashboardStore);
+      store.loadDashboard();
+      expect(store.stats().total_users).toBe(1);
+      users.mockClear();
+      products.mockClear();
+
+      store.setSearch('Tea');
+      vi.advanceTimersByTime(100);
+      store.setSearch('Teapot ');
+      vi.advanceTimersByTime(ADMIN_SEARCH_DEBOUNCE_MS - 1);
+      expect(users).not.toHaveBeenCalled();
+      responses = {
+        ...responses,
+        users: of({ items: [], meta: { page: 1, limit: 50, total: 0, total_pages: 0 } }),
+      };
+      vi.advanceTimersByTime(1);
+      expect(users).toHaveBeenCalledTimes(1);
+      expect(users).toHaveBeenCalledWith(1, 'Teapot');
+      expect(products).toHaveBeenCalledWith(1, 'Teapot');
+      expect(store.appliedSearch()).toBe('Teapot');
+      expect(store.users()).toEqual([]);
+
+      store.loadUsers(2);
+      expect(users).toHaveBeenLastCalledWith(2, 'Teapot');
+      // Totals of a searched page count matches, so the KPIs keep the full count.
+      store.loadDashboard();
+      expect(store.stats().total_users).toBe(1);
+
+      users.mockClear();
+      store.applySearch(' Teapot');
+      expect(users).not.toHaveBeenCalled();
+      store.applySearch('');
+      expect(users).toHaveBeenCalledWith(1, '');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('keeps successful sections when one request fails', () => {

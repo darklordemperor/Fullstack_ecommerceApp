@@ -779,7 +779,7 @@ func TestCheckoutWithoutAnyAddressAsksForOne(t *testing.T) {
 	}
 }
 
-func (*checkoutUserRepo) Page(context.Context, model.PageRequest) ([]model.User, model.PageMeta, error) {
+func (*checkoutUserRepo) Page(context.Context, model.PageRequest, string) ([]model.User, model.PageMeta, error) {
 	return nil, model.PageMeta{}, nil
 }
 
@@ -791,11 +791,11 @@ func (*checkoutOrderRepo) PageByCustomer(context.Context, model.ID, model.PageRe
 	return nil, model.PageMeta{}, nil
 }
 
-func (*checkoutOrderRepo) Page(context.Context, model.PageRequest) ([]model.Order, model.PageMeta, error) {
+func (*checkoutOrderRepo) Page(context.Context, model.PageRequest, string) ([]model.Order, model.PageMeta, error) {
 	return nil, model.PageMeta{}, nil
 }
 
-func (*checkoutProductRepo) PageAdmin(context.Context, model.PageRequest) ([]model.Product, model.PageMeta, error) {
+func (*checkoutProductRepo) PageAdmin(context.Context, model.PageRequest, string) ([]model.Product, model.PageMeta, error) {
 	return nil, model.PageMeta{}, nil
 }
 

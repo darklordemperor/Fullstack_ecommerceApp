@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, input, output, signal } fro
 import { FormsModule } from '@angular/forms';
 
 import type { UserModel } from '../../../shared/domain/user.model';
-import { AdminDashboardStore } from '../application/admin-dashboard.store';
+import { ADMIN_SEARCH_MAX_LENGTH, AdminDashboardStore } from '../application/admin-dashboard.store';
 import { formatSatang } from './admin-view';
 import { AdminOperationsTabComponent } from './tabs/admin-operations-tab.component';
 import { AdminOrdersTabComponent } from './tabs/admin-orders-tab.component';
@@ -29,6 +29,7 @@ type DashboardTab = 'users' | 'products' | 'orders' | 'operations';
 })
 export class AdminDashboardComponent {
   readonly store = inject(AdminDashboardStore);
+  readonly searchMaxLength = ADMIN_SEARCH_MAX_LENGTH;
   readonly admin = input.required<UserModel>();
   readonly logoutRequested = output<void>();
   readonly activeTab = signal<DashboardTab>('users');

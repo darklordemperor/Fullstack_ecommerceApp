@@ -1,5 +1,33 @@
 package model
 
+import "strings"
+
+// Admin list search: at most MaxListSearchLength characters, split into at
+// most MaxListSearchTerms whitespace-separated terms.
+const (
+	MaxListSearchLength = 100
+	MaxListSearchTerms  = 5
+)
+
+// SearchTerms splits a list search into its distinct terms, keeping the
+// first MaxListSearchTerms. An empty or blank search has no terms.
+func SearchTerms(search string) []string {
+	terms := make([]string, 0, MaxListSearchTerms)
+	seen := map[string]bool{}
+	for _, term := range strings.Fields(search) {
+		key := strings.ToLower(term)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		terms = append(terms, term)
+		if len(terms) == MaxListSearchTerms {
+			break
+		}
+	}
+	return terms
+}
+
 // List endpoints that used to return every record now return one page.
 // DefaultListLimit keeps the first page as large as clients can show at once,
 // so clients that never send page/limit still see their recent records.

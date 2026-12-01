@@ -1,6 +1,9 @@
 package model
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestNewPageRequestClamps(t *testing.T) {
 	cases := []struct {
@@ -31,5 +34,24 @@ func TestNewPageMeta(t *testing.T) {
 	empty := NewPageMeta(NewPageRequest(1, 20), 0)
 	if empty.TotalPages != 0 || empty.HasNext || empty.HasPrevious {
 		t.Fatalf("empty meta = %+v", empty)
+	}
+}
+
+func TestSearchTermsSplitsDeduplicatesAndCaps(t *testing.T) {
+	cases := []struct {
+		search string
+		want   []string
+	}{
+		{search: "", want: []string{}},
+		{search: "   \t ", want: []string{}},
+		{search: " Teapot  alpha ", want: []string{"Teapot", "alpha"}},
+		{search: "tea TEA Tea pot", want: []string{"tea", "pot"}},
+		{search: "a b c d e f g", want: []string{"a", "b", "c", "d", "e"}},
+	}
+	for _, tc := range cases {
+		got := SearchTerms(tc.search)
+		if strings.Join(got, "|") != strings.Join(tc.want, "|") || len(got) != len(tc.want) {
+			t.Errorf("SearchTerms(%q) = %q, want %q", tc.search, got, tc.want)
+		}
 	}
 }

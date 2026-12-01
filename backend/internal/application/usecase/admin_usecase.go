@@ -84,16 +84,16 @@ func (u *AdminUsecase) Stats(ctx context.Context) (AdminStats, error) {
 	}, nil
 }
 
-func (u *AdminUsecase) Users(ctx context.Context, page model.PageRequest) ([]model.User, model.PageMeta, error) {
-	return u.users.Page(ctx, page)
+func (u *AdminUsecase) Users(ctx context.Context, page model.PageRequest, search string) ([]model.User, model.PageMeta, error) {
+	return u.users.Page(ctx, page, search)
 }
 
-func (u *AdminUsecase) Products(ctx context.Context, page model.PageRequest) ([]model.Product, model.PageMeta, error) {
-	return u.products.PageAdmin(ctx, page)
+func (u *AdminUsecase) Products(ctx context.Context, page model.PageRequest, search string) ([]model.Product, model.PageMeta, error) {
+	return u.products.PageAdmin(ctx, page, search)
 }
 
-func (u *AdminUsecase) Orders(ctx context.Context, page model.PageRequest) ([]model.Order, model.PageMeta, error) {
-	return u.orders.Page(ctx, page)
+func (u *AdminUsecase) Orders(ctx context.Context, page model.PageRequest, search string) ([]model.Order, model.PageMeta, error) {
+	return u.orders.Page(ctx, page, search)
 }
 
 func (u *AdminUsecase) ApproveSeller(ctx context.Context, id model.ID) error {

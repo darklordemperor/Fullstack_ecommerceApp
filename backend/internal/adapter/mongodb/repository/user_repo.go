@@ -263,8 +263,14 @@ func (r *UserRepository) SetConsent(ctx context.Context, userID model.ID, consen
 	return fmt.Errorf("set %s consent: concurrent updates did not settle", consent.Purpose)
 }
 
-// Page returns one page of all users, newest first.
-func (r *UserRepository) Page(ctx context.Context, page model.PageRequest) ([]model.User, model.PageMeta, error) {
-	return findPage[model.User](ctx, r.collection, bson.M{},
+// Page returns one page of all users matching search (name, email or role),
+// newest first.
+func (r *UserRepository) Page(
+	ctx context.Context,
+	page model.PageRequest,
+	search string,
+) ([]model.User, model.PageMeta, error) {
+	filter := searchFilter(search, "name", "lastname", "email", "role")
+	return findPage[model.User](ctx, r.collection, filter,
 		bson.D{{Key: "created_at", Value: -1}, {Key: "_id", Value: -1}}, page)
 }

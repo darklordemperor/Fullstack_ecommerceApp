@@ -25,6 +25,13 @@ import type {
 /** Admin users and products are requested this many at a time. */
 export const ADMIN_LIST_PAGE_SIZE = 50;
 
+/** Page parameters, plus the search when there is one. */
+function listParams(page: number, search: string): HttpParams {
+  const params = new HttpParams().set('page', page).set('limit', ADMIN_LIST_PAGE_SIZE);
+  const trimmed = search.trim();
+  return trimmed ? params.set('search', trimmed) : params;
+}
+
 /** A paged list answers `{ data: [...], meta: {...} }`. */
 interface ListEnvelope<T> extends ApiEnvelope<T[] | null> {
   readonly meta?: PageMeta;
@@ -50,15 +57,17 @@ export class AdminApiService {
       .pipe(map((response) => response.data));
   }
 
-  users(page = 1): Observable<PagedData<UserModel>> {
-    const params = new HttpParams().set('page', page).set('limit', ADMIN_LIST_PAGE_SIZE);
+  /** One page of users; the server applies `search` to every account. */
+  users(page = 1, search = ''): Observable<PagedData<UserModel>> {
+    const params = listParams(page, search);
     return this.http
       .get<ListEnvelope<UserModel>>(`${this.baseUrl}/admin/users`, { params })
       .pipe(map(pagedList));
   }
 
-  products(page = 1): Observable<PagedData<ProductModel>> {
-    const params = new HttpParams().set('page', page).set('limit', ADMIN_LIST_PAGE_SIZE);
+  /** One page of products; the server applies `search` to every product. */
+  products(page = 1, search = ''): Observable<PagedData<ProductModel>> {
+    const params = listParams(page, search);
     return this.http
       .get<ListEnvelope<ProductModel>>(`${this.baseUrl}/admin/products`, { params })
       .pipe(map(pagedList));

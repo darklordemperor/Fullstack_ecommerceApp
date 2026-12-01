@@ -1784,6 +1784,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/ListPage"
         - $ref: "#/components/parameters/ListLimit"
+        - $ref: "#/components/parameters/AdminListSearch"
       responses:
         "200": { description: OK }
         "403": { $ref: "#/components/responses/Error" }
@@ -1823,6 +1824,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/ListPage"
         - $ref: "#/components/parameters/ListLimit"
+        - $ref: "#/components/parameters/AdminListSearch"
       responses:
         "200": { description: OK }
         "403": { $ref: "#/components/responses/Error" }
@@ -1834,6 +1836,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/ListPage"
         - $ref: "#/components/parameters/ListLimit"
+        - $ref: "#/components/parameters/AdminListSearch"
       responses:
         "200":
           description: Platform orders, newest first
@@ -1986,6 +1989,17 @@ components:
       in: query
       description: Page size. Missing or invalid values use 100; larger values are capped at 100.
       schema: { type: integer, default: 100, minimum: 1, maximum: 100 }
+    AdminListSearch:
+      name: search
+      in: query
+      description: >-
+        Optional search applied to every record before paging. Each whitespace-separated
+        term (up to 5) must appear, case-insensitively and as literal text, in one of the
+        list's text fields: users match name, last name, email or role; products match
+        name, shop name or category; orders match customer name, shop name or status.
+        A term that is a whole record ID also matches that record. meta.total counts the
+        matches. Longer than 100 characters is a 400 validation_error.
+      schema: { type: string, maxLength: 100 }
     IdempotencyKey:
       name: Idempotency-Key
       in: header

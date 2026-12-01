@@ -110,6 +110,8 @@ product and seller detail links.
   100): `data` stays the array older clients read and `meta` sits beside it.
   Flutter reads them through `PagedList`/`PagedListNotifier` (Load more) and
   Angular admin users/products through Previous/Next; keep both reading `meta`.
+  Admin users/products/orders take `search` (literal, case-insensitive, at
+  most 100 characters) applied before paging; clients must not filter pages.
 - Sign-in, registration and emailed-code endpoints are also limited per
   email (or signed-in user) across IPs; the 429 must look the same whether or
   not the account exists. With `RATE_LIMIT_REDIS_URL` both limiters share
@@ -200,6 +202,9 @@ with 0 findings, and native Android (English auth, Thai shopping at font scale
 added afterwards and passed 296 Flutter tests, the journey, the gate, 57
 Angular tests with build and e2e, and the same native Android run. The shared
 Redis limiter followed (unit, Redis and two-instance integration tests).
+Server-side admin search then passed Go unit and integration suites,
+golangci-lint, `dart analyze`, 299 Flutter tests, 59 Angular tests with build
+and e2e; native Android was not rerun (admin-only change).
 
 ## Git state and authorization
 

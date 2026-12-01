@@ -543,8 +543,8 @@ exists, so `POST /auth/password/forgot` still reveals nothing.
   after a refresh is discarded. The background refreshes of active orders and
   processing refunds re-fetch every loaded page instead of dropping back to
   page 1. Pull to refresh and mutations still start again from page 1. The
-  admin search box filters only the loaded pages; when nothing matches, the
-  Load more button stays available.
+  admin search box at first filtered only the loaded pages; it now searches
+  on the server (see below).
 - Angular's admin users and products tabs page 50 at a time with Previous/Next
   (`loadUsers`, `loadProducts`), like the orders tab. The users and products
   KPI totals come from `meta.total`; the active and low-stock counts beside
@@ -586,6 +586,40 @@ Without it the buckets stay in memory per instance, as before.
 The integration Compose file, `scripts/test-integration.ps1` and the CI
 integration step now start Redis on port 6380 (`RATE_LIMIT_TEST_REDIS_URL`).
 A managed or clustered Redis in a real deployment has not been tried.
+
+**Server-side admin search (added after).** Paging had left the admin search
+box filtering only the pages already loaded, so a match on a later page was
+never found. `GET /admin/users`, `/admin/products` and `/admin/orders` now
+take an optional `search` (at most 100 characters, else 400
+`validation_error`), applied before paging so `meta.total` counts matches:
+
+- Each whitespace-separated term (up to 5, repeats dropped) must appear in one
+  of the list's fields: users in name, last name, email or role; products in
+  name, shop name or category; orders in customer name, shop name or status.
+  A term that is a whole record ID also matches that record.
+- Matching is case-insensitive and literal: terms are escaped with
+  `regexp.QuoteMeta`, so input is never a regular expression. The unanchored
+  patterns cannot use an index; that is accepted for paged, admin-only lists.
+- Flutter keeps the search in `adminSearchProvider`; the three admin list
+  providers watch it, so a new search reloads each from page 1 and Load more
+  keeps it. The field applies it 350 ms after typing stops and limits input
+  to 100 characters.
+- Angular's store applies it 350 ms after typing stops (or on Enter) to the
+  users and products tabs, cancelling a request still in flight; Previous/Next
+  keep it. While a search is applied the users and products KPIs keep their
+  last full totals. The users status filter (all, active, banned, admin) still
+  applies only to the loaded page.
+
+| Area | Result and scope |
+| --- | --- |
+| Go | Search terms split, de-duplicated and capped; gofmt, vet, unit tests, golangci-lint 0 issues |
+| MongoDB integration | Full suite passed; a match on page 2 counted in `meta.total`, multi-term AND, field and category terms, `.*` matched literally, ID search on products and orders, email in other letter case, role, customer name, blank search, 101 characters refused |
+| Flutter | `dart analyze` clean, gate 0 findings on the changed files, 299 tests (query parameter, providers reload from page 1 and keep the search for Load more, no reload for an unchanged search, debounce and clear in the screen) |
+| Angular | architecture, types, 59 tests (search parameter, debounce, Previous/Next keep the search, KPIs keep totals), build and mocked Playwright e2e |
+| OpenAPI | `AdminListSearch` parameter on the three admin lists |
+
+Native Android was not rerun: the change is admin-only and the native harness
+covers customer auth and shopping.
 
 ### Responsive UI verification
 

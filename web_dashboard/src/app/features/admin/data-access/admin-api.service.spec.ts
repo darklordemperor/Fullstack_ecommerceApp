@@ -214,6 +214,19 @@ describe('AdminApiService', () => {
     expect(products).toEqual({ items: [], meta: { ...meta, page: 3, has_next: false } });
   });
 
+  it('sends a trimmed admin search only when there is one', () => {
+    api.users(1, '  teapot ').subscribe();
+    const searched = http.expectOne((request) => request.url.endsWith('/admin/users'));
+    expect(searched.request.params.get('search')).toBe('teapot');
+    expect(searched.request.params.get('page')).toBe('1');
+    searched.flush({ data: [] });
+
+    api.products(2, '   ').subscribe();
+    const blank = http.expectOne((request) => request.url.endsWith('/admin/products'));
+    expect(blank.request.params.has('search')).toBe(false);
+    blank.flush({ data: [] });
+  });
+
   it('loads collection endpoints and applies safe empty fallbacks', () => {
     let users: unknown;
     api.users().subscribe((value) => (users = value));

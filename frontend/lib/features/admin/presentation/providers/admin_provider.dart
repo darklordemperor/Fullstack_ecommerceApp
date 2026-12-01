@@ -21,58 +21,80 @@ Future<Map<String, dynamic>> adminStats(Ref ref) {
   return ref.watch(adminRepositoryProvider).stats();
 }
 
-/// Every account, a page at a time.
+/// Maximum admin search length; the API rejects longer searches.
+const adminSearchMaxLength = 100;
+
+/// The search applied on the server to every admin list; blank lists all.
+@Riverpod(keepAlive: true)
+class AdminSearch extends _$AdminSearch {
+  @override
+  String build() {
+    ref.watch(sessionEpochProvider);
+    return '';
+  }
+
+  /// Applies [value]; the lists reload from their first page when it changes.
+  void apply(String value) {
+    final next = value.trim();
+    if (next != state) state = next;
+  }
+}
+
+/// Every account matching the admin search, a page at a time.
 @Riverpod(keepAlive: true)
 class AdminUsers extends _$AdminUsers with PagedListNotifier<UserModel> {
   @override
   Future<PagedList<UserModel>> build() {
     ref
       ..watch(sessionEpochProvider)
-      ..watch(adminRepositoryProvider);
+      ..watch(adminRepositoryProvider)
+      ..watch(adminSearchProvider);
     return firstPage();
   }
 
   @override
   Future<PagedList<UserModel>> fetchPage(int page) =>
-      ref.read(adminRepositoryProvider).users(page: page);
+      ref.read(adminRepositoryProvider).users(page: page, search: ref.read(adminSearchProvider));
 
   @override
   Object keyOf(UserModel item) => item.id;
 }
 
-/// Every product, a page at a time.
+/// Every product matching the admin search, a page at a time.
 @Riverpod(keepAlive: true)
 class AdminProducts extends _$AdminProducts with PagedListNotifier<ProductModel> {
   @override
   Future<PagedList<ProductModel>> build() {
     ref
       ..watch(sessionEpochProvider)
-      ..watch(adminRepositoryProvider);
+      ..watch(adminRepositoryProvider)
+      ..watch(adminSearchProvider);
     return firstPage();
   }
 
   @override
   Future<PagedList<ProductModel>> fetchPage(int page) =>
-      ref.read(adminRepositoryProvider).products(page: page);
+      ref.read(adminRepositoryProvider).products(page: page, search: ref.read(adminSearchProvider));
 
   @override
   Object keyOf(ProductModel item) => item.id;
 }
 
-/// Every order, a page at a time.
+/// Every order matching the admin search, a page at a time.
 @Riverpod(keepAlive: true)
 class AdminOrders extends _$AdminOrders with PagedListNotifier<OrderModel> {
   @override
   Future<PagedList<OrderModel>> build() {
     ref
       ..watch(sessionEpochProvider)
-      ..watch(adminRepositoryProvider);
+      ..watch(adminRepositoryProvider)
+      ..watch(adminSearchProvider);
     return firstPage();
   }
 
   @override
   Future<PagedList<OrderModel>> fetchPage(int page) =>
-      ref.read(adminRepositoryProvider).orders(page: page);
+      ref.read(adminRepositoryProvider).orders(page: page, search: ref.read(adminSearchProvider));
 
   @override
   Object keyOf(OrderModel item) => item.id;

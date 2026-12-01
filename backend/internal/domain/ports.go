@@ -16,7 +16,7 @@ type UserRepository interface {
 	FindByEmail(ctx context.Context, email string) (*model.User, error)
 	FindByID(ctx context.Context, id model.ID) (*model.User, error)
 	FindAll(ctx context.Context) ([]model.User, error)
-	Page(ctx context.Context, page model.PageRequest) ([]model.User, model.PageMeta, error)
+	Page(ctx context.Context, page model.PageRequest, search string) ([]model.User, model.PageMeta, error)
 	SetBanned(ctx context.Context, id model.ID, banned bool) error
 	UpdateProfile(ctx context.Context, id model.ID, req model.UpdateProfileRequest) error
 	ApplySeller(ctx context.Context, id model.ID, req model.SellerApplyRequest) error
@@ -98,7 +98,7 @@ type ProductRepository interface {
 	Create(ctx context.Context, product *model.Product) error
 	FindPage(ctx context.Context, query model.ProductQuery) (*model.ProductPage, error)
 	FindAllAdmin(ctx context.Context) ([]model.Product, error)
-	PageAdmin(ctx context.Context, page model.PageRequest) ([]model.Product, model.PageMeta, error)
+	PageAdmin(ctx context.Context, page model.PageRequest, search string) ([]model.Product, model.PageMeta, error)
 	FindByID(ctx context.Context, id model.ID) (*model.Product, error)
 	FindByIDs(ctx context.Context, ids []model.ID) ([]model.Product, error)
 	FindBySeller(ctx context.Context, sellerID model.ID) ([]model.Product, error)
@@ -151,7 +151,7 @@ type OrderRepository interface {
 	FindByCustomerAndID(ctx context.Context, customerID, orderID model.ID) (*model.Order, error)
 	FindBySellerAndID(ctx context.Context, sellerID, orderID model.ID) (*model.Order, error)
 	FindAll(ctx context.Context) ([]model.Order, error)
-	Page(ctx context.Context, page model.PageRequest) ([]model.Order, model.PageMeta, error)
+	Page(ctx context.Context, page model.PageRequest, search string) ([]model.Order, model.PageMeta, error)
 	UpdatePaymentByIDs(ctx context.Context, ids []model.ID, provider, reference, paymentStatus, orderStatus string) error
 	MarkRefunded(ctx context.Context, orderID model.ID, paymentReference string) (bool, error)
 	UpdateFulfillment(

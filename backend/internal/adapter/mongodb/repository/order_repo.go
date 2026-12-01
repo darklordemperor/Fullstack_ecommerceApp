@@ -406,7 +406,13 @@ func (r *OrderRepository) PageByCustomer(
 	return findPage[model.Order](ctx, r.collection, bson.M{"customer_id": customerID}, newestOrdersFirst, page)
 }
 
-// Page returns one page of all orders, newest first.
-func (r *OrderRepository) Page(ctx context.Context, page model.PageRequest) ([]model.Order, model.PageMeta, error) {
-	return findPage[model.Order](ctx, r.collection, bson.M{}, newestOrdersFirst, page)
+// Page returns one page of all orders matching search (order ID, customer,
+// shop or status), newest first.
+func (r *OrderRepository) Page(
+	ctx context.Context,
+	page model.PageRequest,
+	search string,
+) ([]model.Order, model.PageMeta, error) {
+	filter := searchFilter(search, "customer_name", "seller_name", "status")
+	return findPage[model.Order](ctx, r.collection, filter, newestOrdersFirst, page)
 }

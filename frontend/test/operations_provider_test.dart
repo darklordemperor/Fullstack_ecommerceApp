@@ -234,10 +234,12 @@ class _FakeAdminRepository implements AdminRepository {
   Future<void> deleteProduct(String productId) async {}
 
   @override
-  Future<PagedList<OrderModel>> orders({int page = 1}) async => const PagedList([]);
+  Future<PagedList<OrderModel>> orders({int page = 1, String search = ''}) async =>
+      const PagedList([]);
 
   @override
-  Future<PagedList<ProductModel>> products({int page = 1}) async => const PagedList([]);
+  Future<PagedList<ProductModel>> products({int page = 1, String search = ''}) async =>
+      const PagedList([]);
 
   @override
   Future<void> setBanned(String userId, {required bool banned}) async {}
@@ -246,5 +248,6 @@ class _FakeAdminRepository implements AdminRepository {
   Future<Map<String, dynamic>> stats() async => const {};
 
   @override
-  Future<PagedList<UserModel>> users({int page = 1}) async => const PagedList([]);
+  Future<PagedList<UserModel>> users({int page = 1, String search = ''}) async =>
+      const PagedList([]);
 }

@@ -98,8 +98,10 @@
             type="search"
             aria-label="Search users, products and sellers"
             placeholder="Search users, products, sellers..."
+            [maxlength]="searchMaxLength"
             [ngModel]="store.search()"
-            (ngModelChange)="store.search.set($event)"
+            (ngModelChange)="store.setSearch($event)"
+            (keydown.enter)="store.applySearch(store.search())"
             class="h-11 min-w-0 rounded-2xl border border-line bg-[#f8fafc] px-4 text-sm font-semibold outline-none focus:border-brand focus:ring-4 focus:ring-brand/10 sm:w-80 sm:max-w-full"
           />
           <button

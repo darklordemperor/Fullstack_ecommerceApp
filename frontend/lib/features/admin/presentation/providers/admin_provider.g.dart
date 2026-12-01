@@ -83,14 +83,65 @@ final class AdminStatsProvider extends $FunctionalProvider<AsyncValue<Map<String
 
 String _$adminStatsHash() => r'73d948374fa8be7af98d4cfc1d12801936cbc024';
 
-/// Every account, a page at a time.
+/// The search applied on the server to every admin list; blank lists all.
+
+@ProviderFor(AdminSearch)
+final adminSearchProvider = AdminSearchProvider._();
+
+/// The search applied on the server to every admin list; blank lists all.
+final class AdminSearchProvider extends $NotifierProvider<AdminSearch, String> {
+  /// The search applied on the server to every admin list; blank lists all.
+  AdminSearchProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'adminSearchProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$adminSearchHash();
+
+  @$internal
+  @override
+  AdminSearch create() => AdminSearch();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String>(value),
+    );
+  }
+}
+
+String _$adminSearchHash() => r'0aefea6f34f9a83b58f2f72732cea7e5fc15e3e1';
+
+/// The search applied on the server to every admin list; blank lists all.
+
+abstract class _$AdminSearch extends $Notifier<String> {
+  String build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<String, String>;
+    final element =
+        ref.element as $ClassProviderElement<AnyNotifier<String, String>, String, Object?, Object?>;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Every account matching the admin search, a page at a time.
 
 @ProviderFor(AdminUsers)
 final adminUsersProvider = AdminUsersProvider._();
 
-/// Every account, a page at a time.
+/// Every account matching the admin search, a page at a time.
 final class AdminUsersProvider extends $AsyncNotifierProvider<AdminUsers, PagedList<UserModel>> {
-  /// Every account, a page at a time.
+  /// Every account matching the admin search, a page at a time.
   AdminUsersProvider._()
       : super(
           from: null,
@@ -110,9 +161,9 @@ final class AdminUsersProvider extends $AsyncNotifierProvider<AdminUsers, PagedL
   AdminUsers create() => AdminUsers();
 }
 
-String _$adminUsersHash() => r'd67459da8433119d22d5e5cd4e3adbffc8a0d0cd';
+String _$adminUsersHash() => r'd1c1c5aea1e0974992907d6286c11ace49e5bd10';
 
-/// Every account, a page at a time.
+/// Every account matching the admin search, a page at a time.
 
 abstract class _$AdminUsers extends $AsyncNotifier<PagedList<UserModel>> {
   FutureOr<PagedList<UserModel>> build();
@@ -129,15 +180,15 @@ abstract class _$AdminUsers extends $AsyncNotifier<PagedList<UserModel>> {
   }
 }
 
-/// Every product, a page at a time.
+/// Every product matching the admin search, a page at a time.
 
 @ProviderFor(AdminProducts)
 final adminProductsProvider = AdminProductsProvider._();
 
-/// Every product, a page at a time.
+/// Every product matching the admin search, a page at a time.
 final class AdminProductsProvider
     extends $AsyncNotifierProvider<AdminProducts, PagedList<ProductModel>> {
-  /// Every product, a page at a time.
+  /// Every product matching the admin search, a page at a time.
   AdminProductsProvider._()
       : super(
           from: null,
@@ -157,9 +208,9 @@ final class AdminProductsProvider
   AdminProducts create() => AdminProducts();
 }
 
-String _$adminProductsHash() => r'1b8584d400dd2618cc4a5798e350f0d084073152';
+String _$adminProductsHash() => r'6b7f550b59fb5f3b53ee400cc9564e737b7baf4f';
 
-/// Every product, a page at a time.
+/// Every product matching the admin search, a page at a time.
 
 abstract class _$AdminProducts extends $AsyncNotifier<PagedList<ProductModel>> {
   FutureOr<PagedList<ProductModel>> build();
@@ -176,14 +227,14 @@ abstract class _$AdminProducts extends $AsyncNotifier<PagedList<ProductModel>> {
   }
 }
 
-/// Every order, a page at a time.
+/// Every order matching the admin search, a page at a time.
 
 @ProviderFor(AdminOrders)
 final adminOrdersProvider = AdminOrdersProvider._();
 
-/// Every order, a page at a time.
+/// Every order matching the admin search, a page at a time.
 final class AdminOrdersProvider extends $AsyncNotifierProvider<AdminOrders, PagedList<OrderModel>> {
-  /// Every order, a page at a time.
+  /// Every order matching the admin search, a page at a time.
   AdminOrdersProvider._()
       : super(
           from: null,
@@ -203,9 +254,9 @@ final class AdminOrdersProvider extends $AsyncNotifierProvider<AdminOrders, Page
   AdminOrders create() => AdminOrders();
 }
 
-String _$adminOrdersHash() => r'fc5d8b5483fc6feb8fb1fdc5f00045cb1664b17d';
+String _$adminOrdersHash() => r'e9bf33ba661f8a7bfee05cef1d4a7997c23b4a5d';
 
-/// Every order, a page at a time.
+/// Every order matching the admin search, a page at a time.
 
 abstract class _$AdminOrders extends $AsyncNotifier<PagedList<OrderModel>> {
   FutureOr<PagedList<OrderModel>> build();

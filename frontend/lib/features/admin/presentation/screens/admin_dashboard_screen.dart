@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
@@ -10,6 +12,7 @@ import 'package:ecommerce_frontend/features/order/domain/entities/order_model.da
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AdminDashboardScreen extends ConsumerStatefulWidget {
@@ -20,13 +23,33 @@ class AdminDashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
-  final searchController = TextEditingController();
-  String query = '';
+  /// How long typing pauses before the lists are searched on the server.
+  static const searchDebounce = Duration(milliseconds: 350);
+
+  late final searchController = TextEditingController(text: ref.read(adminSearchProvider));
+  Timer? searchTimer;
 
   @override
   void dispose() {
+    searchTimer?.cancel();
     searchController.dispose();
     super.dispose();
+  }
+
+  void _searchChanged(String value) {
+    setState(() {}); // shows or hides the clear button
+    searchTimer?.cancel();
+    searchTimer = Timer(
+      searchDebounce,
+      () => ref.read(adminSearchProvider.notifier).apply(value),
+    );
+  }
+
+  void _clearSearch() {
+    searchTimer?.cancel();
+    searchController.clear();
+    setState(() {});
+    ref.read(adminSearchProvider.notifier).apply('');
   }
 
   @override
@@ -124,19 +147,19 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                     child: TextField(
                       controller: searchController,
-                      onChanged: (value) => setState(() => query = value.trim()),
+                      onChanged: _searchChanged,
+                      inputFormatters: [
+                        LengthLimitingTextInputFormatter(adminSearchMaxLength),
+                      ],
                       textInputAction: TextInputAction.search,
                       decoration: InputDecoration(
                         hintText: l10n.search,
                         prefixIcon: const Icon(Icons.search_rounded),
-                        suffixIcon: query.isEmpty
+                        suffixIcon: searchController.text.isEmpty
                             ? null
                             : IconButton(
                                 tooltip: l10n.cancel,
-                                onPressed: () {
-                                  searchController.clear();
-                                  setState(() => query = '');
-                                },
+                                onPressed: _clearSearch,
                                 icon: const Icon(Icons.close_rounded),
                               ),
                       ),
@@ -156,7 +179,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 ),
                 data: (page) => _usersTab(
                   context,
-                  page.items.where(_matchesUser).toList(),
+                  page.items,
                   mutation,
                   AppLoadMoreFooter(
                     hasMore: page.hasMore,
@@ -174,7 +197,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 ),
                 data: (page) => _productsTab(
                   context,
-                  page.items.where(_matchesProduct).toList(),
+                  page.items,
                   mutation,
                   AppLoadMoreFooter(
                     hasMore: page.hasMore,
@@ -191,7 +214,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   onRetry: () => ref.invalidate(adminOrdersProvider),
                 ),
                 data: (page) => _ordersTab(
-                  page.items.where(_matchesOrder).toList(),
+                  page.items,
                   AppLoadMoreFooter(
                     hasMore: page.hasMore,
                     loading: page.loadingMore,
@@ -208,22 +231,6 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   }
 
   Widget _loading() => const Center(child: CircularProgressIndicator());
-
-  bool _matches(String value) => query.isEmpty || value.toLowerCase().contains(query.toLowerCase());
-
-  bool _matchesUser(UserModel user) {
-    return _matches('${user.fullName} ${user.email} ${user.role.join(' ')}');
-  }
-
-  bool _matchesProduct(ProductModel product) {
-    return _matches(
-      '${product.name} ${product.sellerName} ${product.category}',
-    );
-  }
-
-  bool _matchesOrder(OrderModel order) {
-    return _matches('${order.id} ${order.customerName} ${order.status}');
-  }
 
   Widget _usersTab(
     BuildContext context,

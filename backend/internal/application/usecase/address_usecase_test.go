@@ -332,6 +332,6 @@ func (s *addressStore) UpdatePassword(context.Context, model.ID, string, time.Ti
 	return nil
 }
 
-func (*addressStore) Page(context.Context, model.PageRequest) ([]model.User, model.PageMeta, error) {
+func (*addressStore) Page(context.Context, model.PageRequest, string) ([]model.User, model.PageMeta, error) {
 	return nil, model.PageMeta{}, nil
 }
