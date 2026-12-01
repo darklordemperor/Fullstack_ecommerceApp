@@ -63,4 +63,25 @@ void main() {
     expect(const OrdersRoute().location, '/orders');
     expect(const OrderDetailRoute(id: 'order-1').location, '/orders/order-1');
   });
+  test('typed shell routes keep the original paths and query names', () {
+    expect(const HomeRoute().location, '/home');
+    expect(const LoginRoute().location, '/login');
+    expect(const SplashRoute(next: '/cart').location, '/splash?next=%2Fcart');
+    expect(const SellerProductFormRoute(id: 'p1').location, '/seller/product?id=p1');
+    expect(
+      const CheckoutRoute(productId: 'p1', variantId: 'v1', quantity: 2).location,
+      '/checkout?productId=p1&variantId=v1&quantity=2',
+    );
+    expect(
+      const CheckoutRoute(cartLineIds: 'a,b').location,
+      '/checkout?cartLineIds=a%2Cb',
+    );
+  });
+
+  test('sign-in pages carry only a safe next target', () {
+    expect(carriedNext('/products/p1'), '/products/p1');
+    expect(carriedNext('/home'), isNull);
+    expect(carriedNext('https://example.com'), isNull);
+    expect(loginLocationFor('/home'), '/login');
+  });
 }

@@ -1,4 +1,6 @@
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
+import 'package:ecommerce_frontend/core/paging/paged_list_notifier.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
@@ -28,16 +30,42 @@ Future<SellerAnalyticsModel> sellerAnalytics(Ref ref) {
   return ref.watch(sellerRepositoryProvider).analytics();
 }
 
+/// The signed-in seller's products, a page at a time.
 @Riverpod(keepAlive: true)
-Future<List<ProductModel>> sellerProducts(Ref ref) {
-  ref.watch(sessionEpochProvider);
-  return ref.watch(sellerRepositoryProvider).products();
+class SellerProducts extends _$SellerProducts with PagedListNotifier<ProductModel> {
+  @override
+  Future<PagedList<ProductModel>> build() {
+    ref
+      ..watch(sessionEpochProvider)
+      ..watch(sellerRepositoryProvider);
+    return firstPage();
+  }
+
+  @override
+  Future<PagedList<ProductModel>> fetchPage(int page) =>
+      ref.read(sellerRepositoryProvider).products(page: page);
+
+  @override
+  Object keyOf(ProductModel item) => item.id;
 }
 
+/// Orders for the signed-in seller's shop, a page at a time.
 @Riverpod(keepAlive: true)
-Future<List<OrderModel>> sellerOrders(Ref ref) {
-  ref.watch(sessionEpochProvider);
-  return ref.watch(sellerRepositoryProvider).orders();
+class SellerOrders extends _$SellerOrders with PagedListNotifier<OrderModel> {
+  @override
+  Future<PagedList<OrderModel>> build() {
+    ref
+      ..watch(sessionEpochProvider)
+      ..watch(sellerRepositoryProvider);
+    return firstPage();
+  }
+
+  @override
+  Future<PagedList<OrderModel>> fetchPage(int page) =>
+      ref.read(sellerRepositoryProvider).orders(page: page);
+
+  @override
+  Object keyOf(OrderModel item) => item.id;
 }
 
 @Riverpod(keepAlive: true)

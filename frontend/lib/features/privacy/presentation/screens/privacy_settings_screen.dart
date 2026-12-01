@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/share/marketplace_share.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
@@ -142,7 +143,7 @@ class _PrivacySettingsScreenState extends ConsumerState<PrivacySettingsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: const AppBackButton(fallback: '/profile'),
+        leading: AppBackButton(onNothingToPop: () => const ProfileRoute().go(context)),
         title: Text(l10n.privacySettingsTitle),
       ),
       body: SafeArea(
@@ -179,8 +180,6 @@ class _PrivacySettingsScreenState extends ConsumerState<PrivacySettingsScreen> {
   }
 
   void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    ref.read(appMessengerProvider).show(context, message);
   }
 }

@@ -45,7 +45,7 @@ class ReviewPageModel {
 
   factory ReviewPageModel.fromJson(Map<String, dynamic> json) {
     final summary = Map<String, dynamic>.from(
-      json['summary'] as Map? ?? const <String, dynamic>{},
+      json['summary'] as Map? ?? const <String, Object?>{},
     );
     return ReviewPageModel(
       items: (json['items'] as List<dynamic>? ?? const <dynamic>[])
@@ -55,7 +55,7 @@ class ReviewPageModel {
           .toList(growable: false),
       meta: PageMetaModel.fromJson(
         Map<String, dynamic>.from(
-          json['meta'] as Map? ?? const <String, dynamic>{},
+          json['meta'] as Map? ?? const <String, Object?>{},
         ),
       ),
       average: (summary['average'] as num? ?? 0).toDouble(),
@@ -244,7 +244,7 @@ class AppNotificationModel {
         type: json['type'] as String? ?? '',
         title: json['title'] as String? ?? '',
         body: json['body'] as String? ?? '',
-        data: (json['data'] as Map<String, dynamic>? ?? const <String, dynamic>{})
+        data: (json['data'] as Map<String, dynamic>? ?? const <String, Object?>{})
             .map((key, value) => MapEntry(key, value.toString())),
         readAt: DateTime.tryParse(json['read_at'] as String? ?? ''),
         createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
@@ -272,7 +272,7 @@ class NotificationPageModel {
             .toList(growable: false),
         meta: PageMetaModel.fromJson(
           Map<String, dynamic>.from(
-            json['meta'] as Map? ?? const <String, dynamic>{},
+            json['meta'] as Map? ?? const <String, Object?>{},
           ),
         ),
         unreadCount: (json['unread_count'] as num? ?? 0).toInt(),

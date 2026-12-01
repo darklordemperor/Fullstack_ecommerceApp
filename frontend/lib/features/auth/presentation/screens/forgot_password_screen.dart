@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
@@ -240,9 +241,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           .read(authProvider.notifier)
           .resetPassword(_email.text.trim(), _code.text, _next.text);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.passwordResetDone)),
-      );
+      ref.read(appMessengerProvider).show(context, context.l10n.passwordResetDone);
       if (context.canPop()) context.pop();
     } on DioException catch (error) {
       if (!context.mounted) return;
@@ -264,6 +263,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   }
 
   void _showError(Object error) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyError(error))));
+    ref.read(appMessengerProvider).show(context, friendlyError(error));
   }
 }

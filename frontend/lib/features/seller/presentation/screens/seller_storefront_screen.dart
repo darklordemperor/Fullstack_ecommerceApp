@@ -1,18 +1,18 @@
 import 'dart:async';
 
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/share/marketplace_share.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
-import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
-import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 class SellerStorefrontScreen extends ConsumerWidget {
@@ -29,9 +29,7 @@ class SellerStorefrontScreen extends ConsumerWidget {
 
     ref.listen(marketplaceShareControllerProvider, (previous, next) {
       if (!next.hasError || previous?.error == next.error) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(next.error!))),
-      );
+      ref.read(appMessengerProvider).show(context, friendlyError(next.error!));
     });
     ref.listen(
       provider.select((value) => value.value?.actionErrorSerial ?? 0),
@@ -39,9 +37,7 @@ class SellerStorefrontScreen extends ConsumerWidget {
         if (next <= (previous ?? 0)) return;
         final error = ref.read(provider).value?.actionError;
         if (error == null) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(friendlyError(error))),
-        );
+        ref.read(appMessengerProvider).show(context, friendlyError(error));
       },
     );
 
@@ -74,7 +70,7 @@ class SellerStorefrontScreen extends ConsumerWidget {
           loading: () => data == null
               ? const SellerStorefrontLoading()
               : SellerStorefrontContent(
-                  data: data,
+                  sellerKey: sellerKey,
                   productsLoading: true,
                   onFollow: () => _follow(context, ref),
                   onNotifications: () => ref.read(provider.notifier).toggleNotifications(),
@@ -89,7 +85,7 @@ class SellerStorefrontScreen extends ConsumerWidget {
             onRetry: () => ref.invalidate(provider),
           ),
           data: (value) => SellerStorefrontContent(
-            data: value,
+            sellerKey: sellerKey,
             productsLoading: value.productsLoading,
             onFollow: () => _follow(context, ref),
             onNotifications: () => ref.read(provider.notifier).toggleNotifications(),
@@ -107,7 +103,7 @@ class SellerStorefrontScreen extends ConsumerWidget {
   void _follow(BuildContext context, WidgetRef ref) {
     if (!ref.read(authProvider).isLoggedIn) {
       final next = SellerProfileRoute(seller: sellerKey).location;
-      context.go(Uri(path: '/login', queryParameters: {'next': next}).toString());
+      LoginRoute(next: next).go(context);
       return;
     }
     unawaited(
@@ -116,10 +112,12 @@ class SellerStorefrontScreen extends ConsumerWidget {
   }
 }
 
-class SellerStorefrontContent extends StatelessWidget {
+/// The shop page body. Watches the storefront of [sellerKey]; every section
+/// below it takes plain values or watches the same provider.
+class SellerStorefrontContent extends ConsumerWidget {
   const SellerStorefrontContent({
     super.key,
-    required this.data,
+    required this.sellerKey,
     required this.productsLoading,
     required this.onFollow,
     required this.onNotifications,
@@ -130,7 +128,7 @@ class SellerStorefrontContent extends StatelessWidget {
     required this.onPage,
   });
 
-  final SellerStorefrontData data;
+  final String sellerKey;
   final bool productsLoading;
   final VoidCallback onFollow;
   final VoidCallback onNotifications;
@@ -141,28 +139,53 @@ class SellerStorefrontContent extends StatelessWidget {
   final ValueChanged<int> onPage;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(sellerStorefrontProvider(sellerKey)).value;
+    if (data == null) return const SellerStorefrontLoading();
     final products = data.products;
+    final money = NumberFormat.currency(locale: 'th_TH', symbol: '฿');
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
           child: SellerProfileHeader(
-            data: data,
+            sellerKey: sellerKey,
             onFollow: onFollow,
             onNotifications: onNotifications,
           ),
         ),
         if (data.vouchers.isNotEmpty)
           SliverToBoxAdapter(
-            child: SellerVoucherSection(vouchers: data.vouchers),
+            child: SellerVoucherSection(
+              vouchers: [
+                for (final voucher in data.vouchers)
+                  ShopVoucherCard(
+                    discount: voucher.discountType == 'percent'
+                        ? '${voucher.discountValue}% off'
+                        : '${money.format(voucher.discountValue / 100)} off',
+                    description: voucher.description,
+                    code: voucher.code,
+                  ),
+              ],
+            ),
           ),
         if (data.bestsellers?.items.isNotEmpty == true)
           SliverToBoxAdapter(
             child: SellerProductRail(
               title: 'Bestsellers',
               icon: Icons.local_fire_department_rounded,
-              products: data.bestsellers!.items,
-              onProductTap: onProductTap,
+              products: [
+                for (final product in data.bestsellers!.items)
+                  ProductCard(
+                    key: AppWidgetKeys.storefrontProduct('Bestsellers', product.id),
+                    productId: product.id,
+                    name: product.name,
+                    image: product.mainImage,
+                    category: product.category,
+                    price: product.price,
+                    sellerName: product.sellerName,
+                    onTap: () => onProductTap(product.id),
+                  ),
+              ],
             ),
           ),
         if (data.newest?.items.isNotEmpty == true)
@@ -170,13 +193,27 @@ class SellerStorefrontContent extends StatelessWidget {
             child: SellerProductRail(
               title: 'New arrivals',
               icon: Icons.auto_awesome_rounded,
-              products: data.newest!.items,
-              onProductTap: onProductTap,
+              products: [
+                for (final product in data.newest!.items)
+                  ProductCard(
+                    key: AppWidgetKeys.storefrontProduct('New arrivals', product.id),
+                    productId: product.id,
+                    name: product.name,
+                    image: product.mainImage,
+                    category: product.category,
+                    price: product.price,
+                    sellerName: product.sellerName,
+                    onTap: () => onProductTap(product.id),
+                  ),
+              ],
             ),
           ),
         SliverToBoxAdapter(
           child: SellerCatalogToolbar(
-            data: data,
+            total: products.meta.total,
+            category: data.category,
+            sort: data.sort,
+            categories: data.profile.categories,
             onSearch: onSearch,
             onCategory: onCategory,
             onSort: onSort,
@@ -214,7 +251,12 @@ class SellerStorefrontContent extends StatelessWidget {
                   final product = products.items[index];
                   return ProductCard(
                     key: ValueKey(product.id),
-                    product: product,
+                    productId: product.id,
+                    name: product.name,
+                    image: product.mainImage,
+                    category: product.category,
+                    price: product.price,
+                    sellerName: product.sellerName,
                     onTap: () => onProductTap(product.id),
                   );
                 },
@@ -232,7 +274,10 @@ class SellerStorefrontContent extends StatelessWidget {
           ),
         if (data.profile.shippingPolicy.isNotEmpty || data.profile.returnPolicy.isNotEmpty)
           SliverToBoxAdapter(
-            child: SellerPolicies(profile: data.profile),
+            child: SellerPolicies(
+              shippingPolicy: data.profile.shippingPolicy,
+              returnPolicy: data.profile.returnPolicy,
+            ),
           ),
         const SliverToBoxAdapter(child: SizedBox(height: AppSpace.xxl)),
       ],
@@ -243,13 +288,22 @@ class SellerStorefrontContent extends StatelessWidget {
 class SellerCatalogToolbar extends StatelessWidget {
   const SellerCatalogToolbar({
     super.key,
-    required this.data,
+    required this.total,
+    required this.category,
+    required this.sort,
+    required this.categories,
     required this.onSearch,
     required this.onCategory,
     required this.onSort,
   });
 
-  final SellerStorefrontData data;
+  /// Products matching the current filters.
+  final int total;
+
+  /// Selected category; empty for all.
+  final String category;
+  final String sort;
+  final List<String> categories;
   final ValueChanged<String> onSearch;
   final ValueChanged<String> onCategory;
   final ValueChanged<String> onSort;
@@ -275,7 +329,7 @@ class SellerCatalogToolbar extends StatelessWidget {
                       Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
                 ),
               ),
-              Text('${data.products.meta.total} items'),
+              Text('$total items'),
             ],
           ),
           AppSpace.gapMd,
@@ -293,32 +347,32 @@ class SellerCatalogToolbar extends StatelessWidget {
             children: [
               ChoiceChip(
                 label: const Text('All'),
-                selected: data.category.isEmpty,
+                selected: category.isEmpty,
                 onSelected: (_) => onCategory(''),
               ),
-              for (final category in data.profile.categories)
+              for (final option in categories)
                 ChoiceChip(
-                  label: Text(category),
-                  selected: data.category == category,
-                  onSelected: (_) => onCategory(category),
+                  label: Text(option),
+                  selected: category == option,
+                  onSelected: (_) => onCategory(option),
                 ),
               DropdownButton<String>(
-                value: data.sort,
+                value: sort,
                 onChanged: (value) {
                   if (value != null) onSort(value);
                 },
-                items: const [
-                  DropdownMenuItem(value: 'newest', child: Text('Newest')),
+                items: [
+                  DropdownMenuItem(value: 'newest', child: Text(context.l10n.sortNewest)),
                   DropdownMenuItem(
                     value: 'bestseller',
-                    child: Text('Bestselling'),
+                    child: Text(context.l10n.sortBestselling),
                   ),
-                  DropdownMenuItem(value: 'rating', child: Text('Top rated')),
-                  DropdownMenuItem(
+                  DropdownMenuItem(value: 'rating', child: Text(context.l10n.sortTopRated)),
+                  const DropdownMenuItem(
                     value: 'price_asc',
                     child: Text('Price: low to high'),
                   ),
-                  DropdownMenuItem(
+                  const DropdownMenuItem(
                     value: 'price_desc',
                     child: Text('Price: high to low'),
                   ),
@@ -338,13 +392,13 @@ class SellerProductRail extends StatelessWidget {
     required this.title,
     required this.icon,
     required this.products,
-    required this.onProductTap,
   });
 
   final String title;
   final IconData icon;
-  final List<ProductModel> products;
-  final ValueChanged<String> onProductTap;
+
+  /// One product card per rail entry.
+  final List<Widget> products;
 
   @override
   Widget build(BuildContext context) {
@@ -375,17 +429,7 @@ class SellerProductRail extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               itemCount: products.length,
               separatorBuilder: (_, __) => AppSpace.gapMd,
-              itemBuilder: (context, index) {
-                final product = products[index];
-                return SizedBox(
-                  width: 180,
-                  child: ProductCard(
-                    key: ValueKey('$title:${product.id}'),
-                    product: product,
-                    onTap: () => onProductTap(product.id),
-                  ),
-                );
-              },
+              itemBuilder: (context, index) => SizedBox(width: 180, child: products[index]),
             ),
           ),
         ],
@@ -397,11 +441,11 @@ class SellerProductRail extends StatelessWidget {
 class SellerVoucherSection extends StatelessWidget {
   const SellerVoucherSection({super.key, required this.vouchers});
 
-  final List<ShopVoucherModel> vouchers;
+  /// One [ShopVoucherCard] per voucher.
+  final List<Widget> vouchers;
 
   @override
   Widget build(BuildContext context) {
-    final money = NumberFormat.currency(locale: 'th_TH', symbol: '฿');
     return Padding(
       padding: const EdgeInsets.only(top: AppSpace.lg),
       child: Column(
@@ -422,43 +466,7 @@ class SellerVoucherSection extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               itemCount: vouchers.length,
               separatorBuilder: (_, __) => AppSpace.gapMd,
-              itemBuilder: (context, index) {
-                final voucher = vouchers[index];
-                final discount = voucher.discountType == 'percent'
-                    ? '${voucher.discountValue}% off'
-                    : '${money.format(voucher.discountValue / 100)} off';
-                return SizedBox(
-                  width: 270,
-                  child: Card(
-                    color: Theme.of(context).colorScheme.secondaryContainer,
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpace.md),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            discount,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w900),
-                          ),
-                          Text(
-                            voucher.description,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const Spacer(),
-                          SelectableText(
-                            voucher.code,
-                            style: const TextStyle(fontWeight: FontWeight.w900),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              },
+              itemBuilder: (context, index) => SizedBox(width: 270, child: vouchers[index]),
             ),
           ),
         ],
@@ -467,20 +475,58 @@ class SellerVoucherSection extends StatelessWidget {
   }
 }
 
-class SellerProfileHeader extends StatelessWidget {
+/// A shop voucher: what it takes off, its description and its code.
+class ShopVoucherCard extends StatelessWidget {
+  const ShopVoucherCard({
+    super.key,
+    required this.discount,
+    required this.description,
+    required this.code,
+  });
+
+  final String discount;
+  final String description;
+  final String code;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Theme.of(context).colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpace.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              discount,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+            ),
+            Text(description, maxLines: 1, overflow: TextOverflow.ellipsis),
+            const Spacer(),
+            SelectableText(code, style: const TextStyle(fontWeight: FontWeight.w900)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class SellerProfileHeader extends ConsumerWidget {
   const SellerProfileHeader({
     super.key,
-    required this.data,
+    required this.sellerKey,
     required this.onFollow,
     required this.onNotifications,
   });
 
-  final SellerStorefrontData data;
+  final String sellerKey;
   final VoidCallback onFollow;
   final VoidCallback onNotifications;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(sellerStorefrontProvider(sellerKey)).value;
+    if (data == null) return const SizedBox.shrink();
     final profile = data.profile;
     final colors = Theme.of(context).colorScheme;
     final following = data.followStatus?.following == true;
@@ -534,7 +580,7 @@ class SellerProfileHeader extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SellerLogo(profile: profile),
+                      SellerLogo(logoUrl: profile.logoUrl, shopName: profile.shopName),
                       AppSpace.gapLg,
                       Expanded(
                         child: Column(
@@ -671,9 +717,10 @@ class SellerProfileHeader extends StatelessWidget {
 }
 
 class SellerLogo extends StatelessWidget {
-  const SellerLogo({super.key, required this.profile});
+  const SellerLogo({super.key, required this.logoUrl, required this.shopName});
 
-  final SellerProfileModel profile;
+  final String? logoUrl;
+  final String shopName;
 
   @override
   Widget build(BuildContext context) {
@@ -687,14 +734,14 @@ class SellerLogo extends StatelessWidget {
         borderRadius: AppRadius.brLg,
         border: Border.all(color: colors.surface, width: 3),
       ),
-      child: profile.logoUrl != null
+      child: logoUrl != null
           ? AppProductImage(
-              image: profile.logoUrl!,
-              semanticLabel: '${profile.shopName} logo',
+              image: logoUrl!,
+              semanticLabel: '$shopName logo',
             )
           : Center(
               child: Text(
-                profile.shopName.isEmpty ? 'S' : profile.shopName.characters.first.toUpperCase(),
+                shopName.isEmpty ? 'S' : shopName.characters.first.toUpperCase(),
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       color: colors.onPrimaryContainer,
                       fontWeight: FontWeight.w900,
@@ -738,9 +785,10 @@ class SellerStat extends StatelessWidget {
 }
 
 class SellerPolicies extends StatelessWidget {
-  const SellerPolicies({super.key, required this.profile});
+  const SellerPolicies({super.key, required this.shippingPolicy, required this.returnPolicy});
 
-  final SellerProfileModel profile;
+  final String shippingPolicy;
+  final String returnPolicy;
 
   @override
   Widget build(BuildContext context) {
@@ -749,7 +797,7 @@ class SellerPolicies extends StatelessWidget {
       child: Card(
         child: ExpansionTile(
           leading: const Icon(Icons.policy_outlined),
-          title: const Text('Shop policies'),
+          title: Text(context.l10n.shopPolicies),
           childrenPadding: const EdgeInsets.fromLTRB(
             AppSpace.lg,
             0,
@@ -757,17 +805,17 @@ class SellerPolicies extends StatelessWidget {
             AppSpace.lg,
           ),
           children: [
-            if (profile.shippingPolicy.isNotEmpty)
+            if (shippingPolicy.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.local_shipping_outlined),
-                title: const Text('Shipping'),
-                subtitle: Text(profile.shippingPolicy),
+                title: Text(context.l10n.shippingLabel),
+                subtitle: Text(shippingPolicy),
               ),
-            if (profile.returnPolicy.isNotEmpty)
+            if (returnPolicy.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.assignment_return_outlined),
-                title: const Text('Returns'),
-                subtitle: Text(profile.returnPolicy),
+                title: Text(context.l10n.returnsPolicy),
+                subtitle: Text(returnPolicy),
               ),
           ],
         ),

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
+import 'package:ecommerce_frontend/core/paging/paged_list_notifier.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/checkout/data/payment_presenter.dart';
@@ -17,19 +19,39 @@ OrderRepository orderRepository(Ref ref) {
   return OrderRepositoryImpl(ref.watch(dioProvider));
 }
 
+/// The customer's orders, a page at a time. While a loaded order is still
+/// active the loaded pages are re-fetched every 12 seconds, so status changes
+/// show without collapsing the list back to its first page.
 @riverpod
-class CustomerOrders extends _$CustomerOrders {
+class CustomerOrders extends _$CustomerOrders with PagedListNotifier<OrderModel> {
   Timer? _refreshTimer;
 
   @override
-  Future<List<OrderModel>> build() async {
-    ref.watch(sessionEpochProvider);
-    ref.onDispose(() => _refreshTimer?.cancel());
-    final orders = await ref.read(orderRepositoryProvider).list();
-    if (orders.any(_isActive)) {
-      _refreshTimer = Timer(const Duration(seconds: 12), ref.invalidateSelf);
-    }
-    return orders;
+  Future<PagedList<OrderModel>> build() async {
+    ref
+      ..watch(sessionEpochProvider)
+      ..watch(orderRepositoryProvider)
+      ..onDispose(() => _refreshTimer?.cancel());
+    final first = await firstPage();
+    _scheduleRefresh(first);
+    return first;
+  }
+
+  @override
+  Future<PagedList<OrderModel>> fetchPage(int page) =>
+      ref.read(orderRepositoryProvider).list(page: page);
+
+  @override
+  Object keyOf(OrderModel item) => item.id;
+
+  void _scheduleRefresh(PagedList<OrderModel> orders) {
+    _refreshTimer?.cancel();
+    if (!orders.items.any(_isActive)) return;
+    _refreshTimer = Timer(const Duration(seconds: 12), () async {
+      await reloadLoadedPages();
+      final current = ref.mounted ? state.value : null;
+      if (current != null) _scheduleRefresh(current);
+    });
   }
 }
 

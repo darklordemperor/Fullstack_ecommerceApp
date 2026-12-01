@@ -369,12 +369,15 @@ final class NotificationsProvider extends $FunctionalProvider<AsyncValue<Notific
 
 String _$notificationsHash() => r'6861f5caa64bc2e4d9c2228f01c3ddb9f522d069';
 
-@ProviderFor(supportTickets)
+/// The customer's support tickets, a page at a time.
+
+@ProviderFor(SupportTickets)
 final supportTicketsProvider = SupportTicketsProvider._();
 
-final class SupportTicketsProvider extends $FunctionalProvider<AsyncValue<List<SupportTicketModel>>,
-        List<SupportTicketModel>, FutureOr<List<SupportTicketModel>>>
-    with $FutureModifier<List<SupportTicketModel>>, $FutureProvider<List<SupportTicketModel>> {
+/// The customer's support tickets, a page at a time.
+final class SupportTicketsProvider
+    extends $AsyncNotifierProvider<SupportTickets, PagedList<SupportTicketModel>> {
+  /// The customer's support tickets, a page at a time.
   SupportTicketsProvider._()
       : super(
           from: null,
@@ -391,23 +394,41 @@ final class SupportTicketsProvider extends $FunctionalProvider<AsyncValue<List<S
 
   @$internal
   @override
-  $FutureProviderElement<List<SupportTicketModel>> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+  SupportTickets create() => SupportTickets();
+}
 
+String _$supportTicketsHash() => r'f97165bbb56dd55ec07a4c4df363f255d0ae8e18';
+
+/// The customer's support tickets, a page at a time.
+
+abstract class _$SupportTickets extends $AsyncNotifier<PagedList<SupportTicketModel>> {
+  FutureOr<PagedList<SupportTicketModel>> build();
+  @$mustCallSuper
   @override
-  FutureOr<List<SupportTicketModel>> create(Ref ref) {
-    return supportTickets(ref);
+  WhenComplete runBuild() {
+    final ref =
+        this.ref as $Ref<AsyncValue<PagedList<SupportTicketModel>>, PagedList<SupportTicketModel>>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<PagedList<SupportTicketModel>>, PagedList<SupportTicketModel>>,
+        AsyncValue<PagedList<SupportTicketModel>>,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
   }
 }
 
-String _$supportTicketsHash() => r'dfabcfcdaf8e352c4df5c2a878c42412ba1a206f';
+/// The customer's refund requests, a page at a time. While one is being
+/// processed the loaded pages are re-fetched every 10 seconds.
 
-@ProviderFor(refundRequests)
+@ProviderFor(RefundRequests)
 final refundRequestsProvider = RefundRequestsProvider._();
 
-final class RefundRequestsProvider extends $FunctionalProvider<AsyncValue<List<RefundRequestModel>>,
-        List<RefundRequestModel>, FutureOr<List<RefundRequestModel>>>
-    with $FutureModifier<List<RefundRequestModel>>, $FutureProvider<List<RefundRequestModel>> {
+/// The customer's refund requests, a page at a time. While one is being
+/// processed the loaded pages are re-fetched every 10 seconds.
+final class RefundRequestsProvider
+    extends $AsyncNotifierProvider<RefundRequests, PagedList<RefundRequestModel>> {
+  /// The customer's refund requests, a page at a time. While one is being
+  /// processed the loaded pages are re-fetched every 10 seconds.
   RefundRequestsProvider._()
       : super(
           from: null,
@@ -424,16 +445,29 @@ final class RefundRequestsProvider extends $FunctionalProvider<AsyncValue<List<R
 
   @$internal
   @override
-  $FutureProviderElement<List<RefundRequestModel>> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<List<RefundRequestModel>> create(Ref ref) {
-    return refundRequests(ref);
-  }
+  RefundRequests create() => RefundRequests();
 }
 
-String _$refundRequestsHash() => r'200751ecb21f0f2eb85124b6632c57683e31e2b8';
+String _$refundRequestsHash() => r'67fa5826fc713e07e5b042fb8145d7e92774eb83';
+
+/// The customer's refund requests, a page at a time. While one is being
+/// processed the loaded pages are re-fetched every 10 seconds.
+
+abstract class _$RefundRequests extends $AsyncNotifier<PagedList<RefundRequestModel>> {
+  FutureOr<PagedList<RefundRequestModel>> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref as $Ref<AsyncValue<PagedList<RefundRequestModel>>, PagedList<RefundRequestModel>>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<PagedList<RefundRequestModel>>, PagedList<RefundRequestModel>>,
+        AsyncValue<PagedList<RefundRequestModel>>,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
+  }
+}
 
 @ProviderFor(GrowthMutation)
 final growthMutationProvider = GrowthMutationProvider._();

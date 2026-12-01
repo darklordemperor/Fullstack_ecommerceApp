@@ -26,6 +26,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/paged_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
 
 void main() {
@@ -92,9 +93,9 @@ void main() {
                 'total_revenue': 9999999,
               },
             ),
-            adminUsersProvider.overrideWith((ref) async => [responsiveUser]),
-            adminProductsProvider.overrideWith((ref) async => [product]),
-            adminOrdersProvider.overrideWith((ref) async => [order]),
+            adminUsersProvider.overrideWith(() => FixedAdminUsers([responsiveUser])),
+            adminProductsProvider.overrideWith(() => FixedAdminProducts([product])),
+            adminOrdersProvider.overrideWith(() => FixedAdminOrders([order])),
             orderRepositoryProvider.overrideWithValue(OrderRepositoryStub(order)),
             addressRepositoryProvider.overrideWithValue(AddressRepositoryStub()),
             sellerStatsProvider.overrideWith(
@@ -104,8 +105,8 @@ void main() {
                 'total_revenue': 9999999,
               },
             ),
-            sellerProductsProvider.overrideWith((ref) async => [product]),
-            sellerOrdersProvider.overrideWith((ref) async => [order]),
+            sellerProductsProvider.overrideWith(() => FixedSellerProducts([product])),
+            sellerOrdersProvider.overrideWith(() => FixedSellerOrders([order])),
             sellerAnalyticsProvider.overrideWith((ref) async => SellerAnalyticsModel.fromJson({})),
             sellerCouponsProvider.overrideWith((ref) async => []),
             sellerInventoryMovementsProvider

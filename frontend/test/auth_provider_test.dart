@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/core/media/image_upload.dart';
+import 'package:ecommerce_frontend/core/storage/session_token_datasource.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/auth/domain/repositories/auth_repository.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
@@ -71,6 +73,47 @@ void main() {
       expect(state.loading, isFalse);
       expect(state, isA<Authenticated>());
       expect(state.user?.email, 'new@example.com');
+    });
+
+    test('a registration photo is uploaded after sign-in and shown on the account', () async {
+      final repository = _RegisterWithPhotoRepository();
+      final uploads = _ImageUploadFake();
+      final container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repository),
+          imageUploadRepositoryProvider.overrideWithValue(uploads),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(authProvider.notifier).register(
+        {'email': 'photo@example.com', 'password': 'abc12345'},
+        profilePhoto: Uint8List.fromList([1, 2, 3]),
+      );
+
+      expect(uploads.profileUploads, [
+        [1, 2, 3],
+      ]);
+      expect(container.read(authProvider).user?.profileImage, '/media/images/profile/a.jpg');
+    });
+
+    test('a failed registration photo upload keeps the new account signed in', () async {
+      final container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(_RegisterWithPhotoRepository()),
+          imageUploadRepositoryProvider.overrideWithValue(_ImageUploadFake(fail: true)),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(authProvider.notifier).register(
+        {'email': 'photo@example.com', 'password': 'abc12345'},
+        profilePhoto: Uint8List.fromList([1]),
+      );
+
+      final state = container.read(authProvider);
+      expect(state, isA<Authenticated>());
+      expect(state.user?.profileImage, isNull);
     });
   });
 
@@ -337,6 +380,39 @@ class _RegisterThenLoginAuthRepository extends _FakeAuthRepository {
     loginPassword = password;
     return (token: 'token', refreshToken: 'refresh-token', user: _user(email));
   }
+}
+
+class _RegisterWithPhotoRepository extends _RegisterThenLoginAuthRepository {
+  @override
+  Future<UserModel> me() async => UserModel.fromJson({
+        'id': 'u1',
+        'email': loginEmail,
+        'role': ['customer'],
+        'profile_image': '/media/images/profile/a.jpg',
+      });
+}
+
+class _ImageUploadFake implements ImageUploadRepository {
+  _ImageUploadFake({this.fail = false});
+
+  final bool fail;
+  final profileUploads = <List<int>>[];
+
+  @override
+  Future<UploadedImage> uploadProfileImage(Uint8List bytes, String fileName) async {
+    if (fail) throw DioException(requestOptions: RequestOptions(path: '/users/me/profile-image'));
+    profileUploads.add(bytes.toList());
+    return const UploadedImage(
+      url: '/media/images/profile/a.jpg',
+      thumbnailUrl: '/media/images/profile/a-thumb.jpg',
+      width: 300,
+      height: 300,
+    );
+  }
+
+  @override
+  Future<UploadedImage> uploadProductImage(Uint8List bytes, String fileName) =>
+      throw UnimplementedError();
 }
 
 /// Fake used by the startup-restore tests. Records whether `/me` was called so

@@ -1,6 +1,6 @@
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
-import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
@@ -16,7 +16,7 @@ class WishlistScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: Text(tr(ref, 'Wishlist', 'รายการโปรด')),
+        title: Text(context.l10n.wishlist),
       ),
       body: ResponsiveCenter(
         child: RefreshIndicator(
@@ -34,16 +34,8 @@ class WishlistScreen extends ConsumerWidget {
                     SizedBox(height: MediaQuery.sizeOf(context).height * .18),
                     AppEmptyState(
                       icon: Icons.favorite_border_rounded,
-                      title: tr(
-                        ref,
-                        'Your wishlist is empty',
-                        'ยังไม่มีสินค้าโปรด',
-                      ),
-                      message: tr(
-                        ref,
-                        'Save products here so you can find them quickly.',
-                        'บันทึกสินค้าที่สนใจเพื่อกลับมาดูได้ง่าย',
-                      ),
+                      title: context.l10n.yourWishlistIsEmpty,
+                      message: context.l10n.saveProductsHereSoYouCan,
                     ),
                   ],
                 );
@@ -58,7 +50,12 @@ class WishlistScreen extends ConsumerWidget {
                 ),
                 itemCount: items.length,
                 itemBuilder: (_, index) => ProductCard(
-                  product: items[index],
+                  productId: items[index].id,
+                  name: items[index].name,
+                  image: items[index].mainImage,
+                  category: items[index].category,
+                  price: items[index].price,
+                  sellerName: items[index].sellerName,
                   onTap: () => ProductDetailRoute(
                     id: items[index].id,
                   ).push<void>(context),

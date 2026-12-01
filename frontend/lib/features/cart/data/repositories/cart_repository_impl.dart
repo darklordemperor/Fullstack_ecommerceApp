@@ -12,7 +12,7 @@ class CartRepositoryImpl implements CartRepository {
 
   @override
   Future<CartModel> get() async {
-    final response = await _dio.get<dynamic>('/cart');
+    final response = await _dio.get<Object?>('/cart');
     return CartModel.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
@@ -22,7 +22,7 @@ class CartRepositoryImpl implements CartRepository {
     int quantity, {
     String? variantId,
   }) async {
-    final response = await _dio.post<dynamic>(
+    final response = await _dio.post<Object?>(
       '/cart/add',
       data: {
         'product_id': productId,
@@ -39,7 +39,7 @@ class CartRepositoryImpl implements CartRepository {
     int quantity, {
     String? variantId,
   }) async {
-    final response = await _dio.put<dynamic>(
+    final response = await _dio.put<Object?>(
       '/cart/update',
       data: {
         'product_id': productId,
@@ -52,7 +52,7 @@ class CartRepositoryImpl implements CartRepository {
 
   @override
   Future<CartModel> remove(String productId, {String? variantId}) async {
-    final response = await _dio.delete<dynamic>(
+    final response = await _dio.delete<Object?>(
       '/cart/remove/$productId',
       queryParameters: {
         if (variantId != null && variantId.isNotEmpty) 'variant_id': variantId,
@@ -63,7 +63,7 @@ class CartRepositoryImpl implements CartRepository {
 
   @override
   Future<CartModel> clear() async {
-    final response = await _dio.delete<dynamic>('/cart/clear');
+    final response = await _dio.delete<Object?>('/cart/clear');
     return CartModel.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
@@ -76,7 +76,7 @@ class CartRepositoryImpl implements CartRepository {
     String? platformCouponCode,
     String? addressId,
   }) async {
-    final response = await _dio.post<dynamic>(
+    final response = await _dio.post<Object?>(
       '/cart/checkout',
       data: {
         if (lines.isNotEmpty) 'lines': lines.map((line) => line.toJson()).toList(),
@@ -103,7 +103,7 @@ class CartRepositoryImpl implements CartRepository {
     String? platformCouponCode,
     String? addressId,
   }) async {
-    final response = await _dio.post<dynamic>(
+    final response = await _dio.post<Object?>(
       '/cart/buy-now',
       data: {
         'product_id': productId,
@@ -123,7 +123,7 @@ class CartRepositoryImpl implements CartRepository {
 
   @override
   Future<void> confirmMockPayment(String reference) async {
-    await _dio.post<dynamic>(
+    await _dio.post<Object?>(
       '/payments/mock/confirm',
       data: {'reference': reference},
     );

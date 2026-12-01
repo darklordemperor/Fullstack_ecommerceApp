@@ -1,19 +1,28 @@
+import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
-import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 class ProductCard extends StatelessWidget {
   const ProductCard({
     super.key,
-    required this.product,
+    required this.productId,
+    required this.name,
+    required this.image,
+    required this.category,
+    required this.price,
+    required this.sellerName,
     required this.onTap,
     this.onSellerTap,
   });
 
-  final ProductModel product;
+  final String productId;
+  final String name;
+  final String image;
+  final String category;
+  final double price;
+  final String sellerName;
   final VoidCallback onTap;
   final VoidCallback? onSellerTap;
 
@@ -24,7 +33,7 @@ class ProductCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        key: AppWidgetKeys.productCard(product.id),
+        key: AppWidgetKeys.productCard(productId),
         onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -34,8 +43,8 @@ class ProductCard extends StatelessWidget {
                 children: [
                   Positioned.fill(
                     child: AppProductImage(
-                      image: product.mainImage,
-                      semanticLabel: product.name,
+                      image: image,
+                      semanticLabel: name,
                     ),
                   ),
                   Positioned(
@@ -54,7 +63,7 @@ class ProductCard extends StatelessWidget {
                           vertical: AppSpace.xs,
                         ),
                         child: Text(
-                          product.category,
+                          category,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelSmall?.copyWith(
@@ -74,14 +83,14 @@ class ProductCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    product.name,
+                    name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   AppSpace.gapSm,
                   Text(
-                    NumberFormat.currency(locale: 'th_TH', symbol: '฿').format(product.price),
+                    price.asCurrency('th_TH'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(
@@ -106,7 +115,7 @@ class ProductCard extends StatelessWidget {
                             child: Align(
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                product.sellerName,
+                                sellerName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall?.copyWith(

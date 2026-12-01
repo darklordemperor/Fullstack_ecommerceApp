@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
@@ -182,9 +183,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     try {
       await ref.read(authProvider.notifier).changePassword(_current.text, _next.text);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.passwordChanged)),
-      );
+      ref.read(appMessengerProvider).show(context, context.l10n.passwordChanged);
       // Opened from the profile screen, so there is always a page to return to;
       // a direct deep link instead stays here with the form cleared.
       if (context.canPop()) {
@@ -230,9 +229,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   }
 
   void _showError(Object error) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(friendlyError(error))),
-    );
+    ref.read(appMessengerProvider).show(context, friendlyError(error));
   }
 }
 

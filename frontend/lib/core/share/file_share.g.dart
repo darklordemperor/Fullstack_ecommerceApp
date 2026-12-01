@@ -12,10 +12,9 @@ part of 'file_share.dart';
 @ProviderFor(fileShareGateway)
 final fileShareGatewayProvider = FileShareGatewayProvider._();
 
-final class FileShareGatewayProvider extends $FunctionalProvider<
-    FileShareGateway,
-    FileShareGateway,
-    FileShareGateway> with $Provider<FileShareGateway> {
+final class FileShareGatewayProvider
+    extends $FunctionalProvider<FileShareGateway, FileShareGateway, FileShareGateway>
+    with $Provider<FileShareGateway> {
   FileShareGatewayProvider._()
       : super(
           from: null,

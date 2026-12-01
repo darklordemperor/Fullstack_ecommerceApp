@@ -18,6 +18,8 @@ class SellerProfileModel {
     this.location = '',
     this.shippingPolicy = '',
     this.returnPolicy = '',
+    this.shippingFeeSatang = 0,
+    this.freeShippingMinSatang = 0,
     this.categories = const [],
     this.metrics = const SellerPublicMetricsModel(),
   });
@@ -32,6 +34,12 @@ class SellerProfileModel {
   final String location;
   final String shippingPolicy;
   final String returnPolicy;
+
+  /// Charged once per order from this shop; 0 ships free.
+  final int shippingFeeSatang;
+
+  /// Orders reaching this merchandise subtotal ship free; 0 disables it.
+  final int freeShippingMinSatang;
   final List<String> categories;
   final SellerPublicMetricsModel metrics;
   final String status;
@@ -53,6 +61,8 @@ class SellerProfileModel {
       location: json['location'] as String? ?? '',
       shippingPolicy: json['shipping_policy'] as String? ?? '',
       returnPolicy: json['return_policy'] as String? ?? '',
+      shippingFeeSatang: (json['shipping_fee_satang'] as num? ?? 0).toInt(),
+      freeShippingMinSatang: (json['free_shipping_min_satang'] as num? ?? 0).toInt(),
       categories: (json['categories'] as List<dynamic>? ?? const [])
           .map((value) => value.toString())
           .where((value) => value.isNotEmpty)
@@ -81,6 +91,8 @@ class SellerProfileModel {
       location: location,
       shippingPolicy: shippingPolicy,
       returnPolicy: returnPolicy,
+      shippingFeeSatang: shippingFeeSatang,
+      freeShippingMinSatang: freeShippingMinSatang,
       categories: categories,
       metrics: metrics,
       status: status,
@@ -106,6 +118,8 @@ class SellerProfileDraft {
     required this.location,
     required this.shippingPolicy,
     required this.returnPolicy,
+    this.shippingFeeSatang = 0,
+    this.freeShippingMinSatang = 0,
   });
 
   final String description;
@@ -114,6 +128,8 @@ class SellerProfileDraft {
   final String location;
   final String shippingPolicy;
   final String returnPolicy;
+  final int shippingFeeSatang;
+  final int freeShippingMinSatang;
 
   Map<String, dynamic> toJson() => {
         'description': description.trim(),
@@ -122,6 +138,8 @@ class SellerProfileDraft {
         'location': location.trim(),
         'shipping_policy': shippingPolicy.trim(),
         'return_policy': returnPolicy.trim(),
+        'shipping_fee_satang': shippingFeeSatang,
+        'free_shipping_min_satang': freeShippingMinSatang,
       };
 }
 

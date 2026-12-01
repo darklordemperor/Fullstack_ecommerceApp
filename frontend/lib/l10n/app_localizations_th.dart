@@ -589,4 +589,898 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get reservationExpiredCancelled => 'การจองหมดเวลาและคำสั่งซื้อถูกยกเลิกแล้ว';
+
+  @override
+  String get imageTooLarge => 'รูปใหญ่เกินไป กรุณาเลือกรูปที่เล็กกว่า 10 MB';
+
+  @override
+  String get imageUploading => 'กำลังอัปโหลดรูป…';
+
+  @override
+  String get imageUploadFailed => 'อัปโหลดรูปไม่สำเร็จ กรุณาลองอีกครั้ง';
+
+  @override
+  String get shippingLabel => 'ค่าจัดส่ง';
+
+  @override
+  String get shippingFree => 'ฟรี';
+
+  @override
+  String get shippingCalculating => 'กำลังคำนวณ…';
+
+  @override
+  String get shippingFeeField => 'ค่าจัดส่งต่อคำสั่งซื้อ (บาท)';
+
+  @override
+  String get shippingFeeHelp => '0 คือส่งฟรี คิดครั้งเดียวต่อคำสั่งซื้อจากร้านของคุณ';
+
+  @override
+  String get freeShippingMinField => 'ส่งฟรีเมื่อซื้อครบ (บาท)';
+
+  @override
+  String get freeShippingMinHelp =>
+      'คำสั่งซื้อที่มียอดสินค้าถึงจำนวนนี้จะส่งฟรี ใส่ 0 หากต้องการคิดค่าส่งเสมอ';
+
+  @override
+  String get shippingFeeInvalid => 'ใส่ 0 ถึง 1,000 บาท';
+
+  @override
+  String get freeShippingMinInvalid => 'ใส่ 0 ถึง 1,000,000 บาท';
+
+  @override
+  String get orderTimelineTitle => 'สถานะคำสั่งซื้อ';
+
+  @override
+  String get orderTimelinePlaced => 'สั่งซื้อแล้ว';
+
+  @override
+  String get orderTimelinePaid => 'ยืนยันการชำระเงินแล้ว';
+
+  @override
+  String get orderTimelineProcessing => 'ร้านกำลังเตรียมสินค้า';
+
+  @override
+  String get orderTimelineShipped => 'จัดส่งแล้ว';
+
+  @override
+  String get orderTimelineDelivered => 'ได้รับสินค้าแล้ว';
+
+  @override
+  String get orderTimelineCancelled => 'ยกเลิกแล้ว';
+
+  @override
+  String get orderTimelineRefunded => 'คืนเงินแล้ว';
+
+  @override
+  String get orderTimelineDone => 'เสร็จแล้ว';
+
+  @override
+  String get orderTimelineWaiting => 'ยังไม่ถึงขั้นนี้';
+
+  @override
+  String get copyTrackingNumber => 'คัดลอกเลขพัสดุ';
+
+  @override
+  String get trackingCopied => 'คัดลอกเลขพัสดุแล้ว';
+
+  @override
+  String get sellerShipTo => 'ส่งถึง';
+
+  @override
+  String get copyDeliveryDetails => 'คัดลอกข้อมูลจัดส่ง';
+
+  @override
+  String get deliveryDetailsCopied => 'คัดลอกข้อมูลจัดส่งแล้ว';
+
+  @override
+  String get revenue => 'รายได้';
+
+  @override
+  String get approveSeller => 'อนุมัติผู้ขาย';
+
+  @override
+  String get unbanUser => 'ปลดแบนผู้ใช้';
+
+  @override
+  String get banUser => 'แบนผู้ใช้';
+
+  @override
+  String get items => 'รายการ';
+
+  @override
+  String get tryAnotherSearchOrPullDown => 'ลองค้นหาคำอื่นหรือดึงลงเพื่อรีเฟรช';
+
+  @override
+  String get unban => 'ปลดแบน';
+
+  @override
+  String get ban => 'แบน';
+
+  @override
+  String get welcomeBack => 'ยินดีต้อนรับกลับ';
+
+  @override
+  String get signInToContinueShopping => 'เข้าสู่ระบบเพื่อเลือกซื้อสินค้าต่อ';
+
+  @override
+  String get email => 'อีเมล';
+
+  @override
+  String get required => 'จำเป็นต้องกรอก';
+
+  @override
+  String get password => 'รหัสผ่าน';
+
+  @override
+  String get signingIn => 'กำลังเข้าสู่ระบบ...';
+
+  @override
+  String get login => 'เข้าสู่ระบบ';
+
+  @override
+  String get donTHaveAnAccountRegister => 'ยังไม่มีบัญชี? สมัครสมาชิก';
+
+  @override
+  String get createAccount => 'สร้างบัญชี';
+
+  @override
+  String get buyerAccount => 'บัญชีผู้ซื้อ';
+
+  @override
+  String get createYourShoppingProfile => 'สร้างโปรไฟล์สำหรับการซื้อสินค้า';
+
+  @override
+  String get personalDetails => 'ข้อมูลส่วนตัว';
+
+  @override
+  String get profilePhoto => 'รูปโปรไฟล์';
+
+  @override
+  String get gallery => 'แกลเลอรี';
+
+  @override
+  String get camera => 'กล้อง';
+
+  @override
+  String get name => 'ชื่อ';
+
+  @override
+  String get lastname => 'นามสกุล';
+
+  @override
+  String get age => 'อายุ';
+
+  @override
+  String get mustBeAtLeast18 => 'ต้องมีอายุอย่างน้อย 18 ปี';
+
+  @override
+  String get gender => 'เพศ';
+
+  @override
+  String get deliveryAddress => 'ที่อยู่จัดส่ง';
+
+  @override
+  String get signInDetails => 'ข้อมูลเข้าสู่ระบบ';
+
+  @override
+  String get validEmailRequired => 'กรุณากรอกอีเมลให้ถูกต้อง';
+
+  @override
+  String get confirmPassword => 'ยืนยันรหัสผ่าน';
+
+  @override
+  String get creating => 'กำลังสร้างบัญชี...';
+
+  @override
+  String get createAccountButton => 'สร้างบัญชี';
+
+  @override
+  String get alreadyHaveAnAccountLogin => 'มีบัญชีอยู่แล้ว? เข้าสู่ระบบ';
+
+  @override
+  String get accountCreatedYouAreSignedIn => 'สร้างบัญชีแล้ว เข้าสู่ระบบเรียบร้อย';
+
+  @override
+  String get registrationFailed => 'สมัครสมาชิกไม่สำเร็จ';
+
+  @override
+  String get myCart => 'ตะกร้าของฉัน';
+
+  @override
+  String get yourCartIsEmpty => 'ตะกร้าของคุณว่าง';
+
+  @override
+  String get addProductsFromTheHomeScreen => 'เลือกสินค้าเพิ่มจากหน้าแรกเมื่อพร้อม';
+
+  @override
+  String get remove => 'ลบ';
+
+  @override
+  String get all => 'ทั้งหมด';
+
+  @override
+  String get total => 'รวมทั้งหมด';
+
+  @override
+  String get checkout => 'ชำระเงิน';
+
+  @override
+  String get paymentDidNotFinishButYour =>
+      'การชำระเงินยังไม่เสร็จ แต่ระบบสร้างคำสั่งซื้อแล้ว เปิดคำสั่งซื้อเพื่อลองใหม่หรือตรวจสอบสถานะ';
+
+  @override
+  String get viewOrder => 'ดูคำสั่งซื้อ';
+
+  @override
+  String get paymentSubmittedOrderStatusUpdatesAfter =>
+      'ส่งการชำระเงินแล้ว สถานะคำสั่งซื้อจะอัปเดตหลังการยืนยัน';
+
+  @override
+  String get standardDelivery => 'จัดส่งมาตรฐาน';
+
+  @override
+  String get domesticShipping => 'จัดส่งภายในประเทศ';
+
+  @override
+  String get free => 'ฟรี';
+
+  @override
+  String get payment => 'การชำระเงิน';
+
+  @override
+  String get secureCashlessPayment => 'ชำระเงินแบบไร้เงินสดอย่างปลอดภัย';
+
+  @override
+  String get nothingToCheckout => 'ไม่มีสินค้าให้ชำระเงิน';
+
+  @override
+  String get addAProductBeforePlacingAn => 'เพิ่มสินค้าก่อนทำรายการสั่งซื้อ';
+
+  @override
+  String get seller => 'ผู้ขาย';
+
+  @override
+  String get shopAndPlatformVouchers => 'โค้ดร้านค้าและแพลตฟอร์ม';
+
+  @override
+  String get shopVoucher => 'โค้ดร้านค้า';
+
+  @override
+  String get platformVoucher => 'โค้ดแพลตฟอร์ม';
+
+  @override
+  String get applyVouchers => 'ใช้โค้ด';
+
+  @override
+  String get subtotal => 'ยอดสินค้า';
+
+  @override
+  String get placeOrderPay => 'สั่งซื้อและชำระเงิน';
+
+  @override
+  String get notifications => 'การแจ้งเตือน';
+
+  @override
+  String get readAll => 'อ่านทั้งหมด';
+
+  @override
+  String get noNotifications => 'ยังไม่มีการแจ้งเตือน';
+
+  @override
+  String get paymentAndShippingUpdatesWillAppear => 'สถานะการชำระเงินและการจัดส่งจะแสดงที่นี่';
+
+  @override
+  String get refundRequests => 'คำขอคืนเงิน';
+
+  @override
+  String get noRefundRequests => 'ยังไม่มีคำขอคืนเงิน';
+
+  @override
+  String get eligibleDeliveredOrdersCanBeRequested =>
+      'ขอคืนเงินสำหรับคำสั่งซื้อที่จัดส่งแล้วได้จากหน้ารายละเอียด';
+
+  @override
+  String get refundProcessing => 'กำลังดำเนินการคืนเงิน';
+
+  @override
+  String get refundCompleted => 'คืนเงินสำเร็จ';
+
+  @override
+  String get refundNeedsAttention => 'การคืนเงินต้องตรวจสอบ';
+
+  @override
+  String get requestRejected => 'คำขอถูกปฏิเสธ';
+
+  @override
+  String get underManualReview => 'กำลังตรวจสอบ';
+
+  @override
+  String get requestReceived => 'ได้รับคำขอแล้ว';
+
+  @override
+  String get thePaymentProviderIsProcessingYour =>
+      'ผู้ให้บริการชำระเงินกำลังดำเนินการ หน้านี้จะอัปเดตอัตโนมัติ';
+
+  @override
+  String get theProviderConfirmedYourRefund => 'ผู้ให้บริการยืนยันการคืนเงินแล้ว';
+
+  @override
+  String get theProviderCouldNotCompleteThis =>
+      'ผู้ให้บริการไม่สามารถคืนเงินได้ ฝ่ายช่วยเหลือจะตรวจสอบโดยไม่ทำรายการซ้ำ';
+
+  @override
+  String get theRequestDidNotMeetThe => 'คำขอไม่เป็นไปตามนโยบาย';
+
+  @override
+  String get weWillNotifyYouWhenThe => 'เราจะแจ้งเตือนเมื่อสถานะการตรวจสอบเปลี่ยนแปลง';
+
+  @override
+  String get nextStatusCheck => 'ตรวจสอบสถานะครั้งถัดไป';
+
+  @override
+  String get customerSupport => 'ศูนย์ช่วยเหลือ';
+
+  @override
+  String get newTicket => 'สร้างคำร้อง';
+
+  @override
+  String get noSupportTickets => 'ยังไม่มีคำร้องช่วยเหลือ';
+
+  @override
+  String get createATicketWhenYouNeed =>
+      'สร้างคำร้องเมื่อต้องการความช่วยเหลือเกี่ยวกับคำสั่งซื้อหรือบัญชี';
+
+  @override
+  String get wishlist => 'รายการโปรด';
+
+  @override
+  String get yourWishlistIsEmpty => 'ยังไม่มีสินค้าโปรด';
+
+  @override
+  String get saveProductsHereSoYouCan => 'บันทึกสินค้าที่สนใจเพื่อกลับมาดูได้ง่าย';
+
+  @override
+  String get profile => 'โปรไฟล์';
+
+  @override
+  String get cart => 'ตะกร้า';
+
+  @override
+  String get discoverProducts => 'เลือกซื้อสินค้า';
+
+  @override
+  String get curatedPicksFromTrustedSellers => 'สินค้าคัดสรรจากผู้ขายที่เชื่อถือได้';
+
+  @override
+  String get searchProducts => 'ค้นหาสินค้า';
+
+  @override
+  String get noProductsYet => 'ยังไม่มีสินค้า';
+
+  @override
+  String get productsWillAppearHereAfterSellers => 'สินค้าจะแสดงที่นี่เมื่อผู้ขายเพิ่มสินค้า';
+
+  @override
+  String get customer => 'ลูกค้า';
+
+  @override
+  String get home => 'หน้าแรก';
+
+  @override
+  String get following => 'ร้านค้าที่ติดตาม';
+
+  @override
+  String get myOrders => 'คำสั่งซื้อของฉัน';
+
+  @override
+  String get customerSupportMenu => 'ศูนย์ช่วยเหลือ';
+
+  @override
+  String get refundRequestsMenu => 'คำขอคืนเงิน';
+
+  @override
+  String get preferences => 'ตั้งค่า';
+
+  @override
+  String get logout => 'ออกจากระบบ';
+
+  @override
+  String get recentlyViewed => 'ดูล่าสุด';
+
+  @override
+  String get noOrdersYet => 'ยังไม่มีคำสั่งซื้อ';
+
+  @override
+  String get placedOrdersWillAppearHerePull => 'คำสั่งซื้อจะแสดงที่นี่ ลากลงเพื่อรีเฟรช';
+
+  @override
+  String get orderDetails => 'รายละเอียดคำสั่งซื้อ';
+
+  @override
+  String get thisPageRefreshesWhilePaymentConfirmation =>
+      'หน้านี้จะรีเฟรชระหว่างรอยืนยันการชำระเงิน';
+
+  @override
+  String get pullDownAtAnyTimeTo => 'ลากลงเพื่ออัปเดตคำสั่งซื้อนี้ได้ตลอดเวลา';
+
+  @override
+  String get requestRefund => 'ขอคืนเงิน';
+
+  @override
+  String get refundRequestSubmitted => 'ส่งคำขอคืนเงินแล้ว';
+
+  @override
+  String get productDetail => 'รายละเอียดสินค้า';
+
+  @override
+  String get removeFromWishlist => 'ลบออกจากรายการโปรด';
+
+  @override
+  String get addToWishlist => 'เพิ่มในรายการโปรด';
+
+  @override
+  String get stock => 'คงเหลือ';
+
+  @override
+  String get chooseAnOption => 'เลือกตัวเลือกสินค้า';
+
+  @override
+  String get selectAnAvailableOptionBeforePurchasing => 'เลือกตัวเลือกที่พร้อมจำหน่ายก่อนสั่งซื้อ';
+
+  @override
+  String get description => 'รายละเอียด';
+
+  @override
+  String get noProductDescriptionHasBeenAdded => 'ยังไม่มีรายละเอียดสินค้า';
+
+  @override
+  String get addedToCart => 'เพิ่มลงตะกร้าแล้ว';
+
+  @override
+  String get chooseAnOptionToContinue => 'เลือกตัวเลือกสินค้าเพื่อดำเนินการต่อ';
+
+  @override
+  String get addToCart => 'เพิ่มลงตะกร้า';
+
+  @override
+  String get buyNow => 'ซื้อทันที';
+
+  @override
+  String get verifiedReviews => 'รีวิวจากผู้ซื้อจริง';
+
+  @override
+  String get noReviewsYet => 'ยังไม่มีรีวิว';
+
+  @override
+  String get saveProfile => 'บันทึกโปรไฟล์';
+
+  @override
+  String get notSet => 'ยังไม่ได้ตั้งค่า';
+
+  @override
+  String get editProfile => 'แก้ไขโปรไฟล์';
+
+  @override
+  String get applyAsSeller => 'สมัครเป็นผู้ขาย';
+
+  @override
+  String get sellerApplicationPending => 'ใบสมัครผู้ขายรอตรวจสอบ';
+
+  @override
+  String get pleaseCompleteNameAgeAndGender => 'กรุณากรอกชื่อ อายุ และเพศให้ครบถ้วน';
+
+  @override
+  String get shopName => 'ชื่อร้าน';
+
+  @override
+  String get shopLocation => 'ที่ตั้งร้าน';
+
+  @override
+  String get taxPayerNumber => 'เลขประจำตัวผู้เสียภาษี';
+
+  @override
+  String get yourApplicationWillBeReviewedThis =>
+      'ใบสมัครของคุณจะถูกตรวจสอบเพื่อยืนยันข้อมูลผู้ขาย';
+
+  @override
+  String get submit => 'ส่งข้อมูล';
+
+  @override
+  String get applicationSubmitted => 'ส่งใบสมัครแล้ว';
+
+  @override
+  String get orderUpdated => 'อัปเดตคำสั่งซื้อแล้ว';
+
+  @override
+  String get couponUpdated => 'อัปเดตคูปองแล้ว';
+
+  @override
+  String get stockLedger => 'บัญชีสต็อก';
+
+  @override
+  String get coupons => 'คูปอง';
+
+  @override
+  String get product => 'สินค้า';
+
+  @override
+  String get createYourFirstProductToStart => 'สร้างสินค้าชิ้นแรกเพื่อเริ่มขาย';
+
+  @override
+  String get createProduct => 'สร้างสินค้า';
+
+  @override
+  String get ordersFromCustomersWillAppearHere => 'คำสั่งซื้อจากลูกค้าจะแสดงที่นี่';
+
+  @override
+  String get deleteProduct => 'ลบสินค้า?';
+
+  @override
+  String get thisProductWillBeRemovedFrom => 'สินค้านี้จะถูกลบออกจากร้านของคุณ';
+
+  @override
+  String get shopVouchers => 'คูปองร้านค้า';
+
+  @override
+  String get createSellerFundedOffersAndControl =>
+      'สร้างส่วนลดที่ร้านค้าเป็นผู้สนับสนุนและควบคุมช่วงเวลาใช้งาน';
+
+  @override
+  String get create => 'สร้าง';
+
+  @override
+  String get noCouponsYet => 'ยังไม่มีคูปอง';
+
+  @override
+  String get createAShopVoucherToReward => 'สร้างคูปองร้านค้าเพื่อมอบส่วนลดให้ลูกค้า';
+
+  @override
+  String get used => 'ใช้แล้ว';
+
+  @override
+  String get ends => 'สิ้นสุด';
+
+  @override
+  String get pause => 'หยุดชั่วคราว';
+
+  @override
+  String get activate => 'เปิดใช้งาน';
+
+  @override
+  String get off => 'ส่วนลด';
+
+  @override
+  String get createShopVoucher => 'สร้างคูปองร้านค้า';
+
+  @override
+  String get couponCode => 'รหัสคูปอง';
+
+  @override
+  String get discountType => 'ประเภทส่วนลด';
+
+  @override
+  String get percent => 'เปอร์เซ็นต์';
+
+  @override
+  String get fixedAmount => 'จำนวนเงินคงที่';
+
+  @override
+  String get discountPercent => 'เปอร์เซ็นต์ส่วนลด';
+
+  @override
+  String get discountAmountThb => 'ส่วนลด (บาท)';
+
+  @override
+  String get minimumSpendThb => 'ยอดขั้นต่ำ (บาท)';
+
+  @override
+  String get usageLimit => 'จำนวนสิทธิ์';
+
+  @override
+  String get startProcessing => 'เริ่มจัดเตรียม';
+
+  @override
+  String get addTrackingShip => 'เพิ่มเลขพัสดุและจัดส่ง';
+
+  @override
+  String get markDelivered => 'ทำเครื่องหมายว่าส่งแล้ว';
+
+  @override
+  String get shippingDetails => 'ข้อมูลการจัดส่ง';
+
+  @override
+  String get carrier => 'บริษัทขนส่ง';
+
+  @override
+  String get trackingNumber => 'เลขพัสดุ';
+
+  @override
+  String get shipOrder => 'จัดส่งคำสั่งซื้อ';
+
+  @override
+  String get createProductTitle => 'สร้างสินค้า';
+
+  @override
+  String get editProduct => 'แก้ไขสินค้า';
+
+  @override
+  String get productName => 'ชื่อสินค้า';
+
+  @override
+  String get enterAProductName => 'กรุณากรอกชื่อสินค้า';
+
+  @override
+  String get describeTheProductInAtLeast => 'กรุณาอธิบายสินค้าอย่างน้อย 10 ตัวอักษร';
+
+  @override
+  String get price => 'ราคา';
+
+  @override
+  String get enterAPriceGreaterThan0 => 'กรุณากรอกราคามากกว่า 0';
+
+  @override
+  String get priceCannotBeOverMax => 'ราคาต้องไม่เกิน ฿1,000,000';
+
+  @override
+  String get stockQuantity => 'จำนวนคงเหลือ';
+
+  @override
+  String get enterAvailableStock => 'กรุณากรอกจำนวนคงเหลือ';
+
+  @override
+  String get stockCannotBeOver99 => 'จำนวนคงเหลือต้องไม่เกิน 99';
+
+  @override
+  String get category => 'หมวดหมู่';
+
+  @override
+  String get productImages => 'รูปสินค้า';
+
+  @override
+  String get addAtLeastOneImage => 'เพิ่มรูปสินค้าอย่างน้อย 1 รูป';
+
+  @override
+  String get chooseAProductPhotoFromYour => 'เลือกรูปจากแกลเลอรีหรือถ่ายด้วยกล้อง';
+
+  @override
+  String get saving => 'กำลังบันทึก...';
+
+  @override
+  String get saveProduct => 'บันทึกสินค้า';
+
+  @override
+  String get addAtLeastOneProductImage => 'กรุณาเพิ่มรูปสินค้าอย่างน้อย 1 รูป';
+
+  @override
+  String get unableToSaveProductPleaseCheck => 'ไม่สามารถบันทึกสินค้าได้ กรุณาตรวจสอบข้อมูลสินค้า';
+
+  @override
+  String orderStatusName(String status) {
+    String _temp0 = intl.Intl.selectLogic(
+      status,
+      {
+        'pending_payment': 'รอชำระเงิน',
+        'paid': 'ชำระเงินแล้ว',
+        'processing': 'กำลังเตรียมสินค้า',
+        'shipped': 'จัดส่งแล้ว',
+        'delivered': 'จัดส่งสำเร็จ',
+        'cancelled': 'ยกเลิกแล้ว',
+        'refunded': 'คืนเงินแล้ว',
+        'other': '$status',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String paymentStatusName(String status) {
+    String _temp0 = intl.Intl.selectLogic(
+      status,
+      {
+        'pending': 'รอการชำระเงิน',
+        'paid': 'ยืนยันการชำระเงินแล้ว',
+        'failed': 'การชำระเงินไม่สำเร็จ',
+        'cancelled': 'ยกเลิกการชำระเงิน',
+        'refunded': 'คืนเงินแล้ว',
+        'other': '$status',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categoryName(String category) {
+    String _temp0 = intl.Intl.selectLogic(
+      category,
+      {
+        'All': 'ทั้งหมด',
+        'Electronics': 'อิเล็กทรอนิกส์',
+        'Fashion': 'แฟชั่น',
+        'Food': 'อาหาร',
+        'Sports': 'กีฬา',
+        'Beauty': 'ความงาม',
+        'other': '$category',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String genderName(String gender) {
+    String _temp0 = intl.Intl.selectLogic(
+      gender,
+      {
+        'Female': 'หญิง',
+        'Male': 'ชาย',
+        'Other': 'อื่น ๆ',
+        'other': '$gender',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String roleName(String role) {
+    String _temp0 = intl.Intl.selectLogic(
+      role,
+      {
+        'customer': 'ผู้ซื้อ',
+        'seller': 'ผู้ขาย',
+        'admin': 'แอดมิน',
+        'other': '$role',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sellerStatusName(String status) {
+    String _temp0 = intl.Intl.selectLogic(
+      status,
+      {
+        'approved': 'อนุมัติแล้ว',
+        'pending': 'รอตรวจสอบ',
+        'none': 'ไม่มี',
+        'other': '$status',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get navigateBack => 'ย้อนกลับ';
+
+  @override
+  String get loadFailedTitle => 'ไม่สามารถโหลดข้อมูลได้';
+
+  @override
+  String get tryAgain => 'ลองอีกครั้ง';
+
+  @override
+  String get errorSignInAgain => 'กรุณาเข้าสู่ระบบอีกครั้งเพื่อดำเนินการต่อ';
+
+  @override
+  String get errorConnection =>
+      'กรุณาตรวจสอบว่า backend กำลังทำงานและอุปกรณ์เชื่อมต่อเครือข่ายอยู่';
+
+  @override
+  String get errorGeneric => 'เกิดข้อผิดพลาด กรุณาลองอีกครั้ง';
+
+  @override
+  String get cameraPermissionRequired => 'ต้องอนุญาตใช้กล้องเพื่อถ่ายรูป';
+
+  @override
+  String get photoPermissionRequired => 'ต้องอนุญาตเข้าถึงรูปภาพเพื่อเลือกรูป';
+
+  @override
+  String get reply => 'ตอบกลับ';
+
+  @override
+  String get createSupportTicket => 'สร้างคำขอความช่วยเหลือ';
+
+  @override
+  String get supportTopicOrder => 'คำสั่งซื้อ';
+
+  @override
+  String get supportTopicAccount => 'บัญชี';
+
+  @override
+  String get supportTopicOther => 'อื่น ๆ';
+
+  @override
+  String get send => 'ส่ง';
+
+  @override
+  String get sortMostRelevant => 'เกี่ยวข้องที่สุด';
+
+  @override
+  String get sortNewest => 'ใหม่ล่าสุด';
+
+  @override
+  String get sortTopRated => 'คะแนนสูงสุด';
+
+  @override
+  String get sortMostPopular => 'ยอดนิยม';
+
+  @override
+  String get anyPrice => 'ทุกช่วงราคา';
+
+  @override
+  String get submitRequest => 'ส่งคำขอ';
+
+  @override
+  String get writeAReview => 'เขียนรีวิว';
+
+  @override
+  String get viewShop => 'ดูร้านค้า';
+
+  @override
+  String get verifiedPurchase => 'ซื้อจริง';
+
+  @override
+  String get couponVisibilityEveryone => 'ทุกคน';
+
+  @override
+  String get couponVisibilityCodeOnly => 'เฉพาะผู้มีโค้ด';
+
+  @override
+  String get noPaidSalesInPeriod => 'ยังไม่มียอดขายที่ชำระแล้วในช่วงนี้';
+
+  @override
+  String get noDailySalesYet => 'ยังไม่มียอดขายรายวัน';
+
+  @override
+  String get addVariant => 'เพิ่มตัวเลือกสินค้า';
+
+  @override
+  String get saveStorefront => 'บันทึกหน้าร้าน';
+
+  @override
+  String get storefrontProfile => 'โปรไฟล์หน้าร้าน';
+
+  @override
+  String get sortBestselling => 'ขายดี';
+
+  @override
+  String get shopPolicies => 'นโยบายร้านค้า';
+
+  @override
+  String get returnsPolicy => 'การคืนสินค้า';
+
+  @override
+  String get reviewSignInToReview => 'เข้าสู่ระบบเพื่อรีวิว';
+
+  @override
+  String get reviewCheckingPurchase => 'กำลังตรวจสอบการสั่งซื้อ';
+
+  @override
+  String get reviewCheckAgain => 'ตรวจสอบอีกครั้ง';
+
+  @override
+  String get reviewDeliveredOrdersOnly => 'เฉพาะคำสั่งซื้อที่จัดส่งสำเร็จ';
+
+  @override
+  String get reviewWriteReview => 'เขียนรีวิว';
+
+  @override
+  String get reviewAccessSignedOut => 'เข้าสู่ระบบแล้วเราจะตรวจสอบว่าสินค้านี้จัดส่งถึงคุณแล้ว';
+
+  @override
+  String get reviewAccessChecking => 'กำลังตรวจสอบคำสั่งซื้อที่จัดส่งแล้วก่อนเปิดให้รีวิว';
+
+  @override
+  String get reviewAccessFailed =>
+      'ตรวจสอบสิทธิ์รีวิวไม่สำเร็จ ฟอร์มจะยังล็อกไว้จนกว่าจะตรวจสอบได้';
+
+  @override
+  String get reviewAccessEligible => 'ยืนยันการซื้อที่จัดส่งแล้วของคุณเรียบร้อย';
+
+  @override
+  String get reviewAccessLocked => 'คุณจะรีวิวสินค้านี้ได้หลังคำสั่งซื้อที่มีสินค้านี้จัดส่งสำเร็จ';
+
+  @override
+  String get loadMore => 'โหลดเพิ่ม';
+
+  @override
+  String get loadMoreFailed => 'โหลดเพิ่มไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
 }

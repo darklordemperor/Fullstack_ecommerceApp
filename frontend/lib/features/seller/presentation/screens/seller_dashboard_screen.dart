@@ -1,16 +1,19 @@
 import 'dart:async';
 
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
+import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
-import 'package:ecommerce_frontend/features/seller/domain/entities/seller_analytics_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_product_mutation_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_inventory_ledger_tab.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_order_recipient.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 class SellerDashboardScreen extends ConsumerWidget {
@@ -20,46 +23,27 @@ class SellerDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.listen(sellerFulfillmentProvider, (previous, next) {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              friendlyError(next.error ?? StateError('Order update failed')),
-            ),
-          ),
-        );
+        ref
+            .read(appMessengerProvider)
+            .show(context, friendlyError(next.error ?? StateError('Order update failed')));
       }
       if (next.successSerial != (previous?.successSerial ?? 0)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(tr(ref, 'Order updated', 'อัปเดตคำสั่งซื้อแล้ว')),
-          ),
-        );
+        ref.read(appMessengerProvider).show(context, context.l10n.orderUpdated);
       }
     });
     ref.listen(sellerCouponMutationProvider, (previous, next) {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              friendlyError(next.error ?? StateError('Coupon update failed')),
-            ),
-          ),
-        );
+        ref
+            .read(appMessengerProvider)
+            .show(context, friendlyError(next.error ?? StateError('Coupon update failed')));
       }
       if (next.successSerial != (previous?.successSerial ?? 0)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              tr(ref, 'Coupon updated', 'อัปเดตคูปองแล้ว'),
-            ),
-          ),
-        );
+        ref.read(appMessengerProvider).show(context, context.l10n.couponUpdated);
       }
     });
     final stats = ref.watch(sellerStatsProvider);
     final products = ref.watch(sellerProductsProvider);
     final orders = ref.watch(sellerOrdersProvider);
-    final analytics = ref.watch(sellerAnalyticsProvider);
     final coupons = ref.watch(sellerCouponsProvider);
     final productMutation = ref.watch(sellerProductMutationProvider);
     return DefaultTabController(
@@ -67,58 +51,58 @@ class SellerDashboardScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           leading: const AppBackButton(),
-          title: Text(tr(ref, 'Seller Dashboard', 'แดชบอร์ดผู้ขาย')),
+          title: Text(context.l10n.sellerDashboard),
           actions: [
             IconButton(
-              tooltip: tr(ref, 'Refresh', 'รีเฟรช'),
+              tooltip: context.l10n.refresh,
               onPressed: productMutation.operation == null ? () => refreshSeller(ref) : null,
               icon: const Icon(Icons.refresh_rounded),
             ),
             IconButton(
               tooltip: 'Edit storefront',
-              onPressed: () => context.push('/seller/profile'),
+              onPressed: () => const SellerProfileEditorRoute().push<void>(context),
               icon: const Icon(Icons.storefront_outlined),
             ),
           ],
           bottom: AppSegmentedTabBar(
             tabs: [
               Tab(
-                child: _TabLabel(
+                child: SellerTabLabel(
                   icon: Icons.inventory_2_outlined,
-                  label: tr(ref, 'Products', 'สินค้า'),
+                  label: context.l10n.products,
                 ),
               ),
               Tab(
-                child: _TabLabel(
+                child: SellerTabLabel(
                   icon: Icons.receipt_long_outlined,
-                  label: tr(ref, 'Orders', 'คำสั่งซื้อ'),
+                  label: context.l10n.orders,
                 ),
               ),
               const Tab(
-                child: _TabLabel(
+                child: SellerTabLabel(
                   icon: Icons.insights_outlined,
                   label: 'Analytics',
                 ),
               ),
               Tab(
-                child: _TabLabel(
+                child: SellerTabLabel(
                   icon: Icons.swap_vert_circle_outlined,
-                  label: tr(ref, 'Stock ledger', 'บัญชีสต็อก'),
+                  label: context.l10n.stockLedger,
                 ),
               ),
               Tab(
-                child: _TabLabel(
+                child: SellerTabLabel(
                   icon: Icons.confirmation_number_outlined,
-                  label: tr(ref, 'Coupons', 'คูปอง'),
+                  label: context.l10n.coupons,
                 ),
               ),
             ],
           ),
         ),
         floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => context.push('/seller/product'),
+          onPressed: () => const SellerProductFormRoute().push<void>(context),
           icon: const Icon(Icons.add),
-          label: Text(tr(ref, 'Product', 'สินค้า')),
+          label: Text(context.l10n.product),
         ),
         body: NestedScrollView(
           headerSliverBuilder: (context, innerBoxIsScrolled) => [
@@ -139,20 +123,17 @@ class SellerDashboardScreen extends ConsumerWidget {
                       padding: const EdgeInsets.all(AppSpace.md),
                       child: Row(
                         children: [
-                          _StatCard(
-                            label: tr(ref, 'Products', 'สินค้า'),
+                          SellerStatCard(
+                            label: context.l10n.products,
                             value: '${s['total_products'] ?? 0}',
                           ),
-                          _StatCard(
-                            label: tr(ref, 'Orders', 'คำสั่งซื้อ'),
+                          SellerStatCard(
+                            label: context.l10n.orders,
                             value: '${s['total_orders'] ?? 0}',
                           ),
-                          _StatCard(
-                            label: tr(ref, 'Revenue', 'รายได้'),
-                            value: NumberFormat.currency(
-                              locale: moneyLocale(ref),
-                              symbol: '\u0E3F',
-                            ).format(s['total_revenue'] ?? 0),
+                          SellerStatCard(
+                            label: context.l10n.revenue,
+                            value: ((s['total_revenue'] ?? 0) as num).asCurrency(moneyLocale(ref)),
                           ),
                         ],
                       ),
@@ -170,77 +151,81 @@ class SellerDashboardScreen extends ConsumerWidget {
                   message: friendlyError(e),
                   onRetry: () => ref.invalidate(sellerProductsProvider),
                 ),
-                data: (items) {
+                data: (page) {
+                  final items = page.items;
+                  final footer = AppLoadMoreFooter(
+                    hasMore: page.hasMore,
+                    loading: page.loadingMore,
+                    failed: page.loadMoreFailed,
+                    onLoadMore: () => ref.read(sellerProductsProvider.notifier).loadMore(),
+                  );
                   if (items.isEmpty) {
                     return AppEmptyState(
                       icon: Icons.add_business_outlined,
-                      title: tr(ref, 'No products yet', 'ยังไม่มีสินค้า'),
-                      message: tr(
-                        ref,
-                        'Create your first product to start selling.',
-                        'สร้างสินค้าชิ้นแรกเพื่อเริ่มขาย',
-                      ),
+                      title: context.l10n.noProductsYet,
+                      message: context.l10n.createYourFirstProductToStart,
                       action: FilledButton.icon(
-                        onPressed: () => context.push('/seller/product'),
+                        onPressed: () => const SellerProductFormRoute().push<void>(context),
                         icon: const Icon(Icons.add),
                         label: Text(
-                          tr(ref, 'Create product', 'สร้างสินค้า'),
+                          context.l10n.createProduct,
                         ),
                       ),
                     );
                   }
                   return ListView.separated(
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
-                    itemCount: items.length,
+                    itemCount: items.length + 1,
                     separatorBuilder: (_, __) => AppSpace.gapSm,
-                    itemBuilder: (_, i) => Card(
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.all(10),
-                        leading: ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: AppProductImage(
-                            image: items[i].mainImage,
-                            width: 60,
-                            height: 60,
-                          ),
-                        ),
-                        title: Text(
-                          items[i].name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: Text(
-                          '${NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F').format(items[i].price)} - ${tr(ref, 'Stock', 'คงเหลือ')} ${items[i].stock}',
-                        ),
-                        trailing: Wrap(
-                          children: [
-                            IconButton(
-                              icon: const Icon(Icons.edit),
-                              onPressed: () => context.push(
-                                '/seller/product?id=${items[i].id}',
+                    itemBuilder: (_, i) => i == items.length
+                        ? footer
+                        : Card(
+                            child: ListTile(
+                              contentPadding: const EdgeInsets.all(10),
+                              leading: ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: AppProductImage(
+                                  image: items[i].mainImage,
+                                  width: 60,
+                                  height: 60,
+                                ),
+                              ),
+                              title: Text(
+                                items[i].name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              subtitle: Text(
+                                '${items[i].price.asCurrency(moneyLocale(ref))} - ${context.l10n.stock} ${items[i].stock}',
+                              ),
+                              trailing: Wrap(
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(Icons.edit),
+                                    onPressed: () =>
+                                        SellerProductFormRoute(id: items[i].id).push<void>(context),
+                                  ),
+                                  IconButton(
+                                    icon: productMutation.isDeleting(items[i].id)
+                                        ? const SizedBox.square(
+                                            dimension: 20,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          )
+                                        : const Icon(Icons.delete_outline),
+                                    onPressed: productMutation.operation == null
+                                        ? () => _confirmDelete(
+                                              context,
+                                              ref,
+                                              items[i].id,
+                                            )
+                                        : null,
+                                  ),
+                                ],
                               ),
                             ),
-                            IconButton(
-                              icon: productMutation.isDeleting(items[i].id)
-                                  ? const SizedBox.square(
-                                      dimension: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : const Icon(Icons.delete_outline),
-                              onPressed: productMutation.operation == null
-                                  ? () => _confirmDelete(
-                                        context,
-                                        ref,
-                                        items[i].id,
-                                      )
-                                  : null,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                          ),
                   );
                 },
               ),
@@ -250,22 +235,26 @@ class SellerDashboardScreen extends ConsumerWidget {
                   message: friendlyError(e),
                   onRetry: () => ref.invalidate(sellerOrdersProvider),
                 ),
-                data: (items) {
+                data: (page) {
+                  final items = page.items;
+                  final footer = AppLoadMoreFooter(
+                    hasMore: page.hasMore,
+                    loading: page.loadingMore,
+                    failed: page.loadMoreFailed,
+                    onLoadMore: () => ref.read(sellerOrdersProvider.notifier).loadMore(),
+                  );
                   if (items.isEmpty) {
                     return AppEmptyState(
                       icon: Icons.receipt_long_outlined,
-                      title: tr(ref, 'No orders yet', 'ยังไม่มีคำสั่งซื้อ'),
-                      message: tr(
-                        ref,
-                        'Orders from customers will appear here.',
-                        'คำสั่งซื้อจากลูกค้าจะแสดงที่นี่',
-                      ),
+                      title: context.l10n.noOrdersYet,
+                      message: context.l10n.ordersFromCustomersWillAppearHere,
                     );
                   }
                   return ListView.builder(
                     padding: const EdgeInsets.all(AppSpace.md),
-                    itemCount: items.length,
+                    itemCount: items.length + 1,
                     itemBuilder: (_, i) {
+                      if (i == items.length) return footer;
                       final order = items[i];
                       return Card(
                         child: Padding(
@@ -278,16 +267,22 @@ class SellerDashboardScreen extends ConsumerWidget {
                                 children: [
                                   Text(
                                     order.customerName.isEmpty
-                                        ? tr(ref, 'Customer', 'ลูกค้า')
+                                        ? context.l10n.customer
                                         : order.customerName,
                                   ),
                                   Text(
-                                    '${order.items.length} ${tr(ref, 'items', 'รายการ')} - ${NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F').format(order.totalBaht)}',
+                                    '${order.items.length} ${context.l10n.items} - ${order.totalBaht.asCurrency(moneyLocale(ref))}',
                                   ),
-                                  Chip(label: Text(orderStatusLabel(ref, order.status))),
+                                  Chip(label: Text(orderStatusLabel(context, order.status))),
                                 ],
                               ),
-                              _FulfillmentAction(
+                              SellerOrderRecipient(
+                                recipient: order.shippingRecipient,
+                                phone: order.shippingPhone,
+                                address: order.deliveryAddress,
+                              ),
+                              const SizedBox(height: AppSpace.sm),
+                              SellerFulfillmentAction(
                                 orderId: order.id,
                                 status: order.status,
                               ),
@@ -299,9 +294,9 @@ class SellerDashboardScreen extends ConsumerWidget {
                   );
                 },
               ),
-              _AnalyticsTab(analytics: analytics),
+              const SellerAnalyticsTab(),
               const SellerInventoryLedgerTab(),
-              _CouponsTab(coupons: coupons),
+              SellerCouponsTab(coupons: coupons),
             ],
           ),
         ),
@@ -309,31 +304,23 @@ class SellerDashboardScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmDelete(
-    BuildContext context,
-    WidgetRef ref,
-    String id,
-  ) async {
+  Future<void> _confirmDelete(BuildContext context, WidgetRef ref, String id) async {
     final ok = await showDialog<bool>(
       context: context,
       routeSettings: const RouteSettings(name: 'delete-seller-product'),
       builder: (_) => AlertDialog(
-        title: Text(tr(ref, 'Delete product?', 'ลบสินค้า?')),
+        title: Text(context.l10n.deleteProduct),
         content: Text(
-          tr(
-            ref,
-            'This product will be removed from your shop.',
-            'สินค้านี้จะถูกลบออกจากร้านของคุณ',
-          ),
+          context.l10n.thisProductWillBeRemovedFrom,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(tr(ref, 'Cancel', 'ยกเลิก')),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(tr(ref, 'Delete', 'ลบ')),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -342,19 +329,16 @@ class SellerDashboardScreen extends ConsumerWidget {
       final deleted = await ref.read(sellerProductMutationProvider.notifier).delete(id);
       if (!context.mounted || deleted) return;
       final error = ref.read(sellerProductMutationProvider).error;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            friendlyError(error ?? StateError('Unable to delete product')),
-          ),
-        ),
-      );
+      ref
+          .read(appMessengerProvider)
+          .show(context, friendlyError(error ?? StateError('Unable to delete product')));
     }
   }
 }
 
-class _CouponsTab extends ConsumerWidget {
-  const _CouponsTab({required this.coupons});
+@visibleForTesting
+class SellerCouponsTab extends ConsumerWidget {
+  const SellerCouponsTab({super.key, required this.coupons});
 
   final AsyncValue<List<SellerCouponModel>> coupons;
 
@@ -382,7 +366,7 @@ class _CouponsTab extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            tr(ref, 'Shop vouchers', 'คูปองร้านค้า'),
+                            context.l10n.shopVouchers,
                             style: Theme.of(context)
                                 .textTheme
                                 .titleMedium
@@ -390,11 +374,7 @@ class _CouponsTab extends ConsumerWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            tr(
-                              ref,
-                              'Create seller-funded offers and control when customers can use them.',
-                              'สร้างส่วนลดที่ร้านค้าเป็นผู้สนับสนุนและควบคุมช่วงเวลาใช้งาน',
-                            ),
+                            context.l10n.createSellerFundedOffersAndControl,
                           ),
                         ],
                       ),
@@ -405,7 +385,7 @@ class _CouponsTab extends ConsumerWidget {
                           ? () => _createCoupon(context, ref)
                           : null,
                       icon: const Icon(Icons.add),
-                      label: Text(tr(ref, 'Create', 'สร้าง')),
+                      label: Text(context.l10n.create),
                     ),
                   ],
                 ),
@@ -414,12 +394,8 @@ class _CouponsTab extends ConsumerWidget {
             if (items.isEmpty)
               AppEmptyState(
                 icon: Icons.confirmation_number_outlined,
-                title: tr(ref, 'No coupons yet', 'ยังไม่มีคูปอง'),
-                message: tr(
-                  ref,
-                  'Create a shop voucher to reward customers.',
-                  'สร้างคูปองร้านค้าเพื่อมอบส่วนลดให้ลูกค้า',
-                ),
+                title: context.l10n.noCouponsYet,
+                message: context.l10n.createAShopVoucherToReward,
               )
             else
               for (final coupon in items)
@@ -447,16 +423,16 @@ class _CouponsTab extends ConsumerWidget {
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            Chip(label: Text(_discountLabel(ref, coupon))),
+                            Chip(label: Text(_discountLabel(context, ref, coupon))),
                             Chip(
                               label: Text(
-                                '${coupon.usedCount}/${coupon.maxUses == 0 ? '∞' : coupon.maxUses} ${tr(ref, 'used', 'ใช้แล้ว')}',
+                                '${coupon.usedCount}/${coupon.maxUses == 0 ? '∞' : coupon.maxUses} ${context.l10n.used}',
                               ),
                             ),
                             if (coupon.endsAt != null)
                               Chip(
                                 label: Text(
-                                  '${tr(ref, 'Ends', 'สิ้นสุด')} ${DateFormat.yMMMd().format(coupon.endsAt!.toLocal())}',
+                                  '${context.l10n.ends} ${DateFormat.yMMMd().format(coupon.endsAt!.toLocal())}',
                                 ),
                               ),
                           ],
@@ -488,9 +464,7 @@ class _CouponsTab extends ConsumerWidget {
                                           : Icons.play_circle_outline,
                                     ),
                               label: Text(
-                                coupon.canPause
-                                    ? tr(ref, 'Pause', 'หยุดชั่วคราว')
-                                    : tr(ref, 'Activate', 'เปิดใช้งาน'),
+                                coupon.canPause ? context.l10n.pause : context.l10n.activate,
                               ),
                             ),
                           ),
@@ -504,14 +478,11 @@ class _CouponsTab extends ConsumerWidget {
     );
   }
 
-  String _discountLabel(WidgetRef ref, SellerCouponModel coupon) {
+  String _discountLabel(BuildContext context, WidgetRef ref, SellerCouponModel coupon) {
     if (coupon.discountType == 'percent') {
-      return '${coupon.discountValue}% ${tr(ref, 'off', 'ส่วนลด')}';
+      return '${coupon.discountValue}% ${context.l10n.off}';
     }
-    return NumberFormat.currency(
-      locale: moneyLocale(ref),
-      symbol: '\u0E3F',
-    ).format(coupon.discountValue / 100);
+    return (coupon.discountValue / 100).asCurrency(moneyLocale(ref));
   }
 
   Future<void> _createCoupon(BuildContext context, WidgetRef ref) async {
@@ -540,7 +511,7 @@ Future<SellerCouponDraft?> _showCouponDialog(
     routeSettings: const RouteSettings(name: 'create-seller-coupon'),
     builder: (dialogContext) => StatefulBuilder(
       builder: (context, setDialogState) => AlertDialog(
-        title: Text(tr(ref, 'Create shop voucher', 'สร้างคูปองร้านค้า')),
+        title: Text(context.l10n.createShopVoucher),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -549,7 +520,7 @@ Future<SellerCouponDraft?> _showCouponDialog(
                 controller: code,
                 textCapitalization: TextCapitalization.characters,
                 decoration: InputDecoration(
-                  labelText: tr(ref, 'Coupon code', 'รหัสคูปอง'),
+                  labelText: context.l10n.couponCode,
                   hintText: 'SHOP10',
                 ),
               ),
@@ -557,23 +528,23 @@ Future<SellerCouponDraft?> _showCouponDialog(
               TextField(
                 controller: description,
                 decoration: InputDecoration(
-                  labelText: tr(ref, 'Description', 'รายละเอียด'),
+                  labelText: context.l10n.description,
                 ),
               ),
               AppSpace.gapSm,
               DropdownButtonFormField<String>(
                 initialValue: discountType,
                 decoration: InputDecoration(
-                  labelText: tr(ref, 'Discount type', 'ประเภทส่วนลด'),
+                  labelText: context.l10n.discountType,
                 ),
                 items: [
                   DropdownMenuItem(
                     value: 'percent',
-                    child: Text(tr(ref, 'Percent', 'เปอร์เซ็นต์')),
+                    child: Text(context.l10n.percent),
                   ),
                   DropdownMenuItem(
                     value: 'fixed',
-                    child: Text(tr(ref, 'Fixed amount', 'จำนวนเงินคงที่')),
+                    child: Text(context.l10n.fixedAmount),
                   ),
                 ],
                 onChanged: (value) {
@@ -588,18 +559,18 @@ Future<SellerCouponDraft?> _showCouponDialog(
                 decoration: const InputDecoration(
                   labelText: 'Voucher audience',
                 ),
-                items: const [
+                items: [
                   DropdownMenuItem(
                     value: 'public',
-                    child: Text('Everyone'),
+                    child: Text(context.l10n.couponVisibilityEveryone),
                   ),
-                  DropdownMenuItem(
+                  const DropdownMenuItem(
                     value: 'followers',
                     child: Text('First-time follower reward'),
                   ),
                   DropdownMenuItem(
                     value: 'code_only',
-                    child: Text('Code only'),
+                    child: Text(context.l10n.couponVisibilityCodeOnly),
                   ),
                 ],
                 onChanged: (value) {
@@ -614,8 +585,8 @@ Future<SellerCouponDraft?> _showCouponDialog(
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   labelText: discountType == 'percent'
-                      ? tr(ref, 'Discount percent', 'เปอร์เซ็นต์ส่วนลด')
-                      : tr(ref, 'Discount amount (THB)', 'ส่วนลด (บาท)'),
+                      ? context.l10n.discountPercent
+                      : context.l10n.discountAmountThb,
                 ),
               ),
               AppSpace.gapSm,
@@ -623,7 +594,7 @@ Future<SellerCouponDraft?> _showCouponDialog(
                 controller: minSpend,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
-                  labelText: tr(ref, 'Minimum spend (THB)', 'ยอดขั้นต่ำ (บาท)'),
+                  labelText: context.l10n.minimumSpendThb,
                 ),
               ),
               AppSpace.gapSm,
@@ -631,7 +602,7 @@ Future<SellerCouponDraft?> _showCouponDialog(
                 controller: maxUses,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
-                  labelText: tr(ref, 'Usage limit', 'จำนวนสิทธิ์'),
+                  labelText: context.l10n.usageLimit,
                 ),
               ),
             ],
@@ -640,7 +611,7 @@ Future<SellerCouponDraft?> _showCouponDialog(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: Text(tr(ref, 'Cancel', 'ยกเลิก')),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () {
@@ -670,7 +641,7 @@ Future<SellerCouponDraft?> _showCouponDialog(
                 ),
               );
             },
-            child: Text(tr(ref, 'Create', 'สร้าง')),
+            child: Text(context.l10n.create),
           ),
         ],
       ),
@@ -684,14 +655,14 @@ Future<SellerCouponDraft?> _showCouponDialog(
   return result;
 }
 
-class _AnalyticsTab extends ConsumerWidget {
-  const _AnalyticsTab({required this.analytics});
-
-  final AsyncValue<SellerAnalyticsModel> analytics;
+@visibleForTesting
+class SellerAnalyticsTab extends ConsumerWidget {
+  const SellerAnalyticsTab({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
+    final analytics = ref.watch(sellerAnalyticsProvider);
     return analytics.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => AppErrorState(
@@ -707,27 +678,27 @@ class _AnalyticsTab extends ConsumerWidget {
               spacing: 10,
               runSpacing: 10,
               children: [
-                _AnalyticsMetric(
+                SellerAnalyticsMetric(
                   label: '30-day revenue',
                   value: money.format(value.revenueSatang / 100),
                   icon: Icons.payments_outlined,
                 ),
-                _AnalyticsMetric(
+                SellerAnalyticsMetric(
                   label: 'Paid orders',
                   value: '${value.paidOrders}',
                   icon: Icons.receipt_long_outlined,
                 ),
-                _AnalyticsMetric(
+                SellerAnalyticsMetric(
                   label: 'Units sold',
                   value: '${value.unitsSold}',
                   icon: Icons.inventory_2_outlined,
                 ),
-                _AnalyticsMetric(
+                SellerAnalyticsMetric(
                   label: 'Average order',
                   value: money.format(value.averageOrderSatang / 100),
                   icon: Icons.analytics_outlined,
                 ),
-                _AnalyticsMetric(
+                SellerAnalyticsMetric(
                   label: 'Low stock',
                   value: '${value.lowStockProducts}',
                   icon: Icons.warning_amber_rounded,
@@ -741,10 +712,10 @@ class _AnalyticsTab extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             if (value.topProducts.isEmpty)
-              const Card(
+              Card(
                 child: ListTile(
-                  leading: Icon(Icons.insights_outlined),
-                  title: Text('No paid sales in this period'),
+                  leading: const Icon(Icons.insights_outlined),
+                  title: Text(context.l10n.noPaidSalesInPeriod),
                 ),
               )
             else
@@ -780,7 +751,7 @@ class _AnalyticsTab extends ConsumerWidget {
                       subtitle: Text('${day.orders} orders'),
                       trailing: Text(money.format(day.revenueSatang / 100)),
                     ),
-                  if (value.daily.isEmpty) const ListTile(title: Text('No daily sales yet')),
+                  if (value.daily.isEmpty) ListTile(title: Text(context.l10n.noDailySalesYet)),
                 ],
               ),
             ),
@@ -791,8 +762,10 @@ class _AnalyticsTab extends ConsumerWidget {
   }
 }
 
-class _AnalyticsMetric extends StatelessWidget {
-  const _AnalyticsMetric({
+@visibleForTesting
+class SellerAnalyticsMetric extends StatelessWidget {
+  const SellerAnalyticsMetric({
+    super.key,
     required this.label,
     required this.value,
     required this.icon,
@@ -831,8 +804,10 @@ class _AnalyticsMetric extends StatelessWidget {
   }
 }
 
-class _FulfillmentAction extends ConsumerWidget {
-  const _FulfillmentAction({
+@visibleForTesting
+class SellerFulfillmentAction extends ConsumerWidget {
+  const SellerFulfillmentAction({
+    super.key,
     required this.orderId,
     required this.status,
   });
@@ -851,9 +826,9 @@ class _FulfillmentAction extends ConsumerWidget {
     };
     if (nextStatus == null) return const SizedBox.shrink();
     final label = switch (nextStatus) {
-      'processing' => tr(ref, 'Start processing', 'เริ่มจัดเตรียม'),
-      'shipped' => tr(ref, 'Add tracking & ship', 'เพิ่มเลขพัสดุและจัดส่ง'),
-      _ => tr(ref, 'Mark delivered', 'ทำเครื่องหมายว่าส่งแล้ว'),
+      'processing' => context.l10n.startProcessing,
+      'shipped' => context.l10n.addTrackingShip,
+      _ => context.l10n.markDelivered,
     };
     return Align(
       alignment: Alignment.centerRight,
@@ -880,31 +855,28 @@ class _FulfillmentAction extends ConsumerWidget {
     );
   }
 
-  Future<void> _showShippingDialog(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
+  Future<void> _showShippingDialog(BuildContext context, WidgetRef ref) async {
     final carrier = TextEditingController();
     final tracking = TextEditingController();
     final result = await showDialog<(String, String)>(
       context: context,
       routeSettings: const RouteSettings(name: 'seller-shipping-details'),
       builder: (dialogContext) => AlertDialog(
-        title: Text(tr(ref, 'Shipping details', 'ข้อมูลการจัดส่ง')),
+        title: Text(context.l10n.shippingDetails),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: carrier,
               decoration: InputDecoration(
-                labelText: tr(ref, 'Carrier', 'บริษัทขนส่ง'),
+                labelText: context.l10n.carrier,
               ),
             ),
             AppSpace.gapSm,
             TextField(
               controller: tracking,
               decoration: InputDecoration(
-                labelText: tr(ref, 'Tracking number', 'เลขพัสดุ'),
+                labelText: context.l10n.trackingNumber,
               ),
             ),
           ],
@@ -912,7 +884,7 @@ class _FulfillmentAction extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: Text(tr(ref, 'Cancel', 'ยกเลิก')),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () {
@@ -921,7 +893,7 @@ class _FulfillmentAction extends ConsumerWidget {
               if (carrierValue.isEmpty || trackingValue.isEmpty) return;
               Navigator.pop(dialogContext, (carrierValue, trackingValue));
             },
-            child: Text(tr(ref, 'Ship order', 'จัดส่งคำสั่งซื้อ')),
+            child: Text(context.l10n.shipOrder),
           ),
         ],
       ),
@@ -940,8 +912,9 @@ class _FulfillmentAction extends ConsumerWidget {
   }
 }
 
-class _TabLabel extends StatelessWidget {
-  const _TabLabel({required this.icon, required this.label});
+@visibleForTesting
+class SellerTabLabel extends StatelessWidget {
+  const SellerTabLabel({super.key, required this.icon, required this.label});
 
   final IconData icon;
   final String label;
@@ -965,8 +938,9 @@ class _TabLabel extends StatelessWidget {
   }
 }
 
-class _StatCard extends StatelessWidget {
-  const _StatCard({required this.label, required this.value});
+@visibleForTesting
+class SellerStatCard extends StatelessWidget {
+  const SellerStatCard({super.key, required this.label, required this.value});
 
   final String label;
   final String value;

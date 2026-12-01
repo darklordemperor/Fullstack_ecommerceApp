@@ -3,27 +3,42 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/constants/api_constants.dart';
 import 'package:ecommerce_frontend/core/network/trace_context.dart';
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
+import 'package:ecommerce_frontend/core/storage/session_token_datasource.dart';
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'dio_provider.g.dart';
 
-/// Keys for values persisted in platform secure storage.
-abstract final class StorageKeys {
-  static const token = 'token';
-  static const refreshToken = 'refresh_token';
-  static const authMessage = 'auth_message';
-}
-
-/// Platform secure storage (Keychain on iOS, EncryptedSharedPreferences on
-/// Android). Injected so tests can substitute a fake.
-@Riverpod(keepAlive: true)
-FlutterSecureStorage secureStorage(Ref ref) => const FlutterSecureStorage();
-
 /// Unwraps the `{"data": ...}` envelope every backend endpoint responds with.
-T apiPayload<T>(Response<dynamic> response) => (response.data as Map<String, dynamic>)['data'] as T;
+T apiPayload<T>(Response<Object?> response) => (response.data as Map<String, dynamic>)['data'] as T;
+
+/// Query parameters asking a paged list endpoint for one page.
+Map<String, Object> listPageQuery(int page) => {
+      'page': page,
+      'limit': ApiConstants.listPageSize,
+    };
+
+/// Reads a paged list response: the page's items in `data` and `meta`
+/// beside it. A response without `meta` (an older API) is one complete page.
+PagedList<T> apiPagedList<T>(
+  Response<Object?> response,
+  T Function(Map<String, dynamic> json) fromJson,
+) {
+  final body = response.data as Map<String, dynamic>;
+  final items = (body['data'] as List<dynamic>? ?? const <dynamic>[])
+      .map((item) => fromJson(Map<String, dynamic>.from(item as Map)))
+      .toList(growable: false);
+  final meta = body['meta'];
+  if (meta is! Map) return PagedList(items, total: items.length);
+  return PagedList(
+    items,
+    page: (meta['page'] as num?)?.toInt() ?? 1,
+    hasMore: meta['has_next'] == true,
+    total: (meta['total'] as num?)?.toInt() ?? items.length,
+  );
+}
 
 /// Shared HTTP client. Repositories receive this instance through their
 /// constructors, so the network layer can be mocked in tests and swapped per
@@ -40,7 +55,7 @@ Dio dio(Ref ref) {
   );
   dio.interceptors.add(
     AuthTokenInterceptor(
-      storage: ref.read(secureStorageProvider),
+      tokens: ref.read(sessionTokenDatasourceProvider),
       dio: dio,
       // Read lazily inside the callback: the auth notifier depends on this
       // provider, so reading it while building would create a dependency cycle.
@@ -86,7 +101,7 @@ class ObservabilityInterceptor extends Interceptor {
 
   @override
   void onResponse(
-    Response<dynamic> response,
+    Response<Object?> response,
     ResponseInterceptorHandler handler,
   ) {
     _record(
@@ -115,7 +130,7 @@ class ObservabilityInterceptor extends Interceptor {
   void _record(
     RequestOptions options, {
     required int statusCode,
-    Response<dynamic>? response,
+    Response<Object?>? response,
     DioException? error,
   }) {
     final startedAt = options.extra[_startedAtKey] as int? ?? DateTime.now().microsecondsSinceEpoch;
@@ -184,12 +199,12 @@ class ObservabilityInterceptor extends Interceptor {
 /// here on purpose.
 class AuthTokenInterceptor extends Interceptor {
   AuthTokenInterceptor({
-    required this.storage,
+    required this.tokens,
     required this.onUnauthorized,
     required Dio dio,
   }) : _dio = dio;
 
-  final FlutterSecureStorage storage;
+  final SessionTokenDatasource tokens;
   final void Function() onUnauthorized;
   final Dio _dio;
 
@@ -202,7 +217,7 @@ class AuthTokenInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    final token = await storage.read(key: StorageKeys.token);
+    final token = await tokens.readToken();
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
     }
@@ -229,11 +244,11 @@ class AuthTokenInterceptor extends Interceptor {
     }
 
     try {
-      final token = await storage.read(key: StorageKeys.token);
+      final token = await tokens.readToken();
       final options = err.requestOptions
         ..headers['Authorization'] = 'Bearer $token'
         ..extra[_retriedFlag] = true;
-      handler.resolve(await _dio.fetch<dynamic>(options));
+      handler.resolve(await _dio.fetch<Object?>(options));
     } on DioException catch (retryError) {
       handler.next(retryError);
     }
@@ -245,7 +260,7 @@ class AuthTokenInterceptor extends Interceptor {
   }
 
   Future<bool> _performRefresh() async {
-    final refreshToken = await storage.read(key: StorageKeys.refreshToken);
+    final refreshToken = await tokens.readRefreshToken();
     if (refreshToken == null || refreshToken.isEmpty) return false;
     try {
       final client = Dio(
@@ -256,18 +271,14 @@ class AuthTokenInterceptor extends Interceptor {
         ),
       );
       client.interceptors.add(ObservabilityInterceptor());
-      final response = await client.post<dynamic>(
+      final response = await client.post<Object?>(
         '/auth/refresh',
         data: {'refresh_token': refreshToken},
       );
       final data = apiPayload<Map<String, dynamic>>(response);
-      await storage.write(
-        key: StorageKeys.token,
-        value: data['token'] as String,
-      );
-      await storage.write(
-        key: StorageKeys.refreshToken,
-        value: data['refresh_token'] as String,
+      await tokens.saveTokens(
+        data['token'] as String,
+        refreshToken: data['refresh_token'] as String,
       );
       return true;
     } on DioException {
@@ -307,12 +318,13 @@ class BaseUrlFailoverInterceptor extends Interceptor {
       if (nextBaseUrl == previousBaseUrl) continue;
       _dio.options.baseUrl = nextBaseUrl;
       try {
-        final response = await _dio.fetch<dynamic>(
+        final response = await _dio.fetch<Object?>(
           err.requestOptions.copyWith(
             baseUrl: nextBaseUrl,
             extra: {...err.requestOptions.extra, _retriedFlag: true},
           ),
         );
+        ApiConstants.activeBaseUrl = nextBaseUrl;
         handler.resolve(response);
         return;
       } on DioException catch (nextError) {

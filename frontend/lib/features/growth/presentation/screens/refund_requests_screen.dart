@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
@@ -16,7 +17,7 @@ class RefundRequestsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: Text(tr(ref, 'Refund requests', 'คำขอคืนเงิน')),
+        title: Text(context.l10n.refundRequests),
       ),
       body: ResponsiveCenter(
         child: RefreshIndicator(
@@ -27,37 +28,40 @@ class RefundRequestsScreen extends ConsumerWidget {
               message: friendlyError(error),
               onRetry: () => ref.invalidate(refundRequestsProvider),
             ),
-            data: (items) {
+            data: (page) {
+              final items = page.items;
+              final footer = AppLoadMoreFooter(
+                hasMore: page.hasMore,
+                loading: page.loadingMore,
+                failed: page.loadMoreFailed,
+                onLoadMore: () => ref.read(refundRequestsProvider.notifier).loadMore(),
+              );
               if (items.isEmpty) {
                 return ListView(
                   children: [
                     SizedBox(height: MediaQuery.sizeOf(context).height * .18),
                     AppEmptyState(
                       icon: Icons.currency_exchange_rounded,
-                      title: tr(ref, 'No refund requests', 'ยังไม่มีคำขอคืนเงิน'),
-                      message: tr(
-                        ref,
-                        'Eligible delivered orders can be requested from order details.',
-                        'ขอคืนเงินสำหรับคำสั่งซื้อที่จัดส่งแล้วได้จากหน้ารายละเอียด',
-                      ),
+                      title: context.l10n.noRefundRequests,
+                      message: context.l10n.eligibleDeliveredOrdersCanBeRequested,
                     ),
                   ],
                 );
               }
               return ListView.separated(
                 padding: const EdgeInsets.all(16),
-                itemCount: items.length,
+                itemCount: items.length + 1,
                 separatorBuilder: (_, __) => const SizedBox(height: 10),
                 itemBuilder: (_, index) {
+                  if (index == items.length) return footer;
                   final request = items[index];
                   final statusTitle = switch (request.status) {
-                    'approved_pending_provider' =>
-                      tr(ref, 'Refund processing', 'กำลังดำเนินการคืนเงิน'),
-                    'completed' => tr(ref, 'Refund completed', 'คืนเงินสำเร็จ'),
-                    'provider_failed' => tr(ref, 'Refund needs attention', 'การคืนเงินต้องตรวจสอบ'),
-                    'rejected' => tr(ref, 'Request rejected', 'คำขอถูกปฏิเสธ'),
-                    'manual_review' => tr(ref, 'Under manual review', 'กำลังตรวจสอบ'),
-                    _ => tr(ref, 'Request received', 'ได้รับคำขอแล้ว'),
+                    'approved_pending_provider' => context.l10n.refundProcessing,
+                    'completed' => context.l10n.refundCompleted,
+                    'provider_failed' => context.l10n.refundNeedsAttention,
+                    'rejected' => context.l10n.requestRejected,
+                    'manual_review' => context.l10n.underManualReview,
+                    _ => context.l10n.requestReceived,
                   };
                   final statusColor = switch (request.status) {
                     'completed' => Colors.green,
@@ -66,33 +70,13 @@ class RefundRequestsScreen extends ConsumerWidget {
                     _ => Colors.orange,
                   };
                   final statusMessage = switch (request.status) {
-                    'approved_pending_provider' => tr(
-                        ref,
-                        'The payment provider is processing your refund. This page refreshes automatically.',
-                        'ผู้ให้บริการชำระเงินกำลังดำเนินการ หน้านี้จะอัปเดตอัตโนมัติ',
-                      ),
-                    'completed' => tr(
-                        ref,
-                        'The provider confirmed your refund.',
-                        'ผู้ให้บริการยืนยันการคืนเงินแล้ว',
-                      ),
-                    'provider_failed' => tr(
-                        ref,
-                        'The provider could not complete this refund. Support can review it without charging you again.',
-                        'ผู้ให้บริการไม่สามารถคืนเงินได้ ฝ่ายช่วยเหลือจะตรวจสอบโดยไม่ทำรายการซ้ำ',
-                      ),
+                    'approved_pending_provider' => context.l10n.thePaymentProviderIsProcessingYour,
+                    'completed' => context.l10n.theProviderConfirmedYourRefund,
+                    'provider_failed' => context.l10n.theProviderCouldNotCompleteThis,
                     'rejected' => request.resolution.isEmpty
-                        ? tr(
-                            ref,
-                            'The request did not meet the refund policy.',
-                            'คำขอไม่เป็นไปตามนโยบาย',
-                          )
+                        ? context.l10n.theRequestDidNotMeetThe
                         : request.resolution,
-                    _ => tr(
-                        ref,
-                        'We will notify you when the review status changes.',
-                        'เราจะแจ้งเตือนเมื่อสถานะการตรวจสอบเปลี่ยนแปลง',
-                      ),
+                    _ => context.l10n.weWillNotifyYouWhenThe,
                   };
                   return Card(
                     child: Padding(
@@ -149,7 +133,7 @@ class RefundRequestsScreen extends ConsumerWidget {
                             if (request.nextReconcileAt case final next?) ...[
                               const SizedBox(height: 8),
                               Text(
-                                '${tr(ref, 'Next status check', 'ตรวจสอบสถานะครั้งถัดไป')}: '
+                                '${context.l10n.nextStatusCheck}: '
                                 '${DateFormat.yMMMd(moneyLocale(ref)).add_jm().format(next.toLocal())}',
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),

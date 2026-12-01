@@ -8,12 +8,19 @@ part of 'app_router.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Every page is a typed route in marketplace_routes.dart; this provider only
+/// owns the redirect policy. Route classes own their paths.
 
 @ProviderFor(appRouter)
 final appRouterProvider = AppRouterProvider._();
 
+/// Every page is a typed route in marketplace_routes.dart; this provider only
+/// owns the redirect policy. Route classes own their paths.
+
 final class AppRouterProvider extends $FunctionalProvider<GoRouter, GoRouter, GoRouter>
     with $Provider<GoRouter> {
+  /// Every page is a typed route in marketplace_routes.dart; this provider only
+  /// owns the redirect policy. Route classes own their paths.
   AppRouterProvider._()
       : super(
           from: null,
@@ -46,4 +53,4 @@ final class AppRouterProvider extends $FunctionalProvider<GoRouter, GoRouter, Go
   }
 }
 
-String _$appRouterHash() => r'fb331a65f9e0cdd7deed51a8064cc8c6177e9854';
+String _$appRouterHash() => r'dd8b04716d7a941e5b4a0c8ac6ec82de2b648d89';

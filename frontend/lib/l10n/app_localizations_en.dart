@@ -597,4 +597,907 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reservationExpiredCancelled => 'The reservation expired and the order was cancelled.';
+
+  @override
+  String get imageTooLarge => 'That photo is too large. Choose one under 10 MB.';
+
+  @override
+  String get imageUploading => 'Uploading photo…';
+
+  @override
+  String get imageUploadFailed => 'The photo could not be uploaded. Try again.';
+
+  @override
+  String get shippingLabel => 'Shipping';
+
+  @override
+  String get shippingFree => 'Free';
+
+  @override
+  String get shippingCalculating => 'Calculating…';
+
+  @override
+  String get shippingFeeField => 'Shipping fee per order (THB)';
+
+  @override
+  String get shippingFeeHelp => '0 ships free. Charged once per order from your shop.';
+
+  @override
+  String get freeShippingMinField => 'Free shipping from (THB)';
+
+  @override
+  String get freeShippingMinHelp =>
+      'Orders with at least this much merchandise ship free. Leave 0 to always charge.';
+
+  @override
+  String get shippingFeeInvalid => 'Enter 0 to 1,000 baht.';
+
+  @override
+  String get freeShippingMinInvalid => 'Enter 0 to 1,000,000 baht.';
+
+  @override
+  String get orderTimelineTitle => 'Order progress';
+
+  @override
+  String get orderTimelinePlaced => 'Order placed';
+
+  @override
+  String get orderTimelinePaid => 'Payment confirmed';
+
+  @override
+  String get orderTimelineProcessing => 'Shop is preparing your order';
+
+  @override
+  String get orderTimelineShipped => 'Shipped';
+
+  @override
+  String get orderTimelineDelivered => 'Delivered';
+
+  @override
+  String get orderTimelineCancelled => 'Cancelled';
+
+  @override
+  String get orderTimelineRefunded => 'Refunded';
+
+  @override
+  String get orderTimelineDone => 'Done';
+
+  @override
+  String get orderTimelineWaiting => 'Not yet';
+
+  @override
+  String get copyTrackingNumber => 'Copy tracking number';
+
+  @override
+  String get trackingCopied => 'Tracking number copied';
+
+  @override
+  String get sellerShipTo => 'Ship to';
+
+  @override
+  String get copyDeliveryDetails => 'Copy delivery details';
+
+  @override
+  String get deliveryDetailsCopied => 'Delivery details copied';
+
+  @override
+  String get revenue => 'Revenue';
+
+  @override
+  String get approveSeller => 'Approve seller';
+
+  @override
+  String get unbanUser => 'Unban user';
+
+  @override
+  String get banUser => 'Ban user';
+
+  @override
+  String get items => 'items';
+
+  @override
+  String get tryAnotherSearchOrPullDown => 'Try another search or pull down to refresh.';
+
+  @override
+  String get unban => 'Unban';
+
+  @override
+  String get ban => 'Ban';
+
+  @override
+  String get welcomeBack => 'Welcome back';
+
+  @override
+  String get signInToContinueShopping => 'Sign in to continue shopping.';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get signingIn => 'Signing in...';
+
+  @override
+  String get login => 'Login';
+
+  @override
+  String get donTHaveAnAccountRegister => 'Don\'t have an account? Register';
+
+  @override
+  String get createAccount => 'Create Account';
+
+  @override
+  String get buyerAccount => 'Buyer account';
+
+  @override
+  String get createYourShoppingProfile => 'Create your shopping profile.';
+
+  @override
+  String get personalDetails => 'Personal details';
+
+  @override
+  String get profilePhoto => 'Profile photo';
+
+  @override
+  String get gallery => 'Gallery';
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get lastname => 'Lastname';
+
+  @override
+  String get age => 'Age';
+
+  @override
+  String get mustBeAtLeast18 => 'Must be at least 18';
+
+  @override
+  String get gender => 'Gender';
+
+  @override
+  String get deliveryAddress => 'Delivery address';
+
+  @override
+  String get signInDetails => 'Sign-in details';
+
+  @override
+  String get validEmailRequired => 'Valid email required';
+
+  @override
+  String get confirmPassword => 'Confirm Password';
+
+  @override
+  String get creating => 'Creating...';
+
+  @override
+  String get createAccountButton => 'Create account';
+
+  @override
+  String get alreadyHaveAnAccountLogin => 'Already have an account? Login';
+
+  @override
+  String get accountCreatedYouAreSignedIn => 'Account created. You are signed in.';
+
+  @override
+  String get registrationFailed => 'Registration failed';
+
+  @override
+  String get myCart => 'My Cart';
+
+  @override
+  String get yourCartIsEmpty => 'Your cart is empty';
+
+  @override
+  String get addProductsFromTheHomeScreen =>
+      'Add products from the home screen when you are ready.';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get checkout => 'Checkout';
+
+  @override
+  String get paymentDidNotFinishButYour =>
+      'Payment did not finish, but your order was created. Open it to retry or check its status.';
+
+  @override
+  String get viewOrder => 'View order';
+
+  @override
+  String get paymentSubmittedOrderStatusUpdatesAfter =>
+      'Payment submitted. Order status updates after confirmation.';
+
+  @override
+  String get standardDelivery => 'Standard Delivery';
+
+  @override
+  String get domesticShipping => 'Domestic shipping';
+
+  @override
+  String get free => 'Free';
+
+  @override
+  String get payment => 'Payment';
+
+  @override
+  String get secureCashlessPayment => 'Secure cashless payment';
+
+  @override
+  String get nothingToCheckout => 'Nothing to checkout';
+
+  @override
+  String get addAProductBeforePlacingAn => 'Add a product before placing an order.';
+
+  @override
+  String get seller => 'Seller';
+
+  @override
+  String get shopAndPlatformVouchers => 'Shop and platform vouchers';
+
+  @override
+  String get shopVoucher => 'Shop voucher';
+
+  @override
+  String get platformVoucher => 'Platform voucher';
+
+  @override
+  String get applyVouchers => 'Apply vouchers';
+
+  @override
+  String get subtotal => 'Subtotal';
+
+  @override
+  String get placeOrderPay => 'Place order & pay';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get readAll => 'Read all';
+
+  @override
+  String get noNotifications => 'No notifications';
+
+  @override
+  String get paymentAndShippingUpdatesWillAppear =>
+      'Payment and shipping updates will appear here.';
+
+  @override
+  String get refundRequests => 'Refund requests';
+
+  @override
+  String get noRefundRequests => 'No refund requests';
+
+  @override
+  String get eligibleDeliveredOrdersCanBeRequested =>
+      'Eligible delivered orders can be requested from order details.';
+
+  @override
+  String get refundProcessing => 'Refund processing';
+
+  @override
+  String get refundCompleted => 'Refund completed';
+
+  @override
+  String get refundNeedsAttention => 'Refund needs attention';
+
+  @override
+  String get requestRejected => 'Request rejected';
+
+  @override
+  String get underManualReview => 'Under manual review';
+
+  @override
+  String get requestReceived => 'Request received';
+
+  @override
+  String get thePaymentProviderIsProcessingYour =>
+      'The payment provider is processing your refund. This page refreshes automatically.';
+
+  @override
+  String get theProviderConfirmedYourRefund => 'The provider confirmed your refund.';
+
+  @override
+  String get theProviderCouldNotCompleteThis =>
+      'The provider could not complete this refund. Support can review it without charging you again.';
+
+  @override
+  String get theRequestDidNotMeetThe => 'The request did not meet the refund policy.';
+
+  @override
+  String get weWillNotifyYouWhenThe => 'We will notify you when the review status changes.';
+
+  @override
+  String get nextStatusCheck => 'Next status check';
+
+  @override
+  String get customerSupport => 'Customer support';
+
+  @override
+  String get newTicket => 'New ticket';
+
+  @override
+  String get noSupportTickets => 'No support tickets';
+
+  @override
+  String get createATicketWhenYouNeed =>
+      'Create a ticket when you need help with an order or account.';
+
+  @override
+  String get wishlist => 'Wishlist';
+
+  @override
+  String get yourWishlistIsEmpty => 'Your wishlist is empty';
+
+  @override
+  String get saveProductsHereSoYouCan => 'Save products here so you can find them quickly.';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get cart => 'Cart';
+
+  @override
+  String get discoverProducts => 'Discover products';
+
+  @override
+  String get curatedPicksFromTrustedSellers => 'Curated picks from trusted sellers.';
+
+  @override
+  String get searchProducts => 'Search products';
+
+  @override
+  String get noProductsYet => 'No products yet';
+
+  @override
+  String get productsWillAppearHereAfterSellers =>
+      'Products will appear here after sellers add them.';
+
+  @override
+  String get customer => 'Customer';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get following => 'Following';
+
+  @override
+  String get myOrders => 'My Orders';
+
+  @override
+  String get customerSupportMenu => 'Customer Support';
+
+  @override
+  String get refundRequestsMenu => 'Refund Requests';
+
+  @override
+  String get preferences => 'Preferences';
+
+  @override
+  String get logout => 'Logout';
+
+  @override
+  String get recentlyViewed => 'Recently viewed';
+
+  @override
+  String get noOrdersYet => 'No orders yet';
+
+  @override
+  String get placedOrdersWillAppearHerePull =>
+      'Placed orders will appear here. Pull down to refresh.';
+
+  @override
+  String get orderDetails => 'Order Details';
+
+  @override
+  String get thisPageRefreshesWhilePaymentConfirmation =>
+      'This page refreshes while payment confirmation is pending.';
+
+  @override
+  String get pullDownAtAnyTimeTo => 'Pull down at any time to refresh this order.';
+
+  @override
+  String get requestRefund => 'Request refund';
+
+  @override
+  String get refundRequestSubmitted => 'Refund request submitted';
+
+  @override
+  String get productDetail => 'Product Detail';
+
+  @override
+  String get removeFromWishlist => 'Remove from wishlist';
+
+  @override
+  String get addToWishlist => 'Add to wishlist';
+
+  @override
+  String get stock => 'Stock';
+
+  @override
+  String get chooseAnOption => 'Choose an option';
+
+  @override
+  String get selectAnAvailableOptionBeforePurchasing =>
+      'Select an available option before purchasing.';
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get noProductDescriptionHasBeenAdded => 'No product description has been added yet.';
+
+  @override
+  String get addedToCart => 'Added to cart';
+
+  @override
+  String get chooseAnOptionToContinue => 'Choose an option to continue';
+
+  @override
+  String get addToCart => 'Add to Cart';
+
+  @override
+  String get buyNow => 'Buy Now';
+
+  @override
+  String get verifiedReviews => 'Verified reviews';
+
+  @override
+  String get noReviewsYet => 'No reviews yet.';
+
+  @override
+  String get saveProfile => 'Save Profile';
+
+  @override
+  String get notSet => 'Not set';
+
+  @override
+  String get editProfile => 'Edit Profile';
+
+  @override
+  String get applyAsSeller => 'Apply as Seller';
+
+  @override
+  String get sellerApplicationPending => 'Seller application pending';
+
+  @override
+  String get pleaseCompleteNameAgeAndGender => 'Please complete name, age, and gender.';
+
+  @override
+  String get shopName => 'Shop Name';
+
+  @override
+  String get shopLocation => 'Shop Location';
+
+  @override
+  String get taxPayerNumber => 'Tax Payer Number';
+
+  @override
+  String get yourApplicationWillBeReviewedThis =>
+      'Your application will be reviewed. This is for verification purposes.';
+
+  @override
+  String get submit => 'Submit';
+
+  @override
+  String get applicationSubmitted => 'Application submitted';
+
+  @override
+  String get orderUpdated => 'Order updated';
+
+  @override
+  String get couponUpdated => 'Coupon updated';
+
+  @override
+  String get stockLedger => 'Stock ledger';
+
+  @override
+  String get coupons => 'Coupons';
+
+  @override
+  String get product => 'Product';
+
+  @override
+  String get createYourFirstProductToStart => 'Create your first product to start selling.';
+
+  @override
+  String get createProduct => 'Create product';
+
+  @override
+  String get ordersFromCustomersWillAppearHere => 'Orders from customers will appear here.';
+
+  @override
+  String get deleteProduct => 'Delete product?';
+
+  @override
+  String get thisProductWillBeRemovedFrom => 'This product will be removed from your shop.';
+
+  @override
+  String get shopVouchers => 'Shop vouchers';
+
+  @override
+  String get createSellerFundedOffersAndControl =>
+      'Create seller-funded offers and control when customers can use them.';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get noCouponsYet => 'No coupons yet';
+
+  @override
+  String get createAShopVoucherToReward => 'Create a shop voucher to reward customers.';
+
+  @override
+  String get used => 'used';
+
+  @override
+  String get ends => 'Ends';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String get activate => 'Activate';
+
+  @override
+  String get off => 'off';
+
+  @override
+  String get createShopVoucher => 'Create shop voucher';
+
+  @override
+  String get couponCode => 'Coupon code';
+
+  @override
+  String get discountType => 'Discount type';
+
+  @override
+  String get percent => 'Percent';
+
+  @override
+  String get fixedAmount => 'Fixed amount';
+
+  @override
+  String get discountPercent => 'Discount percent';
+
+  @override
+  String get discountAmountThb => 'Discount amount (THB)';
+
+  @override
+  String get minimumSpendThb => 'Minimum spend (THB)';
+
+  @override
+  String get usageLimit => 'Usage limit';
+
+  @override
+  String get startProcessing => 'Start processing';
+
+  @override
+  String get addTrackingShip => 'Add tracking & ship';
+
+  @override
+  String get markDelivered => 'Mark delivered';
+
+  @override
+  String get shippingDetails => 'Shipping details';
+
+  @override
+  String get carrier => 'Carrier';
+
+  @override
+  String get trackingNumber => 'Tracking number';
+
+  @override
+  String get shipOrder => 'Ship order';
+
+  @override
+  String get createProductTitle => 'Create Product';
+
+  @override
+  String get editProduct => 'Edit Product';
+
+  @override
+  String get productName => 'Product name';
+
+  @override
+  String get enterAProductName => 'Enter a product name.';
+
+  @override
+  String get describeTheProductInAtLeast => 'Describe the product in at least 10 characters.';
+
+  @override
+  String get price => 'Price';
+
+  @override
+  String get enterAPriceGreaterThan0 => 'Enter a price greater than 0.';
+
+  @override
+  String get priceCannotBeOverMax => 'Price cannot be over ฿1,000,000.';
+
+  @override
+  String get stockQuantity => 'Stock quantity';
+
+  @override
+  String get enterAvailableStock => 'Enter available stock.';
+
+  @override
+  String get stockCannotBeOver99 => 'Stock cannot be over 99.';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get productImages => 'Product images';
+
+  @override
+  String get addAtLeastOneImage => 'Add at least one image';
+
+  @override
+  String get chooseAProductPhotoFromYour =>
+      'Choose a product photo from your gallery or take one with the camera.';
+
+  @override
+  String get saving => 'Saving...';
+
+  @override
+  String get saveProduct => 'Save product';
+
+  @override
+  String get addAtLeastOneProductImage => 'Add at least one product image.';
+
+  @override
+  String get unableToSaveProductPleaseCheck =>
+      'Unable to save product. Please check the product details.';
+
+  @override
+  String orderStatusName(String status) {
+    String _temp0 = intl.Intl.selectLogic(
+      status,
+      {
+        'pending_payment': 'Awaiting payment',
+        'paid': 'Paid',
+        'processing': 'Processing',
+        'shipped': 'Shipped',
+        'delivered': 'Delivered',
+        'cancelled': 'Cancelled',
+        'refunded': 'Refunded',
+        'other': '$status',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String paymentStatusName(String status) {
+    String _temp0 = intl.Intl.selectLogic(
+      status,
+      {
+        'pending': 'Payment pending',
+        'paid': 'Payment confirmed',
+        'failed': 'Payment failed',
+        'cancelled': 'Payment cancelled',
+        'refunded': 'Payment refunded',
+        'other': '$status',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categoryName(String category) {
+    String _temp0 = intl.Intl.selectLogic(
+      category,
+      {
+        'All': 'All',
+        'Electronics': 'Electronics',
+        'Fashion': 'Fashion',
+        'Food': 'Food',
+        'Sports': 'Sports',
+        'Beauty': 'Beauty',
+        'other': '$category',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String genderName(String gender) {
+    String _temp0 = intl.Intl.selectLogic(
+      gender,
+      {
+        'Female': 'Female',
+        'Male': 'Male',
+        'Other': 'Other',
+        'other': '$gender',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String roleName(String role) {
+    String _temp0 = intl.Intl.selectLogic(
+      role,
+      {
+        'customer': 'Customer',
+        'seller': 'Seller',
+        'admin': 'Admin',
+        'other': '$role',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sellerStatusName(String status) {
+    String _temp0 = intl.Intl.selectLogic(
+      status,
+      {
+        'approved': 'Approved',
+        'pending': 'Pending review',
+        'none': 'None',
+        'other': '$status',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get navigateBack => 'Back';
+
+  @override
+  String get loadFailedTitle => 'Unable to load this right now';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get errorSignInAgain => 'Please sign in again to continue.';
+
+  @override
+  String get errorConnection =>
+      'Please check that the backend is running and your device has a connection.';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get cameraPermissionRequired => 'Camera permission is required to take a photo.';
+
+  @override
+  String get photoPermissionRequired => 'Photo permission is required to choose an image.';
+
+  @override
+  String get reply => 'Reply';
+
+  @override
+  String get createSupportTicket => 'Create support ticket';
+
+  @override
+  String get supportTopicOrder => 'Order';
+
+  @override
+  String get supportTopicAccount => 'Account';
+
+  @override
+  String get supportTopicOther => 'Other';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get sortMostRelevant => 'Most relevant';
+
+  @override
+  String get sortNewest => 'Newest';
+
+  @override
+  String get sortTopRated => 'Top rated';
+
+  @override
+  String get sortMostPopular => 'Most popular';
+
+  @override
+  String get anyPrice => 'Any price';
+
+  @override
+  String get submitRequest => 'Submit request';
+
+  @override
+  String get writeAReview => 'Write a review';
+
+  @override
+  String get viewShop => 'View shop';
+
+  @override
+  String get verifiedPurchase => 'Verified';
+
+  @override
+  String get couponVisibilityEveryone => 'Everyone';
+
+  @override
+  String get couponVisibilityCodeOnly => 'Code only';
+
+  @override
+  String get noPaidSalesInPeriod => 'No paid sales in this period';
+
+  @override
+  String get noDailySalesYet => 'No daily sales yet';
+
+  @override
+  String get addVariant => 'Add variant';
+
+  @override
+  String get saveStorefront => 'Save storefront';
+
+  @override
+  String get storefrontProfile => 'Storefront profile';
+
+  @override
+  String get sortBestselling => 'Bestselling';
+
+  @override
+  String get shopPolicies => 'Shop policies';
+
+  @override
+  String get returnsPolicy => 'Returns';
+
+  @override
+  String get reviewSignInToReview => 'Sign in to review';
+
+  @override
+  String get reviewCheckingPurchase => 'Checking purchase';
+
+  @override
+  String get reviewCheckAgain => 'Check again';
+
+  @override
+  String get reviewDeliveredOrdersOnly => 'Delivered orders only';
+
+  @override
+  String get reviewWriteReview => 'Write review';
+
+  @override
+  String get reviewAccessSignedOut =>
+      'Sign in and we will verify that this product was delivered to you.';
+
+  @override
+  String get reviewAccessChecking => 'Checking your delivered orders before enabling reviews.';
+
+  @override
+  String get reviewAccessFailed =>
+      'Review access could not be verified. The form stays locked until the check succeeds.';
+
+  @override
+  String get reviewAccessEligible => 'Your delivered purchase is verified.';
+
+  @override
+  String get reviewAccessLocked =>
+      'You can review this product after an order containing it is marked delivered.';
+
+  @override
+  String get loadMore => 'Load more';
+
+  @override
+  String get loadMoreFailed => 'Could not load more. Check your connection and try again.';
 }

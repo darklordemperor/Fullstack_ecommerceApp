@@ -98,7 +98,7 @@ class ProductVariantModel {
         id: json['id'] as String? ?? '',
         sku: json['sku'] as String? ?? '',
         name: json['name'] as String? ?? '',
-        options: (json['options'] as Map<String, dynamic>? ?? const <String, dynamic>{})
+        options: (json['options'] as Map<String, dynamic>? ?? const <String, Object?>{})
             .map((key, value) => MapEntry(key, value.toString())),
         price: switch (json['price_satang']) {
           final num satang => satang.toDouble() / 100,
@@ -169,7 +169,7 @@ class ProductPageModel {
             .toList(growable: false),
         meta: PageMetaModel.fromJson(
           Map<String, dynamic>.from(
-            json['meta'] as Map? ?? const <String, dynamic>{},
+            json['meta'] as Map? ?? const <String, Object?>{},
           ),
         ),
       );

@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
@@ -18,6 +19,12 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final running = ref.watch(unpaidOrderActionsProvider(orderId));
+    // Watched here, not only read on tap: the cancel dialog warns when the
+    // checkout holds several orders, even if no other card loaded the status.
+    final orderCount = ref.watch(
+      customerCheckoutStatusProvider(orderId)
+          .select((status) => status.value?.orderIds.length ?? 1),
+    );
     const spinner = SizedBox.square(
       dimension: 18,
       child: CircularProgressIndicator(strokeWidth: 2),
@@ -54,7 +61,7 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
             AppSpace.gapSm,
             OutlinedButton.icon(
               key: AppWidgetKeys.orderCancelButton,
-              onPressed: running == null ? () => _cancel(context, ref) : null,
+              onPressed: running == null ? () => _cancel(context, ref, orderCount) : null,
               icon:
                   running == UnpaidOrderAction.cancel ? spinner : const Icon(Icons.cancel_outlined),
               label: Text(l10n.cancelOrderButton),
@@ -67,7 +74,7 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
 
   Future<void> _payAgain(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = ref.read(appMessengerProvider).of(context);
     final actions = ref.read(unpaidOrderActionsProvider(orderId).notifier);
     try {
       final result = await actions.payAgain();
@@ -80,11 +87,9 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
     }
   }
 
-  Future<void> _cancel(BuildContext context, WidgetRef ref) async {
+  Future<void> _cancel(BuildContext context, WidgetRef ref, int orderCount) async {
     final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    final orderCount =
-        ref.read(customerCheckoutStatusProvider(orderId)).value?.orderIds.length ?? 1;
+    final messenger = ref.read(appMessengerProvider).of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       routeSettings: const RouteSettings(name: 'cancel-unpaid-order'),
@@ -120,9 +125,7 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
     }
   }
 
-  void _show(ScaffoldMessengerState messenger, String message) {
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+  void _show(AppMessages messenger, String message) {
+    messenger.show(message);
   }
 }

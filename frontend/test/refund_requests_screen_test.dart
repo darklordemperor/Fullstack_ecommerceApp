@@ -1,9 +1,11 @@
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/screens/refund_requests_screen.dart';
+import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/paged_fakes.dart';
 
 void main() {
   testWidgets('shows customer-safe provider refund states', (tester) async {
@@ -45,9 +47,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          refundRequestsProvider.overrideWith((ref) async => [processing, failed]),
+          refundRequestsProvider.overrideWith(() => FixedRefundRequests([processing, failed])),
         ],
-        child: const MaterialApp(home: RefundRequestsScreen()),
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: RefundRequestsScreen(),
+        ),
       ),
     );
     await tester.pump();

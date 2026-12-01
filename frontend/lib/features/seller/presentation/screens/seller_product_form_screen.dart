@@ -1,6 +1,8 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
+import 'package:ecommerce_frontend/core/media/image_upload.dart';
+import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
@@ -29,7 +31,8 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
   final price = TextEditingController();
   final stock = TextEditingController();
   final images = <String>[];
-  final variants = <_VariantDraft>[];
+  bool uploadingImage = false;
+  final variants = <SellerVariantDraft>[];
   String category = 'Electronics';
   bool useVariants = false;
   bool filled = false;
@@ -74,16 +77,14 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
       useVariants = p.variants.isNotEmpty;
       variants
         ..clear()
-        ..addAll(p.variants.map(_VariantDraft.fromModel));
+        ..addAll(p.variants.map(SellerVariantDraft.fromModel));
     });
 
     return Scaffold(
       appBar: AppBar(
-        leading: const AppBackButton(fallback: '/seller'),
+        leading: AppBackButton(onNothingToPop: () => const SellerDashboardRoute().go(context)),
         title: Text(
-          widget.productId == null
-              ? tr(ref, 'Create Product', 'สร้างสินค้า')
-              : tr(ref, 'Edit Product', 'แก้ไขสินค้า'),
+          widget.productId == null ? context.l10n.createProductTitle : context.l10n.editProduct,
         ),
       ),
       body: product?.isLoading == true
@@ -101,16 +102,12 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                       TextFormField(
                         controller: name,
                         decoration: InputDecoration(
-                          labelText: tr(ref, 'Product name', 'ชื่อสินค้า'),
+                          labelText: context.l10n.productName,
                           prefixIcon: const Icon(Icons.sell_outlined),
                         ),
                         textInputAction: TextInputAction.next,
                         validator: (value) => value == null || value.trim().isEmpty
-                            ? tr(
-                                ref,
-                                'Enter a product name.',
-                                'กรุณากรอกชื่อสินค้า',
-                              )
+                            ? context.l10n.enterAProductName
                             : null,
                       ),
                       AppSpace.gapMd,
@@ -119,15 +116,11 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                         minLines: 3,
                         maxLines: 5,
                         decoration: InputDecoration(
-                          labelText: tr(ref, 'Description', 'รายละเอียด'),
+                          labelText: context.l10n.description,
                           prefixIcon: const Icon(Icons.description_outlined),
                         ),
                         validator: (value) => value == null || value.trim().length < 10
-                            ? tr(
-                                ref,
-                                'Describe the product in at least 10 characters.',
-                                'กรุณาอธิบายสินค้าอย่างน้อย 10 ตัวอักษร',
-                              )
+                            ? context.l10n.describeTheProductInAtLeast
                             : null,
                       ),
                       AppSpace.gapMd,
@@ -141,7 +134,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                           _PriceInputFormatter(),
                         ],
                         decoration: InputDecoration(
-                          labelText: tr(ref, 'Price', 'ราคา'),
+                          labelText: context.l10n.price,
                           prefixText: '\u0E3F ',
                           prefixIcon: const Icon(Icons.payments_outlined),
                         ),
@@ -149,18 +142,10 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                           if (useVariants) return null;
                           final parsed = double.tryParse(value ?? '');
                           if (parsed == null || parsed <= 0) {
-                            return tr(
-                              ref,
-                              'Enter a price greater than 0.',
-                              'กรุณากรอกราคามากกว่า 0',
-                            );
+                            return context.l10n.enterAPriceGreaterThan0;
                           }
                           if (parsed > 1000000) {
-                            return tr(
-                              ref,
-                              'Price cannot be over \u0E3F1,000,000.',
-                              'ราคาต้องไม่เกิน \u0E3F1,000,000',
-                            );
+                            return context.l10n.priceCannotBeOverMax;
                           }
                           return null;
                         },
@@ -175,25 +160,17 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                           LengthLimitingTextInputFormatter(2),
                         ],
                         decoration: InputDecoration(
-                          labelText: tr(ref, 'Stock quantity', 'จำนวนคงเหลือ'),
+                          labelText: context.l10n.stockQuantity,
                           prefixIcon: const Icon(Icons.inventory_2_outlined),
                         ),
                         validator: (value) {
                           if (useVariants) return null;
                           final parsed = int.tryParse(value ?? '');
                           if (parsed == null) {
-                            return tr(
-                              ref,
-                              'Enter available stock.',
-                              'กรุณากรอกจำนวนคงเหลือ',
-                            );
+                            return context.l10n.enterAvailableStock;
                           }
                           if (parsed > 99) {
-                            return tr(
-                              ref,
-                              'Stock cannot be over 99.',
-                              'จำนวนคงเหลือต้องไม่เกิน 99',
-                            );
+                            return context.l10n.stockCannotBeOver99;
                           }
                           return null;
                         },
@@ -213,16 +190,21 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                           setState(() {
                             useVariants = value;
                             if (value && variants.isEmpty) {
-                              variants.add(_VariantDraft.empty());
+                              variants.add(SellerVariantDraft.empty());
                             }
                           });
                         },
                       ),
                       if (useVariants) ...[
                         for (var i = 0; i < variants.length; i++) ...[
-                          _VariantEditor(
+                          SellerVariantEditor(
                             index: i,
-                            draft: variants[i],
+                            sku: variants[i].sku,
+                            name: variants[i].name,
+                            size: variants[i].size,
+                            color: variants[i].color,
+                            price: variants[i].price,
+                            stock: variants[i].stock,
                             canRemove: variants.length > 1,
                             onRemove: () => setState(() {
                               variants.removeAt(i).dispose();
@@ -236,10 +218,10 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                             onPressed: variants.length >= 50
                                 ? null
                                 : () => setState(
-                                      () => variants.add(_VariantDraft.empty()),
+                                      () => variants.add(SellerVariantDraft.empty()),
                                     ),
                             icon: const Icon(Icons.add_rounded),
-                            label: const Text('Add variant'),
+                            label: Text(context.l10n.addVariant),
                           ),
                         ),
                         AppSpace.gapMd,
@@ -251,19 +233,19 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                             .map(
                               (c) => DropdownMenuItem(
                                 value: c,
-                                child: Text(categoryLabel(ref, c)),
+                                child: Text(categoryLabel(context, c)),
                               ),
                             )
                             .toList(),
                         onChanged: (v) => setState(() => category = v ?? category),
                         decoration: InputDecoration(
-                          labelText: tr(ref, 'Category', 'หมวดหมู่'),
+                          labelText: context.l10n.category,
                           prefixIcon: const Icon(Icons.category_outlined),
                         ),
                       ),
                       const SizedBox(height: 18),
                       Text(
-                        tr(ref, 'Product images', 'รูปสินค้า'),
+                        context.l10n.productImages,
                         style: Theme.of(context)
                             .textTheme
                             .titleMedium
@@ -273,16 +255,8 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                       if (images.isEmpty)
                         AppEmptyState(
                           icon: Icons.add_photo_alternate_outlined,
-                          title: tr(
-                            ref,
-                            'Add at least one image',
-                            'เพิ่มรูปสินค้าอย่างน้อย 1 รูป',
-                          ),
-                          message: tr(
-                            ref,
-                            'Choose a product photo from your gallery or take one with the camera.',
-                            'เลือกรูปจากแกลเลอรีหรือถ่ายด้วยกล้อง',
-                          ),
+                          title: context.l10n.addAtLeastOneImage,
+                          message: context.l10n.chooseAProductPhotoFromYour,
                         )
                       else
                         SizedBox(
@@ -313,33 +287,39 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                             ),
                           ),
                         ),
+                      if (uploadingImage) ...[
+                        AppSpace.gapSm,
+                        const LinearProgressIndicator(),
+                        AppSpace.gapSm,
+                        Text(context.l10n.imageUploading),
+                      ],
                       AppSpace.gapMd,
                       Row(
                         children: [
                           Expanded(
                             child: OutlinedButton.icon(
-                              onPressed: () => pickImage(ImageSource.gallery),
+                              onPressed:
+                                  uploadingImage ? null : () => pickImage(ImageSource.gallery),
                               icon: const Icon(Icons.photo_library_outlined),
-                              label: Text(tr(ref, 'Gallery', 'แกลเลอรี')),
+                              label: Text(context.l10n.gallery),
                             ),
                           ),
                           AppSpace.gapMd,
                           Expanded(
                             child: OutlinedButton.icon(
-                              onPressed: () => pickImage(ImageSource.camera),
+                              onPressed:
+                                  uploadingImage ? null : () => pickImage(ImageSource.camera),
                               icon: const Icon(Icons.photo_camera_outlined),
-                              label: Text(tr(ref, 'Camera', 'กล้อง')),
+                              label: Text(context.l10n.camera),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 20),
                       ElevatedButton(
-                        onPressed: saving ? null : save,
+                        onPressed: saving || uploadingImage ? null : save,
                         child: Text(
-                          saving
-                              ? tr(ref, 'Saving...', 'กำลังบันทึก...')
-                              : tr(ref, 'Save product', 'บันทึกสินค้า'),
+                          saving ? context.l10n.saving : context.l10n.saveProduct,
                         ),
                       ),
                     ],
@@ -349,6 +329,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
   }
 
   Future<void> pickImage(ImageSource source) async {
+    final context = this.context;
     if (!await ensureImagePermission(context, source)) return;
     final picked = await picker.pickImage(
       source: source,
@@ -357,17 +338,31 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
     );
     if (picked == null) return;
     final bytes = await picked.readAsBytes();
-    setState(() {
-      images.add('data:image/jpeg;base64,${base64Encode(bytes)}');
-    });
+    if (!context.mounted) return;
+    final messenger = ref.read(appMessengerProvider).of(context);
+    final failed = context.l10n.imageUploadFailed;
+    setState(() => uploadingImage = true);
+    try {
+      // Photos are uploaded as files right away; the product keeps only
+      // their references.
+      final uploaded = await ref
+          .read(imageUploadRepositoryProvider)
+          .uploadProductImage(bytes, picked.name.isEmpty ? 'product.jpg' : picked.name);
+      if (context.mounted) setState(() => images.add(uploaded.url));
+    } on DioException catch (error) {
+      messenger.show(friendlyError(error));
+    } on Exception {
+      messenger.show(failed);
+    } finally {
+      if (context.mounted) setState(() => uploadingImage = false);
+    }
   }
 
   Future<void> save() async {
+    final context = this.context;
     if (!formKey.currentState!.validate()) return;
     if (useVariants && variants.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Add at least one product variant.')),
-      );
+      ref.read(appMessengerProvider).show(context, 'Add at least one product variant.');
       return;
     }
     if (useVariants) {
@@ -375,25 +370,13 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
       for (final variant in variants) {
         final sku = variant.sku.text.trim().toUpperCase();
         if (!skus.add(sku)) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Variant SKUs must be unique.')),
-          );
+          ref.read(appMessengerProvider).show(context, 'Variant SKUs must be unique.');
           return;
         }
       }
     }
     if (images.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            tr(
-              ref,
-              'Add at least one product image.',
-              'กรุณาเพิ่มรูปสินค้าอย่างน้อย 1 รูป',
-            ),
-          ),
-        ),
-      );
+      ref.read(appMessengerProvider).show(context, context.l10n.addAtLeastOneProductImage);
       return;
     }
 
@@ -419,30 +402,25 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
         if (error is Error) throw error;
         throw StateError(error?.toString() ?? 'Unable to save product');
       }
-      if (mounted) goBack(context, fallback: '/seller');
+      if (context.mounted) goBack(context, fallback: const SellerDashboardRoute());
     } on DioException catch (error) {
-      if (mounted) {
+      if (context.mounted) {
         final responseData = error.response?.data;
         final responseError =
             responseData is Map<String, dynamic> ? responseData['error'] as Object? : null;
-        final message = responseError?.toString() ??
-            tr(
-              ref,
-              'Unable to save product. Please check the product details.',
-              'ไม่สามารถบันทึกสินค้าได้ กรุณาตรวจสอบข้อมูลสินค้า',
-            );
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+        final message = responseError?.toString() ?? context.l10n.unableToSaveProductPleaseCheck;
+        ref.read(appMessengerProvider).show(context, message);
       }
     } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyError(error))));
+      if (context.mounted) {
+        ref.read(appMessengerProvider).show(context, friendlyError(error));
       }
     }
   }
 }
 
-class _VariantDraft {
-  _VariantDraft({
+class SellerVariantDraft {
+  SellerVariantDraft({
     required this.id,
     required String sku,
     required String name,
@@ -460,7 +438,7 @@ class _VariantDraft {
         ),
         stock = TextEditingController(text: stock?.toString() ?? '');
 
-  factory _VariantDraft.empty() => _VariantDraft(
+  factory SellerVariantDraft.empty() => SellerVariantDraft(
         id: '',
         sku: '',
         name: '',
@@ -471,7 +449,7 @@ class _VariantDraft {
         active: true,
       );
 
-  factory _VariantDraft.fromModel(ProductVariantModel model) => _VariantDraft(
+  factory SellerVariantDraft.fromModel(ProductVariantModel model) => SellerVariantDraft(
         id: model.id,
         sku: model.sku,
         name: model.name,
@@ -514,16 +492,28 @@ class _VariantDraft {
   }
 }
 
-class _VariantEditor extends StatelessWidget {
-  const _VariantEditor({
+@visibleForTesting
+class SellerVariantEditor extends StatelessWidget {
+  const SellerVariantEditor({
+    super.key,
     required this.index,
-    required this.draft,
+    required this.sku,
+    required this.name,
+    required this.size,
+    required this.color,
+    required this.price,
+    required this.stock,
     required this.canRemove,
     required this.onRemove,
   });
 
   final int index;
-  final _VariantDraft draft;
+  final TextEditingController sku;
+  final TextEditingController name;
+  final TextEditingController size;
+  final TextEditingController color;
+  final TextEditingController price;
+  final TextEditingController stock;
   final bool canRemove;
   final VoidCallback onRemove;
 
@@ -557,7 +547,7 @@ class _VariantEditor extends StatelessWidget {
                 SizedBox(
                   width: 220,
                   child: TextFormField(
-                    controller: draft.sku,
+                    controller: sku,
                     textCapitalization: TextCapitalization.characters,
                     maxLength: 64,
                     decoration: const InputDecoration(labelText: 'SKU'),
@@ -567,7 +557,7 @@ class _VariantEditor extends StatelessWidget {
                 SizedBox(
                   width: 280,
                   child: TextFormField(
-                    controller: draft.name,
+                    controller: name,
                     maxLength: 120,
                     decoration: const InputDecoration(labelText: 'Option name'),
                     validator: _requiredVariantField,
@@ -576,7 +566,7 @@ class _VariantEditor extends StatelessWidget {
                 SizedBox(
                   width: 180,
                   child: TextFormField(
-                    controller: draft.size,
+                    controller: size,
                     decoration: const InputDecoration(
                       labelText: 'Size (optional)',
                     ),
@@ -585,7 +575,7 @@ class _VariantEditor extends StatelessWidget {
                 SizedBox(
                   width: 180,
                   child: TextFormField(
-                    controller: draft.color,
+                    controller: color,
                     decoration: const InputDecoration(
                       labelText: 'Color (optional)',
                     ),
@@ -594,7 +584,7 @@ class _VariantEditor extends StatelessWidget {
                 SizedBox(
                   width: 180,
                   child: TextFormField(
-                    controller: draft.price,
+                    controller: price,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [_PriceInputFormatter()],
                     decoration: const InputDecoration(
@@ -610,7 +600,7 @@ class _VariantEditor extends StatelessWidget {
                 SizedBox(
                   width: 180,
                   child: TextFormField(
-                    controller: draft.stock,
+                    controller: stock,
                     keyboardType: TextInputType.number,
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,

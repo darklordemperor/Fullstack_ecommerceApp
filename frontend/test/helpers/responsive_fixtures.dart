@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/features/address/domain/entities/address_model.dart';
 import 'package:ecommerce_frontend/features/address/domain/repositories/address_repository.dart';
@@ -104,7 +105,7 @@ class OrderRepositoryStub implements OrderRepository {
   final OrderModel order;
 
   @override
-  Future<List<OrderModel>> list() async => [order];
+  Future<PagedList<OrderModel>> list({int page = 1}) async => PagedList([order]);
 
   @override
   Future<OrderModel> detail(String id) async => order;

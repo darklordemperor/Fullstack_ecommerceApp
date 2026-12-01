@@ -2,7 +2,6 @@ import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
-import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/reservation_countdown_text.dart';
 import 'package:flutter/material.dart';
@@ -61,7 +60,13 @@ class CheckoutReservationStatusCard extends ConsumerWidget {
                 if (value.reservations.isNotEmpty) ...[
                   AppSpace.gapSm,
                   const Divider(),
-                  for (final line in value.reservations) ReservationLineTile(line: line),
+                  for (final line in value.reservations)
+                    ReservationLineTile(
+                      productName: line.productName,
+                      variantId: line.variantId,
+                      quantity: line.quantity,
+                      status: line.status,
+                    ),
                 ],
               ],
             );
@@ -73,9 +78,18 @@ class CheckoutReservationStatusCard extends ConsumerWidget {
 }
 
 class ReservationLineTile extends StatelessWidget {
-  const ReservationLineTile({required this.line, super.key});
+  const ReservationLineTile({
+    required this.productName,
+    required this.variantId,
+    required this.quantity,
+    required this.status,
+    super.key,
+  });
 
-  final CheckoutReservationLine line;
+  final String productName;
+  final String variantId;
+  final int quantity;
+  final String status;
 
   @override
   Widget build(BuildContext context) {
@@ -85,12 +99,12 @@ class ReservationLineTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(line.productName),
-          if (line.variantId.isNotEmpty) Text(line.variantId),
+          Text(productName),
+          if (variantId.isNotEmpty) Text(variantId),
           Text(
             l10n.reservationLineStatus(
-              line.quantity,
-              l10n.reservationStatus(line.status),
+              quantity,
+              l10n.reservationStatus(status),
             ),
           ),
         ],

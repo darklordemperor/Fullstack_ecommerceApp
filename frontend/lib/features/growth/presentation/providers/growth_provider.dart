@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
+import 'package:ecommerce_frontend/core/paging/paged_list_notifier.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
 import 'package:ecommerce_frontend/features/growth/data/repositories/growth_repository_impl.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
@@ -50,22 +52,58 @@ Future<NotificationPageModel> notifications(Ref ref) {
   return ref.watch(growthRepositoryProvider).notifications();
 }
 
+/// The customer's support tickets, a page at a time.
 @Riverpod(keepAlive: true)
-Future<List<SupportTicketModel>> supportTickets(Ref ref) {
-  ref.watch(sessionEpochProvider);
-  return ref.watch(growthRepositoryProvider).supportTickets();
+class SupportTickets extends _$SupportTickets with PagedListNotifier<SupportTicketModel> {
+  @override
+  Future<PagedList<SupportTicketModel>> build() {
+    ref
+      ..watch(sessionEpochProvider)
+      ..watch(growthRepositoryProvider);
+    return firstPage();
+  }
+
+  @override
+  Future<PagedList<SupportTicketModel>> fetchPage(int page) =>
+      ref.read(growthRepositoryProvider).supportTickets(page: page);
+
+  @override
+  Object keyOf(SupportTicketModel item) => item.id;
 }
 
+/// The customer's refund requests, a page at a time. While one is being
+/// processed the loaded pages are re-fetched every 10 seconds.
 @Riverpod(keepAlive: true)
-Future<List<RefundRequestModel>> refundRequests(Ref ref) async {
-  ref.watch(sessionEpochProvider);
-  final requests = await ref.read(growthRepositoryProvider).refundRequests();
-  if (!ref.mounted) return requests;
-  if (requests.any((request) => request.isProcessing)) {
-    final refreshTimer = Timer(const Duration(seconds: 10), ref.invalidateSelf);
-    ref.onDispose(refreshTimer.cancel);
+class RefundRequests extends _$RefundRequests with PagedListNotifier<RefundRequestModel> {
+  Timer? _refreshTimer;
+
+  @override
+  Future<PagedList<RefundRequestModel>> build() async {
+    ref
+      ..watch(sessionEpochProvider)
+      ..watch(growthRepositoryProvider)
+      ..onDispose(() => _refreshTimer?.cancel());
+    final first = await firstPage();
+    _scheduleRefresh(first);
+    return first;
   }
-  return requests;
+
+  @override
+  Future<PagedList<RefundRequestModel>> fetchPage(int page) =>
+      ref.read(growthRepositoryProvider).refundRequests(page: page);
+
+  @override
+  Object keyOf(RefundRequestModel item) => item.id;
+
+  void _scheduleRefresh(PagedList<RefundRequestModel> requests) {
+    _refreshTimer?.cancel();
+    if (!requests.items.any((request) => request.isProcessing)) return;
+    _refreshTimer = Timer(const Duration(seconds: 10), () async {
+      await reloadLoadedPages();
+      final current = ref.mounted ? state.value : null;
+      if (current != null) _scheduleRefresh(current);
+    });
+  }
 }
 
 enum GrowthOperation { wishlist, review, notification, support, refund }

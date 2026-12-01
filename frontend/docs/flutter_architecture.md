@@ -57,16 +57,27 @@ returning at a feature root.
 
 - `lib/main.dart` bootstraps opt-in telemetry and the production `ShopApp`.
   The app shell binds the router, theme, locale and localization delegates.
-- `core/router/app_router.dart` owns session/role redirects; generated
-  marketplace route helpers live with `marketplace_routes.dart`.
+- `core/router/app_router.dart` owns session/role redirects only. Every page
+  is a typed route class in `marketplace_routes.dart` (paths and query names
+  live there); screens navigate with `SomeRoute(...).go/push(context)`. The
+  validated post-sign-in `next` target is the one location string, opened by
+  `continueAfterSignIn`.
 - Annotated Riverpod providers compose repository implementations and feature
   state. Generated `.g.dart` files stay beside their declarations.
 - Shared Dio infrastructure owns API configuration, authentication headers,
-  refresh/retry and response envelopes. Secure storage holds access/refresh
-  tokens; session changes invalidate account-scoped state.
+  refresh/retry and response envelopes. Access/refresh tokens live in secure
+  storage behind `core/storage/session_token_datasource.dart`, the only file
+  that imports the storage SDK; session changes invalidate account-scoped state.
 - Theme/language preferences persist through the settings repository backed by
-  SharedPreferences. ARB/gen-l10n supports EN/TH; legacy `tr(ref, en, th)` copy
-  still exists, so localization migration is not complete.
+  SharedPreferences (`core/storage/app_settings_local_datasource.dart`).
+- Paged API lists return `PagedList<T>` (`core/paging`); their providers mix
+  in `PagedListNotifier` (first page on build, `loadMore`, reload of every
+  loaded page) and screens end the list with `AppLoadMoreFooter`.
+- Widgets show messages through `appMessengerProvider`, never
+  `ScaffoldMessenger.of`, and take plain values, callbacks, controllers or child
+  widgets rather than entities; a child that needs more watches its provider. ARB/gen-l10n supports EN/TH; all UI copy comes from ARB
+  (`context.l10n`); the paired `tr(ref, en, th)` helper was removed on 2026-12-01
+  and a test keeps it out, along with EN/TH key parity.
 
 Cart mutations refetch or reconcile server state. Checkout preserves idempotency
 keys across retry, reserves stock on the API and obtains a payment session.

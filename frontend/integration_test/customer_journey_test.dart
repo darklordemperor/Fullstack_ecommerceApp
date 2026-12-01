@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/address/domain/entities/address_model.dart';
 import 'package:ecommerce_frontend/features/address/domain/repositories/address_repository.dart';
@@ -11,6 +12,9 @@ import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_pro
 import 'package:ecommerce_frontend/features/checkout/data/payment_presenter.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/checkout_result.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
+import 'package:ecommerce_frontend/features/checkout/domain/entities/shipping_quote.dart';
+import 'package:ecommerce_frontend/features/checkout/domain/repositories/shipping_repository.dart';
+import 'package:ecommerce_frontend/features/checkout/presentation/providers/shipping_quote_provider.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/domain/repositories/growth_repository.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
@@ -54,6 +58,7 @@ void registerCustomerJourneyTests() {
             productRepositoryProvider.overrideWithValue(const _JourneyProductRepository()),
             cartRepositoryProvider.overrideWithValue(cartRepository),
             paymentPresenterProvider.overrideWithValue(const _NoopPaymentPresenter()),
+            shippingRepositoryProvider.overrideWithValue(const _JourneyShippingRepository()),
             orderRepositoryProvider.overrideWithValue(const _JourneyOrderRepository()),
             addressRepositoryProvider.overrideWithValue(const _JourneyAddressRepository()),
             growthRepositoryProvider.overrideWithValue(const _JourneyGrowthRepository()),
@@ -96,6 +101,8 @@ void registerCustomerJourneyTests() {
       await tester.tap(find.byKey(AppWidgetKeys.cartCheckoutButton));
 
       await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.checkoutPlaceOrderButton));
+      // Placing the order waits for the shipping quote.
+      await _pumpUntilFound(tester, find.text('Free'));
       await tester.tap(find.byKey(AppWidgetKeys.checkoutPlaceOrderButton));
 
       await _pumpUntilFound(tester, find.text('Order Details'));
@@ -342,11 +349,19 @@ class _NoopPaymentPresenter implements PaymentPresenter {
   Future<void> present(PaymentSession session) async {}
 }
 
+class _JourneyShippingRepository implements ShippingRepository {
+  const _JourneyShippingRepository();
+
+  @override
+  Future<ShippingQuote> quote(List<ShippingQuoteLine> lines) async =>
+      const ShippingQuote(sellers: [], shippingSatang: 0);
+}
+
 class _JourneyOrderRepository implements OrderRepository {
   const _JourneyOrderRepository();
 
   @override
-  Future<List<OrderModel>> list() async => [_order];
+  Future<PagedList<OrderModel>> list({int page = 1}) async => PagedList([_order]);
 
   @override
   Future<OrderModel> detail(String id) async => _order;
@@ -436,7 +451,7 @@ class _JourneyGrowthRepository implements GrowthRepository {
   Future<void> markAllNotificationsRead() => throw UnimplementedError();
 
   @override
-  Future<List<SupportTicketModel>> supportTickets() async => const [];
+  Future<PagedList<SupportTicketModel>> supportTickets({int page = 1}) async => const PagedList([]);
 
   @override
   Future<void> createSupportTicket(String subject, String category, String message) =>
@@ -446,7 +461,7 @@ class _JourneyGrowthRepository implements GrowthRepository {
   Future<void> replySupportTicket(String id, String message) => throw UnimplementedError();
 
   @override
-  Future<List<RefundRequestModel>> refundRequests() async => const [];
+  Future<PagedList<RefundRequestModel>> refundRequests({int page = 1}) async => const PagedList([]);
 
   @override
   Future<void> createRefundRequest(String orderId, String reason) => throw UnimplementedError();

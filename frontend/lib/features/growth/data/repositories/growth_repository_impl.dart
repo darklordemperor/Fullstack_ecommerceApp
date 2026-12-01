@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/domain/repositories/growth_repository.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
@@ -14,25 +15,25 @@ class GrowthRepositoryImpl implements GrowthRepository {
 
   @override
   Future<bool> isWishlisted(String productId) async {
-    final response = await _dio.get<dynamic>('/wishlist/$productId');
+    final response = await _dio.get<Object?>('/wishlist/$productId');
     final data = apiPayload<Map<String, dynamic>>(response);
     return data['wishlisted'] as bool? ?? false;
   }
 
   @override
-  Future<void> addWishlist(String productId) => _dio.put<dynamic>('/wishlist/$productId');
+  Future<void> addWishlist(String productId) => _dio.put<Object?>('/wishlist/$productId');
 
   @override
-  Future<void> removeWishlist(String productId) => _dio.delete<dynamic>('/wishlist/$productId');
+  Future<void> removeWishlist(String productId) => _dio.delete<Object?>('/wishlist/$productId');
 
   @override
   Future<List<ProductModel>> recentlyViewed() => _productList('/recently-viewed');
 
   @override
-  Future<void> recordView(String productId) => _dio.put<dynamic>('/recently-viewed/$productId');
+  Future<void> recordView(String productId) => _dio.put<Object?>('/recently-viewed/$productId');
 
   Future<List<ProductModel>> _productList(String path) async {
-    final response = await _dio.get<dynamic>(path);
+    final response = await _dio.get<Object?>(path);
     final data = apiPayload<List<dynamic>?>(response) ?? const <dynamic>[];
     return data
         .map(
@@ -43,7 +44,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
 
   @override
   Future<ReviewPageModel> reviews(String productId, {int page = 1}) async {
-    final response = await _dio.get<dynamic>(
+    final response = await _dio.get<Object?>(
       '/products/$productId/reviews',
       queryParameters: {'page': page, 'limit': 20},
     );
@@ -52,7 +53,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
 
   @override
   Future<ReviewEligibilityModel> reviewEligibility(String productId) async {
-    final response = await _dio.get<dynamic>(
+    final response = await _dio.get<Object?>(
       '/products/$productId/review-eligibility',
     );
     return ReviewEligibilityModel.fromJson(
@@ -67,7 +68,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
     String title,
     String body,
   ) =>
-      _dio.put<dynamic>(
+      _dio.put<Object?>(
         '/products/$productId/reviews',
         data: {'rating': rating, 'title': title, 'body': body},
       );
@@ -77,7 +78,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
     String code,
     List<CouponQuoteLineModel> lines,
   ) async {
-    final response = await _dio.post<dynamic>(
+    final response = await _dio.post<Object?>(
       '/promotions/quote',
       data: {
         'code': code,
@@ -94,7 +95,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
     CouponSelectionModel selection,
     List<CouponQuoteLineModel> lines,
   ) async {
-    final response = await _dio.post<dynamic>(
+    final response = await _dio.post<Object?>(
       '/promotions/stack-quote',
       data: {
         ...selection.toJson(),
@@ -108,27 +109,25 @@ class GrowthRepositoryImpl implements GrowthRepository {
 
   @override
   Future<NotificationPageModel> notifications() async {
-    final response = await _dio.get<dynamic>('/notifications');
+    final response = await _dio.get<Object?>('/notifications');
     return NotificationPageModel.fromJson(
       apiPayload<Map<String, dynamic>>(response),
     );
   }
 
   @override
-  Future<void> markNotificationRead(String id) => _dio.put<dynamic>('/notifications/$id/read');
+  Future<void> markNotificationRead(String id) => _dio.put<Object?>('/notifications/$id/read');
 
   @override
-  Future<void> markAllNotificationsRead() => _dio.put<dynamic>('/notifications/read-all');
+  Future<void> markAllNotificationsRead() => _dio.put<Object?>('/notifications/read-all');
 
   @override
-  Future<List<SupportTicketModel>> supportTickets() async {
-    final response = await _dio.get<dynamic>('/support/tickets');
-    final data = apiPayload<List<dynamic>?>(response) ?? const <dynamic>[];
-    return data
-        .map(
-          (item) => SupportTicketModel.fromJson(Map<String, dynamic>.from(item as Map)),
-        )
-        .toList(growable: false);
+  Future<PagedList<SupportTicketModel>> supportTickets({int page = 1}) async {
+    final response = await _dio.get<Object?>(
+      '/support/tickets',
+      queryParameters: listPageQuery(page),
+    );
+    return apiPagedList(response, SupportTicketModel.fromJson);
   }
 
   @override
@@ -137,7 +136,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
     String category,
     String message,
   ) =>
-      _dio.post<dynamic>(
+      _dio.post<Object?>(
         '/support/tickets',
         data: {
           'subject': subject,
@@ -147,24 +146,22 @@ class GrowthRepositoryImpl implements GrowthRepository {
       );
 
   @override
-  Future<void> replySupportTicket(String id, String message) => _dio.post<dynamic>(
+  Future<void> replySupportTicket(String id, String message) => _dio.post<Object?>(
         '/support/tickets/$id/messages',
         data: {'message': message},
       );
 
   @override
-  Future<List<RefundRequestModel>> refundRequests() async {
-    final response = await _dio.get<dynamic>('/refund-requests');
-    final data = apiPayload<List<dynamic>?>(response) ?? const <dynamic>[];
-    return data
-        .map(
-          (item) => RefundRequestModel.fromJson(Map<String, dynamic>.from(item as Map)),
-        )
-        .toList(growable: false);
+  Future<PagedList<RefundRequestModel>> refundRequests({int page = 1}) async {
+    final response = await _dio.get<Object?>(
+      '/refund-requests',
+      queryParameters: listPageQuery(page),
+    );
+    return apiPagedList(response, RefundRequestModel.fromJson);
   }
 
   @override
-  Future<void> createRefundRequest(String orderId, String reason) => _dio.post<dynamic>(
+  Future<void> createRefundRequest(String orderId, String reason) => _dio.post<Object?>(
         '/orders/$orderId/refund-requests',
         data: {'reason': reason},
       );

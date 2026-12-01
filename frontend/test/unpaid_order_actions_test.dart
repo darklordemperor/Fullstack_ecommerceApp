@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
@@ -261,7 +262,7 @@ class _OrderRepositoryFake implements OrderRepository {
   void markPaid() => status = ('paid', 'paid');
 
   @override
-  Future<List<OrderModel>> list() async => [await detail('order-1')];
+  Future<PagedList<OrderModel>> list({int page = 1}) async => PagedList([await detail('order-1')]);
 
   @override
   Future<OrderModel> detail(String id) async {

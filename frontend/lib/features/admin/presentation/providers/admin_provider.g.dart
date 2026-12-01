@@ -83,12 +83,14 @@ final class AdminStatsProvider extends $FunctionalProvider<AsyncValue<Map<String
 
 String _$adminStatsHash() => r'73d948374fa8be7af98d4cfc1d12801936cbc024';
 
-@ProviderFor(adminUsers)
+/// Every account, a page at a time.
+
+@ProviderFor(AdminUsers)
 final adminUsersProvider = AdminUsersProvider._();
 
-final class AdminUsersProvider extends $FunctionalProvider<AsyncValue<List<UserModel>>,
-        List<UserModel>, FutureOr<List<UserModel>>>
-    with $FutureModifier<List<UserModel>>, $FutureProvider<List<UserModel>> {
+/// Every account, a page at a time.
+final class AdminUsersProvider extends $AsyncNotifierProvider<AdminUsers, PagedList<UserModel>> {
+  /// Every account, a page at a time.
   AdminUsersProvider._()
       : super(
           from: null,
@@ -105,23 +107,37 @@ final class AdminUsersProvider extends $FunctionalProvider<AsyncValue<List<UserM
 
   @$internal
   @override
-  $FutureProviderElement<List<UserModel>> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+  AdminUsers create() => AdminUsers();
+}
 
+String _$adminUsersHash() => r'd67459da8433119d22d5e5cd4e3adbffc8a0d0cd';
+
+/// Every account, a page at a time.
+
+abstract class _$AdminUsers extends $AsyncNotifier<PagedList<UserModel>> {
+  FutureOr<PagedList<UserModel>> build();
+  @$mustCallSuper
   @override
-  FutureOr<List<UserModel>> create(Ref ref) {
-    return adminUsers(ref);
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<PagedList<UserModel>>, PagedList<UserModel>>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<PagedList<UserModel>>, PagedList<UserModel>>,
+        AsyncValue<PagedList<UserModel>>,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
   }
 }
 
-String _$adminUsersHash() => r'216f70d1915919c9234831458e79519be93195c0';
+/// Every product, a page at a time.
 
-@ProviderFor(adminProducts)
+@ProviderFor(AdminProducts)
 final adminProductsProvider = AdminProductsProvider._();
 
-final class AdminProductsProvider extends $FunctionalProvider<AsyncValue<List<ProductModel>>,
-        List<ProductModel>, FutureOr<List<ProductModel>>>
-    with $FutureModifier<List<ProductModel>>, $FutureProvider<List<ProductModel>> {
+/// Every product, a page at a time.
+final class AdminProductsProvider
+    extends $AsyncNotifierProvider<AdminProducts, PagedList<ProductModel>> {
+  /// Every product, a page at a time.
   AdminProductsProvider._()
       : super(
           from: null,
@@ -138,23 +154,36 @@ final class AdminProductsProvider extends $FunctionalProvider<AsyncValue<List<Pr
 
   @$internal
   @override
-  $FutureProviderElement<List<ProductModel>> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+  AdminProducts create() => AdminProducts();
+}
 
+String _$adminProductsHash() => r'1b8584d400dd2618cc4a5798e350f0d084073152';
+
+/// Every product, a page at a time.
+
+abstract class _$AdminProducts extends $AsyncNotifier<PagedList<ProductModel>> {
+  FutureOr<PagedList<ProductModel>> build();
+  @$mustCallSuper
   @override
-  FutureOr<List<ProductModel>> create(Ref ref) {
-    return adminProducts(ref);
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<PagedList<ProductModel>>, PagedList<ProductModel>>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<PagedList<ProductModel>>, PagedList<ProductModel>>,
+        AsyncValue<PagedList<ProductModel>>,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
   }
 }
 
-String _$adminProductsHash() => r'2bc52ba1c592aa4689008ef9bcc7a44fa93806fe';
+/// Every order, a page at a time.
 
-@ProviderFor(adminOrders)
+@ProviderFor(AdminOrders)
 final adminOrdersProvider = AdminOrdersProvider._();
 
-final class AdminOrdersProvider extends $FunctionalProvider<AsyncValue<List<OrderModel>>,
-        List<OrderModel>, FutureOr<List<OrderModel>>>
-    with $FutureModifier<List<OrderModel>>, $FutureProvider<List<OrderModel>> {
+/// Every order, a page at a time.
+final class AdminOrdersProvider extends $AsyncNotifierProvider<AdminOrders, PagedList<OrderModel>> {
+  /// Every order, a page at a time.
   AdminOrdersProvider._()
       : super(
           from: null,
@@ -171,16 +200,27 @@ final class AdminOrdersProvider extends $FunctionalProvider<AsyncValue<List<Orde
 
   @$internal
   @override
-  $FutureProviderElement<List<OrderModel>> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<List<OrderModel>> create(Ref ref) {
-    return adminOrders(ref);
-  }
+  AdminOrders create() => AdminOrders();
 }
 
-String _$adminOrdersHash() => r'42d3aac3fc80588e3181950b77a7fc28cd1504f8';
+String _$adminOrdersHash() => r'fc5d8b5483fc6feb8fb1fdc5f00045cb1664b17d';
+
+/// Every order, a page at a time.
+
+abstract class _$AdminOrders extends $AsyncNotifier<PagedList<OrderModel>> {
+  FutureOr<PagedList<OrderModel>> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>,
+        AsyncValue<PagedList<OrderModel>>,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
+  }
+}
 
 @ProviderFor(AdminMutation)
 final adminMutationProvider = AdminMutationProvider._();

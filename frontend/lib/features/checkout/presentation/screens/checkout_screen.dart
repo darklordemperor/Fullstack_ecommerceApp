@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
@@ -11,7 +13,9 @@ import 'package:ecommerce_frontend/features/address/presentation/widgets/checkou
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
+import 'package:ecommerce_frontend/features/checkout/domain/entities/shipping_quote.dart';
 import 'package:ecommerce_frontend/features/checkout/presentation/providers/checkout_flow_provider.dart';
+import 'package:ecommerce_frontend/features/checkout/presentation/providers/shipping_quote_provider.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/coupon_stack_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
@@ -48,33 +52,26 @@ class CheckoutScreen extends ConsumerWidget {
             ref.invalidate(customerOrderProvider(orderId));
           }
         }
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
+        ref.read(appMessengerProvider).show(
+              context,
               next.orderIds.isEmpty
                   ? friendlyError(
                       next.error ?? StateError('Checkout failed'),
                     )
-                  : tr(
-                      ref,
-                      'Payment did not finish, but your order was created. Open it to retry or check its status.',
-                      'การชำระเงินยังไม่เสร็จ แต่ระบบสร้างคำสั่งซื้อแล้ว เปิดคำสั่งซื้อเพื่อลองใหม่หรือตรวจสอบสถานะ',
+                  : context.l10n.paymentDidNotFinishButYour,
+              action: next.orderIds.isEmpty
+                  ? null
+                  : SnackBarAction(
+                      label: context.l10n.viewOrder,
+                      onPressed: () {
+                        if (next.orderIds.length == 1) {
+                          OrderDetailRoute(id: next.orderIds.single).go(context);
+                          return;
+                        }
+                        const OrdersRoute().go(context);
+                      },
                     ),
-            ),
-            action: next.orderIds.isEmpty
-                ? null
-                : SnackBarAction(
-                    label: tr(ref, 'View order', 'ดูคำสั่งซื้อ'),
-                    onPressed: () {
-                      if (next.orderIds.length == 1) {
-                        OrderDetailRoute(id: next.orderIds.single).go(context);
-                        return;
-                      }
-                      const OrdersRoute().go(context);
-                    },
-                  ),
-          ),
-        );
+            );
       }
       if (next.successSerial != (previous?.successSerial ?? 0)) {
         ref.invalidate(customerOrdersProvider);
@@ -83,19 +80,9 @@ class CheckoutScreen extends ConsumerWidget {
         }
         ref.read(couponStackProvider.notifier).clear();
         refreshSeller(ref);
-        final messenger = ScaffoldMessenger.of(context);
-        messenger.clearSnackBars();
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              tr(
-                ref,
-                'Payment submitted. Order status updates after confirmation.',
-                'ส่งการชำระเงินแล้ว สถานะคำสั่งซื้อจะอัปเดตหลังการยืนยัน',
-              ),
-            ),
-          ),
-        );
+        final messenger = ref.read(appMessengerProvider).of(context);
+        messenger.clear();
+        messenger.show(context.l10n.paymentSubmittedOrderStatusUpdatesAfter);
         if (next.orderIds.length == 1) {
           OrderDetailRoute(id: next.orderIds.single).go(context);
         } else {
@@ -107,12 +94,7 @@ class CheckoutScreen extends ConsumerWidget {
     final checkoutFlow = ref.watch(checkoutFlowProvider);
     final directProduct = productId == null ? null : ref.watch(productDetailProvider(productId!));
     final cart = ref.watch(cartProvider);
-    final selectedIds = selectedLineIds.toSet();
-    final selectedCartItems = cart.value == null
-        ? const <CartItemModel>[]
-        : selectedIds.isEmpty
-            ? cart.value!.items
-            : cart.value!.selectedItems(selectedIds);
+    final selectedCartItems = checkoutCartItems(cart.value, selectedLineIds);
     final directVariant = _variantById(directProduct?.value, variantId);
     final directIsValid = directProduct?.value == null ||
         directProduct!.value!.variants.isEmpty ||
@@ -147,22 +129,29 @@ class CheckoutScreen extends ConsumerWidget {
     final quote = couponStack.value?.subtotalSatang == subtotalSatang ? couponStack.value : null;
     final sellerDiscount = (quote?.sellerDiscountSatang ?? 0) / 100;
     final platformDiscount = (quote?.platformDiscountSatang ?? 0) / 100;
-    final total = quote?.totalBaht ?? subtotal;
+    // Shops charge delivery per order; coupons never discount it.
+    final shipping = ref.watch(
+      shippingQuoteProvider(
+        shippingQuoteKey(
+          couponLines.map(
+            (line) =>
+                (productId: line.productId, variantId: line.variantId, quantity: line.quantity),
+          ),
+        ),
+      ),
+    );
+    final shippingBaht = (shipping.value?.shippingSatang ?? 0) / 100;
+    final total = (quote?.totalBaht ?? subtotal) + shippingBaht;
 
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: Text(tr(ref, 'Checkout', 'ชำระเงิน')),
+        title: Text(context.l10n.checkout),
       ),
-      bottomNavigationBar: _CheckoutFooter(
+      bottomNavigationBar: CheckoutFooter(
         total: total,
-        enabled: directIsValid,
-        onPlaceOrder: () => _placeOrder(
-          context,
-          ref,
-          subtotalSatang,
-          selectedCartItems,
-        ),
+        enabled: directIsValid && !shipping.isLoading,
+        onPlaceOrder: () => _placeOrder(context, ref, subtotalSatang),
         isSubmitting: checkoutFlow.isSubmitting,
       ),
       body: ResponsiveCenter(
@@ -189,12 +178,15 @@ class CheckoutScreen extends ConsumerWidget {
                       onRetry: () => goBack(context),
                     );
                   }
-                  return _ProductSection(
-                    items: [
-                      _CheckoutItem.fromProduct(
-                        product,
-                        quantity ?? 1,
-                        variant: variant,
+                  return CheckoutProductSection(
+                    lines: [
+                      CheckoutLineTile(
+                        name: product.name,
+                        image: product.mainImage,
+                        price: variant?.price ?? product.price,
+                        quantity: quantity ?? 1,
+                        sellerName: product.sellerName,
+                        variantName: variant?.name ?? '',
                       ),
                     ],
                   );
@@ -210,32 +202,38 @@ class CheckoutScreen extends ConsumerWidget {
                   message: friendlyError(error),
                   onRetry: () => ref.invalidate(cartProvider),
                 ),
-                data: (_) => _ProductSection(
-                  items: selectedCartItems.map(_CheckoutItem.fromCart).toList(growable: false),
+                data: (_) => CheckoutProductSection(
+                  lines: [
+                    for (final item in selectedCartItems)
+                      CheckoutLineTile(
+                        name: item.name,
+                        image: item.image,
+                        price: item.price,
+                        quantity: item.quantity,
+                        sellerName: item.sellerName,
+                        variantName: item.variantName,
+                      ),
+                  ],
                 ),
               ),
             const SizedBox(height: 10),
-            _Section(
+            CheckoutSection(
               child: Column(
                 children: [
                   ListTile(
                     leading: const Icon(Icons.local_shipping_outlined),
-                    title: Text(tr(ref, 'Standard Delivery', 'จัดส่งมาตรฐาน')),
+                    title: Text(context.l10n.standardDelivery),
                     subtitle: Text(
-                      tr(ref, 'Domestic shipping', 'จัดส่งภายในประเทศ'),
+                      context.l10n.domesticShipping,
                     ),
-                    trailing: Text(tr(ref, 'Free', 'ฟรี')),
+                    trailing: Text(context.l10n.free),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.payments_outlined),
-                    title: Text(tr(ref, 'Payment', 'การชำระเงิน')),
+                    title: Text(context.l10n.payment),
                     subtitle: Text(
-                      tr(
-                        ref,
-                        'Secure cashless payment',
-                        'ชำระเงินแบบไร้เงินสดอย่างปลอดภัย',
-                      ),
+                      context.l10n.secureCashlessPayment,
                     ),
                     trailing: Icon(
                       Icons.check_circle,
@@ -246,15 +244,28 @@ class CheckoutScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 10),
-            _CouponSection(
+            CheckoutCouponSection(
               subtotalSatang: subtotalSatang,
-              lines: couponLines,
+              canApply: couponLines.isNotEmpty,
+              onApply: (sellerCode, platformCode) {
+                final selection = CouponSelectionModel.fromInputs(
+                  sellerCode: sellerCode,
+                  platformCode: platformCode,
+                );
+                final coupons = ref.read(couponStackProvider.notifier);
+                if (!selection.hasCoupons) {
+                  coupons.clear();
+                  return;
+                }
+                unawaited(coupons.apply(selection, couponLines));
+              },
             ),
             const SizedBox(height: 10),
-            _Summary(
+            CheckoutSummary(
               subtotal: subtotal,
               sellerDiscount: sellerDiscount,
               platformDiscount: platformDiscount,
+              shipping: shipping.isLoading ? null : shippingBaht,
               total: total,
             ),
           ],
@@ -263,12 +274,7 @@ class CheckoutScreen extends ConsumerWidget {
     );
   }
 
-  void _placeOrder(
-    BuildContext context,
-    WidgetRef ref,
-    int subtotalSatang,
-    List<CartItemModel> selectedCartItems,
-  ) {
+  void _placeOrder(BuildContext context, WidgetRef ref, int subtotalSatang) {
     // The chosen or default book entry. While the book is still loading, or
     // for an account with only the legacy free-text address, no id is sent
     // and the API uses the default entry or that legacy address.
@@ -278,15 +284,14 @@ class CheckoutScreen extends ConsumerWidget {
         : resolveCheckoutAddress(book, ref.read(checkoutAddressSelectionProvider));
     final hasLegacyAddress = ref.read(authProvider).user?.address?.trim().isNotEmpty == true;
     if (book != null && address == null && !hasLegacyAddress) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.checkoutAddressRequired),
-          action: SnackBarAction(
-            label: context.l10n.addressAdd,
-            onPressed: () => const AddressFormRoute().push<void>(context),
-          ),
-        ),
-      );
+      ref.read(appMessengerProvider).show(
+            context,
+            context.l10n.checkoutAddressRequired,
+            action: SnackBarAction(
+              label: context.l10n.addressAdd,
+              onPressed: () => const AddressFormRoute().push<void>(context),
+            ),
+          );
       return;
     }
     final couponStack = ref.read(couponStackProvider).value;
@@ -308,7 +313,9 @@ class CheckoutScreen extends ConsumerWidget {
         ref.read(checkoutFlowProvider.notifier).checkout(
               selectedLineIds.isEmpty
                   ? const <CartLineSelection>[]
-                  : selectedCartItems.map((item) => item.selection).toList(growable: false),
+                  : checkoutCartItems(ref.read(cartProvider).value, selectedLineIds)
+                      .map((item) => item.selection)
+                      .toList(growable: false),
               sellerCouponCode: selection?.sellerCode,
               platformCouponCode: selection?.platformCode,
               addressId: address?.id,
@@ -316,6 +323,14 @@ class CheckoutScreen extends ConsumerWidget {
       );
     }
   }
+}
+
+/// The cart lines a checkout covers: every line when [selectedLineIds] is
+/// empty, otherwise only the selected ones.
+List<CartItemModel> checkoutCartItems(CartModel? cart, List<String> selectedLineIds) {
+  if (cart == null) return const <CartItemModel>[];
+  if (selectedLineIds.isEmpty) return cart.items;
+  return cart.selectedItems(selectedLineIds.toSet());
 }
 
 ProductVariantModel? _variantById(ProductModel? product, String? id) {
@@ -326,8 +341,31 @@ ProductVariantModel? _variantById(ProductModel? product, String? id) {
   return null;
 }
 
-class _CheckoutItem {
-  const _CheckoutItem({
+@visibleForTesting
+class CheckoutProductSection extends StatelessWidget {
+  const CheckoutProductSection({super.key, required this.lines});
+
+  /// One [CheckoutLineTile] per product line being checked out.
+  final List<Widget> lines;
+
+  @override
+  Widget build(BuildContext context) {
+    if (lines.isEmpty) {
+      return AppEmptyState(
+        icon: Icons.shopping_bag_outlined,
+        title: context.l10n.nothingToCheckout,
+        message: context.l10n.addAProductBeforePlacingAn,
+      );
+    }
+    return CheckoutSection(child: Column(children: lines));
+  }
+}
+
+/// A product line in checkout: image, name, shop, option, price and quantity.
+@visibleForTesting
+class CheckoutLineTile extends ConsumerWidget {
+  const CheckoutLineTile({
+    super.key,
     required this.name,
     required this.image,
     required this.price,
@@ -343,112 +381,68 @@ class _CheckoutItem {
   final String sellerName;
   final String variantName;
 
-  factory _CheckoutItem.fromCart(CartItemModel item) => _CheckoutItem(
-        name: item.name,
-        image: item.image,
-        price: item.price,
-        quantity: item.quantity,
-        sellerName: item.sellerName,
-        variantName: item.variantName,
-      );
-
-  factory _CheckoutItem.fromProduct(
-    ProductModel product,
-    int quantity, {
-    ProductVariantModel? variant,
-  }) =>
-      _CheckoutItem(
-        name: product.name,
-        image: product.mainImage,
-        price: variant?.price ?? product.price,
-        quantity: quantity,
-        sellerName: product.sellerName,
-        variantName: variant?.name ?? '',
-      );
-}
-
-class _ProductSection extends ConsumerWidget {
-  const _ProductSection({required this.items});
-
-  final List<_CheckoutItem> items;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (items.isEmpty) {
-      return AppEmptyState(
-        icon: Icons.shopping_bag_outlined,
-        title: tr(ref, 'Nothing to checkout', 'ไม่มีสินค้าให้ชำระเงิน'),
-        message: tr(
-          ref,
-          'Add a product before placing an order.',
-          'เพิ่มสินค้าก่อนทำรายการสั่งซื้อ',
-        ),
-      );
-    }
-    return _Section(
+    return Padding(
+      padding: const EdgeInsets.all(16),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final item in items)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: AppProductImage(image: item.image, width: 64, height: 64),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis),
-                            Text(
-                              [
-                                item.sellerName.isEmpty
-                                    ? tr(ref, 'Seller', 'ผู้ขาย')
-                                    : item.sellerName,
-                                if (item.variantName.isNotEmpty) item.variantName,
-                              ].join(' • '),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F')
-                        .format(item.price),
-                  ),
-                  Text('x${item.quantity}'),
-                ],
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: AppProductImage(image: image, width: 64, height: 64),
               ),
-            ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    Text(
+                      [
+                        sellerName.isEmpty ? context.l10n.seller : sellerName,
+                        if (variantName.isNotEmpty) variantName,
+                      ].join(' • '),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(price.asCurrency(moneyLocale(ref))),
+          Text('x$quantity'),
         ],
       ),
     );
   }
 }
 
-class _CouponSection extends ConsumerStatefulWidget {
-  const _CouponSection({
+@visibleForTesting
+class CheckoutCouponSection extends ConsumerStatefulWidget {
+  const CheckoutCouponSection({
+    super.key,
     required this.subtotalSatang,
-    required this.lines,
+    required this.canApply,
+    required this.onApply,
   });
 
   final int subtotalSatang;
-  final List<CouponQuoteLineModel> lines;
+
+  /// False while there is nothing to apply vouchers to.
+  final bool canApply;
+
+  /// Quotes the entered shop and platform codes against the checkout lines.
+  final void Function(String sellerCode, String platformCode) onApply;
 
   @override
-  ConsumerState<_CouponSection> createState() => _CouponSectionState();
+  ConsumerState<CheckoutCouponSection> createState() => _CheckoutCouponSectionState();
 }
 
-class _CouponSectionState extends ConsumerState<_CouponSection> {
+class _CheckoutCouponSectionState extends ConsumerState<CheckoutCouponSection> {
   final sellerCode = TextEditingController();
   final platformCode = TextEditingController();
 
@@ -464,14 +458,14 @@ class _CouponSectionState extends ConsumerState<_CouponSection> {
     final couponStack = ref.watch(couponStackProvider);
     final active =
         couponStack.value?.subtotalSatang == widget.subtotalSatang ? couponStack.value : null;
-    return _Section(
+    return CheckoutSection(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              tr(ref, 'Shop and platform vouchers', 'โค้ดร้านค้าและแพลตฟอร์ม'),
+              context.l10n.shopAndPlatformVouchers,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 10),
@@ -479,7 +473,7 @@ class _CouponSectionState extends ConsumerState<_CouponSection> {
               controller: sellerCode,
               textCapitalization: TextCapitalization.characters,
               decoration: InputDecoration(
-                labelText: tr(ref, 'Shop voucher', 'โค้ดร้านค้า'),
+                labelText: context.l10n.shopVoucher,
                 hintText: 'SHOP10',
                 prefixIcon: const Icon(Icons.storefront_outlined),
               ),
@@ -490,7 +484,7 @@ class _CouponSectionState extends ConsumerState<_CouponSection> {
               controller: platformCode,
               textCapitalization: TextCapitalization.characters,
               decoration: InputDecoration(
-                labelText: tr(ref, 'Platform voucher', 'โค้ดแพลตฟอร์ม'),
+                labelText: context.l10n.platformVoucher,
                 hintText: 'SAVE10',
                 prefixIcon: const Icon(Icons.confirmation_number_outlined),
               ),
@@ -510,16 +504,15 @@ class _CouponSectionState extends ConsumerState<_CouponSection> {
             SizedBox(
               width: double.infinity,
               child: FilledButton.tonal(
-                onPressed:
-                    couponStack.isLoading || widget.subtotalSatang <= 0 || widget.lines.isEmpty
-                        ? null
-                        : _apply,
+                onPressed: couponStack.isLoading || widget.subtotalSatang <= 0 || !widget.canApply
+                    ? null
+                    : _apply,
                 child: couponStack.isLoading
                     ? const SizedBox.square(
                         dimension: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(tr(ref, 'Apply vouchers', 'ใช้โค้ด')),
+                    : Text(context.l10n.applyVouchers),
               ),
             ),
             if (active != null)
@@ -559,48 +552,42 @@ class _CouponSectionState extends ConsumerState<_CouponSection> {
     );
   }
 
-  void _apply() {
-    final selection = CouponSelectionModel.fromInputs(
-      sellerCode: sellerCode.text,
-      platformCode: platformCode.text,
-    );
-    if (!selection.hasCoupons) {
-      ref.read(couponStackProvider.notifier).clear();
-      return;
-    }
-    unawaited(
-      ref.read(couponStackProvider.notifier).apply(selection, widget.lines),
-    );
-  }
+  void _apply() => widget.onApply(sellerCode.text, platformCode.text);
 }
 
-class _Summary extends ConsumerWidget {
-  const _Summary({
+@visibleForTesting
+class CheckoutSummary extends ConsumerWidget {
+  const CheckoutSummary({
+    super.key,
     required this.subtotal,
     required this.sellerDiscount,
     required this.platformDiscount,
+    required this.shipping,
     required this.total,
   });
 
   final double subtotal;
   final double sellerDiscount;
   final double platformDiscount;
+
+  /// Delivery for all shops; null while it is being quoted.
+  final double? shipping;
   final double total;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
-    return _Section(
+    return CheckoutSection(
       child: Column(
         children: [
           ListTile(
-            title: Text(tr(ref, 'Subtotal', 'ยอดสินค้า')),
+            title: Text(context.l10n.subtotal),
             trailing: Text(money.format(subtotal)),
           ),
           if (sellerDiscount > 0)
             ListTile(
               title: Text(
-                tr(ref, 'Shop voucher', 'โค้ดร้านค้า'),
+                context.l10n.shopVoucher,
               ),
               trailing: Text(
                 '-${money.format(sellerDiscount)}',
@@ -613,7 +600,7 @@ class _Summary extends ConsumerWidget {
           if (platformDiscount > 0)
             ListTile(
               title: Text(
-                tr(ref, 'Platform voucher', 'โค้ดแพลตฟอร์ม'),
+                context.l10n.platformVoucher,
               ),
               trailing: Text(
                 '-${money.format(platformDiscount)}',
@@ -624,12 +611,19 @@ class _Summary extends ConsumerWidget {
               ),
             ),
           ListTile(
-            title: Text(tr(ref, 'Shipping', 'ค่าจัดส่ง')),
-            trailing: Text(tr(ref, 'Free', 'ฟรี')),
+            key: AppWidgetKeys.checkoutShippingRow,
+            title: Text(context.l10n.shippingLabel),
+            trailing: Text(
+              switch (shipping) {
+                null => context.l10n.shippingCalculating,
+                0 => context.l10n.shippingFree,
+                final amount => money.format(amount),
+              },
+            ),
           ),
           const Divider(height: 1),
           ListTile(
-            title: Text(tr(ref, 'Total', 'รวมทั้งหมด')),
+            title: Text(context.l10n.total),
             trailing: Text(
               money.format(total),
               style: TextStyle(
@@ -644,8 +638,10 @@ class _Summary extends ConsumerWidget {
   }
 }
 
-class _CheckoutFooter extends ConsumerWidget {
-  const _CheckoutFooter({
+@visibleForTesting
+class CheckoutFooter extends ConsumerWidget {
+  const CheckoutFooter({
+    super.key,
     required this.total,
     required this.enabled,
     required this.onPlaceOrder,
@@ -668,7 +664,7 @@ class _CheckoutFooter extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '${tr(ref, 'Total', 'รวมทั้งหมด')} ${NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F').format(total)}',
+              '${context.l10n.total} ${total.asCurrency(moneyLocale(ref))}',
               style: const TextStyle(fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 12),
@@ -681,7 +677,7 @@ class _CheckoutFooter extends ConsumerWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Text(
-                      tr(ref, 'Place order & pay', 'สั่งซื้อและชำระเงิน'),
+                      context.l10n.placeOrderPay,
                       textAlign: TextAlign.center,
                     ),
             ),
@@ -692,8 +688,9 @@ class _CheckoutFooter extends ConsumerWidget {
   }
 }
 
-class _Section extends StatelessWidget {
-  const _Section({required this.child});
+@visibleForTesting
+class CheckoutSection extends StatelessWidget {
+  const CheckoutSection({super.key, required this.child});
 
   final Widget child;
 

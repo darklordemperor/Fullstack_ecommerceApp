@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
@@ -11,7 +12,6 @@ import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
@@ -37,11 +37,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: Text(tr(ref, 'My Cart', 'ตะกร้าของฉัน')),
+        title: Text(context.l10n.myCart),
       ),
       bottomNavigationBar: value == null
           ? null
-          : _CartFooter(
+          : CartFooter(
               allSelected: value.items.isNotEmpty && selectedCount == value.items.length,
               selectedCount: selectedCount,
               selectedTotal: selectedTotal,
@@ -57,13 +57,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
               onCheckout: selectedCount == 0
                   ? null
                   : () {
-                      final uri = Uri(
-                        path: '/checkout',
-                        queryParameters: {
-                          'cartLineIds': selectedIds.join(','),
-                        },
+                      unawaited(
+                        CheckoutRoute(cartLineIds: selectedIds.join(',')).push<void>(context),
                       );
-                      unawaited(context.push(uri.toString()));
                     },
             ),
       body: ResponsiveCenter(
@@ -77,12 +73,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             if (value.items.isEmpty) {
               return AppEmptyState(
                 icon: Icons.shopping_cart_outlined,
-                title: tr(ref, 'Your cart is empty', 'ตะกร้าของคุณว่าง'),
-                message: tr(
-                  ref,
-                  'Add products from the home screen when you are ready.',
-                  'เลือกสินค้าเพิ่มจากหน้าแรกเมื่อพร้อม',
-                ),
+                title: context.l10n.yourCartIsEmpty,
+                message: context.l10n.addProductsFromTheHomeScreen,
               );
             }
             return ListView.builder(
@@ -90,9 +82,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
               itemCount: value.shopGroups.length,
               itemBuilder: (_, i) {
                 final group = value.shopGroups[i];
-                return _CartShopSection(
-                  group: group,
-                  selectedLineIds: selectedIds,
+                return CartShopSection(
+                  sellerId: group.sellerId,
+                  sellerName: group.sellerName,
+                  shopSelected: group.items.isNotEmpty &&
+                      group.items.every((item) => selectedIds.contains(item.lineId)),
                   onShopSelected: (checked) => setState(() {
                     if (checked) {
                       selectedLineIds.addAll(group.lineIds);
@@ -100,16 +94,35 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                       selectedLineIds.removeAll(group.lineIds);
                     }
                   }),
-                  onItemSelected: (item, {required checked}) => setState(() {
-                    if (checked) {
-                      selectedLineIds.add(item.lineId);
-                    } else {
-                      selectedLineIds.remove(item.lineId);
-                    }
-                  }),
-                  onDecrease: (item) => _updateQuantity(item, item.quantity - 1),
-                  onIncrease: (item) => _updateQuantity(item, item.quantity + 1),
-                  onRemove: (item) => _removeItem(item),
+                  lines: [
+                    for (final item in group.items)
+                      Dismissible(
+                        key: AppWidgetKeys.cartLine('${item.productId}:${item.variantId}'),
+                        onDismissed: (_) => _removeItem(item),
+                        child: CartItemCard(
+                          lineId: item.lineId,
+                          name: item.name,
+                          image: item.image,
+                          price: item.price,
+                          quantity: item.quantity,
+                          variantName: item.variantName,
+                          variantSku: item.variantSku,
+                          selected: selectedIds.contains(item.lineId),
+                          onSelected: (checked) => setState(() {
+                            if (checked) {
+                              selectedLineIds.add(item.lineId);
+                            } else {
+                              selectedLineIds.remove(item.lineId);
+                            }
+                          }),
+                          onDecrease: item.quantity > 1
+                              ? () => _updateQuantity(item, item.quantity - 1)
+                              : null,
+                          onIncrease: () => _updateQuantity(item, item.quantity + 1),
+                          onRemove: () => _removeItem(item),
+                        ),
+                      ),
+                  ],
                 );
               },
             );
@@ -120,6 +133,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   }
 
   Future<void> _updateQuantity(CartItemModel item, int quantity) async {
+    final context = this.context;
     try {
       await ref.read(cartProvider.notifier).updateQuantity(
             item.productId,
@@ -127,11 +141,12 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             variantId: item.variantId.isEmpty ? null : item.variantId,
           );
     } on DioException catch (error) {
-      _showActionError(error);
+      if (context.mounted) _showActionError(context, error);
     }
   }
 
   Future<void> _removeItem(CartItemModel item) async {
+    final context = this.context;
     selectedLineIds.remove(item.lineId);
     try {
       await ref.read(cartProvider.notifier).remove(
@@ -139,39 +154,39 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             variantId: item.variantId.isEmpty ? null : item.variantId,
           );
     } on DioException catch (error) {
-      _showActionError(error);
+      if (context.mounted) _showActionError(context, error);
     }
   }
 
-  void _showActionError(Object error) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyError(error))));
+  void _showActionError(BuildContext context, Object error) {
+    if (!context.mounted) return;
+    ref.read(appMessengerProvider).show(context, friendlyError(error));
   }
 }
 
-class _CartShopSection extends ConsumerWidget {
-  const _CartShopSection({
-    required this.group,
-    required this.selectedLineIds,
+@visibleForTesting
+class CartShopSection extends StatelessWidget {
+  const CartShopSection({
+    super.key,
+    required this.sellerId,
+    required this.sellerName,
+    required this.shopSelected,
     required this.onShopSelected,
-    required this.onItemSelected,
-    required this.onDecrease,
-    required this.onIncrease,
-    required this.onRemove,
+    required this.lines,
   });
 
-  final CartShopGroup group;
-  final Set<String> selectedLineIds;
+  final String sellerId;
+  final String sellerName;
+
+  /// Whether every line of this shop is selected for checkout.
+  final bool shopSelected;
   final ValueChanged<bool> onShopSelected;
-  final void Function(CartItemModel item, {required bool checked}) onItemSelected;
-  final ValueChanged<CartItemModel> onDecrease;
-  final ValueChanged<CartItemModel> onIncrease;
-  final ValueChanged<CartItemModel> onRemove;
+
+  /// The shop's cart lines, one [CartItemCard] each.
+  final List<Widget> lines;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final selectedInShop = group.items.where((item) => selectedLineIds.contains(item.lineId));
-    final shopSelected = group.items.isNotEmpty && selectedInShop.length == group.items.length;
+  Widget build(BuildContext context) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Column(
@@ -205,15 +220,15 @@ class _CartShopSection extends ConsumerWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: TextButton(
-                    onPressed: group.sellerId.isEmpty
+                    onPressed: sellerId.isEmpty
                         ? null
                         : () => SellerProfileRoute(
-                              seller: group.sellerId,
+                              seller: sellerId,
                             ).push<void>(context),
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        group.sellerName,
+                        sellerName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -229,28 +244,24 @@ class _CartShopSection extends ConsumerWidget {
             ),
           ),
           const Divider(height: 1),
-          for (final item in group.items)
-            Dismissible(
-              key: ValueKey('${item.productId}:${item.variantId}'),
-              onDismissed: (_) => onRemove(item),
-              child: _CartItemCard(
-                item: item,
-                selected: selectedLineIds.contains(item.lineId),
-                onSelected: (checked) => onItemSelected(item, checked: checked),
-                onDecrease: item.quantity > 1 ? () => onDecrease(item) : null,
-                onIncrease: () => onIncrease(item),
-                onRemove: () => onRemove(item),
-              ),
-            ),
+          ...lines,
         ],
       ),
     );
   }
 }
 
-class _CartItemCard extends ConsumerWidget {
-  const _CartItemCard({
-    required this.item,
+@visibleForTesting
+class CartItemCard extends ConsumerWidget {
+  const CartItemCard({
+    super.key,
+    required this.lineId,
+    required this.name,
+    required this.image,
+    required this.price,
+    required this.quantity,
+    required this.variantName,
+    required this.variantSku,
     required this.selected,
     required this.onSelected,
     required this.onDecrease,
@@ -258,7 +269,13 @@ class _CartItemCard extends ConsumerWidget {
     required this.onRemove,
   });
 
-  final CartItemModel item;
+  final String lineId;
+  final String name;
+  final String image;
+  final double price;
+  final int quantity;
+  final String variantName;
+  final String variantSku;
   final bool selected;
   final ValueChanged<bool> onSelected;
   final VoidCallback? onDecrease;
@@ -276,14 +293,14 @@ class _CartItemCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Checkbox(
-            key: AppWidgetKeys.cartLineCheckbox(item.lineId),
+            key: AppWidgetKeys.cartLineCheckbox(lineId),
             value: selected,
             onChanged: (value) => onSelected(value ?? false),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
           ),
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: AppProductImage(image: item.image, width: 84, height: 84),
+            child: AppProductImage(image: image, width: 84, height: 84),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -291,17 +308,17 @@ class _CartItemCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  item.name,
+                  name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
-                if (item.variantName.isNotEmpty) ...[
+                if (variantName.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(
                     [
-                      item.variantName,
-                      if (item.variantSku.isNotEmpty) item.variantSku,
+                      variantName,
+                      if (variantSku.isNotEmpty) variantSku,
                     ].join(' • '),
                     style: TextStyle(
                       color: colors.onSurfaceVariant,
@@ -311,7 +328,7 @@ class _CartItemCard extends ConsumerWidget {
                 ],
                 const SizedBox(height: 8),
                 Text(
-                  money.format(item.price),
+                  money.format(price),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w900,
@@ -336,7 +353,7 @@ class _CartItemCard extends ConsumerWidget {
                           alignment: Alignment.center,
                           color: colors.surfaceContainerHighest,
                           child: Text(
-                            '${item.quantity}',
+                            '$quantity',
                             style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
                         ),
@@ -348,7 +365,7 @@ class _CartItemCard extends ConsumerWidget {
                       ],
                     ),
                     IconButton(
-                      tooltip: tr(ref, 'Remove', 'ลบ'),
+                      tooltip: context.l10n.remove,
                       icon: const Icon(Icons.delete_outline_rounded),
                       onPressed: onRemove,
                     ),
@@ -392,8 +409,10 @@ class CartQuantityButton extends StatelessWidget {
   }
 }
 
-class _CartFooter extends ConsumerWidget {
-  const _CartFooter({
+@visibleForTesting
+class CartFooter extends ConsumerWidget {
+  const CartFooter({
+    super.key,
     required this.allSelected,
     required this.selectedCount,
     required this.selectedTotal,
@@ -429,13 +448,13 @@ class _CartFooter extends ConsumerWidget {
                 ),
                 Expanded(
                   child: Text(
-                    tr(ref, 'All', 'ทั้งหมด'),
+                    context.l10n.all,
                     style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ),
                 Flexible(
                   child: Text(
-                    tr(ref, 'Total', 'รวมทั้งหมด'),
+                    context.l10n.total,
                     textAlign: TextAlign.end,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
@@ -455,7 +474,7 @@ class _CartFooter extends ConsumerWidget {
               key: AppWidgetKeys.cartCheckoutButton,
               onPressed: onCheckout,
               child: Text(
-                '${tr(ref, 'Checkout', 'ชำระเงิน')} ($selectedCount)',
+                '${context.l10n.checkout} ($selectedCount)',
                 textAlign: TextAlign.center,
               ),
             ),

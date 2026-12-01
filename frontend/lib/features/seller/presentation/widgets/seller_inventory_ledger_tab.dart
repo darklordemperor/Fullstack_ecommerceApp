@@ -1,7 +1,6 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
-import 'package:ecommerce_frontend/features/seller/domain/entities/inventory_movement.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,8 +34,11 @@ class SellerInventoryLedgerTab extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
             itemCount: page.items.length,
             separatorBuilder: (_, __) => AppSpace.gapSm,
-            itemBuilder: (_, index) => _MovementCard(
-              movement: page.items[index],
+            itemBuilder: (_, index) => InventoryMovementCard(
+              productName: page.items[index].productName,
+              type: page.items[index].type,
+              delta: page.items[index].delta,
+              createdAt: page.items[index].createdAt,
             ),
           ),
         );
@@ -45,46 +47,56 @@ class SellerInventoryLedgerTab extends ConsumerWidget {
   }
 }
 
-class _MovementCard extends StatelessWidget {
-  const _MovementCard({required this.movement});
+@visibleForTesting
+class InventoryMovementCard extends StatelessWidget {
+  const InventoryMovementCard({
+    super.key,
+    required this.productName,
+    required this.type,
+    required this.delta,
+    this.createdAt,
+  });
 
-  final InventoryMovement movement;
+  final String productName;
+  final String type;
+  final int delta;
+  final DateTime? createdAt;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final createdAt = movement.createdAt?.toLocal();
-    final delta = movement.delta > 0 ? '+${movement.delta}' : '${movement.delta}';
+    final localTime = createdAt?.toLocal();
+    final deltaText = delta > 0 ? '+$delta' : '$delta';
     return Card(
       child: ListTile(
         leading: CircleAvatar(
           child: Icon(
-            movement.delta > 0
+            delta > 0
                 ? Icons.add_rounded
-                : movement.delta < 0
+                : delta < 0
                     ? Icons.remove_rounded
                     : Icons.check_rounded,
           ),
         ),
-        title: Text(movement.productName),
+        title: Text(productName),
         subtitle: Text(
           [
-            l10n.inventoryMovementType(movement.type),
-            if (createdAt != null)
+            l10n.inventoryMovementType(type),
+            if (localTime != null)
               DateFormat.yMMMd(
                 Localizations.localeOf(context).toLanguageTag(),
-              ).add_jm().format(createdAt),
+              ).add_jm().format(localTime),
           ].join(' • '),
         ),
         trailing: Semantics(
-          label: l10n.inventoryDelta(delta),
+          label: l10n.inventoryDelta(deltaText),
           child: Text(
-            delta,
+            deltaText,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w900,
-                  color: movement.delta > 0
+                  color: delta > 0
                       ? Colors.green
-                      : movement.delta < 0
+                      : delta < 0
                           ? Theme.of(context).colorScheme.error
                           : Theme.of(context).colorScheme.primary,
                 ),

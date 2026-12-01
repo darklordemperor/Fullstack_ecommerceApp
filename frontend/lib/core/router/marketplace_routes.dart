@@ -3,16 +3,31 @@ import 'dart:async';
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
 import 'package:ecommerce_frontend/features/address/presentation/screens/address_book_screen.dart';
 import 'package:ecommerce_frontend/features/address/presentation/screens/address_form_screen.dart';
+import 'package:ecommerce_frontend/features/admin/presentation/screens/admin_dashboard_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/change_password_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/delete_account_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/forgot_password_screen.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/screens/login_screen.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/screens/register_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/verify_email_screen.dart';
+import 'package:ecommerce_frontend/features/cart/presentation/screens/cart_screen.dart';
+import 'package:ecommerce_frontend/features/checkout/presentation/screens/checkout_screen.dart';
+import 'package:ecommerce_frontend/features/growth/presentation/screens/notifications_screen.dart';
+import 'package:ecommerce_frontend/features/growth/presentation/screens/refund_requests_screen.dart';
+import 'package:ecommerce_frontend/features/growth/presentation/screens/support_screen.dart';
+import 'package:ecommerce_frontend/features/growth/presentation/screens/wishlist_screen.dart';
+import 'package:ecommerce_frontend/features/home/presentation/screens/home_screen.dart';
 import 'package:ecommerce_frontend/features/order/presentation/screens/order_detail_screen.dart';
 import 'package:ecommerce_frontend/features/order/presentation/screens/orders_screen.dart';
 import 'package:ecommerce_frontend/features/privacy/presentation/screens/privacy_policy_screen.dart';
 import 'package:ecommerce_frontend/features/privacy/presentation/screens/privacy_settings_screen.dart';
 import 'package:ecommerce_frontend/features/product/presentation/screens/product_detail_screen.dart';
+import 'package:ecommerce_frontend/features/profile/presentation/screens/profile_screen.dart';
+import 'package:ecommerce_frontend/features/profile/presentation/screens/seller_apply_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/following_sellers_screen.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_dashboard_screen.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_product_form_screen.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_profile_editor_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_storefront_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -225,5 +240,187 @@ class OrderDetailRoute extends GoRouteData with $OrderDetailRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return OrderDetailScreen(id: id);
+  }
+}
+
+/// Shown while the session is restored. [next] is where to continue.
+@TypedGoRoute<SplashRoute>(path: splashPath)
+class SplashRoute extends GoRouteData with $SplashRoute {
+  const SplashRoute({this.next});
+
+  final String? next;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const AppSplashScreen();
+}
+
+const splashPath = '/splash';
+
+/// Sign in; [next] is the page to open afterwards.
+@TypedGoRoute<LoginRoute>(path: loginPath)
+class LoginRoute extends GoRouteData with $LoginRoute {
+  const LoginRoute({this.next});
+
+  final String? next;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const LoginScreen();
+}
+
+const loginPath = '/login';
+
+/// Registration; [next] is the page to open afterwards.
+@TypedGoRoute<RegisterRoute>(path: registerPath)
+class RegisterRoute extends GoRouteData with $RegisterRoute {
+  const RegisterRoute({this.next});
+
+  final String? next;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const RegisterScreen();
+}
+
+const registerPath = '/register';
+
+@TypedGoRoute<HomeRoute>(path: homePath)
+class HomeRoute extends GoRouteData with $HomeRoute {
+  const HomeRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const HomeScreen();
+}
+
+const homePath = '/home';
+
+@TypedGoRoute<AdminRoute>(path: adminPath)
+class AdminRoute extends GoRouteData with $AdminRoute {
+  const AdminRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const AdminDashboardScreen();
+}
+
+const adminPath = '/admin';
+
+@TypedGoRoute<CartRoute>(path: '/cart')
+class CartRoute extends GoRouteData with $CartRoute {
+  const CartRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const CartScreen();
+}
+
+@TypedGoRoute<WishlistRoute>(path: '/wishlist')
+class WishlistRoute extends GoRouteData with $WishlistRoute {
+  const WishlistRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const WishlistScreen();
+}
+
+@TypedGoRoute<NotificationsRoute>(path: '/notifications')
+class NotificationsRoute extends GoRouteData with $NotificationsRoute {
+  const NotificationsRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const NotificationsScreen();
+}
+
+@TypedGoRoute<SupportRoute>(path: '/support')
+class SupportRoute extends GoRouteData with $SupportRoute {
+  const SupportRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const SupportScreen();
+}
+
+@TypedGoRoute<RefundRequestsRoute>(path: '/refund-requests')
+class RefundRequestsRoute extends GoRouteData with $RefundRequestsRoute {
+  const RefundRequestsRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const RefundRequestsScreen();
+}
+
+/// Checkout of selected cart lines ([cartLineIds], comma-separated) or a
+/// buy-now of one product ([productId], [variantId], [quantity]). The query
+/// names are unchanged from the string routes so existing links still work.
+@TypedGoRoute<CheckoutRoute>(path: '/checkout')
+class CheckoutRoute extends GoRouteData with $CheckoutRoute {
+  const CheckoutRoute({
+    @TypedQueryParameter(name: 'productId') this.productId,
+    @TypedQueryParameter(name: 'variantId') this.variantId,
+    @TypedQueryParameter(name: 'quantity') this.quantity,
+    @TypedQueryParameter(name: 'cartLineIds') this.cartLineIds,
+  });
+
+  final String? productId;
+  final String? variantId;
+  final int? quantity;
+  final String? cartLineIds;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return CheckoutScreen(
+      productId: productId,
+      variantId: variantId,
+      quantity: quantity,
+      selectedLineIds: (cartLineIds ?? '').split(',').where((id) => id.isNotEmpty).toList(),
+    );
+  }
+}
+
+@TypedGoRoute<ProfileRoute>(path: '/profile')
+class ProfileRoute extends GoRouteData with $ProfileRoute {
+  const ProfileRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const ProfileScreen();
+}
+
+@TypedGoRoute<SellerApplyRoute>(path: '/seller-apply')
+class SellerApplyRoute extends GoRouteData with $SellerApplyRoute {
+  const SellerApplyRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const SellerApplyScreen();
+}
+
+@TypedGoRoute<SellerDashboardRoute>(path: '/seller')
+class SellerDashboardRoute extends GoRouteData with $SellerDashboardRoute {
+  const SellerDashboardRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const SellerDashboardScreen();
+}
+
+/// Creates a product, or edits the product with [id].
+@TypedGoRoute<SellerProductFormRoute>(path: '/seller/product')
+class SellerProductFormRoute extends GoRouteData with $SellerProductFormRoute {
+  const SellerProductFormRoute({this.id});
+
+  final String? id;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => SellerProductFormScreen(productId: id);
+}
+
+@TypedGoRoute<SellerProfileEditorRoute>(path: '/seller/profile')
+class SellerProfileEditorRoute extends GoRouteData with $SellerProfileEditorRoute {
+  const SellerProfileEditorRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const SellerProfileEditorScreen();
+}
+
+/// Neutral loading page while the session is restored.
+class AppSplashScreen extends StatelessWidget {
+  const AppSplashScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(child: CircularProgressIndicator()),
+    );
   }
 }

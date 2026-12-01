@@ -1,6 +1,7 @@
-import 'dart:convert';
-
+import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
+import 'package:ecommerce_frontend/core/media/image_upload.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
@@ -11,7 +12,6 @@ import 'package:ecommerce_frontend/features/privacy/domain/entities/consent_stat
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -55,7 +55,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: Text(tr(ref, 'Profile', 'โปรไฟล์')),
+        title: Text(context.l10n.profile),
       ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpace.lg),
@@ -104,7 +104,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           Wrap(
             spacing: 8,
             alignment: WrapAlignment.center,
-            children: user.role.map((r) => Chip(label: Text(roleLabel(ref, r)))).toList(),
+            children: user.role.map((r) => Chip(label: Text(roleLabel(context, r)))).toList(),
           ),
           if (!user.emailVerified) ...[
             AppSpace.gapMd,
@@ -160,29 +160,29 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             AppSpace.gapLg,
             TextField(
               controller: name,
-              decoration: InputDecoration(labelText: tr(ref, 'Name', 'ชื่อ')),
+              decoration: InputDecoration(labelText: context.l10n.name),
             ),
             AppSpace.gapSm,
             TextField(
               controller: lastname,
-              decoration: InputDecoration(labelText: tr(ref, 'Lastname', 'นามสกุล')),
+              decoration: InputDecoration(labelText: context.l10n.lastname),
             ),
             AppSpace.gapSm,
             TextField(
               controller: age,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(labelText: tr(ref, 'Age', 'อายุ')),
+              decoration: InputDecoration(labelText: context.l10n.age),
             ),
             AppSpace.gapSm,
             DropdownButtonFormField<String>(
               initialValue: gender,
-              decoration: InputDecoration(labelText: tr(ref, 'Gender', 'เพศ')),
+              decoration: InputDecoration(labelText: context.l10n.gender),
               items: const ['Female', 'Male', 'Other']
                   .map(
                     (value) => DropdownMenuItem(
                       value: value,
-                      child: Text(genderLabel(ref, value)),
+                      child: Text(genderLabel(context, value)),
                     ),
                   )
                   .toList(),
@@ -191,21 +191,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             AppSpace.gapMd,
             ElevatedButton(
               onPressed: saveProfile,
-              child: Text(tr(ref, 'Save Profile', 'บันทึกโปรไฟล์')),
+              child: Text(context.l10n.saveProfile),
             ),
           ] else ...[
             AppSpace.gapLg,
-            _InfoTile(
+            ProfileInfoTile(
               icon: Icons.cake_outlined,
-              label: tr(ref, 'Age', 'อายุ'),
+              label: context.l10n.age,
               value: '${user.age}',
             ),
-            _InfoTile(
+            ProfileInfoTile(
               icon: Icons.person_outline,
-              label: tr(ref, 'Gender', 'เพศ'),
-              value: user.gender.isEmpty
-                  ? tr(ref, 'Not set', 'ยังไม่ได้ตั้งค่า')
-                  : genderLabel(ref, user.gender),
+              label: context.l10n.gender,
+              value: user.gender.isEmpty ? context.l10n.notSet : genderLabel(context, user.gender),
             ),
             // Addresses are managed in the address book; the profile's
             // address is only the default entry's one-line mirror.
@@ -214,9 +212,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               leading: const Icon(Icons.location_on_outlined),
               title: Text(context.l10n.addressBookTitle),
               subtitle: Text(
-                user.address?.isNotEmpty == true
-                    ? user.address!
-                    : tr(ref, 'Not set', 'ยังไม่ได้ตั้งค่า'),
+                user.address?.isNotEmpty == true ? user.address! : context.l10n.notSet,
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => const AddressBookRoute().push<void>(context),
@@ -231,23 +227,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             AppSpace.gapLg,
             ElevatedButton(
               onPressed: () => setState(() => editing = true),
-              child: Text(tr(ref, 'Edit Profile', 'แก้ไขโปรไฟล์')),
+              child: Text(context.l10n.editProfile),
             ),
           ],
           if (user.role.length == 1 && user.sellerStatus != 'pending')
             TextButton(
-              onPressed: () => context.push('/seller-apply'),
-              child: Text(tr(ref, 'Apply as Seller', 'สมัครเป็นผู้ขาย')),
+              onPressed: () => const SellerApplyRoute().push<void>(context),
+              child: Text(context.l10n.applyAsSeller),
             ),
           if (user.sellerStatus == 'pending')
             Center(
               child: Chip(
                 label: Text(
-                  tr(
-                    ref,
-                    'Seller application pending',
-                    'ใบสมัครผู้ขายรอตรวจสอบ',
-                  ),
+                  context.l10n.sellerApplicationPending,
                 ),
               ),
             ),
@@ -263,9 +255,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             key: AppWidgetKeys.profileLogoutButton,
             onPressed: () async {
               await ref.read(authProvider.notifier).logout();
-              if (context.mounted) context.go('/login');
+              if (context.mounted) const LoginRoute().go(context);
             },
-            child: Text(tr(ref, 'Logout', 'ออกจากระบบ')),
+            child: Text(context.l10n.logout),
           ),
           // Customer self-service deletion; sellers and admins are told by the
           // API to use support instead.
@@ -284,6 +276,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> pickProfileImage() async {
+    final context = this.context;
     if (!await ensureImagePermission(context, ImageSource.gallery)) return;
     final picked = await picker.pickImage(
       source: ImageSource.gallery,
@@ -292,28 +285,32 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
     if (picked == null) return;
     final bytes = await picked.readAsBytes();
-    setState(() {
-      profileImage = 'data:image/jpeg;base64,${base64Encode(bytes)}';
-    });
+    if (!context.mounted) return;
+    final messenger = ref.read(appMessengerProvider).of(context);
+    final failed = context.l10n.imageUploadFailed;
+    try {
+      // The photo is uploaded and applied at once; the profile keeps only
+      // its reference.
+      final uploaded = await ref
+          .read(imageUploadRepositoryProvider)
+          .uploadProfileImage(bytes, picked.name.isEmpty ? 'profile.jpg' : picked.name);
+      await ref.read(authProvider.notifier).refreshMe();
+      if (context.mounted) setState(() => profileImage = uploaded.url);
+    } on DioException catch (error) {
+      messenger.show(friendlyError(error));
+    } on Exception {
+      messenger.show(failed);
+    }
   }
 
   Future<void> saveProfile() async {
+    final context = this.context;
     final parsedAge = int.tryParse(age.text);
     if (name.text.trim().isEmpty ||
         lastname.text.trim().isEmpty ||
         parsedAge == null ||
         parsedAge < 18) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            tr(
-              ref,
-              'Please complete name, age, and gender.',
-              'กรุณากรอกชื่อ อายุ และเพศให้ครบถ้วน',
-            ),
-          ),
-        ),
-      );
+      ref.read(appMessengerProvider).show(context, context.l10n.pleaseCompleteNameAgeAndGender);
       return;
     }
     // `address` is omitted: the API keeps the stored value, so a profile edit
@@ -325,12 +322,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       'gender': gender,
       'profile_image': profileImage,
     });
-    if (mounted) setState(() => editing = false);
+    if (context.mounted) setState(() => editing = false);
   }
 }
 
-class _InfoTile extends StatelessWidget {
-  const _InfoTile({
+@visibleForTesting
+class ProfileInfoTile extends StatelessWidget {
+  const ProfileInfoTile({
+    super.key,
     required this.icon,
     required this.label,
     required this.value,

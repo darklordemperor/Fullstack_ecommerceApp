@@ -1,4 +1,6 @@
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
+import 'package:ecommerce_frontend/core/paging/paged_list_notifier.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
 import 'package:ecommerce_frontend/features/admin/data/repositories/admin_repository_impl.dart';
 import 'package:ecommerce_frontend/features/admin/domain/repositories/admin_repository.dart';
@@ -19,22 +21,61 @@ Future<Map<String, dynamic>> adminStats(Ref ref) {
   return ref.watch(adminRepositoryProvider).stats();
 }
 
+/// Every account, a page at a time.
 @Riverpod(keepAlive: true)
-Future<List<UserModel>> adminUsers(Ref ref) {
-  ref.watch(sessionEpochProvider);
-  return ref.watch(adminRepositoryProvider).users();
+class AdminUsers extends _$AdminUsers with PagedListNotifier<UserModel> {
+  @override
+  Future<PagedList<UserModel>> build() {
+    ref
+      ..watch(sessionEpochProvider)
+      ..watch(adminRepositoryProvider);
+    return firstPage();
+  }
+
+  @override
+  Future<PagedList<UserModel>> fetchPage(int page) =>
+      ref.read(adminRepositoryProvider).users(page: page);
+
+  @override
+  Object keyOf(UserModel item) => item.id;
 }
 
+/// Every product, a page at a time.
 @Riverpod(keepAlive: true)
-Future<List<ProductModel>> adminProducts(Ref ref) {
-  ref.watch(sessionEpochProvider);
-  return ref.watch(adminRepositoryProvider).products();
+class AdminProducts extends _$AdminProducts with PagedListNotifier<ProductModel> {
+  @override
+  Future<PagedList<ProductModel>> build() {
+    ref
+      ..watch(sessionEpochProvider)
+      ..watch(adminRepositoryProvider);
+    return firstPage();
+  }
+
+  @override
+  Future<PagedList<ProductModel>> fetchPage(int page) =>
+      ref.read(adminRepositoryProvider).products(page: page);
+
+  @override
+  Object keyOf(ProductModel item) => item.id;
 }
 
+/// Every order, a page at a time.
 @Riverpod(keepAlive: true)
-Future<List<OrderModel>> adminOrders(Ref ref) {
-  ref.watch(sessionEpochProvider);
-  return ref.watch(adminRepositoryProvider).orders();
+class AdminOrders extends _$AdminOrders with PagedListNotifier<OrderModel> {
+  @override
+  Future<PagedList<OrderModel>> build() {
+    ref
+      ..watch(sessionEpochProvider)
+      ..watch(adminRepositoryProvider);
+    return firstPage();
+  }
+
+  @override
+  Future<PagedList<OrderModel>> fetchPage(int page) =>
+      ref.read(adminRepositoryProvider).orders(page: page);
+
+  @override
+  Object keyOf(OrderModel item) => item.id;
 }
 
 class AdminMutationState {

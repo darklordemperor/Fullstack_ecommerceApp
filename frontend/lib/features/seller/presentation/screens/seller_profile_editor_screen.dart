@@ -1,3 +1,7 @@
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
+import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
@@ -20,6 +24,8 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
   final _location = TextEditingController();
   final _shippingPolicy = TextEditingController();
   final _returnPolicy = TextEditingController();
+  final _shippingFee = TextEditingController();
+  final _freeShippingMin = TextEditingController();
   bool _filled = false;
 
   @override
@@ -30,6 +36,8 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
     _location.dispose();
     _shippingPolicy.dispose();
     _returnPolicy.dispose();
+    _shippingFee.dispose();
+    _freeShippingMin.dispose();
     super.dispose();
   }
 
@@ -45,12 +53,14 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
       _location.text = profile.location;
       _shippingPolicy.text = profile.shippingPolicy;
       _returnPolicy.text = profile.returnPolicy;
+      _shippingFee.text = _bahtText(profile.shippingFeeSatang);
+      _freeShippingMin.text = _bahtText(profile.freeShippingMinSatang);
     }
 
     return Scaffold(
       appBar: AppBar(
-        leading: const AppBackButton(fallback: '/seller'),
-        title: const Text('Storefront profile'),
+        leading: AppBackButton(onNothingToPop: () => const SellerDashboardRoute().go(context)),
+        title: Text(context.l10n.storefrontProfile),
       ),
       body: profile == null
           ? state.when(
@@ -147,6 +157,36 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                       alignLabelWithHint: true,
                     ),
                   ),
+                  AppSpace.gapMd,
+                  TextFormField(
+                    key: AppWidgetKeys.sellerShippingFeeField,
+                    controller: _shippingFee,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.shippingFeeField,
+                      helperText: context.l10n.shippingFeeHelp,
+                      helperMaxLines: 3,
+                      prefixIcon: const Icon(Icons.local_shipping_outlined),
+                    ),
+                    validator: (value) => _satangOrNull(value, maxSatang: 100000) == null
+                        ? context.l10n.shippingFeeInvalid
+                        : null,
+                  ),
+                  AppSpace.gapMd,
+                  TextFormField(
+                    key: AppWidgetKeys.sellerFreeShippingField,
+                    controller: _freeShippingMin,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.freeShippingMinField,
+                      helperText: context.l10n.freeShippingMinHelp,
+                      helperMaxLines: 3,
+                      prefixIcon: const Icon(Icons.redeem_outlined),
+                    ),
+                    validator: (value) => _satangOrNull(value, maxSatang: 100000000) == null
+                        ? context.l10n.freeShippingMinInvalid
+                        : null,
+                  ),
                   if (state.hasError) ...[
                     AppSpace.gapMd,
                     Text(
@@ -165,7 +205,7 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.save_outlined),
-                    label: const Text('Save storefront'),
+                    label: Text(context.l10n.saveStorefront),
                   ),
                 ],
               ),
@@ -184,6 +224,7 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
   }
 
   Future<void> _save() async {
+    final context = this.context;
     if (!_formKey.currentState!.validate()) return;
     final saved = await ref.read(sellerProfileEditorProvider.notifier).save(
           SellerProfileDraft(
@@ -193,11 +234,27 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
             location: _location.text,
             shippingPolicy: _shippingPolicy.text,
             returnPolicy: _returnPolicy.text,
+            shippingFeeSatang: _satangOrNull(_shippingFee.text, maxSatang: 100000) ?? 0,
+            freeShippingMinSatang: _satangOrNull(_freeShippingMin.text, maxSatang: 100000000) ?? 0,
           ),
         );
-    if (!mounted || !saved) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Storefront profile updated.')),
-    );
+    if (!context.mounted || !saved) return;
+    ref.read(appMessengerProvider).show(context, 'Storefront profile updated.');
   }
+}
+
+/// Formats satang as a plain baht amount for editing ("" for zero).
+String _bahtText(int satang) {
+  if (satang == 0) return '';
+  return satang % 100 == 0 ? '${satang ~/ 100}' : (satang / 100).toStringAsFixed(2);
+}
+
+/// Parses a baht amount with at most two decimals into satang within
+/// [0, maxSatang]; an empty field means zero. Returns null when invalid.
+int? _satangOrNull(String? text, {required int maxSatang}) {
+  final raw = (text ?? '').trim().replaceAll(',', '');
+  if (raw.isEmpty) return 0;
+  if (!RegExp(r'^\d+(\.\d{1,2})?$').hasMatch(raw)) return null;
+  final satang = (double.parse(raw) * 100).round();
+  return satang > maxSatang ? null : satang;
 }

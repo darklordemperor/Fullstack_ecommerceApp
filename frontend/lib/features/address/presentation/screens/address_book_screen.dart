@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
@@ -127,7 +128,7 @@ class _AddressCardState extends ConsumerState<AddressCard> {
     final context = this.context;
     final notifier = ref.read(addressBookProvider.notifier);
     final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = ref.read(appMessengerProvider).of(context);
     try {
       switch (action) {
         case AddressAction.edit:
@@ -137,10 +138,10 @@ class _AddressCardState extends ConsumerState<AddressCard> {
         case AddressAction.delete:
           if (!await _confirmDelete()) return;
           await notifier.delete(widget.addressId);
-          messenger.showSnackBar(SnackBar(content: Text(l10n.addressDeleted)));
+          messenger.show(l10n.addressDeleted);
       }
     } on Exception catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(friendlyError(error))));
+      messenger.show(friendlyError(error));
     }
   }
 

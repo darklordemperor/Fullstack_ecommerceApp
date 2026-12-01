@@ -15,13 +15,6 @@ import 'package:go_router/go_router.dart';
 import 'helpers/scroll_helpers.dart';
 
 void main() {
-  test('profile image bytes are encoded for the register API payload', () {
-    expect(
-      profileImageDataUri([1, 2, 3]),
-      'data:image/jpeg;base64,AQID',
-    );
-  });
-
   testWidgets('register screen offers gallery and camera profile photo upload',
       (WidgetTester tester) async {
     FlutterSecureStorage.setMockInitialValues({});
@@ -87,7 +80,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: GoRouter(
-            initialLocation: '/register',
+            initialLocation: const RegisterRoute().location,
             routes: [
               GoRoute(path: '/register', builder: (_, __) => const RegisterScreen()),
               GoRoute(path: '/home', builder: (_, __) => const Text('home')),

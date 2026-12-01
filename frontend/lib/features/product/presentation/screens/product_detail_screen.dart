@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
@@ -9,14 +10,13 @@ import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
-import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
+import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
@@ -30,7 +30,6 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
 
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   int quantity = 1;
-  int imagePage = 0;
   String? selectedVariantId;
 
   @override
@@ -68,11 +67,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         final error = next.$2 > old.$2
             ? mutation.errorFor(GrowthOperation.review)
             : mutation.errorFor(GrowthOperation.wishlist);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(friendlyError(error ?? StateError('Action failed'))),
-          ),
-        );
+        ref
+            .read(appMessengerProvider)
+            .show(context, friendlyError(error ?? StateError('Action failed')));
       },
     );
 
@@ -84,15 +81,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     ref.listen(marketplaceShareControllerProvider, (previous, next) {
       if (!next.hasError || previous?.error == next.error) return;
       final message = next.error.toString().replaceFirst('Bad state: ', '');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ref.read(appMessengerProvider).show(context, message);
     });
 
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: Text(tr(ref, 'Product Detail', 'รายละเอียดสินค้า')),
+        title: Text(context.l10n.productDetail),
         actions: [
           IconButton(
             tooltip: 'Share product',
@@ -112,8 +107,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           ),
           IconButton(
             tooltip: wishlist?.value == true
-                ? tr(ref, 'Remove from wishlist', 'ลบออกจากรายการโปรด')
-                : tr(ref, 'Add to wishlist', 'เพิ่มในรายการโปรด'),
+                ? context.l10n.removeFromWishlist
+                : context.l10n.addToWishlist,
             onPressed: !loggedIn
                 ? _goToLogin
                 : wishlist?.value == null
@@ -130,7 +125,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       ),
       bottomNavigationBar: item == null
           ? null
-          : _PurchaseBar(
+          : ProductPurchaseBar(
               enabled: canPurchase,
               needsSelection: requiresVariant && selectedVariant == null,
               onAdd: () => _addToCart(selectedVariant),
@@ -143,15 +138,123 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             message: friendlyError(error),
             onRetry: () => ref.invalidate(productDetailProvider(widget.id)),
           ),
-          data: (item) => _buildProduct(item),
+          data: (_) => ProductDetailBody(
+            productId: widget.id,
+            selectedVariantId: selectedVariantId,
+            quantity: quantity,
+            onVariantSelected: (id) => setState(() {
+              selectedVariantId = id;
+              quantity = 1;
+            }),
+            onDecrease: () => setState(() => quantity--),
+            onIncrease: () => setState(() => quantity++),
+            onWriteReview: () => _writeReview(widget.id),
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildProduct(ProductModel item) {
+  ProductVariantModel? _selectedVariant(ProductModel? product) =>
+      productVariantWithId(product, selectedVariantId);
+
+  Future<void> _addToCart(ProductVariantModel? variant) async {
+    final context = this.context;
+    if (!_isAuthenticated()) return;
+    final messenger = ref.read(appMessengerProvider).of(context);
+    try {
+      await ref.read(cartProvider.notifier).add(
+            widget.id,
+            quantity,
+            variantId: variant?.id,
+          );
+      if (!context.mounted) return;
+      messenger.show(context.l10n.addedToCart);
+    } catch (error) {
+      if (!context.mounted) return;
+      messenger.show(friendlyError(error));
+    }
+  }
+
+  void _buyNow(ProductVariantModel? variant) {
+    if (!_isAuthenticated()) return;
+    unawaited(
+      CheckoutRoute(productId: widget.id, quantity: quantity, variantId: variant?.id)
+          .push<void>(context),
+    );
+  }
+
+  Future<void> _writeReview(String productId) async {
+    if (!_isAuthenticated()) return;
+    final draft = await showDialog<_ReviewDraft>(
+      context: context,
+      routeSettings: const RouteSettings(name: 'write-product-review'),
+      builder: (_) => const ProductReviewDialog(),
+    );
+    if (draft == null) return;
+    await ref.read(growthMutationProvider.notifier).submitReview(
+          productId,
+          draft.rating,
+          draft.title,
+          draft.body,
+        );
+  }
+
+  Future<void> _recordViewIfAuthenticated() async {
+    if (!ref.read(authProvider).isLoggedIn) return;
+    await ref.read(growthMutationProvider.notifier).recordView(widget.id);
+  }
+
+  bool _isAuthenticated() {
+    if (ref.read(authProvider).isLoggedIn) return true;
+    _goToLogin();
+    return false;
+  }
+
+  void _goToLogin() {
+    final next = ProductDetailRoute(id: widget.id).location;
+    LoginRoute(next: next).go(context);
+  }
+}
+
+/// The variant of [product] with [id], or null when there is none.
+ProductVariantModel? productVariantWithId(ProductModel? product, String? id) {
+  if (product == null || id == null) return null;
+  for (final variant in product.variants) {
+    if (variant.id == id) return variant;
+  }
+  return null;
+}
+
+/// Product page content: gallery, price, options, quantity, seller,
+/// description and reviews. The screen owns the option and quantity choice.
+@visibleForTesting
+class ProductDetailBody extends ConsumerWidget {
+  const ProductDetailBody({
+    super.key,
+    required this.productId,
+    required this.selectedVariantId,
+    required this.quantity,
+    required this.onVariantSelected,
+    required this.onDecrease,
+    required this.onIncrease,
+    required this.onWriteReview,
+  });
+
+  final String productId;
+  final String? selectedVariantId;
+  final int quantity;
+  final ValueChanged<String> onVariantSelected;
+  final VoidCallback onDecrease;
+  final VoidCallback onIncrease;
+  final VoidCallback onWriteReview;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final item = ref.watch(productDetailProvider(productId)).value;
+    if (item == null) return const SizedBox.shrink();
     final images = item.images.isEmpty ? [item.mainImage] : item.images;
-    final selectedVariant = _selectedVariant(item);
+    final selectedVariant = productVariantWithId(item, selectedVariantId);
     final displayPrice = selectedVariant?.price ?? item.price;
     final displayStock = selectedVariant?.stock ?? item.stock;
     final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
@@ -172,40 +275,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   width: imageWidth,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-                    child: Stack(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(26),
-                          child: AspectRatio(
-                            aspectRatio: 4 / 3,
-                            child: PageView.builder(
-                              itemCount: images.length,
-                              onPageChanged: (value) => setState(() => imagePage = value),
-                              itemBuilder: (_, index) =>
-                                  AppProductImage(image: images[index], semanticLabel: item.name),
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          right: 12,
-                          bottom: 12,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: .6),
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              '${imagePage + 1}/${images.length}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                    child: ProductImageGallery(images: images, semanticLabel: item.name),
                   ),
                 ),
                 SizedBox(
@@ -235,34 +305,34 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            _MetaChip(
+                            ProductMetaChip(
                               icon: Icons.storefront_outlined,
                               label: item.sellerName,
                               onTap: () => SellerProfileRoute(seller: item.sellerId).push<void>(
                                 context,
                               ),
                             ),
-                            _MetaChip(
+                            ProductMetaChip(
                               icon: Icons.inventory_2_outlined,
-                              label: '${tr(ref, 'Stock', 'คงเหลือ')} $displayStock',
+                              label: '${context.l10n.stock} $displayStock',
                             ),
-                            _MetaChip(
+                            ProductMetaChip(
                               icon: Icons.category_outlined,
-                              label: categoryLabel(ref, item.category),
+                              label: categoryLabel(context, item.category),
                               highlighted: true,
                             ),
                             if (item.ratingCount > 0)
-                              _MetaChip(
+                              ProductMetaChip(
                                 icon: Icons.star_rounded,
                                 label:
                                     '${item.ratingAverage.toStringAsFixed(1)} (${item.ratingCount})',
                                 highlighted: true,
                               ),
-                            _MetaChip(
+                            ProductMetaChip(
                               icon: Icons.favorite_outline_rounded,
                               label: '${item.wishlistCount} saved',
                             ),
-                            _MetaChip(
+                            ProductMetaChip(
                               icon: Icons.visibility_outlined,
                               label: '${item.uniqueViewCount} views',
                             ),
@@ -271,7 +341,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         if (item.variants.isNotEmpty) ...[
                           const SizedBox(height: 22),
                           Text(
-                            tr(ref, 'Choose an option', 'เลือกตัวเลือกสินค้า'),
+                            context.l10n.chooseAnOption,
                             style: Theme.of(context)
                                 .textTheme
                                 .titleMedium
@@ -289,10 +359,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                   ),
                                   selected: selectedVariantId == option.id,
                                   onSelected: option.isAvailable
-                                      ? (_) => setState(() {
-                                            selectedVariantId = option.id;
-                                            quantity = 1;
-                                          })
+                                      ? (_) => onVariantSelected(option.id)
                                       : null,
                                 ),
                             ],
@@ -301,11 +368,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             Padding(
                               padding: const EdgeInsets.only(top: 8),
                               child: Text(
-                                tr(
-                                  ref,
-                                  'Select an available option before purchasing.',
-                                  'เลือกตัวเลือกที่พร้อมจำหน่ายก่อนสั่งซื้อ',
-                                ),
+                                context.l10n.selectAnAvailableOptionBeforePurchasing,
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.error,
                                   fontWeight: FontWeight.w700,
@@ -318,8 +381,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                           value: quantity,
                           canDecrease: quantity > 1,
                           canIncrease: quantity < displayStock && quantity < 99,
-                          onDecrease: () => setState(() => quantity--),
-                          onIncrease: () => setState(() => quantity++),
+                          onDecrease: onDecrease,
+                          onIncrease: onIncrease,
                         ),
                         const SizedBox(height: 18),
                         ProductSellerCard(
@@ -333,7 +396,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                tr(ref, 'Description', 'รายละเอียด'),
+                                context.l10n.description,
                                 style: Theme.of(context)
                                     .textTheme
                                     .titleMedium
@@ -342,11 +405,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                               const SizedBox(height: 12),
                               Text(
                                 item.description.trim().isEmpty
-                                    ? tr(
-                                        ref,
-                                        'No product description has been added yet.',
-                                        'ยังไม่มีรายละเอียดสินค้า',
-                                      )
+                                    ? context.l10n.noProductDescriptionHasBeenAdded
                                     : item.description.trim(),
                                 style: const TextStyle(height: 1.55),
                               ),
@@ -356,7 +415,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         const SizedBox(height: 18),
                         ProductReviewsSection(
                           productId: item.id,
-                          onWriteReview: () => _writeReview(item.id),
+                          onWriteReview: onWriteReview,
                         ),
                       ],
                     ),
@@ -369,84 +428,64 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       },
     );
   }
+}
 
-  ProductVariantModel? _selectedVariant(ProductModel? product) {
-    if (product == null || selectedVariantId == null) return null;
-    for (final variant in product.variants) {
-      if (variant.id == selectedVariantId) return variant;
-    }
-    return null;
-  }
+/// Swipeable product photos with a "page of pages" badge.
+@visibleForTesting
+class ProductImageGallery extends StatefulWidget {
+  const ProductImageGallery({super.key, required this.images, required this.semanticLabel});
 
-  Future<void> _addToCart(ProductVariantModel? variant) async {
-    if (!_isAuthenticated()) return;
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await ref.read(cartProvider.notifier).add(
-            widget.id,
-            quantity,
-            variantId: variant?.id,
-          );
-      if (!mounted) return;
-      messenger.showSnackBar(
-        SnackBar(content: Text(tr(ref, 'Added to cart', 'เพิ่มลงตะกร้าแล้ว'))),
-      );
-    } catch (error) {
-      if (!mounted) return;
-      messenger.showSnackBar(
-        SnackBar(content: Text(friendlyError(error))),
-      );
-    }
-  }
+  final List<String> images;
+  final String semanticLabel;
 
-  void _buyNow(ProductVariantModel? variant) {
-    if (!_isAuthenticated()) return;
-    final uri = Uri(
-      path: '/checkout',
-      queryParameters: {
-        'productId': widget.id,
-        'quantity': '$quantity',
-        if (variant != null) 'variantId': variant.id,
-      },
+  @override
+  State<ProductImageGallery> createState() => _ProductImageGalleryState();
+}
+
+class _ProductImageGalleryState extends State<ProductImageGallery> {
+  int page = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final images = widget.images;
+    return Stack(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(26),
+          child: AspectRatio(
+            aspectRatio: 4 / 3,
+            child: PageView.builder(
+              itemCount: images.length,
+              onPageChanged: (value) => setState(() => page = value),
+              itemBuilder: (_, index) =>
+                  AppProductImage(image: images[index], semanticLabel: widget.semanticLabel),
+            ),
+          ),
+        ),
+        Positioned(
+          right: 12,
+          bottom: 12,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: .6),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              '${page + 1}/${images.length}',
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ),
+      ],
     );
-    unawaited(context.push(uri.toString()));
-  }
-
-  Future<void> _writeReview(String productId) async {
-    if (!_isAuthenticated()) return;
-    final draft = await showDialog<_ReviewDraft>(
-      context: context,
-      routeSettings: const RouteSettings(name: 'write-product-review'),
-      builder: (_) => const _ReviewDialog(),
-    );
-    if (draft == null) return;
-    await ref.read(growthMutationProvider.notifier).submitReview(
-          productId,
-          draft.rating,
-          draft.title,
-          draft.body,
-        );
-  }
-
-  Future<void> _recordViewIfAuthenticated() async {
-    if (!ref.read(authProvider).isLoggedIn) return;
-    await ref.read(growthMutationProvider.notifier).recordView(widget.id);
-  }
-
-  bool _isAuthenticated() {
-    if (ref.read(authProvider).isLoggedIn) return true;
-    _goToLogin();
-    return false;
-  }
-
-  void _goToLogin() {
-    final next = ProductDetailRoute(id: widget.id).location;
-    context.go(Uri(path: '/login', queryParameters: {'next': next}).toString());
   }
 }
 
-class _PurchaseBar extends ConsumerWidget {
-  const _PurchaseBar({
+@visibleForTesting
+class ProductPurchaseBar extends ConsumerWidget {
+  const ProductPurchaseBar({
+    super.key,
     required this.enabled,
     required this.needsSelection,
     required this.onAdd,
@@ -485,11 +524,7 @@ class _PurchaseBar extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                  tr(
-                    ref,
-                    'Choose an option to continue',
-                    'เลือกตัวเลือกสินค้าเพื่อดำเนินการต่อ',
-                  ),
+                  context.l10n.chooseAnOptionToContinue,
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.error,
                     fontWeight: FontWeight.w800,
@@ -502,14 +537,14 @@ class _PurchaseBar extends ConsumerWidget {
                   child: OutlinedButton(
                     key: AppWidgetKeys.productAddToCartButton,
                     onPressed: enabled ? onAdd : null,
-                    child: Text(tr(ref, 'Add to Cart', 'เพิ่มลงตะกร้า')),
+                    child: Text(context.l10n.addToCart),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton(
                     onPressed: enabled ? onBuy : null,
-                    child: Text(tr(ref, 'Buy Now', 'ซื้อทันที')),
+                    child: Text(context.l10n.buyNow),
                   ),
                 ),
               ],
@@ -546,9 +581,7 @@ class ProductSellerCard extends ConsumerWidget {
         if (next <= (previous ?? 0)) return;
         final error = ref.read(provider).value?.actionError;
         if (error == null) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(friendlyError(error))),
-        );
+        ref.read(appMessengerProvider).show(context, friendlyError(error));
       },
     );
 
@@ -572,12 +605,12 @@ class ProductSellerCard extends ConsumerWidget {
                 OutlinedButton.icon(
                   onPressed: () => ref.invalidate(provider),
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Retry'),
+                  label: Text(context.l10n.retry),
                 ),
                 FilledButton.tonalIcon(
                   onPressed: () => _viewShop(context),
                   icon: const Icon(Icons.storefront_outlined),
-                  label: const Text('View shop'),
+                  label: Text(context.l10n.viewShop),
                 ),
               ],
             ),
@@ -716,15 +749,13 @@ class ProductSellerCard extends ConsumerWidget {
                 child: OutlinedButton.icon(
                   onPressed: () => _viewShop(context),
                   icon: const Icon(Icons.storefront_outlined),
-                  label: const Text('View shop'),
+                  label: Text(context.l10n.viewShop),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: FilledButton.tonalIcon(
-                  onPressed: data.followInProgress
-                      ? null
-                      : () => _follow(context, ref, provider, loggedIn),
+                  onPressed: data.followInProgress ? null : () => _follow(context, ref, loggedIn),
                   icon: data.followInProgress
                       ? const SizedBox.square(
                           dimension: 16,
@@ -747,20 +778,13 @@ class ProductSellerCard extends ConsumerWidget {
     unawaited(SellerProfileRoute(seller: sellerKey).push<void>(context));
   }
 
-  void _follow(
-    BuildContext context,
-    WidgetRef ref,
-    ProductSellerSummaryProvider provider,
-    bool loggedIn,
-  ) {
+  void _follow(BuildContext context, WidgetRef ref, bool loggedIn) {
     if (!loggedIn) {
       final next = ProductDetailRoute(id: productId).location;
-      context.go(
-        Uri(path: '/login', queryParameters: {'next': next}).toString(),
-      );
+      LoginRoute(next: next).go(context);
       return;
     }
-    unawaited(ref.read(provider.notifier).toggleFollow());
+    unawaited(ref.read(productSellerSummaryProvider(sellerKey).notifier).toggleFollow());
   }
 }
 
@@ -781,27 +805,33 @@ class ProductReviewsSection extends ConsumerWidget {
       authProvider.select((state) => state.isLoggedIn),
     );
     final eligibility = loggedIn ? ref.watch(reviewEligibilityProvider(productId)) : null;
+    final access = reviewAccessOf(
+      loggedIn: loggedIn,
+      checking: eligibility == null || eligibility.isLoading,
+      failed: eligibility?.hasError == true,
+      eligible: eligibility?.value?.eligible == true,
+    );
     return AppInfoPanel(
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr(ref, 'Verified reviews', 'รีวิวจากผู้ซื้อจริง'),
+            context.l10n.verifiedReviews,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 10),
           Align(
             alignment: Alignment.centerRight,
             child: OutlinedButton.icon(
-              onPressed: _reviewAction(context, ref, loggedIn, eligibility),
-              icon: Icon(_reviewActionIcon(loggedIn, eligibility)),
-              label: Text(_reviewActionLabel(loggedIn, eligibility)),
+              onPressed: _reviewAction(context, ref, access),
+              icon: Icon(reviewAccessIcon(access)),
+              label: Text(reviewAccessLabel(context.l10n, access)),
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            _reviewAccessMessage(loggedIn, eligibility),
+            reviewAccessMessage(context.l10n, access),
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -815,11 +845,18 @@ class ProductReviewsSection extends ConsumerWidget {
             ),
             data: (page) {
               if (page.items.isEmpty) {
-                return Text(tr(ref, 'No reviews yet.', 'ยังไม่มีรีวิว'));
+                return Text(context.l10n.noReviewsYet);
               }
               return Column(
                 children: [
-                  for (final review in page.items.take(5)) _ReviewTile(review: review),
+                  for (final review in page.items.take(5))
+                    ProductReviewTile(
+                      customerName: review.customerName,
+                      verifiedPurchase: review.verifiedPurchase,
+                      rating: review.rating,
+                      title: review.title,
+                      body: review.body,
+                    ),
                 ],
               );
             },
@@ -829,78 +866,73 @@ class ProductReviewsSection extends ConsumerWidget {
     );
   }
 
-  VoidCallback? _reviewAction(
-    BuildContext context,
-    WidgetRef ref,
-    bool loggedIn,
-    AsyncValue<ReviewEligibilityModel>? eligibility,
-  ) {
-    if (!loggedIn) {
-      return () {
-        final next = ProductDetailRoute(id: productId).location;
-        context.go(
-          Uri(path: '/login', queryParameters: {'next': next}).toString(),
-        );
-      };
-    }
-    if (eligibility == null || eligibility.isLoading) return null;
-    if (eligibility.hasError) {
-      return () => ref.invalidate(reviewEligibilityProvider(productId));
-    }
-    return eligibility.value?.eligible == true ? onWriteReview : null;
-  }
-
-  IconData _reviewActionIcon(
-    bool loggedIn,
-    AsyncValue<ReviewEligibilityModel>? eligibility,
-  ) {
-    if (!loggedIn) return Icons.login_rounded;
-    if (eligibility?.hasError == true) return Icons.refresh_rounded;
-    if (eligibility?.value?.eligible != true) {
-      return Icons.lock_outline_rounded;
-    }
-    return Icons.rate_review_outlined;
-  }
-
-  String _reviewActionLabel(
-    bool loggedIn,
-    AsyncValue<ReviewEligibilityModel>? eligibility,
-  ) {
-    if (!loggedIn) return 'Sign in to review';
-    if (eligibility == null || eligibility.isLoading) {
-      return 'Checking purchase';
-    }
-    if (eligibility.hasError) return 'Check again';
-    if (eligibility.value?.eligible != true) {
-      return 'Delivered orders only';
-    }
-    return 'Write review';
-  }
-
-  String _reviewAccessMessage(
-    bool loggedIn,
-    AsyncValue<ReviewEligibilityModel>? eligibility,
-  ) {
-    if (!loggedIn) {
-      return 'Sign in and we will verify that this product was delivered to you.';
-    }
-    if (eligibility == null || eligibility.isLoading) {
-      return 'Checking your delivered orders before enabling reviews.';
-    }
-    if (eligibility.hasError) {
-      return 'Review access could not be verified. The form stays locked until the check succeeds.';
-    }
-    if (eligibility.value?.eligible == true) {
-      return 'Your delivered purchase is verified.';
-    }
-    return 'You can review this product after an order containing it is marked delivered.';
+  VoidCallback? _reviewAction(BuildContext context, WidgetRef ref, ReviewAccess access) {
+    return switch (access) {
+      ReviewAccess.signedOut => () {
+          final next = ProductDetailRoute(id: productId).location;
+          LoginRoute(next: next).go(context);
+        },
+      ReviewAccess.checking || ReviewAccess.locked => null,
+      ReviewAccess.failed => () => ref.invalidate(reviewEligibilityProvider(productId)),
+      ReviewAccess.eligible => onWriteReview,
+    };
   }
 }
 
-class _ReviewTile extends StatelessWidget {
-  const _ReviewTile({required this.review});
+/// Whether the signed-in customer may review a product.
+enum ReviewAccess { signedOut, checking, failed, locked, eligible }
 
-  final ReviewModel review;
+ReviewAccess reviewAccessOf({
+  required bool loggedIn,
+  required bool checking,
+  required bool failed,
+  required bool eligible,
+}) {
+  if (!loggedIn) return ReviewAccess.signedOut;
+  if (checking) return ReviewAccess.checking;
+  if (failed) return ReviewAccess.failed;
+  return eligible ? ReviewAccess.eligible : ReviewAccess.locked;
+}
+
+IconData reviewAccessIcon(ReviewAccess access) => switch (access) {
+      ReviewAccess.signedOut => Icons.login_rounded,
+      ReviewAccess.failed => Icons.refresh_rounded,
+      ReviewAccess.checking || ReviewAccess.locked => Icons.lock_outline_rounded,
+      ReviewAccess.eligible => Icons.rate_review_outlined,
+    };
+
+String reviewAccessLabel(AppLocalizations l10n, ReviewAccess access) => switch (access) {
+      ReviewAccess.signedOut => l10n.reviewSignInToReview,
+      ReviewAccess.checking => l10n.reviewCheckingPurchase,
+      ReviewAccess.failed => l10n.reviewCheckAgain,
+      ReviewAccess.locked => l10n.reviewDeliveredOrdersOnly,
+      ReviewAccess.eligible => l10n.reviewWriteReview,
+    };
+
+String reviewAccessMessage(AppLocalizations l10n, ReviewAccess access) => switch (access) {
+      ReviewAccess.signedOut => l10n.reviewAccessSignedOut,
+      ReviewAccess.checking => l10n.reviewAccessChecking,
+      ReviewAccess.failed => l10n.reviewAccessFailed,
+      ReviewAccess.eligible => l10n.reviewAccessEligible,
+      ReviewAccess.locked => l10n.reviewAccessLocked,
+    };
+
+@visibleForTesting
+class ProductReviewTile extends StatelessWidget {
+  const ProductReviewTile({
+    super.key,
+    required this.customerName,
+    required this.verifiedPurchase,
+    required this.rating,
+    required this.title,
+    required this.body,
+  });
+
+  final String customerName;
+  final bool verifiedPurchase;
+  final int rating;
+  final String title;
+  final String body;
 
   @override
   Widget build(BuildContext context) {
@@ -913,14 +945,14 @@ class _ReviewTile extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  review.customerName,
+                  customerName,
                   style: const TextStyle(fontWeight: FontWeight.w900),
                 ),
               ),
-              if (review.verifiedPurchase)
-                const Chip(
-                  avatar: Icon(Icons.verified_rounded, size: 16),
-                  label: Text('Verified'),
+              if (verifiedPurchase)
+                Chip(
+                  avatar: const Icon(Icons.verified_rounded, size: 16),
+                  label: Text(context.l10n.verifiedPurchase),
                 ),
             ],
           ),
@@ -928,22 +960,22 @@ class _ReviewTile extends StatelessWidget {
             children: List.generate(
               5,
               (index) => Icon(
-                index < review.rating ? Icons.star_rounded : Icons.star_border_rounded,
+                index < rating ? Icons.star_rounded : Icons.star_border_rounded,
                 size: 18,
                 color: Theme.of(context).colorScheme.primary,
               ),
             ),
           ),
-          if (review.title.isNotEmpty) ...[
+          if (title.isNotEmpty) ...[
             const SizedBox(height: 5),
             Text(
-              review.title,
+              title,
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
           ],
-          if (review.body.isNotEmpty) ...[
+          if (body.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(review.body),
+            Text(body),
           ],
           const Divider(height: 24),
         ],
@@ -952,8 +984,10 @@ class _ReviewTile extends StatelessWidget {
   }
 }
 
-class _MetaChip extends StatelessWidget {
-  const _MetaChip({
+@visibleForTesting
+class ProductMetaChip extends StatelessWidget {
+  const ProductMetaChip({
+    super.key,
     required this.icon,
     required this.label,
     this.highlighted = false,
@@ -1067,14 +1101,15 @@ class _ReviewDraft {
   final String body;
 }
 
-class _ReviewDialog extends StatefulWidget {
-  const _ReviewDialog();
+@visibleForTesting
+class ProductReviewDialog extends StatefulWidget {
+  const ProductReviewDialog({super.key});
 
   @override
-  State<_ReviewDialog> createState() => _ReviewDialogState();
+  State<ProductReviewDialog> createState() => _ProductReviewDialogState();
 }
 
-class _ReviewDialogState extends State<_ReviewDialog> {
+class _ProductReviewDialogState extends State<ProductReviewDialog> {
   final formKey = GlobalKey<FormState>();
   final title = TextEditingController();
   final body = TextEditingController();
@@ -1090,7 +1125,7 @@ class _ReviewDialogState extends State<_ReviewDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Write a review'),
+      title: Text(context.l10n.writeAReview),
       content: SizedBox(
         width: 480,
         child: Form(
@@ -1137,7 +1172,7 @@ class _ReviewDialogState extends State<_ReviewDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: () {
@@ -1147,7 +1182,7 @@ class _ReviewDialogState extends State<_ReviewDialog> {
               _ReviewDraft(rating, title.text.trim(), body.text.trim()),
             );
           },
-          child: const Text('Submit'),
+          child: Text(context.l10n.submit),
         ),
       ],
     );

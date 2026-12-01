@@ -1,7 +1,6 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/router/app_router.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
@@ -35,7 +34,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final confirm = TextEditingController();
   final picker = ImagePicker();
   String gender = 'Other';
-  String profileImage = '';
+  // The picked photo is uploaded after the account exists; until then it is
+  // only previewed.
+  Uint8List? profilePhoto;
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   bool _acceptedPrivacy = false;
@@ -60,8 +61,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final loading = ref.watch(authProvider).loading;
     return Scaffold(
       appBar: AppBar(
-        leading: const AppBackButton(fallback: '/login'),
-        title: Text(tr(ref, 'Create Account', 'สร้างบัญชี')),
+        leading: AppBackButton(onNothingToPop: () => const LoginRoute().go(context)),
+        title: Text(context.l10n.createAccount),
       ),
       body: SafeArea(
         child: Center(
@@ -107,16 +108,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  tr(ref, 'Buyer account', 'บัญชีผู้ซื้อ'),
+                                  context.l10n.buyerAccount,
                                   style: theme.textTheme.headlineSmall,
                                 ),
                                 AppSpace.gapXs,
                                 Text(
-                                  tr(
-                                    ref,
-                                    'Create your shopping profile.',
-                                    'สร้างโปรไฟล์สำหรับการซื้อสินค้า',
-                                  ),
+                                  context.l10n.createYourShoppingProfile,
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     color: colors.onSurfaceVariant,
                                   ),
@@ -132,9 +129,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _SectionTitle(
+                          RegisterSectionTitle(
                             icon: Icons.badge_outlined,
-                            title: tr(ref, 'Personal details', 'ข้อมูลส่วนตัว'),
+                            title: context.l10n.personalDetails,
                           ),
                           AppSpace.gapMd,
                           Row(
@@ -143,21 +140,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 radius: 36,
                                 backgroundColor: colors.primary.withValues(alpha: .10),
                                 child: ClipOval(
-                                  child: profileImage.isEmpty
+                                  child: profilePhoto == null
                                       ? Icon(
                                           Icons.person_outline_rounded,
                                           color: colors.primary,
                                           size: 34,
                                         )
-                                      : AppProductImage(
-                                          image: profileImage,
+                                      : Image.memory(
+                                          profilePhoto!,
                                           width: 72,
                                           height: 72,
-                                          semanticLabel: tr(
-                                            ref,
-                                            'Profile photo',
-                                            'รูปโปรไฟล์',
-                                          ),
+                                          fit: BoxFit.cover,
+                                          semanticLabel: context.l10n.profilePhoto,
                                         ),
                                 ),
                               ),
@@ -167,7 +161,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      tr(ref, 'Profile photo', 'รูปโปรไฟล์'),
+                                      context.l10n.profilePhoto,
                                       style: theme.textTheme.titleSmall,
                                     ),
                                     AppSpace.gapSm,
@@ -181,7 +175,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                           ),
                                           icon: const Icon(Icons.photo_outlined),
                                           label: Text(
-                                            tr(ref, 'Gallery', 'แกลเลอรี'),
+                                            context.l10n.gallery,
                                           ),
                                         ),
                                         OutlinedButton.icon(
@@ -191,7 +185,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                           icon: const Icon(
                                             Icons.photo_camera_outlined,
                                           ),
-                                          label: Text(tr(ref, 'Camera', 'กล้อง')),
+                                          label: Text(context.l10n.camera),
                                         ),
                                       ],
                                     ),
@@ -207,12 +201,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             textCapitalization: TextCapitalization.words,
                             autofillHints: const [AutofillHints.givenName],
                             decoration: InputDecoration(
-                              labelText: tr(ref, 'Name', 'ชื่อ'),
+                              labelText: context.l10n.name,
                               prefixIcon: const Icon(Icons.person_outline_rounded),
                             ),
                             validator: (value) => _requiredField(
                               value,
-                              tr(ref, 'Required', 'จำเป็นต้องกรอก'),
+                              context.l10n.required,
                             ),
                           ),
                           AppSpace.gapMd,
@@ -222,12 +216,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             textCapitalization: TextCapitalization.words,
                             autofillHints: const [AutofillHints.familyName],
                             decoration: InputDecoration(
-                              labelText: tr(ref, 'Lastname', 'นามสกุล'),
+                              labelText: context.l10n.lastname,
                               prefixIcon: const Icon(Icons.person_search_outlined),
                             ),
                             validator: (value) => _requiredField(
                               value,
-                              tr(ref, 'Required', 'จำเป็นต้องกรอก'),
+                              context.l10n.required,
                             ),
                           ),
                           AppSpace.gapMd,
@@ -245,15 +239,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                     LengthLimitingTextInputFormatter(3),
                                   ],
                                   decoration: InputDecoration(
-                                    labelText: tr(ref, 'Age', 'อายุ'),
+                                    labelText: context.l10n.age,
                                     prefixIcon: const Icon(Icons.cake_outlined),
                                   ),
                                   validator: (v) => (int.tryParse(v ?? '') ?? 0) < 18
-                                      ? tr(
-                                          ref,
-                                          'Must be at least 18',
-                                          'ต้องมีอายุอย่างน้อย 18 ปี',
-                                        )
+                                      ? context.l10n.mustBeAtLeast18
                                       : null,
                                 ),
                               ),
@@ -264,14 +254,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   initialValue: gender,
                                   isExpanded: true,
                                   decoration: InputDecoration(
-                                    labelText: tr(ref, 'Gender', 'เพศ'),
+                                    labelText: context.l10n.gender,
                                     prefixIcon: const Icon(Icons.wc_outlined),
                                   ),
                                   items: const ['Female', 'Male', 'Other']
                                       .map(
                                         (value) => DropdownMenuItem(
                                           value: value,
-                                          child: Text(genderLabel(ref, value)),
+                                          child: Text(genderLabel(context, value)),
                                         ),
                                       )
                                       .toList(),
@@ -289,16 +279,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               AutofillHints.fullStreetAddress,
                             ],
                             decoration: InputDecoration(
-                              labelText: tr(
-                                ref,
-                                'Delivery address',
-                                'ที่อยู่จัดส่ง',
-                              ),
+                              labelText: context.l10n.deliveryAddress,
                               prefixIcon: const Icon(Icons.location_on_outlined),
                             ),
                             validator: (value) => _requiredField(
                               value,
-                              tr(ref, 'Required', 'จำเป็นต้องกรอก'),
+                              context.l10n.required,
                             ),
                           ),
                         ],
@@ -309,9 +295,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _SectionTitle(
+                          RegisterSectionTitle(
                             icon: Icons.lock_outline_rounded,
-                            title: tr(ref, 'Sign-in details', 'ข้อมูลเข้าสู่ระบบ'),
+                            title: context.l10n.signInDetails,
                           ),
                           AppSpace.gapMd,
                           TextFormField(
@@ -320,16 +306,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             keyboardType: TextInputType.emailAddress,
                             autofillHints: const [AutofillHints.email],
                             decoration: InputDecoration(
-                              labelText: tr(ref, 'Email', 'อีเมล'),
+                              labelText: context.l10n.email,
                               prefixIcon: const Icon(Icons.mail_outline_rounded),
                             ),
-                            validator: (v) => (v ?? '').contains('@')
-                                ? null
-                                : tr(
-                                    ref,
-                                    'Valid email required',
-                                    'กรุณากรอกอีเมลให้ถูกต้อง',
-                                  ),
+                            validator: (v) =>
+                                (v ?? '').contains('@') ? null : context.l10n.validEmailRequired,
                           ),
                           AppSpace.gapMd,
                           TextFormField(
@@ -338,12 +319,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             obscureText: _obscurePassword,
                             autofillHints: const [AutofillHints.newPassword],
                             decoration: InputDecoration(
-                              labelText: tr(ref, 'Password', 'รหัสผ่าน'),
+                              labelText: context.l10n.password,
                               helperText: context.l10n.passwordPolicyHint,
                               helperMaxLines: 3,
                               errorMaxLines: 3,
                               prefixIcon: const Icon(Icons.password_rounded),
-                              suffixIcon: _ObscureToggle(
+                              suffixIcon: RegisterObscureToggle(
                                 obscured: _obscurePassword,
                                 onPressed: () => setState(
                                   () => _obscurePassword = !_obscurePassword,
@@ -360,26 +341,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             obscureText: _obscureConfirm,
                             autofillHints: const [AutofillHints.newPassword],
                             decoration: InputDecoration(
-                              labelText: tr(
-                                ref,
-                                'Confirm Password',
-                                'ยืนยันรหัสผ่าน',
-                              ),
+                              labelText: context.l10n.confirmPassword,
                               prefixIcon: const Icon(Icons.verified_user_outlined),
-                              suffixIcon: _ObscureToggle(
+                              suffixIcon: RegisterObscureToggle(
                                 obscured: _obscureConfirm,
                                 onPressed: () => setState(
                                   () => _obscureConfirm = !_obscureConfirm,
                                 ),
                               ),
                             ),
-                            validator: (v) => v == password.text
-                                ? null
-                                : tr(
-                                    ref,
-                                    'Passwords must match',
-                                    'รหัสผ่านต้องตรงกัน',
-                                  ),
+                            validator: (v) =>
+                                v == password.text ? null : context.l10n.passwordsMustMatch,
                           ),
                         ],
                       ),
@@ -438,20 +410,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             )
                           : const Icon(Icons.arrow_forward_rounded),
                       label: Text(
-                        loading
-                            ? tr(ref, 'Creating...', 'กำลังสร้างบัญชี...')
-                            : tr(ref, 'Create account', 'สร้างบัญชี'),
+                        loading ? context.l10n.creating : context.l10n.createAccountButton,
                       ),
                     ),
                     AppSpace.gapSm,
                     TextButton(
-                      onPressed: () => context.go('/login'),
+                      onPressed: () => const LoginRoute().go(context),
                       child: Text(
-                        tr(
-                          ref,
-                          'Already have an account? Login',
-                          'มีบัญชีอยู่แล้ว? เข้าสู่ระบบ',
-                        ),
+                        context.l10n.alreadyHaveAnAccountLogin,
                       ),
                     ),
                   ],
@@ -465,39 +431,32 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   Future<void> submit() async {
+    final context = this.context;
     if (!formKey.currentState!.validate()) return;
     try {
-      await ref.read(authProvider.notifier).register({
-        'name': name.text.trim(),
-        'lastname': lastname.text.trim(),
-        'age': int.parse(age.text),
-        'gender': gender,
-        'address': address.text.trim(),
-        'profile_image': profileImage,
-        'email': email.text.trim(),
-        'password': password.text,
-        'confirm_password': confirm.text,
-        'accept_privacy_policy': _acceptedPrivacy,
-        'privacy_policy_version': privacyPolicyVersion,
-        'marketing_opt_in': _marketingOptIn,
-      });
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              tr(
-                ref,
-                'Account created. You are signed in.',
-                'สร้างบัญชีแล้ว เข้าสู่ระบบเรียบร้อย',
-              ),
-            ),
-          ),
-        );
+      await ref.read(authProvider.notifier).register(
+        {
+          'name': name.text.trim(),
+          'lastname': lastname.text.trim(),
+          'age': int.parse(age.text),
+          'gender': gender,
+          'address': address.text.trim(),
+          'email': email.text.trim(),
+          'password': password.text,
+          'confirm_password': confirm.text,
+          'accept_privacy_policy': _acceptedPrivacy,
+          'privacy_policy_version': privacyPolicyVersion,
+          'marketing_opt_in': _marketingOptIn,
+        },
+        profilePhoto: profilePhoto,
+      );
+      if (context.mounted) {
+        ref.read(appMessengerProvider).show(context, context.l10n.accountCreatedYouAreSignedIn);
         final next = GoRouterState.of(context).uri.queryParameters['next'];
-        context.go(postLoginLocation(next));
+        continueAfterSignIn(context, next);
       }
     } on DioException catch (e) {
-      if (mounted) {
+      if (context.mounted) {
         final responseData = e.response?.data;
         final responseError =
             responseData is Map<String, dynamic> ? responseData['error'] as Object? : null;
@@ -508,31 +467,27 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           context,
           policyOutdated
               ? context.l10n.privacyPolicyOutdated
-              : responseError?.toString() ?? tr(ref, 'Registration failed', 'สมัครสมาชิกไม่สำเร็จ'),
+              : responseError?.toString() ?? context.l10n.registrationFailed,
         );
       }
     }
   }
 
   Future<void> pickProfileImage(ImageSource source) async {
+    final context = this.context;
     if (!await ensureImagePermission(context, source)) return;
     final picked = await picker.pickImage(source: source, imageQuality: 78, maxWidth: 800);
     if (picked == null) return;
     final bytes = await picked.readAsBytes();
-    if (!mounted) return;
-    setState(() {
-      profileImage = profileImageDataUri(bytes);
-    });
+    if (!context.mounted) return;
+    setState(() => profilePhoto = bytes);
   }
 }
 
-String profileImageDataUri(List<int> bytes) {
-  return 'data:image/jpeg;base64,${base64Encode(bytes)}';
-}
-
 /// Show/hide toggle for password fields.
-class _ObscureToggle extends StatelessWidget {
-  const _ObscureToggle({required this.obscured, required this.onPressed});
+@visibleForTesting
+class RegisterObscureToggle extends StatelessWidget {
+  const RegisterObscureToggle({super.key, required this.obscured, required this.onPressed});
 
   final bool obscured;
   final VoidCallback onPressed;
@@ -549,8 +504,9 @@ class _ObscureToggle extends StatelessWidget {
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.icon, required this.title});
+@visibleForTesting
+class RegisterSectionTitle extends StatelessWidget {
+  const RegisterSectionTitle({super.key, required this.icon, required this.title});
 
   final IconData icon;
   final String title;
@@ -586,5 +542,7 @@ String? _requiredField(String? value, [String message = 'Required']) {
 }
 
 void _showError(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  ProviderScope.containerOf(context, listen: false)
+      .read(appMessengerProvider)
+      .show(context, message);
 }

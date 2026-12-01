@@ -1,15 +1,17 @@
 import 'dart:async';
 import 'dart:developer';
+import 'dart:typed_data';
 
+import 'package:ecommerce_frontend/core/media/image_upload.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
+import 'package:ecommerce_frontend/core/storage/session_token_datasource.dart';
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
 import 'package:ecommerce_frontend/core/utils/jwt.dart';
 import 'package:ecommerce_frontend/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/auth/domain/repositories/auth_repository.dart';
 import 'package:ecommerce_frontend/features/auth/domain/usecases/auth_usecases.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'auth_provider.g.dart';
@@ -78,7 +80,7 @@ class Unauthenticated extends AuthState {
 @Riverpod(keepAlive: true)
 class Auth extends _$Auth {
   AuthRepository get _repository => ref.read(authRepositoryProvider);
-  FlutterSecureStorage get _storage => ref.read(secureStorageProvider);
+  SessionTokenDatasource get _tokens => ref.read(sessionTokenDatasourceProvider);
 
   // Use cases wrap the repository so this view model stays a thin coordinator
   // of state transitions rather than a home for business flow.
@@ -101,16 +103,12 @@ class Auth extends _$Auth {
   /// result while the state is still [AuthInitial] so an explicit login that
   /// finishes first is never overwritten.
   Future<void> _bootstrap() async {
-    final storage = _storage;
+    final tokens = _tokens;
     final getCurrentUser = _getCurrentUser;
-    final token = await storage.read(key: StorageKeys.token);
-    final refreshToken = await storage.read(key: StorageKeys.refreshToken);
-    final storedMessage = await storage.read(key: StorageKeys.authMessage);
+    final token = await tokens.readToken();
+    final refreshToken = await tokens.readRefreshToken();
+    final storedMessage = await tokens.takeAuthMessage();
     if (!ref.mounted) return;
-    if (storedMessage != null) {
-      await storage.delete(key: StorageKeys.authMessage);
-      if (!ref.mounted) return;
-    }
     if (token == null) {
       _finishBootstrap(Unauthenticated(message: storedMessage));
       return;
@@ -120,8 +118,7 @@ class Auth extends _$Auth {
     // via the network interceptor.
     final hasRefresh = refreshToken != null && refreshToken.isNotEmpty;
     if (isJwtExpired(token) && !hasRefresh) {
-      await storage.delete(key: StorageKeys.token);
-      await storage.delete(key: StorageKeys.refreshToken);
+      await tokens.clearTokens();
       if (!ref.mounted) return;
       _finishBootstrap(
         const Unauthenticated(
@@ -137,8 +134,7 @@ class Auth extends _$Auth {
     } on Exception catch (error) {
       if (!ref.mounted) return;
       log('Auth bootstrap failed', name: 'auth', error: error);
-      await storage.delete(key: StorageKeys.token);
-      await storage.delete(key: StorageKeys.refreshToken);
+      await tokens.clearTokens();
       if (!ref.mounted) return;
       _finishBootstrap(
         const Unauthenticated(
@@ -153,17 +149,10 @@ class Auth extends _$Auth {
     if (state is AuthInitial) state = result;
   }
 
-  Future<void> _persistTokens(String token, String refreshToken) async {
-    await _storage.write(key: StorageKeys.token, value: token);
-    if (refreshToken.isNotEmpty) {
-      await _storage.write(key: StorageKeys.refreshToken, value: refreshToken);
-    }
-  }
+  Future<void> _persistTokens(String token, String refreshToken) =>
+      _tokens.saveTokens(token, refreshToken: refreshToken);
 
-  Future<void> _clearTokens() async {
-    await _storage.delete(key: StorageKeys.token);
-    await _storage.delete(key: StorageKeys.refreshToken);
-  }
+  Future<void> _clearTokens() => _tokens.clearTokens();
 
   Future<void> login(String email, String password) async {
     final previous = state;
@@ -185,7 +174,10 @@ class Auth extends _$Auth {
     }
   }
 
-  Future<void> register(Map<String, dynamic> body) async {
+  /// Creates the account and signs in. A [profilePhoto] is uploaded once the
+  /// session exists; the account is kept even if that upload fails, and the
+  /// photo can be added from the profile later.
+  Future<void> register(Map<String, dynamic> body, {Uint8List? profilePhoto}) async {
     final previous = state;
     state = const Authenticating();
     try {
@@ -195,7 +187,18 @@ class Auth extends _$Auth {
         body['password'].toString(),
       );
       await _persistTokens(result.token, result.refreshToken);
-      state = Authenticated(result.user);
+      var user = result.user;
+      if (profilePhoto != null) {
+        try {
+          await ref
+              .read(imageUploadRepositoryProvider)
+              .uploadProfileImage(profilePhoto, 'profile.jpg');
+          user = await _getCurrentUser();
+        } on Exception catch (error) {
+          log('Profile photo upload after registration failed: $error', name: 'auth');
+        }
+      }
+      state = Authenticated(user);
       ref.read(sessionEpochProvider.notifier).advance();
       unawaited(
         AnalyticsLog.event(
@@ -261,7 +264,7 @@ class Auth extends _$Auth {
   }
 
   Future<void> logout({String? message}) async {
-    final refreshToken = await _storage.read(key: StorageKeys.refreshToken);
+    final refreshToken = await _tokens.readRefreshToken();
     if (refreshToken != null && refreshToken.isNotEmpty) {
       try {
         await _repository.logout(refreshToken);

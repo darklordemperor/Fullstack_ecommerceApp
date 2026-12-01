@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/constants/api_constants.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/core/storage/session_token_datasource.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/checkout/presentation/providers/checkout_flow_provider.dart';
 import 'package:ecommerce_frontend/features/privacy/domain/entities/consent_state.dart';
@@ -36,7 +37,7 @@ void main() {
       const thai = language == 'th';
       String text(String en, String th) => thai ? th : en;
       const storage = FlutterSecureStorage();
-      final settings = SharedPreferencesAppSettingsRepository();
+      final settings = AppSettingsLocalDatasource();
       final previousSettings = await settings.load();
       // Keep the define explicit: analysis without E2E_LANGUAGE sees the default.
       // ignore: avoid_redundant_argument_values
@@ -49,7 +50,7 @@ void main() {
       final api = Dio(BaseOptions(baseUrl: ApiConstants.baseUrl));
       addTearDown(api.close);
       final sellerLogin = apiPayload<Map<String, dynamic>>(
-        await api.post<dynamic>(
+        await api.post<Object?>(
           '/auth/login',
           data: {'email': 'seller@example.com', 'password': 'abc12345'},
         ),
@@ -68,7 +69,7 @@ void main() {
             'images': <String>[],
           };
       final product = apiPayload<Map<String, dynamic>>(
-        await api.post<dynamic>(
+        await api.post<Object?>(
           '/products',
           data: productBody(3),
           options: seller,
@@ -76,7 +77,7 @@ void main() {
       );
       final productId = product['id'] as String;
       addTearDown(() async {
-        await api.delete<dynamic>('/products/$productId', options: seller);
+        await api.delete<Object?>('/products/$productId', options: seller);
       });
       await tester.pumpWidget(const ProviderScope(child: ShopApp()));
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
@@ -124,7 +125,7 @@ void main() {
       final token = await storage.read(key: StorageKeys.token);
       expect(token, isNotNull);
       api.options.headers['Authorization'] = 'Bearer ${token as String}';
-      final me = apiPayload<Map<String, dynamic>>(await api.get<dynamic>('/users/me'));
+      final me = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/users/me'));
       expect(me['email'], email);
       final consents = (me['consents'] as List<dynamic>? ?? const [])
           .map((item) => Map<String, dynamic>.from(item as Map))
@@ -178,7 +179,13 @@ void main() {
       await tester.pumpAndSettle();
 
       // Simulate stock changing after the customer opened the cart.
-      await api.put<dynamic>('/products/$productId', data: productBody(1), options: seller);
+      await api.put<Object?>('/products/$productId', data: productBody(1), options: seller);
+      // Placing the order waits for the shipping quote.
+      await ShoppingTest.waitUntil(
+        tester,
+        () => tester.widget<FilledButton>(placeOrder).onPressed != null,
+        'shipping quote',
+      );
       await tester.tap(placeOrder);
       final container = ProviderScope.containerOf(tester.element(placeOrder));
       await ShoppingTest.waitUntil(
@@ -191,7 +198,7 @@ void main() {
         () => tester.widget<FilledButton>(placeOrder).onPressed != null,
         'checkout failure recovery',
       );
-      expect(apiPayload<List<dynamic>?>(await api.get<dynamic>('/orders')), anyOf(isNull, isEmpty));
+      expect(apiPayload<List<dynamic>?>(await api.get<Object?>('/orders')), anyOf(isNull, isEmpty));
       await ShoppingTest.waitFor(
         tester,
         find.textContaining(
@@ -203,11 +210,11 @@ void main() {
       );
       await ShoppingTest.waitCartQuantity(tester, api, 2);
       final rejectedProduct =
-          apiPayload<Map<String, dynamic>>(await api.get<dynamic>('/products/$productId'));
+          apiPayload<Map<String, dynamic>>(await api.get<Object?>('/products/$productId'));
       expect(rejectedProduct['stock'], 1);
       debugPrint('E2E: stock rejection created no orders and preserved cart');
 
-      await api.put<dynamic>('/products/$productId', data: productBody(3), options: seller);
+      await api.put<Object?>('/products/$productId', data: productBody(3), options: seller);
       await tester.tap(placeOrder);
       await ShoppingTest.waitFor(tester, find.text(text('Order Details', 'รายละเอียดคำสั่งซื้อ')));
       expect(
@@ -220,7 +227,7 @@ void main() {
         findsNothing,
       );
       await ShoppingTest.waitFor(tester, find.byType(RefreshIndicator));
-      final orders = apiPayload<List<dynamic>>(await api.get<dynamic>('/orders'));
+      final orders = apiPayload<List<dynamic>>(await api.get<Object?>('/orders'));
       expect(orders, hasLength(1));
       final order = Map<String, dynamic>.from(orders.single as Map);
       expect(order['payment_status'], 'paid');
@@ -228,14 +235,14 @@ void main() {
       expect(order['total_satang'], 258000);
       final orderId = order['id'] as String;
       await ShoppingTest.reveal(tester, find.byKey(AppWidgetKeys.orderLine(orderId, 0)));
-      final detail = apiPayload<Map<String, dynamic>>(await api.get<dynamic>('/orders/$orderId'));
+      final detail = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/orders/$orderId'));
       final items = detail['items'] as List<dynamic>;
       expect((items.single as Map)['quantity'], 2);
       expect((items.single as Map)['product_id'], productId);
       final finalProduct =
-          apiPayload<Map<String, dynamic>>(await api.get<dynamic>('/products/$productId'));
+          apiPayload<Map<String, dynamic>>(await api.get<Object?>('/products/$productId'));
       expect(finalProduct['stock'], 1);
-      final cart = apiPayload<Map<String, dynamic>>(await api.get<dynamic>('/cart'));
+      final cart = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/cart'));
       expect(cart['items'], anyOf(isNull, isEmpty));
       await ShoppingTest.screenshot(binding, 'paid-order');
       debugPrint('E2E: one paid order, exact total/items, stock 1 and empty cart verified');
@@ -351,7 +358,7 @@ abstract final class ShoppingTest {
   static Future<void> waitCartQuantity(WidgetTester tester, Dio api, int expected) async {
     for (var attempt = 0; attempt < 100; attempt++) {
       await tester.pump(const Duration(milliseconds: 100));
-      final cart = apiPayload<Map<String, dynamic>>(await api.get<dynamic>('/cart'));
+      final cart = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/cart'));
       final items = cart['items'] as List<dynamic>;
       if (items.length == 1 && (items.single as Map)['quantity'] == expected) {
         expect(tester.takeException(), isNull);

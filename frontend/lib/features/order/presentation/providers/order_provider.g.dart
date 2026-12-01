@@ -50,11 +50,21 @@ final class OrderRepositoryProvider
 
 String _$orderRepositoryHash() => r'b1d8d98cae14777b4529bc087dd7eaba6fbbeb45';
 
+/// The customer's orders, a page at a time. While a loaded order is still
+/// active the loaded pages are re-fetched every 12 seconds, so status changes
+/// show without collapsing the list back to its first page.
+
 @ProviderFor(CustomerOrders)
 final customerOrdersProvider = CustomerOrdersProvider._();
 
+/// The customer's orders, a page at a time. While a loaded order is still
+/// active the loaded pages are re-fetched every 12 seconds, so status changes
+/// show without collapsing the list back to its first page.
 final class CustomerOrdersProvider
-    extends $AsyncNotifierProvider<CustomerOrders, List<OrderModel>> {
+    extends $AsyncNotifierProvider<CustomerOrders, PagedList<OrderModel>> {
+  /// The customer's orders, a page at a time. While a loaded order is still
+  /// active the loaded pages are re-fetched every 12 seconds, so status changes
+  /// show without collapsing the list back to its first page.
   CustomerOrdersProvider._()
       : super(
           from: null,
@@ -74,17 +84,21 @@ final class CustomerOrdersProvider
   CustomerOrders create() => CustomerOrders();
 }
 
-String _$customerOrdersHash() => r'b44cdf4d1987fbc5f9c423d8531b9a658f7c6d87';
+String _$customerOrdersHash() => r'00e73114b33c19948917fee4498990eb591306fb';
 
-abstract class _$CustomerOrders extends $AsyncNotifier<List<OrderModel>> {
-  FutureOr<List<OrderModel>> build();
+/// The customer's orders, a page at a time. While a loaded order is still
+/// active the loaded pages are re-fetched every 12 seconds, so status changes
+/// show without collapsing the list back to its first page.
+
+abstract class _$CustomerOrders extends $AsyncNotifier<PagedList<OrderModel>> {
+  FutureOr<PagedList<OrderModel>> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<List<OrderModel>>, List<OrderModel>>;
+    final ref = this.ref as $Ref<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>;
     final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<List<OrderModel>>, List<OrderModel>>,
-        AsyncValue<List<OrderModel>>,
+        AnyNotifier<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>,
+        AsyncValue<PagedList<OrderModel>>,
         Object?,
         Object?>;
     return element.handleCreate(ref, build);
@@ -307,7 +321,7 @@ final class UnpaidOrderActionsProvider
   }
 }
 
-String _$unpaidOrderActionsHash() => r'fc21af8793a1ac8611fafe61545c746a37ef239d';
+String _$unpaidOrderActionsHash() => r'f19a10ea694973833e426ba065102d625a59e4b4';
 
 /// Pay-again and cancel for one unpaid order. Both act on every order of the
 /// checkout that created it. The running action disables both buttons;

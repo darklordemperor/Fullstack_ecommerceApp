@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/inventory_movement.dart';
@@ -9,8 +10,10 @@ import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profil
 abstract interface class SellerRepository {
   Future<Map<String, dynamic>> stats();
   Future<SellerAnalyticsModel> analytics();
-  Future<List<ProductModel>> products();
-  Future<List<OrderModel>> orders();
+
+  /// One page (1-based) of the seller's products or orders, newest first.
+  Future<PagedList<ProductModel>> products({int page = 1});
+  Future<PagedList<OrderModel>> orders({int page = 1});
   Future<List<SellerCouponModel>> coupons();
   Future<InventoryMovementPage> inventoryMovements({int page = 1, int limit = 50});
   Future<SellerProfileModel> profile();

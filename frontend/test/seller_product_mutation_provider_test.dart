@@ -6,6 +6,7 @@ import 'package:ecommerce_frontend/features/seller/presentation/providers/seller
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/paged_fakes.dart';
 
 void main() {
   test('seller product save owns create and update mutations', () async {
@@ -17,7 +18,7 @@ void main() {
         sellerAnalyticsProvider.overrideWith(
           (ref) async => _emptyAnalytics,
         ),
-        sellerProductsProvider.overrideWith((ref) async => const []),
+        sellerProductsProvider.overrideWith(() => FixedSellerProducts(const [])),
       ],
     );
     addTearDown(container.dispose);
@@ -54,7 +55,7 @@ void main() {
         sellerAnalyticsProvider.overrideWith(
           (ref) async => _emptyAnalytics,
         ),
-        sellerProductsProvider.overrideWith((ref) async => const []),
+        sellerProductsProvider.overrideWith(() => FixedSellerProducts(const [])),
       ],
     );
     addTearDown(container.dispose);

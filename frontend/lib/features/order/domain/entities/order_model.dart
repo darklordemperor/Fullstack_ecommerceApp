@@ -37,6 +37,7 @@ class OrderModel {
     required this.totalSatang,
     this.subtotalSatang = 0,
     this.discountSatang = 0,
+    this.shippingCostSatang = 0,
     this.couponCode = '',
     required this.status,
     required this.paymentStatus,
@@ -47,6 +48,12 @@ class OrderModel {
     required this.createdAt,
     this.trackingCarrier,
     this.trackingNumber,
+    this.paidAt,
+    this.processingAt,
+    this.shippedAt,
+    this.deliveredAt,
+    this.cancelledAt,
+    this.refundedAt,
   });
 
   final String id;
@@ -57,6 +64,9 @@ class OrderModel {
   final int totalSatang;
   final int subtotalSatang;
   final int discountSatang;
+
+  /// The shop's delivery fee, included in [totalSatang].
+  final int shippingCostSatang;
   final String couponCode;
   final String status;
   final String paymentStatus;
@@ -71,11 +81,20 @@ class OrderModel {
   final String? trackingNumber;
   final DateTime createdAt;
 
+  /// Status times for the timeline; null when not reached or when the order
+  /// predates their recording.
+  final DateTime? paidAt;
+  final DateTime? processingAt;
+  final DateTime? shippedAt;
+  final DateTime? deliveredAt;
+  final DateTime? cancelledAt;
+  final DateTime? refundedAt;
+
   factory OrderModel.fromJson(Map<String, dynamic> json) {
     final rawItems = json['items'] as List<dynamic>? ?? const [];
     final shipping = json['shipping_address'] is Map
         ? Map<String, dynamic>.from(json['shipping_address'] as Map)
-        : const <String, dynamic>{};
+        : const <String, Object?>{};
     return OrderModel(
       id: json['id'] as String,
       customerName: json['customer_name'] as String? ?? '',
@@ -89,6 +108,7 @@ class OrderModel {
       totalSatang: json['total_satang'] as int? ?? (((json['total'] as num?) ?? 0) * 100).round(),
       subtotalSatang: json['subtotal_satang'] as int? ?? 0,
       discountSatang: json['discount_satang'] as int? ?? 0,
+      shippingCostSatang: (json['shipping_cost_satang'] as num? ?? 0).toInt(),
       couponCode: json['coupon_code'] as String? ?? '',
       status: json['status'] as String? ?? 'pending_payment',
       paymentStatus: json['payment_status'] as String? ?? 'pending',
@@ -100,6 +120,12 @@ class OrderModel {
       trackingNumber: json['tracking_number'] as String?,
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
+      paidAt: _time(json['paid_at']),
+      processingAt: _time(json['processing_at']),
+      shippedAt: _time(json['shipped_at']),
+      deliveredAt: _time(json['delivered_at']),
+      cancelledAt: _time(json['cancelled_at']),
+      refundedAt: _time(json['refunded_at']),
     );
   }
 
@@ -107,3 +133,5 @@ class OrderModel {
 
   String get shortId => id.length <= 8 ? id : id.substring(id.length - 8);
 }
+
+DateTime? _time(Object? value) => value is String ? DateTime.tryParse(value) : null;

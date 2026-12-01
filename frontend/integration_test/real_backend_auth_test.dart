@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/constants/api_constants.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/core/storage/session_token_datasource.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/profile_screen.dart';
 import 'package:ecommerce_frontend/main.dart';
@@ -45,7 +46,7 @@ void main() {
         ),
       );
       addTearDown(verificationClient.close);
-      final meResponse = await verificationClient.get<dynamic>('/users/me');
+      final meResponse = await verificationClient.get<Object?>('/users/me');
       final me = apiPayload<Map<String, dynamic>>(meResponse);
       expect(me['email'], 'test@example.com');
       expect((me['role'] as List<dynamic>).cast<String>(), contains('customer'));

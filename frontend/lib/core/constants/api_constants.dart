@@ -4,11 +4,23 @@ import 'package:flutter/foundation.dart';
 class ApiConstants {
   static const connectTimeout = Duration(seconds: 4);
   static const transferTimeout = Duration(seconds: 20);
+
+  /// Records per page for paged lists (orders, tickets, refunds, seller and
+  /// admin lists); the API caps a page at 100.
+  static const listPageSize = 20;
   static const _devMachineBaseUrl = 'http://192.168.68.72:8080/api/v1';
 
   static String get baseUrl {
     return candidateBaseUrls.first;
   }
+
+  static String? _activeBaseUrl;
+
+  /// The API base URL requests currently reach. Development builds fail over
+  /// between candidate hosts; media paths resolve against the one that worked.
+  static String get activeBaseUrl => _activeBaseUrl ?? baseUrl;
+
+  static set activeBaseUrl(String value) => _activeBaseUrl = value;
 
   static List<String> get candidateBaseUrls {
     if (EnvConfig.configuredBaseUrl.isNotEmpty) {

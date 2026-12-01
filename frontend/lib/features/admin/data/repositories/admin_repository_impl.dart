@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/admin/domain/repositories/admin_repository.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
@@ -13,47 +14,49 @@ class AdminRepositoryImpl implements AdminRepository {
 
   @override
   Future<Map<String, dynamic>> stats() async {
-    final response = await _dio.get<dynamic>('/admin/stats');
+    final response = await _dio.get<Object?>('/admin/stats');
     return apiPayload<Map<String, dynamic>>(response);
   }
 
   @override
-  Future<List<UserModel>> users() async {
-    final response = await _dio.get<dynamic>('/admin/users');
-    final data = apiPayload<List<dynamic>?>(response) ?? const <dynamic>[];
-    return data.map((e) => UserModel.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+  Future<PagedList<UserModel>> users({int page = 1}) async {
+    final response = await _dio.get<Object?>(
+      '/admin/users',
+      queryParameters: listPageQuery(page),
+    );
+    return apiPagedList(response, UserModel.fromJson);
   }
 
   @override
-  Future<List<ProductModel>> products() async {
-    final response = await _dio.get<dynamic>('/admin/products');
-    final data = apiPayload<List<dynamic>?>(response) ?? const <dynamic>[];
-    return data.map((e) => ProductModel.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+  Future<PagedList<ProductModel>> products({int page = 1}) async {
+    final response = await _dio.get<Object?>(
+      '/admin/products',
+      queryParameters: listPageQuery(page),
+    );
+    return apiPagedList(response, ProductModel.fromJson);
   }
 
   @override
-  Future<List<OrderModel>> orders() async {
-    final response = await _dio.get<dynamic>('/admin/orders');
-    final data = apiPayload<List<dynamic>?>(response) ?? const <dynamic>[];
-    return data
-        .map(
-          (item) => OrderModel.fromJson(Map<String, dynamic>.from(item as Map)),
-        )
-        .toList(growable: false);
+  Future<PagedList<OrderModel>> orders({int page = 1}) async {
+    final response = await _dio.get<Object?>(
+      '/admin/orders',
+      queryParameters: listPageQuery(page),
+    );
+    return apiPagedList(response, OrderModel.fromJson);
   }
 
   @override
   Future<void> setBanned(String userId, {required bool banned}) async {
-    await _dio.put<dynamic>('/admin/users/$userId/ban', data: {'banned': banned});
+    await _dio.put<Object?>('/admin/users/$userId/ban', data: {'banned': banned});
   }
 
   @override
   Future<void> approveSeller(String userId) async {
-    await _dio.put<dynamic>('/admin/seller-applications/$userId/approve');
+    await _dio.put<Object?>('/admin/seller-applications/$userId/approve');
   }
 
   @override
   Future<void> deleteProduct(String productId) async {
-    await _dio.delete<dynamic>('/admin/products/$productId');
+    await _dio.delete<Object?>('/admin/products/$productId');
   }
 }

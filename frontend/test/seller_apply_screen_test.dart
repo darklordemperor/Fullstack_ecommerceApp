@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/auth/domain/repositories/auth_repository.dart';
@@ -57,7 +58,7 @@ class _SignedIn extends Auth {
 
 Future<void> _pumpSellerApply(WidgetTester tester, {required bool verified}) async {
   final router = GoRouter(
-    initialLocation: '/seller-apply',
+    initialLocation: const SellerApplyRoute().location,
     routes: [
       GoRoute(
         path: '/seller-apply',

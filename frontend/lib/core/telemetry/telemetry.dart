@@ -165,28 +165,28 @@ abstract final class PerformanceLog {
 }
 
 final class TelemetryNavigatorObserver extends NavigatorObserver {
-  void _record(Route<dynamic>? route) {
+  void _record(Route<Object?>? route) {
     final name = route?.settings.name;
     if (name == null || name.isEmpty) return;
     unawaited(AnalyticsLog.screen(name));
   }
 
   @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+  void didPush(Route<Object?> route, Route<Object?>? previousRoute) {
     super.didPush(route, previousRoute);
     _record(route);
   }
 
   @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+  void didPop(Route<Object?> route, Route<Object?>? previousRoute) {
     super.didPop(route, previousRoute);
     _record(previousRoute);
   }
 
   @override
   void didReplace({
-    Route<dynamic>? newRoute,
-    Route<dynamic>? oldRoute,
+    Route<Object?>? newRoute,
+    Route<Object?>? oldRoute,
   }) {
     super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
     _record(newRoute);

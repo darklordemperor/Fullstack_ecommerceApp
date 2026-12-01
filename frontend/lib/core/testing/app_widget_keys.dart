@@ -6,6 +6,7 @@ abstract final class AppWidgetKeys {
   static const loginPasswordField = ValueKey<String>('login-password-field');
   static const loginSubmitButton = ValueKey<String>('login-submit-button');
   static const homeScreen = ValueKey<String>('home-screen');
+  static const loadMoreButton = ValueKey<String>('load-more-button');
   static const homeProfileButton = ValueKey<String>('home-profile-button');
   static const homeCartButton = ValueKey<String>('home-cart-button');
   static const profileLogoutButton = ValueKey<String>('profile-logout-button');
@@ -58,10 +59,21 @@ abstract final class AppWidgetKeys {
   static const orderCancelConfirmButton = ValueKey<String>('order-cancel-confirm-button');
   static const productAddToCartButton = ValueKey<String>('product-add-to-cart-button');
   static const cartCheckoutButton = ValueKey<String>('cart-checkout-button');
+  static const orderTimeline = ValueKey<String>('order-timeline');
+  static const orderCopyTrackingButton = ValueKey<String>('order-copy-tracking-button');
+  static const checkoutShippingRow = ValueKey<String>('checkout-shipping-row');
+  static const orderShippingRow = ValueKey<String>('order-shipping-row');
+  static const sellerShippingFeeField = ValueKey<String>('seller-shipping-fee-field');
+  static const sellerFreeShippingField = ValueKey<String>('seller-free-shipping-field');
   static const checkoutPlaceOrderButton = ValueKey<String>('checkout-place-order-button');
 
   static ValueKey<String> productCard(String productId) =>
       ValueKey<String>('product-card-$productId');
+
+  static ValueKey<String> cartLine(String lineId) => ValueKey<String>('cart-line-$lineId');
+
+  static ValueKey<String> storefrontProduct(String section, String productId) =>
+      ValueKey<String>('storefront-$section-$productId');
 
   static ValueKey<String> cartLineCheckbox(String lineId) =>
       ValueKey<String>('cart-line-checkbox-$lineId');

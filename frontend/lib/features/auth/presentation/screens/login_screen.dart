@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/network/api_error_reference.dart';
 import 'package:ecommerce_frontend/core/router/app_router.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
@@ -35,7 +36,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     ref.listen(authProvider.select((state) => state.message), (previous, next) {
       if (next != null && next != previous) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(next)));
+        ref.read(appMessengerProvider).show(context, next);
       }
     });
     final theme = Theme.of(context);
@@ -52,110 +53,104 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: Form(
                 key: formKey,
                 child: AutofillGroup(
-                  child: ListView(
-                    shrinkWrap: true,
-                    children: [
-                      Icon(
-                        Icons.shopping_bag_rounded,
-                        color: colors.primary,
-                        size: 42,
-                      ),
-                      AppSpace.gapMd,
-                      Text(
-                        tr(ref, 'Welcome back', 'ยินดีต้อนรับกลับ'),
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineMedium,
-                      ),
-                      AppSpace.gapSm,
-                      Text(
-                        tr(
-                          ref,
-                          'Sign in to continue shopping.',
-                          'เข้าสู่ระบบเพื่อเลือกซื้อสินค้าต่อ',
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Icon(
+                          Icons.shopping_bag_rounded,
+                          color: colors.primary,
+                          size: 42,
                         ),
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-                      ),
-                      AppSpace.gapXl,
-                      TextFormField(
-                        key: AppWidgetKeys.loginEmailField,
-                        controller: email,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.email],
-                        decoration: InputDecoration(
-                          labelText: tr(ref, 'Email', 'อีเมล'),
-                          prefixIcon: const Icon(Icons.mail_outline_rounded),
+                        AppSpace.gapMd,
+                        Text(
+                          context.l10n.welcomeBack,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.headlineMedium,
                         ),
-                        validator: (value) => requiredField(
-                          value,
-                          tr(ref, 'Required', 'จำเป็นต้องกรอก'),
+                        AppSpace.gapSm,
+                        Text(
+                          context.l10n.signInToContinueShopping,
+                          textAlign: TextAlign.center,
+                          style:
+                              theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                         ),
-                      ),
-                      AppSpace.gapMd,
-                      TextFormField(
-                        key: AppWidgetKeys.loginPasswordField,
-                        controller: password,
-                        obscureText: _obscurePassword,
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const [AutofillHints.password],
-                        onFieldSubmitted: loading ? null : (_) => submit(),
-                        decoration: InputDecoration(
-                          labelText: tr(ref, 'Password', 'รหัสผ่าน'),
-                          prefixIcon: const Icon(Icons.lock_outline_rounded),
-                          suffixIcon: IconButton(
-                            tooltip: _obscurePassword
-                                ? tr(ref, 'Show password', 'แสดงรหัสผ่าน')
-                                : tr(ref, 'Hide password', 'ซ่อนรหัสผ่าน'),
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                            ),
-                            onPressed: () => setState(
-                              () => _obscurePassword = !_obscurePassword,
-                            ),
+                        AppSpace.gapXl,
+                        TextFormField(
+                          key: AppWidgetKeys.loginEmailField,
+                          controller: email,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.email],
+                          decoration: InputDecoration(
+                            labelText: context.l10n.email,
+                            prefixIcon: const Icon(Icons.mail_outline_rounded),
+                          ),
+                          validator: (value) => requiredField(
+                            value,
+                            context.l10n.required,
                           ),
                         ),
-                        validator: (value) => requiredField(
-                          value,
-                          tr(ref, 'Required', 'จำเป็นต้องกรอก'),
-                        ),
-                      ),
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: TextButton(
-                          key: AppWidgetKeys.loginForgotPasswordButton,
-                          onPressed: () => ForgotPasswordRoute(
-                            email: email.text.trim().isEmpty ? null : email.text.trim(),
-                          ).push<void>(context),
-                          child: Text(context.l10n.forgotPasswordLink),
-                        ),
-                      ),
-                      AppSpace.gapSm,
-                      ElevatedButton(
-                        key: AppWidgetKeys.loginSubmitButton,
-                        onPressed: loading ? null : submit,
-                        child: Text(
-                          loading
-                              ? tr(ref, 'Signing in...', 'กำลังเข้าสู่ระบบ...')
-                              : tr(ref, 'Login', 'เข้าสู่ระบบ'),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          final next = GoRouterState.of(context).uri.queryParameters['next'];
-                          context.go(registerLocationFor(next));
-                        },
-                        child: Text(
-                          tr(
-                            ref,
-                            "Don't have an account? Register",
-                            'ยังไม่มีบัญชี? สมัครสมาชิก',
+                        AppSpace.gapMd,
+                        TextFormField(
+                          key: AppWidgetKeys.loginPasswordField,
+                          controller: password,
+                          obscureText: _obscurePassword,
+                          textInputAction: TextInputAction.done,
+                          autofillHints: const [AutofillHints.password],
+                          onFieldSubmitted: loading ? null : (_) => submit(),
+                          decoration: InputDecoration(
+                            labelText: context.l10n.password,
+                            prefixIcon: const Icon(Icons.lock_outline_rounded),
+                            suffixIcon: IconButton(
+                              tooltip: _obscurePassword
+                                  ? context.l10n.showPassword
+                                  : context.l10n.hidePassword,
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                              onPressed: () => setState(
+                                () => _obscurePassword = !_obscurePassword,
+                              ),
+                            ),
+                          ),
+                          validator: (value) => requiredField(
+                            value,
+                            context.l10n.required,
                           ),
                         ),
-                      ),
-                    ],
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: TextButton(
+                            key: AppWidgetKeys.loginForgotPasswordButton,
+                            onPressed: () => ForgotPasswordRoute(
+                              email: email.text.trim().isEmpty ? null : email.text.trim(),
+                            ).push<void>(context),
+                            child: Text(context.l10n.forgotPasswordLink),
+                          ),
+                        ),
+                        AppSpace.gapSm,
+                        ElevatedButton(
+                          key: AppWidgetKeys.loginSubmitButton,
+                          onPressed: loading ? null : submit,
+                          child: Text(
+                            loading ? context.l10n.signingIn : context.l10n.login,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            final next = GoRouterState.of(context).uri.queryParameters['next'];
+                            RegisterRoute(next: carriedNext(next)).go(context);
+                          },
+                          child: Text(
+                            context.l10n.donTHaveAnAccountRegister,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -167,15 +162,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> submit() async {
+    final context = this.context;
     if (!formKey.currentState!.validate()) return;
     try {
       await ref.read(authProvider.notifier).login(email.text.trim(), password.text);
-      if (mounted) {
+      if (context.mounted) {
         final next = GoRouterState.of(context).uri.queryParameters['next'];
-        context.go(postLoginLocation(next));
+        continueAfterSignIn(context, next);
       }
     } on DioException catch (e) {
-      if (mounted) {
+      if (context.mounted) {
         showError(
           context,
           loginErrorMessage(
@@ -212,4 +208,6 @@ String _loginErrorMessage(DioException error, {bool thai = false}) {
 String? requiredField(String? value, [String message = 'Required']) =>
     value == null || value.trim().isEmpty ? message : null;
 void showError(BuildContext context, String message) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ProviderScope.containerOf(context, listen: false)
+        .read(appMessengerProvider)
+        .show(context, message);

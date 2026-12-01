@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/domain/repositories/growth_repository.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/coupon_stack_provider.dart';
@@ -293,7 +294,7 @@ class _GrowthRepository implements GrowthRepository {
   }
 
   @override
-  Future<List<RefundRequestModel>> refundRequests() async => const [];
+  Future<PagedList<RefundRequestModel>> refundRequests({int page = 1}) async => const PagedList([]);
 
   @override
   Future<void> removeWishlist(String productId) async {}
@@ -321,7 +322,7 @@ class _GrowthRepository implements GrowthRepository {
   }
 
   @override
-  Future<List<SupportTicketModel>> supportTickets() async => const [];
+  Future<PagedList<SupportTicketModel>> supportTickets({int page = 1}) async => const PagedList([]);
 
   @override
   Future<List<ProductModel>> wishlist() async => const [];

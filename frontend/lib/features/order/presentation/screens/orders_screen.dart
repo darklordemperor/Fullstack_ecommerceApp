@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
@@ -17,7 +18,7 @@ class OrdersScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: Text(tr(ref, 'My Orders', 'คำสั่งซื้อของฉัน')),
+        title: Text(context.l10n.myOrders),
       ),
       body: orders.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -25,7 +26,14 @@ class OrdersScreen extends ConsumerWidget {
           message: friendlyError(error),
           onRetry: () => ref.invalidate(customerOrdersProvider),
         ),
-        data: (items) {
+        data: (page) {
+          final items = page.items;
+          final footer = AppLoadMoreFooter(
+            hasMore: page.hasMore,
+            loading: page.loadingMore,
+            failed: page.loadMoreFailed,
+            onLoadMore: () => ref.read(customerOrdersProvider.notifier).loadMore(),
+          );
           return RefreshIndicator(
             onRefresh: () async => ref.refresh(customerOrdersProvider.future),
             child: items.isEmpty
@@ -37,21 +45,18 @@ class OrdersScreen extends ConsumerWidget {
                       ),
                       AppEmptyState(
                         icon: Icons.receipt_long_outlined,
-                        title: tr(ref, 'No orders yet', 'ยังไม่มีคำสั่งซื้อ'),
-                        message: tr(
-                          ref,
-                          'Placed orders will appear here. Pull down to refresh.',
-                          'คำสั่งซื้อจะแสดงที่นี่ ลากลงเพื่อรีเฟรช',
-                        ),
+                        title: context.l10n.noOrdersYet,
+                        message: context.l10n.placedOrdersWillAppearHerePull,
                       ),
                     ],
                   )
                 : ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(AppSpace.md),
-                    itemCount: items.length,
+                    itemCount: items.length + 1,
                     separatorBuilder: (_, __) => AppSpace.gapSm,
                     itemBuilder: (context, index) {
+                      if (index == items.length) return footer;
                       final order = items[index];
                       return Card(
                         child: InkWell(
@@ -71,11 +76,11 @@ class OrdersScreen extends ConsumerWidget {
                                       '#${order.shortId}',
                                       style: const TextStyle(fontWeight: FontWeight.w900),
                                     ),
-                                    Chip(label: Text(orderStatusLabel(ref, order.status))),
+                                    Chip(label: Text(orderStatusLabel(context, order.status))),
                                   ],
                                 ),
                                 Text(
-                                  '${order.items.length} ${tr(ref, 'items', 'รายการ')}',
+                                  '${order.items.length} ${context.l10n.items}',
                                 ),
                                 if (order.sellerName.isNotEmpty)
                                   TextButton.icon(

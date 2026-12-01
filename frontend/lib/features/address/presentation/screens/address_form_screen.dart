@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
@@ -281,9 +282,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
         await notifier.create(draft);
       }
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.addressSaved)),
-      );
+      ref.read(appMessengerProvider).show(context, context.l10n.addressSaved);
       if (context.canPop()) {
         context.pop();
       } else {
@@ -294,13 +293,13 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       if (!_applyServerErrors(error)) {
         final full = error.response?.statusCode == 409 &&
             '${error.response?.data}'.contains('address book is full');
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(full ? context.l10n.addressBookFull : friendlyError(error))),
-        );
+        ref
+            .read(appMessengerProvider)
+            .show(context, full ? context.l10n.addressBookFull : friendlyError(error));
       }
     } on Exception catch (error) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyError(error))));
+        ref.read(appMessengerProvider).show(context, friendlyError(error));
       }
     } finally {
       if (context.mounted) setState(() => _saving = false);

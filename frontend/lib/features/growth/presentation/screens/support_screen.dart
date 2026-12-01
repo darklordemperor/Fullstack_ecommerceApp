@@ -1,7 +1,7 @@
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
-import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
-import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,22 +24,20 @@ class SupportScreen extends ConsumerWidget {
       (previous, next) {
         if (next <= (previous ?? 0)) return;
         final error = ref.read(growthMutationProvider).errorFor(GrowthOperation.support);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(friendlyError(error ?? StateError('Action failed'))),
-          ),
-        );
+        ref
+            .read(appMessengerProvider)
+            .show(context, friendlyError(error ?? StateError('Action failed')));
       },
     );
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: Text(tr(ref, 'Customer support', 'ศูนย์ช่วยเหลือ')),
+        title: Text(context.l10n.customerSupport),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: submitting ? null : () => _createTicket(context, ref),
         icon: const Icon(Icons.add_comment_outlined),
-        label: Text(tr(ref, 'New ticket', 'สร้างคำร้อง')),
+        label: Text(context.l10n.newTicket),
       ),
       body: ResponsiveCenter(
         child: RefreshIndicator(
@@ -50,37 +48,49 @@ class SupportScreen extends ConsumerWidget {
               message: friendlyError(error),
               onRetry: () => ref.invalidate(supportTicketsProvider),
             ),
-            data: (items) {
+            data: (page) {
+              final items = page.items;
+              final footer = AppLoadMoreFooter(
+                hasMore: page.hasMore,
+                loading: page.loadingMore,
+                failed: page.loadMoreFailed,
+                onLoadMore: () => ref.read(supportTicketsProvider.notifier).loadMore(),
+              );
               if (items.isEmpty) {
                 return ListView(
                   children: [
                     SizedBox(height: MediaQuery.sizeOf(context).height * .16),
                     AppEmptyState(
                       icon: Icons.support_agent_rounded,
-                      title: tr(
-                        ref,
-                        'No support tickets',
-                        'ยังไม่มีคำร้องช่วยเหลือ',
-                      ),
-                      message: tr(
-                        ref,
-                        'Create a ticket when you need help with an order or account.',
-                        'สร้างคำร้องเมื่อต้องการความช่วยเหลือเกี่ยวกับคำสั่งซื้อหรือบัญชี',
-                      ),
+                      title: context.l10n.noSupportTickets,
+                      message: context.l10n.createATicketWhenYouNeed,
                     ),
                   ],
                 );
               }
               return ListView.separated(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                itemCount: items.length,
+                itemCount: items.length + 1,
                 separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (_, index) => _TicketCard(
-                  ticket: items[index],
-                  onReply: items[index].status == 'closed' || submitting
-                      ? null
-                      : () => _reply(context, ref, items[index]),
-                ),
+                itemBuilder: (_, index) {
+                  if (index == items.length) return footer;
+                  final ticket = items[index];
+                  return SupportTicketCard(
+                    subject: ticket.subject,
+                    category: ticket.category,
+                    status: ticket.status,
+                    messages: [
+                      for (final message in ticket.messages)
+                        SupportMessageBubble(
+                          body: message.body,
+                          fromCustomer: message.authorRole == 'customer',
+                        ),
+                    ],
+                    onReply: ticket.status == 'closed' || submitting
+                        ? null
+                        : () => _reply(context, ref, ticket.id, ticket.subject),
+                  );
+                },
               );
             },
           ),
@@ -93,7 +103,7 @@ class SupportScreen extends ConsumerWidget {
     final draft = await showDialog<_TicketDraft>(
       context: context,
       routeSettings: const RouteSettings(name: 'create-support-ticket'),
-      builder: (_) => const _CreateTicketDialog(),
+      builder: (_) => const CreateTicketDialog(),
     );
     if (draft == null) return;
     await ref
@@ -101,25 +111,34 @@ class SupportScreen extends ConsumerWidget {
         .createSupportTicket(draft.subject, draft.category, draft.message);
   }
 
-  Future<void> _reply(
-    BuildContext context,
-    WidgetRef ref,
-    SupportTicketModel ticket,
-  ) async {
+  Future<void> _reply(BuildContext context, WidgetRef ref, String ticketId, String subject) async {
     final message = await showDialog<String>(
       context: context,
       routeSettings: const RouteSettings(name: 'reply-support-ticket'),
-      builder: (_) => _ReplyDialog(subject: ticket.subject),
+      builder: (_) => SupportReplyDialog(subject: subject),
     );
     if (message == null) return;
-    await ref.read(growthMutationProvider.notifier).replySupportTicket(ticket.id, message);
+    await ref.read(growthMutationProvider.notifier).replySupportTicket(ticketId, message);
   }
 }
 
-class _TicketCard extends StatelessWidget {
-  const _TicketCard({required this.ticket, required this.onReply});
+@visibleForTesting
+class SupportTicketCard extends StatelessWidget {
+  const SupportTicketCard({
+    super.key,
+    required this.subject,
+    required this.category,
+    required this.status,
+    required this.messages,
+    required this.onReply,
+  });
 
-  final SupportTicketModel ticket;
+  final String subject;
+  final String category;
+  final String status;
+
+  /// The conversation, one [SupportMessageBubble] per message.
+  final List<Widget> messages;
   final VoidCallback? onReply;
 
   @override
@@ -132,39 +151,50 @@ class _TicketCard extends StatelessWidget {
           child: Icon(Icons.support_agent_rounded, color: colors.primary),
         ),
         title: Text(
-          ticket.subject,
+          subject,
           style: const TextStyle(fontWeight: FontWeight.w900),
         ),
-        subtitle: Text('${ticket.category} • ${ticket.status}'),
+        subtitle: Text('$category • $status'),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
-          for (final message in ticket.messages)
-            Align(
-              alignment:
-                  message.authorRole == 'customer' ? Alignment.centerRight : Alignment.centerLeft,
-              child: Container(
-                constraints: const BoxConstraints(maxWidth: 520),
-                margin: const EdgeInsets.only(top: 8),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: message.authorRole == 'customer'
-                      ? colors.primaryContainer
-                      : colors.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(message.body),
-              ),
-            ),
+          ...messages,
           const SizedBox(height: 12),
           Align(
             alignment: Alignment.centerRight,
             child: OutlinedButton.icon(
               onPressed: onReply,
               icon: const Icon(Icons.reply_rounded),
-              label: const Text('Reply'),
+              label: Text(context.l10n.reply),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// One support message, on the right when the customer wrote it.
+@visibleForTesting
+class SupportMessageBubble extends StatelessWidget {
+  const SupportMessageBubble({super.key, required this.body, required this.fromCustomer});
+
+  final String body;
+  final bool fromCustomer;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Align(
+      alignment: fromCustomer ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 520),
+        margin: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: fromCustomer ? colors.primaryContainer : colors.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Text(body),
       ),
     );
   }
@@ -178,14 +208,15 @@ class _TicketDraft {
   final String message;
 }
 
-class _CreateTicketDialog extends StatefulWidget {
-  const _CreateTicketDialog();
+@visibleForTesting
+class CreateTicketDialog extends StatefulWidget {
+  const CreateTicketDialog({super.key});
 
   @override
-  State<_CreateTicketDialog> createState() => _CreateTicketDialogState();
+  State<CreateTicketDialog> createState() => _CreateTicketDialogState();
 }
 
-class _CreateTicketDialogState extends State<_CreateTicketDialog> {
+class _CreateTicketDialogState extends State<CreateTicketDialog> {
   final formKey = GlobalKey<FormState>();
   final subject = TextEditingController();
   final message = TextEditingController();
@@ -201,7 +232,7 @@ class _CreateTicketDialogState extends State<_CreateTicketDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Create support ticket'),
+      title: Text(context.l10n.createSupportTicket),
       content: SizedBox(
         width: 480,
         child: Form(
@@ -222,11 +253,14 @@ class _CreateTicketDialogState extends State<_CreateTicketDialog> {
                 DropdownButtonFormField<String>(
                   initialValue: category,
                   decoration: const InputDecoration(labelText: 'Category'),
-                  items: const [
-                    DropdownMenuItem(value: 'order', child: Text('Order')),
-                    DropdownMenuItem(value: 'payment', child: Text('Payment')),
-                    DropdownMenuItem(value: 'account', child: Text('Account')),
-                    DropdownMenuItem(value: 'other', child: Text('Other')),
+                  items: [
+                    DropdownMenuItem(value: 'order', child: Text(context.l10n.supportTopicOrder)),
+                    DropdownMenuItem(value: 'payment', child: Text(context.l10n.payment)),
+                    DropdownMenuItem(
+                      value: 'account',
+                      child: Text(context.l10n.supportTopicAccount),
+                    ),
+                    DropdownMenuItem(value: 'other', child: Text(context.l10n.supportTopicOther)),
                   ],
                   onChanged: (value) => setState(() => category = value ?? 'order'),
                 ),
@@ -248,7 +282,7 @@ class _CreateTicketDialogState extends State<_CreateTicketDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: () {
@@ -262,23 +296,24 @@ class _CreateTicketDialogState extends State<_CreateTicketDialog> {
               ),
             );
           },
-          child: const Text('Create'),
+          child: Text(context.l10n.create),
         ),
       ],
     );
   }
 }
 
-class _ReplyDialog extends StatefulWidget {
-  const _ReplyDialog({required this.subject});
+@visibleForTesting
+class SupportReplyDialog extends StatefulWidget {
+  const SupportReplyDialog({super.key, required this.subject});
 
   final String subject;
 
   @override
-  State<_ReplyDialog> createState() => _ReplyDialogState();
+  State<SupportReplyDialog> createState() => _SupportReplyDialogState();
 }
 
-class _ReplyDialogState extends State<_ReplyDialog> {
+class _SupportReplyDialogState extends State<SupportReplyDialog> {
   final formKey = GlobalKey<FormState>();
   final message = TextEditingController();
 
@@ -307,14 +342,14 @@ class _ReplyDialogState extends State<_ReplyDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: () {
             if (!(formKey.currentState?.validate() ?? false)) return;
             Navigator.pop(context, message.text.trim());
           },
-          child: const Text('Send'),
+          child: Text(context.l10n.send),
         ),
       ],
     );

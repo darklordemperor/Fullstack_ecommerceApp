@@ -1,3 +1,6 @@
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
@@ -8,7 +11,6 @@ import 'package:ecommerce_frontend/features/product/domain/entities/product_mode
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 class AdminDashboardScreen extends ConsumerStatefulWidget {
   const AdminDashboardScreen({super.key});
@@ -32,13 +34,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     final l10n = AppLocalizations.of(context);
     ref.listen(adminMutationProvider, (previous, next) {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              friendlyError(next.error ?? StateError('Admin action failed')),
-            ),
-          ),
-        );
+        ref
+            .read(appMessengerProvider)
+            .show(context, friendlyError(next.error ?? StateError('Admin action failed')));
       }
     });
     final stats = ref.watch(adminStatsProvider);
@@ -63,19 +61,19 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           bottom: AppSegmentedTabBar(
             tabs: [
               Tab(
-                child: _TabLabel(
+                child: AdminTabLabel(
                   icon: Icons.group_outlined,
                   label: l10n.users,
                 ),
               ),
               Tab(
-                child: _TabLabel(
+                child: AdminTabLabel(
                   icon: Icons.inventory_2_outlined,
                   label: l10n.products,
                 ),
               ),
               Tab(
-                child: _TabLabel(
+                child: AdminTabLabel(
                   icon: Icons.receipt_long_outlined,
                   label: l10n.orders,
                 ),
@@ -101,24 +99,22 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          _Stat(
+                          AdminStat(
                             label: l10n.users,
                             value: '${value['total_users'] ?? 0}',
                           ),
-                          _Stat(
+                          AdminStat(
                             label: l10n.products,
                             value: '${value['total_products'] ?? 0}',
                           ),
-                          _Stat(
+                          AdminStat(
                             label: l10n.orders,
                             value: '${value['total_orders'] ?? 0}',
                           ),
-                          _Stat(
-                            label: tr(ref, 'Revenue', 'รายได้'),
-                            value: NumberFormat.currency(
-                              locale: moneyLocale(ref),
-                              symbol: '\u0E3F',
-                            ).format(value['total_revenue'] ?? 0),
+                          AdminStat(
+                            label: context.l10n.revenue,
+                            value:
+                                ((value['total_revenue'] ?? 0) as num).asCurrency(moneyLocale(ref)),
                           ),
                         ],
                       ),
@@ -158,10 +154,16 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   message: friendlyError(error),
                   onRetry: () => ref.invalidate(adminUsersProvider),
                 ),
-                data: (items) => _usersTab(
+                data: (page) => _usersTab(
                   context,
-                  items.where(_matchesUser).toList(),
+                  page.items.where(_matchesUser).toList(),
                   mutation,
+                  AppLoadMoreFooter(
+                    hasMore: page.hasMore,
+                    loading: page.loadingMore,
+                    failed: page.loadMoreFailed,
+                    onLoadMore: () => ref.read(adminUsersProvider.notifier).loadMore(),
+                  ),
                 ),
               ),
               products.when(
@@ -170,10 +172,16 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   message: friendlyError(error),
                   onRetry: () => ref.invalidate(adminProductsProvider),
                 ),
-                data: (items) => _productsTab(
+                data: (page) => _productsTab(
                   context,
-                  items.where(_matchesProduct).toList(),
+                  page.items.where(_matchesProduct).toList(),
                   mutation,
+                  AppLoadMoreFooter(
+                    hasMore: page.hasMore,
+                    loading: page.loadingMore,
+                    failed: page.loadMoreFailed,
+                    onLoadMore: () => ref.read(adminProductsProvider.notifier).loadMore(),
+                  ),
                 ),
               ),
               orders.when(
@@ -182,7 +190,15 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   message: friendlyError(error),
                   onRetry: () => ref.invalidate(adminOrdersProvider),
                 ),
-                data: (items) => _ordersTab(items.where(_matchesOrder).toList()),
+                data: (page) => _ordersTab(
+                  page.items.where(_matchesOrder).toList(),
+                  AppLoadMoreFooter(
+                    hasMore: page.hasMore,
+                    loading: page.loadingMore,
+                    failed: page.loadMoreFailed,
+                    onLoadMore: () => ref.read(adminOrdersProvider.notifier).loadMore(),
+                  ),
+                ),
               ),
             ],
           ),
@@ -213,12 +229,14 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     BuildContext context,
     List<UserModel> items,
     AdminMutationState mutation,
+    Widget footer,
   ) {
     final l10n = AppLocalizations.of(context);
     if (items.isEmpty) {
       return _emptyList(
         l10n.noResults,
         () async => ref.refresh(adminUsersProvider.future),
+        footer,
       );
     }
     return RefreshIndicator(
@@ -226,8 +244,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
-        itemCount: items.length,
+        itemCount: items.length + 1,
         itemBuilder: (_, index) {
+          if (index == items.length) return footer;
           final user = items[index];
           return Card(
             child: ListTile(
@@ -249,19 +268,19 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               ),
               subtitle: Text(
                 '${user.email}\n'
-                '${user.role.map((role) => roleLabel(ref, role)).join(', ')}',
+                '${user.role.map((role) => roleLabel(context, role)).join(', ')}',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
               isThreeLine: true,
               trailing: user.isAdmin
-                  ? Chip(label: Text(roleLabel(ref, 'admin')))
+                  ? Chip(label: Text(roleLabel(context, 'admin')))
                   : IconButton.filledTonal(
                       tooltip: user.sellerStatus == 'pending'
-                          ? tr(ref, 'Approve seller', 'อนุมัติผู้ขาย')
+                          ? context.l10n.approveSeller
                           : user.banned
-                              ? tr(ref, 'Unban user', 'ปลดแบนผู้ใช้')
-                              : tr(ref, 'Ban user', 'แบนผู้ใช้'),
+                              ? context.l10n.unbanUser
+                              : context.l10n.banUser,
                       onPressed: mutation.isRunning
                           ? null
                           : () async {
@@ -292,12 +311,14 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     BuildContext context,
     List<ProductModel> items,
     AdminMutationState mutation,
+    Widget footer,
   ) {
     final l10n = AppLocalizations.of(context);
     if (items.isEmpty) {
       return _emptyList(
         l10n.noResults,
         () async => ref.refresh(adminProductsProvider.future),
+        footer,
       );
     }
     return RefreshIndicator(
@@ -305,8 +326,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
-        itemCount: items.length,
+        itemCount: items.length + 1,
         itemBuilder: (_, index) {
+          if (index == items.length) return footer;
           final product = items[index];
           return Card(
             child: ListTile(
@@ -325,7 +347,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               ),
               subtitle: Text(
                 '${product.sellerName} - '
-                '${NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F').format(product.price)}',
+                '${product.price.asCurrency(moneyLocale(ref))}',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -342,12 +364,13 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     );
   }
 
-  Widget _ordersTab(List<OrderModel> items) {
+  Widget _ordersTab(List<OrderModel> items, Widget footer) {
     final l10n = AppLocalizations.of(context);
     if (items.isEmpty) {
       return _emptyList(
         l10n.noResults,
         () async => ref.refresh(adminOrdersProvider.future),
+        footer,
       );
     }
     return RefreshIndicator(
@@ -355,8 +378,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSpace.md),
-        itemCount: items.length,
+        itemCount: items.length + 1,
         itemBuilder: (_, index) {
+          if (index == items.length) return footer;
           final order = items[index];
           return Card(
             child: Padding(
@@ -366,11 +390,11 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 children: [
                   Text(order.customerName),
                   Text(
-                    '${order.items.length} ${tr(ref, 'items', 'รายการ')} - '
-                    '${NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F').format(order.totalBaht)}',
+                    '${order.items.length} ${context.l10n.items} - '
+                    '${order.totalBaht.asCurrency(moneyLocale(ref))}',
                   ),
                   Chip(
-                    label: Text(orderStatusLabel(ref, order.status)),
+                    label: Text(orderStatusLabel(context, order.status)),
                   ),
                 ],
               ),
@@ -384,6 +408,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   Widget _emptyList(
     String title,
     Future<void> Function() onRefresh,
+    Widget footer,
   ) {
     return RefreshIndicator(
       onRefresh: onRefresh,
@@ -395,13 +420,10 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             child: AppEmptyState(
               icon: Icons.search_off_rounded,
               title: title,
-              message: tr(
-                ref,
-                'Try another search or pull down to refresh.',
-                'ลองค้นหาคำอื่นหรือดึงลงเพื่อรีเฟรช',
-              ),
+              message: context.l10n.tryAnotherSearchOrPullDown,
             ),
           ),
+          footer,
         ],
       ),
     );
@@ -423,13 +445,13 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
-              user.banned ? tr(ref, 'Unban', 'ปลดแบน') : tr(ref, 'Ban', 'แบน'),
+              user.banned ? context.l10n.unban : context.l10n.ban,
             ),
           ),
         ],
       ),
     );
-    if (shouldChange != true || !mounted) return;
+    if (shouldChange != true || !context.mounted) return;
     await ref.read(adminMutationProvider.notifier).setBanned(user.id, banned: !user.banned);
   }
 
@@ -456,13 +478,14 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         ],
       ),
     );
-    if (shouldDelete != true || !mounted) return;
+    if (shouldDelete != true || !context.mounted) return;
     await ref.read(adminMutationProvider.notifier).deleteProduct(productId);
   }
 }
 
-class _TabLabel extends StatelessWidget {
-  const _TabLabel({required this.icon, required this.label});
+@visibleForTesting
+class AdminTabLabel extends StatelessWidget {
+  const AdminTabLabel({super.key, required this.icon, required this.label});
 
   final IconData icon;
   final String label;
@@ -483,8 +506,9 @@ class _TabLabel extends StatelessWidget {
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value});
+@visibleForTesting
+class AdminStat extends StatelessWidget {
+  const AdminStat({super.key, required this.label, required this.value});
 
   final String label;
   final String value;

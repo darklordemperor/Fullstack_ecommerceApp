@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 
@@ -27,13 +28,17 @@ abstract interface class GrowthRepository {
   Future<NotificationPageModel> notifications();
   Future<void> markNotificationRead(String id);
   Future<void> markAllNotificationsRead();
-  Future<List<SupportTicketModel>> supportTickets();
+
+  /// One page (1-based) of the customer's tickets, newest first.
+  Future<PagedList<SupportTicketModel>> supportTickets({int page = 1});
   Future<void> createSupportTicket(
     String subject,
     String category,
     String message,
   );
   Future<void> replySupportTicket(String id, String message);
-  Future<List<RefundRequestModel>> refundRequests();
+
+  /// One page (1-based) of the customer's refund requests, newest first.
+  Future<PagedList<RefundRequestModel>> refundRequests({int page = 1});
   Future<void> createRefundRequest(String orderId, String reason);
 }

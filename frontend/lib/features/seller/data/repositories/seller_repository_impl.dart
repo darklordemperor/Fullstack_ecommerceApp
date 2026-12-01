@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/inventory_movement.dart';
@@ -16,39 +17,39 @@ class SellerRepositoryImpl implements SellerRepository {
 
   @override
   Future<Map<String, dynamic>> stats() async {
-    final response = await _dio.get<dynamic>('/seller/stats');
+    final response = await _dio.get<Object?>('/seller/stats');
     return apiPayload<Map<String, dynamic>>(response);
   }
 
   @override
   Future<SellerAnalyticsModel> analytics() async {
-    final response = await _dio.get<dynamic>('/seller/analytics');
+    final response = await _dio.get<Object?>('/seller/analytics');
     return SellerAnalyticsModel.fromJson(
       apiPayload<Map<String, dynamic>>(response),
     );
   }
 
   @override
-  Future<List<ProductModel>> products() async {
-    final response = await _dio.get<dynamic>('/seller/products');
-    final data = apiPayload<List<dynamic>?>(response) ?? const <dynamic>[];
-    return data.map((e) => ProductModel.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+  Future<PagedList<ProductModel>> products({int page = 1}) async {
+    final response = await _dio.get<Object?>(
+      '/seller/products',
+      queryParameters: listPageQuery(page),
+    );
+    return apiPagedList(response, ProductModel.fromJson);
   }
 
   @override
-  Future<List<OrderModel>> orders() async {
-    final response = await _dio.get<dynamic>('/seller/orders');
-    final data = apiPayload<List<dynamic>?>(response) ?? const <dynamic>[];
-    return data
-        .map(
-          (item) => OrderModel.fromJson(Map<String, dynamic>.from(item as Map)),
-        )
-        .toList(growable: false);
+  Future<PagedList<OrderModel>> orders({int page = 1}) async {
+    final response = await _dio.get<Object?>(
+      '/seller/orders',
+      queryParameters: listPageQuery(page),
+    );
+    return apiPagedList(response, OrderModel.fromJson);
   }
 
   @override
   Future<List<SellerCouponModel>> coupons() async {
-    final response = await _dio.get<dynamic>('/seller/coupons');
+    final response = await _dio.get<Object?>('/seller/coupons');
     final data = apiPayload<Map<String, dynamic>>(response);
     final items = data['items'] as List<dynamic>? ?? const <dynamic>[];
     return items
@@ -65,7 +66,7 @@ class SellerRepositoryImpl implements SellerRepository {
     int page = 1,
     int limit = 50,
   }) async {
-    final response = await _dio.get<dynamic>(
+    final response = await _dio.get<Object?>(
       '/seller/inventory-movements',
       queryParameters: {'page': page, 'limit': limit},
     );
@@ -76,7 +77,7 @@ class SellerRepositoryImpl implements SellerRepository {
 
   @override
   Future<SellerProfileModel> profile() async {
-    final response = await _dio.get<dynamic>('/seller/profile');
+    final response = await _dio.get<Object?>('/seller/profile');
     return SellerProfileModel.fromJson(
       apiPayload<Map<String, dynamic>>(response),
     );
@@ -84,7 +85,7 @@ class SellerRepositoryImpl implements SellerRepository {
 
   @override
   Future<SellerProfileModel> updateProfile(SellerProfileDraft draft) async {
-    final response = await _dio.put<dynamic>(
+    final response = await _dio.put<Object?>(
       '/seller/profile',
       data: draft.toJson(),
     );
@@ -95,7 +96,7 @@ class SellerRepositoryImpl implements SellerRepository {
 
   @override
   Future<SellerCouponModel> createCoupon(SellerCouponDraft draft) async {
-    final response = await _dio.post<dynamic>(
+    final response = await _dio.post<Object?>(
       '/seller/coupons',
       data: draft.toJson(),
     );
@@ -109,7 +110,7 @@ class SellerRepositoryImpl implements SellerRepository {
     String couponId,
     String status,
   ) async {
-    final response = await _dio.patch<dynamic>(
+    final response = await _dio.patch<Object?>(
       '/seller/coupons/$couponId/status',
       data: {'status': status},
     );
@@ -125,7 +126,7 @@ class SellerRepositoryImpl implements SellerRepository {
     String? trackingCarrier,
     String? trackingNumber,
   }) async {
-    await _dio.put<dynamic>(
+    await _dio.put<Object?>(
       '/seller/orders/$orderId/fulfillment',
       data: {
         'status': status,

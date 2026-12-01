@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/privacy/domain/entities/consent_state.dart';
@@ -24,7 +25,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
     ];
     return Scaffold(
       appBar: AppBar(
-        leading: const AppBackButton(fallback: '/login'),
+        leading: AppBackButton(onNothingToPop: () => const LoginRoute().go(context)),
         title: Text(l10n.privacyPolicyTitle),
       ),
       body: SafeArea(

@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
@@ -6,12 +7,10 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
-import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -34,15 +33,15 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       key: AppWidgetKeys.homeScreen,
       appBar: AppBar(
-        title: const Text('ShopApp'),
+        title: Text(context.l10n.appTitle),
         actions: [
           Stack(
             clipBehavior: Clip.none,
             children: [
               IconButton(
-                tooltip: tr(ref, 'Notifications', 'การแจ้งเตือน'),
+                tooltip: context.l10n.notifications,
                 icon: const Icon(Icons.notifications_none_rounded),
-                onPressed: () => context.push('/notifications'),
+                onPressed: () => const NotificationsRoute().push<void>(context),
               ),
               if ((notifications.value?.unreadCount ?? 0) > 0)
                 Positioned(
@@ -65,18 +64,18 @@ class HomeScreen extends ConsumerWidget {
           ),
           IconButton(
             key: AppWidgetKeys.homeProfileButton,
-            tooltip: tr(ref, 'Profile', 'โปรไฟล์'),
+            tooltip: context.l10n.profile,
             icon: const Icon(Icons.person_outline_rounded),
-            onPressed: () => context.push('/profile'),
+            onPressed: () => const ProfileRoute().push<void>(context),
           ),
           Stack(
             clipBehavior: Clip.none,
             children: [
               IconButton(
                 key: AppWidgetKeys.homeCartButton,
-                tooltip: tr(ref, 'Cart', 'ตะกร้า'),
+                tooltip: context.l10n.cart,
                 icon: const Icon(Icons.shopping_bag_outlined),
-                onPressed: () => context.push('/cart'),
+                onPressed: () => const CartRoute().push<void>(context),
               ),
               Positioned(
                 right: 6,
@@ -123,7 +122,7 @@ class HomeScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                tr(ref, 'Discover products', 'เลือกซื้อสินค้า'),
+                                context.l10n.discoverProducts,
                                 style: Theme.of(context)
                                     .textTheme
                                     .headlineMedium
@@ -131,11 +130,7 @@ class HomeScreen extends ConsumerWidget {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                tr(
-                                  ref,
-                                  'Curated picks from trusted sellers.',
-                                  'สินค้าคัดสรรจากผู้ขายที่เชื่อถือได้',
-                                ),
+                                context.l10n.curatedPicksFromTrustedSellers,
                                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                                     ),
@@ -144,7 +139,7 @@ class HomeScreen extends ConsumerWidget {
                               TextField(
                                 decoration: InputDecoration(
                                   prefixIcon: const Icon(Icons.search_rounded),
-                                  hintText: tr(ref, 'Search products', 'ค้นหาสินค้า'),
+                                  hintText: context.l10n.searchProducts,
                                   filled: true,
                                 ),
                                 textInputAction: TextInputAction.search,
@@ -167,7 +162,7 @@ class HomeScreen extends ConsumerWidget {
                             itemCount: categories.length,
                             separatorBuilder: (_, __) => const SizedBox(width: 10),
                             itemBuilder: (_, i) => ChoiceChip(
-                              label: Text(categoryLabel(ref, categories[i])),
+                              label: Text(categoryLabel(context, categories[i])),
                               selected: selected == categories[i],
                               showCheckmark: false,
                               avatar: selected == categories[i]
@@ -182,7 +177,7 @@ class HomeScreen extends ConsumerWidget {
                         ),
                       ),
                       const SliverToBoxAdapter(child: CatalogToolbar()),
-                      const SliverToBoxAdapter(child: _RecentlyViewedSection()),
+                      const SliverToBoxAdapter(child: RecentlyViewedSection()),
                       products.when(
                         data: (page) {
                           final items = page.items;
@@ -190,20 +185,12 @@ class HomeScreen extends ConsumerWidget {
                             return SliverFillRemaining(
                               child: AppEmptyState(
                                 icon: Icons.inventory_2_outlined,
-                                title: tr(
-                                  ref,
-                                  'No products yet',
-                                  'ยังไม่มีสินค้า',
-                                ),
-                                message: tr(
-                                  ref,
-                                  'Products will appear here after sellers add them.',
-                                  'สินค้าจะแสดงที่นี่เมื่อผู้ขายเพิ่มสินค้า',
-                                ),
+                                title: context.l10n.noProductsYet,
+                                message: context.l10n.productsWillAppearHereAfterSellers,
                                 action: OutlinedButton.icon(
                                   onPressed: () => ref.invalidate(productsProvider),
                                   icon: const Icon(Icons.refresh),
-                                  label: Text(tr(ref, 'Refresh', 'รีเฟรช')),
+                                  label: Text(context.l10n.refresh),
                                 ),
                               ),
                             );
@@ -223,7 +210,12 @@ class HomeScreen extends ConsumerWidget {
                               ),
                               delegate: SliverChildBuilderDelegate(
                                 (_, i) => ProductCard(
-                                  product: items[i],
+                                  productId: items[i].id,
+                                  name: items[i].name,
+                                  image: items[i].mainImage,
+                                  category: items[i].category,
+                                  price: items[i].price,
+                                  sellerName: items[i].sellerName,
                                   onTap: () => ProductDetailRoute(
                                     id: items[i].id,
                                   ).push<void>(context),
@@ -250,7 +242,13 @@ class HomeScreen extends ConsumerWidget {
                         data: (page) => page.items.isEmpty
                             ? const SliverToBoxAdapter(child: SizedBox.shrink())
                             : SliverToBoxAdapter(
-                                child: _CatalogPagination(meta: page.meta),
+                                child: CatalogPagination(
+                                  page: page.meta.page,
+                                  totalPages: page.meta.totalPages,
+                                  total: page.meta.total,
+                                  hasPrevious: page.meta.hasPrevious,
+                                  hasNext: page.meta.hasNext,
+                                ),
                               ),
                         orElse: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
                       ),
@@ -317,7 +315,7 @@ class ShopDrawer extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        user?.fullName ?? tr(ref, 'Customer', 'ลูกค้า'),
+                        user?.fullName ?? context.l10n.customer,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -346,68 +344,68 @@ class ShopDrawer extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
               children: [
-                _DrawerTile(
+                HomeDrawerTile(
                   icon: Icons.home_rounded,
-                  label: tr(ref, 'Home', 'หน้าแรก'),
+                  label: context.l10n.home,
                   selected: true,
-                  onTap: () => context.go('/home'),
+                  onTap: () => const HomeRoute().go(context),
                 ),
-                _DrawerTile(
+                HomeDrawerTile(
                   icon: Icons.shopping_cart_rounded,
-                  label: tr(ref, 'Cart', 'ตะกร้า'),
-                  onTap: () => context.push('/cart'),
+                  label: context.l10n.cart,
+                  onTap: () => const CartRoute().push<void>(context),
                 ),
-                _DrawerTile(
+                HomeDrawerTile(
                   icon: Icons.favorite_rounded,
-                  label: tr(ref, 'Wishlist', 'รายการโปรด'),
-                  onTap: () => context.push('/wishlist'),
+                  label: context.l10n.wishlist,
+                  onTap: () => const WishlistRoute().push<void>(context),
                 ),
-                _DrawerTile(
+                HomeDrawerTile(
                   icon: Icons.storefront_rounded,
-                  label: tr(ref, 'Following', 'ร้านค้าที่ติดตาม'),
+                  label: context.l10n.following,
                   onTap: () => const FollowingSellersRoute().push<void>(context),
                 ),
-                _DrawerTile(
+                HomeDrawerTile(
                   icon: Icons.notifications_rounded,
-                  label: tr(ref, 'Notifications', 'การแจ้งเตือน'),
-                  onTap: () => context.push('/notifications'),
+                  label: context.l10n.notifications,
+                  onTap: () => const NotificationsRoute().push<void>(context),
                 ),
-                _DrawerTile(
+                HomeDrawerTile(
                   icon: Icons.receipt_long_rounded,
-                  label: tr(ref, 'My Orders', 'คำสั่งซื้อของฉัน'),
-                  onTap: () => context.push('/orders'),
+                  label: context.l10n.myOrders,
+                  onTap: () => const OrdersRoute().push<void>(context),
                 ),
-                _DrawerTile(
+                HomeDrawerTile(
                   icon: Icons.support_agent_rounded,
-                  label: tr(ref, 'Customer Support', 'ศูนย์ช่วยเหลือ'),
-                  onTap: () => context.push('/support'),
+                  label: context.l10n.customerSupportMenu,
+                  onTap: () => const SupportRoute().push<void>(context),
                 ),
-                _DrawerTile(
+                HomeDrawerTile(
                   icon: Icons.currency_exchange_rounded,
-                  label: tr(ref, 'Refund Requests', 'คำขอคืนเงิน'),
-                  onTap: () => context.push('/refund-requests'),
+                  label: context.l10n.refundRequestsMenu,
+                  onTap: () => const RefundRequestsRoute().push<void>(context),
                 ),
-                _DrawerTile(
+                HomeDrawerTile(
                   icon: Icons.person_rounded,
-                  label: tr(ref, 'Profile', 'โปรไฟล์'),
-                  onTap: () => context.push('/profile'),
+                  label: context.l10n.profile,
+                  onTap: () => const ProfileRoute().push<void>(context),
                 ),
                 if (user?.isApprovedSeller ?? false)
-                  _DrawerTile(
+                  HomeDrawerTile(
                     icon: Icons.storefront_rounded,
-                    label: tr(ref, 'Seller Dashboard', 'แดชบอร์ดผู้ขาย'),
-                    onTap: () => context.push('/seller'),
+                    label: context.l10n.sellerDashboard,
+                    onTap: () => const SellerDashboardRoute().push<void>(context),
                   ),
                 if (user?.isAdmin ?? false)
-                  _DrawerTile(
+                  HomeDrawerTile(
                     icon: Icons.admin_panel_settings_rounded,
-                    label: tr(ref, 'Admin Dashboard', 'แดชบอร์ดแอดมิน'),
-                    onTap: () => context.push('/admin'),
+                    label: context.l10n.adminDashboard,
+                    onTap: () => const AdminRoute().push<void>(context),
                   ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(8, 18, 8, 10),
                   child: Text(
-                    tr(ref, 'Preferences', 'ตั้งค่า'),
+                    context.l10n.preferences,
                     style: TextStyle(
                       color: colors.onSurfaceVariant,
                       fontSize: 12,
@@ -415,19 +413,18 @@ class ShopDrawer extends ConsumerWidget {
                     ),
                   ),
                 ),
-                _SettingTile(
+                HomeSettingTile(
                   icon: settings.themeMode == ThemeMode.dark
                       ? Icons.dark_mode_rounded
                       : Icons.light_mode_rounded,
-                  title: tr(ref, 'Theme', 'ธีม'),
-                  subtitle: settings.themeMode == ThemeMode.dark
-                      ? tr(ref, 'Dark', 'มืด')
-                      : tr(ref, 'Light', 'สว่าง'),
+                  title: context.l10n.theme,
+                  subtitle:
+                      settings.themeMode == ThemeMode.dark ? context.l10n.dark : context.l10n.light,
                   onTap: () => ref.read(appSettingsProvider.notifier).toggleTheme(),
                 ),
-                _SettingTile(
+                HomeSettingTile(
                   icon: Icons.language_rounded,
-                  title: tr(ref, 'Language', 'ภาษา'),
+                  title: context.l10n.language,
                   subtitle: settings.languageCode == 'en' ? 'English' : 'ไทย',
                   trailing: Container(
                     padding: const EdgeInsets.all(4),
@@ -438,11 +435,11 @@ class ShopDrawer extends ConsumerWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        _LanguagePill(
+                        HomeLanguagePill(
                           label: 'EN',
                           selected: settings.languageCode == 'en',
                         ),
-                        _LanguagePill(
+                        HomeLanguagePill(
                           label: 'TH',
                           selected: settings.languageCode == 'th',
                         ),
@@ -456,14 +453,14 @@ class ShopDrawer extends ConsumerWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 8, 14, 20),
-            child: _DrawerTile(
+            child: HomeDrawerTile(
               icon: Icons.logout_rounded,
-              label: tr(ref, 'Logout', 'ออกจากระบบ'),
+              label: context.l10n.logout,
               danger: true,
               onTap: () async {
                 await ref.read(authProvider.notifier).logout();
                 if (context.mounted) {
-                  context.go('/login');
+                  const LoginRoute().go(context);
                 }
               },
             ),
@@ -500,22 +497,22 @@ class CatalogToolbar extends ConsumerWidget {
                 labelText: 'Sort',
                 prefixIcon: Icon(Icons.sort_rounded),
               ),
-              items: const [
+              items: [
                 DropdownMenuItem(
                   value: 'relevance',
-                  child: Text('Most relevant'),
+                  child: Text(context.l10n.sortMostRelevant),
                 ),
-                DropdownMenuItem(value: 'newest', child: Text('Newest')),
-                DropdownMenuItem(
+                DropdownMenuItem(value: 'newest', child: Text(context.l10n.sortNewest)),
+                const DropdownMenuItem(
                   value: 'price_asc',
                   child: Text('Price: low to high'),
                 ),
-                DropdownMenuItem(
+                const DropdownMenuItem(
                   value: 'price_desc',
                   child: Text('Price: high to low'),
                 ),
-                DropdownMenuItem(value: 'rating', child: Text('Top rated')),
-                DropdownMenuItem(value: 'popular', child: Text('Most popular')),
+                DropdownMenuItem(value: 'rating', child: Text(context.l10n.sortTopRated)),
+                DropdownMenuItem(value: 'popular', child: Text(context.l10n.sortMostPopular)),
               ],
               onChanged: (value) {
                 if (value == null) return;
@@ -533,17 +530,17 @@ class CatalogToolbar extends ConsumerWidget {
                 labelText: 'Price',
                 prefixIcon: Icon(Icons.tune_rounded),
               ),
-              items: const [
-                DropdownMenuItem(value: 'all', child: Text('Any price')),
-                DropdownMenuItem(
+              items: [
+                DropdownMenuItem(value: 'all', child: Text(context.l10n.anyPrice)),
+                const DropdownMenuItem(
                   value: 'under_1000',
                   child: Text('Under ฿1,000'),
                 ),
-                DropdownMenuItem(
+                const DropdownMenuItem(
                   value: '1000_5000',
                   child: Text('฿1,000–5,000'),
                 ),
-                DropdownMenuItem(
+                const DropdownMenuItem(
                   value: 'over_5000',
                   child: Text('Over ฿5,000'),
                 ),
@@ -567,8 +564,9 @@ class CatalogToolbar extends ConsumerWidget {
   }
 }
 
-class _RecentlyViewedSection extends ConsumerWidget {
-  const _RecentlyViewedSection();
+@visibleForTesting
+class RecentlyViewedSection extends ConsumerWidget {
+  const RecentlyViewedSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -584,7 +582,7 @@ class _RecentlyViewedSection extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
-                  tr(ref, 'Recently viewed', 'ดูล่าสุด'),
+                  context.l10n.recentlyViewed,
                   style:
                       Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
                 ),
@@ -600,7 +598,12 @@ class _RecentlyViewedSection extends ConsumerWidget {
                   itemBuilder: (_, index) => SizedBox(
                     width: 168,
                     child: ProductCard(
-                      product: items[index],
+                      productId: items[index].id,
+                      name: items[index].name,
+                      image: items[index].mainImage,
+                      category: items[index].category,
+                      price: items[index].price,
+                      sellerName: items[index].sellerName,
                       onTap: () => ProductDetailRoute(
                         id: items[index].id,
                       ).push<void>(context),
@@ -620,10 +623,22 @@ class _RecentlyViewedSection extends ConsumerWidget {
   }
 }
 
-class _CatalogPagination extends ConsumerWidget {
-  const _CatalogPagination({required this.meta});
+@visibleForTesting
+class CatalogPagination extends ConsumerWidget {
+  const CatalogPagination({
+    super.key,
+    required this.page,
+    required this.totalPages,
+    required this.total,
+    required this.hasPrevious,
+    required this.hasNext,
+  });
 
-  final PageMetaModel meta;
+  final int page;
+  final int totalPages;
+  final int total;
+  final bool hasPrevious;
+  final bool hasNext;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -634,16 +649,15 @@ class _CatalogPagination extends ConsumerWidget {
         children: [
           IconButton.filledTonal(
             tooltip: 'Previous page',
-            onPressed: meta.hasPrevious
-                ? () => ref.read(productPageProvider.notifier).set(meta.page - 1)
-                : null,
+            onPressed:
+                hasPrevious ? () => ref.read(productPageProvider.notifier).set(page - 1) : null,
             icon: const Icon(Icons.chevron_left_rounded),
           ),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18),
               child: Text(
-                'Page ${meta.page} of ${meta.totalPages} • ${meta.total} products',
+                'Page $page of $totalPages • $total products',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),
@@ -651,9 +665,7 @@ class _CatalogPagination extends ConsumerWidget {
           ),
           IconButton.filledTonal(
             tooltip: 'Next page',
-            onPressed: meta.hasNext
-                ? () => ref.read(productPageProvider.notifier).set(meta.page + 1)
-                : null,
+            onPressed: hasNext ? () => ref.read(productPageProvider.notifier).set(page + 1) : null,
             icon: const Icon(Icons.chevron_right_rounded),
           ),
         ],
@@ -662,8 +674,10 @@ class _CatalogPagination extends ConsumerWidget {
   }
 }
 
-class _DrawerTile extends StatelessWidget {
-  const _DrawerTile({
+@visibleForTesting
+class HomeDrawerTile extends StatelessWidget {
+  const HomeDrawerTile({
+    super.key,
     required this.icon,
     required this.label,
     required this.onTap,
@@ -730,8 +744,10 @@ class _DrawerTile extends StatelessWidget {
   }
 }
 
-class _SettingTile extends StatelessWidget {
-  const _SettingTile({
+@visibleForTesting
+class HomeSettingTile extends StatelessWidget {
+  const HomeSettingTile({
+    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,
@@ -794,8 +810,9 @@ class _SettingTile extends StatelessWidget {
   }
 }
 
-class _LanguagePill extends StatelessWidget {
-  const _LanguagePill({required this.label, required this.selected});
+@visibleForTesting
+class HomeLanguagePill extends StatelessWidget {
+  const HomeLanguagePill({super.key, required this.label, required this.selected});
 
   final String label;
   final bool selected;

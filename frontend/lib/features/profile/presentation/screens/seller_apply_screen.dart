@@ -1,13 +1,12 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
-import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 class SellerApplyScreen extends ConsumerStatefulWidget {
   const SellerApplyScreen({super.key});
@@ -36,8 +35,8 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
     final verified = ref.watch(authProvider.select((auth) => auth.user?.emailVerified ?? false));
     return Scaffold(
       appBar: AppBar(
-        leading: const AppBackButton(fallback: '/profile'),
-        title: Text(tr(ref, 'Apply as Seller', 'สมัครเป็นผู้ขาย')),
+        leading: AppBackButton(onNothingToPop: () => const ProfileRoute().go(context)),
+        title: Text(context.l10n.applyAsSeller),
       ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpace.lg),
@@ -65,35 +64,31 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
           TextField(
             controller: shop,
             textInputAction: TextInputAction.next,
-            decoration: InputDecoration(labelText: tr(ref, 'Shop Name', 'ชื่อร้าน')),
+            decoration: InputDecoration(labelText: context.l10n.shopName),
           ),
           AppSpace.gapMd,
           TextField(
             controller: location,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
-              labelText: tr(ref, 'Shop Location', 'ที่ตั้งร้าน'),
+              labelText: context.l10n.shopLocation,
             ),
           ),
           AppSpace.gapMd,
           TextField(
             controller: tax,
             decoration: InputDecoration(
-              labelText: tr(ref, 'Tax Payer Number', 'เลขประจำตัวผู้เสียภาษี'),
+              labelText: context.l10n.taxPayerNumber,
             ),
           ),
           AppSpace.gapMd,
           Text(
-            tr(
-              ref,
-              'Your application will be reviewed. This is for verification purposes.',
-              'ใบสมัครของคุณจะถูกตรวจสอบเพื่อยืนยันข้อมูลผู้ขาย',
-            ),
+            context.l10n.yourApplicationWillBeReviewedThis,
           ),
           AppSpace.gapLg,
           ElevatedButton(
             onPressed: !verified || _submitting ? null : _submit,
-            child: Text(tr(ref, 'Submit', 'ส่งข้อมูล')),
+            child: Text(context.l10n.submit),
           ),
         ],
       ),
@@ -107,13 +102,11 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
       await ref.read(authRepositoryProvider).applySeller(shop.text, location.text, tax.text);
       await ref.read(authProvider.notifier).refreshMe();
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr(ref, 'Application submitted', 'ส่งใบสมัครแล้ว'))),
-      );
-      context.go('/home');
+      ref.read(appMessengerProvider).show(context, context.l10n.applicationSubmitted);
+      const HomeRoute().go(context);
     } on Exception catch (error) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyError(error))));
+        ref.read(appMessengerProvider).show(context, friendlyError(error));
       }
     } finally {
       if (context.mounted) setState(() => _submitting = false);

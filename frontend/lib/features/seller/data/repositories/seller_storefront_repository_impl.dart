@@ -11,7 +11,7 @@ class SellerStorefrontRepositoryImpl implements SellerStorefrontRepository {
 
   @override
   Future<SellerProfileModel> profile(String sellerKey) async {
-    final response = await _dio.get<dynamic>('/sellers/${Uri.encodeComponent(sellerKey)}');
+    final response = await _dio.get<Object?>('/sellers/${Uri.encodeComponent(sellerKey)}');
     return SellerProfileModel.fromJson(
       apiPayload<Map<String, dynamic>>(response),
     );
@@ -26,7 +26,7 @@ class SellerStorefrontRepositoryImpl implements SellerStorefrontRepository {
     String category = '',
     String sort = 'newest',
   }) async {
-    final response = await _dio.get<dynamic>(
+    final response = await _dio.get<Object?>(
       '/sellers/${Uri.encodeComponent(sellerKey)}/products',
       queryParameters: {
         'page': page,
@@ -43,7 +43,7 @@ class SellerStorefrontRepositoryImpl implements SellerStorefrontRepository {
 
   @override
   Future<List<ShopVoucherModel>> vouchers(String sellerKey) async {
-    final response = await _dio.get<dynamic>(
+    final response = await _dio.get<Object?>(
       '/sellers/${Uri.encodeComponent(sellerKey)}/vouchers',
     );
     return apiPayload<List<dynamic>>(response)
@@ -57,7 +57,7 @@ class SellerStorefrontRepositoryImpl implements SellerStorefrontRepository {
 
   @override
   Future<SellerFollowStatusModel> followStatus(String sellerKey) async {
-    final response = await _dio.get<dynamic>(
+    final response = await _dio.get<Object?>(
       '/sellers/${Uri.encodeComponent(sellerKey)}/follow-status',
     );
     return SellerFollowStatusModel.fromJson(
@@ -67,7 +67,7 @@ class SellerStorefrontRepositoryImpl implements SellerStorefrontRepository {
 
   @override
   Future<SellerFollowStatusModel> follow(String sellerKey) async {
-    final response = await _dio.put<dynamic>(
+    final response = await _dio.put<Object?>(
       '/sellers/${Uri.encodeComponent(sellerKey)}/follow',
     );
     return SellerFollowStatusModel.fromJson(
@@ -77,7 +77,7 @@ class SellerStorefrontRepositoryImpl implements SellerStorefrontRepository {
 
   @override
   Future<SellerFollowStatusModel> unfollow(String sellerKey) async {
-    final response = await _dio.delete<dynamic>(
+    final response = await _dio.delete<Object?>(
       '/sellers/${Uri.encodeComponent(sellerKey)}/follow',
     );
     return SellerFollowStatusModel.fromJson(
@@ -90,7 +90,7 @@ class SellerStorefrontRepositoryImpl implements SellerStorefrontRepository {
     String sellerKey, {
     required bool enabled,
   }) async {
-    final response = await _dio.patch<dynamic>(
+    final response = await _dio.patch<Object?>(
       '/sellers/${Uri.encodeComponent(sellerKey)}/follow/notifications',
       data: {'enabled': enabled},
     );
@@ -104,7 +104,7 @@ class SellerStorefrontRepositoryImpl implements SellerStorefrontRepository {
     int page = 1,
     int limit = 50,
   }) async {
-    final response = await _dio.get<dynamic>(
+    final response = await _dio.get<Object?>(
       '/users/me/followed-sellers',
       queryParameters: {'page': page, 'limit': limit},
     );

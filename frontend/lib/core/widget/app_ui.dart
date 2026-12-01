@@ -2,8 +2,13 @@ import 'dart:convert';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
+import 'package:ecommerce_frontend/core/media/media_url.dart';
 import 'package:ecommerce_frontend/core/network/api_error_reference.dart';
+import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -13,26 +18,47 @@ import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class AppBackButton extends StatelessWidget {
-  const AppBackButton({super.key, this.fallback = '/home'});
+  const AppBackButton({super.key, this.onNothingToPop});
 
-  final String fallback;
+  /// Opens a typed route when there is nothing to pop (a page opened from a
+  /// deep link). Home when null.
+  final VoidCallback? onNothingToPop;
 
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      tooltip: AppLanguage.text('Back', 'ย้อนกลับ'),
+      tooltip: context.l10n.navigateBack,
       icon: const Icon(Icons.arrow_back_rounded),
-      onPressed: () => goBack(context, fallback: fallback),
+      onPressed: () {
+        if (!context.mounted || popAnyNavigator(context)) return;
+        final fallback = onNothingToPop;
+        fallback == null ? const HomeRoute().go(context) : fallback();
+      },
     );
   }
 }
 
-void goBack(BuildContext context, {String fallback = '/home'}) {
-  if (context.canPop()) {
-    context.pop();
-  } else {
-    context.go(fallback);
+/// Pops the local navigator, then the root navigator, and only when neither
+/// has a page to pop opens [fallback] (for pages opened from a deep link).
+void goBack(BuildContext context, {GoRouteData fallback = const HomeRoute()}) {
+  if (!context.mounted || popAnyNavigator(context)) return;
+  fallback.go(context);
+}
+
+/// Pops the local navigator, or else the root one. False when neither has a
+/// page to pop.
+bool popAnyNavigator(BuildContext context) {
+  final local = Navigator.maybeOf(context);
+  if (local != null && local.canPop()) {
+    local.pop();
+    return true;
   }
+  final root = Navigator.maybeOf(context, rootNavigator: true);
+  if (root != null && root.canPop()) {
+    root.pop();
+    return true;
+  }
+  return false;
 }
 
 class AppEmptyState extends StatelessWidget {
@@ -97,18 +123,68 @@ class AppErrorState extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppEmptyState(
       icon: Icons.cloud_off_outlined,
-      title: AppLanguage.text(
-        'Unable to load this right now',
-        'ไม่สามารถโหลดข้อมูลได้',
-      ),
+      title: context.l10n.loadFailedTitle,
       message: message,
       action: onRetry == null
           ? null
           : OutlinedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: Text(AppLanguage.text('Try again', 'ลองอีกครั้ง')),
+              label: Text(context.l10n.tryAgain),
             ),
+    );
+  }
+}
+
+/// The end of a paged list: a "Load more" button while the server has more,
+/// a spinner while the next page loads, and a retry after a failed page.
+/// Nothing once every page is shown.
+class AppLoadMoreFooter extends StatelessWidget {
+  const AppLoadMoreFooter({
+    super.key,
+    required this.hasMore,
+    required this.loading,
+    required this.failed,
+    required this.onLoadMore,
+  });
+
+  final bool hasMore;
+  final bool loading;
+  final bool failed;
+  final VoidCallback onLoadMore;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!hasMore) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
+      child: Center(
+        child: loading
+            ? const SizedBox.square(
+                dimension: 28,
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (failed)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpace.sm),
+                      child: Text(
+                        context.l10n.loadMoreFailed,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Theme.of(context).colorScheme.error),
+                      ),
+                    ),
+                  OutlinedButton.icon(
+                    key: AppWidgetKeys.loadMoreButton,
+                    onPressed: onLoadMore,
+                    icon: Icon(failed ? Icons.refresh_rounded : Icons.expand_more_rounded),
+                    label: Text(failed ? context.l10n.tryAgain : context.l10n.loadMore),
+                  ),
+                ],
+              ),
+      ),
     );
   }
 }
@@ -215,6 +291,9 @@ String _friendlyError(Object error) {
     if (data is Map && data['code'] == 'delivery_address_required') {
       return lookupAppLocalizations(Locale(AppLanguage.currentCode)).checkoutAddressRequired;
     }
+    if (data is Map && data['code'] == 'image_too_large') {
+      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).imageTooLarge;
+    }
     if (data is Map && data['code'] == 'order_not_pending') {
       return lookupAppLocalizations(Locale(AppLanguage.currentCode)).orderNotPending;
     }
@@ -227,37 +306,28 @@ String _friendlyError(Object error) {
       return lookupAppLocalizations(Locale(AppLanguage.currentCode)).reservationExpiredCancelled;
     }
   }
+  // friendlyError has no BuildContext; it uses the app's selected language.
+  final l10n = lookupAppLocalizations(Locale(AppLanguage.currentCode));
   final text = error.toString().toLowerCase();
   if (text.contains('401') || text.contains('unauthorized')) {
-    return AppLanguage.text(
-      'Please sign in again to continue.',
-      'กรุณาเข้าสู่ระบบอีกครั้งเพื่อดำเนินการต่อ',
-    );
+    return l10n.errorSignInAgain;
   }
   if (text.contains('socket') || text.contains('connection') || text.contains('dioexception')) {
-    return AppLanguage.text(
-      'Please check that the backend is running and your device has a connection.',
-      'กรุณาตรวจสอบว่า backend กำลังทำงานและอุปกรณ์เชื่อมต่อเครือข่ายอยู่',
-    );
+    return l10n.errorConnection;
   }
-  return AppLanguage.text(
-    'Something went wrong. Please try again.',
-    'เกิดข้อผิดพลาด กรุณาลองอีกครั้ง',
-  );
+  return l10n.errorGeneric;
 }
 
 class AppProductImage extends StatelessWidget {
   const AppProductImage({
     super.key,
     required this.image,
-    this.fit = BoxFit.cover,
     this.width,
     this.height,
     this.semanticLabel,
   });
 
   final String image;
-  final BoxFit fit;
   final double? width;
   final double? height;
 
@@ -289,10 +359,10 @@ class AppProductImage extends StatelessWidget {
             bytes,
             width: width,
             height: height,
-            fit: fit,
+            fit: BoxFit.cover,
             gaplessPlayback: true,
             cacheWidth: width == null ? null : (width! * 2).round(),
-            errorBuilder: (_, __, ___) => const _ImageFallback(),
+            errorBuilder: (_, __, ___) => const AppImageFallback(),
           );
         } catch (error) {
           debugPrint('Image decode failed: $error');
@@ -300,24 +370,29 @@ class AppProductImage extends StatelessWidget {
       }
     }
 
-    if (image.startsWith('http://') || image.startsWith('https://')) {
+    // Small slots (lists, cart lines, avatars) load the 400 px thumbnail of
+    // uploaded images; API-relative /media/ paths resolve to the API origin.
+    final small = (width != null && width! <= 200) || (height != null && height! <= 200);
+    final url = resolveMediaUrl(image, thumbnail: small);
+    if (url.startsWith('http://') || url.startsWith('https://')) {
       return CachedNetworkImage(
-        imageUrl: image,
+        imageUrl: url,
         width: width,
         height: height,
-        fit: fit,
+        fit: BoxFit.cover,
         memCacheWidth: width == null ? null : (width! * 2).round(),
         fadeInDuration: Duration.zero,
-        errorWidget: (_, __, ___) => const _ImageFallback(),
+        errorWidget: (_, __, ___) => const AppImageFallback(),
       );
     }
 
-    return const _ImageFallback();
+    return const AppImageFallback();
   }
 }
 
-class _ImageFallback extends StatelessWidget {
-  const _ImageFallback();
+@visibleForTesting
+class AppImageFallback extends StatelessWidget {
+  const AppImageFallback({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -348,23 +423,14 @@ Future<bool> ensureImagePermission(
     }
     final allowed = status.isGranted || status.isLimited;
     if (!allowed && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            source == ImageSource.camera
-                ? AppLanguage.text(
-                    'Camera permission is required to take a photo.',
-                    'ต้องอนุญาตใช้กล้องเพื่อถ่ายรูป',
-                  )
-                : AppLanguage.text(
-                    'Photo permission is required to choose an image.',
-                    'ต้องอนุญาตเข้าถึงรูปภาพเพื่อเลือกรูป',
-                  ),
-          ),
-          action: SnackBarAction(
-            label: AppLanguage.text('Settings', 'ตั้งค่า'),
-            onPressed: openAppSettings,
-          ),
+      const AppMessenger().show(
+        context,
+        source == ImageSource.camera
+            ? context.l10n.cameraPermissionRequired
+            : context.l10n.photoPermissionRequired,
+        action: SnackBarAction(
+          label: context.l10n.settings,
+          onPressed: openAppSettings,
         ),
       );
     }

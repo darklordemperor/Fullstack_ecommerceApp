@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
@@ -8,6 +9,7 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/checkout_reservation_status_card.dart';
+import 'package:ecommerce_frontend/features/order/presentation/widgets/order_timeline_card.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/unpaid_order_actions_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,18 +36,16 @@ class OrderDetailScreen extends ConsumerWidget {
       (previous, next) {
         if (next <= (previous ?? 0)) return;
         final error = ref.read(growthMutationProvider).errorFor(GrowthOperation.refund);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(friendlyError(error ?? StateError('Request failed'))),
-          ),
-        );
+        ref
+            .read(appMessengerProvider)
+            .show(context, friendlyError(error ?? StateError('Request failed')));
       },
     );
 
     return Scaffold(
       appBar: AppBar(
-        leading: const AppBackButton(fallback: '/orders'),
-        title: Text(tr(ref, 'Order Details', 'รายละเอียดคำสั่งซื้อ')),
+        leading: AppBackButton(onNothingToPop: () => const OrdersRoute().go(context)),
+        title: Text(context.l10n.orderDetails),
       ),
       body: ResponsiveCenter(
         child: order.when(
@@ -70,7 +70,7 @@ class OrderDetailScreen extends ConsumerWidget {
                           children: [
                             const Icon(Icons.local_shipping_outlined),
                             AppSpace.gapSm,
-                            Expanded(child: Text(orderStatusLabel(ref, value.status))),
+                            Expanded(child: Text(orderStatusLabel(context, value.status))),
                           ],
                         ),
                         AppSpace.gapSm,
@@ -102,24 +102,17 @@ class OrderDetailScreen extends ConsumerWidget {
                           ? Icons.verified_outlined
                           : Icons.payments_outlined,
                     ),
-                    title: Text(paymentStatusLabel(ref, value.paymentStatus)),
+                    title: Text(paymentStatusLabel(context, value.paymentStatus)),
                     subtitle: Text(
                       value.paymentStatus == 'pending'
-                          ? tr(
-                              ref,
-                              'This page refreshes while payment confirmation is pending.',
-                              'หน้านี้จะรีเฟรชระหว่างรอยืนยันการชำระเงิน',
-                            )
-                          : tr(
-                              ref,
-                              'Pull down at any time to refresh this order.',
-                              'ลากลงเพื่ออัปเดตคำสั่งซื้อนี้ได้ตลอดเวลา',
-                            ),
+                          ? context.l10n.thisPageRefreshesWhilePaymentConfirmation
+                          : context.l10n.pullDownAtAnyTimeTo,
                     ),
                   ),
                 ),
                 if (value.status == 'pending_payment' && value.paymentStatus == 'pending')
                   UnpaidOrderActionsCard(orderId: id),
+                OrderTimelineCard(orderId: id),
                 CheckoutReservationStatusCard(orderId: id),
                 AppSpace.gapSm,
                 for (final (index, item) in value.items.indexed)
@@ -158,11 +151,19 @@ class OrderDetailScreen extends ConsumerWidget {
                 Card(
                   child: Column(
                     children: [
-                      if (value.discountSatang > 0) ...[
+                      if (value.discountSatang > 0 || value.shippingCostSatang > 0) ...[
                         ListTile(
-                          title: const Text('Subtotal'),
+                          title: Text(context.l10n.subtotal),
                           trailing: Text(money.format(value.subtotalSatang / 100)),
                         ),
+                      ],
+                      if (value.shippingCostSatang > 0)
+                        ListTile(
+                          key: AppWidgetKeys.orderShippingRow,
+                          title: Text(context.l10n.shippingLabel),
+                          trailing: Text(money.format(value.shippingCostSatang / 100)),
+                        ),
+                      if (value.discountSatang > 0) ...[
                         ListTile(
                           title: Text(
                             value.couponCode.isEmpty
@@ -177,10 +178,11 @@ class OrderDetailScreen extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        const Divider(height: 1),
                       ],
+                      if (value.discountSatang > 0 || value.shippingCostSatang > 0)
+                        const Divider(height: 1),
                       ListTile(
-                        title: Text(tr(ref, 'Total', 'รวมทั้งหมด')),
+                        title: Text(context.l10n.total),
                         trailing: Text(
                           money.format(value.totalBaht),
                           style: const TextStyle(fontWeight: FontWeight.w900),
@@ -202,7 +204,7 @@ class OrderDetailScreen extends ConsumerWidget {
                   OutlinedButton.icon(
                     onPressed: submitting ? null : () => _requestRefund(context, ref, value.id),
                     icon: const Icon(Icons.currency_exchange_rounded),
-                    label: Text(tr(ref, 'Request refund', 'ขอคืนเงิน')),
+                    label: Text(context.l10n.requestRefund),
                   ),
                 ],
               ],
@@ -213,37 +215,28 @@ class OrderDetailScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _requestRefund(
-    BuildContext context,
-    WidgetRef ref,
-    String orderId,
-  ) async {
+  Future<void> _requestRefund(BuildContext context, WidgetRef ref, String orderId) async {
     final reason = await showDialog<String>(
       context: context,
       routeSettings: const RouteSettings(name: 'request-order-refund'),
-      builder: (_) => const _RefundReasonDialog(),
+      builder: (_) => const RefundReasonDialog(),
     );
     if (reason == null) return;
     await ref.read(growthMutationProvider.notifier).createRefundRequest(orderId, reason);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          tr(ref, 'Refund request submitted', 'ส่งคำขอคืนเงินแล้ว'),
-        ),
-      ),
-    );
+    ref.read(appMessengerProvider).show(context, context.l10n.refundRequestSubmitted);
   }
 }
 
-class _RefundReasonDialog extends StatefulWidget {
-  const _RefundReasonDialog();
+@visibleForTesting
+class RefundReasonDialog extends StatefulWidget {
+  const RefundReasonDialog({super.key});
 
   @override
-  State<_RefundReasonDialog> createState() => _RefundReasonDialogState();
+  State<RefundReasonDialog> createState() => _RefundReasonDialogState();
 }
 
-class _RefundReasonDialogState extends State<_RefundReasonDialog> {
+class _RefundReasonDialogState extends State<RefundReasonDialog> {
   final formKey = GlobalKey<FormState>();
   final reason = TextEditingController();
 
@@ -256,7 +249,7 @@ class _RefundReasonDialogState extends State<_RefundReasonDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Request refund'),
+      title: Text(context.l10n.requestRefund),
       content: Form(
         key: formKey,
         child: TextFormField(
@@ -276,14 +269,14 @@ class _RefundReasonDialogState extends State<_RefundReasonDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: () {
             if (!(formKey.currentState?.validate() ?? false)) return;
             Navigator.pop(context, reason.text.trim());
           },
-          child: const Text('Submit request'),
+          child: Text(context.l10n.submitRequest),
         ),
       ],
     );

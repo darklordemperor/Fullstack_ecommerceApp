@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
-import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
-import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,13 +23,13 @@ class NotificationsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: Text(tr(ref, 'Notifications', 'การแจ้งเตือน')),
+        title: Text(context.l10n.notifications),
         actions: [
           TextButton(
             onPressed: submitting || (notifications.value?.unreadCount ?? 0) == 0
                 ? null
                 : () => ref.read(growthMutationProvider.notifier).markAllNotificationsRead(),
-            child: Text(tr(ref, 'Read all', 'อ่านทั้งหมด')),
+            child: Text(context.l10n.readAll),
           ),
         ],
       ),
@@ -49,12 +49,8 @@ class NotificationsScreen extends ConsumerWidget {
                     SizedBox(height: MediaQuery.sizeOf(context).height * .18),
                     AppEmptyState(
                       icon: Icons.notifications_none_rounded,
-                      title: tr(ref, 'No notifications', 'ยังไม่มีการแจ้งเตือน'),
-                      message: tr(
-                        ref,
-                        'Payment and shipping updates will appear here.',
-                        'สถานะการชำระเงินและการจัดส่งจะแสดงที่นี่',
-                      ),
+                      title: context.l10n.noNotifications,
+                      message: context.l10n.paymentAndShippingUpdatesWillAppear,
                     ),
                   ],
                 );
@@ -63,8 +59,11 @@ class NotificationsScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(16),
                 itemCount: page.items.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (_, index) => _NotificationTile(
-                  notification: page.items[index],
+                itemBuilder: (_, index) => NotificationTile(
+                  title: page.items[index].title,
+                  body: page.items[index].body,
+                  type: page.items[index].type,
+                  unread: page.items[index].isUnread,
                   disabled: submitting,
                   onTap: () {
                     final item = page.items[index];
@@ -84,14 +83,22 @@ class NotificationsScreen extends ConsumerWidget {
   }
 }
 
-class _NotificationTile extends StatelessWidget {
-  const _NotificationTile({
-    required this.notification,
+@visibleForTesting
+class NotificationTile extends StatelessWidget {
+  const NotificationTile({
+    super.key,
+    required this.title,
+    required this.body,
+    required this.type,
+    required this.unread,
     required this.disabled,
     required this.onTap,
   });
 
-  final AppNotificationModel notification;
+  final String title;
+  final String body;
+  final String type;
+  final bool unread;
   final bool disabled;
   final VoidCallback onTap;
 
@@ -99,25 +106,25 @@ class _NotificationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Card(
-      color: notification.isUnread ? colors.primaryContainer.withValues(alpha: .45) : null,
+      color: unread ? colors.primaryContainer.withValues(alpha: .45) : null,
       child: ListTile(
         enabled: !disabled,
         onTap: onTap,
         leading: CircleAvatar(
           backgroundColor: colors.primary.withValues(alpha: .12),
-          child: Icon(_iconFor(notification.type), color: colors.primary),
+          child: Icon(_iconFor(type), color: colors.primary),
         ),
         title: Text(
-          notification.title,
+          title,
           style: TextStyle(
-            fontWeight: notification.isUnread ? FontWeight.w900 : FontWeight.w700,
+            fontWeight: unread ? FontWeight.w900 : FontWeight.w700,
           ),
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 5),
-          child: Text(notification.body),
+          child: Text(body),
         ),
-        trailing: notification.isUnread
+        trailing: unread
             ? Container(
                 width: 9,
                 height: 9,
@@ -146,11 +153,9 @@ void _listenForMutationErrors(BuildContext context, WidgetRef ref) {
     (previous, next) {
       if (next <= (previous ?? 0)) return;
       final error = ref.read(growthMutationProvider).errorFor(GrowthOperation.notification);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(friendlyError(error ?? StateError('Action failed'))),
-        ),
-      );
+      ref
+          .read(appMessengerProvider)
+          .show(context, friendlyError(error ?? StateError('Action failed')));
     },
   );
 }

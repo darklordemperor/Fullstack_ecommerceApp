@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/admin/domain/repositories/admin_repository.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/providers/admin_provider.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
@@ -132,7 +133,7 @@ class _FakeSellerRepository implements SellerRepository {
       );
 
   @override
-  Future<List<OrderModel>> orders() async => const [];
+  Future<PagedList<OrderModel>> orders({int page = 1}) async => const PagedList([]);
 
   @override
   Future<List<SellerCouponModel>> coupons() async => const [];
@@ -167,7 +168,7 @@ class _FakeSellerRepository implements SellerRepository {
   }
 
   @override
-  Future<List<ProductModel>> products() async => const [];
+  Future<PagedList<ProductModel>> products({int page = 1}) async => const PagedList([]);
 
   @override
   Future<Map<String, dynamic>> stats() async => const {};
@@ -233,10 +234,10 @@ class _FakeAdminRepository implements AdminRepository {
   Future<void> deleteProduct(String productId) async {}
 
   @override
-  Future<List<OrderModel>> orders() async => const [];
+  Future<PagedList<OrderModel>> orders({int page = 1}) async => const PagedList([]);
 
   @override
-  Future<List<ProductModel>> products() async => const [];
+  Future<PagedList<ProductModel>> products({int page = 1}) async => const PagedList([]);
 
   @override
   Future<void> setBanned(String userId, {required bool banned}) async {}
@@ -245,5 +246,5 @@ class _FakeAdminRepository implements AdminRepository {
   Future<Map<String, dynamic>> stats() async => const {};
 
   @override
-  Future<List<UserModel>> users() async => const [];
+  Future<PagedList<UserModel>> users({int page = 1}) async => const PagedList([]);
 }
