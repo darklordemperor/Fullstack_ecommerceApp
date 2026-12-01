@@ -69,7 +69,7 @@ func Run() {
 		slog.Error("failed to build application", "error", err)
 		os.Exit(1)
 	}
-	runServer(application.Handler, mongoDB, cfg, application.Workers...)
+	runServer(application.Handler, mongoDB, cfg, application.Close, application.Workers...)
 }
 
 // runServer starts the HTTP server and shuts it down gracefully on SIGINT /
@@ -80,6 +80,7 @@ func runServer(
 	router http.Handler,
 	mongoDB *db.Mongo,
 	cfg config.Config,
+	closeApp func(),
 	workers ...func(context.Context),
 ) {
 	srv := &http.Server{
@@ -116,6 +117,7 @@ func runServer(
 	if err := srv.Shutdown(ctx); err != nil {
 		slog.Error("graceful shutdown failed", "error", err)
 	}
+	closeApp()
 	if err := mongoDB.Client.Disconnect(ctx); err != nil {
 		slog.Error("mongo disconnect failed", "error", err)
 	}

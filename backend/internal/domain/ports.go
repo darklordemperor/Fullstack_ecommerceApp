@@ -16,6 +16,7 @@ type UserRepository interface {
 	FindByEmail(ctx context.Context, email string) (*model.User, error)
 	FindByID(ctx context.Context, id model.ID) (*model.User, error)
 	FindAll(ctx context.Context) ([]model.User, error)
+	Page(ctx context.Context, page model.PageRequest) ([]model.User, model.PageMeta, error)
 	SetBanned(ctx context.Context, id model.ID, banned bool) error
 	UpdateProfile(ctx context.Context, id model.ID, req model.UpdateProfileRequest) error
 	ApplySeller(ctx context.Context, id model.ID, req model.SellerApplyRequest) error
@@ -97,9 +98,11 @@ type ProductRepository interface {
 	Create(ctx context.Context, product *model.Product) error
 	FindPage(ctx context.Context, query model.ProductQuery) (*model.ProductPage, error)
 	FindAllAdmin(ctx context.Context) ([]model.Product, error)
+	PageAdmin(ctx context.Context, page model.PageRequest) ([]model.Product, model.PageMeta, error)
 	FindByID(ctx context.Context, id model.ID) (*model.Product, error)
 	FindByIDs(ctx context.Context, ids []model.ID) ([]model.Product, error)
 	FindBySeller(ctx context.Context, sellerID model.ID) ([]model.Product, error)
+	PageBySeller(ctx context.Context, sellerID model.ID, page model.PageRequest) ([]model.Product, model.PageMeta, error)
 	Update(ctx context.Context, id, sellerID model.ID, product model.Product) (bool, error)
 	Delete(ctx context.Context, id, sellerID model.ID) (bool, error)
 	DeleteAny(ctx context.Context, id model.ID) (bool, error)
@@ -142,10 +145,13 @@ type CartRepository interface {
 type OrderRepository interface {
 	CreateMany(ctx context.Context, orders []model.Order) error
 	FindBySeller(ctx context.Context, sellerID model.ID) ([]model.Order, error)
+	PageBySeller(ctx context.Context, sellerID model.ID, page model.PageRequest) ([]model.Order, model.PageMeta, error)
 	FindByCustomer(ctx context.Context, customerID model.ID) ([]model.Order, error)
+	PageByCustomer(ctx context.Context, customerID model.ID, page model.PageRequest) ([]model.Order, model.PageMeta, error)
 	FindByCustomerAndID(ctx context.Context, customerID, orderID model.ID) (*model.Order, error)
 	FindBySellerAndID(ctx context.Context, sellerID, orderID model.ID) (*model.Order, error)
 	FindAll(ctx context.Context) ([]model.Order, error)
+	Page(ctx context.Context, page model.PageRequest) ([]model.Order, model.PageMeta, error)
 	UpdatePaymentByIDs(ctx context.Context, ids []model.ID, provider, reference, paymentStatus, orderStatus string) error
 	MarkRefunded(ctx context.Context, orderID model.ID, paymentReference string) (bool, error)
 	UpdateFulfillment(
@@ -257,6 +263,39 @@ type RefundResult struct {
 	FailureReason    string
 }
 
+// ImageProcessor validates an upload and re-encodes it (stripping metadata
+// such as location) at display and thumbnail size. It returns
+// ErrInvalidImage for unsupported or malformed data and ErrImageTooLarge for
+// oversized dimensions.
+type ImageProcessor interface {
+	Normalize(data []byte) (*model.ProcessedImage, error)
+}
+
+// ImageStore keeps uploaded files outside MongoDB. Keys are slash-separated
+// paths; PublicURL turns a key into the reference clients render.
+type ImageStore interface {
+	Put(ctx context.Context, key, contentType string, data []byte) error
+	PublicURL(key string) string
+}
+
+// LegacyImageRepository finds base64 data URLs still stored inline in
+// documents (products, users, carts, orders, checkout receipts) and swaps
+// them for stored-file references.
+type LegacyImageRepository interface {
+	// NextInlineImages returns up to limit distinct inline images, ignoring
+	// the values in skip.
+	NextInlineImages(ctx context.Context, limit int, skip map[string]bool) ([]string, error)
+	// ReplaceInlineImage replaces every stored occurrence of inline with url
+	// and reports how many documents changed.
+	ReplaceInlineImage(ctx context.Context, inline, url string) (int64, error)
+}
+
+// ShippingRateReader returns the delivery rates of shops; shops without a
+// rate are absent from the map and ship free.
+type ShippingRateReader interface {
+	ShippingRates(ctx context.Context, sellerIDs []model.ID) (map[model.ID]model.ShippingRate, error)
+}
+
 // PaymentIntentCanceller stops a provider payment that has not started, so
 // an unpaid checkout can release its stock without a later charge.
 type PaymentIntentCanceller interface {
@@ -364,6 +403,7 @@ type NotificationOutboxRepository interface {
 type SupportRepository interface {
 	Create(ctx context.Context, ticket *model.SupportTicket) error
 	FindByCustomer(ctx context.Context, customerID model.ID) ([]model.SupportTicket, error)
+	PageByCustomer(ctx context.Context, customerID model.ID, page model.PageRequest) ([]model.SupportTicket, model.PageMeta, error)
 	FindByID(ctx context.Context, id model.ID) (*model.SupportTicket, error)
 	FindAll(ctx context.Context, status string, page, limit int) ([]model.SupportTicket, model.PageMeta, error)
 	AddMessage(ctx context.Context, ticketID model.ID, message model.SupportMessage) (bool, error)
@@ -375,6 +415,7 @@ type RefundRepository interface {
 	FindByID(ctx context.Context, id model.ID) (*model.RefundRequest, error)
 	FindByOrder(ctx context.Context, orderID model.ID) (*model.RefundRequest, error)
 	FindByCustomer(ctx context.Context, customerID model.ID) ([]model.RefundRequest, error)
+	PageByCustomer(ctx context.Context, customerID model.ID, page model.PageRequest) ([]model.RefundRequest, model.PageMeta, error)
 	FindAll(ctx context.Context, status string, page, limit int) ([]model.RefundRequest, model.PageMeta, error)
 	CountByCustomer(ctx context.Context, customerID model.ID, since time.Time) (int64, error)
 	TransitionStatus(

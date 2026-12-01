@@ -59,6 +59,13 @@ func (u *AuthUsecase) Register(ctx context.Context, req model.RegisterRequest) (
 	if !req.AcceptPrivacyPolicy || req.PrivacyPolicyVersion != model.PrivacyPolicyVersion {
 		return nil, domain.ErrPrivacyPolicyNotAccepted
 	}
+	if image := strings.TrimSpace(req.ProfileImage); image != "" {
+		// A new account has no stored photo to keep, so inline data is refused;
+		// clients upload the photo after signing in.
+		if err := checkImageReference(image, nil); err != nil {
+			return nil, err
+		}
+	}
 	if err := ValidatePassword(req.Password); err != nil {
 		return nil, err
 	}

@@ -15,23 +15,27 @@ const (
 // fields such as email, home address, password, and taxpayer number never enter
 // this collection or its API response.
 type SellerProfile struct {
-	ID             ID        `json:"id"`
-	SellerID       ID        `json:"seller_id"`
-	Slug           string    `json:"slug"`
-	ShopName       string    `json:"shop_name"`
-	LogoURL        string    `json:"logo_url,omitempty"`
-	BannerURL      string    `json:"banner_url,omitempty"`
-	Description    string    `json:"description,omitempty"`
-	Location       string    `json:"location,omitempty"`
-	ShippingPolicy string    `json:"shipping_policy,omitempty"`
-	ReturnPolicy   string    `json:"return_policy,omitempty"`
-	Status         string    `json:"status"`
-	Verified       bool      `json:"verified"`
-	Preferred      bool      `json:"preferred"`
-	FollowerCount  int64     `json:"follower_count"`
-	JoinedAt       time.Time `json:"joined_at"`
-	CreatedAt      time.Time `json:"created_at"`
-	UpdatedAt      time.Time `json:"updated_at"`
+	ID             ID     `json:"id"`
+	SellerID       ID     `json:"seller_id"`
+	Slug           string `json:"slug"`
+	ShopName       string `json:"shop_name"`
+	LogoURL        string `json:"logo_url,omitempty"`
+	BannerURL      string `json:"banner_url,omitempty"`
+	Description    string `json:"description,omitempty"`
+	Location       string `json:"location,omitempty"`
+	ShippingPolicy string `json:"shipping_policy,omitempty"`
+	ReturnPolicy   string `json:"return_policy,omitempty"`
+	// ShippingFeeSatang is charged once per order from this shop; orders whose
+	// merchandise subtotal reaches FreeShippingMinSatang (when set) ship free.
+	ShippingFeeSatang     int64     `json:"shipping_fee_satang"`
+	FreeShippingMinSatang int64     `json:"free_shipping_min_satang"`
+	Status                string    `json:"status"`
+	Verified              bool      `json:"verified"`
+	Preferred             bool      `json:"preferred"`
+	FollowerCount         int64     `json:"follower_count"`
+	JoinedAt              time.Time `json:"joined_at"`
+	CreatedAt             time.Time `json:"created_at"`
+	UpdatedAt             time.Time `json:"updated_at"`
 }
 
 type SellerProfileView struct {
@@ -42,12 +46,14 @@ type SellerProfileView struct {
 }
 
 type SellerProfileRequest struct {
-	Description    string `json:"description"`
-	LogoURL        string `json:"logo_url"`
-	BannerURL      string `json:"banner_url"`
-	Location       string `json:"location"`
-	ShippingPolicy string `json:"shipping_policy"`
-	ReturnPolicy   string `json:"return_policy"`
+	Description           string `json:"description"`
+	LogoURL               string `json:"logo_url"`
+	BannerURL             string `json:"banner_url"`
+	Location              string `json:"location"`
+	ShippingPolicy        string `json:"shipping_policy"`
+	ReturnPolicy          string `json:"return_policy"`
+	ShippingFeeSatang     int64  `json:"shipping_fee_satang"`
+	FreeShippingMinSatang int64  `json:"free_shipping_min_satang"`
 }
 
 type SellerPublicMetrics struct {
@@ -138,4 +144,44 @@ func SellerSlug(shopName string, sellerID ID) string {
 	}
 	id := sellerID.Hex()
 	return base + "-" + id[len(id)-8:]
+}
+
+// Shipping fee bounds for one order: up to 1,000 baht, and a free-shipping
+// threshold up to 1,000,000 baht.
+const (
+	MaxShippingFeeSatang     = 100_000
+	MaxFreeShippingMinSatang = 100_000_000
+)
+
+// ShippingRate is a shop's delivery charge per order.
+type ShippingRate struct {
+	FeeSatang             int64
+	FreeShippingMinSatang int64
+}
+
+// FeeFor returns the charge for an order whose merchandise subtotal (before
+// discounts) is subtotalSatang.
+func (r ShippingRate) FeeFor(subtotalSatang int64) int64 {
+	if r.FeeSatang <= 0 {
+		return 0
+	}
+	if r.FreeShippingMinSatang > 0 && subtotalSatang >= r.FreeShippingMinSatang {
+		return 0
+	}
+	return r.FeeSatang
+}
+
+// SellerShippingQuote is the delivery charge one shop's order would carry.
+type SellerShippingQuote struct {
+	SellerID              ID     `json:"seller_id"`
+	SellerName            string `json:"seller_name"`
+	SubtotalSatang        int64  `json:"subtotal_satang"`
+	ShippingSatang        int64  `json:"shipping_satang"`
+	FreeShippingMinSatang int64  `json:"free_shipping_min_satang"`
+}
+
+// ShippingQuote is the delivery charge for a prospective checkout.
+type ShippingQuote struct {
+	Sellers        []SellerShippingQuote `json:"sellers"`
+	ShippingSatang int64                 `json:"shipping_satang"`
 }

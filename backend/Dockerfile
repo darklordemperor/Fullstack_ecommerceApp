@@ -16,8 +16,13 @@ FROM alpine:3.20
 # ca-certificates lets the app dial TLS (e.g. MongoDB Atlas). Run as a
 # non-root, no-home user to shrink the blast radius of a compromise.
 RUN apk add --no-cache ca-certificates \
-    && adduser -D -H -u 10001 appuser
+    && adduser -D -H -u 10001 appuser \
+    && mkdir -p /app/data/media \
+    && chown -R appuser /app/data
 WORKDIR /app
+# Local media storage (MEDIA_STORAGE=local, development only) writes here;
+# mount a volume to keep uploads across container restarts.
+VOLUME ["/app/data/media"]
 COPY --from=builder /app/server /app/server
 USER appuser
 EXPOSE 8080

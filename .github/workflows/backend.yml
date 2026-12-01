@@ -48,22 +48,25 @@ jobs:
         working-directory: backend
         env:
           MONGO_TEST_URI: mongodb://localhost:27019/?replicaSet=rs0&directConnection=true
-        run: go test -tags=integration -count=1 ./internal/app
+          MEDIA_TEST_S3_ENDPOINT: localhost:9095
+          RATE_LIMIT_TEST_REDIS_URL: redis://localhost:6380/0
+        run: go test -tags=integration -count=1 ./internal/app ./internal/adapter/redisratelimit
       - name: Stop integration MongoDB
         if: always()
         working-directory: backend
         run: docker compose -f testdata/docker-compose.integration.yml down -v
 
-  # Advisory gate: does not fail the pipeline until the ruleset is confirmed.
+  # Blocking gate: golangci-lint v2 (backend/.golangci.yml) pinned to a
+  # release built with a Go that can load this go 1.26 module; it reports 0
+  # issues locally with the same version.
   lint:
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version-file: backend/go.mod
-      - uses: golangci/golangci-lint-action@v6
+      - uses: golangci/golangci-lint-action@v8
         with:
-          version: latest
+          version: v2.15.0
           working-directory: backend

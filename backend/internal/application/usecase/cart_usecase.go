@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"sort"
 	"strconv"
 	"strings"
@@ -24,6 +25,14 @@ type CartUsecase struct {
 	reservationTTL time.Duration
 	tx             domain.TransactionManager
 	coupons        *CouponUsecase
+	shippingRates  domain.ShippingRateReader
+}
+
+// WithShippingRates charges each order its shop's delivery fee. Without it
+// orders ship free, as before shops could set a fee.
+func (u *CartUsecase) WithShippingRates(rates domain.ShippingRateReader) *CartUsecase {
+	u.shippingRates = rates
+	return u
 }
 
 func (u *CartUsecase) WithInventoryMovements(
@@ -263,6 +272,9 @@ func (u *CartUsecase) CheckoutCoupons(
 		); err != nil {
 			return err
 		}
+		if err := u.applyShipping(txCtx, orders); err != nil {
+			return err
+		}
 		if err := u.orders.CreateMany(txCtx, orders); err != nil {
 			return err
 		}
@@ -390,6 +402,9 @@ func (u *CartUsecase) BuyNowCoupons(
 		if err := u.applyCouponStack(
 			txCtx, userID, idempotencyKey, couponSelection, orders,
 		); err != nil {
+			return err
+		}
+		if err := u.applyShipping(txCtx, orders); err != nil {
 			return err
 		}
 		if err := u.orders.CreateMany(txCtx, orders); err != nil {
@@ -653,20 +668,6 @@ func checkoutStackFingerprint(
 	return hashFingerprint("cart:" + strings.Join(ids, ",") + ":" + coupons)
 }
 
-func buyNowFingerprint(
-	productID model.ID,
-	variantID string,
-	quantity int,
-	couponCode string,
-) string {
-	return buyNowStackFingerprint(
-		productID,
-		variantID,
-		quantity,
-		model.CouponSelection{LegacyCode: couponCode},
-	)
-}
-
 func buyNowStackFingerprint(
 	productID model.ID,
 	variantID string,
@@ -908,29 +909,6 @@ func couponLinesFromOrders(orders []model.Order) []model.CouponLine {
 	return lines
 }
 
-func eligibleOrderSubtotal(
-	order model.Order,
-	quote *model.CouponQuote,
-) int64 {
-	if quote.OwnerType == model.CouponOwnerSeller {
-		if quote.OwnerID == nil || order.SellerID != *quote.OwnerID {
-			return 0
-		}
-	}
-	eligibleProducts := make(map[model.ID]bool, len(quote.ProductIDs))
-	for _, productID := range quote.ProductIDs {
-		eligibleProducts[productID] = true
-	}
-	var subtotal int64
-	for _, item := range order.Items {
-		if len(eligibleProducts) > 0 && !eligibleProducts[item.ProductID] {
-			continue
-		}
-		subtotal += item.PriceSatang * int64(item.Quantity)
-	}
-	return subtotal
-}
-
 // withAddressFingerprint adds an explicitly chosen delivery address to a
 // checkout fingerprint, so reusing an idempotency key with a different address
 // is a conflict instead of a replay. Requests that use the default address
@@ -941,4 +919,91 @@ func withAddressFingerprint(fingerprint string, addressID model.ID) string {
 		return fingerprint
 	}
 	return hashFingerprint(fingerprint + ":address:" + addressID.Hex())
+}
+
+// applyShipping adds each shop's delivery fee to its order. Coupons discount
+// merchandise only, so the fee is added after them; the free-shipping
+// threshold compares the subtotal before discounts.
+func (u *CartUsecase) applyShipping(ctx context.Context, orders []model.Order) error {
+	rates, err := u.ratesFor(ctx, sellerIDsOf(orders))
+	if err != nil {
+		return err
+	}
+	for i := range orders {
+		fee := rates[orders[i].SellerID].FeeFor(orders[i].SubtotalSatang)
+		orders[i].ShippingCostSatang = fee
+		orders[i].TotalSatang += fee
+		orders[i].Total = satangToBaht(orders[i].TotalSatang)
+	}
+	return nil
+}
+
+func (u *CartUsecase) ratesFor(ctx context.Context, sellerIDs []model.ID) (map[model.ID]model.ShippingRate, error) {
+	if u.shippingRates == nil || len(sellerIDs) == 0 {
+		return map[model.ID]model.ShippingRate{}, nil
+	}
+	rates, err := u.shippingRates.ShippingRates(ctx, sellerIDs)
+	if err != nil {
+		return nil, fmt.Errorf("load shipping rates: %w", err)
+	}
+	return rates, nil
+}
+
+func sellerIDsOf(orders []model.Order) []model.ID {
+	ids := make([]model.ID, 0, len(orders))
+	for _, order := range orders {
+		ids = append(ids, order.SellerID)
+	}
+	return ids
+}
+
+// QuoteShipping returns the delivery charges a checkout of lines would carry,
+// grouped by shop like checkout groups orders.
+func (u *CartUsecase) QuoteShipping(
+	ctx context.Context,
+	lines []model.CouponQuoteLineRequest,
+) (*model.ShippingQuote, error) {
+	if len(lines) == 0 || len(lines) > 100 {
+		return nil, domain.ErrNoItemsSelected
+	}
+	quotes := map[model.ID]*model.SellerShippingQuote{}
+	order := make([]model.ID, 0)
+	for _, line := range lines {
+		productID, err := model.IDFromHex(strings.TrimSpace(line.ProductID))
+		if err != nil || line.Quantity <= 0 {
+			return nil, domain.ErrInvalidProduct
+		}
+		product, err := u.products.FindByID(ctx, productID)
+		if err != nil {
+			return nil, err
+		}
+		if product == nil {
+			return nil, domain.ErrProductUnavailable
+		}
+		item, err := cartItemFromProduct(product, strings.TrimSpace(line.VariantID), line.Quantity)
+		if err != nil {
+			return nil, err
+		}
+		quote := quotes[product.SellerID]
+		if quote == nil {
+			quote = &model.SellerShippingQuote{SellerID: product.SellerID, SellerName: product.SellerName}
+			quotes[product.SellerID] = quote
+			order = append(order, product.SellerID)
+		}
+		quote.SubtotalSatang += item.PriceSatang * int64(item.Quantity)
+	}
+	rates, err := u.ratesFor(ctx, order)
+	if err != nil {
+		return nil, err
+	}
+	result := &model.ShippingQuote{Sellers: make([]model.SellerShippingQuote, 0, len(order))}
+	for _, sellerID := range order {
+		quote := quotes[sellerID]
+		rate := rates[sellerID]
+		quote.ShippingSatang = rate.FeeFor(quote.SubtotalSatang)
+		quote.FreeShippingMinSatang = rate.FreeShippingMinSatang
+		result.ShippingSatang += quote.ShippingSatang
+		result.Sellers = append(result.Sellers, *quote)
+	}
+	return result, nil
 }

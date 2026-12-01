@@ -397,14 +397,14 @@ func (h *SupportHandler) Create(c *gin.Context) {
 }
 
 func (h *SupportHandler) CustomerTickets(c *gin.Context) {
-	tickets, err := h.support.CustomerTickets(
-		c.Request.Context(), c.MustGet("user_id").(model.ID),
+	tickets, meta, err := h.support.CustomerTickets(
+		c.Request.Context(), c.MustGet("user_id").(model.ID), listPage(c),
 	)
 	if err != nil {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": tickets, "message": "support tickets loaded"})
+	c.JSON(http.StatusOK, gin.H{"data": tickets, "meta": meta, "message": "support tickets loaded"})
 }
 
 func (h *SupportHandler) CustomerReply(c *gin.Context) {
@@ -503,14 +503,14 @@ func (h *RefundHandler) Create(c *gin.Context) {
 }
 
 func (h *RefundHandler) CustomerRequests(c *gin.Context) {
-	requests, err := h.refunds.CustomerRequests(
-		c.Request.Context(), c.MustGet("user_id").(model.ID),
+	requests, meta, err := h.refunds.CustomerRequests(
+		c.Request.Context(), c.MustGet("user_id").(model.ID), listPage(c),
 	)
 	if err != nil {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": requests, "message": "refund requests loaded"})
+	c.JSON(http.StatusOK, gin.H{"data": requests, "meta": meta, "message": "refund requests loaded"})
 }
 
 func (h *RefundHandler) AdminRequests(c *gin.Context) {

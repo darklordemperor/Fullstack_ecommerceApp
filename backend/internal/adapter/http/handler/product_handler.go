@@ -147,3 +147,10 @@ func bindProduct(c *gin.Context, req *model.ProductRequest) bool {
 	}
 	return true
 }
+
+// listPage reads the optional page and limit query parameters of a list
+// endpoint. The response keeps `data` as the array older clients read and
+// adds `meta` beside it.
+func listPage(c *gin.Context) model.PageRequest {
+	return model.NewPageRequest(queryInt(c, "page", 1), queryInt(c, "limit", model.DefaultListLimit))
+}

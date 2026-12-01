@@ -45,13 +45,21 @@ func (u *UserUsecase) UpdateProfile(ctx context.Context, id model.ID, req model.
 	req.Gender = strings.TrimSpace(req.Gender)
 	req.Address = strings.TrimSpace(req.Address)
 	req.ProfileImage = strings.TrimSpace(req.ProfileImage)
+	current, err := u.Profile(ctx, id)
+	if err != nil {
+		return nil, err
+	}
 	if req.Address == "" {
 		// Address-book clients omit the legacy field; keep the stored mirror.
-		current, err := u.Profile(ctx, id)
-		if err != nil {
+		req.Address = current.Address
+	}
+	if req.ProfileImage != "" {
+		// Resending an inline photo the account already has stays allowed
+		// until the backfill moves it.
+		kept := map[string]bool{current.ProfileImage: current.ProfileImage != ""}
+		if err := checkImageReference(req.ProfileImage, kept); err != nil {
 			return nil, err
 		}
-		req.Address = current.Address
 	}
 	if err := u.users.UpdateProfile(ctx, id, req); err != nil {
 		return nil, err

@@ -29,11 +29,17 @@ type Order struct {
 	ShippingCostSatang     int64                    `json:"shipping_cost_satang"`
 	TrackingCarrier        string                   `json:"tracking_carrier,omitempty"`
 	TrackingNumber         string                   `json:"tracking_number,omitempty"`
-	ShippedAt              *time.Time               `json:"shipped_at,omitempty"`
-	DeliveredAt            *time.Time               `json:"delivered_at,omitempty"`
-	IdempotencyKey         string                   `json:"-"`
-	CreatedAt              time.Time                `json:"created_at"`
-	UpdatedAt              time.Time                `json:"updated_at"`
+	// Status times for the customer timeline. Orders placed before these
+	// were recorded leave them empty.
+	PaidAt         *time.Time `json:"paid_at,omitempty"`
+	ProcessingAt   *time.Time `json:"processing_at,omitempty"`
+	ShippedAt      *time.Time `json:"shipped_at,omitempty"`
+	DeliveredAt    *time.Time `json:"delivered_at,omitempty"`
+	CancelledAt    *time.Time `json:"cancelled_at,omitempty"`
+	RefundedAt     *time.Time `json:"refunded_at,omitempty"`
+	IdempotencyKey string     `json:"-"`
+	CreatedAt      time.Time  `json:"created_at"`
+	UpdatedAt      time.Time  `json:"updated_at"`
 }
 
 type OrderCouponApplication struct {

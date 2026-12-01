@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"errors"
 	"strings"
 
 	"ecommerce/backend/internal/domain"
@@ -70,6 +71,9 @@ func (u *ProductUsecase) Create(ctx context.Context, sellerID model.ID, req mode
 	if err != nil {
 		return nil, err
 	}
+	if err := checkProductImages(canonical.Images, nil); err != nil {
+		return nil, err
+	}
 
 	sellerName := user.ShopName
 	if sellerName == "" {
@@ -122,6 +126,19 @@ func (u *ProductUsecase) Create(ctx context.Context, sellerID model.ID, req mode
 func (u *ProductUsecase) Update(ctx context.Context, id, sellerID model.ID, req model.ProductRequest) (*model.Product, error) {
 	canonical, err := canonicalProductFromRequest(req)
 	if err != nil {
+		return nil, err
+	}
+	// Inline images the product already has may be resent until the backfill
+	// moves them; new ones must be uploaded.
+	kept := map[string]bool{}
+	if current, err := u.products.FindByID(ctx, id); err != nil {
+		return nil, err
+	} else if current != nil && current.SellerID == sellerID {
+		for _, image := range current.Images {
+			kept[image] = true
+		}
+	}
+	if err := checkProductImages(canonical.Images, kept); err != nil {
 		return nil, err
 	}
 	updated, err := u.products.Update(ctx, id, sellerID, canonical)
@@ -229,6 +246,18 @@ func (u *ProductUsecase) Delete(ctx context.Context, id, sellerID model.ID) erro
 	}
 	if !deleted {
 		return domain.ErrProductNotOwned
+	}
+	return nil
+}
+
+func checkProductImages(images []string, kept map[string]bool) error {
+	for _, image := range images {
+		if err := checkImageReference(image, kept); err != nil {
+			if errors.Is(err, domain.ErrInvalidImage) {
+				return domain.ErrInvalidProduct
+			}
+			return err
+		}
 	}
 	return nil
 }

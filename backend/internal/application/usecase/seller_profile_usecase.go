@@ -373,6 +373,8 @@ func canonicalSellerProfileRequest(
 	req.ReturnPolicy = strings.TrimSpace(req.ReturnPolicy)
 	if len(req.Description) > 1000 || len(req.Location) > 120 ||
 		len(req.ShippingPolicy) > 2000 || len(req.ReturnPolicy) > 2000 ||
+		req.ShippingFeeSatang < 0 || req.ShippingFeeSatang > model.MaxShippingFeeSatang ||
+		req.FreeShippingMinSatang < 0 || req.FreeShippingMinSatang > model.MaxFreeShippingMinSatang ||
 		!validPublicImageURL(req.LogoURL) || !validPublicImageURL(req.BannerURL) {
 		return model.SellerProfileRequest{}, domain.ErrInvalidSellerProfile
 	}

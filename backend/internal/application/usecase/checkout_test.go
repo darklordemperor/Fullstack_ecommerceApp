@@ -778,3 +778,27 @@ func TestCheckoutWithoutAnyAddressAsksForOne(t *testing.T) {
 		t.Fatalf("expected ErrDeliveryAddressRequired, got %v", err)
 	}
 }
+
+func (*checkoutUserRepo) Page(context.Context, model.PageRequest) ([]model.User, model.PageMeta, error) {
+	return nil, model.PageMeta{}, nil
+}
+
+func (*checkoutOrderRepo) PageBySeller(context.Context, model.ID, model.PageRequest) ([]model.Order, model.PageMeta, error) {
+	return nil, model.PageMeta{}, nil
+}
+
+func (*checkoutOrderRepo) PageByCustomer(context.Context, model.ID, model.PageRequest) ([]model.Order, model.PageMeta, error) {
+	return nil, model.PageMeta{}, nil
+}
+
+func (*checkoutOrderRepo) Page(context.Context, model.PageRequest) ([]model.Order, model.PageMeta, error) {
+	return nil, model.PageMeta{}, nil
+}
+
+func (*checkoutProductRepo) PageAdmin(context.Context, model.PageRequest) ([]model.Product, model.PageMeta, error) {
+	return nil, model.PageMeta{}, nil
+}
+
+func (*checkoutProductRepo) PageBySeller(context.Context, model.ID, model.PageRequest) ([]model.Product, model.PageMeta, error) {
+	return nil, model.PageMeta{}, nil
+}

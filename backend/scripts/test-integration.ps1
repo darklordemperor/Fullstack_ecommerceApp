@@ -14,6 +14,8 @@ try {
         throw "Integration database failed to start with exit code $LASTEXITCODE."
     }
     $env:MONGO_TEST_URI = 'mongodb://localhost:27019/?replicaSet=rs0&directConnection=true'
+    $env:MEDIA_TEST_S3_ENDPOINT = 'localhost:9095'
+    $env:RATE_LIMIT_TEST_REDIS_URL = 'redis://localhost:6380/0'
     go test -tags=integration -count=1 ./...
     if ($LASTEXITCODE -ne 0) {
         throw "Integration tests failed with exit code $LASTEXITCODE."

@@ -34,6 +34,12 @@ var (
 	ErrPrivacyPolicyNotAccepted = errors.New("accept the current privacy policy")
 	ErrInvalidConsent           = errors.New("send accept_privacy_policy_version or marketing")
 
+	// Images
+	ErrInvalidImage  = errors.New("upload a JPEG, PNG or WebP image")
+	ErrImageTooLarge = errors.New("the image is too large")
+	ErrInlineImage   = errors.New("upload images first; inline data URLs are not accepted")
+	ErrImageStorage  = errors.New("image storage is unavailable")
+
 	// Account deletion
 	ErrAccountHasOpenActivity = errors.New("finish or cancel open orders and refund requests before deleting the account")
 	ErrSellerAccountDeletion  = errors.New("seller accounts are closed through support")

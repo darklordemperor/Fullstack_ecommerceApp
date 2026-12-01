@@ -331,3 +331,7 @@ func (*addressStore) MarkEmailVerified(context.Context, model.ID, time.Time) err
 func (s *addressStore) UpdatePassword(context.Context, model.ID, string, time.Time) error {
 	return nil
 }
+
+func (*addressStore) Page(context.Context, model.PageRequest) ([]model.User, model.PageMeta, error) {
+	return nil, model.PageMeta{}, nil
+}

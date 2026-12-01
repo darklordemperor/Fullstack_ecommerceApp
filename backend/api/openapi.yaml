@@ -60,6 +60,7 @@ paths:
                   - properties: { data: { $ref: "#/components/schemas/User" } }
         "400": { $ref: "#/components/responses/ValidationError" }
         "409": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/AccountRateLimited" }
 
   /auth/login:
     post:
@@ -82,6 +83,7 @@ paths:
                   - properties: { data: { $ref: "#/components/schemas/AuthTokens" } }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/AccountRateLimited" }
 
   /auth/refresh:
     post:
@@ -139,6 +141,7 @@ paths:
       responses:
         "202": { description: Accepted }
         "400": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/AccountRateLimited" }
 
   /auth/password/reset:
     post:
@@ -157,6 +160,7 @@ paths:
       responses:
         "200": { description: Password reset }
         "400": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/AccountRateLimited" }
 
   /users/me:
     get:
@@ -246,6 +250,36 @@ paths:
         "400": { $ref: "#/components/responses/ValidationError" }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
+
+  /users/me/profile-image:
+    post:
+      operationId: uploadProfileImage
+      tags: [users]
+      summary: Upload a profile photo and make it the user's profile image
+      description: >-
+        The photo is re-encoded as JPEG (metadata such as location removed),
+        stored outside MongoDB and set as profile_image. Registration does not
+        accept inline photos; clients upload here after signing in.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/ImageUploadRequest" }
+      responses:
+        "201":
+          description: Stored and applied
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/UploadedImage" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "413":
+          description: The file exceeds 10 MB or 40 megapixels; code `image_too_large`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
 
   /users/me/consents:
     get:
@@ -425,7 +459,9 @@ paths:
         "202": { description: Code sent }
         "401": { $ref: "#/components/responses/Error" }
         "429":
-          description: A code was sent within the last minute; code `rate_limited`.
+          description: >-
+            A code was sent within the last minute, or the per-account limit on
+            auth and emailed-code requests was reached; code `rate_limited`.
           content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
 
   /users/me/email/verify:
@@ -448,6 +484,7 @@ paths:
                   - properties: { data: { $ref: "#/components/schemas/User" } }
         "400": { $ref: "#/components/responses/ValidationError" }
         "401": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/AccountRateLimited" }
 
   /users/seller-approve/{id}:
     post:
@@ -675,6 +712,41 @@ paths:
       summary: Empty the cart
       responses:
         "200": { description: OK }
+
+  /cart/shipping-quote:
+    post:
+      operationId: quoteShipping
+      tags: [cart]
+      summary: Quote the delivery charges a checkout of these lines would add
+      description: >-
+        Lines are grouped by shop like checkout groups orders. Each shop
+        charges its `shipping_fee_satang` once per order unless the merchandise
+        subtotal (before discounts) reaches its `free_shipping_min_satang`.
+        Coupons never discount shipping.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lines]
+              properties:
+                lines:
+                  type: array
+                  maxItems: 100
+                  items: { $ref: "#/components/schemas/CouponQuoteLine" }
+      responses:
+        "200":
+          description: Shipping per shop
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/ShippingQuote" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
 
   /cart/checkout:
     post:
@@ -1066,10 +1138,44 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /seller/images:
+    post:
+      operationId: uploadProductImage
+      tags: [seller]
+      summary: Upload a product photo for the seller's images list
+      description: >-
+        JPEG, PNG or WebP up to 10 MB and 40 megapixels. The image is
+        re-encoded as JPEG at most 1600 px on its longest side, with a 400 px
+        thumbnail at the same URL with `-thumb` before `.jpg`, and stored under
+        a content-hash key. Put the returned `url` in the product's `images`.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/ImageUploadRequest" }
+      responses:
+        "201":
+          description: Stored
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/UploadedImage" }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "413":
+          description: The file exceeds 10 MB or 40 megapixels; code `image_too_large`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+
   /seller/products:
     get:
       tags: [seller]
       summary: List the seller's own products
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
       responses:
         "200": { description: OK }
         "403": { $ref: "#/components/responses/Error" }
@@ -1078,6 +1184,9 @@ paths:
     get:
       tags: [seller]
       summary: List the seller's orders
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
       responses:
         "200": { description: OK }
         "403": { $ref: "#/components/responses/Error" }
@@ -1123,6 +1232,9 @@ paths:
     get:
       tags: [cart]
       summary: List the authenticated customer's orders
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
       responses:
         "200":
           description: Customer orders, newest first
@@ -1414,6 +1526,9 @@ paths:
     get:
       tags: [support]
       summary: List the current customer's support tickets
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
       responses:
         "200": { description: Support tickets }
     post:
@@ -1471,6 +1586,9 @@ paths:
     get:
       tags: [refunds]
       summary: List the current customer's refund requests
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
       responses:
         "200":
           description: Refund requests including provider reconciliation status
@@ -1663,6 +1781,9 @@ paths:
     get:
       tags: [admin]
       summary: List all users (admin only)
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
       responses:
         "200": { description: OK }
         "403": { $ref: "#/components/responses/Error" }
@@ -1695,10 +1816,24 @@ paths:
         "200": { description: Seller approved }
         "403": { $ref: "#/components/responses/Error" }
 
+  /admin/products:
+    get:
+      tags: [admin]
+      summary: List all products (admin only), newest first
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
+      responses:
+        "200": { description: OK }
+        "403": { $ref: "#/components/responses/Error" }
+
   /admin/orders:
     get:
       tags: [admin]
       summary: List all platform orders
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
       responses:
         "200":
           description: Platform orders, newest first
@@ -1841,6 +1976,16 @@ paths:
 
 components:
   parameters:
+    ListPage:
+      name: page
+      in: query
+      description: 1-based page of a list. The response adds `meta` (a PageMeta) beside the `data` array.
+      schema: { type: integer, default: 1, minimum: 1 }
+    ListLimit:
+      name: limit
+      in: query
+      description: Page size. Missing or invalid values use 100; larger values are capped at 100.
+      schema: { type: integer, default: 100, minimum: 1, maximum: 100 }
     IdempotencyKey:
       name: Idempotency-Key
       in: header
@@ -1855,6 +2000,17 @@ components:
       bearerFormat: JWT
 
   responses:
+    AccountRateLimited:
+      description: >-
+        Too many sign-in, registration or emailed-code requests for this email
+        (or signed-in user) from any address; code `rate_limited` with a
+        Retry-After header. Applied the same way whether or not an account
+        exists. Defaults: 10 at once, then 20 per hour.
+      headers:
+        Retry-After: { schema: { type: integer }, description: Seconds until another attempt is allowed }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
     Error:
       description: Error
       content:
@@ -1969,6 +2125,26 @@ components:
         marketing:
           type: boolean
           description: Grants (true) or withdraws (false) marketing consent.
+
+    ImageUploadRequest:
+      type: object
+      required: [file]
+      properties:
+        file: { type: string, format: binary, description: "JPEG, PNG or WebP, at most 10 MB" }
+
+    UploadedImage:
+      type: object
+      required: [url, thumbnail_url, width, height]
+      properties:
+        url:
+          type: string
+          description: >-
+            Absolute HTTPS URL (S3 storage) or an API-relative /media/ path
+            (local development storage) that clients resolve against the API
+            origin.
+        thumbnail_url: { type: string, description: "400 px version: url with -thumb before .jpg" }
+        width: { type: integer }
+        height: { type: integer }
 
     PersonalDataExport:
       type: object
@@ -2220,8 +2396,12 @@ components:
         shipping_cost_satang: { type: integer, format: int64 }
         tracking_carrier: { type: string }
         tracking_number: { type: string }
+        paid_at: { type: string, format: date-time, description: "When payment was confirmed; absent on older orders" }
+        processing_at: { type: string, format: date-time }
         shipped_at: { type: string, format: date-time }
         delivered_at: { type: string, format: date-time }
+        cancelled_at: { type: string, format: date-time }
+        refunded_at: { type: string, format: date-time }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
 
@@ -2515,6 +2695,23 @@ components:
         shop_location: { type: string }
         tax_payer_number: { type: string }
 
+    ShippingQuote:
+      type: object
+      required: [sellers, shipping_satang]
+      properties:
+        shipping_satang: { type: integer, format: int64 }
+        sellers:
+          type: array
+          items:
+            type: object
+            required: [seller_id, seller_name, subtotal_satang, shipping_satang, free_shipping_min_satang]
+            properties:
+              seller_id: { type: string }
+              seller_name: { type: string }
+              subtotal_satang: { type: integer, format: int64 }
+              shipping_satang: { type: integer, format: int64 }
+              free_shipping_min_satang: { type: integer, format: int64, description: "0 when the shop has no free-shipping threshold" }
+
     SellerProfile:
       type: object
       description: Public-only storefront projection. Sensitive user fields are intentionally absent.
@@ -2531,6 +2728,8 @@ components:
         location: { type: string, maxLength: 120 }
         shipping_policy: { type: string, maxLength: 2000 }
         return_policy: { type: string, maxLength: 2000 }
+        shipping_fee_satang: { type: integer, format: int64, minimum: 0, maximum: 100000, description: "Charged once per order from this shop; 0 ships free" }
+        free_shipping_min_satang: { type: integer, format: int64, minimum: 0, maximum: 100000000, description: "Orders with at least this merchandise subtotal ship free; 0 disables it" }
         categories:
           type: array
           items: { type: string }
@@ -2559,6 +2758,8 @@ components:
         location: { type: string, maxLength: 120 }
         shipping_policy: { type: string, maxLength: 2000 }
         return_policy: { type: string, maxLength: 2000 }
+        shipping_fee_satang: { type: integer, format: int64, minimum: 0, maximum: 100000, description: "Charged once per order from this shop; 0 ships free" }
+        free_shipping_min_satang: { type: integer, format: int64, minimum: 0, maximum: 100000000, description: "Orders with at least this merchandise subtotal ship free; 0 disables it" }
 
     SellerPublicMetrics:
       type: object
@@ -2619,7 +2820,15 @@ components:
         price: { type: number, minimum: 1, maximum: 1000000 }
         stock: { type: integer, minimum: 0, maximum: 1000000 }
         category: { type: string }
-        images: { type: array, maxItems: 8, items: { type: string } }
+        images:
+          type: array
+          maxItems: 8
+          description: >-
+            References returned by POST /seller/images (or other http(s) URLs).
+            New base64 data URLs are refused with 400
+            `inline_image_not_allowed`; an inline value the product already
+            holds may be resent until the startup backfill moves it.
+          items: { type: string, maxLength: 2048 }
         variants:
           type: array
           maxItems: 50

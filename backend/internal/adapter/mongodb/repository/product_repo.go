@@ -405,3 +405,22 @@ func (r *ProductRepository) ApplyPaidSales(
 	_, err = r.collection.BulkWrite(ctx, writes)
 	return err
 }
+
+// PageAdmin returns one page of all products, newest first.
+func (r *ProductRepository) PageAdmin(
+	ctx context.Context,
+	page model.PageRequest,
+) ([]model.Product, model.PageMeta, error) {
+	return findPage[model.Product](ctx, r.collection, bson.M{},
+		bson.D{{Key: "created_at", Value: -1}, {Key: "_id", Value: -1}}, page)
+}
+
+// PageBySeller returns one page of a seller's products, recently updated first.
+func (r *ProductRepository) PageBySeller(
+	ctx context.Context,
+	sellerID model.ID,
+	page model.PageRequest,
+) ([]model.Product, model.PageMeta, error) {
+	return findPage[model.Product](ctx, r.collection, bson.M{"seller_id": sellerID},
+		bson.D{{Key: "updated_at", Value: -1}, {Key: "_id", Value: -1}}, page)
+}

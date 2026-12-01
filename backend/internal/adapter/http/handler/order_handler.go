@@ -18,14 +18,14 @@ func NewOrderHandler(orders *usecase.OrderUsecase) *OrderHandler {
 }
 
 func (h *OrderHandler) CustomerOrders(c *gin.Context) {
-	orders, err := h.orders.CustomerOrders(
-		c.Request.Context(), c.MustGet("user_id").(model.ID),
+	orders, meta, err := h.orders.CustomerOrders(
+		c.Request.Context(), c.MustGet("user_id").(model.ID), listPage(c),
 	)
 	if err != nil {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": orders, "message": "orders loaded"})
+	c.JSON(http.StatusOK, gin.H{"data": orders, "meta": meta, "message": "orders loaded"})
 }
 
 func (h *OrderHandler) CustomerOrder(c *gin.Context) {

@@ -203,8 +203,12 @@ type orderDocument struct {
 	ShippingCostSatang     int64                          `bson:"shipping_cost_satang"`
 	TrackingCarrier        string                         `bson:"tracking_carrier,omitempty"`
 	TrackingNumber         string                         `bson:"tracking_number,omitempty"`
+	PaidAt                 *time.Time                     `bson:"paid_at,omitempty"`
+	ProcessingAt           *time.Time                     `bson:"processing_at,omitempty"`
 	ShippedAt              *time.Time                     `bson:"shipped_at,omitempty"`
 	DeliveredAt            *time.Time                     `bson:"delivered_at,omitempty"`
+	CancelledAt            *time.Time                     `bson:"cancelled_at,omitempty"`
+	RefundedAt             *time.Time                     `bson:"refunded_at,omitempty"`
 	IdempotencyKey         string                         `bson:"idempotency_key"`
 	CreatedAt              time.Time                      `bson:"created_at"`
 	UpdatedAt              time.Time                      `bson:"updated_at"`
@@ -373,23 +377,25 @@ type refreshTokenDocument struct {
 }
 
 type sellerProfileDocument struct {
-	ID             model.ID  `bson:"_id,omitempty"`
-	SellerID       model.ID  `bson:"seller_id"`
-	Slug           string    `bson:"slug"`
-	ShopName       string    `bson:"shop_name"`
-	LogoURL        string    `bson:"logo_url,omitempty"`
-	BannerURL      string    `bson:"banner_url,omitempty"`
-	Description    string    `bson:"description,omitempty"`
-	Location       string    `bson:"location,omitempty"`
-	ShippingPolicy string    `bson:"shipping_policy,omitempty"`
-	ReturnPolicy   string    `bson:"return_policy,omitempty"`
-	Status         string    `bson:"status"`
-	Verified       bool      `bson:"verified"`
-	Preferred      bool      `bson:"preferred"`
-	FollowerCount  int64     `bson:"follower_count"`
-	JoinedAt       time.Time `bson:"joined_at"`
-	CreatedAt      time.Time `bson:"created_at"`
-	UpdatedAt      time.Time `bson:"updated_at"`
+	ID                    model.ID  `bson:"_id,omitempty"`
+	SellerID              model.ID  `bson:"seller_id"`
+	Slug                  string    `bson:"slug"`
+	ShopName              string    `bson:"shop_name"`
+	LogoURL               string    `bson:"logo_url,omitempty"`
+	BannerURL             string    `bson:"banner_url,omitempty"`
+	Description           string    `bson:"description,omitempty"`
+	Location              string    `bson:"location,omitempty"`
+	ShippingPolicy        string    `bson:"shipping_policy,omitempty"`
+	ReturnPolicy          string    `bson:"return_policy,omitempty"`
+	ShippingFeeSatang     int64     `bson:"shipping_fee_satang,omitempty"`
+	FreeShippingMinSatang int64     `bson:"free_shipping_min_satang,omitempty"`
+	Status                string    `bson:"status"`
+	Verified              bool      `bson:"verified"`
+	Preferred             bool      `bson:"preferred"`
+	FollowerCount         int64     `bson:"follower_count"`
+	JoinedAt              time.Time `bson:"joined_at"`
+	CreatedAt             time.Time `bson:"created_at"`
+	UpdatedAt             time.Time `bson:"updated_at"`
 }
 
 type sellerFollowDocument struct {

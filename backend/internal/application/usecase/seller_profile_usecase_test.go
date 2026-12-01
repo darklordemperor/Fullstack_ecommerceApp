@@ -498,3 +498,7 @@ func (*sellerUserFake) MarkEmailVerified(context.Context, model.ID, time.Time) e
 func (*sellerUserFake) UpdatePassword(context.Context, model.ID, string, time.Time) error {
 	return nil
 }
+
+func (*sellerUserFake) Page(context.Context, model.PageRequest) ([]model.User, model.PageMeta, error) {
+	return nil, model.PageMeta{}, nil
+}

@@ -393,3 +393,12 @@ func containsRefundStatus(statuses []string, current string) bool {
 }
 
 var _ domain.RefundRepository = (*refundRepositoryFake)(nil)
+
+func (r *refundRepositoryFake) PageByCustomer(
+	ctx context.Context,
+	customerID model.ID,
+	page model.PageRequest,
+) ([]model.RefundRequest, model.PageMeta, error) {
+	items, _ := r.FindByCustomer(ctx, customerID)
+	return items, model.NewPageMeta(page, int64(len(items))), nil
+}

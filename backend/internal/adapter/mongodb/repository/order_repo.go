@@ -124,11 +124,19 @@ func (r *OrderRepository) UpdatePaymentByIDs(
 	if len(ids) == 0 {
 		return nil
 	}
-	_, err := r.collection.UpdateMany(ctx, bson.M{"_id": bson.M{"$in": ids}}, bson.M{"$set": bson.M{
+	now := time.Now().UTC()
+	set := bson.M{
 		"payment_provider": provider, "payment_reference": reference,
 		"payment_status": paymentStatus, "status": orderStatus,
-		"updated_at": time.Now().UTC(),
-	}})
+		"updated_at": now,
+	}
+	switch orderStatus {
+	case model.OrderStatusPaid:
+		set["paid_at"] = now
+	case model.OrderStatusCancelled:
+		set["cancelled_at"] = now
+	}
+	_, err := r.collection.UpdateMany(ctx, bson.M{"_id": bson.M{"$in": ids}}, bson.M{"$set": set})
 	return err
 }
 
@@ -147,6 +155,7 @@ func (r *OrderRepository) MarkRefunded(
 		bson.M{"$set": bson.M{
 			"payment_status": model.PaymentStatusRefunded,
 			"status":         model.OrderStatusRefunded,
+			"refunded_at":    time.Now().UTC(),
 			"updated_at":     time.Now().UTC(),
 		}},
 	)
@@ -167,6 +176,9 @@ func (r *OrderRepository) UpdateFulfillment(
 		set["tracking_carrier"] = carrier
 		set["tracking_number"] = tracking
 		set["shipped_at"] = now
+	}
+	if toStatus == model.OrderStatusProcessing {
+		set["processing_at"] = now
 	}
 	if toStatus == model.OrderStatusDelivered {
 		set["delivered_at"] = now
@@ -372,4 +384,29 @@ func sellerPublicMetricsFromOrders(
 		metrics.AverageShipHours = shippingHours / float64(shipped)
 	}
 	return metrics
+}
+
+var newestOrdersFirst = bson.D{{Key: "created_at", Value: -1}, {Key: "_id", Value: -1}}
+
+// PageBySeller returns one page of a seller's orders, newest first.
+func (r *OrderRepository) PageBySeller(
+	ctx context.Context,
+	sellerID model.ID,
+	page model.PageRequest,
+) ([]model.Order, model.PageMeta, error) {
+	return findPage[model.Order](ctx, r.collection, bson.M{"seller_id": sellerID}, newestOrdersFirst, page)
+}
+
+// PageByCustomer returns one page of a customer's orders, newest first.
+func (r *OrderRepository) PageByCustomer(
+	ctx context.Context,
+	customerID model.ID,
+	page model.PageRequest,
+) ([]model.Order, model.PageMeta, error) {
+	return findPage[model.Order](ctx, r.collection, bson.M{"customer_id": customerID}, newestOrdersFirst, page)
+}
+
+// Page returns one page of all orders, newest first.
+func (r *OrderRepository) Page(ctx context.Context, page model.PageRequest) ([]model.Order, model.PageMeta, error) {
+	return findPage[model.Order](ctx, r.collection, bson.M{}, newestOrdersFirst, page)
 }

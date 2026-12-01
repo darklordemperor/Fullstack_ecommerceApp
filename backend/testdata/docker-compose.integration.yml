@@ -14,3 +14,19 @@ services:
       timeout: 5s
       retries: 30
       start_period: 5s
+  s3-integration:
+    # S3 API mock for the media-storage integration test. MinIO no longer
+    # publishes container images, so a purpose-built mock stands in.
+    image: adobe/s3mock:4.10.0
+    ports:
+      - "9095:9090"
+  redis-integration:
+    # Shared rate-limit buckets for the Redis integration tests.
+    image: redis:7.4-alpine
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15

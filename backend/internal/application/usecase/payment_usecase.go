@@ -368,7 +368,7 @@ func (u *PaymentUsecase) applyPaymentStatusInTransaction(
 		paymentStatus != model.PaymentStatusFailed {
 		return nil
 	}
-	orderStatus := model.OrderStatusPendingPayment
+	var orderStatus string
 	if paymentStatus == model.PaymentStatusPaid {
 		orderStatus = model.OrderStatusPaid
 		if u.inventory != nil {

@@ -1155,8 +1155,9 @@ func allowedSupportCategory(category string) bool {
 func (u *SupportUsecase) CustomerTickets(
 	ctx context.Context,
 	customerID model.ID,
-) ([]model.SupportTicket, error) {
-	return u.tickets.FindByCustomer(ctx, customerID)
+	page model.PageRequest,
+) ([]model.SupportTicket, model.PageMeta, error) {
+	return u.tickets.PageByCustomer(ctx, customerID, page)
 }
 
 func (u *SupportUsecase) CustomerReply(
@@ -1375,8 +1376,9 @@ func refundRisk(priorRefunds, deliveredOrders int64, totalSatang int64) (int, []
 func (u *RefundUsecase) CustomerRequests(
 	ctx context.Context,
 	customerID model.ID,
-) ([]model.RefundRequest, error) {
-	return u.refunds.FindByCustomer(ctx, customerID)
+	page model.PageRequest,
+) ([]model.RefundRequest, model.PageMeta, error) {
+	return u.refunds.PageByCustomer(ctx, customerID, page)
 }
 
 func (u *RefundUsecase) AdminRequests(

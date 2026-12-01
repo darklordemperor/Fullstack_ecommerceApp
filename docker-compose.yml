@@ -28,6 +28,9 @@ services:
       # Leave empty for ordinary local runs. Set this to
       # http://jaeger:4318/v1/traces when starting the monitoring profile.
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-}
+    # Keeps locally stored uploads across container rebuilds.
+    volumes:
+      - media_data:/app/data/media
     # Wait for Mongo to be accepting connections before starting the API.
     depends_on:
       mongo:
@@ -79,3 +82,4 @@ services:
 
 volumes:
   mongo_data:
+  media_data:

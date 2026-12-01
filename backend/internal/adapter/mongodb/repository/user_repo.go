@@ -114,6 +114,20 @@ func (r *UserRepository) UpdateProfile(ctx context.Context, id model.ID, req mod
 	return err
 }
 
+// SetProfileImage stores the reference of the user's uploaded profile photo.
+func (r *UserRepository) SetProfileImage(ctx context.Context, id model.ID, url string) error {
+	result, err := r.collection.UpdateOne(ctx, bson.M{"_id": id}, bson.M{"$set": bson.M{
+		"profile_image": url, "updated_at": time.Now().UTC(),
+	}})
+	if err != nil {
+		return err
+	}
+	if result.MatchedCount == 0 {
+		return domain.ErrNotFound
+	}
+	return nil
+}
+
 func (r *UserRepository) UpdatePassword(
 	ctx context.Context,
 	id model.ID,
@@ -247,4 +261,10 @@ func (r *UserRepository) SetConsent(ctx context.Context, userID model.ID, consen
 		}
 	}
 	return fmt.Errorf("set %s consent: concurrent updates did not settle", consent.Purpose)
+}
+
+// Page returns one page of all users, newest first.
+func (r *UserRepository) Page(ctx context.Context, page model.PageRequest) ([]model.User, model.PageMeta, error) {
+	return findPage[model.User](ctx, r.collection, bson.M{},
+		bson.D{{Key: "created_at", Value: -1}, {Key: "_id", Value: -1}}, page)
 }

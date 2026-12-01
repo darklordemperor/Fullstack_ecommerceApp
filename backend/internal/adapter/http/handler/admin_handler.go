@@ -27,30 +27,30 @@ func (h *AdminHandler) Stats(c *gin.Context) {
 }
 
 func (h *AdminHandler) Users(c *gin.Context) {
-	users, err := h.admin.Users(c.Request.Context())
+	users, meta, err := h.admin.Users(c.Request.Context(), listPage(c))
 	if err != nil {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": users, "message": "users loaded"})
+	c.JSON(http.StatusOK, gin.H{"data": users, "meta": meta, "message": "users loaded"})
 }
 
 func (h *AdminHandler) Products(c *gin.Context) {
-	products, err := h.admin.Products(c.Request.Context())
+	products, meta, err := h.admin.Products(c.Request.Context(), listPage(c))
 	if err != nil {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": products, "message": "products loaded"})
+	c.JSON(http.StatusOK, gin.H{"data": products, "meta": meta, "message": "products loaded"})
 }
 
 func (h *AdminHandler) Orders(c *gin.Context) {
-	orders, err := h.admin.Orders(c.Request.Context())
+	orders, meta, err := h.admin.Orders(c.Request.Context(), listPage(c))
 	if err != nil {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": orders, "message": "orders loaded"})
+	c.JSON(http.StatusOK, gin.H{"data": orders, "meta": meta, "message": "orders loaded"})
 }
 
 func (h *AdminHandler) OperationsSummary(c *gin.Context) {

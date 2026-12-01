@@ -245,3 +245,21 @@ func bindCheckoutRequest(
 	}
 	return selected, coupons, addressID, true
 }
+
+// ShippingQuote returns the delivery charges checking out the given lines
+// would add, per shop.
+func (h *CartHandler) ShippingQuote(c *gin.Context) {
+	var req struct {
+		Lines []model.CouponQuoteLineRequest `json:"lines"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
+		return
+	}
+	quote, err := h.cart.QuoteShipping(c.Request.Context(), req.Lines)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": quote, "message": "shipping quoted"})
+}

@@ -345,3 +345,7 @@ func (f *adminOperationsFake) AuditPage(
 	f.auditQuery = query
 	return &model.AdminAuditPage{}, nil
 }
+
+func (*adminUserRepository) Page(context.Context, model.PageRequest) ([]model.User, model.PageMeta, error) {
+	return nil, model.PageMeta{}, nil
+}

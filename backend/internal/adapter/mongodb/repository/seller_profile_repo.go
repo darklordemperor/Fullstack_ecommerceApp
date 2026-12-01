@@ -181,13 +181,15 @@ func (r *SellerProfileRepository) Update(
 			"status":    model.SellerProfileStatusActive,
 		},
 		bson.M{"$set": bson.M{
-			"description":     req.Description,
-			"logo_url":        req.LogoURL,
-			"banner_url":      req.BannerURL,
-			"location":        req.Location,
-			"shipping_policy": req.ShippingPolicy,
-			"return_policy":   req.ReturnPolicy,
-			"updated_at":      time.Now().UTC(),
+			"description":              req.Description,
+			"logo_url":                 req.LogoURL,
+			"banner_url":               req.BannerURL,
+			"location":                 req.Location,
+			"shipping_policy":          req.ShippingPolicy,
+			"return_policy":            req.ReturnPolicy,
+			"shipping_fee_satang":      req.ShippingFeeSatang,
+			"free_shipping_min_satang": req.FreeShippingMinSatang,
+			"updated_at":               time.Now().UTC(),
 		}},
 	)
 	if err != nil {
@@ -433,4 +435,40 @@ func pageMeta(page, limit int, total int64) model.PageMeta {
 		Page: page, Limit: limit, Total: total, TotalPages: totalPages,
 		HasNext: page < totalPages, HasPrevious: page > 1,
 	}
+}
+
+// ShippingRates returns the delivery rates of the given shops. Shops without
+// a fee are left out and ship free.
+func (r *SellerProfileRepository) ShippingRates(
+	ctx context.Context,
+	sellerIDs []model.ID,
+) (map[model.ID]model.ShippingRate, error) {
+	rates := map[model.ID]model.ShippingRate{}
+	if len(sellerIDs) == 0 {
+		return rates, nil
+	}
+	cursor, err := r.profiles.Find(ctx,
+		bson.M{"seller_id": bson.M{"$in": sellerIDs}, "shipping_fee_satang": bson.M{"$gt": 0}},
+		options.Find().SetProjection(bson.M{
+			"seller_id": 1, "shipping_fee_satang": 1, "free_shipping_min_satang": 1,
+		}),
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+	for cursor.Next(ctx) {
+		var row struct {
+			SellerID              model.ID `bson:"seller_id"`
+			ShippingFeeSatang     int64    `bson:"shipping_fee_satang"`
+			FreeShippingMinSatang int64    `bson:"free_shipping_min_satang"`
+		}
+		if err := cursor.Decode(&row); err != nil {
+			return nil, err
+		}
+		rates[row.SellerID] = model.ShippingRate{
+			FeeSatang: row.ShippingFeeSatang, FreeShippingMinSatang: row.FreeShippingMinSatang,
+		}
+	}
+	return rates, cursor.Err()
 }

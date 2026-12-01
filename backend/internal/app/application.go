@@ -9,6 +9,7 @@ import (
 	"ecommerce/backend/internal/adapter/email"
 	"ecommerce/backend/internal/adapter/http/handler"
 	"ecommerce/backend/internal/adapter/http/middleware"
+	"ecommerce/backend/internal/adapter/imaging"
 	"ecommerce/backend/internal/adapter/mongodb/db"
 	"ecommerce/backend/internal/adapter/mongodb/repository"
 	"ecommerce/backend/internal/adapter/payment"
@@ -27,6 +28,9 @@ import (
 type Application struct {
 	Handler http.Handler
 	Workers []func(context.Context)
+	// Close releases connections the application opened (the rate-limit
+	// Redis client); call it after the HTTP server has shut down.
+	Close func()
 }
 
 // Option adjusts the dependency graph built by New; tests use it to observe
@@ -157,6 +161,13 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	accountHandler := handler.NewAccountHandler(usecase.NewAccountUsecase(
 		userRepo, accountCodeRepo, refreshTokenRepo, emailSender, cfg.JWTSecret,
 	))
+	imageStore, mediaDir, err := newImageStore(cfg)
+	if err != nil {
+		return nil, err
+	}
+	imageUsecase := usecase.NewImageUsecase(imaging.NewProcessor(), imageStore, userRepo).
+		WithLegacyImages(repository.NewLegacyImageRepository(mongoDB.Database))
+	imageHandler := handler.NewImageHandler(imageUsecase)
 	privacyHandler := handler.NewPrivacyHandler(usecase.NewPrivacyUsecase(
 		userRepo, userRepo, orderRepo, refundRepo, supportRepo,
 		repository.NewPersonalDataRepository(mongoDB.Database),
@@ -182,7 +193,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		reservationTTL,
 		txManager,
 		couponUsecase,
-	).WithInventoryMovements(inventoryMovementRepo)
+	).WithInventoryMovements(inventoryMovementRepo).WithShippingRates(sellerProfileRepo)
 	cartHandler := handler.NewCartHandler(cartUsecase, paymentUsecase)
 	paymentHandler := handler.NewPaymentHandler(paymentUsecase)
 	orderHandler := handler.NewOrderHandler(usecase.NewOrderUsecase(
@@ -258,7 +269,11 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		},
 	}))
 
-	registerRoutes(router, cfg, routeHandlers{
+	sharedLimits, closeSharedLimits, err := newSharedRateLimits(cfg)
+	if err != nil {
+		return nil, err
+	}
+	registerRoutes(router, cfg, sharedLimits, routeHandlers{
 		auth:            authHandler,
 		user:            userHandler,
 		address:         addressHandler,
@@ -279,6 +294,8 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		support:         supportHandler,
 		refund:          refundHandler,
 		health:          healthHandler,
+		image:           imageHandler,
+		mediaDir:        mediaDir,
 	}, userRepo)
 
 	host, _ := os.Hostname()
@@ -306,10 +323,12 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 
 	return &Application{
 		Handler: router,
+		Close:   closeSharedLimits,
 		Workers: []func(context.Context){
 			fanoutWorker.Run,
 			reservationWorker.Run,
 			refundWorker.Run,
+			mediaBackfill(cfg, imageUsecase),
 		},
 	}, nil
 }
@@ -335,11 +354,15 @@ type routeHandlers struct {
 	support         *handler.SupportHandler
 	refund          *handler.RefundHandler
 	health          *handler.HealthHandler
+	image           *handler.ImageHandler
+	// mediaDir is set when media is stored on local disk and served here.
+	mediaDir string
 }
 
 func registerRoutes(
 	router *gin.Engine,
 	cfg config.Config,
+	sharedLimits middleware.SharedBuckets,
 	h routeHandlers,
 	userRepo domain.UserRepository,
 ) {
@@ -355,20 +378,24 @@ func registerRoutes(
 	router.GET("/apple-app-site-association", h.marketplaceLink.AppleAssociation)
 	router.GET("/products/:id", h.marketplaceLink.ProductPage)
 	router.GET("/sellers/:seller", h.marketplaceLink.SellerPage)
+	if h.mediaDir != "" {
+		registerLocalMedia(router, h.mediaDir)
+	}
 
 	rateLimiter := middleware.NewRateLimiter(
 		float64(cfg.RateLimitRPS),
 		float64(cfg.RateLimitBurst),
-	)
+	).WithShared(sharedLimits, "ip")
 	api := router.Group("/api/v1", rateLimiter.Middleware())
 	authenticated := middleware.Authenticated(cfg.JWTSecret, userRepo)
+	perAccount := perAccountLimit(cfg, sharedLimits)
 	auth := api.Group("/auth")
-	auth.POST("/register", h.auth.Register)
-	auth.POST("/login", h.auth.Login)
+	auth.POST("/register", perAccount, h.auth.Register)
+	auth.POST("/login", perAccount, h.auth.Login)
 	auth.POST("/refresh", h.auth.Refresh)
 	auth.POST("/logout", h.auth.Logout)
-	auth.POST("/password/forgot", h.account.ForgotPassword)
-	auth.POST("/password/reset", h.account.ResetPassword)
+	auth.POST("/password/forgot", perAccount, h.account.ForgotPassword)
+	auth.POST("/password/reset", perAccount, h.account.ResetPassword)
 	api.POST("/payments/stripe/webhook", h.payment.StripeWebhook)
 	api.POST(
 		"/payments/mock/confirm",
@@ -382,10 +409,11 @@ func registerRoutes(
 	users.DELETE("/me", h.accountDeletion.DeleteMe)
 	users.PUT("/me/password", h.auth.ChangePassword)
 	users.GET("/me/consents", h.privacy.Consents)
+	users.POST("/me/profile-image", h.image.UploadProfileImage)
 	users.PUT("/me/consents", h.privacy.UpdateConsents)
 	users.GET("/me/export", h.privacy.Export)
-	users.POST("/me/email/verification", h.account.RequestEmailVerification)
-	users.POST("/me/email/verify", h.account.VerifyEmail)
+	users.POST("/me/email/verification", perAccount, h.account.RequestEmailVerification)
+	users.POST("/me/email/verify", perAccount, h.account.VerifyEmail)
 	users.GET("/me/addresses", h.address.List)
 	users.POST("/me/addresses", h.address.Create)
 	users.PUT("/me/addresses/:id", h.address.Update)
@@ -464,6 +492,7 @@ func registerRoutes(
 	cart.PUT("/update", h.cart.Update)
 	cart.DELETE("/remove/:product_id", h.cart.Remove)
 	cart.DELETE("/clear", h.cart.Clear)
+	cart.POST("/shipping-quote", h.cart.ShippingQuote)
 	cart.POST("/checkout", h.cart.Checkout)
 	cart.POST("/buy-now", h.cart.BuyNow)
 
@@ -508,6 +537,7 @@ func registerRoutes(
 		middleware.RequireRole("seller", userRepo),
 	)
 	seller.GET("/products", h.seller.Products)
+	seller.POST("/images", h.image.UploadProductImage)
 	seller.GET("/orders", h.seller.Orders)
 	seller.GET("/inventory-movements", h.seller.InventoryMovements)
 	seller.PUT("/orders/:id/fulfillment", h.order.UpdateFulfillment)
@@ -563,4 +593,17 @@ func newEmailSender(cfg config.Config) domain.EmailSender {
 		}
 	}
 	return email.LogSender{}
+}
+
+// perAccountLimit limits sign-in, registration and emailed-code requests per
+// email (or signed-in user) across all client IPs. It is a no-op when
+// AUTH_ACCOUNT_RATE_LIMIT_PER_HOUR is 0.
+func perAccountLimit(cfg config.Config, shared middleware.SharedBuckets) gin.HandlerFunc {
+	if cfg.AuthAccountRatePerHour <= 0 {
+		return func(c *gin.Context) { c.Next() }
+	}
+	burst := max(cfg.AuthAccountRateBurst, 1)
+	return middleware.NewRateLimiter(float64(cfg.AuthAccountRatePerHour)/3600, float64(burst)).
+		WithShared(shared, "account").
+		PerAccountLimit()
 }

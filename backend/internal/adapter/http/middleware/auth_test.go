@@ -255,3 +255,7 @@ func TestAuthenticatedRejectsDeletedAccount(t *testing.T) {
 		t.Fatalf("a deleted account's token must be rejected with 401, got %d", rec.Code)
 	}
 }
+
+func (*roleUserRepo) Page(context.Context, model.PageRequest) ([]model.User, model.PageMeta, error) {
+	return nil, model.PageMeta{}, nil
+}

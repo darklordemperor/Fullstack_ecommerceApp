@@ -111,7 +111,7 @@ func issuedBeforePasswordChange(claims *Claims, user *model.User) bool {
 	if claims.IssuedAt == nil {
 		return true
 	}
-	return claims.IssuedAt.Time.Before(user.PasswordChangedAt.Truncate(time.Second))
+	return claims.IssuedAt.Before(user.PasswordChangedAt.Truncate(time.Second))
 }
 
 func RequireRole(role string, users domain.UserRepository) gin.HandlerFunc {

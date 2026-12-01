@@ -51,12 +51,20 @@ func NewSellerUsecase(products domain.ProductRepository, orders domain.OrderRepo
 	return &SellerUsecase{products: products, orders: orders}
 }
 
-func (u *SellerUsecase) Products(ctx context.Context, sellerID model.ID) ([]model.Product, error) {
-	return u.products.FindBySeller(ctx, sellerID)
+func (u *SellerUsecase) Products(
+	ctx context.Context,
+	sellerID model.ID,
+	page model.PageRequest,
+) ([]model.Product, model.PageMeta, error) {
+	return u.products.PageBySeller(ctx, sellerID, page)
 }
 
-func (u *SellerUsecase) Orders(ctx context.Context, sellerID model.ID) ([]model.Order, error) {
-	return u.orders.FindBySeller(ctx, sellerID)
+func (u *SellerUsecase) Orders(
+	ctx context.Context,
+	sellerID model.ID,
+	page model.PageRequest,
+) ([]model.Order, model.PageMeta, error) {
+	return u.orders.PageBySeller(ctx, sellerID, page)
 }
 
 func (u *SellerUsecase) InventoryMovements(

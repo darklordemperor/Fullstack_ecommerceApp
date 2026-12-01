@@ -38,6 +38,12 @@ func TestProductionProblemsAcceptsStrongSecret(t *testing.T) {
 		SMTPHost:                  "smtp.acme.co.th",
 		SMTPPort:                  587,
 		EmailFrom:                 "Acme Shop <no-reply@acme.co.th>",
+		MediaStorage:              "s3",
+		MediaS3Endpoint:           "s3.ap-southeast-1.amazonaws.com",
+		MediaS3Bucket:             "acme-shop-media",
+		MediaS3AccessKey:          "access",
+		MediaS3SecretKey:          "secret",
+		MediaPublicBaseURL:        "https://media.acme.co.th",
 	}
 	if problems := cfg.productionProblems(); len(problems) != 0 {
 		t.Fatalf("expected a strong secret to pass, got %v", problems)
@@ -142,6 +148,30 @@ func TestProductionProblemsRequireSMTPEmail(t *testing.T) {
 			name:  "localhost sender",
 			cfg:   Config{AppEnv: "prod", EmailProvider: "smtp", SMTPHost: "smtp.acme.co.th", SMTPPort: 587, EmailFrom: "Shop <no-reply@localhost>"},
 			match: "EMAIL_FROM must be a real sender",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			problems := strings.Join(tt.cfg.productionProblems(), "; ")
+			if !strings.Contains(problems, tt.match) {
+				t.Fatalf("expected %q in %q", tt.match, problems)
+			}
+		})
+	}
+}
+
+func TestProductionProblemsRequireS3Media(t *testing.T) {
+	tests := []struct {
+		name  string
+		cfg   Config
+		match string
+	}{
+		{name: "local disk", cfg: Config{AppEnv: "prod", MediaStorage: "local"}, match: "MEDIA_STORAGE must be s3"},
+		{name: "missing bucket", cfg: Config{AppEnv: "prod", MediaStorage: "s3", MediaS3Endpoint: "s3.example"}, match: "MEDIA_S3_ENDPOINT, MEDIA_S3_BUCKET"},
+		{
+			name:  "plain http public URL",
+			cfg:   Config{AppEnv: "prod", MediaStorage: "s3", MediaPublicBaseURL: "http://media.acme.co.th"},
+			match: "MEDIA_PUBLIC_BASE_URL must be an HTTPS URL",
 		},
 	}
 	for _, tt := range tests {

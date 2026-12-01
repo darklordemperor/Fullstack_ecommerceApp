@@ -482,3 +482,25 @@ func (r *RefundRepository) RequestProviderReconciliation(
 	}
 	return result.MatchedCount == 1, nil
 }
+
+// PageByCustomer returns one page of a customer's tickets, recently updated
+// first.
+func (r *SupportRepository) PageByCustomer(
+	ctx context.Context,
+	customerID model.ID,
+	page model.PageRequest,
+) ([]model.SupportTicket, model.PageMeta, error) {
+	return findPage[model.SupportTicket](ctx, r.collection, bson.M{"customer_id": customerID},
+		bson.D{{Key: "updated_at", Value: -1}, {Key: "_id", Value: -1}}, page)
+}
+
+// PageByCustomer returns one page of a customer's refund requests, newest
+// first.
+func (r *RefundRepository) PageByCustomer(
+	ctx context.Context,
+	customerID model.ID,
+	page model.PageRequest,
+) ([]model.RefundRequest, model.PageMeta, error) {
+	return findPage[model.RefundRequest](ctx, r.collection, bson.M{"customer_id": customerID},
+		bson.D{{Key: "created_at", Value: -1}, {Key: "_id", Value: -1}}, page)
+}

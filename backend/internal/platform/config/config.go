@@ -12,16 +12,23 @@ import (
 )
 
 type Config struct {
-	AppEnv                    string
-	MongoURI                  string
-	MongoDB                   string
-	JWTSecret                 string
-	Port                      string
-	MongoMaxPool              uint64
-	MongoMinPool              uint64
-	RequestTimeout            time.Duration
-	RateLimitRPS              int
-	RateLimitBurst            int
+	AppEnv         string
+	MongoURI       string
+	MongoDB        string
+	JWTSecret      string
+	Port           string
+	MongoMaxPool   uint64
+	MongoMinPool   uint64
+	RequestTimeout time.Duration
+	RateLimitRPS   int
+	RateLimitBurst int
+	// Per-account limit on auth and emailed-code requests (sign-in,
+	// registration, password reset, email verification). 0 disables it.
+	AuthAccountRatePerHour int
+	AuthAccountRateBurst   int
+	// Redis URL that makes the IP and per-account limits shared by every API
+	// instance; empty keeps them per instance.
+	RateLimitRedisURL         string
 	AccessTokenTTL            time.Duration
 	RefreshTokenTTL           time.Duration
 	CheckoutReservationTTL    time.Duration
@@ -51,6 +58,20 @@ type Config struct {
 	SMTPUsername  string
 	SMTPPassword  string
 	EmailFrom     string
+	// MediaStorage is "local" (files under MediaLocalDir, served at /media)
+	// or "s3" (an S3-compatible bucket read through MediaPublicBaseURL).
+	MediaStorage       string
+	MediaLocalDir      string
+	MediaPublicBaseURL string
+	MediaS3Endpoint    string
+	MediaS3Region      string
+	MediaS3Bucket      string
+	MediaS3AccessKey   string
+	MediaS3SecretKey   string
+	MediaS3UseSSL      bool
+	// MediaBackfill moves base64 images still stored in documents to media
+	// storage once at startup.
+	MediaBackfill bool
 }
 
 // defaultInsecureSecret is the built-in dev secret. Signing production tokens
@@ -64,16 +85,19 @@ var androidFingerprintPattern = regexp.MustCompile(
 
 func Load() Config {
 	cfg := Config{
-		AppEnv:         getEnv("APP_ENV", "dev"),
-		MongoURI:       getEnv("MONGO_URI", "mongodb://localhost:27017"),
-		MongoDB:        getEnv("MONGO_DB", "ecommerce"),
-		JWTSecret:      getEnv("JWT_SECRET", defaultInsecureSecret),
-		Port:           getEnv("PORT", "8080"),
-		MongoMaxPool:   getEnvUint("MONGO_MAX_POOL_SIZE", 100),
-		MongoMinPool:   getEnvUint("MONGO_MIN_POOL_SIZE", 5),
-		RequestTimeout: time.Duration(getEnvInt("REQUEST_TIMEOUT_SECONDS", 15)) * time.Second,
-		RateLimitRPS:   getEnvInt("RATE_LIMIT_RPS", 20),
-		RateLimitBurst: getEnvInt("RATE_LIMIT_BURST", 40),
+		AppEnv:                 getEnv("APP_ENV", "dev"),
+		MongoURI:               getEnv("MONGO_URI", "mongodb://localhost:27017"),
+		MongoDB:                getEnv("MONGO_DB", "ecommerce"),
+		JWTSecret:              getEnv("JWT_SECRET", defaultInsecureSecret),
+		Port:                   getEnv("PORT", "8080"),
+		MongoMaxPool:           getEnvUint("MONGO_MAX_POOL_SIZE", 100),
+		MongoMinPool:           getEnvUint("MONGO_MIN_POOL_SIZE", 5),
+		RequestTimeout:         time.Duration(getEnvInt("REQUEST_TIMEOUT_SECONDS", 15)) * time.Second,
+		RateLimitRPS:           getEnvInt("RATE_LIMIT_RPS", 20),
+		RateLimitBurst:         getEnvInt("RATE_LIMIT_BURST", 40),
+		AuthAccountRatePerHour: getEnvInt("AUTH_ACCOUNT_RATE_LIMIT_PER_HOUR", 20),
+		AuthAccountRateBurst:   getEnvInt("AUTH_ACCOUNT_RATE_LIMIT_BURST", 10),
+		RateLimitRedisURL:      getEnv("RATE_LIMIT_REDIS_URL", ""),
 		// Short-lived access token: the client silently refreshes it on 401
 		// using the long-lived refresh token, so a leaked access token is only
 		// useful for ~15 minutes.
@@ -106,12 +130,22 @@ func Load() Config {
 			"http://localhost:4200",
 			"http://127.0.0.1:4200",
 		}),
-		EmailProvider: getEnv("EMAIL_PROVIDER", "log"),
-		SMTPHost:      getEnv("SMTP_HOST", ""),
-		SMTPPort:      getEnvInt("SMTP_PORT", 587),
-		SMTPUsername:  getEnv("SMTP_USERNAME", ""),
-		SMTPPassword:  getEnv("SMTP_PASSWORD", ""),
-		EmailFrom:     getEnv("EMAIL_FROM", "Marketplace <no-reply@localhost>"),
+		EmailProvider:      getEnv("EMAIL_PROVIDER", "log"),
+		SMTPHost:           getEnv("SMTP_HOST", ""),
+		SMTPPort:           getEnvInt("SMTP_PORT", 587),
+		SMTPUsername:       getEnv("SMTP_USERNAME", ""),
+		SMTPPassword:       getEnv("SMTP_PASSWORD", ""),
+		EmailFrom:          getEnv("EMAIL_FROM", "Marketplace <no-reply@localhost>"),
+		MediaStorage:       getEnv("MEDIA_STORAGE", "local"),
+		MediaLocalDir:      getEnv("MEDIA_LOCAL_DIR", "data/media"),
+		MediaPublicBaseURL: getEnv("MEDIA_PUBLIC_BASE_URL", ""),
+		MediaS3Endpoint:    getEnv("MEDIA_S3_ENDPOINT", ""),
+		MediaS3Region:      getEnv("MEDIA_S3_REGION", "us-east-1"),
+		MediaS3Bucket:      getEnv("MEDIA_S3_BUCKET", ""),
+		MediaS3AccessKey:   getEnv("MEDIA_S3_ACCESS_KEY", ""),
+		MediaS3SecretKey:   getEnv("MEDIA_S3_SECRET_KEY", ""),
+		MediaS3UseSSL:      getEnvBool("MEDIA_S3_USE_SSL", true),
+		MediaBackfill:      getEnvBool("MEDIA_BACKFILL", true),
 	}
 	cfg.validate()
 	return cfg
@@ -127,6 +161,10 @@ func (c Config) validate() {
 	}
 	if c.EmailProvider != "log" && c.EmailProvider != "smtp" {
 		slog.Error("invalid EMAIL_PROVIDER", "value", c.EmailProvider)
+		os.Exit(1)
+	}
+	if c.MediaStorage != "local" && c.MediaStorage != "s3" {
+		slog.Error("invalid MEDIA_STORAGE", "value", c.MediaStorage)
 		os.Exit(1)
 	}
 	if c.AppEnv != "prod" {
@@ -173,6 +211,18 @@ func (c Config) productionProblems() []string {
 	if from, err := mail.ParseAddress(c.EmailFrom); err != nil ||
 		strings.HasSuffix(strings.ToLower(from.Address), "@localhost") {
 		problems = append(problems, "EMAIL_FROM must be a real sender address in production")
+	}
+	// Local media lives on one container's disk: replicas would each see a
+	// different set of files and a redeploy would lose them.
+	if c.MediaStorage != "s3" {
+		problems = append(problems, "MEDIA_STORAGE must be s3 in production")
+	}
+	if c.MediaS3Endpoint == "" || c.MediaS3Bucket == "" ||
+		c.MediaS3AccessKey == "" || c.MediaS3SecretKey == "" {
+		problems = append(problems, "MEDIA_S3_ENDPOINT, MEDIA_S3_BUCKET and MEDIA_S3 keys must be set in production")
+	}
+	if !strings.HasPrefix(c.MediaPublicBaseURL, "https://") {
+		problems = append(problems, "MEDIA_PUBLIC_BASE_URL must be an HTTPS URL in production")
 	}
 	if !strings.HasPrefix(c.MarketplaceBaseURL, "https://") ||
 		isPlaceholderURL(c.MarketplaceBaseURL) {

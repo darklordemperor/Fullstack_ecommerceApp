@@ -53,21 +53,21 @@ func NewSellerHandler(seller *usecase.SellerUsecase) *SellerHandler {
 }
 
 func (h *SellerHandler) Products(c *gin.Context) {
-	products, err := h.seller.Products(c.Request.Context(), c.MustGet("user_id").(model.ID))
+	products, meta, err := h.seller.Products(c.Request.Context(), c.MustGet("user_id").(model.ID), listPage(c))
 	if err != nil {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": products, "message": "seller products loaded"})
+	c.JSON(http.StatusOK, gin.H{"data": products, "meta": meta, "message": "seller products loaded"})
 }
 
 func (h *SellerHandler) Orders(c *gin.Context) {
-	orders, err := h.seller.Orders(c.Request.Context(), c.MustGet("user_id").(model.ID))
+	orders, meta, err := h.seller.Orders(c.Request.Context(), c.MustGet("user_id").(model.ID), listPage(c))
 	if err != nil {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": orders, "message": "seller orders loaded"})
+	c.JSON(http.StatusOK, gin.H{"data": orders, "meta": meta, "message": "seller orders loaded"})
 }
 
 func (h *SellerHandler) InventoryMovements(c *gin.Context) {

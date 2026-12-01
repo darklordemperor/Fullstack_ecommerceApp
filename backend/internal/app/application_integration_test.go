@@ -45,6 +45,7 @@ type integrationServer struct {
 	database *mongo.Database
 	workers  []func(context.Context)
 	emails   *emailRecorder
+	mediaDir string
 }
 
 type apiEnvelope struct {
@@ -1375,6 +1376,8 @@ func newIntegrationServerWithConfig(
 		ServiceName:        "ecommerce-backend-integration",
 		ServiceVersion:     "integration",
 		MarketplaceBaseURL: "http://localhost:4200",
+		MediaStorage:       "local",
+		MediaLocalDir:      t.TempDir(),
 	}
 	if configure != nil {
 		configure(&cfg)
@@ -1384,6 +1387,7 @@ func newIntegrationServerWithConfig(
 	if err != nil {
 		t.Fatalf("build integration application: %v", err)
 	}
+	t.Cleanup(application.Close)
 	httpServer := httptest.NewServer(application.Handler)
 	t.Cleanup(httpServer.Close)
 	return &integrationServer{
@@ -1392,6 +1396,7 @@ func newIntegrationServerWithConfig(
 		database: mongoDB.Database,
 		workers:  application.Workers,
 		emails:   emails,
+		mediaDir: cfg.MediaLocalDir,
 	}
 }
 

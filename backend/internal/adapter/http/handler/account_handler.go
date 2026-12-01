@@ -14,8 +14,7 @@ import (
 )
 
 var (
-	accountCodePattern  = regexp.MustCompile(`^[0-9]{6}$`)
-	accountEmailPattern = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
+	accountCodePattern = regexp.MustCompile(`^[0-9]{6}$`)
 )
 
 // AccountHandler serves emailed-code flows: password reset (signed out) and

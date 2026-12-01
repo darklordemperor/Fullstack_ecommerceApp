@@ -30,6 +30,12 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusConflict, httpx.CodeOrderNotPending, err.Error())
 	case errors.Is(err, domain.ErrPaymentInProgress):
 		httpx.Error(c, http.StatusConflict, httpx.CodePaymentInProgress, err.Error())
+	case errors.Is(err, domain.ErrImageTooLarge):
+		httpx.Error(c, http.StatusRequestEntityTooLarge, httpx.CodeImageTooLarge, err.Error())
+	case errors.Is(err, domain.ErrInlineImage):
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeInlineImage, err.Error())
+	case errors.Is(err, domain.ErrInvalidImage):
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, err.Error())
 	case errors.Is(err, domain.ErrInvalidCredentials),
 		errors.Is(err, domain.ErrInvalidRefreshToken):
 		httpx.Error(c, http.StatusUnauthorized, httpx.CodeUnauthorized, err.Error())

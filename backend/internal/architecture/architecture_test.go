@@ -131,7 +131,7 @@ func dependencyViolation(file, imported string) string {
 		return ""
 	}
 
-	forbidden := []string{}
+	var forbidden []string
 	switch {
 	case strings.HasPrefix(file, "internal/domain/"):
 		forbidden = []string{"internal/adapter/", "internal/app/", "internal/application/", "internal/platform/"}
