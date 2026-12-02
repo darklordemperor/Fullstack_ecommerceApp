@@ -42,7 +42,8 @@ cleanup() {
 trap cleanup EXIT
 
 adb -s "$device" shell settings put system font_scale 1.0
-flutter test -d "$device" integration_test/real_backend_auth_test.dart \
+# A stalled run fails with its logs instead of holding CI until the job limit.
+timeout 10m flutter test -d "$device" integration_test/real_backend_auth_test.dart \
   "--dart-define=API_BASE_URL=$api_base_url" --reporter expanded \
   2>&1 | tee "$E2E_ARTIFACT_DIR/auth.log"
 
@@ -62,9 +63,10 @@ grant_photo_access() {
   done
   return 1
 }
-grant_photo_access &
+# Detached from the step's output so it can never hold the CI step open.
+grant_photo_access > /dev/null 2>&1 < /dev/null &
 grant_pid=$!
-flutter drive -d "$device" \
+timeout 25m flutter drive -d "$device" \
   --driver=test_driver/shopping_driver.dart \
   --target=integration_test/real_backend_shopping_test.dart \
   "--dart-define=API_BASE_URL=$api_base_url" \

@@ -1,5 +1,5 @@
+import 'dart:convert';
 import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/constants/api_constants.dart';
@@ -54,7 +54,7 @@ void main() {
         await storage.deleteAll();
         await settings.save(previousSettings);
       });
-      final api = Dio(BaseOptions(baseUrl: ApiConstants.baseUrl));
+      final api = Dio(ShoppingTest.httpOptions(ApiConstants.baseUrl));
       addTearDown(api.close);
       final sellerLogin = apiPayload<Map<String, dynamic>>(
         await api.post<Object?>(
@@ -149,7 +149,7 @@ void main() {
       await tester.pump();
       await ShoppingTest.screenshot(binding, 'registration-keyboard');
       FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pumpAndSettle();
+      await ShoppingTest.settle(tester);
       // Registration requires accepting the current privacy policy.
       final privacy = find.descendant(
         of: find.byKey(AppWidgetKeys.registerPrivacyCheckbox),
@@ -157,7 +157,7 @@ void main() {
       );
       await ShoppingTest.reveal(tester, privacy);
       await tester.tap(privacy);
-      await tester.pumpAndSettle();
+      await ShoppingTest.settle(tester);
       expect(tester.widget<Checkbox>(privacy).value, isTrue);
       final register = find.widgetWithText(ElevatedButton, text('Create account', 'สร้างบัญชี'));
       await ShoppingTest.reveal(tester, register);
@@ -213,7 +213,7 @@ void main() {
       final verificationCode = await ShoppingTest.mailedCode(tester, email, 'Verify your email');
       await ShoppingTest.fillKey(tester, AppWidgetKeys.verifyEmailCodeField, verificationCode);
       FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pumpAndSettle();
+      await ShoppingTest.settle(tester);
       final submitCode = find.byKey(AppWidgetKeys.verifyEmailSubmitButton);
       await ShoppingTest.reveal(tester, submitCode);
       await tester.tap(submitCode);
@@ -248,7 +248,7 @@ void main() {
             .descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable))
             .first,
       );
-      await tester.pumpAndSettle();
+      await ShoppingTest.settle(tester);
       await tester.tap(photoButton);
       String? storedPhoto;
       await ShoppingTest.waitApi(
@@ -320,7 +320,7 @@ void main() {
       // On shorter phones (CI's Pixel 7) at large text the sheet's actions
       // start below its visible part.
       await tester.ensureVisible(addInSheet.last);
-      await tester.pumpAndSettle();
+      await ShoppingTest.settle(tester);
       await tester.tap(addInSheet.last);
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.addressRecipientField));
       for (final (field, value) in [
@@ -341,7 +341,7 @@ void main() {
       );
       await ShoppingTest.screenshot(binding, 'address-form-keyboard');
       FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pumpAndSettle();
+      await ShoppingTest.settle(tester);
       final saveAddress = find.byKey(AppWidgetKeys.addressSaveButton);
       await ShoppingTest.reveal(tester, saveAddress);
       await tester.tap(saveAddress);
@@ -371,7 +371,7 @@ void main() {
       await ShoppingTest.waitFor(tester, officeOption);
       // At large text the third entry starts below the sheet's visible part.
       await tester.ensureVisible(officeOption);
-      await tester.pumpAndSettle();
+      await ShoppingTest.settle(tester);
       await tester.tap(officeOption);
       await ShoppingTest.waitFor(
         tester,
@@ -396,7 +396,7 @@ void main() {
       await ShoppingTest.screenshot(binding, 'checkout-keyboard');
       await ShoppingTest.fill(tester, text('Shop voucher', 'โค้ดร้านค้า'), '');
       FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pumpAndSettle();
+      await ShoppingTest.settle(tester);
 
       // Simulate stock changing after the customer opened the cart.
       await api.put<Object?>('/products/$productId', data: productBody(1), options: seller);
@@ -502,7 +502,7 @@ void main() {
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.forgotEmailField));
       await ShoppingTest.fillKey(tester, AppWidgetKeys.forgotEmailField, email);
       FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pumpAndSettle();
+      await ShoppingTest.settle(tester);
       final sendReset = find.byKey(AppWidgetKeys.forgotSendCodeButton);
       await ShoppingTest.reveal(tester, sendReset);
       await tester.tap(sendReset);
@@ -512,7 +512,7 @@ void main() {
       await ShoppingTest.fillKey(tester, AppWidgetKeys.forgotNewPasswordField, newPassword);
       await ShoppingTest.fillKey(tester, AppWidgetKeys.forgotConfirmPasswordField, newPassword);
       FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pumpAndSettle();
+      await ShoppingTest.settle(tester);
       final resetPassword = find.byKey(AppWidgetKeys.forgotResetButton);
       await ShoppingTest.reveal(tester, resetPassword);
       await tester.tap(resetPassword);
@@ -631,7 +631,7 @@ void main() {
       expect(firstOrder, findsNothing, reason: 'the first order is on page 2');
       final loadMore = find.byKey(AppWidgetKeys.loadMoreButton);
       await tester.scrollUntilVisible(loadMore, 240, scrollable: ordersList, maxScrolls: 150);
-      await tester.pumpAndSettle();
+      await ShoppingTest.settle(tester);
       await ShoppingTest.screenshot(binding, 'orders-load-more');
       await tester.tap(loadMore);
       // Page 2 is the last: the button goes once it is appended below, where
@@ -686,7 +686,7 @@ void main() {
       // A customer with no open orders deletes the account from the app:
       // the session ends and its token and password stop working.
       final leaverEmail = 'android-leaver$runId@example.com';
-      final public = Dio(BaseOptions(baseUrl: ApiConstants.baseUrl));
+      final public = Dio(ShoppingTest.httpOptions(ApiConstants.baseUrl));
       addTearDown(public.close);
       await public.post<Object?>(
         '/auth/register',
@@ -739,6 +739,26 @@ void main() {
 }
 
 abstract final class ShoppingTest {
+  /// Bounded timeouts: a request that never answers fails the step instead
+  /// of holding the journey.
+  static BaseOptions httpOptions(String baseUrl) => BaseOptions(
+        baseUrl: baseUrl,
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 30),
+        sendTimeout: const Duration(seconds: 30),
+      );
+
+  /// Pumps until no frame is scheduled, for at most about 3 s, without
+  /// failing. Unlike pumpAndSettle (10 min by default) it tolerates a
+  /// screen that never goes still, such as a loading image's spinner on a
+  /// slow CI emulator, which held the journey for 20 minutes there.
+  static Future<void> settle(WidgetTester tester) async {
+    for (var frame = 0; frame < 30; frame++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      if (!tester.binding.hasScheduledFrame) return;
+    }
+  }
+
   static Future<void> waitUntil(
     WidgetTester tester,
     bool Function() condition,
@@ -750,11 +770,7 @@ abstract final class ShoppingTest {
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.takeException(), isNull);
       if (condition()) {
-        await tester.pumpAndSettle(
-          const Duration(milliseconds: 100),
-          EnginePhase.sendSemanticsUpdate,
-          const Duration(seconds: 10),
-        );
+        await settle(tester);
         expect(tester.takeException(), isNull);
         return;
       }
@@ -783,14 +799,14 @@ abstract final class ShoppingTest {
           find.descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable)).first,
     );
     await tester.ensureVisible(logout);
-    await tester.pumpAndSettle();
+    await ShoppingTest.settle(tester);
     await tester.tap(logout);
   }
 
   static Future<void> reveal(WidgetTester tester, Finder finder) async {
     await tester.scrollUntilVisible(finder, 160, scrollable: find.byType(Scrollable).first);
     await tester.ensureVisible(finder);
-    await tester.pumpAndSettle();
+    await ShoppingTest.settle(tester);
   }
 
   /// Opens Delete account from the profile, confirms with [password] and
@@ -809,16 +825,16 @@ abstract final class ShoppingTest {
       'notification dismissal',
     );
     await tester.ensureVisible(open);
-    await tester.pumpAndSettle();
+    await ShoppingTest.settle(tester);
     await tester.tap(open);
     await waitFor(tester, find.byKey(AppWidgetKeys.deleteAccountPasswordField));
     await fillKey(tester, AppWidgetKeys.deleteAccountPasswordField, password);
     FocusManager.instance.primaryFocus?.unfocus();
-    await tester.pumpAndSettle();
+    await ShoppingTest.settle(tester);
     final confirm = find.byKey(AppWidgetKeys.deleteAccountConfirmCheckbox);
     await reveal(tester, confirm);
     await tester.tap(confirm);
-    await tester.pumpAndSettle();
+    await ShoppingTest.settle(tester);
     final submit = find.byKey(AppWidgetKeys.deleteAccountSubmitButton);
     await reveal(tester, submit);
     await tester.tap(submit);
@@ -840,17 +856,20 @@ abstract final class ShoppingTest {
     fail('Timed out waiting for $description');
   }
 
-  /// A 96x96 PNG written to the app's temp directory on the device.
+  /// A 64x64 PNG (brand red with a teal centre), built ahead of time rather
+  /// than rendered with dart:ui: CI emulators rasterize in software, where
+  /// encoding an image in the test can stall.
+  static const _photoPng =
+      'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAoUlEQVR42u3ZyQ3AIAwF0d9Q'
+      '7imN1uguLbA4eGEkn6N5N2Krv0/qEQAAAAAAAAAAAACzz7U2MhEBg+nmDLmkGzLkW79vkG/6'
+      'PkNB6pcNilO/ZrgP8Gv9gkHR6mcNNwGO1U8ZrgEcrh83AAAAAAAAAAAAAOA5nQLAL2UAQPqt'
+      'BIutGID0u9EK2+kK94EiF5oKN7IiV0oO3QAAAAAAAACAhPMBq6ABSj8AmSkAAAAASUVORK5C'
+      'YII=';
+
+  /// [_photoPng] written to the app's temp directory on the device.
   static Future<File> devicePhoto() async {
-    final recorder = ui.PictureRecorder();
-    Canvas(recorder)
-      ..drawRect(const Rect.fromLTWH(0, 0, 96, 96), Paint()..color = const Color(0xFFB9382D))
-      ..drawCircle(const Offset(48, 48), 30, Paint()..color = const Color(0xFF007878));
-    final image = await recorder.endRecording().toImage(96, 96);
-    final png = await image.toByteData(format: ui.ImageByteFormat.png);
-    if (png == null) fail('could not encode the test photo');
     final file = File('${Directory.systemTemp.path}/android-journey-photo.png');
-    await file.writeAsBytes(png.buffer.asUint8List(), flush: true);
+    await file.writeAsBytes(base64Decode(_photoPng), flush: true);
     return file;
   }
 
@@ -860,9 +879,7 @@ abstract final class ShoppingTest {
   static Future<String> mailedCode(WidgetTester tester, String to, String subject) async {
     const mailbox = String.fromEnvironment('E2E_MAILBOX_URL');
     expect(mailbox, isNotEmpty, reason: 'pass E2E_MAILBOX_URL, the fixture mailbox');
-    // Analysis without E2E_MAILBOX_URL sees the empty default.
-    // ignore: avoid_redundant_argument_values
-    final client = Dio(BaseOptions(baseUrl: mailbox));
+    final client = Dio(httpOptions(mailbox));
     try {
       for (var attempt = 0; attempt < 75; attempt++) {
         await tester.pump(const Duration(milliseconds: 200));
@@ -906,11 +923,7 @@ abstract final class ShoppingTest {
         expect(tester.takeException(), isNull);
         if (tester.view.viewInsets.bottom > 0) {
           if (request > 1) debugPrint('E2E: $description shown after request $request');
-          await tester.pumpAndSettle(
-            const Duration(milliseconds: 100),
-            EnginePhase.sendSemanticsUpdate,
-            const Duration(seconds: 10),
-          );
+          await settle(tester);
           return;
         }
       }
@@ -925,7 +938,7 @@ abstract final class ShoppingTest {
     final field = labelled(label);
     await reveal(tester, field);
     await tester.enterText(field, value);
-    await tester.pumpAndSettle();
+    await ShoppingTest.settle(tester);
     expect(tester.takeException(), isNull);
   }
 
@@ -933,7 +946,7 @@ abstract final class ShoppingTest {
     final field = find.byKey(key);
     await reveal(tester, field);
     await tester.enterText(field, value);
-    await tester.pumpAndSettle();
+    await ShoppingTest.settle(tester);
     expect(tester.takeException(), isNull);
   }
 
