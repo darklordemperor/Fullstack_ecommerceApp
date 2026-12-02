@@ -612,6 +612,44 @@ void main() {
       await ShoppingTest.waitFor(tester, find.text(text('My Orders', 'คำสั่งซื้อของฉัน')));
       debugPrint('E2E: cancel released the unpaid order stock through the app');
 
+      // Load more against the real API: 20 newer orders fill page 1, so the
+      // journey's first orders move to page 2 until Load more fetches it.
+      await api.put<Object?>(
+        '/products/$productId',
+        data: productBody(40),
+        options: seller,
+      );
+      final newerIds = <String>[];
+      for (var i = 0; i < ApiConstants.listPageSize; i++) {
+        newerIds.add(await unpaidOrder('page-$i'));
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+      }
+      final ordersList = find.byType(Scrollable).first;
+      await tester.fling(ordersList, const Offset(0, 500), 1500);
+      await ShoppingTest.waitFor(tester, find.text(shortOf(newerIds.last)));
+      final firstOrder = find.text(shortId, skipOffstage: false);
+      expect(firstOrder, findsNothing, reason: 'the first order is on page 2');
+      final loadMore = find.byKey(AppWidgetKeys.loadMoreButton);
+      await tester.scrollUntilVisible(loadMore, 240, scrollable: ordersList, maxScrolls: 150);
+      await tester.pumpAndSettle();
+      await ShoppingTest.screenshot(binding, 'orders-load-more');
+      await tester.tap(loadMore);
+      // Page 2 is the last: the button goes once it is appended below, where
+      // the lazy list builds it only when scrolled to.
+      await ShoppingTest.waitUntil(tester, () => loadMore.evaluate().isEmpty, 'page 2 appended');
+      await tester.scrollUntilVisible(
+        find.text(shortId),
+        240,
+        scrollable: ordersList,
+        maxScrolls: 150,
+      );
+      expect(
+        find.text(shortOf(payLaterId), skipOffstage: false),
+        findsOneWidget,
+        reason: 'page 2 is appended',
+      );
+      debugPrint('E2E: Load more fetched page 2 of 23 orders from the real API');
+
       await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeProfileButton));
       expect(

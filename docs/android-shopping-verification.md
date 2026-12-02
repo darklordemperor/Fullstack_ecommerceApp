@@ -409,3 +409,13 @@ the fix and passes after it.
 
 **Result:** at Pixel 7 geometry the full runner passed every step. Flutter has
 304 tests.
+
+## Load more against the real API — 2026-12-02
+
+Until now Load more had only run against test doubles. After cancel, the
+journey creates 20 more unpaid orders through the API (paced well under the
+per-IP limit). Pull to refresh then shows the 20 newest, and the journey's
+first paid order is not built at all. Load more fetches page 2 of the 23
+orders, the button goes, and scrolling reaches the first orders.
+
+**Result:** at Pixel 7 geometry the full runner passed every step.

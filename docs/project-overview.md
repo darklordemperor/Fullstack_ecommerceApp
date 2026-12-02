@@ -557,8 +557,8 @@ exists, so `POST /auth/password/forgot` still reveals nothing.
 | Angular | architecture, types, 57 tests (page/limit params, meta-based totals, `loadUsers`/`loadProducts` success and failure), build and mocked Playwright e2e |
 | Native Android | English auth and Thai shopping at font scale 2.0 against the disposable real API, cold-booted API 36 emulator; order history now reads the paged endpoint |
 
-No list in the fixture has more than one page, so Load more has only been
-exercised against test doubles, never the real API.
+No list in the fixture had more than one page at first; since 2026-12-02 the
+native Android journey loads page 2 of its order history from the real API.
 
 **Shared limits through Redis (added after).** With `RATE_LIMIT_REDIS_URL` set,
 the per-IP and per-account limiters draw from token buckets in Redis
