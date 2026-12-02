@@ -607,8 +607,20 @@ take an optional `search` (at most 100 characters, else 400
 - Angular's store applies it 350 ms after typing stops (or on Enter) to the
   users and products tabs, cancelling a request still in flight; Previous/Next
   keep it. While a search is applied the users and products KPIs keep their
-  last full totals. The users status filter (all, active, banned, admin) still
-  applies only to the loaded page.
+  last full totals. The users status filter (all, active, banned, admin) at
+  first applied only to the loaded page; it is now sent as `status` too.
+
+**Server-side user status (added after).** `GET /admin/users` takes `status`:
+`active` (not banned), `banned`, or `admin` (has the admin role); `all` or
+empty lists every account. Anything else is a 400 `validation_error`. It is
+combined with `search` before paging (`model.UserListFilter`), so `meta.total`
+counts the matches. The Angular store reloads users from page 1 when the
+filter changes and keeps it for Previous/Next; while it is set, the users KPI
+keeps its last full total. Verified by Go unit tests (status parsing), a
+MongoDB integration test (a ban counted beyond the first page, active excludes
+it, admins only, status with search, an unknown status refused), the full
+integration suite, golangci-lint (0 issues), and 61 Angular tests with build
+and e2e.
 
 | Area | Result and scope |
 | --- | --- |

@@ -378,6 +378,6 @@ func (f *fakeRefreshRepo) RevokeAllForUser(_ context.Context, userID model.ID) e
 	return nil
 }
 
-func (*fakeUserRepo) Page(context.Context, model.PageRequest, string) ([]model.User, model.PageMeta, error) {
+func (*fakeUserRepo) Page(context.Context, model.PageRequest, model.UserListFilter) ([]model.User, model.PageMeta, error) {
 	return nil, model.PageMeta{}, nil
 }

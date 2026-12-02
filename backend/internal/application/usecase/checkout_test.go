@@ -779,7 +779,7 @@ func TestCheckoutWithoutAnyAddressAsksForOne(t *testing.T) {
 	}
 }
 
-func (*checkoutUserRepo) Page(context.Context, model.PageRequest, string) ([]model.User, model.PageMeta, error) {
+func (*checkoutUserRepo) Page(context.Context, model.PageRequest, model.UserListFilter) ([]model.User, model.PageMeta, error) {
 	return nil, model.PageMeta{}, nil
 }
 

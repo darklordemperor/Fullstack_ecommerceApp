@@ -263,14 +263,32 @@ func (r *UserRepository) SetConsent(ctx context.Context, userID model.ID, consen
 	return fmt.Errorf("set %s consent: concurrent updates did not settle", consent.Purpose)
 }
 
-// Page returns one page of all users matching search (name, email or role),
-// newest first.
+// Page returns one page of the users matching filter: its search (name,
+// email or role) and status, newest first.
 func (r *UserRepository) Page(
 	ctx context.Context,
 	page model.PageRequest,
-	search string,
+	filter model.UserListFilter,
 ) ([]model.User, model.PageMeta, error) {
-	filter := searchFilter(search, "name", "lastname", "email", "role")
-	return findPage[model.User](ctx, r.collection, filter,
+	query := allOf(
+		searchFilter(filter.Search, "name", "lastname", "email", "role"),
+		userStatusFilter(filter.Status),
+	)
+	return findPage[model.User](ctx, r.collection, query,
 		bson.D{{Key: "created_at", Value: -1}, {Key: "_id", Value: -1}}, page)
+}
+
+// userStatusFilter narrows users to one account status; all matches every user.
+func userStatusFilter(status model.UserStatusFilter) bson.M {
+	switch status {
+	case model.UserStatusActive:
+		return bson.M{"banned": bson.M{"$ne": true}}
+	case model.UserStatusBanned:
+		return bson.M{"banned": true}
+	case model.UserStatusAdmin:
+		return bson.M{"role": "admin"}
+	case model.UserStatusAll:
+		return bson.M{}
+	}
+	return bson.M{}
 }

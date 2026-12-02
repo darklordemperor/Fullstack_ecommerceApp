@@ -6,6 +6,7 @@ import { API_BASE_URL } from '../../../core/config/api-base-url';
 import type { ApiEnvelope } from '../../../core/http/api-envelope';
 import type { UserModel } from '../../../shared/domain/user.model';
 import type {
+  AdminUserStatus,
   AdminAuditLogModel,
   AdminOperationsSummary,
   AdminOrderModel,
@@ -58,8 +59,9 @@ export class AdminApiService {
   }
 
   /** One page of users; the server applies `search` to every account. */
-  users(page = 1, search = ''): Observable<PagedData<UserModel>> {
-    const params = listParams(page, search);
+  users(page = 1, search = '', status: AdminUserStatus = 'all'): Observable<PagedData<UserModel>> {
+    const base = listParams(page, search);
+    const params = status === 'all' ? base : base.set('status', status);
     return this.http
       .get<ListEnvelope<UserModel>>(`${this.baseUrl}/admin/users`, { params })
       .pipe(map(pagedList));

@@ -227,6 +227,20 @@ describe('AdminApiService', () => {
     blank.flush({ data: [] });
   });
 
+  it('sends the user status only when it narrows the list', () => {
+    api.users(2, 'tea', 'banned').subscribe();
+    const banned = http.expectOne((request) => request.url.endsWith('/admin/users'));
+    expect(banned.request.params.get('status')).toBe('banned');
+    expect(banned.request.params.get('search')).toBe('tea');
+    expect(banned.request.params.get('page')).toBe('2');
+    banned.flush({ data: [] });
+
+    api.users(1, '', 'all').subscribe();
+    const all = http.expectOne((request) => request.url.endsWith('/admin/users'));
+    expect(all.request.params.has('status')).toBe(false);
+    all.flush({ data: [] });
+  });
+
   it('loads collection endpoints and applies safe empty fallbacks', () => {
     let users: unknown;
     api.users().subscribe((value) => (users = value));

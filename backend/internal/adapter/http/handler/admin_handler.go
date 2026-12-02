@@ -33,7 +33,16 @@ func (h *AdminHandler) Users(c *gin.Context) {
 	if !ok {
 		return
 	}
-	users, meta, err := h.admin.Users(c.Request.Context(), listPage(c), search)
+	status, ok := model.ParseUserStatusFilter(c.Query("status"))
+	if !ok {
+		httpx.ValidationError(c, map[string]string{"status": "must be all, active, banned or admin"})
+		return
+	}
+	users, meta, err := h.admin.Users(
+		c.Request.Context(),
+		listPage(c),
+		model.UserListFilter{Search: search, Status: status},
+	)
 	if err != nil {
 		respondError(c, err)
 		return

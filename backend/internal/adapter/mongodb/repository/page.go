@@ -37,6 +37,23 @@ func searchFilter(search string, fields ...string) bson.M {
 	return bson.M{"$and": clauses}
 }
 
+// allOf combines filters, skipping empty ones: no conditions match all.
+func allOf(filters ...bson.M) bson.M {
+	conditions := make([]bson.M, 0, len(filters))
+	for _, filter := range filters {
+		if len(filter) > 0 {
+			conditions = append(conditions, filter)
+		}
+	}
+	switch len(conditions) {
+	case 0:
+		return bson.M{}
+	case 1:
+		return conditions[0]
+	}
+	return bson.M{"$and": conditions}
+}
+
 // findPage counts the records matching filter and reads one page of them in
 // sort order. It always returns a non-nil slice so responses encode [].
 func findPage[T any](

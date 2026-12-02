@@ -23,6 +23,9 @@ export interface PagedData<T> {
   meta: PageMeta;
 }
 
+/** Account status the server narrows the admin user list by. */
+export type AdminUserStatus = 'all' | 'active' | 'banned' | 'admin';
+
 export interface PageMeta {
   page: number;
   limit: number;

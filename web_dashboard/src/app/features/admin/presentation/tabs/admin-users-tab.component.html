@@ -10,7 +10,7 @@
     </div>
     <select
       [ngModel]="store.userFilter()"
-      (ngModelChange)="store.userFilter.set($event)"
+      (ngModelChange)="store.setUserFilter($event)"
       class="h-11 rounded-2xl border border-line bg-[#f8fafc] px-4 text-sm font-bold outline-none"
     >
       <option value="all">All users</option>
@@ -101,7 +101,7 @@
         </tr>
       </thead>
       <tbody class="divide-y divide-line">
-        @for (user of store.filteredUsers(); track user.id) {
+        @for (user of store.users(); track user.id) {
           <tr class="hover:bg-[#fcfcfd]">
             <td class="px-5 py-4">
               <div class="flex items-center gap-3">

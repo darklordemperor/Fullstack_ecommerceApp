@@ -84,8 +84,8 @@ func (u *AdminUsecase) Stats(ctx context.Context) (AdminStats, error) {
 	}, nil
 }
 
-func (u *AdminUsecase) Users(ctx context.Context, page model.PageRequest, search string) ([]model.User, model.PageMeta, error) {
-	return u.users.Page(ctx, page, search)
+func (u *AdminUsecase) Users(ctx context.Context, page model.PageRequest, filter model.UserListFilter) ([]model.User, model.PageMeta, error) {
+	return u.users.Page(ctx, page, filter)
 }
 
 func (u *AdminUsecase) Products(ctx context.Context, page model.PageRequest, search string) ([]model.Product, model.PageMeta, error) {

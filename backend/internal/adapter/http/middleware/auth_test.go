@@ -256,6 +256,6 @@ func TestAuthenticatedRejectsDeletedAccount(t *testing.T) {
 	}
 }
 
-func (*roleUserRepo) Page(context.Context, model.PageRequest, string) ([]model.User, model.PageMeta, error) {
+func (*roleUserRepo) Page(context.Context, model.PageRequest, model.UserListFilter) ([]model.User, model.PageMeta, error) {
 	return nil, model.PageMeta{}, nil
 }

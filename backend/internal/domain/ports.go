@@ -16,7 +16,7 @@ type UserRepository interface {
 	FindByEmail(ctx context.Context, email string) (*model.User, error)
 	FindByID(ctx context.Context, id model.ID) (*model.User, error)
 	FindAll(ctx context.Context) ([]model.User, error)
-	Page(ctx context.Context, page model.PageRequest, search string) ([]model.User, model.PageMeta, error)
+	Page(ctx context.Context, page model.PageRequest, filter model.UserListFilter) ([]model.User, model.PageMeta, error)
 	SetBanned(ctx context.Context, id model.ID, banned bool) error
 	UpdateProfile(ctx context.Context, id model.ID, req model.UpdateProfileRequest) error
 	ApplySeller(ctx context.Context, id model.ID, req model.SellerApplyRequest) error

@@ -114,13 +114,13 @@ describe('AdminDashboardStore', () => {
       };
       vi.advanceTimersByTime(1);
       expect(users).toHaveBeenCalledTimes(1);
-      expect(users).toHaveBeenCalledWith(1, 'Teapot');
+      expect(users).toHaveBeenCalledWith(1, 'Teapot', 'all');
       expect(products).toHaveBeenCalledWith(1, 'Teapot');
       expect(store.appliedSearch()).toBe('Teapot');
       expect(store.users()).toEqual([]);
 
       store.loadUsers(2);
-      expect(users).toHaveBeenLastCalledWith(2, 'Teapot');
+      expect(users).toHaveBeenLastCalledWith(2, 'Teapot', 'all');
       // Totals of a searched page count matches, so the KPIs keep the full count.
       store.loadDashboard();
       expect(store.stats().total_users).toBe(1);
@@ -129,10 +129,38 @@ describe('AdminDashboardStore', () => {
       store.applySearch(' Teapot');
       expect(users).not.toHaveBeenCalled();
       store.applySearch('');
-      expect(users).toHaveBeenCalledWith(1, '');
+      expect(users).toHaveBeenCalledWith(1, '', 'all');
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('filters users by status on the server from page 1', () => {
+    const api = TestBed.inject(AdminApiService);
+    const users = vi.spyOn(api, 'users');
+    const store = TestBed.inject(AdminDashboardStore);
+    store.loadDashboard();
+    expect(store.stats().total_users).toBe(1);
+    users.mockClear();
+
+    responses = {
+      ...responses,
+      users: of({ items: [], meta: { page: 1, limit: 50, total: 0, total_pages: 0 } }),
+    };
+    store.setUserFilter('banned');
+    expect(users).toHaveBeenCalledWith(1, '', 'banned');
+    expect(store.userFilter()).toBe('banned');
+    expect(store.users()).toEqual([]);
+
+    store.loadUsers(2);
+    expect(users).toHaveBeenLastCalledWith(2, '', 'banned');
+    // A narrowed page counts matches, so the KPI keeps the full total.
+    store.loadDashboard();
+    expect(store.stats().total_users).toBe(1);
+
+    users.mockClear();
+    store.setUserFilter('banned');
+    expect(users).not.toHaveBeenCalled();
   });
 
   it('keeps successful sections when one request fails', () => {

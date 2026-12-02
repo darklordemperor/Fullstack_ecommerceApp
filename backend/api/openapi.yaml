@@ -1785,6 +1785,13 @@ paths:
         - $ref: "#/components/parameters/ListPage"
         - $ref: "#/components/parameters/ListLimit"
         - $ref: "#/components/parameters/AdminListSearch"
+        - name: status
+          in: query
+          description: >-
+            Optional account status applied before paging, with the search:
+            active (not banned), banned, or admin (has the admin role). all or
+            empty lists every account. Anything else is a 400 validation_error.
+          schema: { type: string, enum: [all, active, banned, admin], default: all }
       responses:
         "200": { description: OK }
         "403": { $ref: "#/components/responses/Error" }
