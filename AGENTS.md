@@ -218,7 +218,13 @@ through `562dfb8` (backend, dashboard, frontend and docs commits for the work
 above). All three workflows passed on it: backend with the now-blocking
 golangci-lint v2.15.0 job (0 issues), race tests and the MongoDB, S3-mock and
 Redis integration suites; the frontend with 296 tests and the API 35 Android
-journey; and the Angular quality gate. Check `git status` and
+journey; and the Angular quality gate. Later explicitly authorized pushes
+reached `706502f` on 2026-12-02 (admin search, native checkout evidence,
+the address fix, and the Flutter and Angular visual refresh). Its last runs
+passed: frontend at `125ca9c` with the Pixel 7 Android journey (after one
+rerun: the registration keyboard did not appear on the first attempt,
+since retried by the harness), and Angular with the contrast check at
+`706502f`. Check `git status` and
 `git log origin/main..main` for later local work. The original 443-path inventory is historical, not a current count.
 A request to edit or document the project does not authorize additional commits,
 a push, or a pull request; obtain explicit authorization for those actions.

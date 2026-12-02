@@ -133,9 +133,9 @@ void main() {
       await ShoppingTest.fill(tester, text('Email', 'อีเมล'), email);
       await ShoppingTest.fill(tester, text('Password', 'รหัสผ่าน'), 'abc12345');
       await ShoppingTest.fill(tester, text('Confirm Password', 'ยืนยันรหัสผ่าน'), 'abc12345');
-      await ShoppingTest.waitUntil(
+      await ShoppingTest.waitForKeyboard(
         tester,
-        () => tester.view.viewInsets.bottom > 0,
+        ShoppingTest.labelled(text('Confirm Password', 'ยืนยันรหัสผ่าน')),
         'native keyboard',
       );
       await binding.convertFlutterSurfaceToImage();
@@ -248,9 +248,9 @@ void main() {
       ]) {
         await ShoppingTest.fillKey(tester, field, value);
       }
-      await ShoppingTest.waitUntil(
+      await ShoppingTest.waitForKeyboard(
         tester,
-        () => tester.view.viewInsets.bottom > 0,
+        find.byKey(AppWidgetKeys.addressPostalCodeField),
         'address form keyboard',
       );
       await ShoppingTest.screenshot(binding, 'address-form-keyboard');
@@ -302,9 +302,9 @@ void main() {
       debugPrint('E2E: address added from checkout and chosen; shipping fee quoted');
 
       await ShoppingTest.fill(tester, text('Shop voucher', 'โค้ดร้านค้า'), 'INVALID');
-      await ShoppingTest.waitUntil(
+      await ShoppingTest.waitForKeyboard(
         tester,
-        () => tester.view.viewInsets.bottom > 0,
+        ShoppingTest.labelled(text('Shop voucher', 'โค้ดร้านค้า')),
         'checkout keyboard',
       );
       await ShoppingTest.screenshot(binding, 'checkout-keyboard');
@@ -566,10 +566,44 @@ abstract final class ShoppingTest {
     await tester.pumpAndSettle();
   }
 
+  /// The text field labelled [label].
+  static Finder labelled(String label) => find.byWidgetPredicate(
+        (widget) => widget is TextField && widget.decoration?.labelText == label,
+      );
+
+  /// Waits for the native keyboard over [field]. A freshly booted emulator's
+  /// IME can miss the first request (seen once on CI at registration), so
+  /// after each 15 s without it the field is tapped to ask again; three
+  /// requests fail the test. Retries are logged so a slow IME is visible.
+  static Future<void> waitForKeyboard(
+    WidgetTester tester,
+    Finder field,
+    String description,
+  ) async {
+    const requests = 3;
+    for (var request = 1; request <= requests; request++) {
+      for (var tick = 0; tick < 150; tick++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(tester.takeException(), isNull);
+        if (tester.view.viewInsets.bottom > 0) {
+          if (request > 1) debugPrint('E2E: $description shown after request $request');
+          await tester.pumpAndSettle(
+            const Duration(milliseconds: 100),
+            EnginePhase.sendSemanticsUpdate,
+            const Duration(seconds: 10),
+          );
+          return;
+        }
+      }
+      if (request == requests) break;
+      debugPrint('E2E: $description not shown after request $request; asking again');
+      await tester.tap(field.first);
+    }
+    fail('Timed out waiting for $description after $requests requests');
+  }
+
   static Future<void> fill(WidgetTester tester, String label, String value) async {
-    final field = find.byWidgetPredicate(
-      (widget) => widget is TextField && widget.decoration?.labelText == label,
-    );
+    final field = labelled(label);
     await reveal(tester, field);
     await tester.enterText(field, value);
     await tester.pumpAndSettle();
