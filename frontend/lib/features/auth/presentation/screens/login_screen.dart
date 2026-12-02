@@ -26,6 +26,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _obscurePassword = true;
 
   @override
+  void initState() {
+    super.initState();
+    // Signing out (account deleted, session expired) sets the message before
+    // the router opens this screen, so the listener in build never sees it
+    // change. Show the message present on arrival once.
+    final message = ref.read(authProvider).message;
+    if (message == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!context.mounted) return;
+      ref.read(appMessengerProvider).show(context, message);
+    });
+  }
+
+  @override
   void dispose() {
     email.dispose();
     password.dispose();
