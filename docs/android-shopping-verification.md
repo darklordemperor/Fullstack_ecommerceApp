@@ -419,3 +419,45 @@ first paid order is not built at all. Load more fetches page 2 of the 23
 orders, the button goes, and scrolling reaches the first orders.
 
 **Result:** at Pixel 7 geometry the full runner passed every step.
+
+### Remote CI crash after these journeys and Skia on CI — 2026-12-02
+
+From `74ce061` the CI journey stopped mid-run: the app's VM service
+disappeared, adb reported the device offline, and the emulator action could
+not even connect to kill it. The step first sat until the job limit, until
+`08b4465` bounded the cleanup's adb calls (more emulator memory, also in
+that commit, did not help). The last device log was always about one second
+after reopening the profile screen.
+
+The CI runner has no GPU, so the emulator renders on the host with
+SwiftShader. Locally, the API 36 emulator cold-booted with
+`-gpu swiftshader_indirect` reproduced it. Windows recorded
+`qemu-system-x86_64.exe` access violations (0xc0000005) in JIT-compiled
+code, so the emulator process itself crashed, not the app.
+
+| Local emulator, Pixel 7 geometry | Renderer | Result |
+| --- | --- | --- |
+| SwiftShader | Impeller (Vulkan) | emulator crashed during auth |
+| SwiftShader, `-feature -Vulkan` | Impeller | crashed opening the profile |
+| lavapipe (Vulkan) | Impeller | crashed opening the profile |
+| SwiftShader | Impeller, gradient text without `ShaderMask` | got past the profile, crashed after the paid order |
+| SwiftShader | Skia (`--no-enable-impeller`) | full journey passed |
+
+No single widget is to blame, so the fix is at the renderer level, and only
+for CI. With `E2E_NO_IMPELLER=true`, which the workflow sets, the runner passes
+`--no-enable-impeller` to both device runs. Local runs on a
+hardware-accelerated emulator keep Impeller, the production renderer. The
+runner contract test gained a `no-impeller` scenario and checks that the flag
+is otherwise absent.
+
+**Result:** on the local SwiftShader emulator, Skia kept the emulator alive in
+all three runs. A runner copy that skipped auth passed the full journey. The
+committed runner with `E2E_NO_IMPELLER=true` passed auth twice, but both of its
+journeys stopped at the address-form keyboard check: Android reported the
+keyboard shown, but Flutter's bottom inset stayed 0. The second of those runs
+tried a retry that closes and reopens the keyboard, but the inset still
+never arrived, so the retry was dropped. That check passed on every CI run
+that reached it, so it is recorded as a flake on the slower local software
+renderer, to watch on CI.
+CI rendering now differs from production; Impeller on devices is covered
+by the local hardware-accelerated runs.

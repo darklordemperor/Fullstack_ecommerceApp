@@ -50,13 +50,16 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           E2E_ARTIFACT_DIR: ${{ github.workspace }}/artifacts/android-shopping
+          # The runner has no GPU, so the emulator renders on the host with
+          # SwiftShader. Impeller there crashed the emulator process itself
+          # mid-journey (reproduced locally: qemu access violation; Skia
+          # passed the same journey), so CI renders with Skia.
+          E2E_NO_IMPELLER: "true"
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_7
-          # The full journey (photo upload, 23 orders, deletion) outgrew the
-          # default emulator memory: the device went offline mid-run on CI.
           # 4 GB matches the local verification emulator.
           ram-size: 4096M
           heap-size: 576M

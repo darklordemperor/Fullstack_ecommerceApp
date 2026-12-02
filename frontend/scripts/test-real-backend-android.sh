@@ -8,6 +8,14 @@ device="emulator-${EMULATOR_PORT:-5554}"
 api_base_url='http://10.0.2.2:18080/api/v1'
 # The fixture's capture mailbox (Mailpit), where emailed codes arrive.
 mailbox_url='http://10.0.2.2:18025'
+# E2E_NO_IMPELLER=true renders with Skia. CI sets it: its emulator has no
+# GPU, and Impeller on the host's software renderer (SwiftShader or
+# lavapipe) crashed the emulator process itself mid-journey. Local runs on
+# a hardware-accelerated emulator keep the default renderer, Impeller.
+renderer_args=()
+if [[ "${E2E_NO_IMPELLER:-}" == true ]]; then
+  renderer_args=(--no-enable-impeller)
+fi
 saved_font_scale=$(adb -s "$device" shell settings get system font_scale | tr -d '\r')
 saved_ime_setting=$(adb -s "$device" shell settings get secure show_ime_with_hard_keyboard | tr -d '\r')
 
@@ -49,7 +57,8 @@ trap cleanup EXIT
 
 adb -s "$device" shell settings put system font_scale 1.0
 # A stalled run fails with its logs instead of holding CI until the job limit.
-timeout 10m flutter test -d "$device" integration_test/real_backend_auth_test.dart \
+timeout 10m flutter test -d "$device" "${renderer_args[@]}" \
+  integration_test/real_backend_auth_test.dart \
   "--dart-define=API_BASE_URL=$api_base_url" --reporter expanded \
   2>&1 | tee "$E2E_ARTIFACT_DIR/auth.log"
 
@@ -72,7 +81,7 @@ grant_photo_access() {
 # Detached from the step's output so it can never hold the CI step open.
 grant_photo_access > /dev/null 2>&1 < /dev/null &
 grant_pid=$!
-timeout 25m flutter drive -d "$device" \
+timeout 25m flutter drive -d "$device" "${renderer_args[@]}" \
   --driver=test_driver/shopping_driver.dart \
   --target=integration_test/real_backend_shopping_test.dart \
   "--dart-define=API_BASE_URL=$api_base_url" \

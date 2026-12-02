@@ -33,14 +33,15 @@ require_line() {
   fi
 }
 
-for scenario in success auth-failure shopping-failure; do
+for scenario in success auth-failure shopping-failure no-impeller; do
   export COMMAND_LOG="$test_root/$scenario.commands"
   export E2E_ARTIFACT_DIR="$test_root/$scenario evidence"
-  export EMULATOR_PORT=5580 INITIAL_IME=null FAIL_PHASE=none
+  export EMULATOR_PORT=5580 INITIAL_IME=null FAIL_PHASE=none E2E_NO_IMPELLER=
   expected_status=0
   case "$scenario" in
     auth-failure) FAIL_PHASE=test; expected_status=23 ;;
     shopping-failure) FAIL_PHASE=drive; INITIAL_IME=0; expected_status=23 ;;
+    no-impeller) E2E_NO_IMPELLER=true ;;
   esac
   set +e
   bash "$runner"
@@ -51,7 +52,16 @@ for scenario in success auth-failure shopping-failure; do
     exit 1
   fi
   require_line '-s emulator-5580 shell settings put system font_scale 1.0'
-  require_line 'flutter test -d emulator-5580 integration_test/real_backend_auth_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:18080/api/v1'
+  if [[ "$scenario" == no-impeller ]]; then
+    flag='--no-enable-impeller '
+  else
+    flag=''
+    if grep -F -- '--no-enable-impeller' "$COMMAND_LOG" > /dev/null; then
+      printf 'Impeller must stay on unless E2E_NO_IMPELLER=true.\n' >&2
+      exit 1
+    fi
+  fi
+  require_line "flutter test -d emulator-5580 ${flag}integration_test/real_backend_auth_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:18080/api/v1"
   require_line '-s emulator-5580 shell settings put system font_scale 1.25'
   require_line '-s emulator-5580 shell am force-stop com.example.ecommerce_frontend'
   if [[ "$INITIAL_IME" == null ]]; then
@@ -70,7 +80,7 @@ for scenario in success auth-failure shopping-failure; do
     require_line '-s emulator-5580 shell settings put system font_scale 2.0'
     require_line '-s emulator-5580 shell settings put secure show_ime_with_hard_keyboard 1'
     require_line '-s emulator-5580 shell pm grant com.example.ecommerce_frontend android.permission.READ_MEDIA_IMAGES'
-    require_line 'flutter drive -d emulator-5580 --driver=test_driver/shopping_driver.dart --target=integration_test/real_backend_shopping_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:18080/api/v1 --dart-define=E2E_DISPOSABLE=true --dart-define=E2E_LANGUAGE=th --dart-define=E2E_MAILBOX_URL=http://10.0.2.2:18025'
+    require_line "flutter drive -d emulator-5580 ${flag}--driver=test_driver/shopping_driver.dart --target=integration_test/real_backend_shopping_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:18080/api/v1 --dart-define=E2E_DISPOSABLE=true --dart-define=E2E_LANGUAGE=th --dart-define=E2E_MAILBOX_URL=http://10.0.2.2:18025"
     test -s "$E2E_ARTIFACT_DIR/shopping.log"
   fi
   printf 'PASS: %s (exit status, fixture/driver flags, logs and settings cleanup)\n' "$scenario"
