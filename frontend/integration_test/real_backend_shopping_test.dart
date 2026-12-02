@@ -191,6 +191,38 @@ void main() {
         },
       );
 
+      // Verify the new account's email with the code mailed to it over SMTP.
+      await tester.tap(find.byKey(AppWidgetKeys.homeProfileButton));
+      await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
+      final verifyNow = find.byKey(AppWidgetKeys.profileVerifyEmailButton);
+      await ShoppingTest.waitFor(tester, verifyNow);
+      await ShoppingTest.reveal(tester, verifyNow);
+      await tester.tap(verifyNow);
+      final sendCode = find.byKey(AppWidgetKeys.verifyEmailSendButton);
+      await ShoppingTest.waitFor(tester, sendCode);
+      await ShoppingTest.reveal(tester, sendCode);
+      await tester.tap(sendCode);
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.verifyEmailCodeField));
+      final verificationCode = await ShoppingTest.mailedCode(tester, email, 'Verify your email');
+      await ShoppingTest.fillKey(tester, AppWidgetKeys.verifyEmailCodeField, verificationCode);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      final submitCode = find.byKey(AppWidgetKeys.verifyEmailSubmitButton);
+      await ShoppingTest.reveal(tester, submitCode);
+      await tester.tap(submitCode);
+      // Back on the profile, which no longer offers verification.
+      await ShoppingTest.waitUntil(
+        tester,
+        () => find.byType(ProfileScreen).evaluate().isNotEmpty && verifyNow.evaluate().isEmpty,
+        'verified profile',
+      );
+      final verified = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/users/me'));
+      expect(verified['email_verified'], isTrue);
+      await ShoppingTest.screenshot(binding, 'email-verified');
+      await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
+      debugPrint('E2E: email verified with the code mailed over SMTP');
+
       // The home feed and detail screen use the real product API.
       final card = find.byKey(AppWidgetKeys.productCard(productId));
       await ShoppingTest.waitFor(tester, card);
@@ -406,8 +438,41 @@ void main() {
       await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
       await ShoppingTest.tapProfileLogout(tester);
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
+
+      // Reset the password with the mailed code, then sign in with the new
+      // one; the old password no longer works.
+      const newPassword = 'reset2468x';
+      final forgot = find.byKey(AppWidgetKeys.loginForgotPasswordButton);
+      await ShoppingTest.reveal(tester, forgot);
+      await tester.tap(forgot);
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.forgotEmailField));
+      await ShoppingTest.fillKey(tester, AppWidgetKeys.forgotEmailField, email);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      final sendReset = find.byKey(AppWidgetKeys.forgotSendCodeButton);
+      await ShoppingTest.reveal(tester, sendReset);
+      await tester.tap(sendReset);
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.forgotCodeField));
+      final resetCode = await ShoppingTest.mailedCode(tester, email, 'Password reset code');
+      await ShoppingTest.fillKey(tester, AppWidgetKeys.forgotCodeField, resetCode);
+      await ShoppingTest.fillKey(tester, AppWidgetKeys.forgotNewPasswordField, newPassword);
+      await ShoppingTest.fillKey(tester, AppWidgetKeys.forgotConfirmPasswordField, newPassword);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      final resetPassword = find.byKey(AppWidgetKeys.forgotResetButton);
+      await ShoppingTest.reveal(tester, resetPassword);
+      await tester.tap(resetPassword);
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
+      final oldPassword = await api.post<Object?>(
+        '/auth/login',
+        data: {'email': email, 'password': 'abc12345'},
+        options: Options(validateStatus: (_) => true),
+      );
+      expect(oldPassword.statusCode, 401, reason: 'the reset replaces the old password');
+      debugPrint('E2E: password reset with the mailed code; the old password is refused');
+
       await tester.enterText(find.byKey(AppWidgetKeys.loginEmailField), email);
-      await tester.enterText(find.byKey(AppWidgetKeys.loginPasswordField), 'abc12345');
+      await tester.enterText(find.byKey(AppWidgetKeys.loginPasswordField), newPassword);
       await tester.tap(find.byKey(AppWidgetKeys.loginSubmitButton));
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
 
@@ -564,6 +629,37 @@ abstract final class ShoppingTest {
     await tester.scrollUntilVisible(finder, 160, scrollable: find.byType(Scrollable).first);
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
+  }
+
+  /// The newest 6-digit code mailed to [to] under [subject], read from the
+  /// fixture's capture mailbox (Mailpit) at E2E_MAILBOX_URL. The backend
+  /// delivered it over real SMTP.
+  static Future<String> mailedCode(WidgetTester tester, String to, String subject) async {
+    const mailbox = String.fromEnvironment('E2E_MAILBOX_URL');
+    expect(mailbox, isNotEmpty, reason: 'pass E2E_MAILBOX_URL, the fixture mailbox');
+    // Analysis without E2E_MAILBOX_URL sees the empty default.
+    // ignore: avoid_redundant_argument_values
+    final client = Dio(BaseOptions(baseUrl: mailbox));
+    try {
+      for (var attempt = 0; attempt < 75; attempt++) {
+        await tester.pump(const Duration(milliseconds: 200));
+        final search = await client.get<Map<String, dynamic>>(
+          '/api/v1/search',
+          queryParameters: {'query': 'to:"$to" subject:"$subject"'},
+        );
+        final messages = search.data?['messages'] as List<dynamic>? ?? const [];
+        if (messages.isEmpty) continue;
+        final id = (messages.first as Map<String, dynamic>)['ID'] as String;
+        final message = await client.get<Map<String, dynamic>>('/api/v1/message/$id');
+        final body = message.data?['Text'] as String? ?? '';
+        if (RegExp(r'\b(\d{6})\b').firstMatch(body)?.group(1) case final code?) {
+          return code;
+        }
+      }
+    } finally {
+      client.close();
+    }
+    fail('No "$subject" code reached $to');
   }
 
   /// The text field labelled [label].

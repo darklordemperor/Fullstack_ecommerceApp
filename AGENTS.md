@@ -210,7 +210,9 @@ On 2026-12-02 the Thai Android journey gained address-book checkout, a shop
 shipping fee, pay-again and cancel. They passed natively after two checkout
 fixes: the chosen address no longer resets when its card scrolls away, and
 the needs-review address summary no longer overflows at 200% text.
-Flutter now has 300 tests.
+Flutter now has 300 tests. Later that day the journey added email verification
+and password reset with codes mailed over SMTP to a Mailpit fixture service.
+This found and fixed router refreshes on every user update; Flutter has 302 tests.
 
 ## Git state and authorization
 

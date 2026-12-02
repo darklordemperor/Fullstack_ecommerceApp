@@ -6,6 +6,8 @@ set -euo pipefail
 mkdir -p "$E2E_ARTIFACT_DIR"
 device="emulator-${EMULATOR_PORT:-5554}"
 api_base_url='http://10.0.2.2:18080/api/v1'
+# The fixture's capture mailbox (Mailpit), where emailed codes arrive.
+mailbox_url='http://10.0.2.2:18025'
 saved_font_scale=$(adb -s "$device" shell settings get system font_scale | tr -d '\r')
 saved_ime_setting=$(adb -s "$device" shell settings get secure show_ime_with_hard_keyboard | tr -d '\r')
 
@@ -43,4 +45,5 @@ flutter drive -d "$device" \
   --target=integration_test/real_backend_shopping_test.dart \
   "--dart-define=API_BASE_URL=$api_base_url" \
   --dart-define=E2E_DISPOSABLE=true --dart-define=E2E_LANGUAGE=th \
+  "--dart-define=E2E_MAILBOX_URL=$mailbox_url" \
   2>&1 | tee "$E2E_ARTIFACT_DIR/shopping.log"

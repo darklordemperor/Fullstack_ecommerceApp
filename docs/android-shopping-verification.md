@@ -357,3 +357,29 @@ checkout actually sends. Without the fix it sends `null`.
 **Result:** at Pixel 7 geometry the full runner passed: English auth, and the
 Thai journey at font scale 2.0 with the paid order on the chosen address.
 The size, density and font scale were restored afterwards.
+
+## Emailed codes over SMTP — 2026-12-02
+
+The disposable fixture now has a capture mailbox: `axllent/mailpit:v1.34.1`
+(SMTP 1025 inside Compose, HTTP API on host 18025). The fixture backend sends
+through the real SMTP adapter (`EMAIL_PROVIDER=smtp`, `SMTP_HOST=mailpit-e2e`).
+The runner passes `E2E_MAILBOX_URL=http://10.0.2.2:18025`, and the journey reads
+each code from Mailpit's API. The contract test checks that define.
+
+The Thai journey now verifies the new account's email from the profile with
+the mailed code (`email_verified` true through the API). Before the second
+sign-in it resets the password through "forgot password" with the mailed
+code: the old password gets 401 and sign-in uses the new one.
+
+The run found an app bug, now fixed. `RouterRefresh` refreshed the router on
+every auth state change. When verification updated the signed-in user, the
+refresh rebuilt the pushed verify page, its state was dropped mid-action, and
+the screen stayed open instead of returning to the profile. The router now
+refreshes only when what the redirect reads changes: bootstrapped, signed in,
+admin. `test/router_refresh_test.dart` failed before the fix (two refreshes
+from user updates) and passes after it.
+
+**Result:** at Pixel 7 geometry the full runner passed, every earlier step
+plus both email flows. This proves delivery through the SMTP adapter to a real
+SMTP server. A real provider (TLS, authentication, deliverability) is still
+unverified.
