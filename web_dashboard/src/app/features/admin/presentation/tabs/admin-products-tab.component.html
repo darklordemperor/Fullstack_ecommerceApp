@@ -50,7 +50,7 @@
               type="button"
               (click)="store.deleteProduct(product)"
               [disabled]="store.actionLoading() === product.id"
-              class="rounded-2xl bg-accent-gradient shadow-raised px-4 py-2 text-xs font-black text-white transition disabled:opacity-60"
+              class="rounded-2xl bg-danger-gradient shadow-danger px-4 py-2 text-xs font-black text-white transition disabled:opacity-60"
             >
               Delete
             </button>

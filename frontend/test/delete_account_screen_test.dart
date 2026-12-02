@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/storage/session_token_datasource.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/core/theme/app_visuals.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/auth/domain/repositories/auth_repository.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
@@ -29,6 +30,19 @@ void main() {
     final submit = find.byKey(AppWidgetKeys.deleteAccountSubmitButton);
     expect(tester.widget<FilledButton>(submit).onPressed, isNull);
     await _confirm(tester);
+    expect(
+      find.descendant(
+        of: submit,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is DecoratedBox &&
+              widget.decoration is BoxDecoration &&
+              (widget.decoration as BoxDecoration).gradient == AppVisuals.light.dangerGradient,
+        ),
+      ),
+      findsOneWidget,
+      reason: 'deleting is styled as a destructive action, not the brand gradient',
+    );
     await _tapSubmit(tester);
 
     expect(find.text('Enter your current password'), findsOneWidget);

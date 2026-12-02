@@ -1,3 +1,4 @@
+import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -7,7 +8,7 @@ import { userInitials } from '../admin-view';
 
 @Component({
   selector: 'app-admin-users-tab',
-  imports: [FormsModule],
+  imports: [FormsModule, NgClass],
   templateUrl: './admin-users-tab.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

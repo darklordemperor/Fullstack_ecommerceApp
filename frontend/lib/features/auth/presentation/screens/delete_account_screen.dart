@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
@@ -113,10 +114,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                   AppSpace.gapLg,
                   FilledButton(
                     key: AppWidgetKeys.deleteAccountSubmitButton,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: theme.colorScheme.error,
-                      foregroundColor: theme.colorScheme.onError,
-                    ),
+                    style: context.visuals.dangerButtonStyle,
                     onPressed: !_confirmed || _busy ? null : _delete,
                     child: _busy
                         ? const SizedBox.square(

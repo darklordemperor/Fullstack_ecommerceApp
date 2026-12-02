@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
+import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
@@ -452,6 +453,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             child: Text(l10n.cancel),
           ),
           FilledButton(
+            // Banning is destructive; restoring access is not.
+            style: user.banned ? null : context.visuals.dangerButtonStyle,
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(
               user.banned ? context.l10n.unban : context.l10n.ban,
@@ -481,6 +484,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             child: Text(l10n.cancel),
           ),
           FilledButton(
+            style: context.visuals.dangerButtonStyle,
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(l10n.delete),
           ),

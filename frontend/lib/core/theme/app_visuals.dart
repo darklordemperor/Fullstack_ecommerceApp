@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:flutter/material.dart';
 
 /// Gradients and shadows beyond what [ColorScheme] can express.
@@ -15,6 +16,8 @@ class AppVisuals extends ThemeExtension<AppVisuals> {
     required this.onBrand,
     required this.cardShadow,
     required this.raisedShadow,
+    required this.dangerGradient,
+    required this.onDanger,
   });
 
   /// Primary actions, headers and selected states: warm red into berry.
@@ -34,6 +37,28 @@ class AppVisuals extends ThemeExtension<AppVisuals> {
 
   /// Lifted depth for primary controls and highlighted surfaces.
   final List<BoxShadow> raisedShadow;
+
+  /// Destructive confirmations (delete, cancel, ban), never a primary action.
+  final LinearGradient dangerGradient;
+
+  /// Text and icons drawn on [dangerGradient].
+  final Color onDanger;
+
+  /// A filled button in [dangerGradient]. The theme paints every filled
+  /// button in the brand gradient, which a plain red background colour
+  /// cannot override. Disabled buttons keep the theme's look.
+  ButtonStyle get dangerButtonStyle => ButtonStyle(
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled) ? null : onDanger,
+        ),
+        shadowColor: WidgetStatePropertyAll(dangerGradient.colors.last),
+        backgroundBuilder: (context, states, child) => DecoratedBox(
+          decoration: states.contains(WidgetState.disabled)
+              ? const BoxDecoration()
+              : BoxDecoration(gradient: dangerGradient, borderRadius: AppRadius.brMd),
+          child: child,
+        ),
+      );
 
   static const light = AppVisuals(
     brandGradient: LinearGradient(
@@ -59,6 +84,12 @@ class AppVisuals extends ThemeExtension<AppVisuals> {
     raisedShadow: [
       BoxShadow(color: Color(0x40B9382D), blurRadius: 18, offset: Offset(0, 8)),
     ],
+    dangerGradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xFFD92D20), Color(0xFFB42318), Color(0xFF912018)],
+    ),
+    onDanger: Color(0xFFFFFFFF),
   );
 
   static const dark = AppVisuals(
@@ -84,6 +115,12 @@ class AppVisuals extends ThemeExtension<AppVisuals> {
     raisedShadow: [
       BoxShadow(color: Color(0x4DFF9EB8), blurRadius: 18, offset: Offset(0, 8)),
     ],
+    dangerGradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xFFFFB4AB), Color(0xFFFF8A80)],
+    ),
+    onDanger: Color(0xFF410002),
   );
 
   @override
@@ -94,6 +131,8 @@ class AppVisuals extends ThemeExtension<AppVisuals> {
     Color? onBrand,
     List<BoxShadow>? cardShadow,
     List<BoxShadow>? raisedShadow,
+    LinearGradient? dangerGradient,
+    Color? onDanger,
   }) {
     return AppVisuals(
       brandGradient: brandGradient ?? this.brandGradient,
@@ -102,6 +141,8 @@ class AppVisuals extends ThemeExtension<AppVisuals> {
       onBrand: onBrand ?? this.onBrand,
       cardShadow: cardShadow ?? this.cardShadow,
       raisedShadow: raisedShadow ?? this.raisedShadow,
+      dangerGradient: dangerGradient ?? this.dangerGradient,
+      onDanger: onDanger ?? this.onDanger,
     );
   }
 
@@ -116,6 +157,9 @@ class AppVisuals extends ThemeExtension<AppVisuals> {
       onBrand: Color.lerp(onBrand, other.onBrand, t) ?? onBrand,
       cardShadow: BoxShadow.lerpList(cardShadow, other.cardShadow, t) ?? cardShadow,
       raisedShadow: BoxShadow.lerpList(raisedShadow, other.raisedShadow, t) ?? raisedShadow,
+      dangerGradient:
+          LinearGradient.lerp(dangerGradient, other.dangerGradient, t) ?? dangerGradient,
+      onDanger: Color.lerp(onDanger, other.onDanger, t) ?? onDanger,
     );
   }
 }

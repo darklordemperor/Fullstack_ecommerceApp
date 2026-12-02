@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
@@ -61,6 +62,10 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
             AppSpace.gapSm,
             OutlinedButton.icon(
               key: AppWidgetKeys.orderCancelButton,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.error,
+                side: BorderSide(color: Theme.of(context).colorScheme.error),
+              ),
               onPressed: running == null ? () => _cancel(context, ref, orderCount) : null,
               icon:
                   running == UnpaidOrderAction.cancel ? spinner : const Icon(Icons.cancel_outlined),
@@ -110,6 +115,7 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
           ),
           FilledButton(
             key: AppWidgetKeys.orderCancelConfirmButton,
+            style: context.visuals.dangerButtonStyle,
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(l10n.cancelOrderButton),
           ),

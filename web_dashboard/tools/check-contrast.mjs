@@ -40,6 +40,7 @@ const failures = [];
 const checks = [
   ['bg-brand-gradient', '#ffffff', 'white label'],
   ['bg-accent-gradient', '#ffffff', 'white label'],
+  ['bg-danger-gradient', '#ffffff', 'white label'],
   ['bg-hero-gradient', token('ink'), 'ink text'],
 ];
 for (const [utility, label, description] of checks) {

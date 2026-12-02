@@ -140,6 +140,13 @@ void main() {
           reason: '${theme.brightness} label on $stop',
         );
       }
+      for (final stop in visuals.dangerGradient.colors) {
+        expect(
+          contrast(visuals.onDanger, stop),
+          greaterThanOrEqualTo(4.5),
+          reason: '${theme.brightness} danger label on $stop',
+        );
+      }
       // Body text on the soft hero panel.
       for (final stop in visuals.heroGradient.colors) {
         expect(

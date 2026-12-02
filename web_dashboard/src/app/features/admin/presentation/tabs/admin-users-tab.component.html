@@ -147,7 +147,12 @@
                   type="button"
                   (click)="store.setUserBanned(user, !user.banned)"
                   [disabled]="store.actionLoading() === user.id"
-                  class="rounded-2xl border border-line px-3 py-2 text-xs font-black text-ink transition hover:bg-[#f8fafc] disabled:opacity-60"
+                  [ngClass]="
+                    user.banned
+                      ? 'border-line text-ink hover:bg-[#f8fafc]'
+                      : 'border-red-200 text-red-700 hover:bg-red-50'
+                  "
+                  class="rounded-2xl border px-3 py-2 text-xs font-black transition disabled:opacity-60"
                 >
                   {{ user.banned ? 'Unban' : 'Ban' }}
                 </button>
