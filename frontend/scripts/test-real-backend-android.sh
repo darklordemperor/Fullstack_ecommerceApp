@@ -11,12 +11,18 @@ mailbox_url='http://10.0.2.2:18025'
 saved_font_scale=$(adb -s "$device" shell settings get system font_scale | tr -d '\r')
 saved_ime_setting=$(adb -s "$device" shell settings get secure show_ime_with_hard_keyboard | tr -d '\r')
 
+# adb waits forever for a device that went offline (an emulator that died
+# mid-run did that on CI), so every call after the tests is bounded.
+device_adb() {
+  timeout 60 adb -s "$device" "$@"
+}
+
 restore_setting() {
   local namespace=$1 key=$2 value=$3
   if [[ "$value" == 'null' ]]; then
-    adb -s "$device" shell settings delete "$namespace" "$key"
+    device_adb shell settings delete "$namespace" "$key"
   else
-    adb -s "$device" shell settings put "$namespace" "$key" "$value"
+    device_adb shell settings put "$namespace" "$key" "$value"
   fi
 }
 
@@ -33,10 +39,10 @@ cleanup() {
     done
     kill "$grant_pid" 2> /dev/null
   fi
-  adb -s "$device" logcat -d > "$E2E_ARTIFACT_DIR/logcat.txt" 2>&1
+  device_adb logcat -d > "$E2E_ARTIFACT_DIR/logcat.txt" 2>&1
   restore_setting system font_scale "$saved_font_scale"
   restore_setting secure show_ime_with_hard_keyboard "$saved_ime_setting"
-  adb -s "$device" shell am force-stop com.example.ecommerce_frontend
+  device_adb shell am force-stop com.example.ecommerce_frontend
   exit "$status"
 }
 trap cleanup EXIT

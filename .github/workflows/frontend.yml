@@ -55,6 +55,11 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
+          # The full journey (photo upload, 23 orders, deletion) outgrew the
+          # default emulator memory: the device went offline mid-run on CI.
+          # 4 GB matches the local verification emulator.
+          ram-size: 4096M
+          heap-size: 576M
           working-directory: frontend
           script: bash scripts/test-real-backend-android.sh
       - name: Collect disposable backend logs
