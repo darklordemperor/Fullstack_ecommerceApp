@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
+import 'package:ecommerce_frontend/features/admin/domain/entities/admin_user_status.dart';
 import 'package:ecommerce_frontend/features/admin/domain/repositories/admin_repository.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
@@ -19,10 +20,17 @@ class AdminRepositoryImpl implements AdminRepository {
   }
 
   @override
-  Future<PagedList<UserModel>> users({int page = 1, String search = ''}) async {
+  Future<PagedList<UserModel>> users({
+    int page = 1,
+    String search = '',
+    AdminUserStatus status = AdminUserStatus.all,
+  }) async {
     final response = await _dio.get<Object?>(
       '/admin/users',
-      queryParameters: listPageQuery(page, search: search),
+      queryParameters: {
+        ...listPageQuery(page, search: search),
+        if (status != AdminUserStatus.all) 'status': status.apiValue,
+      },
     );
     return apiPagedList(response, UserModel.fromJson);
   }

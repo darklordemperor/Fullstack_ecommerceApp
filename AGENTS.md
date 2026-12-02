@@ -112,7 +112,8 @@ product and seller detail links.
   Angular admin users/products through Previous/Next; keep both reading `meta`.
   Admin users/products/orders take `search` (literal, case-insensitive, at
   most 100 characters) applied before paging; clients must not filter pages.
-  Admin users also take `status` (all, active, banned, admin) the same way.
+  Admin users also take `status` (all, active, banned, admin) the same way;
+  both the Angular users tab and the Flutter admin status chips send it.
 - Sign-in, registration and emailed-code endpoints are also limited per
   email (or signed-in user) across IPs; the 429 must look the same whether or
   not the account exists. With `RATE_LIMIT_REDIS_URL` both limiters share

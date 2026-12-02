@@ -134,14 +134,66 @@ abstract class _$AdminSearch extends $Notifier<String> {
   }
 }
 
-/// Every account matching the admin search, a page at a time.
+/// The account status the admin user list is narrowed to on the server.
+
+@ProviderFor(AdminUserStatusFilter)
+final adminUserStatusFilterProvider = AdminUserStatusFilterProvider._();
+
+/// The account status the admin user list is narrowed to on the server.
+final class AdminUserStatusFilterProvider
+    extends $NotifierProvider<AdminUserStatusFilter, AdminUserStatus> {
+  /// The account status the admin user list is narrowed to on the server.
+  AdminUserStatusFilterProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'adminUserStatusFilterProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$adminUserStatusFilterHash();
+
+  @$internal
+  @override
+  AdminUserStatusFilter create() => AdminUserStatusFilter();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AdminUserStatus value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AdminUserStatus>(value),
+    );
+  }
+}
+
+String _$adminUserStatusFilterHash() => r'e60d56c1e851d08d0f07efddf0a7935ce6d342ea';
+
+/// The account status the admin user list is narrowed to on the server.
+
+abstract class _$AdminUserStatusFilter extends $Notifier<AdminUserStatus> {
+  AdminUserStatus build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AdminUserStatus, AdminUserStatus>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AdminUserStatus, AdminUserStatus>, AdminUserStatus, Object?, Object?>;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Every account matching the admin search and status, a page at a time.
 
 @ProviderFor(AdminUsers)
 final adminUsersProvider = AdminUsersProvider._();
 
-/// Every account matching the admin search, a page at a time.
+/// Every account matching the admin search and status, a page at a time.
 final class AdminUsersProvider extends $AsyncNotifierProvider<AdminUsers, PagedList<UserModel>> {
-  /// Every account matching the admin search, a page at a time.
+  /// Every account matching the admin search and status, a page at a time.
   AdminUsersProvider._()
       : super(
           from: null,
@@ -161,9 +213,9 @@ final class AdminUsersProvider extends $AsyncNotifierProvider<AdminUsers, PagedL
   AdminUsers create() => AdminUsers();
 }
 
-String _$adminUsersHash() => r'd1c1c5aea1e0974992907d6286c11ace49e5bd10';
+String _$adminUsersHash() => r'a5c501dc48d6798406aa769b1f55e8751bbf0bb0';
 
-/// Every account matching the admin search, a page at a time.
+/// Every account matching the admin search and status, a page at a time.
 
 abstract class _$AdminUsers extends $AsyncNotifier<PagedList<UserModel>> {
   FutureOr<PagedList<UserModel>> build();

@@ -1533,6 +1533,30 @@ abstract class AppLocalizations {
   /// **'All'**
   String get all;
 
+  /// No description provided for @userStatusAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All users'**
+  String get userStatusAll;
+
+  /// No description provided for @userStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get userStatusActive;
+
+  /// No description provided for @userStatusBanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Banned'**
+  String get userStatusBanned;
+
+  /// No description provided for @userStatusAdmins.
+  ///
+  /// In en, this message translates to:
+  /// **'Admins'**
+  String get userStatusAdmins;
+
   /// No description provided for @total.
   ///
   /// In en, this message translates to:

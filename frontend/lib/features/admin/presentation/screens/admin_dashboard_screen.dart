@@ -5,8 +5,10 @@ import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/admin/domain/entities/admin_user_status.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/providers/admin_provider.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
@@ -247,6 +249,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         l10n.noResults,
         () async => ref.refresh(adminUsersProvider.future),
         footer,
+        header: const AdminUserStatusFilterBar(),
       );
     }
     return RefreshIndicator(
@@ -254,10 +257,11 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
-        itemCount: items.length + 1,
+        itemCount: items.length + 2,
         itemBuilder: (_, index) {
-          if (index == items.length) return footer;
-          final user = items[index];
+          if (index == 0) return const AdminUserStatusFilterBar();
+          if (index == items.length + 1) return footer;
+          final user = items[index - 1];
           return Card(
             child: ListTile(
               leading: CircleAvatar(
@@ -418,13 +422,19 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   Widget _emptyList(
     String title,
     Future<void> Function() onRefresh,
-    Widget footer,
-  ) {
+    Widget footer, {
+    Widget? header,
+  }) {
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
+          if (header != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+              child: header,
+            ),
           SizedBox(
             height: 360,
             child: AppEmptyState(
@@ -532,6 +542,41 @@ class AdminStat extends StatelessWidget {
     return SizedBox(
       width: 150,
       child: AppStatTile(label: label, value: value, accent: accent),
+    );
+  }
+}
+
+/// Chips narrowing the admin user list by account status. The server
+/// applies the status before paging, so every page is filtered.
+class AdminUserStatusFilterBar extends ConsumerWidget {
+  const AdminUserStatusFilterBar({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final selected = ref.watch(adminUserStatusFilterProvider);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.sm),
+      child: Wrap(
+        spacing: AppSpace.sm,
+        runSpacing: AppSpace.sm,
+        children: [
+          for (final status in AdminUserStatus.values)
+            ChoiceChip(
+              key: AppWidgetKeys.adminUserStatus(status.apiValue),
+              label: Text(
+                switch (status) {
+                  AdminUserStatus.all => l10n.userStatusAll,
+                  AdminUserStatus.active => l10n.userStatusActive,
+                  AdminUserStatus.banned => l10n.userStatusBanned,
+                  AdminUserStatus.admin => l10n.userStatusAdmins,
+                },
+              ),
+              selected: status == selected,
+              onSelected: (_) => ref.read(adminUserStatusFilterProvider.notifier).select(status),
+            ),
+        ],
+      ),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
+import 'package:ecommerce_frontend/features/admin/domain/entities/admin_user_status.dart';
 import 'package:ecommerce_frontend/features/admin/domain/repositories/admin_repository.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/providers/admin_provider.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
@@ -248,6 +249,10 @@ class _FakeAdminRepository implements AdminRepository {
   Future<Map<String, dynamic>> stats() async => const {};
 
   @override
-  Future<PagedList<UserModel>> users({int page = 1, String search = ''}) async =>
+  Future<PagedList<UserModel>> users({
+    int page = 1,
+    String search = '',
+    AdminUserStatus status = AdminUserStatus.all,
+  }) async =>
       const PagedList([]);
 }

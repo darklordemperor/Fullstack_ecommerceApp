@@ -3,6 +3,7 @@ import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list_notifier.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
 import 'package:ecommerce_frontend/features/admin/data/repositories/admin_repository_impl.dart';
+import 'package:ecommerce_frontend/features/admin/domain/entities/admin_user_status.dart';
 import 'package:ecommerce_frontend/features/admin/domain/repositories/admin_repository.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
@@ -40,7 +41,22 @@ class AdminSearch extends _$AdminSearch {
   }
 }
 
-/// Every account matching the admin search, a page at a time.
+/// The account status the admin user list is narrowed to on the server.
+@Riverpod(keepAlive: true)
+class AdminUserStatusFilter extends _$AdminUserStatusFilter {
+  @override
+  AdminUserStatus build() {
+    ref.watch(sessionEpochProvider);
+    return AdminUserStatus.all;
+  }
+
+  /// Narrows the list; it reloads from its first page when this changes.
+  void select(AdminUserStatus status) {
+    if (status != state) state = status;
+  }
+}
+
+/// Every account matching the admin search and status, a page at a time.
 @Riverpod(keepAlive: true)
 class AdminUsers extends _$AdminUsers with PagedListNotifier<UserModel> {
   @override
@@ -48,13 +64,17 @@ class AdminUsers extends _$AdminUsers with PagedListNotifier<UserModel> {
     ref
       ..watch(sessionEpochProvider)
       ..watch(adminRepositoryProvider)
-      ..watch(adminSearchProvider);
+      ..watch(adminSearchProvider)
+      ..watch(adminUserStatusFilterProvider);
     return firstPage();
   }
 
   @override
-  Future<PagedList<UserModel>> fetchPage(int page) =>
-      ref.read(adminRepositoryProvider).users(page: page, search: ref.read(adminSearchProvider));
+  Future<PagedList<UserModel>> fetchPage(int page) => ref.read(adminRepositoryProvider).users(
+        page: page,
+        search: ref.read(adminSearchProvider),
+        status: ref.read(adminUserStatusFilterProvider),
+      );
 
   @override
   Object keyOf(UserModel item) => item.id;

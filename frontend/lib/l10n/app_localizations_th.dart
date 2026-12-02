@@ -802,6 +802,18 @@ class AppLocalizationsTh extends AppLocalizations {
   String get all => 'ทั้งหมด';
 
   @override
+  String get userStatusAll => 'ผู้ใช้ทั้งหมด';
+
+  @override
+  String get userStatusActive => 'ใช้งานอยู่';
+
+  @override
+  String get userStatusBanned => 'ถูกระงับ';
+
+  @override
+  String get userStatusAdmins => 'ผู้ดูแลระบบ';
+
+  @override
   String get total => 'รวมทั้งหมด';
 
   @override

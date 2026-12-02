@@ -1,6 +1,10 @@
+import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/features/admin/data/repositories/admin_repository_impl.dart';
+import 'package:ecommerce_frontend/features/admin/domain/entities/admin_user_status.dart';
 import 'package:ecommerce_frontend/features/admin/domain/repositories/admin_repository.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/providers/admin_provider.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/screens/admin_dashboard_screen.dart';
@@ -58,6 +62,74 @@ void main() {
     expect(repository.calls, isEmpty, reason: 'an unchanged search must not reload');
   });
 
+  test('the users request sends status only when it narrows the list', () async {
+    final queries = <Map<String, dynamic>>[];
+    final dio = Dio()
+      ..interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            queries.add(options.queryParameters);
+            handler.resolve(Response(requestOptions: options, data: {'data': <Object>[]}));
+          },
+        ),
+      );
+    addTearDown(dio.close);
+    final repository = AdminRepositoryImpl(dio);
+    await repository.users(status: AdminUserStatus.banned);
+    await repository.users();
+    expect(queries.first['status'], 'banned');
+    expect(queries.last.containsKey('status'), isFalse);
+  });
+
+  test('the users list asks the server for the status, from page 1, and keeps it', () async {
+    final repository = _RecordingAdminRepository();
+    final container = ProviderContainer(
+      overrides: [adminRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+    container.listen(adminUsersProvider, (previous, next) {});
+    await container.read(adminUsersProvider.future);
+    expect(repository.statuses, [AdminUserStatus.all]);
+
+    container.read(adminUserStatusFilterProvider.notifier).select(AdminUserStatus.banned);
+    await container.read(adminUsersProvider.future);
+    expect(repository.calls.last, 'users:1:', reason: 'a new status starts at page 1');
+    expect(repository.statuses.last, AdminUserStatus.banned);
+
+    await container.read(adminUsersProvider.notifier).loadMore();
+    expect(repository.calls.last, 'users:2:');
+    expect(repository.statuses.last, AdminUserStatus.banned);
+
+    final before = repository.calls.length;
+    container.read(adminUserStatusFilterProvider.notifier).select(AdminUserStatus.banned);
+    await container.read(adminUsersProvider.future);
+    expect(repository.calls, hasLength(before), reason: 'the same status does not reload');
+  });
+
+  testWidgets('the status chips filter users on the server', (tester) async {
+    final repository = _RecordingAdminRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          adminRepositoryProvider.overrideWithValue(repository),
+          appSettingsProvider.overrideWith(() => SettingsStub('en')),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: AdminDashboardScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final banned = find.byKey(AppWidgetKeys.adminUserStatus('banned'));
+    expect(banned, findsOneWidget);
+    await tester.tap(banned);
+    await tester.pumpAndSettle();
+    expect(repository.statuses.last, AdminUserStatus.banned);
+    expect(tester.widget<ChoiceChip>(banned).selected, isTrue);
+  });
+
   testWidgets('typing searches on the server after a pause, and clearing lists all',
       (tester) async {
     final repository = _RecordingAdminRepository();
@@ -102,20 +174,29 @@ void main() {
 /// a user, and every products page claims there is another.
 class _RecordingAdminRepository implements AdminRepository {
   final calls = <String>[];
+  final statuses = <AdminUserStatus>[];
 
   @override
-  Future<PagedList<UserModel>> users({int page = 1, String search = ''}) async {
+  Future<PagedList<UserModel>> users({
+    int page = 1,
+    String search = '',
+    AdminUserStatus status = AdminUserStatus.all,
+  }) async {
     calls.add('users:$page:$search');
-    return PagedList([
-      if (search.isNotEmpty)
-        UserModel.fromJson(const {
-          'id': 'user-1',
-          'name': 'Matched',
-          'lastname': 'user',
-          'email': 'matched@example.com',
-          'role': ['customer'],
-        }),
-    ]);
+    statuses.add(status);
+    return PagedList(
+      [
+        if (search.isNotEmpty)
+          UserModel.fromJson(const {
+            'id': 'user-1',
+            'name': 'Matched',
+            'lastname': 'user',
+            'email': 'matched@example.com',
+            'role': ['customer'],
+          }),
+      ],
+      hasMore: true,
+    );
   }
 
   @override

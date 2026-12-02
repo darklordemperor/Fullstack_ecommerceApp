@@ -811,6 +811,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get all => 'All';
 
   @override
+  String get userStatusAll => 'All users';
+
+  @override
+  String get userStatusActive => 'Active';
+
+  @override
+  String get userStatusBanned => 'Banned';
+
+  @override
+  String get userStatusAdmins => 'Admins';
+
+  @override
   String get total => 'Total';
 
   @override

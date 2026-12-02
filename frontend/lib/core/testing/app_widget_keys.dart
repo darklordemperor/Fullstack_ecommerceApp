@@ -89,6 +89,9 @@ abstract final class AppWidgetKeys {
   static ValueKey<String> checkoutAddressOption(String addressId) =>
       ValueKey<String>('checkout-address-option-$addressId');
 
+  static ValueKey<String> adminUserStatus(String status) =>
+      ValueKey<String>('admin-user-status-$status');
+
   static ValueKey<String> orderLine(String orderId, int index) =>
       ValueKey<String>('order-line-$orderId:$index');
 }
