@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/media/media_url.dart';
 import 'package:ecommerce_frontend/core/network/api_error_reference.dart';
@@ -61,6 +62,99 @@ bool popAnyNavigator(BuildContext context) {
   return false;
 }
 
+/// A rounded surface filled with the brand gradient, or the accent gradient
+/// when [accent]. Content on it uses `context.visuals.onBrand`. [raised]
+/// lifts it with the stronger shadow used for highlighted controls.
+class AppBrandSurface extends StatelessWidget {
+  const AppBrandSurface({
+    super.key,
+    required this.child,
+    this.accent = false,
+    this.raised = false,
+    this.borderRadius = AppRadius.brXl,
+    this.padding = EdgeInsets.zero,
+  });
+
+  final Widget child;
+  final bool accent;
+  final bool raised;
+  final BorderRadius borderRadius;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final visuals = context.visuals;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: accent ? visuals.accentGradient : visuals.brandGradient,
+        borderRadius: borderRadius,
+        boxShadow: raised ? visuals.raisedShadow : visuals.cardShadow,
+      ),
+      child: Padding(padding: padding, child: child),
+    );
+  }
+}
+
+/// A softly tinted gradient panel for page intros; ordinary body text sits
+/// on it.
+class AppHeroPanel extends StatelessWidget {
+  const AppHeroPanel({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(AppSpace.lg),
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final visuals = context.visuals;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: visuals.heroGradient,
+        borderRadius: AppRadius.brXl,
+        boxShadow: visuals.cardShadow,
+      ),
+      child: Padding(padding: padding, child: child),
+    );
+  }
+}
+
+/// Text painted with the brand gradient (or the accent gradient when
+/// [accent]) instead of one flat tone. Semantics and finders still see the
+/// plain [text].
+class AppGradientText extends StatelessWidget {
+  const AppGradientText(
+    this.text, {
+    super.key,
+    this.style,
+    this.accent = false,
+    this.maxLines,
+  });
+
+  final String text;
+  final TextStyle? style;
+  final bool accent;
+  final int? maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final visuals = context.visuals;
+    final gradient = accent ? visuals.accentGradient : visuals.brandGradient;
+    return ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: (bounds) => gradient.createShader(Offset.zero & bounds.size),
+      child: Text(
+        text,
+        style: style,
+        maxLines: maxLines,
+        overflow: maxLines == null ? null : TextOverflow.ellipsis,
+      ),
+    );
+  }
+}
+
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
     super.key,
@@ -84,7 +178,12 @@ class AppEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: theme.colorScheme.primary),
+            AppBrandSurface(
+              raised: true,
+              borderRadius: AppRadius.brPill,
+              padding: const EdgeInsets.all(AppSpace.lg),
+              child: Icon(icon, size: AppIconSize.xxl * .72, color: context.visuals.onBrand),
+            ),
             const SizedBox(height: 14),
             Text(
               title,
@@ -205,6 +304,7 @@ class AppSegmentedTabBar extends StatelessWidget implements PreferredSizeWidget 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final visuals = context.visuals;
     return Padding(
       padding: padding,
       child: DecoratedBox(
@@ -218,20 +318,14 @@ class AppSegmentedTabBar extends StatelessWidget implements PreferredSizeWidget 
           tabAlignment: TabAlignment.start,
           dividerColor: Colors.transparent,
           indicatorSize: TabBarIndicatorSize.tab,
-          labelColor: colors.onSurface,
+          labelColor: visuals.onBrand,
           unselectedLabelColor: colors.onSurfaceVariant,
           labelStyle: const TextStyle(fontWeight: FontWeight.w800),
           unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700),
           indicator: BoxDecoration(
-            color: colors.surface,
+            gradient: visuals.brandGradient,
             borderRadius: AppRadius.brSm,
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x14000000),
-                blurRadius: 14,
-                offset: Offset(0, 6),
-              ),
-            ],
+            boxShadow: visuals.raisedShadow,
           ),
           padding: const EdgeInsets.all(AppSpace.xs),
           tabs: tabs,

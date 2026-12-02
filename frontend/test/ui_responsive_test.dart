@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/theme/app_theme.dart';
+import 'package:ecommerce_frontend/core/theme/app_visuals.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/screens/cart_screen.dart';
@@ -124,6 +125,29 @@ void main() {
         contrast(style.foregroundColor!.resolve({})!, style.backgroundColor!.resolve({})!),
         greaterThanOrEqualTo(4.5),
       );
+    }
+  });
+
+  test('labels stay readable on every stop of the brand and accent gradients', () {
+    for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+      final visuals = theme.extension<AppVisuals>();
+      expect(visuals, isNotNull, reason: 'both themes register AppVisuals');
+      if (visuals == null) return;
+      for (final stop in [...visuals.brandGradient.colors, ...visuals.accentGradient.colors]) {
+        expect(
+          contrast(visuals.onBrand, stop),
+          greaterThanOrEqualTo(4.5),
+          reason: '${theme.brightness} label on $stop',
+        );
+      }
+      // Body text on the soft hero panel.
+      for (final stop in visuals.heroGradient.colors) {
+        expect(
+          contrast(theme.colorScheme.onSurface, stop),
+          greaterThanOrEqualTo(4.5),
+          reason: '${theme.brightness} body text on $stop',
+        );
+      }
     }
   });
 }

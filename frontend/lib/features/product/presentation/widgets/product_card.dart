@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
+import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
@@ -50,26 +51,23 @@ class ProductCard extends StatelessWidget {
                   Positioned(
                     left: AppSpace.sm,
                     top: AppSpace.sm,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        // Surface-toned (not hardcoded white) so the badge stays
-                        // legible over the image in both light and dark themes.
-                        color: colors.surface.withValues(alpha: .92),
-                        borderRadius: AppRadius.brPill,
+                    // An opaque accent gradient keeps the label legible over any
+                    // product image, in both themes.
+                    child: AppBrandSurface(
+                      accent: true,
+                      raised: true,
+                      borderRadius: AppRadius.brPill,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpace.md,
+                        vertical: AppSpace.xs,
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpace.md,
-                          vertical: AppSpace.xs,
-                        ),
-                        child: Text(
-                          category,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colors.onSurface,
-                            fontWeight: FontWeight.w800,
-                          ),
+                      child: Text(
+                        category,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: context.visuals.onBrand,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
@@ -89,14 +87,10 @@ class ProductCard extends StatelessWidget {
                     style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   AppSpace.gapSm,
-                  Text(
+                  AppGradientText(
                     price.asCurrency('th_TH'),
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: colors.primary,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
                   ),
                   AppSpace.gapXs,
                   Row(

@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/theme/app_visuals.dart';
 import 'package:flutter/material.dart';
 
 class AppTheme {
@@ -10,6 +11,33 @@ class AppTheme {
   static const text = Color(0xFF151922);
   static const subtext = Color(0xFF6B7280);
   static const line = Color(0xFFE7EAF0);
+  static const shadow = Color(0x339C1F4F);
+
+  /// Paints [gradient] behind enabled filled/elevated buttons and lifts them
+  /// with a tinted shadow. The solid background stays underneath as the
+  /// disabled look and as the colour contrast is checked against.
+  static ButtonStyle gradientButton(
+    ButtonStyle base,
+    LinearGradient gradient,
+    Color shadowColor,
+  ) {
+    return base.copyWith(
+      elevation: WidgetStateProperty.resolveWith(
+        (states) => switch (states) {
+          _ when states.contains(WidgetState.disabled) => 0,
+          _ when states.contains(WidgetState.pressed) => 1,
+          _ => 4,
+        },
+      ),
+      shadowColor: WidgetStatePropertyAll(shadowColor),
+      backgroundBuilder: (context, states, child) => DecoratedBox(
+        decoration: states.contains(WidgetState.disabled)
+            ? const BoxDecoration()
+            : BoxDecoration(gradient: gradient, borderRadius: AppRadius.brMd),
+        child: child,
+      ),
+    );
+  }
 
   static ThemeData light() {
     final scheme = ColorScheme.fromSeed(
@@ -29,6 +57,7 @@ class AppTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: background,
       visualDensity: VisualDensity.standard,
+      extensions: const [AppVisuals.light],
       textTheme: baseTextTheme
           .copyWith(
             headlineLarge: baseTextTheme.headlineLarge?.copyWith(
@@ -61,7 +90,8 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
         elevation: 0,
-        scrolledUnderElevation: 0,
+        scrolledUnderElevation: 3,
+        shadowColor: shadow,
         titleTextStyle: TextStyle(
           color: text,
           fontSize: 20,
@@ -70,12 +100,13 @@ class AppTheme {
       ),
       cardTheme: const CardThemeData(
         color: card,
-        elevation: 0,
+        // Tinted depth instead of a flat outline on the page background.
+        elevation: 3,
         surfaceTintColor: Colors.transparent,
-        shadowColor: Color(0x18000000),
+        shadowColor: shadow,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.brXl,
-          side: BorderSide(color: line),
+          side: BorderSide(color: Color(0xFFF1EEF2)),
         ),
       ),
       inputDecorationTheme: const InputDecorationTheme(
@@ -97,8 +128,16 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: Colors.white,
-        selectedColor: primary.withValues(alpha: .14),
-        side: const BorderSide(color: line),
+        selectedColor: primary.withValues(alpha: .16),
+        elevation: 1,
+        pressElevation: 3,
+        shadowColor: shadow,
+        selectedShadowColor: shadow,
+        side: WidgetStateBorderSide.resolveWith(
+          (states) => BorderSide(
+            color: states.contains(WidgetState.selected) ? primary : line,
+          ),
+        ),
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.brLg),
         labelStyle: const TextStyle(
           color: subtext,
@@ -113,22 +152,29 @@ class AppTheme {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: primary,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          textStyle: const TextStyle(fontWeight: FontWeight.w800),
-          minimumSize: const Size(0, 52),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.brMd),
+        style: gradientButton(
+          ElevatedButton.styleFrom(
+            backgroundColor: primary,
+            foregroundColor: Colors.white,
+            textStyle: const TextStyle(fontWeight: FontWeight.w800),
+            minimumSize: const Size(0, 52),
+            shape: const RoundedRectangleBorder(borderRadius: AppRadius.brMd),
+          ),
+          AppVisuals.light.brandGradient,
+          primary.withValues(alpha: .45),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: primary,
-          foregroundColor: Colors.white,
-          textStyle: const TextStyle(fontWeight: FontWeight.w800),
-          minimumSize: const Size(0, 48),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.brMd),
+        style: gradientButton(
+          FilledButton.styleFrom(
+            backgroundColor: primary,
+            foregroundColor: Colors.white,
+            textStyle: const TextStyle(fontWeight: FontWeight.w800),
+            minimumSize: const Size(0, 48),
+            shape: const RoundedRectangleBorder(borderRadius: AppRadius.brMd),
+          ),
+          AppVisuals.light.brandGradient,
+          primary.withValues(alpha: .45),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -143,7 +189,7 @@ class AppTheme {
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: primary,
         foregroundColor: Colors.white,
-        elevation: 2,
+        elevation: 6,
       ),
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: text,
@@ -164,6 +210,7 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: const Color(0xFF0F1218),
+      extensions: const [AppVisuals.dark],
       appBarTheme: const AppBarTheme(
         backgroundColor: Color(0xFF0F1218),
         foregroundColor: Colors.white,
@@ -172,8 +219,9 @@ class AppTheme {
         scrolledUnderElevation: 0,
       ),
       cardTheme: CardThemeData(
-        color: scheme.surface,
-        elevation: 0,
+        color: scheme.surfaceContainer,
+        elevation: 3,
+        shadowColor: Colors.black,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.brXl),
       ),
       inputDecorationTheme: const InputDecorationTheme(
@@ -185,11 +233,27 @@ class AppTheme {
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: scheme.primary,
-          foregroundColor: scheme.onPrimary,
-          minimumSize: const Size(0, 48),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.brMd),
+        style: gradientButton(
+          ElevatedButton.styleFrom(
+            backgroundColor: scheme.primary,
+            foregroundColor: scheme.onPrimary,
+            minimumSize: const Size(0, 48),
+            shape: const RoundedRectangleBorder(borderRadius: AppRadius.brMd),
+          ),
+          AppVisuals.dark.brandGradient,
+          Colors.black,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: gradientButton(
+          FilledButton.styleFrom(
+            backgroundColor: scheme.primary,
+            foregroundColor: scheme.onPrimary,
+            minimumSize: const Size(0, 48),
+            shape: const RoundedRectangleBorder(borderRadius: AppRadius.brMd),
+          ),
+          AppVisuals.dark.brandGradient,
+          Colors.black,
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(

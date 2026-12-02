@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
@@ -10,6 +11,7 @@ import 'package:ecommerce_frontend/features/growth/presentation/providers/growth
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -30,9 +32,24 @@ class HomeScreen extends ConsumerWidget {
     final selected = ref.watch(categoryProvider);
     final notifications = ref.watch(notificationsProvider);
     final wide = context.isExpanded;
+    final visuals = context.visuals;
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
       key: AppWidgetKeys.homeScreen,
       appBar: AppBar(
+        backgroundColor: colors.primary,
+        foregroundColor: visuals.onBrand,
+        systemOverlayStyle: Theme.of(context).brightness == Brightness.dark
+            ? SystemUiOverlayStyle.dark
+            : SystemUiOverlayStyle.light,
+        flexibleSpace: const AppBrandSurface(
+          borderRadius: BorderRadius.zero,
+          child: SizedBox.expand(),
+        ),
+        titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
+              color: visuals.onBrand,
+              fontWeight: FontWeight.w900,
+            ),
         title: Text(context.l10n.appTitle),
         actions: [
           Stack(
@@ -49,11 +66,11 @@ class HomeScreen extends ConsumerWidget {
                   top: 5,
                   child: CircleAvatar(
                     radius: 9,
-                    backgroundColor: Theme.of(context).colorScheme.error,
+                    backgroundColor: visuals.onBrand,
                     child: Text(
                       '${notifications.value!.unreadCount.clamp(0, 99)}',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onError,
+                        color: colors.primary,
                         fontSize: 9,
                         fontWeight: FontWeight.w900,
                       ),
@@ -82,11 +99,11 @@ class HomeScreen extends ConsumerWidget {
                 top: 6,
                 child: CircleAvatar(
                   radius: 10,
-                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  backgroundColor: visuals.onBrand,
                   child: Text(
                     '${cart.value?.count ?? 0}',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onPrimary,
+                      color: colors.primary,
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
                     ),
@@ -117,38 +134,40 @@ class HomeScreen extends ConsumerWidget {
                     slivers: [
                       SliverToBoxAdapter(
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                context.l10n.discoverProducts,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineMedium
-                                    ?.copyWith(fontWeight: FontWeight.w900),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                context.l10n.curatedPicksFromTrustedSellers,
-                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                    ),
-                              ),
-                              const SizedBox(height: 16),
-                              TextField(
-                                decoration: InputDecoration(
-                                  prefixIcon: const Icon(Icons.search_rounded),
-                                  hintText: context.l10n.searchProducts,
-                                  filled: true,
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                          child: AppHeroPanel(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                AppGradientText(
+                                  context.l10n.discoverProducts,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineMedium
+                                      ?.copyWith(fontWeight: FontWeight.w900),
                                 ),
-                                textInputAction: TextInputAction.search,
-                                onSubmitted: (value) {
-                                  ref.read(searchProvider.notifier).set(value.trim());
-                                  ref.read(productPageProvider.notifier).set(1);
-                                },
-                              ),
-                            ],
+                                const SizedBox(height: 6),
+                                Text(
+                                  context.l10n.curatedPicksFromTrustedSellers,
+                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                      ),
+                                ),
+                                const SizedBox(height: 16),
+                                TextField(
+                                  decoration: InputDecoration(
+                                    prefixIcon: const Icon(Icons.search_rounded),
+                                    hintText: context.l10n.searchProducts,
+                                    filled: true,
+                                  ),
+                                  textInputAction: TextInputAction.search,
+                                  onSubmitted: (value) {
+                                    ref.read(searchProvider.notifier).set(value.trim());
+                                    ref.read(productPageProvider.notifier).set(1);
+                                  },
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -284,8 +303,9 @@ class ShopDrawer extends ConsumerWidget {
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(20, 54, 20, 24),
             decoration: BoxDecoration(
-              color: colors.primaryContainer,
+              gradient: context.visuals.brandGradient,
               borderRadius: const BorderRadius.only(topRight: Radius.circular(28)),
+              boxShadow: context.visuals.raisedShadow,
             ),
             child: Row(
               children: [
@@ -319,7 +339,7 @@ class ShopDrawer extends ConsumerWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: colors.onPrimaryContainer,
+                          color: context.visuals.onBrand,
                           fontSize: 20,
                           fontWeight: FontWeight.w900,
                         ),
@@ -330,7 +350,7 @@ class ShopDrawer extends ConsumerWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: colors.onPrimaryContainer.withValues(alpha: .72),
+                          color: context.visuals.onBrand.withValues(alpha: .86),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
