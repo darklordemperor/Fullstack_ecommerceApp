@@ -1,7 +1,7 @@
-<main class="min-h-screen bg-[#f5f7fb]">
+<main class="min-h-screen bg-canvas">
   <div class="min-h-screen lg:grid lg:grid-cols-[280px_minmax(0,1fr)]">
     <aside
-      class="hidden border-r border-line bg-white px-5 py-6 lg:sticky lg:top-0 lg:block lg:h-screen"
+      class="hidden border-r border-line bg-surface px-5 py-6 lg:sticky lg:top-0 lg:block lg:h-screen"
     >
       <div class="flex items-center gap-3">
         <span
@@ -21,7 +21,7 @@
           [class.bg-brand-gradient]="activeTab() === 'users'"
           [class.shadow-raised]="activeTab() === 'users'"
           [class.text-white]="activeTab() === 'users'"
-          class="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-black text-muted transition hover:bg-[#f2f4f7]"
+          class="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-black text-muted transition hover:bg-subtle-strong"
         >
           <span>Users</span>
           <span class="ml-auto rounded-full bg-white/20 px-2 py-0.5 text-xs">{{
@@ -34,7 +34,7 @@
           [class.bg-brand-gradient]="activeTab() === 'products'"
           [class.shadow-raised]="activeTab() === 'products'"
           [class.text-white]="activeTab() === 'products'"
-          class="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-black text-muted transition hover:bg-[#f2f4f7]"
+          class="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-black text-muted transition hover:bg-subtle-strong"
         >
           <span>Products</span>
           <span class="ml-auto rounded-full bg-white/20 px-2 py-0.5 text-xs">{{
@@ -47,7 +47,7 @@
           [class.bg-brand-gradient]="activeTab() === 'orders'"
           [class.shadow-raised]="activeTab() === 'orders'"
           [class.text-white]="activeTab() === 'orders'"
-          class="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-black text-muted transition hover:bg-[#f2f4f7]"
+          class="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-black text-muted transition hover:bg-subtle-strong"
         >
           <span>Orders & payments</span>
           <span class="ml-auto rounded-full bg-white/20 px-2 py-0.5 text-xs">{{
@@ -61,7 +61,7 @@
           [class.bg-brand-gradient]="activeTab() === 'operations'"
           [class.shadow-raised]="activeTab() === 'operations'"
           [class.text-white]="activeTab() === 'operations'"
-          class="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-black text-muted transition hover:bg-[#f2f4f7]"
+          class="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-black text-muted transition hover:bg-subtle-strong"
         >
           <span>Operations</span>
           <span class="ml-auto rounded-full bg-white/20 px-2 py-0.5 text-xs">{{
@@ -71,7 +71,7 @@
       </nav>
 
       <div class="absolute bottom-6 left-5 right-5">
-        <div class="rounded-3xl border border-line bg-[#f8fafc] p-4">
+        <div class="rounded-3xl border border-line bg-subtle p-4">
           <p class="text-sm font-black text-ink">{{ admin().name }} {{ admin().lastname }}</p>
           <p class="mt-1 truncate text-xs font-semibold text-muted">
             {{ admin().email }}
@@ -79,7 +79,7 @@
           <button
             type="button"
             (click)="logout()"
-            class="mt-4 w-full rounded-2xl border border-line bg-white px-4 py-2 text-sm font-black text-ink"
+            class="mt-4 w-full rounded-2xl border border-line bg-surface px-4 py-2 text-sm font-black text-ink"
           >
             Logout
           </button>
@@ -106,19 +106,19 @@
             [ngModel]="store.search()"
             (ngModelChange)="store.setSearch($event)"
             (keydown.enter)="store.applySearch(store.search())"
-            class="h-11 min-w-0 rounded-2xl border border-line bg-[#f8fafc] px-4 text-sm font-semibold outline-none focus:border-brand focus:ring-4 focus:ring-brand/10 sm:w-80 sm:max-w-full"
+            class="h-11 min-w-0 rounded-2xl border border-line bg-subtle px-4 text-sm font-semibold outline-none focus:border-brand focus:ring-4 focus:ring-brand/10 sm:w-80 sm:max-w-full"
           />
           <button
             type="button"
             (click)="store.loadDashboard()"
-            class="h-11 rounded-2xl border border-line bg-white px-5 text-sm font-black text-ink"
+            class="h-11 rounded-2xl border border-line bg-surface px-5 text-sm font-black text-ink"
           >
             Refresh
           </button>
           <button
             type="button"
             (click)="logout()"
-            class="min-h-12 rounded-2xl border border-line bg-white px-5 text-sm font-black text-ink lg:hidden"
+            class="min-h-12 rounded-2xl border border-line bg-surface px-5 text-sm font-black text-ink lg:hidden"
           >
             Logout
           </button>
@@ -127,7 +127,7 @@
 
       <nav
         aria-label="Dashboard sections"
-        class="sticky top-0 z-20 mt-4 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-white p-1 shadow-card sm:grid-cols-4 lg:hidden"
+        class="sticky top-0 z-20 mt-4 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-surface p-1 shadow-card sm:grid-cols-4 lg:hidden"
       >
         <button
           type="button"
@@ -235,14 +235,14 @@
       </div>
 
       <div class="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <article class="rounded-[24px] border border-line bg-white p-4 shadow-card">
+        <article class="rounded-[24px] border border-line bg-surface p-4 shadow-card">
           <p class="text-xs font-black uppercase tracking-wide text-muted">Payment attention</p>
           <p class="mt-2 text-2xl font-black text-ink">
             {{ store.operationsSummary().orders.awaiting_payment }}
           </p>
           <p class="mt-1 text-xs font-bold text-muted">pending payments</p>
         </article>
-        <article class="rounded-[24px] border border-line bg-white p-4 shadow-card">
+        <article class="rounded-[24px] border border-line bg-surface p-4 shadow-card">
           <p class="text-xs font-black uppercase tracking-wide text-muted">Coupon claims</p>
           <p class="mt-2 text-2xl font-black text-ink">
             {{ store.operationsSummary().coupons.redeemed_uses }}
@@ -251,7 +251,7 @@
             {{ store.operationsSummary().coupons.reserved_uses }} reserved
           </p>
         </article>
-        <article class="rounded-[24px] border border-line bg-white p-4 shadow-card">
+        <article class="rounded-[24px] border border-line bg-surface p-4 shadow-card">
           <p class="text-xs font-black uppercase tracking-wide text-muted">Fanout queue</p>
           <p
             class="mt-2 text-2xl font-black"
@@ -261,7 +261,7 @@
           </p>
           <p class="mt-1 text-xs font-bold text-muted">pending / failed</p>
         </article>
-        <article class="rounded-[24px] border border-line bg-white p-4 shadow-card">
+        <article class="rounded-[24px] border border-line bg-surface p-4 shadow-card">
           <p class="text-xs font-black uppercase tracking-wide text-muted">Manual review</p>
           <p class="mt-2 text-2xl font-black text-ink">
             {{

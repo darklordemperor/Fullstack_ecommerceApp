@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+/* Light values. Dark values follow the system setting (see the
+   prefers-color-scheme block below); templates use these tokens instead of
+   literal colours so both modes stay readable. tools/check-contrast.mjs
+   checks text/background pairs in both modes and every gradient stop. */
 @theme {
   --color-ink: #101828;
   --color-muted: #667085;
@@ -8,15 +12,31 @@
   --color-brand-dark: #962b24;
   --color-mint: #007878;
 
+  /* Surfaces. */
+  --color-canvas: #f5f7fb;
+  --color-surface: #ffffff;
+  --color-subtle: #f8fafc;
+  --color-subtle-strong: #f2f4f7;
+  --color-faint: #fcfcfd;
+  --color-info: #3538cd;
+  --color-info-soft: #eef4ff;
+
   /* Gradient stops shared with the Flutter app (AppVisuals). White labels
-     keep 4.5:1 on every stop; tools/check-contrast.mjs enforces it. */
+     keep 4.5:1 on every stop in both modes. */
   --color-brand-bright: #d23c2b;
+  --color-brand-deep: #b9382d;
   --color-berry: #9c1f4f;
   --color-ocean: #0b5e8e;
   /* Destructive actions (delete, ban). */
   --color-danger-bright: #d92d20;
   --color-danger: #b42318;
   --color-danger-deep: #912018;
+  /* Soft panel behind page intros and the gradient headline. */
+  --color-hero-from: #fdece8;
+  --color-hero-mid: #fff6ec;
+  --color-hero-to: #e6f5f3;
+  --color-headline-from: #d23c2b;
+  --color-headline-to: #9c1f4f;
 
   /* Tinted depth instead of flat grey outlines. */
   --shadow-card: 0 10px 24px rgb(156 31 79 / 0.1), 0 2px 6px rgb(0 0 0 / 0.05);
@@ -24,21 +44,66 @@
   --shadow-danger: 0 8px 18px rgb(180 35 24 / 0.3);
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-ink: #e6e9f0;
+    --color-muted: #a3acbd;
+    --color-line: #2a3140;
+    --color-brand: #ff8a7a;
+    --color-brand-dark: #ffb4aa;
+    --color-mint: #5fd3c8;
+
+    --color-canvas: #0f1218;
+    --color-surface: #161b26;
+    --color-subtle: #1b2130;
+    --color-subtle-strong: #222a3a;
+    --color-faint: #1a2030;
+    --color-info: #a4bcfd;
+    --color-info-soft: #1e2a4a;
+
+    --color-hero-from: #2a1a1e;
+    --color-hero-mid: #1a1f2a;
+    --color-hero-to: #13262a;
+    --color-headline-from: #ffb4aa;
+    --color-headline-to: #ff9eb8;
+
+    /* Status tints the templates use, remapped for dark surfaces. */
+    --color-red-50: #3b1414;
+    --color-red-100: #4a1717;
+    --color-red-200: #7a271a;
+    --color-red-700: #fda29b;
+    --color-emerald-50: #0d2b22;
+    --color-emerald-700: #6ee7b7;
+    --color-amber-50: #2e2008;
+    --color-amber-100: #3a290a;
+    --color-amber-200: #7a4f10;
+    --color-amber-700: #fcd34d;
+    --color-amber-800: #fde68a;
+    --color-slate-50: #1b2130;
+    --color-slate-100: #222a3a;
+    --color-slate-700: #cbd2de;
+
+    --shadow-card: 0 10px 24px rgb(0 0 0 / 0.45);
+    --shadow-raised: 0 8px 18px rgb(0 0 0 / 0.5);
+    --shadow-danger: 0 8px 18px rgb(0 0 0 / 0.5);
+  }
+}
+
 /* Primary actions, active navigation and highlight tiles. */
 @utility bg-brand-gradient {
-  background-color: var(--color-brand);
+  background-color: var(--color-brand-deep);
   background-image: linear-gradient(
     135deg,
     var(--color-brand-bright),
-    var(--color-brand) 50%,
+    var(--color-brand-deep) 50%,
     var(--color-berry)
   );
 }
 
 /* Secondary actions and alternate tiles. */
 @utility bg-accent-gradient {
-  background-color: var(--color-mint);
-  background-image: linear-gradient(135deg, var(--color-mint), var(--color-ocean));
+  background-color: #007878;
+  background-image: linear-gradient(135deg, #007878, var(--color-ocean));
 }
 
 /* Destructive actions: delete and similar, never a primary action. */
@@ -54,26 +119,32 @@
 
 /* Soft panel behind page intros; body text sits on it. */
 @utility bg-hero-gradient {
-  background-color: #fff6ec;
-  background-image: linear-gradient(135deg, #fdece8, #fff6ec 50%, #e6f5f3);
+  background-color: var(--color-hero-mid);
+  background-image: linear-gradient(
+    135deg,
+    var(--color-hero-from),
+    var(--color-hero-mid) 50%,
+    var(--color-hero-to)
+  );
 }
 
 /* Headline text in the brand gradient. */
 @utility text-brand-gradient {
   color: var(--color-brand);
-  background-image: linear-gradient(135deg, var(--color-brand-bright), var(--color-berry));
+  background-image: linear-gradient(135deg, var(--color-headline-from), var(--color-headline-to));
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 html {
-  background: #f5f7fb;
+  color-scheme: light dark;
+  background: var(--color-canvas);
 }
 
 body {
   margin: 0;
-  color: #101828;
+  color: var(--color-ink);
   font-family:
     Inter,
     ui-sans-serif,

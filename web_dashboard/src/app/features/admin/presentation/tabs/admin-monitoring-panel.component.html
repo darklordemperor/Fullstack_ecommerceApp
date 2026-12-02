@@ -1,9 +1,9 @@
 <div class="grid gap-5 xl:grid-cols-[0.8fr_1.2fr]">
-  <article class="rounded-[28px] border border-line bg-white p-5 shadow-card">
+  <article class="rounded-[28px] border border-line bg-surface p-5 shadow-card">
     <p class="text-sm font-black uppercase tracking-[0.16em] text-brand">Runtime signals</p>
     <h2 class="mt-2 text-xl font-black text-ink">Queue and review health</h2>
     <div class="mt-5 grid grid-cols-2 gap-3">
-      <div class="rounded-2xl bg-[#f8fafc] p-4">
+      <div class="rounded-2xl bg-subtle p-4">
         <p class="text-xs font-black text-muted">Fanout pending</p>
         <p class="mt-2 text-2xl font-black text-ink">{{ store.pendingOutbox() }}</p>
       </div>
@@ -16,13 +16,13 @@
           {{ store.failedOutbox() }}
         </p>
       </div>
-      <div class="rounded-2xl bg-[#f8fafc] p-4">
+      <div class="rounded-2xl bg-subtle p-4">
         <p class="text-xs font-black text-muted">Urgent tickets</p>
         <p class="mt-2 text-2xl font-black text-ink">
           {{ store.operationsSummary().review_queue.urgent_tickets }}
         </p>
       </div>
-      <div class="rounded-2xl bg-[#f8fafc] p-4">
+      <div class="rounded-2xl bg-subtle p-4">
         <p class="text-xs font-black text-muted">Refund review</p>
         <p class="mt-2 text-2xl font-black text-ink">
           {{ store.operationsSummary().review_queue.pending_refunds }}
@@ -43,7 +43,7 @@
     </div>
   </article>
 
-  <article class="rounded-[28px] border border-line bg-white shadow-card">
+  <article class="rounded-[28px] border border-line bg-surface shadow-card">
     <div class="border-b border-line p-5">
       <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -107,7 +107,7 @@
   </article>
 </div>
 
-<article class="mt-5 overflow-hidden rounded-[28px] border border-line bg-white shadow-card">
+<article class="mt-5 overflow-hidden rounded-[28px] border border-line bg-surface shadow-card">
   <div
     class="flex flex-col gap-3 border-b border-line p-5 sm:flex-row sm:items-end sm:justify-between"
   >
@@ -130,7 +130,7 @@
 
   <div class="overflow-x-auto">
     <table class="min-w-full text-left text-sm">
-      <thead class="bg-[#f8fafc] text-xs font-black uppercase tracking-wide text-muted">
+      <thead class="bg-subtle text-xs font-black uppercase tracking-wide text-muted">
         <tr>
           <th class="px-5 py-3">Issue</th>
           <th class="px-5 py-3">Product</th>

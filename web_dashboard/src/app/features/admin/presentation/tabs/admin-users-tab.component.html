@@ -1,4 +1,4 @@
-<section class="mt-5 rounded-[28px] border border-line bg-white shadow-card">
+<section class="mt-5 rounded-[28px] border border-line bg-surface shadow-card">
   <div
     class="flex flex-col gap-3 border-b border-line p-5 sm:flex-row sm:items-center sm:justify-between"
   >
@@ -11,7 +11,7 @@
     <select
       [ngModel]="store.userFilter()"
       (ngModelChange)="store.setUserFilter($event)"
-      class="h-11 rounded-2xl border border-line bg-[#f8fafc] px-4 text-sm font-bold outline-none"
+      class="h-11 rounded-2xl border border-line bg-subtle px-4 text-sm font-bold outline-none"
     >
       <option value="all">All users</option>
       <option value="active">Active</option>
@@ -21,7 +21,7 @@
   </div>
 
   @if (canManageAdmins()) {
-    <div class="border-b border-line bg-[#fcfcfd] p-5">
+    <div class="border-b border-line bg-faint p-5">
       <div class="flex flex-col gap-4 xl:flex-row xl:items-end">
         <div class="min-w-52">
           <p class="text-sm font-black text-ink">Create another admin</p>
@@ -91,7 +91,7 @@
 
   <div class="overflow-x-auto">
     <table class="min-w-full text-left text-sm">
-      <thead class="bg-[#f8fafc] text-xs font-black uppercase tracking-wide text-muted">
+      <thead class="bg-subtle text-xs font-black uppercase tracking-wide text-muted">
         <tr>
           <th class="px-5 py-4">User</th>
           <th class="px-5 py-4">Role</th>
@@ -102,7 +102,7 @@
       </thead>
       <tbody class="divide-y divide-line">
         @for (user of store.users(); track user.id) {
-          <tr class="hover:bg-[#fcfcfd]">
+          <tr class="hover:bg-faint">
             <td class="px-5 py-4">
               <div class="flex items-center gap-3">
                 <div
@@ -119,9 +119,7 @@
             <td class="px-5 py-4">
               <div class="flex flex-wrap gap-1.5">
                 @for (role of user.role; track role) {
-                  <span
-                    class="rounded-full bg-[#eef4ff] px-2.5 py-1 text-xs font-black text-[#3538cd]"
-                  >
+                  <span class="rounded-full bg-info-soft px-2.5 py-1 text-xs font-black text-info">
                     {{ role }}
                   </span>
                 }
@@ -149,7 +147,7 @@
                   [disabled]="store.actionLoading() === user.id"
                   [ngClass]="
                     user.banned
-                      ? 'border-line text-ink hover:bg-[#f8fafc]'
+                      ? 'border-line text-ink hover:bg-subtle'
                       : 'border-red-200 text-red-700 hover:bg-red-50'
                   "
                   class="rounded-2xl border px-3 py-2 text-xs font-black transition disabled:opacity-60"

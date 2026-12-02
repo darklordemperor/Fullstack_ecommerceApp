@@ -1,9 +1,9 @@
-<main class="min-h-screen bg-[#f5f7fb]">
-  <section class="grid min-h-screen grid-cols-1 bg-[#f5f7fb] lg:grid-cols-[1.05fr_0.95fr]">
+<main class="min-h-screen bg-canvas">
+  <section class="grid min-h-screen grid-cols-1 bg-canvas lg:grid-cols-[1.05fr_0.95fr]">
     <div class="flex items-center justify-center p-6 sm:p-10">
       <div class="w-full max-w-md">
         <div
-          class="mb-8 inline-flex items-center gap-3 rounded-2xl border border-white bg-white/80 px-4 py-3 shadow-card"
+          class="mb-8 inline-flex items-center gap-3 rounded-2xl border border-line bg-surface/80 px-4 py-3 shadow-card"
         >
           <span
             class="grid h-10 w-10 place-items-center rounded-xl bg-brand-gradient shadow-raised text-lg font-black text-white"
@@ -27,7 +27,7 @@
 
     <div class="flex items-center justify-center p-6 sm:p-10">
       <form
-        class="w-full max-w-md rounded-[28px] border border-line bg-white p-6 shadow-[0_24px_80px_rgba(16,24,40,0.12)] sm:p-8"
+        class="w-full max-w-md rounded-[28px] border border-line bg-surface p-6 shadow-[0_24px_80px_rgba(16,24,40,0.12)] sm:p-8"
         (ngSubmit)="login()"
       >
         <div class="mb-7">
@@ -48,7 +48,7 @@
             autocomplete="email"
             [ngModel]="email()"
             (ngModelChange)="email.set($event)"
-            class="mt-2 w-full rounded-2xl border border-line bg-white px-4 py-3 text-sm font-semibold text-ink outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10"
+            class="mt-2 w-full rounded-2xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10"
           />
         </label>
 
@@ -60,7 +60,7 @@
             autocomplete="current-password"
             [ngModel]="password()"
             (ngModelChange)="password.set($event)"
-            class="mt-2 w-full rounded-2xl border border-line bg-white px-4 py-3 text-sm font-semibold text-ink outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10"
+            class="mt-2 w-full rounded-2xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10"
           />
         </label>
 
@@ -81,7 +81,7 @@
           {{ loading() ? 'Signing in...' : 'Sign in to dashboard' }}
         </button>
 
-        <div class="mt-5 rounded-2xl bg-[#f8fafc] p-4 text-sm text-muted">
+        <div class="mt-5 rounded-2xl bg-subtle p-4 text-sm text-muted">
           <p class="font-black text-ink">Seeded account</p>
           <p class="mt-1 font-semibold">admin@example.com / abc12345</p>
         </div>

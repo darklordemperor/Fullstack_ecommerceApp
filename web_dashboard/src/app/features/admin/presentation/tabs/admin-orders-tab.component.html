@@ -1,5 +1,5 @@
 <section class="mt-5 space-y-5">
-  <article class="rounded-[28px] border border-line bg-white shadow-card">
+  <article class="rounded-[28px] border border-line bg-surface shadow-card">
     <div
       class="flex flex-col gap-4 border-b border-line p-5 xl:flex-row xl:items-end xl:justify-between"
     >
@@ -14,7 +14,7 @@
         <select
           [ngModel]="store.paymentStatus()"
           (ngModelChange)="store.paymentStatus.set($event)"
-          class="h-11 rounded-2xl border border-line bg-[#f8fafc] px-4 text-sm font-bold"
+          class="h-11 rounded-2xl border border-line bg-subtle px-4 text-sm font-bold"
         >
           <option value="">All payments</option>
           <option value="pending">Pending</option>
@@ -25,7 +25,7 @@
         <select
           [ngModel]="store.orderStatus()"
           (ngModelChange)="store.orderStatus.set($event)"
-          class="h-11 rounded-2xl border border-line bg-[#f8fafc] px-4 text-sm font-bold"
+          class="h-11 rounded-2xl border border-line bg-subtle px-4 text-sm font-bold"
         >
           <option value="">All fulfillment</option>
           <option value="pending_payment">Pending payment</option>
@@ -49,7 +49,7 @@
 
     <div class="overflow-x-auto">
       <table class="min-w-[1180px] w-full text-left text-sm">
-        <thead class="bg-[#f8fafc] text-xs font-black uppercase tracking-wide text-muted">
+        <thead class="bg-subtle text-xs font-black uppercase tracking-wide text-muted">
           <tr>
             <th class="px-5 py-4">Order</th>
             <th class="px-5 py-4">Customer / seller</th>
@@ -61,14 +61,14 @@
         </thead>
         <tbody class="divide-y divide-line">
           @for (order of store.orders(); track order.id) {
-            <tr class="align-top hover:bg-[#fcfcfd]">
+            <tr class="align-top hover:bg-faint">
               <td class="px-5 py-4">
                 <p class="font-black text-ink">{{ order.id }}</p>
                 <p class="mt-1 text-xs font-semibold text-muted">
                   {{ order.item_count }} item(s) · {{ formatDate(order.created_at) }}
                 </p>
                 <span
-                  class="mt-2 inline-flex rounded-full bg-[#eef4ff] px-2.5 py-1 text-xs font-black text-[#3538cd]"
+                  class="mt-2 inline-flex rounded-full bg-info-soft px-2.5 py-1 text-xs font-black text-info"
                 >
                   {{ order.status }}
                 </span>

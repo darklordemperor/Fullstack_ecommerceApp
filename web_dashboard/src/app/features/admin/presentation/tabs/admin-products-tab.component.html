@@ -1,4 +1,4 @@
-<section class="mt-5 rounded-[28px] border border-line bg-white shadow-card">
+<section class="mt-5 rounded-[28px] border border-line bg-surface shadow-card">
   <div class="border-b border-line p-5">
     <h2 class="text-lg font-black text-ink">Product moderation</h2>
     <p class="mt-1 text-sm font-semibold text-muted">
@@ -9,9 +9,9 @@
   <div class="grid gap-4 p-5 md:grid-cols-2 xl:grid-cols-3">
     @for (product of store.products(); track product.id) {
       <article
-        class="overflow-hidden rounded-[24px] border border-line bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-lg"
+        class="overflow-hidden rounded-[24px] border border-line bg-surface shadow-card transition hover:-translate-y-0.5 hover:shadow-lg"
       >
-        <div class="aspect-[16/10] bg-[#f2f4f7]">
+        <div class="aspect-[16/10] bg-subtle-strong">
           <img
             [src]="productImage(product)"
             [alt]="product.name"
