@@ -7,6 +7,7 @@
     "start:e2e": "ng serve --host 0.0.0.0 --port 14200",
     "build": "ng build",
     "check:architecture": "node tools/check-architecture.mjs",
+    "check:contrast": "node tools/check-contrast.mjs",
     "check:types": "tsc -p tsconfig.app.json --noEmit",
     "e2e": "playwright test",
     "e2e:ci": "playwright test --reporter=line",

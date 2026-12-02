@@ -1,4 +1,4 @@
-<article class="rounded-[28px] border border-line bg-white shadow-sm">
+<article class="rounded-[28px] border border-line bg-white shadow-card">
   <div class="border-b border-line p-5">
     <p class="text-sm font-black uppercase tracking-[0.16em] text-brand">Refund operations</p>
     <h2 class="mt-2 text-xl font-black text-ink">Review and provider recovery</h2>
@@ -109,7 +109,7 @@
               type="button"
               (click)="store.resolveRefund(refund, 'approved_pending_provider', resolution.value)"
               [disabled]="store.actionLoading() === 'refund-' + refund.id"
-              class="h-10 rounded-xl bg-ink text-xs font-black text-white disabled:opacity-60"
+              class="h-10 rounded-xl bg-accent-gradient shadow-raised text-xs font-black text-white disabled:opacity-60"
             >
               Approve for provider
             </button>
@@ -119,7 +119,7 @@
             type="button"
             (click)="store.retryRefundReconciliation(refund)"
             [disabled]="store.actionLoading() === 'refund-reconcile-' + refund.id"
-            class="mt-4 h-10 w-full rounded-xl bg-ink text-xs font-black text-white disabled:opacity-60"
+            class="mt-4 h-10 w-full rounded-xl bg-accent-gradient shadow-raised text-xs font-black text-white disabled:opacity-60"
           >
             Recheck existing provider refund
           </button>

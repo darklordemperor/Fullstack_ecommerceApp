@@ -1,5 +1,5 @@
 <main class="min-h-screen bg-[#f5f7fb] text-ink">
-  <header class="border-b border-line bg-white px-5 py-4 shadow-sm sm:px-8">
+  <header class="border-b border-line bg-white px-5 py-4 shadow-card sm:px-8">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-4">
       <div>
         <p class="text-xs font-black uppercase tracking-[0.18em] text-brand">Seller operations</p>
@@ -20,7 +20,7 @@
         <button
           type="button"
           (click)="logout()"
-          class="rounded-xl bg-ink px-4 py-2 text-sm font-black text-white"
+          class="rounded-xl bg-accent-gradient shadow-raised px-4 py-2 text-sm font-black text-white"
         >
           Sign out
         </button>
@@ -47,7 +47,7 @@
         <div class="h-full w-1/2 animate-pulse rounded-full bg-brand"></div>
       </div>
     } @else {
-      <div class="overflow-hidden rounded-[28px] border border-line bg-white shadow-sm">
+      <div class="overflow-hidden rounded-[28px] border border-line bg-white shadow-card">
         <div class="overflow-x-auto">
           <table class="min-w-full text-left text-sm">
             <thead class="bg-[#f8fafc] text-xs font-black uppercase tracking-wide text-muted">

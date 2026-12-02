@@ -1,4 +1,4 @@
-<section class="mt-5 rounded-[28px] border border-line bg-white shadow-sm">
+<section class="mt-5 rounded-[28px] border border-line bg-white shadow-card">
   <div class="border-b border-line p-5">
     <h2 class="text-lg font-black text-ink">Product moderation</h2>
     <p class="mt-1 text-sm font-semibold text-muted">
@@ -9,7 +9,7 @@
   <div class="grid gap-4 p-5 md:grid-cols-2 xl:grid-cols-3">
     @for (product of store.products(); track product.id) {
       <article
-        class="overflow-hidden rounded-[24px] border border-line bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+        class="overflow-hidden rounded-[24px] border border-line bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-lg"
       >
         <div class="aspect-[16/10] bg-[#f2f4f7]">
           <img
@@ -50,7 +50,7 @@
               type="button"
               (click)="store.deleteProduct(product)"
               [disabled]="store.actionLoading() === product.id"
-              class="rounded-2xl bg-ink px-4 py-2 text-xs font-black text-white transition hover:bg-black disabled:opacity-60"
+              class="rounded-2xl bg-accent-gradient shadow-raised px-4 py-2 text-xs font-black text-white transition disabled:opacity-60"
             >
               Delete
             </button>
@@ -80,7 +80,7 @@
           store.productMeta().page >= store.productMeta().total_pages ||
           store.actionLoading() === 'products'
         "
-        class="rounded-xl bg-ink px-4 py-2 text-xs font-black text-white disabled:opacity-40"
+        class="rounded-xl bg-accent-gradient shadow-raised px-4 py-2 text-xs font-black text-white disabled:opacity-40"
       >
         Next
       </button>

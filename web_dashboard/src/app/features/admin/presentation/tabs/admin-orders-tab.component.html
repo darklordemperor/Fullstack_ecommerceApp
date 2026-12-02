@@ -1,5 +1,5 @@
 <section class="mt-5 space-y-5">
-  <article class="rounded-[28px] border border-line bg-white shadow-sm">
+  <article class="rounded-[28px] border border-line bg-white shadow-card">
     <div
       class="flex flex-col gap-4 border-b border-line p-5 xl:flex-row xl:items-end xl:justify-between"
     >
@@ -40,7 +40,7 @@
           type="button"
           (click)="store.loadOrders(1)"
           [disabled]="store.actionLoading() === 'orders'"
-          class="h-11 rounded-2xl bg-ink px-5 text-sm font-black text-white disabled:opacity-60"
+          class="h-11 rounded-2xl bg-accent-gradient shadow-raised px-5 text-sm font-black text-white disabled:opacity-60"
         >
           Apply filters
         </button>
@@ -177,7 +177,7 @@
             store.orderMeta().page >= store.orderMeta().total_pages ||
             store.actionLoading() === 'orders'
           "
-          class="rounded-xl bg-ink px-4 py-2 text-xs font-black text-white disabled:opacity-40"
+          class="rounded-xl bg-accent-gradient shadow-raised px-4 py-2 text-xs font-black text-white disabled:opacity-40"
         >
           Next
         </button>

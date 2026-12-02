@@ -3,10 +3,10 @@
     <div class="flex items-center justify-center p-6 sm:p-10">
       <div class="w-full max-w-md">
         <div
-          class="mb-8 inline-flex items-center gap-3 rounded-2xl border border-white bg-white/80 px-4 py-3 shadow-sm"
+          class="mb-8 inline-flex items-center gap-3 rounded-2xl border border-white bg-white/80 px-4 py-3 shadow-card"
         >
           <span
-            class="grid h-10 w-10 place-items-center rounded-xl bg-brand text-lg font-black text-white"
+            class="grid h-10 w-10 place-items-center rounded-xl bg-brand-gradient shadow-raised text-lg font-black text-white"
             >S</span
           >
           <div>
@@ -76,7 +76,7 @@
         <button
           type="submit"
           [disabled]="loading()"
-          class="mt-6 inline-flex h-12 w-full items-center justify-center rounded-2xl bg-brand px-5 text-sm font-black text-white shadow-lg shadow-brand/20 transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
+          class="mt-6 inline-flex h-12 w-full items-center justify-center rounded-2xl bg-brand-gradient shadow-raised px-5 text-sm font-black text-white shadow-lg shadow-brand/20 transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60"
         >
           {{ loading() ? 'Signing in...' : 'Sign in to dashboard' }}
         </button>

@@ -7,6 +7,48 @@
   --color-brand: #b9382d;
   --color-brand-dark: #962b24;
   --color-mint: #007878;
+
+  /* Gradient stops shared with the Flutter app (AppVisuals). White labels
+     keep 4.5:1 on every stop; tools/check-contrast.mjs enforces it. */
+  --color-brand-bright: #d23c2b;
+  --color-berry: #9c1f4f;
+  --color-ocean: #0b5e8e;
+
+  /* Tinted depth instead of flat grey outlines. */
+  --shadow-card: 0 10px 24px rgb(156 31 79 / 0.1), 0 2px 6px rgb(0 0 0 / 0.05);
+  --shadow-raised: 0 8px 18px rgb(185 56 45 / 0.28);
+}
+
+/* Primary actions, active navigation and highlight tiles. */
+@utility bg-brand-gradient {
+  background-color: var(--color-brand);
+  background-image: linear-gradient(
+    135deg,
+    var(--color-brand-bright),
+    var(--color-brand) 50%,
+    var(--color-berry)
+  );
+}
+
+/* Secondary actions and alternate tiles. */
+@utility bg-accent-gradient {
+  background-color: var(--color-mint);
+  background-image: linear-gradient(135deg, var(--color-mint), var(--color-ocean));
+}
+
+/* Soft panel behind page intros; body text sits on it. */
+@utility bg-hero-gradient {
+  background-color: #fff6ec;
+  background-image: linear-gradient(135deg, #fdece8, #fff6ec 50%, #e6f5f3);
+}
+
+/* Headline text in the brand gradient. */
+@utility text-brand-gradient {
+  color: var(--color-brand);
+  background-image: linear-gradient(135deg, var(--color-brand-bright), var(--color-berry));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 html {

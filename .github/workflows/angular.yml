@@ -28,6 +28,8 @@ jobs:
         run: npm audit --audit-level=high
       - name: Architecture boundaries
         run: npm run check:architecture
+      - name: Gradient contrast
+        run: npm run check:contrast
       - name: TypeScript
         run: npm run check:types
       - name: Unit tests and coverage thresholds
