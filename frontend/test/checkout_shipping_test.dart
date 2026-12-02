@@ -3,7 +3,9 @@ import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/address/presentation/providers/address_provider.dart';
 import 'package:ecommerce_frontend/features/address/presentation/widgets/checkout_address_section.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
+import 'package:ecommerce_frontend/features/checkout/domain/entities/checkout_result.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/shipping_quote.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/repositories/shipping_repository.dart';
 import 'package:ecommerce_frontend/features/checkout/presentation/providers/shipping_quote_provider.dart';
@@ -71,13 +73,14 @@ void main() {
     expect(find.textContaining('1,000,039.99'), findsWidgets);
   });
 
-  testWidgets('the chosen address survives scrolling its card out of the list', (tester) async {
+  testWidgets('the order goes to the chosen address after its card scrolls away', (tester) async {
     // A short phone at 200% text: placing the order scrolls the "Deliver to"
     // card out of the lazy list, which unbuilds it.
     tester.view.physicalSize = const Size(390, 700);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await _pumpCheckout(tester, _ShippingRepositoryFake(4000), textScale: 2);
+    final cart = _RecordingCart();
+    await _pumpCheckout(tester, _ShippingRepositoryFake(4000), textScale: 2, cart: cart);
 
     final card = find.byKey(AppWidgetKeys.checkoutAddressCard);
     await revealInList(tester, find.descendant(of: card, matching: find.text('Change')));
@@ -104,8 +107,13 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(builtCard, findsNothing, reason: 'the card must be unbuilt for this check to matter');
-    final container = ProviderScope.containerOf(tester.element(find.byType(CheckoutScreen)));
-    expect(container.read(checkoutAddressSelectionProvider), 'addr-legacy');
+    // What matters is the id checkout sends, not only the remembered choice:
+    // the book behind it was auto-disposed with the card too.
+    final placeOrder = find.byKey(AppWidgetKeys.checkoutPlaceOrderButton);
+    await revealInList(tester, placeOrder);
+    await tester.tap(placeOrder);
+    await tester.pumpAndSettle();
+    expect(cart.addressIds, ['addr-legacy']);
   });
 
   testWidgets('checkout shows free shipping when no shop charges', (tester) async {
@@ -121,13 +129,14 @@ Future<void> _pumpCheckout(
   WidgetTester tester,
   ShippingRepository shipping, {
   double textScale = 1,
+  Cart? cart,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         authProvider.overrideWith(SignedInAuthStub.new),
         appSettingsProvider.overrideWith(() => SettingsStub('en')),
-        cartProvider.overrideWith(CartStub.new),
+        cartProvider.overrideWith(() => cart ?? CartStub()),
         addressRepositoryProvider.overrideWithValue(AddressRepositoryStub()),
         shippingRepositoryProvider.overrideWithValue(shipping),
       ],
@@ -144,6 +153,23 @@ Future<void> _pumpCheckout(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// Records the address each checkout is placed with.
+class _RecordingCart extends CartStub {
+  final addressIds = <String?>[];
+
+  @override
+  Future<CheckoutResult?> checkout(
+    List<CartLineSelection> lines, {
+    String? couponCode,
+    String? sellerCouponCode,
+    String? platformCouponCode,
+    String? addressId,
+  }) async {
+    addressIds.add(addressId);
+    return null;
+  }
 }
 
 class _ShippingRepositoryFake implements ShippingRepository {

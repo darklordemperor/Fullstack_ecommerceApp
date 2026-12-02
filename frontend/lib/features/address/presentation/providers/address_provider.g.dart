@@ -253,3 +253,55 @@ abstract class _$CheckoutAddressSelection extends $Notifier<String?> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// The book entry checkout delivers to; null while the book is loading or
+/// when it is empty. The checkout screen watches this, which keeps both the
+/// book and the choice alive while the "Deliver to" card is scrolled away.
+
+@ProviderFor(checkoutAddress)
+final checkoutAddressProvider = CheckoutAddressProvider._();
+
+/// The book entry checkout delivers to; null while the book is loading or
+/// when it is empty. The checkout screen watches this, which keeps both the
+/// book and the choice alive while the "Deliver to" card is scrolled away.
+
+final class CheckoutAddressProvider
+    extends $FunctionalProvider<AddressModel?, AddressModel?, AddressModel?>
+    with $Provider<AddressModel?> {
+  /// The book entry checkout delivers to; null while the book is loading or
+  /// when it is empty. The checkout screen watches this, which keeps both the
+  /// book and the choice alive while the "Deliver to" card is scrolled away.
+  CheckoutAddressProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'checkoutAddressProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$checkoutAddressHash();
+
+  @$internal
+  @override
+  $ProviderElement<AddressModel?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AddressModel? create(Ref ref) {
+    return checkoutAddress(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AddressModel? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AddressModel?>(value),
+    );
+  }
+}
+
+String _$checkoutAddressHash() => r'7b4b11e46f7f7ba0d91955001077f7b6674b0b3d';

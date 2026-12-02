@@ -44,11 +44,11 @@ class CheckoutScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // The screen, not only the "Deliver to" card, keeps the chosen address:
-    // the lazy list unbuilds the card when the customer scrolls down to
-    // place the order, and the auto-dispose choice would fall back to the
-    // default address.
-    ref.listen(checkoutAddressSelectionProvider, (previous, next) {});
+    // The screen, not only the "Deliver to" card, keeps the address book
+    // and the choice alive: the lazy list unbuilds the card when the customer
+    // scrolls down to place the order, and with both auto-disposed the order
+    // went to the default address.
+    ref.watch(checkoutAddressProvider);
     ref.listen(checkoutFlowProvider, (previous, next) {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
         if (next.orderIds.isNotEmpty) {
@@ -284,9 +284,7 @@ class CheckoutScreen extends ConsumerWidget {
     // for an account with only the legacy free-text address, no id is sent
     // and the API uses the default entry or that legacy address.
     final book = ref.read(addressBookProvider).value;
-    final address = book == null
-        ? null
-        : resolveCheckoutAddress(book, ref.read(checkoutAddressSelectionProvider));
+    final address = ref.read(checkoutAddressProvider);
     final hasLegacyAddress = ref.read(authProvider).user?.address?.trim().isNotEmpty == true;
     if (book != null && address == null && !hasLegacyAddress) {
       ref.read(appMessengerProvider).show(

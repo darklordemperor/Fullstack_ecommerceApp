@@ -333,3 +333,27 @@ emulator:
 Still without native evidence: image upload from the device, emailed codes,
 account deletion and a real Stripe payment sheet. Pay-again uses the mock
 provider, whose sheet is a no-op.
+
+### Remote CI failure at `3f49886` and a second address fix — 2026-12-02
+
+The frontend run `actions/runs/46800258706` failed in the Thai journey. CI's
+`pixel_7` profile is shorter than the local Pixel 10 Pro XL, so the address
+sheet's "Add address" button started below its visible part and the tap
+missed. The harness now scrolls it into view first.
+
+To reproduce CI's screen, the local emulator ran with `wm size 1080x2400` and
+`wm density 420` (reset afterwards). At that size the paid order went to the
+default address again. A temporary trace showed the chosen id survived, but
+`addressBookProvider`, also auto-dispose and watched only by the card, did
+not. With the card scrolled away, checkout read no book and sent no
+`address_id`, so the API used the default. The earlier fix had kept only the
+choice alive, and its test checked only the choice.
+
+`checkoutAddressProvider` now computes the delivery entry from the book and
+the choice. `CheckoutScreen` watches it, which keeps both alive, and
+`_placeOrder` reads it. The regression test now checks the `addressId`
+checkout actually sends. Without the fix it sends `null`.
+
+**Result:** at Pixel 7 geometry the full runner passed: English auth, and the
+Thai journey at font scale 2.0 with the paid order on the chosen address.
+The size, density and font scale were restored afterwards.

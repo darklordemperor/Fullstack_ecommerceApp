@@ -74,6 +74,16 @@ class CheckoutAddressSelection extends _$CheckoutAddressSelection {
   void select(String id) => state = id;
 }
 
+/// The book entry checkout delivers to; null while the book is loading or
+/// when it is empty. The checkout screen watches this, which keeps both the
+/// book and the choice alive while the "Deliver to" card is scrolled away.
+@riverpod
+AddressModel? checkoutAddress(Ref ref) {
+  final book = ref.watch(addressBookProvider).value;
+  if (book == null) return null;
+  return resolveCheckoutAddress(book, ref.watch(checkoutAddressSelectionProvider));
+}
+
 /// The entry checkout will deliver to: the chosen one while it still exists,
 /// else the default, else null for an empty book.
 AddressModel? resolveCheckoutAddress(List<AddressModel> book, String? selectedId) {

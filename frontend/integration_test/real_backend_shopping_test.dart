@@ -231,6 +231,10 @@ void main() {
       await tester.tap(changeAddress);
       final addInSheet = find.byIcon(Icons.add_location_alt_outlined);
       await ShoppingTest.waitFor(tester, addInSheet);
+      // On shorter phones (CI's Pixel 7) at large text the sheet's actions
+      // start below its visible part.
+      await tester.ensureVisible(addInSheet.last);
+      await tester.pumpAndSettle();
       await tester.tap(addInSheet.last);
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.addressRecipientField));
       for (final (field, value) in [
