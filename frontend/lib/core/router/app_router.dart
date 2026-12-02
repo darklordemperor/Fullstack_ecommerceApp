@@ -2,6 +2,7 @@ import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -115,6 +116,21 @@ String postLoginLocation(String? requestedLocation) {
 
 class RouterRefresh extends ChangeNotifier {
   RouterRefresh(Ref ref) {
-    ref.listen(authProvider, (_, __) => notifyListeners());
+    // Only what the redirect reads. A refresh rebuilds the pushed pages, so
+    // refreshing on every user update (a verified email, an edited profile)
+    // dropped the state of the screen that made it, mid-action.
+    ref
+      ..listen(
+        authProvider.select((auth) => auth.bootstrapped),
+        (previous, next) => notifyListeners(),
+      )
+      ..listen(
+        authProvider.select((auth) => auth.isLoggedIn),
+        (previous, next) => notifyListeners(),
+      )
+      ..listen(
+        authProvider.select((auth) => auth.user?.isAdmin == true),
+        (previous, next) => notifyListeners(),
+      );
   }
 }
