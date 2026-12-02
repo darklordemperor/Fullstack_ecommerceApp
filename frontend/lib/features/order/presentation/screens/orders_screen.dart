@@ -76,7 +76,15 @@ class OrdersScreen extends ConsumerWidget {
                                       '#${order.shortId}',
                                       style: const TextStyle(fontWeight: FontWeight.w900),
                                     ),
-                                    Chip(label: Text(orderStatusLabel(context, order.status))),
+                                    switch (order.status) {
+                                      'cancelled' || 'refunded' => Chip(
+                                          label: Text(orderStatusLabel(context, order.status)),
+                                        ),
+                                      _ => AppGradientPill(
+                                          label: orderStatusLabel(context, order.status),
+                                          accent: order.status != 'pending_payment',
+                                        ),
+                                    },
                                   ],
                                 ),
                                 Text(
@@ -93,7 +101,7 @@ class OrdersScreen extends ConsumerWidget {
                                     label: Text(order.sellerName),
                                   ),
                                 AppSpace.gapXs,
-                                Text(
+                                AppGradientText(
                                   money.format(order.totalBaht),
                                   style: Theme.of(context)
                                       .textTheme

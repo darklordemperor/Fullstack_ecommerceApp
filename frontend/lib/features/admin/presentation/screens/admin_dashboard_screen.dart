@@ -129,6 +129,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                           AdminStat(
                             label: l10n.products,
                             value: '${value['total_products'] ?? 0}',
+                            accent: true,
                           ),
                           AdminStat(
                             label: l10n.orders,
@@ -138,6 +139,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                             label: context.l10n.revenue,
                             value:
                                 ((value['total_revenue'] ?? 0) as num).asCurrency(moneyLocale(ref)),
+                            accent: true,
                           ),
                         ],
                       ),
@@ -515,32 +517,17 @@ class AdminTabLabel extends StatelessWidget {
 
 @visibleForTesting
 class AdminStat extends StatelessWidget {
-  const AdminStat({super.key, required this.label, required this.value});
+  const AdminStat({super.key, required this.label, required this.value, this.accent = false});
 
   final String label;
   final String value;
+  final bool accent;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: 150,
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpace.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              Text(label),
-            ],
-          ),
-        ),
-      ),
+      child: AppStatTile(label: label, value: value, accent: accent),
     );
   }
 }

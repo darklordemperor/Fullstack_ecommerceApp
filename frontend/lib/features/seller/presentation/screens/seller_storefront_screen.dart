@@ -764,10 +764,9 @@ class SellerStat extends StatelessWidget {
       width: 88,
       child: Column(
         children: [
-          Text(
+          AppGradientText(
             value,
             maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
           ),
           AppSpace.gapXs,

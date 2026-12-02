@@ -658,34 +658,30 @@ class CheckoutFooter extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        color: Theme.of(context).colorScheme.surface,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              '${context.l10n.total} ${total.asCurrency(moneyLocale(ref))}',
-              style: const TextStyle(fontWeight: FontWeight.w900),
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              key: AppWidgetKeys.checkoutPlaceOrderButton,
-              onPressed: total <= 0 || isSubmitting || !enabled ? null : onPlaceOrder,
-              child: isSubmitting
-                  ? const SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(
-                      context.l10n.placeOrderPay,
-                      textAlign: TextAlign.center,
-                    ),
-            ),
-          ],
-        ),
+    return AppActionBar(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppGradientText(
+            '${context.l10n.total} ${total.asCurrency(moneyLocale(ref))}',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            key: AppWidgetKeys.checkoutPlaceOrderButton,
+            onPressed: total <= 0 || isSubmitting || !enabled ? null : onPlaceOrder,
+            child: isSubmitting
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(
+                    context.l10n.placeOrderPay,
+                    textAlign: TextAlign.center,
+                  ),
+          ),
+        ],
       ),
     );
   }

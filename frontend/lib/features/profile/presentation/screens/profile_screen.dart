@@ -63,21 +63,26 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           Center(
             child: Stack(
               children: [
-                CircleAvatar(
-                  radius: 48,
-                  child: ClipOval(
-                    child: profileImage.isEmpty
-                        ? Center(
-                            child: Text(
-                              user.initials,
-                              style: const TextStyle(fontSize: 28),
+                AppBrandSurface(
+                  raised: true,
+                  borderRadius: AppRadius.brPill,
+                  padding: const EdgeInsets.all(AppSpace.xs),
+                  child: CircleAvatar(
+                    radius: 48,
+                    child: ClipOval(
+                      child: profileImage.isEmpty
+                          ? Center(
+                              child: Text(
+                                user.initials,
+                                style: const TextStyle(fontSize: 28),
+                              ),
+                            )
+                          : AppProductImage(
+                              image: profileImage,
+                              width: 96,
+                              height: 96,
                             ),
-                          )
-                        : AppProductImage(
-                            image: profileImage,
-                            width: 96,
-                            height: 96,
-                          ),
+                    ),
                   ),
                 ),
                 if (editing)
@@ -94,9 +99,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           AppSpace.gapMd,
           Center(
-            child: Text(
+            child: AppGradientText(
               user.fullName,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
             ),
           ),
           Center(child: Text(user.email)),

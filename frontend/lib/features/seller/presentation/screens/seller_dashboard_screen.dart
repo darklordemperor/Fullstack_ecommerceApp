@@ -130,6 +130,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                           SellerStatCard(
                             label: context.l10n.orders,
                             value: '${s['total_orders'] ?? 0}',
+                            accent: true,
                           ),
                           SellerStatCard(
                             label: context.l10n.revenue,
@@ -940,34 +941,23 @@ class SellerTabLabel extends StatelessWidget {
 
 @visibleForTesting
 class SellerStatCard extends StatelessWidget {
-  const SellerStatCard({super.key, required this.label, required this.value});
+  const SellerStatCard({
+    super.key,
+    required this.label,
+    required this.value,
+    this.accent = false,
+  });
 
   final String label;
   final String value;
+  final bool accent;
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-          child: Column(
-            children: [
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              AppSpace.gapXs,
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12),
-              ),
-            ],
-          ),
-        ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpace.xs),
+        child: AppStatTile(label: label, value: value, accent: accent, centered: true),
       ),
     );
   }

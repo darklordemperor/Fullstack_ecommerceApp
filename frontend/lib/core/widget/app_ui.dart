@@ -155,6 +155,112 @@ class AppGradientText extends StatelessWidget {
   }
 }
 
+/// A small label on the brand (or, when [accent], the accent) gradient, for
+/// statuses and categories.
+class AppGradientPill extends StatelessWidget {
+  const AppGradientPill({super.key, required this.label, this.accent = false});
+
+  final String label;
+  final bool accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBrandSurface(
+      accent: accent,
+      raised: true,
+      borderRadius: AppRadius.brPill,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.xs),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: context.visuals.onBrand,
+              fontWeight: FontWeight.w800,
+            ),
+      ),
+    );
+  }
+}
+
+/// A headline number with its label on a gradient tile, for dashboards.
+class AppStatTile extends StatelessWidget {
+  const AppStatTile({
+    super.key,
+    required this.label,
+    required this.value,
+    this.accent = false,
+    this.centered = false,
+  });
+
+  final String label;
+  final String value;
+  final bool accent;
+  final bool centered;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final onBrand = context.visuals.onBrand;
+    return AppBrandSurface(
+      accent: accent,
+      borderRadius: AppRadius.brLg,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.md),
+      child: Column(
+        crossAxisAlignment: centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+        children: [
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: onBrand,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          AppSpace.gapXs,
+          Text(
+            label,
+            textAlign: centered ? TextAlign.center : TextAlign.start,
+            style: theme.textTheme.bodySmall?.copyWith(color: onBrand),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The raised bar at the bottom of cart and checkout: a surface with rounded
+/// top corners and an upward shadow instead of a flat divider.
+class AppActionBar extends StatelessWidget {
+  const AppActionBar({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.md, AppSpace.lg, AppSpace.md),
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final shadow = context.visuals.cardShadow;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+        boxShadow: [
+          for (final layer in shadow)
+            BoxShadow(
+              color: layer.color,
+              blurRadius: layer.blurRadius,
+              offset: Offset(layer.offset.dx, -layer.offset.dy),
+            ),
+        ],
+      ),
+      child: SafeArea(top: false, child: Padding(padding: padding, child: child)),
+    );
+  }
+}
+
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
     super.key,

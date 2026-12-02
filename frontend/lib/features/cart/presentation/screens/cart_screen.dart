@@ -429,57 +429,49 @@ class CartFooter extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
-    return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Checkbox(
-                  value: allSelected,
-                  onChanged: (value) => onSelectAll(value ?? false),
-                ),
-                Expanded(
-                  child: Text(
-                    context.l10n.all,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ),
-                Flexible(
-                  child: Text(
-                    context.l10n.total,
-                    textAlign: TextAlign.end,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
-              ],
-            ),
-            Text(
-              money.format(selectedTotal),
-              textAlign: TextAlign.end,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.w900,
-                  ),
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              key: AppWidgetKeys.cartCheckoutButton,
-              onPressed: onCheckout,
-              child: Text(
-                '${context.l10n.checkout} ($selectedCount)',
-                textAlign: TextAlign.center,
+    return AppActionBar(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Checkbox(
+                value: allSelected,
+                onChanged: (value) => onSelectAll(value ?? false),
               ),
+              Expanded(
+                child: Text(
+                  context.l10n.all,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+              Flexible(
+                child: Text(
+                  context.l10n.total,
+                  textAlign: TextAlign.end,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            ],
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: AppGradientText(
+              money.format(selectedTotal),
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            key: AppWidgetKeys.cartCheckoutButton,
+            onPressed: onCheckout,
+            child: Text(
+              '${context.l10n.checkout} ($selectedCount)',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
       ),
     );
   }
