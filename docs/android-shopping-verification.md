@@ -271,9 +271,10 @@ snapshot, 4096 MB), with `JAVA_TOOL_OPTIONS` moving Java's socket directory:
   temporary directory, not committed. Settings ended at font scale 1.0 and IME
   setting 0; the fixture volumes and the task-started emulator were removed.
 
-Still without native evidence: image upload from the device, a non-zero shop
-shipping fee (fixture shops use the free default), address-book checkout,
-emailed codes, account deletion and unpaid-order pay-again/cancel.
+Still without native evidence at that point: image upload from the device, a
+non-zero shop shipping fee, address-book checkout, emailed codes, account
+deletion and unpaid-order pay-again/cancel. The shipping fee, address-book
+checkout and pay-again/cancel gained native evidence on 2026-12-02 (below).
 
 ### Remote CI at `562dfb8` — 2026-12-01
 
@@ -282,3 +283,53 @@ workflows, and all passed. The frontend run (`actions/runs/46593171420`) ran
 296 tests and, on the API 35 emulator, English auth and the Thai shopping
 journey at font scale 2.0, and uploaded the `android-shopping-evidence`
 artifact.
+
+## Address book, shipping fee, pay-again and cancel — 2026-12-02
+
+The Thai shopping journey (`integration_test/real_backend_shopping_test.dart`)
+now covers four flows that had no native evidence. Setup goes through the API;
+every customer action goes through the app:
+
+- **Shipping fee.** The seed seller gets a 40-baht shop fee for the run and its
+  profile is restored afterwards. Checkout quotes ฿40.00, and the paid order
+  carries `shipping_cost_satang` 4000 in a total of 262,000 satang.
+- **Address book.** A default entry is created through the API. In checkout
+  the customer adds a second address through the form (native keyboard) and
+  chooses it in the sheet. The paid order's `shipping_address` snapshot
+  names that entry, not the default. Registration's free-text address
+  appears as a third entry marked `needs_review`.
+- **Pay-again and cancel.** After signing in again, two buy-now orders are
+  created through the API without confirming the mock payment. In the app, Pay
+  again turns one paid and Cancel cancels the other; its reserved unit returns
+  to stock.
+
+The run found two app bugs, both fixed:
+
+| Bug | Fix |
+| --- | --- |
+| Scrolling checkout down to the order button unbuilt the "Deliver to" card, the only watcher of the auto-dispose `checkoutAddressSelectionProvider`, so the order went to the default address. | `CheckoutScreen` listens to the selection, so it lasts while the screen does. `test/checkout_shipping_test.dart` reproduces this at 200% text. The test failed before the fix. |
+| At 200% text the needs-review warning and its "Complete" button overflowed the narrow checkout card by 151 px. | The button sits on its own line under the warning. |
+
+Harness fixes followed:
+
+- `waitFor` described its finder before waiting. That printed the cached
+  elements, which were gone once a route had been pushed.
+- The third address in the sheet is scrolled into view at large text.
+- Logout first waits for notifications to clear.
+
+**Result.** The exact runner (`scripts/test-real-backend-android.sh`) ran
+against the rebuilt disposable fixture on a cold-booted API 36 Pixel 10 Pro XL
+emulator:
+
+- English authentication passed.
+- The Thai journey at font scale 2.0 passed, with every earlier step plus the
+  four flows above. It took 6 runs: the first 5 failed on the issues above.
+- Evidence was kept in a local temporary directory, not committed: logs,
+  `result.json` and 10 screenshots, including `address-form-keyboard`,
+  `checkout-address-shipping`, `unpaid-order` and `cancelled-order`.
+- Settings ended at font scale 1.0 and IME setting 0. The fixture and the
+  emulator were removed.
+
+Still without native evidence: image upload from the device, emailed codes,
+account deletion and a real Stripe payment sheet. Pay-again uses the mock
+provider, whose sheet is a no-op.

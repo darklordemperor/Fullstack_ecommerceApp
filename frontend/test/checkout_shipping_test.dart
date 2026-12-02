@@ -1,6 +1,7 @@
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/address/presentation/providers/address_provider.dart';
+import 'package:ecommerce_frontend/features/address/presentation/widgets/checkout_address_section.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/shipping_quote.dart';
@@ -70,6 +71,43 @@ void main() {
     expect(find.textContaining('1,000,039.99'), findsWidgets);
   });
 
+  testWidgets('the chosen address survives scrolling its card out of the list', (tester) async {
+    // A short phone at 200% text: placing the order scrolls the "Deliver to"
+    // card out of the lazy list, which unbuilds it.
+    tester.view.physicalSize = const Size(390, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pumpCheckout(tester, _ShippingRepositoryFake(4000), textScale: 2);
+
+    final card = find.byKey(AppWidgetKeys.checkoutAddressCard);
+    await revealInList(tester, find.descendant(of: card, matching: find.text('Change')));
+    await tester.tap(find.descendant(of: card, matching: find.text('Change')));
+    await tester.pumpAndSettle();
+    final legacy = find.byKey(AppWidgetKeys.checkoutAddressOption('addr-legacy'));
+    await tester.scrollUntilVisible(
+      legacy,
+      100,
+      scrollable: find.descendant(
+        of: find.byType(CheckoutAddressSheet),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(legacy);
+    await tester.pumpAndSettle();
+
+    // Scroll on toward the order summary until the list really drops the
+    // card: kept in the cache area it is only offstage, and still watching.
+    final builtCard = find.byKey(AppWidgetKeys.checkoutAddressCard, skipOffstage: false);
+    for (var drag = 0; drag < 40 && builtCard.evaluate().isNotEmpty; drag++) {
+      await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+      await tester.pumpAndSettle();
+    }
+    expect(builtCard, findsNothing, reason: 'the card must be unbuilt for this check to matter');
+    final container = ProviderScope.containerOf(tester.element(find.byType(CheckoutScreen)));
+    expect(container.read(checkoutAddressSelectionProvider), 'addr-legacy');
+  });
+
   testWidgets('checkout shows free shipping when no shop charges', (tester) async {
     await _pumpCheckout(tester, _ShippingRepositoryFake(0));
 
@@ -79,7 +117,11 @@ void main() {
   });
 }
 
-Future<void> _pumpCheckout(WidgetTester tester, ShippingRepository shipping) async {
+Future<void> _pumpCheckout(
+  WidgetTester tester,
+  ShippingRepository shipping, {
+  double textScale = 1,
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -89,11 +131,15 @@ Future<void> _pumpCheckout(WidgetTester tester, ShippingRepository shipping) asy
         addressRepositoryProvider.overrideWithValue(AddressRepositoryStub()),
         shippingRepositoryProvider.overrideWithValue(shipping),
       ],
-      child: const MaterialApp(
-        locale: Locale('en'),
+      child: MaterialApp(
+        locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: CheckoutScreen(),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        home: const CheckoutScreen(),
       ),
     ),
   );

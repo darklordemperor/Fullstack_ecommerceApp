@@ -44,6 +44,11 @@ class CheckoutScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The screen, not only the "Deliver to" card, keeps the chosen address:
+    // the lazy list unbuilds the card when the customer scrolls down to
+    // place the order, and the auto-dispose choice would fall back to the
+    // default address.
+    ref.listen(checkoutAddressSelectionProvider, (previous, next) {});
     ref.listen(checkoutFlowProvider, (previous, next) {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
         if (next.orderIds.isNotEmpty) {

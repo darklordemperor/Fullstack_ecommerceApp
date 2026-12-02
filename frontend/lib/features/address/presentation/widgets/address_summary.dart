@@ -71,10 +71,15 @@ class AddressSummary extends ConsumerWidget {
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
                 ),
               ),
-              if (onComplete != null)
-                TextButton(onPressed: onComplete, child: Text(l10n.addressComplete)),
             ],
           ),
+          // On its own line: beside the warning it overflowed narrow cards
+          // (checkout's "Deliver to") at large text.
+          if (onComplete != null)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(onPressed: onComplete, child: Text(l10n.addressComplete)),
+            ),
         ],
       ],
     );

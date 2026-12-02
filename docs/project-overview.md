@@ -621,6 +621,23 @@ take an optional `search` (at most 100 characters, else 400
 Native Android was not rerun: the change is admin-only and the native harness
 covers customer auth and shopping.
 
+### Native checkout extensions — 2026-12-02
+
+The Thai Android journey at font scale 2.0 now also covers:
+
+- adding an address from checkout and choosing it over the default;
+- a 40-baht shop shipping fee in the quote and the paid total;
+- pay-again and cancel of unpaid orders, with the cancelled unit returned to
+  stock.
+
+It found two checkout bugs, both now fixed. A chosen address was lost once its
+card scrolled out of the lazy list, so the order went to the default address;
+the screen now keeps the choice. The needs-review summary overflowed at 200%
+text. Results: `dart analyze` clean, gate 0 findings on the changed files,
+300 Flutter tests including a regression test for the lost address, the
+deterministic journey, and the native run on API 36. Details are in the
+[Android verification record](android-shopping-verification.md).
+
 ### Responsive UI verification
 
 The UI pass improves color contrast, touch targets, desktop product layout,

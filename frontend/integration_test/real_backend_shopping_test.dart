@@ -79,6 +79,40 @@ void main() {
       addTearDown(() async {
         await api.delete<Object?>('/products/$productId', options: seller);
       });
+      // A shop shipping fee puts delivery into every order total. The seed
+      // seller is shared, so its profile is restored afterwards.
+      final sellerProfile = apiPayload<Map<String, dynamic>>(
+        await api.get<Object?>('/seller/profile', options: seller),
+      );
+      Map<String, Object?> profileBody(int feeSatang, int freeMinSatang) => {
+            for (final field in const [
+              'description',
+              'logo_url',
+              'banner_url',
+              'location',
+              'shipping_policy',
+              'return_policy',
+            ])
+              field: sellerProfile[field] ?? '',
+            'shipping_fee_satang': feeSatang,
+            'free_shipping_min_satang': freeMinSatang,
+          };
+      const shippingFeeSatang = 4000;
+      await api.put<Object?>(
+        '/seller/profile',
+        data: profileBody(shippingFeeSatang, 0),
+        options: seller,
+      );
+      addTearDown(() async {
+        await api.put<Object?>(
+          '/seller/profile',
+          data: profileBody(
+            (sellerProfile['shipping_fee_satang'] as num?)?.toInt() ?? 0,
+            (sellerProfile['free_shipping_min_satang'] as num?)?.toInt() ?? 0,
+          ),
+          options: seller,
+        );
+      });
       await tester.pumpWidget(const ProviderScope(child: ShopApp()));
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
       await ShoppingTest.waitFor(
@@ -141,6 +175,21 @@ void main() {
         reason: 'registration should record the accepted privacy policy',
       );
       debugPrint('E2E: registration persisted with policy consent; native keyboard verified');
+      // A default address-book entry; checkout delivers elsewhere below.
+      await api.post<Object?>(
+        '/users/me/addresses',
+        data: {
+          'recipient_name': 'Android Home',
+          'phone': '0812345678',
+          'line1': '99 Sukhumvit Road',
+          'line2': '',
+          'subdistrict': 'Khlong Toei',
+          'district': 'Khlong Toei',
+          'province': 'Bangkok',
+          'postal_code': '10110',
+          'is_default': true,
+        },
+      );
 
       // The home feed and detail screen use the real product API.
       final card = find.byKey(AppWidgetKeys.productCard(productId));
@@ -167,6 +216,87 @@ void main() {
       await tester.tap(checkout);
       final placeOrder = find.byKey(AppWidgetKeys.checkoutPlaceOrderButton);
       await ShoppingTest.waitFor(tester, placeOrder);
+
+      // Add a second address from checkout and deliver there, not to the default.
+      final addressCard = find.byKey(AppWidgetKeys.checkoutAddressCard);
+      final changeAddress = find.descendant(
+        of: addressCard,
+        matching: find.widgetWithText(TextButton, text('Change', 'เปลี่ยน')),
+      );
+      await ShoppingTest.waitFor(
+        tester,
+        find.descendant(of: addressCard, matching: find.text('Android Home')),
+      );
+      await ShoppingTest.reveal(tester, changeAddress);
+      await tester.tap(changeAddress);
+      final addInSheet = find.byIcon(Icons.add_location_alt_outlined);
+      await ShoppingTest.waitFor(tester, addInSheet);
+      await tester.tap(addInSheet.last);
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.addressRecipientField));
+      for (final (field, value) in [
+        (AppWidgetKeys.addressRecipientField, 'Android Office'),
+        (AppWidgetKeys.addressPhoneField, '0898765432'),
+        (AppWidgetKeys.addressLine1Field, '1 Rama IV Road'),
+        (AppWidgetKeys.addressSubdistrictField, 'Lumphini'),
+        (AppWidgetKeys.addressDistrictField, 'Pathum Wan'),
+        (AppWidgetKeys.addressProvinceField, 'Bangkok'),
+        (AppWidgetKeys.addressPostalCodeField, '10330'),
+      ]) {
+        await ShoppingTest.fillKey(tester, field, value);
+      }
+      await ShoppingTest.waitUntil(
+        tester,
+        () => tester.view.viewInsets.bottom > 0,
+        'address form keyboard',
+      );
+      await ShoppingTest.screenshot(binding, 'address-form-keyboard');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      final saveAddress = find.byKey(AppWidgetKeys.addressSaveButton);
+      await ShoppingTest.reveal(tester, saveAddress);
+      await tester.tap(saveAddress);
+      await ShoppingTest.waitFor(tester, placeOrder);
+      final book = apiPayload<List<dynamic>>(await api.get<Object?>('/users/me/addresses'))
+          .map((item) => Map<String, dynamic>.from(item as Map))
+          .toList();
+      // Registration's free-text address became an entry to review; the
+      // default set through the API stays the default.
+      expect(
+        book.map((entry) => entry['recipient_name']),
+        unorderedEquals(['Android Journey', 'Android Home', 'Android Office']),
+      );
+      expect(
+        book.singleWhere((entry) => entry['recipient_name'] == 'Android Journey')['needs_review'],
+        isTrue,
+      );
+      expect(
+        book.singleWhere((entry) => entry['is_default'] == true)['recipient_name'],
+        'Android Home',
+      );
+      final office = book.singleWhere((entry) => entry['recipient_name'] == 'Android Office');
+      final officeId = office['id'] as String;
+      await ShoppingTest.reveal(tester, changeAddress);
+      await tester.tap(changeAddress);
+      final officeOption = find.byKey(AppWidgetKeys.checkoutAddressOption(officeId));
+      await ShoppingTest.waitFor(tester, officeOption);
+      // At large text the third entry starts below the sheet's visible part.
+      await tester.ensureVisible(officeOption);
+      await tester.pumpAndSettle();
+      await tester.tap(officeOption);
+      await ShoppingTest.waitFor(
+        tester,
+        find.descendant(of: addressCard, matching: find.text('Android Office')),
+      );
+      // The quote shows the shop's fee, not "free".
+      final shippingRow = find.byKey(AppWidgetKeys.checkoutShippingRow);
+      await ShoppingTest.reveal(tester, shippingRow);
+      await ShoppingTest.waitFor(
+        tester,
+        find.descendant(of: shippingRow, matching: find.textContaining('40')),
+      );
+      await ShoppingTest.screenshot(binding, 'checkout-address-shipping');
+      debugPrint('E2E: address added from checkout and chosen; shipping fee quoted');
+
       await ShoppingTest.fill(tester, text('Shop voucher', 'โค้ดร้านค้า'), 'INVALID');
       await ShoppingTest.waitUntil(
         tester,
@@ -232,8 +362,14 @@ void main() {
       final order = Map<String, dynamic>.from(orders.single as Map);
       expect(order['payment_status'], 'paid');
       expect(order['status'], 'paid');
-      expect(order['total_satang'], 258000);
+      expect(order['shipping_cost_satang'], shippingFeeSatang);
+      expect(order['total_satang'], 258000 + shippingFeeSatang);
+      final shipTo = Map<String, dynamic>.from(order['shipping_address'] as Map);
+      expect(shipTo['address_id'], officeId);
+      expect(shipTo['recipient_name'], 'Android Office');
+      expect(shipTo['postal_code'], '10330');
       final orderId = order['id'] as String;
+      await ShoppingTest.reveal(tester, find.byKey(AppWidgetKeys.orderShippingRow));
       await ShoppingTest.reveal(tester, find.byKey(AppWidgetKeys.orderLine(orderId, 0)));
       final detail = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/orders/$orderId'));
       final items = detail['items'] as List<dynamic>;
@@ -245,7 +381,10 @@ void main() {
       final cart = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/cart'));
       expect(cart['items'], anyOf(isNull, isEmpty));
       await ShoppingTest.screenshot(binding, 'paid-order');
-      debugPrint('E2E: one paid order, exact total/items, stock 1 and empty cart verified');
+      debugPrint(
+        'E2E: one paid order with shipping in the total, the chosen address snapshot, '
+        'exact items, stock 1 and empty cart verified',
+      );
 
       await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
       await ShoppingTest.waitFor(tester, find.text(text('My Orders', 'คำสั่งซื้อของฉัน')));
@@ -261,17 +400,44 @@ void main() {
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeProfileButton));
       await tester.tap(find.byKey(AppWidgetKeys.homeProfileButton));
       await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
-      await ShoppingTest.waitUntil(
-        tester,
-        () => find.byType(SnackBar).evaluate().isEmpty,
-        'checkout notification dismissal',
-      );
       await ShoppingTest.tapProfileLogout(tester);
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
       await tester.enterText(find.byKey(AppWidgetKeys.loginEmailField), email);
       await tester.enterText(find.byKey(AppWidgetKeys.loginPasswordField), 'abc12345');
       await tester.tap(find.byKey(AppWidgetKeys.loginSubmitButton));
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
+
+      // Two unpaid buy-now orders whose mock payment is never confirmed: the
+      // app pays one again and cancels the other.
+      final reloginToken = await storage.read(key: StorageKeys.token);
+      api.options.headers['Authorization'] = 'Bearer ${reloginToken!}';
+      await api.put<Object?>('/products/$productId', data: productBody(5), options: seller);
+      Future<String> unpaidOrder(String purpose) async {
+        final result = apiPayload<Map<String, dynamic>>(
+          await api.post<Object?>(
+            '/cart/buy-now',
+            data: {'product_id': productId, 'quantity': 1},
+            options: Options(headers: {'Idempotency-Key': 'android-$purpose-$runId'}),
+          ),
+        );
+        return (result['order_ids'] as List<dynamic>).single as String;
+      }
+
+      final payLaterId = await unpaidOrder('pay-again');
+      final cancelId = await unpaidOrder('cancel');
+      for (final id in [payLaterId, cancelId]) {
+        final unpaid = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/orders/$id'));
+        expect(unpaid['status'], 'pending_payment');
+        expect(unpaid['payment_status'], 'pending');
+        expect(unpaid['shipping_cost_satang'], shippingFeeSatang);
+      }
+      Future<int> stock() async => (apiPayload<Map<String, dynamic>>(
+            await api.get<Object?>('/products/$productId'),
+          )['stock'] as num)
+              .toInt();
+      final reservedStock = await stock();
+      String shortOf(String id) => '#${id.substring(id.length - 8)}';
+
       final material = MaterialLocalizations.of(
         tester.element(find.byKey(AppWidgetKeys.homeScreen)),
       );
@@ -281,6 +447,48 @@ void main() {
       await ShoppingTest.reveal(tester, history);
       await tester.tap(history);
       await ShoppingTest.waitFor(tester, find.text(shortId));
+
+      await ShoppingTest.openOrder(tester, shortOf(payLaterId));
+      final payAgain = find.byKey(AppWidgetKeys.orderPayAgainButton);
+      await ShoppingTest.waitFor(tester, payAgain);
+      await ShoppingTest.reveal(tester, payAgain);
+      await ShoppingTest.screenshot(binding, 'unpaid-order');
+      await tester.tap(payAgain);
+      await ShoppingTest.waitOrder(
+        tester,
+        api,
+        payLaterId,
+        (order) => order['payment_status'] == 'paid' && order['status'] == 'paid',
+        'paid after pay-again',
+      );
+      await ShoppingTest.waitUntil(tester, () => payAgain.evaluate().isEmpty, 'paid order');
+      expect(await stock(), reservedStock, reason: 'paying keeps the reserved unit sold');
+      await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+      await ShoppingTest.waitFor(tester, find.text(text('My Orders', 'คำสั่งซื้อของฉัน')));
+      debugPrint('E2E: pay-again paid the unpaid order through the app');
+
+      await ShoppingTest.openOrder(tester, shortOf(cancelId));
+      final cancelOrder = find.byKey(AppWidgetKeys.orderCancelButton);
+      await ShoppingTest.waitFor(tester, cancelOrder);
+      await ShoppingTest.reveal(tester, cancelOrder);
+      await tester.tap(cancelOrder);
+      final confirmCancel = find.byKey(AppWidgetKeys.orderCancelConfirmButton);
+      await ShoppingTest.waitFor(tester, confirmCancel);
+      await tester.tap(confirmCancel);
+      await ShoppingTest.waitOrder(
+        tester,
+        api,
+        cancelId,
+        (order) => order['status'] == 'cancelled',
+        'cancelled',
+      );
+      await ShoppingTest.waitUntil(tester, () => cancelOrder.evaluate().isEmpty, 'cancelled order');
+      expect(await stock(), reservedStock + 1, reason: 'cancelling releases the reserved unit');
+      await ShoppingTest.screenshot(binding, 'cancelled-order');
+      await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+      await ShoppingTest.waitFor(tester, find.text(text('My Orders', 'คำสั่งซื้อของฉัน')));
+      debugPrint('E2E: cancel released the unpaid order stock through the app');
+
       await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeProfileButton));
       expect(
@@ -303,7 +511,9 @@ abstract final class ShoppingTest {
   static Future<void> waitUntil(
     WidgetTester tester,
     bool Function() condition,
-    String description,
+    // Described only on timeout: a finder describes its last evaluation,
+    // whose elements may be gone once a route above them was pushed.
+    Object description,
   ) async {
     for (var attempt = 0; attempt < 400; attempt++) {
       await tester.pump(const Duration(milliseconds: 100));
@@ -322,12 +532,19 @@ abstract final class ShoppingTest {
   }
 
   static Future<void> waitFor(WidgetTester tester, Finder finder) =>
-      waitUntil(tester, () => finder.evaluate().isNotEmpty, finder.toString());
+      waitUntil(tester, () => finder.evaluate().isNotEmpty, finder);
 
   /// Logout sits below the account actions on the profile; its lazy list
   /// builds the button only once it is scrolled near.
   static Future<void> tapProfileLogout(WidgetTester tester) async {
     final logout = find.byKey(AppWidgetKeys.profileLogoutButton);
+    // Checkout, pay-again and cancel notifications sit over the bottom of
+    // the profile until they time out.
+    await waitUntil(
+      tester,
+      () => find.byType(SnackBar).evaluate().isEmpty,
+      'notification dismissal',
+    );
     await tester.scrollUntilVisible(
       logout,
       160,
@@ -353,6 +570,41 @@ abstract final class ShoppingTest {
     await tester.enterText(field, value);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  }
+
+  static Future<void> fillKey(WidgetTester tester, Key key, String value) async {
+    final field = find.byKey(key);
+    await reveal(tester, field);
+    await tester.enterText(field, value);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  }
+
+  /// Opens an order from My Orders by its short number.
+  static Future<void> openOrder(WidgetTester tester, String shortId) async {
+    final row = find.text(shortId);
+    await waitFor(tester, row);
+    await reveal(tester, row);
+    await tester.tap(row);
+    await waitFor(tester, find.byType(RefreshIndicator));
+  }
+
+  static Future<void> waitOrder(
+    WidgetTester tester,
+    Dio api,
+    String orderId,
+    bool Function(Map<String, dynamic> order) reached,
+    String description,
+  ) async {
+    for (var attempt = 0; attempt < 100; attempt++) {
+      await tester.pump(const Duration(milliseconds: 200));
+      final order = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/orders/$orderId'));
+      if (reached(order)) {
+        expect(tester.takeException(), isNull);
+        return;
+      }
+    }
+    fail('Order $orderId was never $description');
   }
 
   static Future<void> waitCartQuantity(WidgetTester tester, Dio api, int expected) async {

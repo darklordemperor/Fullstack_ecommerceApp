@@ -205,6 +205,11 @@ Redis limiter followed (unit, Redis and two-instance integration tests).
 Server-side admin search then passed Go unit and integration suites,
 golangci-lint, `dart analyze`, 299 Flutter tests, 59 Angular tests with build
 and e2e; native Android was not rerun (admin-only change).
+On 2026-12-02 the Thai Android journey gained address-book checkout, a shop
+shipping fee, pay-again and cancel. They passed natively after two checkout
+fixes: the chosen address no longer resets when its card scrolls away, and
+the needs-review address summary no longer overflows at 200% text.
+Flutter now has 300 tests.
 
 ## Git state and authorization
 
