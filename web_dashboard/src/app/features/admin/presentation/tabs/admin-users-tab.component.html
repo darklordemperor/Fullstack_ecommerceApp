@@ -9,6 +9,7 @@
       </p>
     </div>
     <select
+      aria-label="Filter users by status"
       [ngModel]="store.userFilter()"
       (ngModelChange)="store.setUserFilter($event)"
       class="h-11 rounded-2xl border border-line bg-subtle px-4 text-sm font-bold outline-none"

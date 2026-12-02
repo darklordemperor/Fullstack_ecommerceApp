@@ -1,7 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
-const apiBaseUrl =
-  process.env['PLAYWRIGHT_API_BASE_URL'] ?? 'http://127.0.0.1:18080/api/v1';
+const apiBaseUrl = process.env['PLAYWRIGHT_API_BASE_URL'] ?? 'http://127.0.0.1:18080/api/v1';
 const adminEmail = 'admin@example.com';
 const customerEmail = 'test@example.com';
 const password = 'abc12345';
@@ -28,10 +27,7 @@ async function adminToken(request: APIRequestContext): Promise<string> {
   return ((await response.json()) as LoginEnvelope).data.token;
 }
 
-async function customerFromApi(
-  request: APIRequestContext,
-  token: string,
-): Promise<UserRecord> {
+async function customerFromApi(request: APIRequestContext, token: string): Promise<UserRecord> {
   const response = await request.get(`${apiBaseUrl}/admin/users`, {
     headers: { Authorization: `Bearer ${token}` },
   });

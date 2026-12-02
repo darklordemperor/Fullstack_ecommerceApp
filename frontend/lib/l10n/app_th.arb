@@ -372,6 +372,7 @@
   "shipOrder": "จัดส่งคำสั่งซื้อ",
   "createProductTitle": "สร้างสินค้า",
   "editProduct": "แก้ไขสินค้า",
+  "editStorefront": "แก้ไขหน้าร้าน",
   "productName": "ชื่อสินค้า",
   "enterAProductName": "กรุณากรอกชื่อสินค้า",
   "describeTheProductInAtLeast": "กรุณาอธิบายสินค้าอย่างน้อย 10 ตัวอักษร",

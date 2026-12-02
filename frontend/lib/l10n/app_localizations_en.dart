@@ -1220,6 +1220,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editProduct => 'Edit Product';
 
   @override
+  String get editStorefront => 'Edit storefront';
+
+  @override
   String get productName => 'Product name';
 
   @override

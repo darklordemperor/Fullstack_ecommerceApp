@@ -1207,6 +1207,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get editProduct => 'แก้ไขสินค้า';
 
   @override
+  String get editStorefront => 'แก้ไขหน้าร้าน';
+
+  @override
   String get productName => 'ชื่อสินค้า';
 
   @override

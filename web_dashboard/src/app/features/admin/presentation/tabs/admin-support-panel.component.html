@@ -33,7 +33,11 @@
           }
         </div>
         <div class="mt-4 grid gap-2 sm:grid-cols-2">
-          <select #ticketStatus class="h-10 rounded-xl border border-line px-3 text-sm">
+          <select
+            aria-label="Ticket status"
+            #ticketStatus
+            class="h-10 rounded-xl border border-line px-3 text-sm"
+          >
             <option value="open" [selected]="ticket.status === 'open'">Open</option>
             <option value="in_progress" [selected]="ticket.status === 'in_progress'">
               In progress
@@ -41,7 +45,11 @@
             <option value="resolved" [selected]="ticket.status === 'resolved'">Resolved</option>
             <option value="closed" [selected]="ticket.status === 'closed'">Closed</option>
           </select>
-          <select #ticketPriority class="h-10 rounded-xl border border-line px-3 text-sm">
+          <select
+            aria-label="Ticket priority"
+            #ticketPriority
+            class="h-10 rounded-xl border border-line px-3 text-sm"
+          >
             <option value="low" [selected]="ticket.priority === 'low'">Low</option>
             <option value="normal" [selected]="ticket.priority === 'normal'">Normal</option>
             <option value="high" [selected]="ticket.priority === 'high'">High</option>
@@ -58,6 +66,7 @@
           Update status
         </button>
         <textarea
+          aria-label="Reply to customer"
           #ticketReply
           rows="2"
           placeholder="Reply to customer..."

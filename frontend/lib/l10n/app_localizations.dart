@@ -2325,6 +2325,12 @@ abstract class AppLocalizations {
   /// **'Edit Product'**
   String get editProduct;
 
+  /// No description provided for @editStorefront.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit storefront'**
+  String get editStorefront;
+
   /// No description provided for @productName.
   ///
   /// In en, this message translates to:

@@ -55,6 +55,7 @@
         </div>
         <div class="flex gap-2">
           <input
+            aria-label="Request or trace ID"
             [ngModel]="store.auditReference()"
             (ngModelChange)="store.auditReference.set($event)"
             placeholder="Request or trace ID"

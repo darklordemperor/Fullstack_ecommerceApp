@@ -419,6 +419,7 @@
   "shipOrder": "Ship order",
   "createProductTitle": "Create Product",
   "editProduct": "Edit Product",
+  "editStorefront": "Edit storefront",
   "productName": "Product name",
   "enterAProductName": "Enter a product name.",
   "describeTheProductInAtLeast": "Describe the product in at least 10 characters.",

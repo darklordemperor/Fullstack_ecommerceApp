@@ -59,7 +59,7 @@ class SellerDashboardScreen extends ConsumerWidget {
               icon: const Icon(Icons.refresh_rounded),
             ),
             IconButton(
-              tooltip: 'Edit storefront',
+              tooltip: context.l10n.editStorefront,
               onPressed: () => const SellerProfileEditorRoute().push<void>(context),
               icon: const Icon(Icons.storefront_outlined),
             ),
@@ -202,11 +202,14 @@ class SellerDashboardScreen extends ConsumerWidget {
                               trailing: Wrap(
                                 children: [
                                   IconButton(
+                                    tooltip: context.l10n.editProduct,
                                     icon: const Icon(Icons.edit),
                                     onPressed: () =>
                                         SellerProductFormRoute(id: items[i].id).push<void>(context),
                                   ),
                                   IconButton(
+                                    tooltip: context.l10n.delete,
+                                    color: Theme.of(context).colorScheme.error,
                                     icon: productMutation.isDeleting(items[i].id)
                                         ? const SizedBox.square(
                                             dimension: 20,
