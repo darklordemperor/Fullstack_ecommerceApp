@@ -383,3 +383,29 @@ from user updates) and passes after it.
 plus both email flows. This proves delivery through the SMTP adapter to a real
 SMTP server. A real provider (TLS, authentication, deliverability) is still
 unverified.
+
+## Profile photo upload and account deletion — 2026-12-02
+
+**Photo.** On the profile the journey taps Edit, then the camera button (now
+with a localized tooltip and a key). The app reads a 96x96 PNG the test wrote
+to the device and uploads it to `POST /users/me/profile-image`. The backend
+re-encodes it, stores it and serves it back as an image, and the avatar shows
+it. Photo access is real: the runner grants `READ_MEDIA_IMAGES` from a
+background retry once `flutter drive` has installed the app, and the test
+checks the grant. Only the Android photo picker is replaced, because it is
+native UI a Flutter test cannot tap.
+
+**Deletion.** Deleting the journey account is refused while its paid orders
+are open ("finish or cancel open orders"), and the account still answers.
+Then a fresh account with no orders signs in through the app and deletes
+itself. The app returns to login with "account deleted", and the old token
+and password both get 401.
+
+The run found an app bug, now fixed. The login screen showed an auth message
+only when the message changed while it was open. Signing out sets the message
+before the router opens a new login screen, so "account deleted" (or an
+expired session) never appeared. `test/login_message_test.dart` failed before
+the fix and passes after it.
+
+**Result:** at Pixel 7 geometry the full runner passed every step. Flutter has
+304 tests.

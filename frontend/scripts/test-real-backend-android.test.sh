@@ -69,6 +69,7 @@ for scenario in success auth-failure shopping-failure; do
   else
     require_line '-s emulator-5580 shell settings put system font_scale 2.0'
     require_line '-s emulator-5580 shell settings put secure show_ime_with_hard_keyboard 1'
+    require_line '-s emulator-5580 shell pm grant com.example.ecommerce_frontend android.permission.READ_MEDIA_IMAGES'
     require_line 'flutter drive -d emulator-5580 --driver=test_driver/shopping_driver.dart --target=integration_test/real_backend_shopping_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:18080/api/v1 --dart-define=E2E_DISPOSABLE=true --dart-define=E2E_LANGUAGE=th --dart-define=E2E_MAILBOX_URL=http://10.0.2.2:18025'
     test -s "$E2E_ARTIFACT_DIR/shopping.log"
   fi

@@ -10,6 +10,8 @@ abstract final class AppWidgetKeys {
   static const homeProfileButton = ValueKey<String>('home-profile-button');
   static const homeCartButton = ValueKey<String>('home-cart-button');
   static const profileLogoutButton = ValueKey<String>('profile-logout-button');
+  static const profileEditButton = ValueKey<String>('profile-edit-button');
+  static const profilePhotoButton = ValueKey<String>('profile-photo-button');
   static const profileChangePasswordButton = ValueKey<String>('profile-change-password-button');
   static const changePasswordCurrentField = ValueKey<String>('change-password-current-field');
   static const changePasswordNewField = ValueKey<String>('change-password-new-field');

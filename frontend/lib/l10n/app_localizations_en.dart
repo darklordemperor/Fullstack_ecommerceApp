@@ -744,6 +744,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePhoto => 'Profile photo';
 
   @override
+  String get changeProfilePhoto => 'Change profile photo';
+
+  @override
   String get gallery => 'Gallery';
 
   @override

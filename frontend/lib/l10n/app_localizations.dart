@@ -1401,6 +1401,12 @@ abstract class AppLocalizations {
   /// **'Profile photo'**
   String get profilePhoto;
 
+  /// No description provided for @changeProfilePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile photo'**
+  String get changeProfilePhoto;
+
   /// No description provided for @gallery.
   ///
   /// In en, this message translates to:

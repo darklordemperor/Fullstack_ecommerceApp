@@ -1,9 +1,14 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/constants/api_constants.dart';
+import 'package:ecommerce_frontend/core/media/media_url.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/storage/session_token_datasource.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/checkout/presentation/providers/checkout_flow_provider.dart';
 import 'package:ecommerce_frontend/features/privacy/domain/entities/consent_state.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/profile_screen.dart';
@@ -12,7 +17,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -219,6 +226,53 @@ void main() {
       final verified = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/users/me'));
       expect(verified['email_verified'], isTrue);
       await ShoppingTest.screenshot(binding, 'email-verified');
+
+      // Upload a profile photo from a PNG file on the device. Photo access
+      // is real (granted by the runner); only the system picker, native UI
+      // the test cannot tap, hands back that file.
+      expect(
+        await Permission.photos.status.isGranted,
+        isTrue,
+        reason: 'the runner grants READ_MEDIA_IMAGES before the journey',
+      );
+      final photo = await ShoppingTest.devicePhoto();
+      ImagePickerPlatform.instance = DevicePhotoPicker(photo.path);
+      final editProfile = find.byKey(AppWidgetKeys.profileEditButton);
+      await ShoppingTest.reveal(tester, editProfile);
+      await tester.tap(editProfile);
+      final photoButton = find.byKey(AppWidgetKeys.profilePhotoButton);
+      await tester.scrollUntilVisible(
+        photoButton,
+        -160,
+        scrollable: find
+            .descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable))
+            .first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(photoButton);
+      String? storedPhoto;
+      await ShoppingTest.waitApi(
+        tester,
+        () async {
+          final me = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/users/me'));
+          storedPhoto = me['profile_image'] as String?;
+          return storedPhoto?.isNotEmpty ?? false;
+        },
+        'profile photo stored',
+      );
+      final served = await api.get<List<int>>(
+        resolveMediaUrl(storedPhoto ?? ''),
+        options: Options(responseType: ResponseType.bytes),
+      );
+      expect(served.statusCode, 200);
+      expect(served.headers.value('content-type'), startsWith('image/'));
+      expect(served.data, isNotEmpty, reason: 'the stored photo is served back');
+      await ShoppingTest.waitFor(
+        tester,
+        find.descendant(of: find.byType(ProfileScreen), matching: find.byType(AppProductImage)),
+      );
+      await ShoppingTest.screenshot(binding, 'profile-photo');
+      debugPrint('E2E: profile photo uploaded from a device file, stored and served');
       await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
       debugPrint('E2E: email verified with the code mailed over SMTP');
@@ -566,11 +620,81 @@ void main() {
       );
       await tester.tap(find.byKey(AppWidgetKeys.homeProfileButton));
       await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
+
+      // Paid orders that have not shipped are open: deleting is refused and
+      // the account stays.
+      await ShoppingTest.deleteAccountFromProfile(tester, newPassword);
+      await ShoppingTest.waitFor(
+        tester,
+        find.text(
+          text(
+            'Finish or cancel open orders and refund requests first.',
+            'กรุณาจัดการคำสั่งซื้อและคำขอคืนเงินที่ยังค้างอยู่ก่อน',
+          ),
+        ),
+      );
+      expect((await api.get<Object?>('/users/me')).statusCode, 200);
+      await ShoppingTest.screenshot(binding, 'delete-account-refused');
+      await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+      await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
+      debugPrint('E2E: account deletion refused while orders are open');
+
       await ShoppingTest.tapProfileLogout(tester);
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
       expect(await storage.read(key: StorageKeys.token), isNull);
       expect(tester.takeException(), isNull);
       debugPrint('E2E: order history navigation and new-account login/logout passed');
+
+      // A customer with no open orders deletes the account from the app:
+      // the session ends and its token and password stop working.
+      final leaverEmail = 'android-leaver$runId@example.com';
+      final public = Dio(BaseOptions(baseUrl: ApiConstants.baseUrl));
+      addTearDown(public.close);
+      await public.post<Object?>(
+        '/auth/register',
+        data: {
+          'name': 'Android',
+          'lastname': 'Leaver',
+          'age': 30,
+          'gender': 'Other',
+          'email': leaverEmail,
+          'address': '1 Leaver Road Bangkok',
+          'password': 'abc12345',
+          'confirm_password': 'abc12345',
+          'accept_privacy_policy': true,
+          'privacy_policy_version': privacyPolicyVersion,
+        },
+      );
+      await tester.enterText(find.byKey(AppWidgetKeys.loginEmailField), leaverEmail);
+      await tester.enterText(find.byKey(AppWidgetKeys.loginPasswordField), 'abc12345');
+      await tester.tap(find.byKey(AppWidgetKeys.loginSubmitButton));
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
+      final leaverToken = await storage.read(key: StorageKeys.token);
+      expect(leaverToken, isNotNull);
+      await tester.tap(find.byKey(AppWidgetKeys.homeProfileButton));
+      await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
+      await ShoppingTest.deleteAccountFromProfile(tester, 'abc12345');
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
+      final deleted = find.text(text('Your account was deleted.', 'ลบบัญชีของคุณแล้ว'));
+      await ShoppingTest.waitFor(tester, deleted);
+      await ShoppingTest.screenshot(binding, 'account-deleted');
+      expect(await storage.read(key: StorageKeys.token), isNull);
+      final oldToken = await public.get<Object?>(
+        '/users/me',
+        options: Options(
+          headers: {'Authorization': 'Bearer $leaverToken'},
+          validateStatus: (_) => true,
+        ),
+      );
+      expect(oldToken.statusCode, 401, reason: 'a deleted account rejects its tokens');
+      final oldLogin = await public.post<Object?>(
+        '/auth/login',
+        data: {'email': leaverEmail, 'password': 'abc12345'},
+        options: Options(validateStatus: (_) => true),
+      );
+      expect(oldLogin.statusCode, 401, reason: 'a deleted account cannot sign in');
+      expect(tester.takeException(), isNull);
+      debugPrint('E2E: account deleted from the app; its token and password are refused');
     },
     tags: ['integration', 'real-backend'],
   );
@@ -629,6 +753,67 @@ abstract final class ShoppingTest {
     await tester.scrollUntilVisible(finder, 160, scrollable: find.byType(Scrollable).first);
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
+  }
+
+  /// Opens Delete account from the profile, confirms with [password] and
+  /// submits.
+  static Future<void> deleteAccountFromProfile(WidgetTester tester, String password) async {
+    final open = find.byKey(AppWidgetKeys.profileDeleteAccountButton);
+    await tester.scrollUntilVisible(
+      open,
+      160,
+      scrollable:
+          find.descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable)).first,
+    );
+    await waitUntil(
+      tester,
+      () => find.byType(SnackBar).evaluate().isEmpty,
+      'notification dismissal',
+    );
+    await tester.ensureVisible(open);
+    await tester.pumpAndSettle();
+    await tester.tap(open);
+    await waitFor(tester, find.byKey(AppWidgetKeys.deleteAccountPasswordField));
+    await fillKey(tester, AppWidgetKeys.deleteAccountPasswordField, password);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    final confirm = find.byKey(AppWidgetKeys.deleteAccountConfirmCheckbox);
+    await reveal(tester, confirm);
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    final submit = find.byKey(AppWidgetKeys.deleteAccountSubmitButton);
+    await reveal(tester, submit);
+    await tester.tap(submit);
+  }
+
+  /// Polls the API through [check] until it holds.
+  static Future<void> waitApi(
+    WidgetTester tester,
+    Future<bool> Function() check,
+    String description,
+  ) async {
+    for (var attempt = 0; attempt < 100; attempt++) {
+      await tester.pump(const Duration(milliseconds: 200));
+      if (await check()) {
+        expect(tester.takeException(), isNull);
+        return;
+      }
+    }
+    fail('Timed out waiting for $description');
+  }
+
+  /// A 96x96 PNG written to the app's temp directory on the device.
+  static Future<File> devicePhoto() async {
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder)
+      ..drawRect(const Rect.fromLTWH(0, 0, 96, 96), Paint()..color = const Color(0xFFB9382D))
+      ..drawCircle(const Offset(48, 48), 30, Paint()..color = const Color(0xFF007878));
+    final image = await recorder.endRecording().toImage(96, 96);
+    final png = await image.toByteData(format: ui.ImageByteFormat.png);
+    if (png == null) fail('could not encode the test photo');
+    final file = File('${Directory.systemTemp.path}/android-journey-photo.png');
+    await file.writeAsBytes(png.buffer.asUint8List(), flush: true);
+    return file;
   }
 
   /// The newest 6-digit code mailed to [to] under [subject], read from the
@@ -757,4 +942,19 @@ abstract final class ShoppingTest {
   static Future<void> screenshot(IntegrationTestWidgetsFlutterBinding binding, String name) async {
     await binding.takeScreenshot(name);
   }
+}
+
+/// Stands in for the system photo picker (native UI the test cannot tap) and
+/// returns a real file from the device.
+class DevicePhotoPicker extends ImagePickerPlatform {
+  DevicePhotoPicker(this.path);
+
+  final String path;
+
+  @override
+  Future<XFile?> getImageFromSource({
+    required ImageSource source,
+    ImagePickerOptions options = const ImagePickerOptions(),
+  }) async =>
+      XFile(path, name: 'android-journey-photo.png', mimeType: 'image/png');
 }

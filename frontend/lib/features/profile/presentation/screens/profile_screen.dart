@@ -90,6 +90,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     right: 0,
                     bottom: 0,
                     child: IconButton.filled(
+                      key: AppWidgetKeys.profilePhotoButton,
+                      tooltip: context.l10n.changeProfilePhoto,
                       icon: const Icon(Icons.photo_camera_outlined),
                       onPressed: pickProfileImage,
                     ),
@@ -231,6 +233,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             AppSpace.gapLg,
             ElevatedButton(
+              key: AppWidgetKeys.profileEditButton,
               onPressed: () => setState(() => editing = true),
               child: Text(context.l10n.editProfile),
             ),

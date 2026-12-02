@@ -736,6 +736,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get profilePhoto => 'รูปโปรไฟล์';
 
   @override
+  String get changeProfilePhoto => 'เปลี่ยนรูปโปรไฟล์';
+
+  @override
   String get gallery => 'แกลเลอรี';
 
   @override

@@ -25,6 +25,14 @@ cleanup() {
   trap - EXIT
   # Preserve the failing test's status while attempting every cleanup operation.
   set +e
+  if [[ -n "${grant_pid:-}" ]]; then
+    # Let a grant in progress finish (up to 2 s), then stop retrying.
+    for _ in $(seq 1 20); do
+      kill -0 "$grant_pid" 2> /dev/null || break
+      sleep 0.1
+    done
+    kill "$grant_pid" 2> /dev/null
+  fi
   adb -s "$device" logcat -d > "$E2E_ARTIFACT_DIR/logcat.txt" 2>&1
   restore_setting system font_scale "$saved_font_scale"
   restore_setting secure show_ime_with_hard_keyboard "$saved_ime_setting"
@@ -40,6 +48,22 @@ flutter test -d "$device" integration_test/real_backend_auth_test.dart \
 
 adb -s "$device" shell settings put system font_scale 2.0
 adb -s "$device" shell settings put secure show_ime_with_hard_keyboard 1
+# The journey uploads a profile photo. The system permission dialog is
+# native UI the Flutter test cannot tap, so grant photo access instead. The
+# auth run uninstalled the app and flutter drive installs it afresh, so keep
+# trying until the package exists (the test checks the grant before use).
+grant_photo_access() {
+  for _ in $(seq 1 300); do
+    if adb -s "$device" shell pm grant com.example.ecommerce_frontend \
+      android.permission.READ_MEDIA_IMAGES > /dev/null 2>&1; then
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+grant_photo_access &
+grant_pid=$!
 flutter drive -d "$device" \
   --driver=test_driver/shopping_driver.dart \
   --target=integration_test/real_backend_shopping_test.dart \
