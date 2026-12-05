@@ -139,6 +139,10 @@ From `frontend/`: `dart analyze`, `flutter test --exclude-tags integration`,
 
 From `web_dashboard/`: `npm run check:architecture`, `npm run check:types`,
 `npm run test:coverage`, `npm run build`, `npm run e2e:ci`.
+`npm run screens` rebuilds the UI screenshot catalogue (PNGs and PDF in
+`test-results/screens`) on its own disposable stack (API port 18081, separate
+from the 18080 E2E fixture). A new Flutter page needs an entry in
+`tools/screens-catalogue.mjs`; `npm run test:tools` enforces it.
 
 [The project guide](docs/project-overview.md#verification-and-current-results)
 has the opt-in real-backend commands and the locally verified results.

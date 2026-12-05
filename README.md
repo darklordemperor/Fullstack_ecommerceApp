@@ -139,6 +139,27 @@ and a cart. It runs once: restarts skip it while the demo seller has products.
 Use a fresh `MONGO_DB` to try it on a machine that already has data; see
 `backend/internal/app/demo_catalog.go`.
 
+### UI screenshot catalogue
+
+One command rebuilds screenshots of every Flutter page (guest, customer,
+Thai, seller, admin) and the Angular dashboard, plus a PDF of them:
+
+~~~powershell
+cd web_dashboard
+npm run screens
+~~~
+
+It needs Docker, Flutter and the dashboard's Playwright browsers
+(`npx playwright install chromium`). It starts the disposable seeded stack in
+`testdata/docker-compose.screens.yml` (API on port 18081), builds the Flutter
+web app into `frontend/build/web-screens` and serves it on 18082, reuses or
+starts the dashboard on 14200, then removes the stack. Output goes to
+`web_dashboard/test-results/screens` (or `SCREENS_OUT_DIR`): one PNG per
+screen, `manifest.json` and `catalogue.pdf`. `-- --keep` leaves the stack up;
+`-- --skip-flutter-build` reuses the last web build. The exit code is non-zero
+when a screen fails. The screen list is `web_dashboard/tools/screens-catalogue.mjs`;
+`npm run test:tools` fails when a Flutter route has no screenshot there.
+
 ## Payments and recovery
 
 Checkout transactionally reserves stock and creates pending seller-grouped
