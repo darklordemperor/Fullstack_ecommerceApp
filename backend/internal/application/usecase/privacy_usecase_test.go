@@ -75,14 +75,14 @@ func TestUpdateConsents(t *testing.T) {
 		},
 		{
 			name:          "opt in to marketing",
-			start:         registrationConsents(false, time.Now()),
+			start:         model.RegistrationConsents(false, time.Now()),
 			req:           model.UpdateConsentsRequest{Marketing: &yes},
 			wantAccepted:  true,
 			wantMarketing: true,
 		},
 		{
 			name:         "withdraw marketing",
-			start:        registrationConsents(true, time.Now()),
+			start:        model.RegistrationConsents(true, time.Now()),
 			req:          model.UpdateConsentsRequest{Marketing: &no},
 			wantAccepted: true,
 		},
@@ -133,7 +133,7 @@ func TestExportCollectsPersonalData(t *testing.T) {
 	user := &model.User{
 		ID: model.NewID(), Email: "ada@example.com", Password: "hash",
 		Addresses: []model.Address{{ID: model.NewID(), RecipientName: "Ada", Phone: "0812345678", Line1: "1"}},
-		Consents:  registrationConsents(true, time.Now()),
+		Consents:  model.RegistrationConsents(true, time.Now()),
 	}
 	sellerID := model.NewID()
 	followedAt := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)

@@ -94,7 +94,7 @@ func (u *AuthUsecase) Register(ctx context.Context, req model.RegisterRequest) (
 		Role:         []string{"customer"},
 	}
 	now := time.Now().UTC()
-	user.Consents = registrationConsents(req.MarketingOptIn, now)
+	user.Consents = model.RegistrationConsents(req.MarketingOptIn, now)
 	// The registration address seeds the address book. It is free text, so
 	// the entry needs review until the customer adds a phone and location.
 	if user.Address != "" {

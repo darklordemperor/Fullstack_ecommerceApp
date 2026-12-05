@@ -7,6 +7,7 @@ import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/address/presentation/providers/address_provider.dart';
 import 'package:ecommerce_frontend/features/address/presentation/widgets/checkout_address_section.dart';
@@ -386,40 +387,15 @@ class CheckoutLineTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: AppProductImage(image: image, width: 64, height: 64),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(name, maxLines: 2, overflow: TextOverflow.ellipsis),
-                    Text(
-                      [
-                        sellerName.isEmpty ? context.l10n.seller : sellerName,
-                        if (variantName.isNotEmpty) variantName,
-                      ].join(' • '),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(price.asCurrency(moneyLocale(ref))),
-          Text('x$quantity'),
-        ],
-      ),
+    return AppLineItemTile(
+      image: image,
+      name: name,
+      meta: [
+        if (sellerName.isEmpty) context.l10n.seller else sellerName,
+        if (variantName.isNotEmpty) variantName,
+      ].join(' • '),
+      price: price.asCurrency(moneyLocale(ref)),
+      quantity: quantity,
     );
   }
 }
@@ -663,9 +639,9 @@ class CheckoutFooter extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppGradientText(
-            '${context.l10n.total} ${total.asCurrency(moneyLocale(ref))}',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+          AppTotalRow(
+            label: context.l10n.total,
+            amount: total.asCurrency(moneyLocale(ref)),
           ),
           const SizedBox(height: 12),
           FilledButton(

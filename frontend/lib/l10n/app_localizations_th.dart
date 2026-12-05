@@ -685,9 +685,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get banUser => 'แบนผู้ใช้';
 
   @override
-  String get items => 'รายการ';
-
-  @override
   String get tryAnotherSearchOrPullDown => 'ลองค้นหาคำอื่นหรือดึงลงเพื่อรีเฟรช';
 
   @override
@@ -1424,6 +1421,32 @@ class AppLocalizationsTh extends AppLocalizations {
   String get anyPrice => 'ทุกช่วงราคา';
 
   @override
+  String get sortLabel => 'เรียงตาม';
+
+  @override
+  String get sortPriceLowToHigh => 'ราคา: ต่ำไปสูง';
+
+  @override
+  String get sortPriceHighToLow => 'ราคา: สูงไปต่ำ';
+
+  @override
+  String get priceUnder1000 => 'ต่ำกว่า ฿1,000';
+
+  @override
+  String get priceOver5000 => 'มากกว่า ฿5,000';
+
+  @override
+  String get previousPage => 'หน้าก่อนหน้า';
+
+  @override
+  String get nextPage => 'หน้าถัดไป';
+
+  @override
+  String catalogPageSummary(int page, int totalPages, int total) {
+    return 'หน้า $page จาก $totalPages • สินค้า $total รายการ';
+  }
+
+  @override
   String get submitRequest => 'ส่งคำขอ';
 
   @override
@@ -1501,4 +1524,81 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get loadMoreFailed => 'โหลดเพิ่มไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
+
+  @override
+  String itemCount(int count) {
+    return '$count รายการ';
+  }
+
+  @override
+  String unitsSoldCount(int count) {
+    return 'ขายแล้ว $count ชิ้น';
+  }
+
+  @override
+  String orderCount(int count) {
+    return '$count คำสั่งซื้อ';
+  }
+
+  @override
+  String savedCount(int count) {
+    return 'บันทึกแล้ว $count';
+  }
+
+  @override
+  String viewCount(int count) {
+    return 'เข้าชม $count ครั้ง';
+  }
+
+  @override
+  String stockCount(int count) {
+    return 'คงเหลือ $count';
+  }
+
+  @override
+  String lineQuantity(int count) {
+    return '× $count';
+  }
+
+  @override
+  String get outOfStock => 'สินค้าหมด';
+
+  @override
+  String get outOfStockHint =>
+      'สินค้านี้หมดชั่วคราว กลับมาดูใหม่ภายหลังหรือเลือกดูสินค้าที่คล้ายกัน';
+
+  @override
+  String get loadingContent => 'กำลังโหลด';
+
+  @override
+  String get analytics => 'วิเคราะห์';
+
+  @override
+  String get revenue30Days => 'รายได้ 30 วัน';
+
+  @override
+  String get paidOrders => 'คำสั่งซื้อที่ชำระแล้ว';
+
+  @override
+  String get unitsSold => 'จำนวนที่ขายได้';
+
+  @override
+  String get averageOrder => 'ยอดเฉลี่ยต่อคำสั่งซื้อ';
+
+  @override
+  String get lowStock => 'สินค้าใกล้หมด';
+
+  @override
+  String get topProducts => 'สินค้าขายดี';
+
+  @override
+  String get dailyPerformance => 'ผลงานรายวัน';
+
+  @override
+  String get promotionDiscount => 'ส่วนลดโปรโมชัน';
+
+  @override
+  String promotionWithCode(String code) {
+    return 'โปรโมชัน ($code)';
+  }
 }

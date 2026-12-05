@@ -7,6 +7,7 @@ import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
@@ -64,7 +65,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             ),
       body: ResponsiveCenter(
         child: cart.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const AppSkeletonList(rows: 4),
           error: (e, _) => AppErrorState(
             message: friendlyError(e),
             onRetry: () => ref.invalidate(cartProvider),

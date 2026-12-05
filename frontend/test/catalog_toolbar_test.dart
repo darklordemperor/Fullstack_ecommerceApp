@@ -32,4 +32,61 @@ void main() {
     expect(find.text('Newest'), findsOneWidget);
     expect(find.text('Any price'), findsOneWidget);
   });
+
+  testWidgets('catalog filters and paging are fully translated in Thai', (tester) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          locale: const Locale('th'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            body: Column(
+              children: [
+                CatalogToolbar(),
+                CatalogPagination(
+                  page: 1,
+                  totalPages: 2,
+                  total: 30,
+                  hasPrevious: false,
+                  hasNext: true,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Sort'), findsNothing);
+    expect(find.text('Price'), findsNothing);
+    expect(find.text('ราคา'), findsOneWidget);
+    expect(find.byTooltip('Previous page'), findsNothing);
+    expect(find.byTooltip('Next page'), findsNothing);
+    expect(find.textContaining('Page 1 of 2'), findsNothing);
+    expect(find.text('หน้า 1 จาก 2 • สินค้า 30 รายการ'), findsOneWidget);
+
+    await tester.tap(find.text('ใหม่ล่าสุด'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('low to high'), findsNothing);
+    expect(find.textContaining('high to low'), findsNothing);
+    await tester.tapAt(Offset.zero);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('ทุกช่วงราคา'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Under'), findsNothing);
+    expect(find.textContaining('Over'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

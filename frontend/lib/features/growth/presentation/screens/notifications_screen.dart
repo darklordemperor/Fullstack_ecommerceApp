@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
+import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:flutter/material.dart';
@@ -37,7 +38,7 @@ class NotificationsScreen extends ConsumerWidget {
         child: RefreshIndicator(
           onRefresh: () => ref.refresh(notificationsProvider.future),
           child: notifications.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const AppSkeletonList(),
             error: (error, _) => AppErrorState(
               message: friendlyError(error),
               onRetry: () => ref.invalidate(notificationsProvider),

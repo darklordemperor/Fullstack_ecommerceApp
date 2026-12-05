@@ -461,3 +461,40 @@ that reached it, so it is recorded as a flake on the slower local software
 renderer, to watch on CI.
 CI rendering now differs from production; Impeller on devices is covered
 by the local hardware-accelerated runs.
+
+## UI detail batch — 2026-12-02
+
+A throwaway screenshot tour (seeded customer and seller, generated product
+photos) captured 37 customer and seller screens at Pixel 7 geometry. From
+its audit these were fixed:
+
+- Counts use ICU plurals in EN/TH (`itemCount`, `unitsSoldCount`,
+  `orderCount`, `savedCount`, `viewCount`); "1 items" and "1 units sold" are
+  gone. The seller analytics tab and the order discount rows were still
+  English-only and are now in the ARB files.
+- The seller dashboard's add-product button shows only on the Products tab;
+  it covered the last row of every other tab.
+- Checkout and order lines share `AppLineItemTile` (price and `× quantity` on
+  one row), and both totals use `AppTotalRow`, which wraps the amount under
+  the label at large text.
+- A sold-out product shows an "Out of stock" badge on its photo, an
+  explanation instead of the quantity picker, and no zero saved/view chips.
+- `AppOrderStatusBadge` styles order status the same in the customer, seller
+  and admin lists: awaiting payment on the brand gradient, open orders on the
+  accent gradient, closed ones as an outline. Seller orders show their number.
+  A ledger movement of 0 is no longer red.
+- Skeleton placeholders (`AppSkeletonList`, `AppSkeletonProductGrid`,
+  `AppSkeletonDetail`, one "Loading" semantics node, still with reduced
+  motion) replace spinners on home, product, cart, orders, order detail,
+  wishlist, notifications and the seller tabs.
+- The product photo flies from the catalog, storefront and wishlist grids into
+  the product page (one Hero per product per screen; rails that repeat a
+  product leave it off). Product pages gained a cart button. Cart and bell
+  counts pop in through `AppCountBadge`, which hides at 0. Adding to the cart
+  gives a light haptic.
+
+**Result:** `dart analyze` clean, the gate reports 0 findings on the changed
+files, 322 Flutter tests (7 new in `test/ui_detail_test.dart`), the
+deterministic journey, and the native runner (English auth, Thai shopping
+at font scale 2.0) passed on the local API 36 emulator. Hero flights, haptics
+and skeleton motion were not checked by eye on a device.

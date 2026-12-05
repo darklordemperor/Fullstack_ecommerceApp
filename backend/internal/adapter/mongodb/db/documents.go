@@ -499,7 +499,11 @@ func registerDocumentCodecs(registry *bson.Registry) {
 	}, func(value paymentWebhookEventDocument) model.PaymentWebhookEvent {
 		return model.PaymentWebhookEvent(value)
 	})
-	registerDocumentCodec(registry, func(value model.Order) orderDocument { return orderDocument(value) }, func(value orderDocument) model.Order { return model.Order(value) })
+	registerDocumentCodec(registry, func(value model.Order) orderDocument { return orderDocument(value) }, func(value orderDocument) model.Order {
+		order := model.Order(value)
+		order.CouponApplications = nonNilCouponApplications(order.CouponApplications)
+		return order
+	})
 	registerDocumentCodec(registry, func(value model.WishlistEntry) wishlistEntryDocument { return wishlistEntryDocument(value) }, func(value wishlistEntryDocument) model.WishlistEntry { return model.WishlistEntry(value) })
 	registerDocumentCodec(registry, func(value model.RecentlyViewedEntry) recentlyViewedEntryDocument {
 		return recentlyViewedEntryDocument(value)
@@ -526,13 +530,27 @@ func registerDocumentCodecs(registry *bson.Registry) {
 	}, func(value sellerFollowRewardDocument) model.SellerFollowReward {
 		return model.SellerFollowReward(value)
 	})
-	registerDocumentCodec(registry, func(value model.AdminOrderRow) adminOrderRowDocument { return adminOrderRowDocument(value) }, func(value adminOrderRowDocument) model.AdminOrderRow { return model.AdminOrderRow(value) })
+	registerDocumentCodec(registry, func(value model.AdminOrderRow) adminOrderRowDocument { return adminOrderRowDocument(value) }, func(value adminOrderRowDocument) model.AdminOrderRow {
+		row := model.AdminOrderRow(value)
+		row.CouponApplications = nonNilCouponApplications(row.CouponApplications)
+		return row
+	})
 	registerDocumentCodec(registry, func(value model.AdminCouponRedemption) adminCouponRedemptionDocument {
 		return adminCouponRedemptionDocument(value)
 	}, func(value adminCouponRedemptionDocument) model.AdminCouponRedemption {
 		return model.AdminCouponRedemption(value)
 	})
 	registerDocumentCodec(registry, func(value model.AdminAuditLog) adminAuditLogDocument { return adminAuditLogDocument(value) }, func(value adminAuditLogDocument) model.AdminAuditLog { return model.AdminAuditLog(value) })
+}
+
+// nonNilCouponApplications keeps the API's coupon_applications an array.
+// Orders without coupons store no field (omitempty), which decodes to nil
+// and would otherwise be served as JSON null.
+func nonNilCouponApplications(applications []model.OrderCouponApplication) []model.OrderCouponApplication {
+	if applications == nil {
+		return []model.OrderCouponApplication{}
+	}
+	return applications
 }
 
 func registerDocumentCodec[Domain, Document any](

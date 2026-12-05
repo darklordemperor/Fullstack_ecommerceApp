@@ -2,6 +2,7 @@ import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -16,6 +17,7 @@ class ProductCard extends StatelessWidget {
     required this.sellerName,
     required this.onTap,
     this.onSellerTap,
+    this.heroImage = false,
   });
 
   final String productId;
@@ -26,6 +28,10 @@ class ProductCard extends StatelessWidget {
   final String sellerName;
   final VoidCallback onTap;
   final VoidCallback? onSellerTap;
+
+  /// Flies the image into the product page. Only one card per screen may
+  /// show a product, so rails that repeat the main list leave this off.
+  final bool heroImage;
 
   @override
   Widget build(BuildContext context) {
@@ -43,10 +49,12 @@ class ProductCard extends StatelessWidget {
               child: Stack(
                 children: [
                   Positioned.fill(
-                    child: AppProductImage(
-                      image: image,
-                      semanticLabel: name,
-                    ),
+                    child: heroImage
+                        ? Hero(
+                            tag: AppHeroTags.productImage(productId),
+                            child: AppProductImage(image: image, semanticLabel: name),
+                          )
+                        : AppProductImage(image: image, semanticLabel: name),
                   ),
                   Positioned(
                     left: AppSpace.sm,

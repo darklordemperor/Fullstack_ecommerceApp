@@ -217,6 +217,10 @@ This found and fixed router refreshes on every user update. Profile photo
 upload (system picker replaced, permission granted by the runner) and account
 deletion (refused with open orders, then completed) followed, fixing login
 messages set before the redirect; Flutter has 304 tests.
+On 2026-12-02 CI rendering moved to Skia (`E2E_NO_IMPELLER=true`): Impeller on
+the GPU-less runner crashed the emulator itself. A UI detail batch (plurals,
+line items, sold-out state, shared status badges, skeletons, Hero images,
+count badges) then passed 322 Flutter tests and the native runner.
 
 ## Git state and authorization
 

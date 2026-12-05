@@ -248,7 +248,6 @@
   "approveSeller": "Approve seller",
   "unbanUser": "Unban user",
   "banUser": "Ban user",
-  "items": "items",
   "tryAnotherSearchOrPullDown": "Try another search or pull down to refresh.",
   "unban": "Unban",
   "ban": "Ban",
@@ -472,6 +471,28 @@
   "sortTopRated": "Top rated",
   "sortMostPopular": "Most popular",
   "anyPrice": "Any price",
+  "sortLabel": "Sort",
+  "sortPriceLowToHigh": "Price: low to high",
+  "sortPriceHighToLow": "Price: high to low",
+  "priceUnder1000": "Under ฿1,000",
+  "priceOver5000": "Over ฿5,000",
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "catalogPageSummary": "{total, plural, =1{Page {page} of {totalPages} • 1 product} other{Page {page} of {totalPages} • {total} products}}",
+  "@catalogPageSummary": {
+    "description": "Catalog paging summary under the product grid.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "totalPages": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "submitRequest": "Submit request",
   "writeAReview": "Write a review",
   "viewShop": "View shop",
@@ -497,5 +518,98 @@
   "reviewAccessEligible": "Your delivered purchase is verified.",
   "reviewAccessLocked": "You can review this product after an order containing it is marked delivered.",
   "loadMore": "Load more",
-  "loadMoreFailed": "Could not load more. Check your connection and try again."
+  "loadMoreFailed": "Could not load more. Check your connection and try again.",
+  "itemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemCount": {
+    "description": "Number of products in an order.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unitsSoldCount": "{count, plural, =1{1 unit sold} other{{count} units sold}}",
+  "@unitsSoldCount": {
+    "description": "Units of one product sold in the period.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderCount": "{count, plural, =1{1 order} other{{count} orders}}",
+  "@orderCount": {
+    "description": "Orders on one day of seller analytics.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "savedCount": "{count, plural, =1{1 saved} other{{count} saved}}",
+  "@savedCount": {
+    "description": "How many customers saved the product to a wishlist.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewCount": "{count, plural, =1{1 view} other{{count} views}}",
+  "@viewCount": {
+    "description": "Unique views of the product.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockCount": "Stock {count}",
+  "@stockCount": {
+    "description": "Units left in stock.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lineQuantity": "× {count}",
+  "@lineQuantity": {
+    "description": "Quantity of a product line in checkout and orders.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outOfStock": "Out of stock",
+  "outOfStockHint": "This item is sold out right now. Check back later or browse similar products.",
+  "@outOfStockHint": {
+    "description": "Shown on a product page instead of the quantity picker when stock is 0."
+  },
+  "loadingContent": "Loading",
+  "@loadingContent": {
+    "description": "Screen-reader label for skeleton placeholders."
+  },
+  "analytics": "Analytics",
+  "@analytics": {
+    "description": "Seller dashboard tab."
+  },
+  "revenue30Days": "30-day revenue",
+  "paidOrders": "Paid orders",
+  "unitsSold": "Units sold",
+  "averageOrder": "Average order",
+  "lowStock": "Low stock",
+  "topProducts": "Top products",
+  "dailyPerformance": "Daily performance",
+  "promotionDiscount": "Promotion discount",
+  "promotionWithCode": "Promotion ({code})",
+  "@promotionWithCode": {
+    "description": "Discount row naming the coupon code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

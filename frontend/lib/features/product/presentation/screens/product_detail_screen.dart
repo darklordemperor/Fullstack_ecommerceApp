@@ -7,6 +7,9 @@ import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/share/marketplace_share.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
+import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
@@ -16,6 +19,7 @@ import 'package:ecommerce_frontend/features/product/presentation/providers/produ
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -45,6 +49,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       authProvider.select((state) => state.isLoggedIn),
     );
     final wishlist = loggedIn ? ref.watch(wishlistStatusProvider(widget.id)) : null;
+    final cartCount = loggedIn ? ref.watch(cartProvider.select((cart) => cart.value?.count)) : null;
     final shareState = ref.watch(marketplaceShareControllerProvider);
     final item = product.value;
     final selectedVariant = _selectedVariant(item);
@@ -121,6 +126,19 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               wishlist?.value == true ? Icons.favorite_rounded : Icons.favorite_border_rounded,
             ),
           ),
+          if (loggedIn)
+            AppCountBadge(
+              count: switch (cartCount) {
+                final count? => count,
+                null => 0,
+              },
+              child: IconButton(
+                key: AppWidgetKeys.productCartButton,
+                tooltip: context.l10n.cart,
+                onPressed: () => const CartRoute().push<void>(context),
+                icon: const Icon(Icons.shopping_bag_outlined),
+              ),
+            ),
         ],
       ),
       bottomNavigationBar: item == null
@@ -133,7 +151,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             ),
       body: ResponsiveCenter(
         child: product.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const AppSkeletonDetail(),
           error: (error, _) => AppErrorState(
             message: friendlyError(error),
             onRetry: () => ref.invalidate(productDetailProvider(widget.id)),
@@ -169,6 +187,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             variantId: variant?.id,
           );
       if (!context.mounted) return;
+      unawaited(HapticFeedback.lightImpact());
       messenger.show(context.l10n.addedToCart);
     } catch (error) {
       if (!context.mounted) return;
@@ -275,7 +294,12 @@ class ProductDetailBody extends ConsumerWidget {
                   width: imageWidth,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-                    child: ProductImageGallery(images: images, semanticLabel: item.name),
+                    child: ProductImageGallery(
+                      images: images,
+                      semanticLabel: item.name,
+                      heroTag: AppHeroTags.productImage(item.id),
+                      soldOut: displayStock <= 0,
+                    ),
                   ),
                 ),
                 SizedBox(
@@ -314,7 +338,9 @@ class ProductDetailBody extends ConsumerWidget {
                             ),
                             ProductMetaChip(
                               icon: Icons.inventory_2_outlined,
-                              label: '${context.l10n.stock} $displayStock',
+                              label: displayStock > 0
+                                  ? context.l10n.stockCount(displayStock)
+                                  : context.l10n.outOfStock,
                             ),
                             ProductMetaChip(
                               icon: Icons.category_outlined,
@@ -328,14 +354,16 @@ class ProductDetailBody extends ConsumerWidget {
                                     '${item.ratingAverage.toStringAsFixed(1)} (${item.ratingCount})',
                                 highlighted: true,
                               ),
-                            ProductMetaChip(
-                              icon: Icons.favorite_outline_rounded,
-                              label: '${item.wishlistCount} saved',
-                            ),
-                            ProductMetaChip(
-                              icon: Icons.visibility_outlined,
-                              label: '${item.uniqueViewCount} views',
-                            ),
+                            if (item.wishlistCount > 0)
+                              ProductMetaChip(
+                                icon: Icons.favorite_outline_rounded,
+                                label: context.l10n.savedCount(item.wishlistCount),
+                              ),
+                            if (item.uniqueViewCount > 0)
+                              ProductMetaChip(
+                                icon: Icons.visibility_outlined,
+                                label: context.l10n.viewCount(item.uniqueViewCount),
+                              ),
                           ],
                         ),
                         if (item.variants.isNotEmpty) ...[
@@ -377,13 +405,28 @@ class ProductDetailBody extends ConsumerWidget {
                             ),
                         ],
                         const SizedBox(height: 18),
-                        ProductQuantityStepper(
-                          value: quantity,
-                          canDecrease: quantity > 1,
-                          canIncrease: quantity < displayStock && quantity < 99,
-                          onDecrease: onDecrease,
-                          onIncrease: onIncrease,
-                        ),
+                        if (displayStock > 0)
+                          ProductQuantityStepper(
+                            value: quantity,
+                            canDecrease: quantity > 1,
+                            canIncrease: quantity < displayStock && quantity < 99,
+                            onDecrease: onDecrease,
+                            onIncrease: onIncrease,
+                          )
+                        else
+                          AppInfoPanel(
+                            key: AppWidgetKeys.productOutOfStock,
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.remove_shopping_cart_outlined,
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                                AppSpace.gapMd,
+                                Expanded(child: Text(context.l10n.outOfStockHint)),
+                              ],
+                            ),
+                          ),
                         const SizedBox(height: 18),
                         ProductSellerCard(
                           productId: item.id,
@@ -433,10 +476,20 @@ class ProductDetailBody extends ConsumerWidget {
 /// Swipeable product photos with a "page of pages" badge.
 @visibleForTesting
 class ProductImageGallery extends StatefulWidget {
-  const ProductImageGallery({super.key, required this.images, required this.semanticLabel});
+  const ProductImageGallery({
+    super.key,
+    required this.images,
+    required this.semanticLabel,
+    required this.heroTag,
+    this.soldOut = false,
+  });
 
   final List<String> images;
   final String semanticLabel;
+
+  /// Shared with the product card that opened this page.
+  final String heroTag;
+  final bool soldOut;
 
   @override
   State<ProductImageGallery> createState() => _ProductImageGalleryState();
@@ -457,11 +510,39 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
             child: PageView.builder(
               itemCount: images.length,
               onPageChanged: (value) => setState(() => page = value),
-              itemBuilder: (_, index) =>
-                  AppProductImage(image: images[index], semanticLabel: widget.semanticLabel),
+              itemBuilder: (_, index) {
+                final image =
+                    AppProductImage(image: images[index], semanticLabel: widget.semanticLabel);
+                // The first photo continues the product card's image.
+                return index == 0 ? Hero(tag: widget.heroTag, child: image) : image;
+              },
             ),
           ),
         ),
+        if (widget.soldOut)
+          PositionedDirectional(
+            start: AppSpace.md,
+            top: AppSpace.md,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.error,
+                borderRadius: AppRadius.brPill,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.md,
+                  vertical: AppSpace.xs,
+                ),
+                child: Text(
+                  context.l10n.outOfStock,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.onError,
+                        fontWeight: FontWeight.w900,
+                      ),
+                ),
+              ),
+            ),
+          ),
         Positioned(
           right: 12,
           bottom: 12,

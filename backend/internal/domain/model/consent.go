@@ -49,6 +49,15 @@ type UpdateConsentsRequest struct {
 	Marketing                  *bool  `json:"marketing"`
 }
 
+// RegistrationConsents records acceptance of the current privacy policy and
+// the marketing choice (off unless the user opted in) for a new account.
+func RegistrationConsents(marketing bool, at time.Time) []Consent {
+	return []Consent{
+		{Purpose: ConsentPrivacyPolicy, Version: PrivacyPolicyVersion, Granted: true, UpdatedAt: at},
+		{Purpose: ConsentMarketing, Version: PrivacyPolicyVersion, Granted: marketing, UpdatedAt: at},
+	}
+}
+
 // FindConsent returns the user's consent for purpose, if recorded.
 func FindConsent(consents []Consent, purpose string) (Consent, bool) {
 	index := slices.IndexFunc(consents, func(c Consent) bool { return c.Purpose == purpose })

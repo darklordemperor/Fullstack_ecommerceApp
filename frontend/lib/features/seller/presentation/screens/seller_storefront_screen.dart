@@ -251,6 +251,7 @@ class SellerStorefrontContent extends ConsumerWidget {
                   final product = products.items[index];
                   return ProductCard(
                     key: ValueKey(product.id),
+                    heroImage: true,
                     productId: product.id,
                     name: product.name,
                     image: product.mainImage,
@@ -620,20 +621,29 @@ class SellerProfileHeader extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      AppSpace.gapSm,
-                      FilledButton.tonalIcon(
-                        onPressed: data.followInProgress ? null : onFollow,
-                        icon: data.followInProgress
-                            ? const SizedBox.square(
-                                dimension: AppIconSize.sm,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : Icon(
-                                following ? Icons.check_rounded : Icons.add_rounded,
-                              ),
-                        label: Text(following ? 'Following' : 'Follow'),
+                    ],
+                  ),
+                  AppSpace.gapLg,
+                  // Actions get their own row so the shop name keeps the full
+                  // width beside the logo, as in the product seller card.
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.tonalIcon(
+                          onPressed: data.followInProgress ? null : onFollow,
+                          icon: data.followInProgress
+                              ? const SizedBox.square(
+                                  dimension: AppIconSize.sm,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : Icon(
+                                  following ? Icons.check_rounded : Icons.add_rounded,
+                                ),
+                          label: Text(following ? 'Following' : 'Follow'),
+                        ),
                       ),
-                      if (following)
+                      if (following) ...[
+                        AppSpace.gapSm,
                         IconButton(
                           tooltip: data.followStatus!.notificationsEnabled
                               ? 'Disable shop alerts'
@@ -645,6 +655,7 @@ class SellerProfileHeader extends ConsumerWidget {
                                 : Icons.notifications_off_outlined,
                           ),
                         ),
+                      ],
                     ],
                   ),
                   if (profile.description.isNotEmpty) ...[

@@ -85,7 +85,7 @@ void main() {
         expect(tester.takeException(), isNull);
         if (screen == 'catalog') {
           await tester.scrollUntilVisible(
-            find.byTooltip('Next page'),
+            find.byTooltip(scenario.language == 'th' ? 'หน้าถัดไป' : 'Next page'),
             250,
             scrollable: find
                 .descendant(

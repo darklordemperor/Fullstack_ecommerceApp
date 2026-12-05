@@ -5,6 +5,8 @@ import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
+import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
@@ -49,7 +51,7 @@ class OrderDetailScreen extends ConsumerWidget {
       ),
       body: ResponsiveCenter(
         child: order.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const AppSkeletonDetail(),
           error: (error, _) => AppErrorState(
             message: friendlyError(error),
             onRetry: () => ref.invalidate(customerOrderProvider(id)),
@@ -118,33 +120,15 @@ class OrderDetailScreen extends ConsumerWidget {
                 for (final (index, item) in value.items.indexed)
                   Card(
                     key: AppWidgetKeys.orderLine(id, index),
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpace.md),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: AppProductImage(image: item.image, width: 56, height: 56),
-                              ),
-                              AppSpace.gapSm,
-                              Expanded(child: Text(item.name)),
-                            ],
-                          ),
-                          AppSpace.gapSm,
-                          Text(
-                            [
-                              if (item.variantName.isNotEmpty) item.variantName,
-                              if (item.variantSku.isNotEmpty) item.variantSku,
-                              'x${item.quantity}',
-                            ].join(' • '),
-                          ),
-                          Text(money.format(item.priceSatang / 100)),
-                        ],
-                      ),
+                    child: AppLineItemTile(
+                      image: item.image,
+                      name: item.name,
+                      meta: [
+                        if (item.variantName.isNotEmpty) item.variantName,
+                        if (item.variantSku.isNotEmpty) item.variantSku,
+                      ].join(' • '),
+                      price: money.format(item.priceSatang / 100),
+                      quantity: item.quantity,
                     ),
                   ),
                 AppSpace.gapSm,
@@ -167,8 +151,8 @@ class OrderDetailScreen extends ConsumerWidget {
                         ListTile(
                           title: Text(
                             value.couponCode.isEmpty
-                                ? 'Promotion discount'
-                                : 'Promotion (${value.couponCode})',
+                                ? context.l10n.promotionDiscount
+                                : context.l10n.promotionWithCode(value.couponCode),
                           ),
                           trailing: Text(
                             '-${money.format(value.discountSatang / 100)}',
@@ -181,11 +165,14 @@ class OrderDetailScreen extends ConsumerWidget {
                       ],
                       if (value.discountSatang > 0 || value.shippingCostSatang > 0)
                         const Divider(height: 1),
-                      ListTile(
-                        title: Text(context.l10n.total),
-                        trailing: Text(
-                          money.format(value.totalBaht),
-                          style: const TextStyle(fontWeight: FontWeight.w900),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpace.lg,
+                          vertical: AppSpace.md,
+                        ),
+                        child: AppTotalRow(
+                          label: context.l10n.total,
+                          amount: money.format(value.totalBaht),
                         ),
                       ),
                     ],

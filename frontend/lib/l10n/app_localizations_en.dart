@@ -693,9 +693,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get banUser => 'Ban user';
 
   @override
-  String get items => 'items';
-
-  @override
   String get tryAnotherSearchOrPullDown => 'Try another search or pull down to refresh.';
 
   @override
@@ -1439,6 +1436,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get anyPrice => 'Any price';
 
   @override
+  String get sortLabel => 'Sort';
+
+  @override
+  String get sortPriceLowToHigh => 'Price: low to high';
+
+  @override
+  String get sortPriceHighToLow => 'Price: high to low';
+
+  @override
+  String get priceUnder1000 => 'Under ฿1,000';
+
+  @override
+  String get priceOver5000 => 'Over ฿5,000';
+
+  @override
+  String get previousPage => 'Previous page';
+
+  @override
+  String get nextPage => 'Next page';
+
+  @override
+  String catalogPageSummary(int page, int totalPages, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Page $page of $totalPages • $total products',
+      one: 'Page $page of $totalPages • 1 product',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get submitRequest => 'Submit request';
 
   @override
@@ -1518,4 +1547,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadMoreFailed => 'Could not load more. Check your connection and try again.';
+
+  @override
+  String itemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitsSoldCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count units sold',
+      one: '1 unit sold',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders',
+      one: '1 order',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String savedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saved',
+      one: '1 saved',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String viewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count views',
+      one: '1 view',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stockCount(int count) {
+    return 'Stock $count';
+  }
+
+  @override
+  String lineQuantity(int count) {
+    return '× $count';
+  }
+
+  @override
+  String get outOfStock => 'Out of stock';
+
+  @override
+  String get outOfStockHint =>
+      'This item is sold out right now. Check back later or browse similar products.';
+
+  @override
+  String get loadingContent => 'Loading';
+
+  @override
+  String get analytics => 'Analytics';
+
+  @override
+  String get revenue30Days => '30-day revenue';
+
+  @override
+  String get paidOrders => 'Paid orders';
+
+  @override
+  String get unitsSold => 'Units sold';
+
+  @override
+  String get averageOrder => 'Average order';
+
+  @override
+  String get lowStock => 'Low stock';
+
+  @override
+  String get topProducts => 'Top products';
+
+  @override
+  String get dailyPerformance => 'Daily performance';
+
+  @override
+  String get promotionDiscount => 'Promotion discount';
+
+  @override
+  String promotionWithCode(String code) {
+    return 'Promotion ($code)';
+  }
 }

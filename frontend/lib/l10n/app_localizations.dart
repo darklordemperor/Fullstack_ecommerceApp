@@ -1299,12 +1299,6 @@ abstract class AppLocalizations {
   /// **'Ban user'**
   String get banUser;
 
-  /// No description provided for @items.
-  ///
-  /// In en, this message translates to:
-  /// **'items'**
-  String get items;
-
   /// No description provided for @tryAnotherSearchOrPullDown.
   ///
   /// In en, this message translates to:
@@ -2607,6 +2601,54 @@ abstract class AppLocalizations {
   /// **'Any price'**
   String get anyPrice;
 
+  /// No description provided for @sortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sortLabel;
+
+  /// No description provided for @sortPriceLowToHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: low to high'**
+  String get sortPriceLowToHigh;
+
+  /// No description provided for @sortPriceHighToLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: high to low'**
+  String get sortPriceHighToLow;
+
+  /// No description provided for @priceUnder1000.
+  ///
+  /// In en, this message translates to:
+  /// **'Under ฿1,000'**
+  String get priceUnder1000;
+
+  /// No description provided for @priceOver5000.
+  ///
+  /// In en, this message translates to:
+  /// **'Over ฿5,000'**
+  String get priceOver5000;
+
+  /// No description provided for @previousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get previousPage;
+
+  /// No description provided for @nextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get nextPage;
+
+  /// Catalog paging summary under the product grid.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{Page {page} of {totalPages} • 1 product} other{Page {page} of {totalPages} • {total} products}}'**
+  String catalogPageSummary(int page, int totalPages, int total);
+
   /// No description provided for @submitRequest.
   ///
   /// In en, this message translates to:
@@ -2762,6 +2804,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load more. Check your connection and try again.'**
   String get loadMoreFailed;
+
+  /// Number of products in an order.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String itemCount(int count);
+
+  /// Units of one product sold in the period.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unit sold} other{{count} units sold}}'**
+  String unitsSoldCount(int count);
+
+  /// Orders on one day of seller analytics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 order} other{{count} orders}}'**
+  String orderCount(int count);
+
+  /// How many customers saved the product to a wishlist.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 saved} other{{count} saved}}'**
+  String savedCount(int count);
+
+  /// Unique views of the product.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 view} other{{count} views}}'**
+  String viewCount(int count);
+
+  /// Units left in stock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock {count}'**
+  String stockCount(int count);
+
+  /// Quantity of a product line in checkout and orders.
+  ///
+  /// In en, this message translates to:
+  /// **'× {count}'**
+  String lineQuantity(int count);
+
+  /// No description provided for @outOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get outOfStock;
+
+  /// Shown on a product page instead of the quantity picker when stock is 0.
+  ///
+  /// In en, this message translates to:
+  /// **'This item is sold out right now. Check back later or browse similar products.'**
+  String get outOfStockHint;
+
+  /// Screen-reader label for skeleton placeholders.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loadingContent;
+
+  /// Seller dashboard tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get analytics;
+
+  /// No description provided for @revenue30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'30-day revenue'**
+  String get revenue30Days;
+
+  /// No description provided for @paidOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid orders'**
+  String get paidOrders;
+
+  /// No description provided for @unitsSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Units sold'**
+  String get unitsSold;
+
+  /// No description provided for @averageOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Average order'**
+  String get averageOrder;
+
+  /// No description provided for @lowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get lowStock;
+
+  /// No description provided for @topProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Top products'**
+  String get topProducts;
+
+  /// No description provided for @dailyPerformance.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily performance'**
+  String get dailyPerformance;
+
+  /// No description provided for @promotionDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotion discount'**
+  String get promotionDiscount;
+
+  /// Discount row naming the coupon code.
+  ///
+  /// In en, this message translates to:
+  /// **'Promotion ({code})'**
+  String promotionWithCode(String code);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

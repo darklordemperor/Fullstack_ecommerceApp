@@ -60,6 +60,24 @@ describe('AdminDashboardComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('10m');
   });
 
+  it('labels the orders tab paging and empty state in plain words', () => {
+    const fixture = TestBed.createComponent(AdminDashboardComponent);
+    fixture.componentRef.setInput('admin', adminUser());
+    fixture.componentInstance.activeTab.set('orders');
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent.replace(/\s+/g, ' ');
+    expect(text).toContain('No orders match these filters.');
+    expect(text).toContain('Page 1 of 1 · 0 orders');
+    expect(text).not.toContain('store.orders');
+
+    fixture.componentInstance.activeTab.set('operations');
+    fixture.detectChanges();
+    const operationsText = fixture.nativeElement.textContent.replace(/\s+/g, ' ');
+    expect(operationsText).toContain('No coupons created.');
+    expect(operationsText).not.toContain('store.coupons');
+  });
+
   it('emits logout and clears dashboard state', () => {
     const fixture = TestBed.createComponent(AdminDashboardComponent);
     fixture.componentRef.setInput('admin', adminUser());

@@ -1,11 +1,16 @@
 import 'dart:async';
 
+import 'package:ecommerce_frontend/core/theme/app_theme.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/repositories/seller_storefront_repository.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_storefront_screen.dart';
+import 'package:ecommerce_frontend/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -135,6 +140,56 @@ void main() {
     expect(value.followStatus?.following, isTrue);
     expect(value.profile.followerCount, 5);
   });
+
+  for (final width in [320.0, 412.0]) {
+    testWidgets(
+        'storefront header keeps the shop name readable at ${width.toInt()} px while following',
+        (tester) async {
+      tester.view.physicalSize = Size(width, 915);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final container = ProviderContainer(
+        overrides: [
+          authProvider.overrideWith(_AuthenticatedAuthNotifier.new),
+          sellerStorefrontRepositoryProvider.overrideWithValue(FakeSellerStorefrontRepository()),
+        ],
+      );
+      addTearDown(container.dispose);
+      final provider = sellerStorefrontProvider('seller-1');
+      final subscription = container.listen(provider, (_, __) {});
+      addTearDown(subscription.close);
+      await container.read(provider.future);
+      await container.read(provider.notifier).toggleFollow();
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: SellerProfileHeader(
+                  sellerKey: 'seller-1',
+                  onFollow: () {},
+                  onNotifications: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Following shows both the follow button and the alerts bell, which
+      // previously squeezed the name column until the name broke mid-word.
+      expect(find.byIcon(Icons.notifications_off_outlined), findsOneWidget);
+      final name = tester.renderObject<RenderParagraph>(find.text('Demo Store'));
+      expect(name.didExceedMaxLines, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   test('seller profile parser keeps only public storefront projection', () {
     final profile = SellerProfileModel.fromJson({

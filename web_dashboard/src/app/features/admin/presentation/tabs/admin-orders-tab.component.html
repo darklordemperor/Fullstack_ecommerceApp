@@ -153,7 +153,7 @@
       </table>
       @if (!store.orders().length) {
         <p class="p-10 text-center font-semibold text-muted">
-          No store.orders match these filters.
+          No orders match these filters.
         </p>
       }
     </div>
@@ -161,7 +161,7 @@
     <div class="flex items-center justify-between border-t border-line p-5">
       <p class="text-sm font-bold text-muted">
         Page {{ store.orderMeta().page }} of {{ store.orderMeta().total_pages || 1 }} ·
-        {{ store.orderMeta().total }} store.orders
+        {{ store.orderMeta().total }} orders
       </p>
       <div class="flex gap-2">
         <button

@@ -5,6 +5,7 @@ import 'package:ecommerce_frontend/core/router/app_router.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
 import 'package:ecommerce_frontend/core/theme/app_theme.dart';
+import 'package:ecommerce_frontend/core/widget/environment_banner.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,15 +51,10 @@ class ShopApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
-      builder: (context, child) {
-        final label = EnvConfig.bannerLabel;
-        if (label == null || child == null) return child ?? const SizedBox();
-        return Banner(
-          message: label,
-          location: BannerLocation.topEnd,
-          child: child,
-        );
-      },
+      builder: (context, child) => EnvironmentBanner(
+        label: EnvConfig.bannerLabel,
+        child: child ?? const SizedBox(),
+      ),
     );
   }
 }

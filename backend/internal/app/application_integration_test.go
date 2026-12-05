@@ -2107,6 +2107,24 @@ func TestCustomerDeletesAccount(t *testing.T) {
 	requireError(t, sellerDelete, http.StatusConflict, "seller_account_deletion")
 }
 
+// Seeded demo accounts stand in for registered users, so they carry the
+// same consents registration records: the current policy accepted and
+// marketing left off.
+func TestSeededDemoUsersAcceptedCurrentPrivacyPolicy(t *testing.T) {
+	server := newIntegrationServer(t)
+	for _, email := range []string{testCustomerEmail, testSellerEmail, testAdminEmail} {
+		session := login(t, server, email, testPassword)
+		response := server.request(t, http.MethodGet, "/api/v1/users/me/consents", session.Token, "", nil)
+		requireSuccess(t, response, http.StatusOK)
+		var state model.ConsentState
+		decodeJSON(t, response.Data, &state)
+		if !state.PrivacyPolicyAccepted || state.Marketing ||
+			state.PrivacyPolicyVersion != model.PrivacyPolicyVersion {
+			t.Fatalf("%s consents = %+v, want current policy accepted and marketing off", email, state)
+		}
+	}
+}
+
 func TestPrivacyConsentsAndPersonalDataExport(t *testing.T) {
 	server := newIntegrationServer(t)
 	seller := login(t, server, testSellerEmail, testPassword)

@@ -2,6 +2,7 @@ package db
 
 import (
 	"bytes"
+	"encoding/json"
 	"reflect"
 	"testing"
 	"time"
@@ -110,6 +111,42 @@ func TestAllRegisteredDocumentsRoundTrip(t *testing.T) {
 			target := reflect.New(reflect.TypeOf(value)).Interface()
 			decodeDocument(t, raw, target)
 		})
+	}
+}
+
+// The API contract declares coupon_applications as an array; clients read
+// its length. Orders without coupons store no field (omitempty) and admin
+// rows may come from such orders, so decoding must not yield JSON null.
+func TestOrdersWithoutCouponsDecodeToEmptyCouponApplications(t *testing.T) {
+	t.Parallel()
+
+	order := model.Order{
+		ID:                 model.ID("5123456789abcdef01234567"),
+		CouponApplications: []model.OrderCouponApplication{},
+	}
+	var decodedOrder model.Order
+	decodeDocument(t, encodeDocument(t, order), &decodedOrder)
+	assertJSONArrayField(t, decodedOrder, "coupon_applications")
+
+	row := model.AdminOrderRow{ID: model.ID("6123456789abcdef01234567")}
+	var decodedRow model.AdminOrderRow
+	decodeDocument(t, encodeDocument(t, row), &decodedRow)
+	assertJSONArrayField(t, decodedRow, "coupon_applications")
+}
+
+func assertJSONArrayField(t *testing.T, value any, key string) {
+	t.Helper()
+
+	encoded, err := json.Marshal(value)
+	if err != nil {
+		t.Fatalf("marshal %T: %v", value, err)
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(encoded, &fields); err != nil {
+		t.Fatalf("unmarshal %T: %v", value, err)
+	}
+	if got := string(fields[key]); got != "[]" {
+		t.Fatalf("%T JSON %s = %s, want []", value, key, got)
 	}
 }
 

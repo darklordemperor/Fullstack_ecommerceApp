@@ -6,6 +6,8 @@ import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
+import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_product_mutation_provider.dart';
@@ -78,10 +80,10 @@ class SellerDashboardScreen extends ConsumerWidget {
                   label: context.l10n.orders,
                 ),
               ),
-              const Tab(
+              Tab(
                 child: SellerTabLabel(
                   icon: Icons.insights_outlined,
-                  label: 'Analytics',
+                  label: context.l10n.analytics,
                 ),
               ),
               Tab(
@@ -99,11 +101,7 @@ class SellerDashboardScreen extends ConsumerWidget {
             ],
           ),
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => const SellerProductFormRoute().push<void>(context),
-          icon: const Icon(Icons.add),
-          label: Text(context.l10n.product),
-        ),
+        floatingActionButton: const SellerAddProductButton(),
         body: NestedScrollView(
           headerSliverBuilder: (context, innerBoxIsScrolled) => [
             SliverToBoxAdapter(
@@ -147,7 +145,7 @@ class SellerDashboardScreen extends ConsumerWidget {
           body: TabBarView(
             children: [
               products.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const AppSkeletonList(),
                 error: (e, _) => AppErrorState(
                   message: friendlyError(e),
                   onRetry: () => ref.invalidate(sellerProductsProvider),
@@ -234,7 +232,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                 },
               ),
               orders.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const AppSkeletonList(),
                 error: (e, _) => AppErrorState(
                   message: friendlyError(e),
                   onRetry: () => ref.invalidate(sellerOrdersProvider),
@@ -269,15 +267,30 @@ class SellerDashboardScreen extends ConsumerWidget {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  Wrap(
+                                    spacing: AppSpace.sm,
+                                    runSpacing: AppSpace.xs,
+                                    crossAxisAlignment: WrapCrossAlignment.center,
+                                    children: [
+                                      Text(
+                                        '#${order.shortId}',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleSmall
+                                            ?.copyWith(fontWeight: FontWeight.w900),
+                                      ),
+                                      AppOrderStatusBadge(status: order.status),
+                                    ],
+                                  ),
+                                  AppSpace.gapXs,
                                   Text(
                                     order.customerName.isEmpty
                                         ? context.l10n.customer
                                         : order.customerName,
                                   ),
                                   Text(
-                                    '${order.items.length} ${context.l10n.items} - ${order.totalBaht.asCurrency(moneyLocale(ref))}',
+                                    '${context.l10n.itemCount(order.items.length)} · ${order.totalBaht.asCurrency(moneyLocale(ref))}',
                                   ),
-                                  Chip(label: Text(orderStatusLabel(context, order.status))),
                                 ],
                               ),
                               SellerOrderRecipient(
@@ -350,7 +363,7 @@ class SellerCouponsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final mutation = ref.watch(sellerCouponMutationProvider);
     return coupons.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const AppSkeletonList(rows: 3),
       error: (error, _) => AppErrorState(
         message: friendlyError(error),
         onRetry: () => ref.invalidate(sellerCouponsProvider),
@@ -665,10 +678,11 @@ class SellerAnalyticsTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
     final analytics = ref.watch(sellerAnalyticsProvider);
     return analytics.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const AppSkeletonList(rows: 4),
       error: (error, _) => AppErrorState(
         message: friendlyError(error),
         onRetry: () => ref.invalidate(sellerAnalyticsProvider),
@@ -683,27 +697,27 @@ class SellerAnalyticsTab extends ConsumerWidget {
               runSpacing: 10,
               children: [
                 SellerAnalyticsMetric(
-                  label: '30-day revenue',
+                  label: l10n.revenue30Days,
                   value: money.format(value.revenueSatang / 100),
                   icon: Icons.payments_outlined,
                 ),
                 SellerAnalyticsMetric(
-                  label: 'Paid orders',
+                  label: l10n.paidOrders,
                   value: '${value.paidOrders}',
                   icon: Icons.receipt_long_outlined,
                 ),
                 SellerAnalyticsMetric(
-                  label: 'Units sold',
+                  label: l10n.unitsSold,
                   value: '${value.unitsSold}',
                   icon: Icons.inventory_2_outlined,
                 ),
                 SellerAnalyticsMetric(
-                  label: 'Average order',
+                  label: l10n.averageOrder,
                   value: money.format(value.averageOrderSatang / 100),
                   icon: Icons.analytics_outlined,
                 ),
                 SellerAnalyticsMetric(
-                  label: 'Low stock',
+                  label: l10n.lowStock,
                   value: '${value.lowStockProducts}',
                   icon: Icons.warning_amber_rounded,
                 ),
@@ -711,7 +725,7 @@ class SellerAnalyticsTab extends ConsumerWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              'Top products',
+              l10n.topProducts,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 8),
@@ -733,7 +747,7 @@ class SellerAnalyticsTab extends ConsumerWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        subtitle: Text('${product.unitsSold} units sold'),
+                        subtitle: Text(l10n.unitsSoldCount(product.unitsSold)),
                         trailing: Text(money.format(product.salesSatang / 100)),
                       ),
                   ],
@@ -741,7 +755,7 @@ class SellerAnalyticsTab extends ConsumerWidget {
               ),
             const SizedBox(height: 20),
             Text(
-              'Daily performance',
+              l10n.dailyPerformance,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 8),
@@ -752,7 +766,7 @@ class SellerAnalyticsTab extends ConsumerWidget {
                     ListTile(
                       dense: true,
                       title: Text(day.date),
-                      subtitle: Text('${day.orders} orders'),
+                      subtitle: Text(l10n.orderCount(day.orders)),
                       trailing: Text(money.format(day.revenueSatang / 100)),
                     ),
                   if (value.daily.isEmpty) ListTile(title: Text(context.l10n.noDailySalesYet)),
@@ -961,6 +975,31 @@ class SellerStatCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.xs),
         child: AppStatTile(label: label, value: value, accent: accent, centered: true),
+      ),
+    );
+  }
+}
+
+/// The add-product button, shown only on the Products tab: on the other
+/// tabs it covered their last rows and did not belong to their content.
+class SellerAddProductButton extends StatelessWidget {
+  const SellerAddProductButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final tabs = DefaultTabController.of(context);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return ListenableBuilder(
+      listenable: tabs,
+      builder: (context, _) => AnimatedScale(
+        scale: tabs.index == 0 ? 1 : 0,
+        duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 120),
+        child: FloatingActionButton.extended(
+          onPressed:
+              tabs.index == 0 ? () => const SellerProductFormRoute().push<void>(context) : null,
+          icon: const Icon(Icons.add),
+          label: Text(context.l10n.product),
+        ),
       ),
     );
   }

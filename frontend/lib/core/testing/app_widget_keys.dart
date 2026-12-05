@@ -60,6 +60,8 @@ abstract final class AppWidgetKeys {
   static const orderCancelButton = ValueKey<String>('order-cancel-button');
   static const orderCancelConfirmButton = ValueKey<String>('order-cancel-confirm-button');
   static const productAddToCartButton = ValueKey<String>('product-add-to-cart-button');
+  static const productCartButton = ValueKey<String>('product-cart-button');
+  static const productOutOfStock = ValueKey<String>('product-out-of-stock');
   static const cartCheckoutButton = ValueKey<String>('cart-checkout-button');
   static const orderTimeline = ValueKey<String>('order-timeline');
   static const orderCopyTrackingButton = ValueKey<String>('order-copy-tracking-button');

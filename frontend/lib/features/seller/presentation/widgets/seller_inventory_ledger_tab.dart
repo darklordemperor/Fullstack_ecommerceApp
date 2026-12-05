@@ -98,7 +98,7 @@ class InventoryMovementCard extends StatelessWidget {
                       ? Colors.green
                       : delta < 0
                           ? Theme.of(context).colorScheme.error
-                          : Theme.of(context).colorScheme.primary,
+                          : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
           ),
         ),

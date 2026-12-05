@@ -7,6 +7,7 @@ import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_user_status.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/providers/admin_provider.dart';
@@ -404,12 +405,11 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 children: [
                   Text(order.customerName),
                   Text(
-                    '${order.items.length} ${context.l10n.items} - '
+                    '${context.l10n.itemCount(order.items.length)} · '
                     '${order.totalBaht.asCurrency(moneyLocale(ref))}',
                   ),
-                  Chip(
-                    label: Text(orderStatusLabel(context, order.status)),
-                  ),
+                  AppSpace.gapXs,
+                  AppOrderStatusBadge(status: order.status),
                 ],
               ),
             ),

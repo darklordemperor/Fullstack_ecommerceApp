@@ -35,15 +35,6 @@ func NewPrivacyUsecase(
 	}
 }
 
-// registrationConsents records acceptance of the current privacy policy and
-// the marketing choice (off unless the user opted in) at sign-up.
-func registrationConsents(marketing bool, at time.Time) []model.Consent {
-	return []model.Consent{
-		{Purpose: model.ConsentPrivacyPolicy, Version: model.PrivacyPolicyVersion, Granted: true, UpdatedAt: at},
-		{Purpose: model.ConsentMarketing, Version: model.PrivacyPolicyVersion, Granted: marketing, UpdatedAt: at},
-	}
-}
-
 // Consents returns the user's consents against the current policy version.
 // Accounts created before consents were recorded have none, so they report
 // the policy as not accepted until the user accepts it.

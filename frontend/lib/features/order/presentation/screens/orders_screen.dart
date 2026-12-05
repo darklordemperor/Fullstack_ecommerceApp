@@ -2,6 +2,8 @@ import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
+import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:flutter/material.dart';
@@ -21,7 +23,7 @@ class OrdersScreen extends ConsumerWidget {
         title: Text(context.l10n.myOrders),
       ),
       body: orders.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppSkeletonList(),
         error: (error, _) => AppErrorState(
           message: friendlyError(error),
           onRetry: () => ref.invalidate(customerOrdersProvider),
@@ -76,19 +78,11 @@ class OrdersScreen extends ConsumerWidget {
                                       '#${order.shortId}',
                                       style: const TextStyle(fontWeight: FontWeight.w900),
                                     ),
-                                    switch (order.status) {
-                                      'cancelled' || 'refunded' => Chip(
-                                          label: Text(orderStatusLabel(context, order.status)),
-                                        ),
-                                      _ => AppGradientPill(
-                                          label: orderStatusLabel(context, order.status),
-                                          accent: order.status != 'pending_payment',
-                                        ),
-                                    },
+                                    AppOrderStatusBadge(status: order.status),
                                   ],
                                 ),
                                 Text(
-                                  '${order.items.length} ${context.l10n.items}',
+                                  context.l10n.itemCount(order.items.length),
                                 ),
                                 if (order.sellerName.isNotEmpty)
                                   TextButton.icon(

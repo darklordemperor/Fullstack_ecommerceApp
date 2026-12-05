@@ -237,12 +237,12 @@
         </div>
       }
       @if (!store.coupons().length) {
-        <p class="p-8 text-center font-semibold text-muted">No store.coupons created.</p>
+        <p class="p-8 text-center font-semibold text-muted">No coupons created.</p>
       }
     </div>
     <div class="flex items-center justify-between border-t border-line p-4">
       <p class="text-xs font-bold text-muted">
-        {{ store.couponMeta().total }} store.coupons · page {{ store.couponMeta().page }} of
+        {{ store.couponMeta().total }} coupons · page {{ store.couponMeta().page }} of
         {{ store.couponMeta().total_pages || 1 }}
       </p>
       <div class="flex gap-2">

@@ -1,6 +1,7 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
+import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
@@ -22,7 +23,7 @@ class WishlistScreen extends ConsumerWidget {
         child: RefreshIndicator(
           onRefresh: () => ref.refresh(wishlistProvider.future),
           child: wishlist.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const AppSkeletonProductGrid(),
             error: (error, _) => AppErrorState(
               message: friendlyError(error),
               onRetry: () => ref.invalidate(wishlistProvider),
@@ -50,6 +51,7 @@ class WishlistScreen extends ConsumerWidget {
                 ),
                 itemCount: items.length,
                 itemBuilder: (_, index) => ProductCard(
+                  heroImage: true,
                   productId: items[index].id,
                   name: items[index].name,
                   image: items[index].mainImage,

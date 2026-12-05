@@ -4,6 +4,8 @@ import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
+import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
@@ -52,32 +54,16 @@ class HomeScreen extends ConsumerWidget {
             ),
         title: Text(context.l10n.appTitle),
         actions: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              IconButton(
-                tooltip: context.l10n.notifications,
-                icon: const Icon(Icons.notifications_none_rounded),
-                onPressed: () => const NotificationsRoute().push<void>(context),
-              ),
-              if ((notifications.value?.unreadCount ?? 0) > 0)
-                Positioned(
-                  right: 5,
-                  top: 5,
-                  child: CircleAvatar(
-                    radius: 9,
-                    backgroundColor: visuals.onBrand,
-                    child: Text(
-                      '${notifications.value!.unreadCount.clamp(0, 99)}',
-                      style: TextStyle(
-                        color: colors.primary,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+          AppCountBadge(
+            count: switch (notifications.value) {
+              final value? => value.unreadCount,
+              null => 0,
+            },
+            child: IconButton(
+              tooltip: context.l10n.notifications,
+              icon: const Icon(Icons.notifications_none_rounded),
+              onPressed: () => const NotificationsRoute().push<void>(context),
+            ),
           ),
           IconButton(
             key: AppWidgetKeys.homeProfileButton,
@@ -85,32 +71,17 @@ class HomeScreen extends ConsumerWidget {
             icon: const Icon(Icons.person_outline_rounded),
             onPressed: () => const ProfileRoute().push<void>(context),
           ),
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              IconButton(
-                key: AppWidgetKeys.homeCartButton,
-                tooltip: context.l10n.cart,
-                icon: const Icon(Icons.shopping_bag_outlined),
-                onPressed: () => const CartRoute().push<void>(context),
-              ),
-              Positioned(
-                right: 6,
-                top: 6,
-                child: CircleAvatar(
-                  radius: 10,
-                  backgroundColor: visuals.onBrand,
-                  child: Text(
-                    '${cart.value?.count ?? 0}',
-                    style: TextStyle(
-                      color: colors.primary,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          AppCountBadge(
+            count: switch (cart.value) {
+              final value? => value.count,
+              null => 0,
+            },
+            child: IconButton(
+              key: AppWidgetKeys.homeCartButton,
+              tooltip: context.l10n.cart,
+              icon: const Icon(Icons.shopping_bag_outlined),
+              onPressed: () => const CartRoute().push<void>(context),
+            ),
           ),
         ],
       ),
@@ -229,6 +200,7 @@ class HomeScreen extends ConsumerWidget {
                               ),
                               delegate: SliverChildBuilderDelegate(
                                 (_, i) => ProductCard(
+                                  heroImage: true,
                                   productId: items[i].id,
                                   name: items[i].name,
                                   image: items[i].mainImage,
@@ -248,7 +220,7 @@ class HomeScreen extends ConsumerWidget {
                           );
                         },
                         loading: () => const SliverFillRemaining(
-                          child: Center(child: CircularProgressIndicator()),
+                          child: AppSkeletonProductGrid(),
                         ),
                         error: (e, _) => SliverFillRemaining(
                           child: AppErrorState(
@@ -513,9 +485,9 @@ class CatalogToolbar extends ConsumerWidget {
             child: DropdownButtonFormField<String>(
               isExpanded: true,
               initialValue: sort,
-              decoration: const InputDecoration(
-                labelText: 'Sort',
-                prefixIcon: Icon(Icons.sort_rounded),
+              decoration: InputDecoration(
+                labelText: context.l10n.sortLabel,
+                prefixIcon: const Icon(Icons.sort_rounded),
               ),
               items: [
                 DropdownMenuItem(
@@ -523,13 +495,13 @@ class CatalogToolbar extends ConsumerWidget {
                   child: Text(context.l10n.sortMostRelevant),
                 ),
                 DropdownMenuItem(value: 'newest', child: Text(context.l10n.sortNewest)),
-                const DropdownMenuItem(
+                DropdownMenuItem(
                   value: 'price_asc',
-                  child: Text('Price: low to high'),
+                  child: Text(context.l10n.sortPriceLowToHigh),
                 ),
-                const DropdownMenuItem(
+                DropdownMenuItem(
                   value: 'price_desc',
-                  child: Text('Price: high to low'),
+                  child: Text(context.l10n.sortPriceHighToLow),
                 ),
                 DropdownMenuItem(value: 'rating', child: Text(context.l10n.sortTopRated)),
                 DropdownMenuItem(value: 'popular', child: Text(context.l10n.sortMostPopular)),
@@ -546,23 +518,23 @@ class CatalogToolbar extends ConsumerWidget {
             child: DropdownButtonFormField<String>(
               isExpanded: true,
               initialValue: pricePreset,
-              decoration: const InputDecoration(
-                labelText: 'Price',
-                prefixIcon: Icon(Icons.tune_rounded),
+              decoration: InputDecoration(
+                labelText: context.l10n.price,
+                prefixIcon: const Icon(Icons.tune_rounded),
               ),
               items: [
                 DropdownMenuItem(value: 'all', child: Text(context.l10n.anyPrice)),
-                const DropdownMenuItem(
+                DropdownMenuItem(
                   value: 'under_1000',
-                  child: Text('Under ฿1,000'),
+                  child: Text(context.l10n.priceUnder1000),
                 ),
                 const DropdownMenuItem(
                   value: '1000_5000',
                   child: Text('฿1,000–5,000'),
                 ),
-                const DropdownMenuItem(
+                DropdownMenuItem(
                   value: 'over_5000',
-                  child: Text('Over ฿5,000'),
+                  child: Text(context.l10n.priceOver5000),
                 ),
               ],
               onChanged: (value) {
@@ -668,7 +640,7 @@ class CatalogPagination extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           IconButton.filledTonal(
-            tooltip: 'Previous page',
+            tooltip: context.l10n.previousPage,
             onPressed:
                 hasPrevious ? () => ref.read(productPageProvider.notifier).set(page - 1) : null,
             icon: const Icon(Icons.chevron_left_rounded),
@@ -677,14 +649,14 @@ class CatalogPagination extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18),
               child: Text(
-                'Page $page of $totalPages • $total products',
+                context.l10n.catalogPageSummary(page, totalPages, total),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),
             ),
           ),
           IconButton.filledTonal(
-            tooltip: 'Next page',
+            tooltip: context.l10n.nextPage,
             onPressed: hasNext ? () => ref.read(productPageProvider.notifier).set(page + 1) : null,
             icon: const Icon(Icons.chevron_right_rounded),
           ),

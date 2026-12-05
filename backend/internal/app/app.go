@@ -188,6 +188,9 @@ func seedUser(ctx context.Context, userRepo *repository.UserRepository, user *mo
 		return err
 	}
 	user.Password = string(hash)
+	// Demo accounts stand in for registered users, so they accept the current
+	// policy as registration would (marketing off).
+	user.Consents = model.RegistrationConsents(false, time.Now().UTC())
 	if err := userRepo.Create(ctx, user); err != nil {
 		return err
 	}
