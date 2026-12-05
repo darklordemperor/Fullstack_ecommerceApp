@@ -498,3 +498,12 @@ files, 322 Flutter tests (7 new in `test/ui_detail_test.dart`), the
 deterministic journey, and the native runner (English auth, Thai shopping
 at font scale 2.0) passed on the local API 36 emulator. Hero flights, haptics
 and skeleton motion were not checked by eye on a device.
+
+### Remote CI failure at `f7d9cab` — 2026-12-06
+
+`f7d9cab` gave the seeded demo users the consents registration records. The
+English auth harness still waited for the profile privacy banner, which it
+had asserted for the seeded legacy account since 2026-12-01, and timed out on
+CI. It now waits for the profile's edit button and asserts the banner is
+absent. Seeded fixture users no longer exercise the banner natively; the
+widget test in `test/privacy_settings_screen_test.dart` still covers it.

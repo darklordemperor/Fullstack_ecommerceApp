@@ -52,9 +52,10 @@ void main() {
       expect((me['role'] as List<dynamic>).cast<String>(), contains('customer'));
 
       await tester.tap(find.byKey(AppWidgetKeys.homeProfileButton));
-      // The seeded account predates privacy consent, so the profile asks it
-      // to review the current policy.
-      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.profilePrivacyBanner));
+      // Seeded accounts carry the consents registration records, so the
+      // profile does not ask them to review the current policy.
+      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.profileEditButton));
+      expect(find.byKey(AppWidgetKeys.profilePrivacyBanner), findsNothing);
       // Logout sits below the account actions; the lazy list builds it only
       // once it is scrolled near.
       final logout = find.byKey(AppWidgetKeys.profileLogoutButton);
