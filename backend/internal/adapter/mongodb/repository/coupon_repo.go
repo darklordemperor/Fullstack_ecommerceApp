@@ -303,6 +303,23 @@ func (r *CouponRepository) Reserve(
 		perUserLimit = 1
 	}
 	now := time.Now().UTC()
+	// MongoDB refuses $expr in an upsert's filter, so the per-user counter is
+	// created first and then incremented only while it is under the limit.
+	// The conditional increment is one document update, so the limit holds
+	// under concurrent checkouts; (coupon_id, user_id) is unique.
+	_, err = r.userCounts.UpdateOne(
+		ctx,
+		bson.M{"coupon_id": coupon.ID, "user_id": userID},
+		bson.M{"$setOnInsert": bson.M{
+			"_id": model.NewID(), "coupon_id": coupon.ID, "user_id": userID,
+			"reserved_count": int64(0), "used_count": int64(0),
+			"created_at": now, "updated_at": now,
+		}},
+		options.UpdateOne().SetUpsert(true),
+	)
+	if err != nil && !mongo.IsDuplicateKeyError(err) {
+		return err
+	}
 	userResult, err := r.userCounts.UpdateOne(
 		ctx,
 		bson.M{
@@ -319,20 +336,12 @@ func (r *CouponRepository) Reserve(
 		bson.M{
 			"$inc": bson.M{"reserved_count": 1},
 			"$set": bson.M{"updated_at": now},
-			"$setOnInsert": bson.M{
-				"_id": model.NewID(), "coupon_id": coupon.ID,
-				"user_id": userID, "used_count": int64(0), "created_at": now,
-			},
 		},
-		options.UpdateOne().SetUpsert(true),
 	)
-	if mongo.IsDuplicateKeyError(err) {
-		return domain.ErrCouponUsed
-	}
 	if err != nil {
 		return err
 	}
-	if userResult.MatchedCount == 0 && userResult.UpsertedCount == 0 {
+	if userResult.MatchedCount == 0 {
 		return domain.ErrCouponUsed
 	}
 
