@@ -130,6 +130,15 @@ The dashboard opens at `http://localhost:4200`.
 Demo accounts are seeded only with `SEED_DEMO_DATA=true`; see the seed routine
 in `backend/internal/app/app.go`. Disable demo seeding in production.
 
+`SEED_DEMO_CATALOG=true` (with `SEED_DEMO_DATA=true` and the mock payment
+provider) also fills an empty database with a demo store through the normal
+use cases: ten products with generated photos (one with size variants, one
+sold out), shop and platform coupons, two addresses, orders that are delivered,
+shipped, paid and awaiting payment, reviews, a support ticket, a refund request
+and a cart. It runs once: restarts skip it while the demo seller has products.
+Use a fresh `MONGO_DB` to try it on a machine that already has data; see
+`backend/internal/app/demo_catalog.go`.
+
 ## Payments and recovery
 
 Checkout transactionally reserves stock and creates pending seller-grouped

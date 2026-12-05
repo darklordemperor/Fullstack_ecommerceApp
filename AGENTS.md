@@ -96,6 +96,14 @@ product and seller detail links.
   backend `model.PrivacyPolicyVersion`, Flutter `privacyPolicyVersion` and the
   policy text together. Marketing consent stays optional and off by default.
   `GET /users/me/export` must never include password hashes, tokens or codes.
+  Seeded demo accounts carry the same consents (backfilled when missing).
+- `SEED_DEMO_CATALOG` (dev only, needs `SEED_DEMO_DATA` and mock payments)
+  builds the demo store through the use cases, never by writing documents, so
+  reservations, ledger, coupons and payments stay consistent. It runs only
+  while the demo seller has no products. Integration servers and the Android
+  E2E fixture keep it off: they rely on an empty catalog.
+- Coupon reservation must not upsert with `$expr` in the filter (MongoDB
+  rejects it): the per-user counter is created, then conditionally incremented.
 - Customer cancel (`POST /orders/{id}/cancel`) and expiry share one release
   path and cover every order of the checkout. Both cancel the provider payment
   before releasing stock; once the provider is processing or has completed it,

@@ -1358,27 +1358,7 @@ func newIntegrationServerWithConfig(
 		t.Fatalf("run integration migrations: %v", err)
 	}
 
-	cfg := config.Config{
-		AppEnv:             "test",
-		MongoURI:           uri,
-		MongoDB:            databaseName,
-		JWTSecret:          "integration-test-secret-not-for-production",
-		MongoMaxPool:       20,
-		MongoMinPool:       1,
-		RequestTimeout:     10 * time.Second,
-		RateLimitRPS:       10_000,
-		RateLimitBurst:     10_000,
-		AccessTokenTTL:     15 * time.Minute,
-		RefreshTokenTTL:    24 * time.Hour,
-		SeedDemoData:       true,
-		AllowedOrigins:     []string{"http://localhost:4200"},
-		PaymentProvider:    "mock",
-		ServiceName:        "ecommerce-backend-integration",
-		ServiceVersion:     "integration",
-		MarketplaceBaseURL: "http://localhost:4200",
-		MediaStorage:       "local",
-		MediaLocalDir:      t.TempDir(),
-	}
+	cfg := integrationConfig(uri, databaseName, t.TempDir())
 	if configure != nil {
 		configure(&cfg)
 	}
@@ -1398,6 +1378,59 @@ func newIntegrationServerWithConfig(
 		emails:   emails,
 		mediaDir: cfg.MediaLocalDir,
 	}
+}
+
+func integrationConfig(uri, databaseName, mediaDir string) config.Config {
+	return config.Config{
+		AppEnv:             "test",
+		MongoURI:           uri,
+		MongoDB:            databaseName,
+		JWTSecret:          "integration-test-secret-not-for-production",
+		MongoMaxPool:       20,
+		MongoMinPool:       1,
+		RequestTimeout:     10 * time.Second,
+		RateLimitRPS:       10_000,
+		RateLimitBurst:     10_000,
+		AccessTokenTTL:     15 * time.Minute,
+		RefreshTokenTTL:    24 * time.Hour,
+		SeedDemoData:       true,
+		AllowedOrigins:     []string{"http://localhost:4200"},
+		PaymentProvider:    "mock",
+		ServiceName:        "ecommerce-backend-integration",
+		ServiceVersion:     "integration",
+		MarketplaceBaseURL: "http://localhost:4200",
+		MediaStorage:       "local",
+		MediaLocalDir:      mediaDir,
+	}
+}
+
+// restartApplication builds a second application on the server's database
+// and media directory, as a process restart would, so startup work such as
+// seeding runs again. The server keeps serving requests.
+func restartApplication(t *testing.T, server *integrationServer, configure func(*config.Config)) {
+	t.Helper()
+	uri := strings.TrimSpace(os.Getenv("MONGO_TEST_URI"))
+	databaseName := server.database.Name()
+	mongoDB, err := db.Connect(uri, databaseName, 20, 1)
+	if err != nil {
+		t.Fatalf("reconnect to integration MongoDB: %v", err)
+	}
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+		if err := mongoDB.Client.Disconnect(ctx); err != nil {
+			t.Errorf("disconnect restarted application: %v", err)
+		}
+	})
+	cfg := integrationConfig(uri, databaseName, server.mediaDir)
+	if configure != nil {
+		configure(&cfg)
+	}
+	application, err := app.New(cfg, mongoDB, app.WithEmailSender(&emailRecorder{}))
+	if err != nil {
+		t.Fatalf("restart integration application: %v", err)
+	}
+	t.Cleanup(application.Close)
 }
 
 func (s *integrationServer) postStripeWebhook(

@@ -179,6 +179,16 @@ func seedUser(ctx context.Context, userRepo *repository.UserRepository, user *mo
 		return err
 	}
 	if existing != nil {
+		// Demo accounts seeded before consents were recorded get the same
+		// consents a new demo account gets. Any recorded choice is kept.
+		if _, recorded := model.FindConsent(existing.Consents, model.ConsentPrivacyPolicy); !recorded {
+			for _, consent := range model.RegistrationConsents(false, time.Now().UTC()) {
+				if err := userRepo.SetConsent(ctx, existing.ID, consent); err != nil {
+					return err
+				}
+			}
+			slog.Info("recorded demo user consents", "email", user.Email)
+		}
 		slog.Info("default test user ready", "email", user.Email)
 		return nil
 	}

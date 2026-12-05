@@ -196,11 +196,12 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	).WithInventoryMovements(inventoryMovementRepo).WithShippingRates(sellerProfileRepo)
 	cartHandler := handler.NewCartHandler(cartUsecase, paymentUsecase)
 	paymentHandler := handler.NewPaymentHandler(paymentUsecase)
-	orderHandler := handler.NewOrderHandler(usecase.NewOrderUsecase(
+	orderUsecase := usecase.NewOrderUsecase(
 		orderRepo,
 		notificationRepo,
 		txManager,
-	).WithCheckoutStatus(checkoutRequestRepo, stockReservationRepo))
+	).WithCheckoutStatus(checkoutRequestRepo, stockReservationRepo)
+	orderHandler := handler.NewOrderHandler(orderUsecase)
 	sellerHandler := handler.NewSellerHandler(
 		usecase.NewSellerUsecase(productRepo, orderRepo).
 			WithInventoryMovements(inventoryMovementRepo),
@@ -222,21 +223,44 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			WithOperations(adminOperationsRepo, txManager).
 			WithReservationMonitoring(stockReservationRepo),
 	)
-	engagementHandler := handler.NewEngagementHandler(usecase.NewEngagementUsecase(
+	engagementUsecase := usecase.NewEngagementUsecase(
 		engagementRepo,
 		productRepo,
 		orderRepo,
 		userRepo,
 		txManager,
-	))
+	)
+	engagementHandler := handler.NewEngagementHandler(engagementUsecase)
 	couponHandler := handler.NewCouponHandler(couponUsecase)
 	notificationHandler := handler.NewNotificationHandler(
 		usecase.NewNotificationUsecase(notificationRepo),
 	)
-	supportHandler := handler.NewSupportHandler(
-		usecase.NewSupportUsecase(supportRepo, notificationRepo),
-	)
+	supportUsecase := usecase.NewSupportUsecase(supportRepo, notificationRepo)
+	supportHandler := handler.NewSupportHandler(supportUsecase)
 	refundHandler := handler.NewRefundHandler(refundUsecase)
+
+	if cfg.SeedDemoCatalog {
+		seedCtx, cancelSeed := context.WithTimeout(context.Background(), 2*time.Minute)
+		err := demoCatalogSeeder{
+			users:         userRepo,
+			products:      productRepo,
+			images:        imageUsecase,
+			catalog:       productUsecase,
+			sellerProfile: sellerProfileUsecase,
+			coupons:       couponUsecase,
+			addresses:     addressUsecase,
+			engagement:    engagementUsecase,
+			cart:          cartUsecase,
+			payments:      paymentUsecase,
+			orders:        orderUsecase,
+			support:       supportUsecase,
+			refunds:       refundUsecase,
+		}.seed(seedCtx)
+		cancelSeed()
+		if err != nil {
+			return nil, err
+		}
+	}
 	healthHandler := handler.NewHealthHandler(func(ctx context.Context) error {
 		return mongoDB.Client.Ping(ctx, nil)
 	})

@@ -1,6 +1,7 @@
 package config
 
 import (
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -102,6 +103,43 @@ func TestProductionProblemsRejectsDemoDataAndLocalCors(t *testing.T) {
 	}
 }
 
+func TestProductionProblemsRejectsDemoCatalog(t *testing.T) {
+	cfg := Config{
+		AppEnv:          "prod",
+		JWTSecret:       "a-32-char-or-longer-production-secret-value",
+		SeedDemoCatalog: true,
+	}
+	if !slices.Contains(cfg.productionProblems(), "SEED_DEMO_CATALOG must be false in production") {
+		t.Fatalf("expected the demo catalog to be rejected in prod, got %v", cfg.productionProblems())
+	}
+}
+
+func TestDemoCatalogProblems(t *testing.T) {
+	tests := []struct {
+		name string
+		cfg  Config
+		want int
+	}{
+		{name: "off", cfg: Config{PaymentProvider: "stripe"}, want: 0},
+		{name: "with demo users and mock payments", cfg: Config{
+			SeedDemoCatalog: true, SeedDemoData: true, PaymentProvider: "mock",
+		}, want: 0},
+		{name: "without demo users", cfg: Config{
+			SeedDemoCatalog: true, PaymentProvider: "mock",
+		}, want: 1},
+		{name: "with stripe payments", cfg: Config{
+			SeedDemoCatalog: true, SeedDemoData: true, PaymentProvider: "stripe",
+		}, want: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := tt.cfg.demoCatalogProblems(); len(got) != tt.want {
+				t.Fatalf("demoCatalogProblems() = %v, want %d problems", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestLoadUsesDefaultsInDevWithoutExiting(t *testing.T) {
 	t.Setenv("APP_ENV", "dev")
 	t.Setenv("JWT_SECRET", "")
@@ -111,6 +149,9 @@ func TestLoadUsesDefaultsInDevWithoutExiting(t *testing.T) {
 	}
 	if cfg.MongoMaxPool == 0 || cfg.RequestTimeout == 0 {
 		t.Fatalf("expected pool/timeout defaults to be populated, got %+v", cfg)
+	}
+	if cfg.SeedDemoCatalog {
+		t.Fatal("the demo catalog must be opt-in")
 	}
 	if cfg.CheckoutReservationTTL != 15*time.Minute ||
 		cfg.ReservationRetention != 30*24*time.Hour ||

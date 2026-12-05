@@ -28,16 +28,20 @@ type Config struct {
 	AuthAccountRateBurst   int
 	// Redis URL that makes the IP and per-account limits shared by every API
 	// instance; empty keeps them per instance.
-	RateLimitRedisURL         string
-	AccessTokenTTL            time.Duration
-	RefreshTokenTTL           time.Duration
-	CheckoutReservationTTL    time.Duration
-	ReservationRetention      time.Duration
-	ReservationSweepInterval  time.Duration
-	PaymentEventRetention     time.Duration
-	RefundReconcileInterval   time.Duration
-	RefundReconcileLease      time.Duration
-	SeedDemoData              bool
+	RateLimitRedisURL        string
+	AccessTokenTTL           time.Duration
+	RefreshTokenTTL          time.Duration
+	CheckoutReservationTTL   time.Duration
+	ReservationRetention     time.Duration
+	ReservationSweepInterval time.Duration
+	PaymentEventRetention    time.Duration
+	RefundReconcileInterval  time.Duration
+	RefundReconcileLease     time.Duration
+	SeedDemoData             bool
+	// SeedDemoCatalog fills an empty development database with a demo store
+	// (products, orders, coupons) through the use cases. Needs SeedDemoData
+	// and the mock payment provider.
+	SeedDemoCatalog           bool
 	AllowedOrigins            []string
 	PaymentProvider           string
 	StripeSecretKey           string
@@ -110,6 +114,7 @@ func Load() Config {
 		RefundReconcileInterval:  time.Duration(getEnvInt("REFUND_RECONCILE_INTERVAL_SECONDS", 15)) * time.Second,
 		RefundReconcileLease:     time.Duration(getEnvInt("REFUND_RECONCILE_LEASE_SECONDS", 60)) * time.Second,
 		SeedDemoData:             getEnvBool("SEED_DEMO_DATA", false),
+		SeedDemoCatalog:          getEnvBool("SEED_DEMO_CATALOG", false),
 		PaymentProvider:          getEnv("PAYMENT_PROVIDER", "mock"),
 		StripeSecretKey:          getEnv("STRIPE_SECRET_KEY", ""),
 		StripePublishableKey:     getEnv("STRIPE_PUBLISHABLE_KEY", ""),
@@ -167,6 +172,10 @@ func (c Config) validate() {
 		slog.Error("invalid MEDIA_STORAGE", "value", c.MediaStorage)
 		os.Exit(1)
 	}
+	if problems := c.demoCatalogProblems(); len(problems) > 0 {
+		slog.Error("invalid SEED_DEMO_CATALOG configuration", "problems", problems)
+		os.Exit(1)
+	}
 	if c.AppEnv != "prod" {
 		if c.JWTSecret == defaultInsecureSecret {
 			slog.Warn("using the built-in default JWT secret; set JWT_SECRET before production")
@@ -177,6 +186,23 @@ func (c Config) validate() {
 		slog.Error("invalid production configuration", "problems", problems)
 		os.Exit(1)
 	}
+}
+
+// demoCatalogProblems returns why the demo catalog seed cannot run with this
+// config: it signs in as the demo accounts and pays its orders through the
+// mock provider. Pure like productionProblems so it is unit-testable.
+func (c Config) demoCatalogProblems() []string {
+	if !c.SeedDemoCatalog {
+		return nil
+	}
+	var problems []string
+	if !c.SeedDemoData {
+		problems = append(problems, "SEED_DEMO_CATALOG needs SEED_DEMO_DATA=true")
+	}
+	if c.PaymentProvider != "mock" {
+		problems = append(problems, "SEED_DEMO_CATALOG needs PAYMENT_PROVIDER=mock")
+	}
+	return problems
 }
 
 // productionProblems returns the reasons this config is unsafe to run as a
@@ -191,6 +217,9 @@ func (c Config) productionProblems() []string {
 	}
 	if c.SeedDemoData {
 		problems = append(problems, "SEED_DEMO_DATA must be false in production")
+	}
+	if c.SeedDemoCatalog {
+		problems = append(problems, "SEED_DEMO_CATALOG must be false in production")
 	}
 	if c.PaymentProvider != "stripe" {
 		problems = append(problems, "PAYMENT_PROVIDER must be stripe in production")
