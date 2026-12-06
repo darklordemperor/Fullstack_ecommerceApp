@@ -265,6 +265,10 @@ On 2026-12-02 CI rendering moved to Skia (`E2E_NO_IMPELLER=true`): Impeller on
 the GPU-less runner crashed the emulator itself. A UI detail batch (plurals,
 line items, sold-out state, shared status badges, skeletons, Hero images,
 count badges) then passed 322 Flutter tests and the native runner.
+On 2026-12-07 the Thai journey added flash sales, back-in-stock alerts,
+product Q&A and receipt download and passed natively (API 36, font scale
+2.0); it found that new notifications needed a pull to refresh, now fixed
+by reloading the list when the screen opens.
 
 ## Git state and authorization
 

@@ -35,6 +35,8 @@ services:
       MARKETPLACE_BASE_URL: http://127.0.0.1:14200
       OTEL_SERVICE_NAME: ecommerce-backend-e2e
       APP_VERSION: e2e
+      # A restock reaches waiting customers within seconds in the journey.
+      RESTOCK_ALERT_SWEEP_SECONDS: "2"
     depends_on:
       mongo-e2e:
         condition: service_healthy

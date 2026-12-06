@@ -507,3 +507,45 @@ had asserted for the seeded legacy account since 2026-12-01, and timed out on
 CI. It now waits for the profile's edit button and asserts the banner is
 absent. Seeded fixture users no longer exercise the banner natively; the
 widget test in `test/privacy_settings_screen_test.dart` still covers it.
+
+## Flash sales, back-in-stock alerts, product Q&A and receipts — 2026-12-07
+
+The four customer features shipped after 2026-12-02 joined the Thai journey
+(`integration_test/real_backend_shopping_test.dart`), run by
+`scripts/test-real-backend-android.sh` on a cold-booted local API 36
+emulator (`Pixel_10_Pro_XL`) against the disposable fixture. The fixture now
+sets `RESTOCK_ALERT_SWEEP_SECONDS=2` so a restock notifies within seconds.
+
+- **Flash sale.** The journey creates a speaker with a running 25% sale (5
+  units, 2 per customer) through the seller API. The home rail shows it, the
+  product page shows the banner, "-25%" and ฿967.50, and the cart line shows
+  the sale price, the struck-through ฿1,290.00 and the "แฟลชเซล" tag; the
+  API cart line carries the sale id and both prices. The line is then removed
+  so the existing checkout assertions hold. Screenshot `flash-sale-cart`.
+- **Back in stock.** On a sold-out lamp the customer taps "notify me"; the
+  seller restocks it through the API; the worker writes the notification,
+  which the customer opens from the bell to land on the lamp, now in stock.
+  Screenshot `back-in-stock`.
+- **Product Q&A.** On the headphones the customer asks a Thai question with
+  the native keyboard; it shows on the page and the public API returns it.
+  Screenshot `product-question`.
+- **Receipt.** On the paid order the customer downloads the receipt over the
+  device's network stack (a 145 KB PDF named `receipt-<order>.pdf`, with the
+  embedded fonts). The Android share sheet is native UI the test cannot tap,
+  so the app runs with a recording `FileShareGateway`, the same approach as
+  the photo picker.
+
+**Bug found and fixed.** The notifications list is kept for the session (the
+home bell counts from it), so a notification written after it loaded — the
+back-in-stock alert here — did not show until the customer pulled to
+refresh. `NotificationsScreen` now reloads the list when it opens, keeping
+the cached items on screen while it loads
+(`test/notifications_screen_test.dart`). The home bell also gained the key
+`homeNotificationsButton`.
+
+**Result:** the English auth test and the Thai shopping journey at font
+scale 2.0 passed end to end (exit 0), with every earlier checkpoint
+unchanged; `dart analyze` clean and 358 Flutter tests passed. Not verified
+natively: the share sheet itself, and buying at the sale price (covered by
+the Go integration test `TestFlashSaleFromScheduleToSoldOut`). The bell
+count still refreshes only when its list reloads.
