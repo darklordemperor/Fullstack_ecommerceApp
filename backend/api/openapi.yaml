@@ -1180,6 +1180,58 @@ paths:
         "200": { description: OK }
         "403": { $ref: "#/components/responses/Error" }
 
+  /seller/questions:
+    get:
+      operationId: listSellerQuestions
+      tags: [seller]
+      summary: Questions on the seller's products, unanswered first
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [all, unanswered], default: all } }
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/ProductQuestionView" } }
+                      meta: { $ref: "#/components/schemas/PageMeta" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /seller/questions/{id}/answer:
+    put:
+      operationId: answerProductQuestion
+      tags: [seller]
+      summary: Answer (or re-answer) a question on one of the seller's products
+      description: 2-1000 characters. The asker gets a `question_answered` notification.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [answer]
+              properties: { answer: { type: string, minLength: 2, maxLength: 1000 } }
+      responses:
+        "200":
+          description: Answered
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ProductQuestion" } }
+        "400": { description: "Length out of range; code `invalid_question`.", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { description: Not a question on this seller's products. }
+
   /seller/restock-demand:
     get:
       operationId: listSellerRestockDemand
@@ -1439,6 +1491,59 @@ paths:
       summary: Remove a product from the wishlist
       responses:
         "200": { description: Product removed from wishlist }
+
+  /products/{id}/questions:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listProductQuestions
+      tags: [engagement]
+      summary: Public questions about a product with the seller's answers, newest first
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/ProductQuestion" } }
+                      meta: { $ref: "#/components/schemas/PageMeta" }
+    post:
+      operationId: askProductQuestion
+      tags: [engagement]
+      summary: Ask a public question about a product
+      description: >-
+        10-500 characters. The question is public at once and the seller gets a
+        `product_question` notification. At most 3 unanswered questions per
+        customer per product.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties: { question: { type: string, minLength: 10, maxLength: 500 } }
+      responses:
+        "201":
+          description: Posted
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ProductQuestion" } }
+        "400": { description: "Length out of range; code `invalid_question`.", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { description: "The seller asked about their own product; code `own_product_question`.", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { description: "Too many unanswered questions on this product; code `too_many_open_questions`.", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
 
   /products/{id}/restock-alert:
     parameters:
@@ -2053,6 +2158,41 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
 
+  /admin/questions:
+    get:
+      operationId: adminListProductQuestions
+      tags: [admin]
+      summary: Product questions for moderation, newest first
+      parameters:
+        - { name: search, in: query, description: "Literal, case-insensitive, at most 100 characters; matches question, answer or asker.", schema: { type: string, maxLength: 100 } }
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/ProductQuestionView" } }
+                      meta: { $ref: "#/components/schemas/PageMeta" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /admin/questions/{id}:
+    delete:
+      operationId: adminDeleteProductQuestion
+      tags: [admin]
+      summary: Remove a product question; recorded in the admin audit log
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Removed }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /admin/products/{id}:
     delete:
       tags: [admin]
@@ -2253,12 +2393,15 @@ components:
         empty). Seller business records are not included.
       required: [format_version, exported_at, profile, addresses, orders, refund_requests,
         support_tickets, reviews, wishlist, recently_viewed, followed_sellers, notifications,
-        restock_alerts]
+        restock_alerts, product_questions]
       properties:
         format_version:
           type: integer
-          enum: [2]
-          description: 2 added restock_alerts; saved exports with 1 lack that list.
+          enum: [3]
+          description: >-
+            2 added restock_alerts and 3 added product_questions; saved exports
+            with an older version lack those lists.
+        product_questions: { type: array, items: { $ref: "#/components/schemas/ProductQuestion" } }
         restock_alerts:
           type: array
           items:
@@ -2405,6 +2548,26 @@ components:
         subscribed:
           type: boolean
           description: True while the customer waits for the product to be back in stock.
+
+    ProductQuestion:
+      type: object
+      required: [id, product_id, customer_name, question, created_at, updated_at]
+      properties:
+        id: { type: string }
+        product_id: { type: string }
+        customer_name: { type: string, description: '"Deleted user" once the asker deleted their account.' }
+        question: { type: string }
+        answer: { type: string, description: Absent until the seller answers. }
+        answered_at: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    ProductQuestionView:
+      allOf:
+        - $ref: "#/components/schemas/ProductQuestion"
+        - type: object
+          required: [product_name]
+          properties: { product_name: { type: string } }
 
     RestockDemand:
       type: object

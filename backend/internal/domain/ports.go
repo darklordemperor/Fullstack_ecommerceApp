@@ -404,6 +404,22 @@ type RestockAlertRepository interface {
 	DemandBySeller(ctx context.Context, sellerID model.ID, page model.PageRequest) ([]model.RestockDemand, model.PageMeta, error)
 }
 
+// ProductQuestionRepository stores public product questions and answers.
+type ProductQuestionRepository interface {
+	Create(ctx context.Context, question *model.ProductQuestion) error
+	FindByID(ctx context.Context, id model.ID) (*model.ProductQuestion, error)
+	// CountOpenByAsker counts the customer's unanswered questions on a product.
+	CountOpenByAsker(ctx context.Context, customerID, productID model.ID) (int64, error)
+	PageForProduct(ctx context.Context, productID model.ID, page model.PageRequest) ([]model.ProductQuestion, model.PageMeta, error)
+	// PageForSeller lists questions on the seller's products, unanswered first.
+	PageForSeller(ctx context.Context, sellerID model.ID, unansweredOnly bool, page model.PageRequest) ([]model.ProductQuestion, model.PageMeta, error)
+	// Answer sets the answer only when the seller owns the question's product;
+	// false means no such question for this seller.
+	Answer(ctx context.Context, id, sellerID model.ID, answer string, at time.Time) (bool, error)
+	PageAdmin(ctx context.Context, search string, page model.PageRequest) ([]model.ProductQuestion, model.PageMeta, error)
+	Delete(ctx context.Context, id model.ID) (bool, error)
+}
+
 type NotificationRepository interface {
 	CreateMany(ctx context.Context, notifications []model.AppNotification) error
 	List(ctx context.Context, userID model.ID, page, limit int, unreadOnly bool) (*model.NotificationPage, error)

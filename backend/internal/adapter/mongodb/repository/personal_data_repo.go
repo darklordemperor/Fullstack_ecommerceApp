@@ -44,6 +44,9 @@ func (r *PersonalDataRepository) PersonalActivity(ctx context.Context, userID mo
 	if err := findAllOldestFirst(ctx, r.db.Collection("restock_alerts"), byUser, &activity.RestockAlerts); err != nil {
 		return nil, err
 	}
+	if err := findAllOldestFirst(ctx, r.db.Collection("product_questions"), bson.M{"customer_id": userID}, &activity.ProductQuestions); err != nil {
+		return nil, err
+	}
 	return activity, nil
 }
 

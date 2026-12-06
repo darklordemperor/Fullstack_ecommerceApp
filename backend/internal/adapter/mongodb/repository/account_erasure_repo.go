@@ -129,6 +129,12 @@ func (r *AccountErasureRepository) EraseAccount(
 	}); err != nil {
 		return fmt.Errorf("anonymize reviews: %w", err)
 	}
+	// Questions stay public for other shoppers, like reviews.
+	if _, err := r.db.Collection("product_questions").UpdateMany(ctx, byCustomer, bson.M{
+		"$set": bson.M{"customer_name": DeletedUserName},
+	}); err != nil {
+		return fmt.Errorf("anonymize product questions: %w", err)
+	}
 	return nil
 }
 

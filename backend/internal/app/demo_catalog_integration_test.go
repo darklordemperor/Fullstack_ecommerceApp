@@ -94,6 +94,21 @@ func TestDemoCatalogSeedBuildsTheStoreOnce(t *testing.T) {
 		t.Fatalf("seeded restock demand = %+v", demand)
 	}
 
+	questionsResponse := server.request(t, http.MethodGet,
+		"/api/v1/products/"+byName["Wireless Noise-Cancelling Headphones"].ID.Hex()+"/questions", "", "", nil)
+	requireSuccess(t, questionsResponse, http.StatusOK)
+	var questions []model.ProductQuestion
+	decodeJSON(t, questionsResponse.Data, &questions)
+	answeredQuestions := 0
+	for _, question := range questions {
+		if question.Answer != "" {
+			answeredQuestions++
+		}
+	}
+	if len(questions) != 2 || answeredQuestions != 1 {
+		t.Fatalf("seeded questions = %+v", questions)
+	}
+
 	// A restart finds the catalog and leaves it as it is.
 	restartApplication(t, server, seedCatalog)
 	if again := demoCatalogProducts(t, server); again.Meta.Total != 10 {

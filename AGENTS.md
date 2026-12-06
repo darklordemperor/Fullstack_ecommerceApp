@@ -111,6 +111,13 @@ product and seller detail links.
   per-cycle dedupe key, then marks the alert notified. Sellers read demand at
   `/seller/restock-demand`. Alerts are personal data: in the export (format 2)
   and erased with the account.
+- Product questions (`/products/{id}/questions`) are public once asked and
+  need sign-in to ask: 10-500 characters (400 `invalid_question`), never on
+  your own product (403 `own_product_question`), at most 3 unanswered per
+  customer and product (409 `too_many_open_questions`). Only the product's
+  seller answers (`/seller/questions`; another seller's question is 404).
+  Admin deletion is audited. Erasure keeps questions as "Deleted user" like
+  reviews; the export (format 3) includes the customer's questions.
 - Customer cancel (`POST /orders/{id}/cancel`) and expiry share one release
   path and cover every order of the checkout. Both cancel the provider payment
   before releasing stock; once the provider is processing or has completed it,

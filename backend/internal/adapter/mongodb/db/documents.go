@@ -221,6 +221,19 @@ type wishlistEntryDocument struct {
 	CreatedAt time.Time `bson:"created_at"`
 }
 
+type productQuestionDocument struct {
+	ID           model.ID   `bson:"_id,omitempty"`
+	ProductID    model.ID   `bson:"product_id"`
+	SellerID     model.ID   `bson:"seller_id"`
+	CustomerID   model.ID   `bson:"customer_id"`
+	CustomerName string     `bson:"customer_name"`
+	Question     string     `bson:"question"`
+	Answer       string     `bson:"answer,omitempty"`
+	AnsweredAt   *time.Time `bson:"answered_at,omitempty"`
+	CreatedAt    time.Time  `bson:"created_at"`
+	UpdatedAt    time.Time  `bson:"updated_at"`
+}
+
 type restockAlertDocument struct {
 	ID           model.ID   `bson:"_id,omitempty"`
 	UserID       model.ID   `bson:"user_id"`
@@ -515,6 +528,7 @@ func registerDocumentCodecs(registry *bson.Registry) {
 		return order
 	})
 	registerDocumentCodec(registry, func(value model.WishlistEntry) wishlistEntryDocument { return wishlistEntryDocument(value) }, func(value wishlistEntryDocument) model.WishlistEntry { return model.WishlistEntry(value) })
+	registerDocumentCodec(registry, func(value model.ProductQuestion) productQuestionDocument { return productQuestionDocument(value) }, func(value productQuestionDocument) model.ProductQuestion { return model.ProductQuestion(value) })
 	registerDocumentCodec(registry, func(value model.RestockAlert) restockAlertDocument { return restockAlertDocument(value) }, func(value restockAlertDocument) model.RestockAlert { return model.RestockAlert(value) })
 	registerDocumentCodec(registry, func(value model.RecentlyViewedEntry) recentlyViewedEntryDocument {
 		return recentlyViewedEntryDocument(value)

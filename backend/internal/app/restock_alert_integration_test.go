@@ -146,7 +146,7 @@ func TestRestockAlertsAreExportedAndErased(t *testing.T) {
 	requireSuccess(t, exported, http.StatusOK)
 	var export model.PersonalDataExport
 	decodeJSON(t, exported.Data, &export)
-	if export.FormatVersion != 2 || len(export.RestockAlerts) != 1 ||
+	if export.FormatVersion != model.DataExportFormatVersion || len(export.RestockAlerts) != 1 ||
 		export.RestockAlerts[0].ProductID != serum.ID || export.RestockAlerts[0].Status != model.RestockAlertWaiting {
 		t.Fatalf("export restock alerts = %+v (format %d)", export.RestockAlerts, export.FormatVersion)
 	}

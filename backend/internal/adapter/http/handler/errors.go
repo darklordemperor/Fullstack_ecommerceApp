@@ -52,6 +52,12 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusNotFound, httpx.CodeNotFound, err.Error())
 	case errors.Is(err, domain.ErrProductInStock):
 		httpx.Error(c, http.StatusConflict, httpx.CodeProductInStock, err.Error())
+	case errors.Is(err, domain.ErrInvalidQuestion):
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidQuestion, err.Error())
+	case errors.Is(err, domain.ErrOwnProductQuestion):
+		httpx.Error(c, http.StatusForbidden, httpx.CodeOwnProductQuestion, err.Error())
+	case errors.Is(err, domain.ErrTooManyOpenQuestions):
+		httpx.Error(c, http.StatusConflict, httpx.CodeTooManyOpenQuestions, err.Error())
 	case errors.Is(err, domain.ErrAccountHasOpenActivity):
 		httpx.Error(c, http.StatusConflict, httpx.CodeAccountHasOpenActivity, err.Error())
 	case errors.Is(err, domain.ErrSellerAccountDeletion):

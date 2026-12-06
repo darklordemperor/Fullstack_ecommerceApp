@@ -119,19 +119,20 @@ func (u *PrivacyUsecase) Export(ctx context.Context, userID model.ID) (*model.Pe
 		})
 	}
 	return &model.PersonalDataExport{
-		FormatVersion:   model.DataExportFormatVersion,
-		ExportedAt:      u.now(),
-		Profile:         user,
-		Addresses:       nonNil(user.Addresses),
-		Orders:          nonNil(orders),
-		RefundRequests:  nonNil(refunds),
-		SupportTickets:  nonNil(tickets),
-		Reviews:         nonNil(activity.Reviews),
-		Wishlist:        nonNil(activity.Wishlist),
-		RecentlyViewed:  nonNil(activity.RecentlyViewed),
-		FollowedSellers: follows,
-		Notifications:   nonNil(activity.Notifications),
-		RestockAlerts:   nonNil(activity.RestockAlerts),
+		FormatVersion:    model.DataExportFormatVersion,
+		ExportedAt:       u.now(),
+		Profile:          user,
+		Addresses:        nonNil(user.Addresses),
+		Orders:           nonNil(orders),
+		RefundRequests:   nonNil(refunds),
+		SupportTickets:   nonNil(tickets),
+		Reviews:          nonNil(activity.Reviews),
+		Wishlist:         nonNil(activity.Wishlist),
+		RecentlyViewed:   nonNil(activity.RecentlyViewed),
+		FollowedSellers:  follows,
+		Notifications:    nonNil(activity.Notifications),
+		RestockAlerts:    nonNil(activity.RestockAlerts),
+		ProductQuestions: nonNil(activity.ProductQuestions),
 	}, nil
 }
 

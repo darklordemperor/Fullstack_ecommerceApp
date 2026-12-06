@@ -44,6 +44,10 @@ const (
 	CodeInlineImage   = "inline_image_not_allowed"
 	// A restock alert was requested for a product that can be bought now.
 	CodeProductInStock = "product_in_stock"
+	// Product question refusals clients explain.
+	CodeInvalidQuestion      = "invalid_question"
+	CodeOwnProductQuestion   = "own_product_question"
+	CodeTooManyOpenQuestions = "too_many_open_questions"
 )
 
 // Error writes a consistent single-message error response.

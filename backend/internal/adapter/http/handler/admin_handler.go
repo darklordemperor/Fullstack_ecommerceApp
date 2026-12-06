@@ -238,6 +238,19 @@ func (h *AdminHandler) DeleteProduct(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "product deleted"})
 }
 
+// DeleteQuestion removes a product question (moderation, audited).
+func (h *AdminHandler) DeleteQuestion(c *gin.Context) {
+	id, ok := pathObjectID(c, "id")
+	if !ok {
+		return
+	}
+	if err := h.admin.DeleteQuestionAs(c.Request.Context(), adminActor(c), id); err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "question deleted"})
+}
+
 func adminActor(c *gin.Context) model.AdminActor {
 	return model.AdminActor{
 		ID:        c.MustGet("user_id").(model.ID),

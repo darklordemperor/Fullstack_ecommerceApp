@@ -218,10 +218,16 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		sellerProfileUsecase,
 		cfg,
 	)
+	productQuestionRepo := repository.NewProductQuestionRepository(mongoDB.Database)
+	productQuestionUsecase := usecase.NewProductQuestionUsecase(
+		productQuestionRepo, productRepo, userRepo, notificationRepo,
+	)
+	productQuestionHandler := handler.NewProductQuestionHandler(productQuestionUsecase)
 	adminHandler := handler.NewAdminHandler(
 		usecase.NewAdminUsecase(userRepo, productRepo, orderRepo).
 			WithOperations(adminOperationsRepo, txManager).
-			WithReservationMonitoring(stockReservationRepo),
+			WithReservationMonitoring(stockReservationRepo).
+			WithQuestions(productQuestionRepo),
 	)
 	engagementUsecase := usecase.NewEngagementUsecase(
 		engagementRepo,
@@ -262,6 +268,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			support:       supportUsecase,
 			refunds:       refundUsecase,
 			restockAlerts: restockAlertUsecase,
+			questions:     productQuestionUsecase,
 		}.seed(seedCtx)
 		cancelSeed()
 		if err != nil {
@@ -325,6 +332,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		support:         supportHandler,
 		refund:          refundHandler,
 		restockAlert:    restockAlertHandler,
+		productQuestion: productQuestionHandler,
 		health:          healthHandler,
 		image:           imageHandler,
 		mediaDir:        mediaDir,
@@ -388,6 +396,7 @@ type routeHandlers struct {
 	support         *handler.SupportHandler
 	refund          *handler.RefundHandler
 	restockAlert    *handler.RestockAlertHandler
+	productQuestion *handler.ProductQuestionHandler
 	health          *handler.HealthHandler
 	image           *handler.ImageHandler
 	// mediaDir is set when media is stored on local disk and served here.
@@ -497,6 +506,8 @@ func registerRoutes(
 	products.GET("/:id/restock-alert", authenticated, h.restockAlert.Status)
 	products.PUT("/:id/restock-alert", authenticated, h.restockAlert.Subscribe)
 	products.DELETE("/:id/restock-alert", authenticated, h.restockAlert.Unsubscribe)
+	products.GET("/:id/questions", h.productQuestion.List)
+	products.POST("/:id/questions", authenticated, h.productQuestion.Ask)
 
 	sellers := api.Group("/sellers")
 	sellers.GET("", h.sellerProfile.List)
@@ -579,6 +590,8 @@ func registerRoutes(
 	seller.GET("/orders", h.seller.Orders)
 	seller.GET("/inventory-movements", h.seller.InventoryMovements)
 	seller.GET("/restock-demand", h.restockAlert.SellerDemand)
+	seller.GET("/questions", h.productQuestion.SellerInbox)
+	seller.PUT("/questions/:id/answer", h.productQuestion.Answer)
 	seller.PUT("/orders/:id/fulfillment", h.order.UpdateFulfillment)
 	seller.GET("/stats", h.seller.Stats)
 	seller.GET("/analytics", h.seller.Analytics)
@@ -610,6 +623,8 @@ func registerRoutes(
 	admin.PUT("/seller-applications/:id/approve", h.admin.ApproveSeller)
 	admin.PUT("/users/:id/ban", h.admin.SetUserBanned)
 	admin.DELETE("/products/:id", h.admin.DeleteProduct)
+	admin.GET("/questions", h.productQuestion.AdminList)
+	admin.DELETE("/questions/:id", h.admin.DeleteQuestion)
 	admin.GET("/coupons", h.coupon.List)
 	admin.POST("/coupons", h.coupon.Create)
 	admin.PATCH("/coupons/:id/status", h.coupon.UpdateStatus)

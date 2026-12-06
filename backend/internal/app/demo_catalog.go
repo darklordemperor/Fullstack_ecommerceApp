@@ -89,6 +89,7 @@ type demoCatalogSeeder struct {
 	support       *usecase.SupportUsecase
 	refunds       *usecase.RefundUsecase
 	restockAlerts *usecase.RestockAlertUsecase
+	questions     *usecase.ProductQuestionUsecase
 }
 
 // seed builds the demo store once. It does nothing when the demo seller
@@ -177,6 +178,21 @@ func (s demoCatalogSeeder) seed(ctx context.Context) error {
 	}
 	if _, err := s.sellerProfile.Follow(ctx, customer.ID, string(seller.ID)); err != nil {
 		return fmt.Errorf("demo catalog: follow shop: %w", err)
+	}
+	// One answered and one open question, so both states show.
+	headphones := products["Wireless Noise-Cancelling Headphones"].ID
+	answered, err := s.questions.Ask(ctx, customer.ID, headphones,
+		model.ProductQuestionRequest{Question: "Do the ear cushions come off for cleaning?"})
+	if err != nil {
+		return fmt.Errorf("demo catalog: question: %w", err)
+	}
+	if _, err := s.questions.Answer(ctx, seller.ID, answered.ID,
+		model.ProductAnswerRequest{Answer: "Yes, they clip off and replacements are available in the shop."}); err != nil {
+		return fmt.Errorf("demo catalog: answer: %w", err)
+	}
+	if _, err := s.questions.Ask(ctx, customer.ID, headphones,
+		model.ProductQuestionRequest{Question: "Can I use them on a plane with the included cable?"}); err != nil {
+		return fmt.Errorf("demo catalog: open question: %w", err)
 	}
 	// The customer waits for the sold-out serum, so the seller sees demand.
 	if _, err := s.restockAlerts.Subscribe(ctx, customer.ID, products["Vitamin C Brightening Serum"].ID); err != nil {

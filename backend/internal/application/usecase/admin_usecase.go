@@ -28,6 +28,7 @@ type AdminUsecase struct {
 	orders       domain.OrderRepository
 	ops          domain.AdminOperationsRepository
 	reservations domain.ReservationOperationsRepository
+	questions    domain.ProductQuestionRepository
 	tx           domain.TransactionManager
 }
 
@@ -318,6 +319,42 @@ func (u *AdminUsecase) DeleteProductAs(
 		map[string]string{"name": product.Name},
 		func(writeCtx context.Context) error {
 			return u.DeleteProduct(writeCtx, productID)
+		},
+	)
+}
+
+// WithQuestions lets admins remove product questions.
+func (u *AdminUsecase) WithQuestions(questions domain.ProductQuestionRepository) *AdminUsecase {
+	u.questions = questions
+	return u
+}
+
+// DeleteQuestionAs removes a product question (moderation) and records it
+// in the admin audit log with the question text.
+func (u *AdminUsecase) DeleteQuestionAs(
+	ctx context.Context,
+	actor model.AdminActor,
+	questionID model.ID,
+) error {
+	question, err := u.questions.FindByID(ctx, questionID)
+	if err != nil {
+		return err
+	}
+	if question == nil {
+		return domain.ErrNotFound
+	}
+	return u.auditMutation(
+		ctx, actor, "product_question.deleted", "product_question", questionID,
+		map[string]string{"product_id": question.ProductID.Hex(), "question": question.Question},
+		func(writeCtx context.Context) error {
+			deleted, err := u.questions.Delete(writeCtx, questionID)
+			if err != nil {
+				return err
+			}
+			if !deleted {
+				return domain.ErrNotFound
+			}
+			return nil
 		},
 	)
 }
