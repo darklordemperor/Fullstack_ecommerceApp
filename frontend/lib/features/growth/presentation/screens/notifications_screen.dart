@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
+import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
@@ -72,6 +73,9 @@ class NotificationsScreen extends ConsumerWidget {
                       unawaited(
                         ref.read(growthMutationProvider.notifier).markNotificationRead(item.id),
                       );
+                    }
+                    if (item.backInStockProductId case final productId?) {
+                      unawaited(ProductDetailRoute(id: productId).push<void>(context));
                     }
                   },
                 ),

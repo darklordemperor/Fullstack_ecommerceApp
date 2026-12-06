@@ -156,6 +156,79 @@ final class WishlistStatusFamily extends $Family
   String toString() => r'wishlistStatusProvider';
 }
 
+@ProviderFor(restockAlertStatus)
+final restockAlertStatusProvider = RestockAlertStatusFamily._();
+
+final class RestockAlertStatusProvider
+    extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
+    with $FutureModifier<bool>, $FutureProvider<bool> {
+  RestockAlertStatusProvider._(
+      {required RestockAlertStatusFamily super.from, required String super.argument})
+      : super(
+          retry: null,
+          name: r'restockAlertStatusProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$restockAlertStatusHash();
+
+  @override
+  String toString() {
+    return r'restockAlertStatusProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<bool> create(Ref ref) {
+    final argument = this.argument as String;
+    return restockAlertStatus(
+      ref,
+      argument,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is RestockAlertStatusProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$restockAlertStatusHash() => r'20c617f27e9f6733d646d102541bde7b1e4d24db';
+
+final class RestockAlertStatusFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<bool>, String> {
+  RestockAlertStatusFamily._()
+      : super(
+          retry: null,
+          name: r'restockAlertStatusProvider',
+          dependencies: null,
+          $allTransitiveDependencies: null,
+          isAutoDispose: false,
+        );
+
+  RestockAlertStatusProvider call(
+    String productId,
+  ) =>
+      RestockAlertStatusProvider._(argument: productId, from: this);
+
+  @override
+  String toString() => r'restockAlertStatusProvider';
+}
+
 @ProviderFor(recentlyViewed)
 final recentlyViewedProvider = RecentlyViewedProvider._();
 
@@ -500,7 +573,7 @@ final class GrowthMutationProvider extends $NotifierProvider<GrowthMutation, Gro
   }
 }
 
-String _$growthMutationHash() => r'b99f8ab3e027677ff318d4c1272be20847d727aa';
+String _$growthMutationHash() => r'06c0f15b5a8fa1565558b3ee898cfd31225a2447';
 
 abstract class _$GrowthMutation extends $Notifier<GrowthMutationState> {
   GrowthMutationState build();

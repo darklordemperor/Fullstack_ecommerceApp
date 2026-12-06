@@ -74,6 +74,16 @@ Future<List<SellerCouponModel>> sellerCoupons(Ref ref) {
   return ref.watch(sellerRepositoryProvider).coupons();
 }
 
+/// Customers waiting for each sold-out product, by product id. Reads the
+/// first page, the most wanted products, which is what the product list
+/// marks; a product left out has no badge.
+@Riverpod(keepAlive: true)
+Future<Map<String, int>> sellerRestockWaiting(Ref ref) async {
+  ref.watch(sessionEpochProvider);
+  final demand = await ref.watch(sellerRepositoryProvider).restockDemand();
+  return {for (final item in demand.items) item.productId: item.waiting};
+}
+
 @Riverpod(keepAlive: true)
 Future<InventoryMovementPage> sellerInventoryMovements(Ref ref) {
   ref.watch(sessionEpochProvider);

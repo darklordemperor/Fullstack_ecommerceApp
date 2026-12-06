@@ -243,6 +243,50 @@ final class SellerCouponsProvider extends $FunctionalProvider<AsyncValue<List<Se
 
 String _$sellerCouponsHash() => r'80474ec1ce28f6dfbabc536412ed468930425ff2';
 
+/// Customers waiting for each sold-out product, by product id. Reads the
+/// first page, the most wanted products, which is what the product list
+/// marks; a product left out has no badge.
+
+@ProviderFor(sellerRestockWaiting)
+final sellerRestockWaitingProvider = SellerRestockWaitingProvider._();
+
+/// Customers waiting for each sold-out product, by product id. Reads the
+/// first page, the most wanted products, which is what the product list
+/// marks; a product left out has no badge.
+
+final class SellerRestockWaitingProvider extends $FunctionalProvider<AsyncValue<Map<String, int>>,
+        Map<String, int>, FutureOr<Map<String, int>>>
+    with $FutureModifier<Map<String, int>>, $FutureProvider<Map<String, int>> {
+  /// Customers waiting for each sold-out product, by product id. Reads the
+  /// first page, the most wanted products, which is what the product list
+  /// marks; a product left out has no badge.
+  SellerRestockWaitingProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'sellerRestockWaitingProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$sellerRestockWaitingHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<Map<String, int>> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Map<String, int>> create(Ref ref) {
+    return sellerRestockWaiting(ref);
+  }
+}
+
+String _$sellerRestockWaitingHash() => r'987a7dea56f275198429109ed4472ec51f77ee96';
+
 @ProviderFor(sellerInventoryMovements)
 final sellerInventoryMovementsProvider = SellerInventoryMovementsProvider._();
 

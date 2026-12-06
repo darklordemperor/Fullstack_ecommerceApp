@@ -587,6 +587,25 @@
   "@outOfStockHint": {
     "description": "Shown on a product page instead of the quantity picker when stock is 0."
   },
+  "restockAlertNotifyMe": "Notify me when it's back",
+  "@restockAlertNotifyMe": {
+    "description": "Button on a sold-out product that asks for a back-in-stock notification."
+  },
+  "restockAlertSubscribed": "We'll notify you when it's back in stock.",
+  "restockAlertCancel": "Cancel",
+  "@restockAlertCancel": {
+    "description": "Stops waiting for a back-in-stock notification."
+  },
+  "restockAlertInStock": "This product is back in stock. You can buy it now.",
+  "restockWaitingCount": "{count, plural, =1{1 customer waiting} other{{count} customers waiting}}",
+  "@restockWaitingCount": {
+    "description": "Seller product list: customers who asked to hear when this sold-out product is back.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "loadingContent": "Loading",
   "@loadingContent": {
     "description": "Screen-reader label for skeleton placeholders."

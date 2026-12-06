@@ -4,6 +4,7 @@ import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/inventory_movement.dart';
+import 'package:ecommerce_frontend/features/seller/domain/entities/restock_demand_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_analytics_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
@@ -73,6 +74,15 @@ class SellerRepositoryImpl implements SellerRepository {
     return InventoryMovementPage.fromJson(
       apiPayload<Map<String, dynamic>>(response),
     );
+  }
+
+  @override
+  Future<PagedList<RestockDemandModel>> restockDemand({int page = 1}) async {
+    final response = await _dio.get<Object?>(
+      '/seller/restock-demand',
+      queryParameters: listPageQuery(page),
+    );
+    return apiPagedList(response, RestockDemandModel.fromJson);
   }
 
   @override

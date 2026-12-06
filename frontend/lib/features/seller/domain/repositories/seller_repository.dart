@@ -2,6 +2,7 @@ import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/inventory_movement.dart';
+import 'package:ecommerce_frontend/features/seller/domain/entities/restock_demand_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_analytics_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
@@ -16,6 +17,9 @@ abstract interface class SellerRepository {
   Future<PagedList<OrderModel>> orders({int page = 1});
   Future<List<SellerCouponModel>> coupons();
   Future<InventoryMovementPage> inventoryMovements({int page = 1, int limit = 50});
+
+  /// One page (1-based) of products customers wait for, most wanted first.
+  Future<PagedList<RestockDemandModel>> restockDemand({int page = 1});
   Future<SellerProfileModel> profile();
   Future<SellerProfileModel> updateProfile(SellerProfileDraft draft);
   Future<SellerCouponModel> createCoupon(SellerCouponDraft draft);

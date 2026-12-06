@@ -1568,6 +1568,23 @@ class AppLocalizationsTh extends AppLocalizations {
       'สินค้านี้หมดชั่วคราว กลับมาดูใหม่ภายหลังหรือเลือกดูสินค้าที่คล้ายกัน';
 
   @override
+  String get restockAlertNotifyMe => 'แจ้งเตือนเมื่อสินค้ากลับมา';
+
+  @override
+  String get restockAlertSubscribed => 'เราจะแจ้งเตือนคุณเมื่อสินค้ากลับมามีสต็อก';
+
+  @override
+  String get restockAlertCancel => 'ยกเลิก';
+
+  @override
+  String get restockAlertInStock => 'สินค้านี้กลับมามีสต็อกแล้ว สั่งซื้อได้เลย';
+
+  @override
+  String restockWaitingCount(int count) {
+    return 'ลูกค้ารอ $count คน';
+  }
+
+  @override
   String get loadingContent => 'กำลังโหลด';
 
   @override

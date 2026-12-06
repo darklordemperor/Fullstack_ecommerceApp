@@ -6,6 +6,7 @@ import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/inventory_movement.dart';
+import 'package:ecommerce_frontend/features/seller/domain/entities/restock_demand_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_analytics_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
@@ -16,6 +17,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('restock demand maps each waiting product to its count', () async {
+    final repository = _FakeSellerRepository()
+      ..demand = const [
+        RestockDemandModel(productId: 'serum', productName: 'Serum', waiting: 3),
+        RestockDemandModel(productId: 'watch', productName: 'Watch', waiting: 1),
+      ];
+    final container = ProviderContainer(
+      overrides: [sellerRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+
+    expect(await container.read(sellerRestockWaitingProvider.future), {'serum': 3, 'watch': 1});
+  });
+
   test('seller fulfilment sends tracking and exposes success', () async {
     final repository = _FakeSellerRepository();
     final container = ProviderContainer(
@@ -135,6 +150,11 @@ class _FakeSellerRepository implements SellerRepository {
 
   @override
   Future<PagedList<OrderModel>> orders({int page = 1}) async => const PagedList([]);
+
+  List<RestockDemandModel> demand = const [];
+
+  @override
+  Future<PagedList<RestockDemandModel>> restockDemand({int page = 1}) async => PagedList(demand);
 
   @override
   Future<List<SellerCouponModel>> coupons() async => const [];

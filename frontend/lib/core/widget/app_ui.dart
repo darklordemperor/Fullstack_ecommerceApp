@@ -500,6 +500,9 @@ String _friendlyError(Object error) {
     if (data is Map && data['code'] == 'payment_in_progress') {
       return lookupAppLocalizations(Locale(AppLanguage.currentCode)).paymentInProgress;
     }
+    if (data is Map && data['code'] == 'product_in_stock') {
+      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).restockAlertInStock;
+    }
     if (response.statusCode == 409 &&
         data is Map &&
         data['error'] == 'checkout inventory reservation has expired') {

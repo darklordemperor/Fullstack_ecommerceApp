@@ -2859,6 +2859,36 @@ abstract class AppLocalizations {
   /// **'This item is sold out right now. Check back later or browse similar products.'**
   String get outOfStockHint;
 
+  /// Button on a sold-out product that asks for a back-in-stock notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify me when it\'s back'**
+  String get restockAlertNotifyMe;
+
+  /// No description provided for @restockAlertSubscribed.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll notify you when it\'s back in stock.'**
+  String get restockAlertSubscribed;
+
+  /// Stops waiting for a back-in-stock notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get restockAlertCancel;
+
+  /// No description provided for @restockAlertInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'This product is back in stock. You can buy it now.'**
+  String get restockAlertInStock;
+
+  /// Seller product list: customers who asked to hear when this sold-out product is back.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 customer waiting} other{{count} customers waiting}}'**
+  String restockWaitingCount(int count);
+
   /// Screen-reader label for skeleton placeholders.
   ///
   /// In en, this message translates to:

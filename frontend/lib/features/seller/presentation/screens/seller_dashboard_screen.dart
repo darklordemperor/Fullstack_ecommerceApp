@@ -194,8 +194,15 @@ class SellerDashboardScreen extends ConsumerWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              subtitle: Text(
-                                '${items[i].price.asCurrency(moneyLocale(ref))} - ${context.l10n.stock} ${items[i].stock}',
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '${items[i].price.asCurrency(moneyLocale(ref))} - ${context.l10n.stock} ${items[i].stock}',
+                                  ),
+                                  SellerRestockWaitingLabel(productId: items[i].id),
+                                ],
                               ),
                               trailing: Wrap(
                                 children: [
@@ -1002,5 +1009,41 @@ class SellerAddProductButton extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// "N customers waiting" under a seller's product that customers asked to
+/// hear about when it is back in stock. Shows nothing without demand.
+@visibleForTesting
+class SellerRestockWaitingLabel extends ConsumerWidget {
+  const SellerRestockWaitingLabel({super.key, required this.productId});
+
+  final String productId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final waiting = ref.watch(
+      sellerRestockWaitingProvider.select((demand) => demand.value?[productId]),
+    );
+    if (waiting case final count? when count > 0) {
+      final colors = Theme.of(context).colorScheme;
+      return Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Row(
+          children: [
+            Icon(Icons.notifications_active_outlined, size: 16, color: colors.primary),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                l10n.restockWaitingCount(count),
+                style: TextStyle(color: colors.primary, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return const SizedBox.shrink();
   }
 }

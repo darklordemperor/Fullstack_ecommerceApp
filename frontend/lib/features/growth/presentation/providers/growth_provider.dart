@@ -28,6 +28,12 @@ Future<bool> wishlistStatus(Ref ref, String productId) {
 }
 
 @Riverpod(keepAlive: true)
+Future<bool> restockAlertStatus(Ref ref, String productId) {
+  ref.watch(sessionEpochProvider);
+  return ref.watch(growthRepositoryProvider).isWaitingForRestock(productId);
+}
+
+@Riverpod(keepAlive: true)
 Future<List<ProductModel>> recentlyViewed(Ref ref) {
   ref.watch(sessionEpochProvider);
   return ref.watch(growthRepositoryProvider).recentlyViewed();
@@ -106,7 +112,7 @@ class RefundRequests extends _$RefundRequests with PagedListNotifier<RefundReque
   }
 }
 
-enum GrowthOperation { wishlist, review, notification, support, refund }
+enum GrowthOperation { wishlist, restockAlert, review, notification, support, refund }
 
 class GrowthMutationState {
   const GrowthMutationState({
@@ -152,6 +158,21 @@ class GrowthMutation extends _$GrowthMutation {
       }
       ref.invalidate(wishlistProvider);
       ref.invalidate(wishlistStatusProvider(productId));
+    });
+  }
+
+  /// Starts or stops waiting for a sold-out product to be back in stock.
+  Future<void> toggleRestockAlert(
+    String productId, {
+    required bool subscribed,
+  }) async {
+    await _run(GrowthOperation.restockAlert, () async {
+      if (subscribed) {
+        await ref.read(growthRepositoryProvider).unsubscribeRestockAlert(productId);
+      } else {
+        await ref.read(growthRepositoryProvider).subscribeRestockAlert(productId);
+      }
+      ref.invalidate(restockAlertStatusProvider(productId));
     });
   }
 

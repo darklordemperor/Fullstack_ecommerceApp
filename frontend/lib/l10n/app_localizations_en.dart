@@ -1621,6 +1621,29 @@ class AppLocalizationsEn extends AppLocalizations {
       'This item is sold out right now. Check back later or browse similar products.';
 
   @override
+  String get restockAlertNotifyMe => 'Notify me when it\'s back';
+
+  @override
+  String get restockAlertSubscribed => 'We\'ll notify you when it\'s back in stock.';
+
+  @override
+  String get restockAlertCancel => 'Cancel';
+
+  @override
+  String get restockAlertInStock => 'This product is back in stock. You can buy it now.';
+
+  @override
+  String restockWaitingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count customers waiting',
+      one: '1 customer waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get loadingContent => 'Loading';
 
   @override

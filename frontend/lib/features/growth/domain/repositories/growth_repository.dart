@@ -7,6 +7,11 @@ abstract interface class GrowthRepository {
   Future<bool> isWishlisted(String productId);
   Future<void> addWishlist(String productId);
   Future<void> removeWishlist(String productId);
+
+  /// Whether the customer waits for the sold-out product to be back in stock.
+  Future<bool> isWaitingForRestock(String productId);
+  Future<void> subscribeRestockAlert(String productId);
+  Future<void> unsubscribeRestockAlert(String productId);
   Future<List<ProductModel>> recentlyViewed();
   Future<void> recordView(String productId);
   Future<ReviewPageModel> reviews(String productId, {int page = 1});

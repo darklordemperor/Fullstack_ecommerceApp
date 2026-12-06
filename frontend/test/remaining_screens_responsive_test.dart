@@ -111,6 +111,7 @@ void main() {
             sellerCouponsProvider.overrideWith((ref) async => []),
             sellerInventoryMovementsProvider
                 .overrideWith((ref) async => InventoryMovementPage.fromJson({})),
+            sellerRestockWaitingProvider.overrideWith((ref) async => {}),
             sellerProfileEditorProvider.overrideWith(StorefrontEditorStub.new),
           ],
         );

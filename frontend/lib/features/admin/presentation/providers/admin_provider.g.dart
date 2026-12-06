@@ -12,9 +12,8 @@ part of 'admin_provider.dart';
 @ProviderFor(adminRepository)
 final adminRepositoryProvider = AdminRepositoryProvider._();
 
-final class AdminRepositoryProvider
-    extends $FunctionalProvider<AdminRepository, AdminRepository, AdminRepository>
-    with $Provider<AdminRepository> {
+final class AdminRepositoryProvider extends $FunctionalProvider<AdminRepository,
+    AdminRepository, AdminRepository> with $Provider<AdminRepository> {
   AdminRepositoryProvider._()
       : super(
           from: null,
@@ -53,9 +52,13 @@ String _$adminRepositoryHash() => r'1ec4ea352cf99d5ec926cd042a847b68d15efe35';
 @ProviderFor(adminStats)
 final adminStatsProvider = AdminStatsProvider._();
 
-final class AdminStatsProvider extends $FunctionalProvider<AsyncValue<Map<String, dynamic>>,
-        Map<String, dynamic>, FutureOr<Map<String, dynamic>>>
-    with $FutureModifier<Map<String, dynamic>>, $FutureProvider<Map<String, dynamic>> {
+final class AdminStatsProvider extends $FunctionalProvider<
+        AsyncValue<Map<String, dynamic>>,
+        Map<String, dynamic>,
+        FutureOr<Map<String, dynamic>>>
+    with
+        $FutureModifier<Map<String, dynamic>>,
+        $FutureProvider<Map<String, dynamic>> {
   AdminStatsProvider._()
       : super(
           from: null,
@@ -72,7 +75,8 @@ final class AdminStatsProvider extends $FunctionalProvider<AsyncValue<Map<String
 
   @$internal
   @override
-  $FutureProviderElement<Map<String, dynamic>> $createElement($ProviderPointer pointer) =>
+  $FutureProviderElement<Map<String, dynamic>> $createElement(
+          $ProviderPointer pointer) =>
       $FutureProviderElement(pointer);
 
   @override
@@ -128,8 +132,8 @@ abstract class _$AdminSearch extends $Notifier<String> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<String, String>;
-    final element =
-        ref.element as $ClassProviderElement<AnyNotifier<String, String>, String, Object?, Object?>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<String, String>, String, Object?, Object?>;
     return element.handleCreate(ref, build);
   }
 }
@@ -170,7 +174,8 @@ final class AdminUserStatusFilterProvider
   }
 }
 
-String _$adminUserStatusFilterHash() => r'e60d56c1e851d08d0f07efddf0a7935ce6d342ea';
+String _$adminUserStatusFilterHash() =>
+    r'e60d56c1e851d08d0f07efddf0a7935ce6d342ea';
 
 /// The account status the admin user list is narrowed to on the server.
 
@@ -181,7 +186,10 @@ abstract class _$AdminUserStatusFilter extends $Notifier<AdminUserStatus> {
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AdminUserStatus, AdminUserStatus>;
     final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AdminUserStatus, AdminUserStatus>, AdminUserStatus, Object?, Object?>;
+        AnyNotifier<AdminUserStatus, AdminUserStatus>,
+        AdminUserStatus,
+        Object?,
+        Object?>;
     return element.handleCreate(ref, build);
   }
 }
@@ -192,7 +200,8 @@ abstract class _$AdminUserStatusFilter extends $Notifier<AdminUserStatus> {
 final adminUsersProvider = AdminUsersProvider._();
 
 /// Every account matching the admin search and status, a page at a time.
-final class AdminUsersProvider extends $AsyncNotifierProvider<AdminUsers, PagedList<UserModel>> {
+final class AdminUsersProvider
+    extends $AsyncNotifierProvider<AdminUsers, PagedList<UserModel>> {
   /// Every account matching the admin search and status, a page at a time.
   AdminUsersProvider._()
       : super(
@@ -222,7 +231,8 @@ abstract class _$AdminUsers extends $AsyncNotifier<PagedList<UserModel>> {
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<PagedList<UserModel>>, PagedList<UserModel>>;
+    final ref = this.ref
+        as $Ref<AsyncValue<PagedList<UserModel>>, PagedList<UserModel>>;
     final element = ref.element as $ClassProviderElement<
         AnyNotifier<AsyncValue<PagedList<UserModel>>, PagedList<UserModel>>,
         AsyncValue<PagedList<UserModel>>,
@@ -269,9 +279,11 @@ abstract class _$AdminProducts extends $AsyncNotifier<PagedList<ProductModel>> {
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<PagedList<ProductModel>>, PagedList<ProductModel>>;
+    final ref = this.ref
+        as $Ref<AsyncValue<PagedList<ProductModel>>, PagedList<ProductModel>>;
     final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<PagedList<ProductModel>>, PagedList<ProductModel>>,
+        AnyNotifier<AsyncValue<PagedList<ProductModel>>,
+            PagedList<ProductModel>>,
         AsyncValue<PagedList<ProductModel>>,
         Object?,
         Object?>;
@@ -285,7 +297,8 @@ abstract class _$AdminProducts extends $AsyncNotifier<PagedList<ProductModel>> {
 final adminOrdersProvider = AdminOrdersProvider._();
 
 /// Every order matching the admin search, a page at a time.
-final class AdminOrdersProvider extends $AsyncNotifierProvider<AdminOrders, PagedList<OrderModel>> {
+final class AdminOrdersProvider
+    extends $AsyncNotifierProvider<AdminOrders, PagedList<OrderModel>> {
   /// Every order matching the admin search, a page at a time.
   AdminOrdersProvider._()
       : super(
@@ -315,7 +328,8 @@ abstract class _$AdminOrders extends $AsyncNotifier<PagedList<OrderModel>> {
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>;
+    final ref = this.ref
+        as $Ref<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>;
     final element = ref.element as $ClassProviderElement<
         AnyNotifier<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>,
         AsyncValue<PagedList<OrderModel>>,
@@ -328,7 +342,8 @@ abstract class _$AdminOrders extends $AsyncNotifier<PagedList<OrderModel>> {
 @ProviderFor(AdminMutation)
 final adminMutationProvider = AdminMutationProvider._();
 
-final class AdminMutationProvider extends $NotifierProvider<AdminMutation, AdminMutationState> {
+final class AdminMutationProvider
+    extends $NotifierProvider<AdminMutation, AdminMutationState> {
   AdminMutationProvider._()
       : super(
           from: null,
@@ -365,7 +380,10 @@ abstract class _$AdminMutation extends $Notifier<AdminMutationState> {
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AdminMutationState, AdminMutationState>;
     final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AdminMutationState, AdminMutationState>, AdminMutationState, Object?, Object?>;
+        AnyNotifier<AdminMutationState, AdminMutationState>,
+        AdminMutationState,
+        Object?,
+        Object?>;
     return element.handleCreate(ref, build);
   }
 }

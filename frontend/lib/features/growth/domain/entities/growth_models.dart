@@ -239,6 +239,13 @@ class AppNotificationModel {
 
   bool get isUnread => readAt == null;
 
+  /// The product a back-in-stock notification is about, or null for other
+  /// notifications (and one without a product id).
+  String? get backInStockProductId => switch ((type, data['product_id'])) {
+        ('back_in_stock', final String id) when id.isNotEmpty => id,
+        _ => null,
+      };
+
   factory AppNotificationModel.fromJson(Map<String, dynamic> json) => AppNotificationModel(
         id: json['id'] as String? ?? '',
         type: json['type'] as String? ?? '',

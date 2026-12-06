@@ -10,6 +10,40 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('restock alert toggles and refreshes its status', () async {
+    final repository = _GrowthRepository();
+    final container = ProviderContainer(
+      overrides: [growthRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+    final status = restockAlertStatusProvider('serum');
+    final subscription = container.listen(status, (_, __) {});
+    addTearDown(subscription.close);
+
+    expect(await container.read(status.future), isFalse);
+    await container
+        .read(growthMutationProvider.notifier)
+        .toggleRestockAlert('serum', subscribed: false);
+    expect(repository.restockWaiting, {'serum'});
+    expect(await container.read(status.future), isTrue);
+
+    await container
+        .read(growthMutationProvider.notifier)
+        .toggleRestockAlert('serum', subscribed: true);
+    expect(repository.restockWaiting, isEmpty);
+    expect(await container.read(status.future), isFalse);
+    expect(container.read(growthMutationProvider).isRunning(GrowthOperation.restockAlert), isFalse);
+  });
+
+  test('only back-in-stock notifications point at a product', () {
+    AppNotificationModel notification(String type, Map<String, Object?> data) =>
+        AppNotificationModel.fromJson({'id': 'n1', 'type': type, 'data': data});
+
+    expect(notification('back_in_stock', {'product_id': 'p1'}).backInStockProductId, 'p1');
+    expect(notification('back_in_stock', {}).backInStockProductId, isNull);
+    expect(notification('product', {'product_id': 'p1'}).backInStockProductId, isNull);
+  });
+
   test('coupon quote is stored only after repository validation', () async {
     final repository = _GrowthRepository();
     final container = ProviderContainer(
@@ -209,6 +243,17 @@ class _GrowthRepository implements GrowthRepository {
 
   @override
   Future<bool> isWishlisted(String productId) async => false;
+
+  final restockWaiting = <String>{};
+
+  @override
+  Future<bool> isWaitingForRestock(String productId) async => restockWaiting.contains(productId);
+
+  @override
+  Future<void> subscribeRestockAlert(String productId) async => restockWaiting.add(productId);
+
+  @override
+  Future<void> unsubscribeRestockAlert(String productId) async => restockWaiting.remove(productId);
 
   @override
   Future<void> markAllNotificationsRead() async {}

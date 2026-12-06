@@ -17,7 +17,8 @@ final appRouterProvider = AppRouterProvider._();
 /// Every page is a typed route in marketplace_routes.dart; this provider only
 /// owns the redirect policy. Route classes own their paths.
 
-final class AppRouterProvider extends $FunctionalProvider<GoRouter, GoRouter, GoRouter>
+final class AppRouterProvider
+    extends $FunctionalProvider<GoRouter, GoRouter, GoRouter>
     with $Provider<GoRouter> {
   /// Every page is a typed route in marketplace_routes.dart; this provider only
   /// owns the redirect policy. Route classes own their paths.
@@ -37,7 +38,8 @@ final class AppRouterProvider extends $FunctionalProvider<GoRouter, GoRouter, Go
 
   @$internal
   @override
-  $ProviderElement<GoRouter> $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
+  $ProviderElement<GoRouter> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
 
   @override
   GoRouter create(Ref ref) {

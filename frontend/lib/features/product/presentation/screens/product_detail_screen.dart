@@ -63,18 +63,24 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         (state) => (
           state.errorSerialFor(GrowthOperation.wishlist),
           state.errorSerialFor(GrowthOperation.review),
+          state.errorSerialFor(GrowthOperation.restockAlert),
         ),
       ),
       (previous, next) {
-        final old = previous ?? (0, 0);
+        final old = previous ?? (0, 0, 0);
         if (next == old) return;
         final mutation = ref.read(growthMutationProvider);
-        final error = next.$2 > old.$2
-            ? mutation.errorFor(GrowthOperation.review)
-            : mutation.errorFor(GrowthOperation.wishlist);
-        ref
-            .read(appMessengerProvider)
-            .show(context, friendlyError(error ?? StateError('Action failed')));
+        final operation = switch (next) {
+          (_, final review, _) when review > old.$2 => GrowthOperation.review,
+          (_, _, final restock) when restock > old.$3 => GrowthOperation.restockAlert,
+          _ => GrowthOperation.wishlist,
+        };
+        // A refused restock alert usually means stock came back: show it.
+        if (operation == GrowthOperation.restockAlert) {
+          ref.invalidate(productDetailProvider(widget.id));
+        }
+        final error = mutation.errorFor(operation) ?? StateError('Action failed');
+        ref.read(appMessengerProvider).show(context, friendlyError(error));
       },
     );
 
@@ -167,6 +173,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             onDecrease: () => setState(() => quantity--),
             onIncrease: () => setState(() => quantity++),
             onWriteReview: () => _writeReview(widget.id),
+            onSignInRequired: _goToLogin,
           ),
         ),
       ),
@@ -258,6 +265,7 @@ class ProductDetailBody extends ConsumerWidget {
     required this.onDecrease,
     required this.onIncrease,
     required this.onWriteReview,
+    required this.onSignInRequired,
   });
 
   final String productId;
@@ -267,6 +275,7 @@ class ProductDetailBody extends ConsumerWidget {
   final VoidCallback onDecrease;
   final VoidCallback onIncrease;
   final VoidCallback onWriteReview;
+  final VoidCallback onSignInRequired;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -416,14 +425,28 @@ class ProductDetailBody extends ConsumerWidget {
                         else
                           AppInfoPanel(
                             key: AppWidgetKeys.productOutOfStock,
-                            child: Row(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Icon(
-                                  Icons.remove_shopping_cart_outlined,
-                                  color: Theme.of(context).colorScheme.error,
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.remove_shopping_cart_outlined,
+                                      color: Theme.of(context).colorScheme.error,
+                                    ),
+                                    AppSpace.gapMd,
+                                    Expanded(child: Text(context.l10n.outOfStockHint)),
+                                  ],
                                 ),
-                                AppSpace.gapMd,
-                                Expanded(child: Text(context.l10n.outOfStockHint)),
+                                // Alerts are per product: a sold-out size of a
+                                // product that still has stock gets no button.
+                                if (item.stock <= 0) ...[
+                                  AppSpace.gapMd,
+                                  RestockAlertControl(
+                                    productId: item.id,
+                                    onSignInRequired: onSignInRequired,
+                                  ),
+                                ],
                               ],
                             ),
                           ),
@@ -474,6 +497,68 @@ class ProductDetailBody extends ConsumerWidget {
 }
 
 /// Swipeable product photos with a "page of pages" badge.
+/// "Notify me" for a sold-out product: guests are sent to sign in, signed-in
+/// customers start or stop waiting for it to be back in stock.
+class RestockAlertControl extends ConsumerWidget {
+  const RestockAlertControl({
+    super.key,
+    required this.productId,
+    required this.onSignInRequired,
+  });
+
+  final String productId;
+  final VoidCallback onSignInRequired;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final loggedIn = ref.watch(authProvider.select((state) => state.isLoggedIn));
+    if (!loggedIn) {
+      return FilledButton.tonalIcon(
+        key: AppWidgetKeys.productRestockNotifyButton,
+        onPressed: onSignInRequired,
+        icon: const Icon(Icons.notifications_active_outlined),
+        label: Text(l10n.restockAlertNotifyMe),
+      );
+    }
+    final status = ref.watch(restockAlertStatusProvider(productId));
+    final busy = ref.watch(
+      growthMutationProvider.select((state) => state.isRunning(GrowthOperation.restockAlert)),
+    );
+    void toggle({required bool subscribed}) => unawaited(
+          ref
+              .read(growthMutationProvider.notifier)
+              .toggleRestockAlert(productId, subscribed: subscribed),
+        );
+    return switch (status.value) {
+      true => Row(
+          children: [
+            Icon(Icons.check_circle_rounded, color: Theme.of(context).colorScheme.primary),
+            AppSpace.gapMd,
+            Expanded(
+              child: Text(
+                l10n.restockAlertSubscribed,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            TextButton(
+              key: AppWidgetKeys.productRestockCancelButton,
+              onPressed: busy ? null : () => toggle(subscribed: true),
+              child: Text(l10n.restockAlertCancel),
+            ),
+          ],
+        ),
+      final subscribed => FilledButton.tonalIcon(
+          key: AppWidgetKeys.productRestockNotifyButton,
+          // Disabled until the status is known and while a change is saving.
+          onPressed: subscribed == null || busy ? null : () => toggle(subscribed: false),
+          icon: const Icon(Icons.notifications_active_outlined),
+          label: Text(l10n.restockAlertNotifyMe),
+        ),
+    };
+  }
+}
+
 @visibleForTesting
 class ProductImageGallery extends StatefulWidget {
   const ProductImageGallery({

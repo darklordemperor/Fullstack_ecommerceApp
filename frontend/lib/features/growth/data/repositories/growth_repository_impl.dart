@@ -27,6 +27,21 @@ class GrowthRepositoryImpl implements GrowthRepository {
   Future<void> removeWishlist(String productId) => _dio.delete<Object?>('/wishlist/$productId');
 
   @override
+  Future<bool> isWaitingForRestock(String productId) async {
+    final response = await _dio.get<Object?>('/products/$productId/restock-alert');
+    final data = apiPayload<Map<String, dynamic>>(response);
+    return data['subscribed'] as bool? ?? false;
+  }
+
+  @override
+  Future<void> subscribeRestockAlert(String productId) =>
+      _dio.put<Object?>('/products/$productId/restock-alert');
+
+  @override
+  Future<void> unsubscribeRestockAlert(String productId) =>
+      _dio.delete<Object?>('/products/$productId/restock-alert');
+
+  @override
   Future<List<ProductModel>> recentlyViewed() => _productList('/recently-viewed');
 
   @override

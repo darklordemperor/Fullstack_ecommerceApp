@@ -12,7 +12,8 @@ part of 'app_settings.dart';
 @ProviderFor(AppSettings)
 final appSettingsProvider = AppSettingsProvider._();
 
-final class AppSettingsProvider extends $NotifierProvider<AppSettings, AppSettingsState> {
+final class AppSettingsProvider
+    extends $NotifierProvider<AppSettings, AppSettingsState> {
   AppSettingsProvider._()
       : super(
           from: null,
@@ -49,7 +50,10 @@ abstract class _$AppSettings extends $Notifier<AppSettingsState> {
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AppSettingsState, AppSettingsState>;
     final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AppSettingsState, AppSettingsState>, AppSettingsState, Object?, Object?>;
+        AnyNotifier<AppSettingsState, AppSettingsState>,
+        AppSettingsState,
+        Object?,
+        Object?>;
     return element.handleCreate(ref, build);
   }
 }

@@ -6,6 +6,7 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
+import 'package:ecommerce_frontend/features/growth/domain/repositories/growth_repository.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
@@ -141,6 +142,74 @@ void main() {
     // Zero counters are hidden ("Verified reviews" also contains "views").
     expect(find.textContaining(RegExp(r'^\d+ saved$')), findsNothing);
     expect(find.textContaining(RegExp(r'^\d+ views?$')), findsNothing);
+    // Signed out, the sold-out panel still offers the alert (it asks to sign in).
+    expect(find.byKey(AppWidgetKeys.productRestockNotifyButton), findsOneWidget);
+  });
+
+  Future<ProviderContainer> pumpRestockControl(
+    WidgetTester tester, {
+    required bool signedIn,
+    required RestockGrowthRepository repository,
+    required VoidCallback onSignInRequired,
+  }) async {
+    final container = ProviderContainer.test(
+      overrides: [
+        authProvider.overrideWith(signedIn ? SignedInAuthStub.new : SignedOutAuthStub.new),
+        growthRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: RestockAlertControl(productId: 'serum', onSignInRequired: onSignInRequired),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return container;
+  }
+
+  testWidgets('a guest asking for a restock alert is sent to sign in', (tester) async {
+    final repository = RestockGrowthRepository();
+    var signInRequests = 0;
+    await pumpRestockControl(
+      tester,
+      signedIn: false,
+      repository: repository,
+      onSignInRequired: () => signInRequests++,
+    );
+
+    await tester.tap(find.byKey(AppWidgetKeys.productRestockNotifyButton));
+    await tester.pumpAndSettle();
+    expect(signInRequests, 1);
+    expect(repository.waiting, isEmpty);
+  });
+
+  testWidgets('a customer starts and stops waiting for a restock', (tester) async {
+    final repository = RestockGrowthRepository();
+    await pumpRestockControl(
+      tester,
+      signedIn: true,
+      repository: repository,
+      onSignInRequired: () => fail('a signed-in customer is not sent to sign in'),
+    );
+    expect(find.text("Notify me when it's back"), findsOneWidget);
+
+    await tester.tap(find.byKey(AppWidgetKeys.productRestockNotifyButton));
+    await tester.pumpAndSettle();
+    expect(repository.waiting, {'serum'});
+    expect(find.text("We'll notify you when it's back in stock."), findsOneWidget);
+    expect(find.byKey(AppWidgetKeys.productRestockNotifyButton), findsNothing);
+
+    await tester.tap(find.byKey(AppWidgetKeys.productRestockCancelButton));
+    await tester.pumpAndSettle();
+    expect(repository.waiting, isEmpty);
+    expect(find.byKey(AppWidgetKeys.productRestockNotifyButton), findsOneWidget);
   });
 
   testWidgets('the add-product button belongs to the Products tab only', (tester) async {
@@ -159,6 +228,7 @@ void main() {
         sellerCouponsProvider.overrideWith((ref) async => []),
         sellerInventoryMovementsProvider
             .overrideWith((ref) async => InventoryMovementPage.fromJson({})),
+        sellerRestockWaitingProvider.overrideWith((ref) async => {product.id: 2}),
       ],
     );
     await tester.pumpWidget(
@@ -179,6 +249,11 @@ void main() {
           ),
         );
     expect(scale().scale, 1);
+    expect(
+      find.text('2 customers waiting'),
+      findsOneWidget,
+      reason: 'restock demand on the product',
+    );
 
     await tester.tap(find.descendant(of: find.byType(Tab), matching: find.text('Orders')));
     await tester.pumpAndSettle();
@@ -189,4 +264,18 @@ void main() {
     );
     expect(find.text('Analytics'), findsOneWidget, reason: 'the tab label is localized');
   });
+}
+
+/// Growth repository fake holding only the restock alert state.
+class RestockGrowthRepository extends Fake implements GrowthRepository {
+  final waiting = <String>{};
+
+  @override
+  Future<bool> isWaitingForRestock(String productId) async => waiting.contains(productId);
+
+  @override
+  Future<void> subscribeRestockAlert(String productId) async => waiting.add(productId);
+
+  @override
+  Future<void> unsubscribeRestockAlert(String productId) async => waiting.remove(productId);
 }
