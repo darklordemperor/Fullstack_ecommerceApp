@@ -3003,6 +3003,228 @@ abstract class AppLocalizations {
   /// **'A receipt is available once the order is paid.'**
   String get receiptUnavailable;
 
+  /// No description provided for @flashSaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash sale'**
+  String get flashSaleTitle;
+
+  /// Countdown to the end of a flash sale.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends in {time}'**
+  String flashSaleEndsIn(String time);
+
+  /// No description provided for @flashSaleEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash sale ended'**
+  String get flashSaleEnded;
+
+  /// Countdown longer than a day: days, then hours:minutes:seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d {clock}'**
+  String flashSaleDaysClock(int days, String clock);
+
+  /// Flash sale units still on sale.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 left at this price} other{{count} left at this price}}'**
+  String flashSaleUnitsLeft(int count);
+
+  /// Flash sale units one customer may buy.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit {count} per customer'**
+  String flashSalePerCustomer(int count);
+
+  /// Screen-reader label for a struck-through price.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular price {price}'**
+  String flashSaleRegularPrice(String price);
+
+  /// Home rail heading with the soonest end.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash sale ends in {time}'**
+  String flashSaleSeeAll(String time);
+
+  /// No description provided for @sellerFlashSalesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash sales'**
+  String get sellerFlashSalesTab;
+
+  /// No description provided for @noSellerFlashSales.
+  ///
+  /// In en, this message translates to:
+  /// **'No flash sales yet. Start one to sell a few units at a discount for a limited time.'**
+  String get noSellerFlashSales;
+
+  /// No description provided for @newFlashSale.
+  ///
+  /// In en, this message translates to:
+  /// **'New flash sale'**
+  String get newFlashSale;
+
+  /// No description provided for @flashSaleProductLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get flashSaleProductLabel;
+
+  /// No description provided for @flashSaleDiscountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount (%)'**
+  String get flashSaleDiscountLabel;
+
+  /// No description provided for @flashSaleUnitsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Units at the sale price'**
+  String get flashSaleUnitsLabel;
+
+  /// No description provided for @flashSalePerCustomerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit per customer'**
+  String get flashSalePerCustomerLabel;
+
+  /// No description provided for @flashSaleStartNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Start now'**
+  String get flashSaleStartNow;
+
+  /// No description provided for @flashSaleStartLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Start later'**
+  String get flashSaleStartLater;
+
+  /// Chosen start of a flash sale.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {time}'**
+  String flashSaleStartsAt(String time);
+
+  /// No description provided for @flashSaleDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs for'**
+  String get flashSaleDurationLabel;
+
+  /// Flash sale length.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String flashSaleHours(int count);
+
+  /// Flash sale length.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String flashSaleDays(int count);
+
+  /// Whole number outside the allowed range.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter {min}–{max}'**
+  String flashSaleNumberRange(int min, int max);
+
+  /// No description provided for @flashSaleNoProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a product before starting a flash sale.'**
+  String get flashSaleNoProducts;
+
+  /// No description provided for @scheduleFlashSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Save flash sale'**
+  String get scheduleFlashSale;
+
+  /// No description provided for @cancelFlashSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel sale'**
+  String get cancelFlashSale;
+
+  /// No description provided for @flashSaleSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash sale saved.'**
+  String get flashSaleSaved;
+
+  /// No description provided for @flashSaleCancelledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash sale cancelled.'**
+  String get flashSaleCancelledMessage;
+
+  /// Flash sale units sold.
+  ///
+  /// In en, this message translates to:
+  /// **'{sold} of {total} sold'**
+  String flashSaleSold(int sold, int total);
+
+  /// No description provided for @flashSaleStatusScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get flashSaleStatusScheduled;
+
+  /// No description provided for @flashSaleStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get flashSaleStatusActive;
+
+  /// No description provided for @flashSaleStatusSoldOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold out'**
+  String get flashSaleStatusSoldOut;
+
+  /// No description provided for @flashSaleStatusEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get flashSaleStatusEnded;
+
+  /// No description provided for @flashSaleStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get flashSaleStatusCancelled;
+
+  /// No description provided for @flashSaleLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t buy that many at the flash sale price. Lower the quantity.'**
+  String get flashSaleLimit;
+
+  /// No description provided for @flashSaleOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'This product already has a flash sale at that time.'**
+  String get flashSaleOverlap;
+
+  /// No description provided for @invalidFlashSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the sale: 5–90% off, 15 minutes to 7 days, starting within 30 days, at most 10 per customer.'**
+  String get invalidFlashSale;
+
+  /// No description provided for @flashSaleClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This flash sale has already ended or been cancelled.'**
+  String get flashSaleClosed;
+
   /// Seller product list: customers who asked to hear when this sold-out product is back.
   ///
   /// In en, this message translates to:

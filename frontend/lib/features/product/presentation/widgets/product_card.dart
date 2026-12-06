@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
@@ -18,6 +19,8 @@ class ProductCard extends StatelessWidget {
     required this.onTap,
     this.onSellerTap,
     this.heroImage = false,
+    this.salePrice,
+    this.saleDiscountPercent,
   });
 
   final String productId;
@@ -28,6 +31,11 @@ class ProductCard extends StatelessWidget {
   final String sellerName;
   final VoidCallback onTap;
   final VoidCallback? onSellerTap;
+
+  /// A running flash sale's price and discount: the card shows the sale
+  /// price, the regular price struck through and the discount.
+  final double? salePrice;
+  final int? saleDiscountPercent;
 
   /// Flies the image into the product page. Only one card per screen may
   /// show a product, so rails that repeat the main list leave this off.
@@ -80,6 +88,12 @@ class ProductCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (saleDiscountPercent case final percent?)
+                    Positioned(
+                      right: AppSpace.sm,
+                      top: AppSpace.sm,
+                      child: FlashSaleDiscountBadge(discountPercent: percent),
+                    ),
                 ],
               ),
             ),
@@ -95,11 +109,18 @@ class ProductCard extends StatelessWidget {
                     style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   AppSpace.gapSm,
-                  AppGradientText(
-                    price.asCurrency('th_TH'),
-                    maxLines: 1,
-                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
-                  ),
+                  if (salePrice case final sale?)
+                    FlashSalePriceLine(
+                      salePrice: sale,
+                      regularPrice: price,
+                      style: theme.textTheme.titleMedium,
+                    )
+                  else
+                    AppGradientText(
+                      price.asCurrency('th_TH'),
+                      maxLines: 1,
+                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+                    ),
                   AppSpace.gapXs,
                   Row(
                     children: [
@@ -139,6 +160,86 @@ class ProductCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A flash sale's discount, as a small accent pill over a product image.
+class FlashSaleDiscountBadge extends StatelessWidget {
+  const FlashSaleDiscountBadge({required this.discountPercent, super.key});
+
+  final int discountPercent;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AppBrandSurface(
+      accent: true,
+      raised: true,
+      borderRadius: AppRadius.brPill,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: AppSpace.xs),
+      child: Semantics(
+        label: '${context.l10n.flashSaleTitle} -$discountPercent%',
+        excludeSemantics: true,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.bolt_rounded, size: AppIconSize.sm, color: context.visuals.onBrand),
+            Text(
+              '-$discountPercent%',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: context.visuals.onBrand,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The sale price with the regular price struck through beside it; on a
+/// narrow card the regular price wraps under it (the image gives way).
+class FlashSalePriceLine extends StatelessWidget {
+  const FlashSalePriceLine({
+    required this.salePrice,
+    required this.regularPrice,
+    this.style,
+    super.key,
+  });
+
+  final double salePrice;
+  final double regularPrice;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final regular = regularPrice.asCurrency('th_TH');
+    return Wrap(
+      spacing: AppSpace.xs,
+      crossAxisAlignment: WrapCrossAlignment.end,
+      children: [
+        AppGradientText(
+          salePrice.asCurrency('th_TH'),
+          maxLines: 1,
+          style: style?.copyWith(fontWeight: FontWeight.w900),
+        ),
+        Semantics(
+          label: context.l10n.flashSaleRegularPrice(regular),
+          excludeSemantics: true,
+          child: Text(
+            regular,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              decoration: TextDecoration.lineThrough,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'package:ecommerce_frontend/features/product/domain/entities/flash_sale_offer.dart';
+
 class ProductModel {
   const ProductModel({
     required this.id,
@@ -14,6 +16,7 @@ class ProductModel {
     this.ratingCount = 0,
     this.wishlistCount = 0,
     this.uniqueViewCount = 0,
+    this.flashSale,
   });
 
   final String id;
@@ -30,6 +33,19 @@ class ProductModel {
   final int ratingCount;
   final int wishlistCount;
   final int uniqueViewCount;
+
+  /// The running flash sale; null when the product sells at its price.
+  final FlashSaleOffer? flashSale;
+
+  /// What one unit costs now: the variant's or the product's price, with
+  /// the flash sale applied.
+  double priceNow([ProductVariantModel? variant]) {
+    final regular = variant?.price ?? price;
+    return switch (flashSale) {
+      final sale? => sale.priceFor(regular),
+      null => regular,
+    };
+  }
 
   String get mainImage => images.isEmpty ? 'https://picsum.photos/seed/$id/600' : images.first;
 
@@ -60,6 +76,7 @@ class ProductModel {
         ratingCount: (json['rating_count'] as num? ?? 0).toInt(),
         wishlistCount: (json['wishlist_count'] as num? ?? 0).toInt(),
         uniqueViewCount: (json['unique_view_count'] as num? ?? 0).toInt(),
+        flashSale: FlashSaleOffer.fromJson(json['flash_sale']),
       );
 
   Map<String, dynamic> toRequest() => {

@@ -13,6 +13,7 @@ import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
+import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/flash_sale_widgets.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
@@ -316,7 +317,9 @@ class ProductDetailBody extends ConsumerWidget {
     if (item == null) return const SizedBox.shrink();
     final images = item.images.isEmpty ? [item.mainImage] : item.images;
     final selectedVariant = productVariantWithId(item, selectedVariantId);
-    final displayPrice = selectedVariant?.price ?? item.price;
+    final regularPrice = selectedVariant?.price ?? item.price;
+    final displayPrice = item.priceNow(selectedVariant);
+    final sale = item.flashSale;
     final displayStock = selectedVariant?.stock ?? item.stock;
     final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
 
@@ -366,6 +369,27 @@ class ProductDetailBody extends ConsumerWidget {
                               .headlineSmall
                               ?.copyWith(fontWeight: FontWeight.w900),
                         ),
+                        if (sale != null) ...[
+                          Semantics(
+                            label: context.l10n.flashSaleRegularPrice(money.format(regularPrice)),
+                            excludeSemantics: true,
+                            child: Text(
+                              money.format(regularPrice),
+                              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          FlashSaleBanner(
+                            discountPercent: sale.discountPercent,
+                            endsAt: sale.endsAt,
+                            remainingUnits: sale.remainingUnits,
+                            soldShare: sale.soldShare,
+                            perCustomerLimit: sale.perCustomerLimit,
+                          ),
+                        ],
                         const SizedBox(height: 14),
                         Wrap(
                           spacing: 8,

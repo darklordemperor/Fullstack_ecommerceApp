@@ -105,6 +105,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                           name: item.name,
                           image: item.image,
                           price: item.price,
+                          regularPrice: item.regularPrice,
                           quantity: item.quantity,
                           variantName: item.variantName,
                           variantSku: item.variantSku,
@@ -268,12 +269,16 @@ class CartItemCard extends ConsumerWidget {
     required this.onDecrease,
     required this.onIncrease,
     required this.onRemove,
+    this.regularPrice,
   });
 
   final String lineId;
   final String name;
   final String image;
   final double price;
+
+  /// The price before a flash sale, struck through beside the sale price.
+  final double? regularPrice;
   final int quantity;
   final String variantName;
   final String variantSku;
@@ -328,13 +333,36 @@ class CartItemCard extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: 8),
-                Text(
-                  money.format(price),
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 17,
-                  ),
+                Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      money.format(price),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.primary,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 17,
+                      ),
+                    ),
+                    if (regularPrice case final regular?) ...[
+                      Semantics(
+                        label: l10n.flashSaleRegularPrice(money.format(regular)),
+                        excludeSemantics: true,
+                        child: Text(
+                          money.format(regular),
+                          style: TextStyle(
+                            color: colors.onSurfaceVariant,
+                            decoration: TextDecoration.lineThrough,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        l10n.flashSaleTitle,
+                        style: TextStyle(color: colors.primary, fontWeight: FontWeight.w800),
+                      ),
+                    ],
+                  ],
                 ),
                 const SizedBox(height: 10),
                 Wrap(

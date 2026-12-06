@@ -1643,6 +1643,141 @@ class AppLocalizationsTh extends AppLocalizations {
   String get receiptUnavailable => 'ใบเสร็จจะพร้อมให้ดาวน์โหลดเมื่อชำระเงินแล้ว';
 
   @override
+  String get flashSaleTitle => 'แฟลชเซล';
+
+  @override
+  String flashSaleEndsIn(String time) {
+    return 'สิ้นสุดใน $time';
+  }
+
+  @override
+  String get flashSaleEnded => 'แฟลชเซลสิ้นสุดแล้ว';
+
+  @override
+  String flashSaleDaysClock(int days, String clock) {
+    return '$days วัน $clock';
+  }
+
+  @override
+  String flashSaleUnitsLeft(int count) {
+    return 'เหลือ $count ชิ้นในราคานี้';
+  }
+
+  @override
+  String flashSalePerCustomer(int count) {
+    return 'จำกัด $count ชิ้นต่อคน';
+  }
+
+  @override
+  String flashSaleRegularPrice(String price) {
+    return 'ราคาปกติ $price';
+  }
+
+  @override
+  String flashSaleSeeAll(String time) {
+    return 'แฟลชเซลสิ้นสุดใน $time';
+  }
+
+  @override
+  String get sellerFlashSalesTab => 'แฟลชเซล';
+
+  @override
+  String get noSellerFlashSales =>
+      'ยังไม่มีแฟลชเซล เริ่มแฟลชเซลเพื่อลดราคาสินค้าจำนวนจำกัดในช่วงเวลาสั้น ๆ';
+
+  @override
+  String get newFlashSale => 'สร้างแฟลชเซล';
+
+  @override
+  String get flashSaleProductLabel => 'สินค้า';
+
+  @override
+  String get flashSaleDiscountLabel => 'ส่วนลด (%)';
+
+  @override
+  String get flashSaleUnitsLabel => 'จำนวนชิ้นในราคาลด';
+
+  @override
+  String get flashSalePerCustomerLabel => 'จำกัดต่อคน';
+
+  @override
+  String get flashSaleStartNow => 'เริ่มทันที';
+
+  @override
+  String get flashSaleStartLater => 'ตั้งเวลาเริ่ม';
+
+  @override
+  String flashSaleStartsAt(String time) {
+    return 'เริ่ม $time';
+  }
+
+  @override
+  String get flashSaleDurationLabel => 'ระยะเวลา';
+
+  @override
+  String flashSaleHours(int count) {
+    return '$count ชั่วโมง';
+  }
+
+  @override
+  String flashSaleDays(int count) {
+    return '$count วัน';
+  }
+
+  @override
+  String flashSaleNumberRange(int min, int max) {
+    return 'กรอก $min–$max';
+  }
+
+  @override
+  String get flashSaleNoProducts => 'เพิ่มสินค้าก่อนเริ่มแฟลชเซล';
+
+  @override
+  String get scheduleFlashSale => 'บันทึกแฟลชเซล';
+
+  @override
+  String get cancelFlashSale => 'ยกเลิกแฟลชเซล';
+
+  @override
+  String get flashSaleSaved => 'บันทึกแฟลชเซลแล้ว';
+
+  @override
+  String get flashSaleCancelledMessage => 'ยกเลิกแฟลชเซลแล้ว';
+
+  @override
+  String flashSaleSold(int sold, int total) {
+    return 'ขายแล้ว $sold จาก $total';
+  }
+
+  @override
+  String get flashSaleStatusScheduled => 'ตั้งเวลาไว้';
+
+  @override
+  String get flashSaleStatusActive => 'กำลังลดราคา';
+
+  @override
+  String get flashSaleStatusSoldOut => 'ขายหมดแล้ว';
+
+  @override
+  String get flashSaleStatusEnded => 'สิ้นสุดแล้ว';
+
+  @override
+  String get flashSaleStatusCancelled => 'ยกเลิกแล้ว';
+
+  @override
+  String get flashSaleLimit => 'ซื้อในราคาแฟลชเซลได้ไม่ถึงจำนวนนี้ กรุณาลดจำนวน';
+
+  @override
+  String get flashSaleOverlap => 'สินค้านี้มีแฟลชเซลในช่วงเวลานั้นอยู่แล้ว';
+
+  @override
+  String get invalidFlashSale =>
+      'ตรวจสอบแฟลชเซล: ลด 5–90% นาน 15 นาทีถึง 7 วัน เริ่มภายใน 30 วัน และจำกัดไม่เกิน 10 ชิ้นต่อคน';
+
+  @override
+  String get flashSaleClosed => 'แฟลชเซลนี้สิ้นสุดหรือถูกยกเลิกแล้ว';
+
+  @override
   String restockWaitingCount(int count) {
     return 'ลูกค้ารอ $count คน';
   }

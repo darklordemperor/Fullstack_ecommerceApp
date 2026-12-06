@@ -10,6 +10,7 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/seller_flash_sales_tab.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_question_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
@@ -52,7 +53,7 @@ class SellerDashboardScreen extends ConsumerWidget {
     final coupons = ref.watch(sellerCouponsProvider);
     final productMutation = ref.watch(sellerProductMutationProvider);
     return DefaultTabController(
-      length: 6,
+      length: 7,
       child: Scaffold(
         appBar: AppBar(
           leading: const AppBackButton(),
@@ -105,6 +106,12 @@ class SellerDashboardScreen extends ConsumerWidget {
                 child: SellerTabLabel(
                   icon: Icons.question_answer_outlined,
                   label: context.l10n.sellerQuestionsTab,
+                ),
+              ),
+              Tab(
+                child: SellerTabLabel(
+                  icon: Icons.bolt_outlined,
+                  label: context.l10n.sellerFlashSalesTab,
                 ),
               ),
             ],
@@ -331,6 +338,7 @@ class SellerDashboardScreen extends ConsumerWidget {
               const SellerInventoryLedgerTab(),
               SellerCouponsTab(coupons: coupons),
               const SellerQuestionsTab(),
+              const SellerFlashSalesTab(),
             ],
           ),
         ),

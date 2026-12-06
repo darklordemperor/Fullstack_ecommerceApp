@@ -1697,6 +1697,160 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptUnavailable => 'A receipt is available once the order is paid.';
 
   @override
+  String get flashSaleTitle => 'Flash sale';
+
+  @override
+  String flashSaleEndsIn(String time) {
+    return 'Ends in $time';
+  }
+
+  @override
+  String get flashSaleEnded => 'Flash sale ended';
+
+  @override
+  String flashSaleDaysClock(int days, String clock) {
+    return '${days}d $clock';
+  }
+
+  @override
+  String flashSaleUnitsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count left at this price',
+      one: '1 left at this price',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String flashSalePerCustomer(int count) {
+    return 'Limit $count per customer';
+  }
+
+  @override
+  String flashSaleRegularPrice(String price) {
+    return 'Regular price $price';
+  }
+
+  @override
+  String flashSaleSeeAll(String time) {
+    return 'Flash sale ends in $time';
+  }
+
+  @override
+  String get sellerFlashSalesTab => 'Flash sales';
+
+  @override
+  String get noSellerFlashSales =>
+      'No flash sales yet. Start one to sell a few units at a discount for a limited time.';
+
+  @override
+  String get newFlashSale => 'New flash sale';
+
+  @override
+  String get flashSaleProductLabel => 'Product';
+
+  @override
+  String get flashSaleDiscountLabel => 'Discount (%)';
+
+  @override
+  String get flashSaleUnitsLabel => 'Units at the sale price';
+
+  @override
+  String get flashSalePerCustomerLabel => 'Limit per customer';
+
+  @override
+  String get flashSaleStartNow => 'Start now';
+
+  @override
+  String get flashSaleStartLater => 'Start later';
+
+  @override
+  String flashSaleStartsAt(String time) {
+    return 'Starts $time';
+  }
+
+  @override
+  String get flashSaleDurationLabel => 'Runs for';
+
+  @override
+  String flashSaleHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String flashSaleDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String flashSaleNumberRange(int min, int max) {
+    return 'Enter $min–$max';
+  }
+
+  @override
+  String get flashSaleNoProducts => 'Add a product before starting a flash sale.';
+
+  @override
+  String get scheduleFlashSale => 'Save flash sale';
+
+  @override
+  String get cancelFlashSale => 'Cancel sale';
+
+  @override
+  String get flashSaleSaved => 'Flash sale saved.';
+
+  @override
+  String get flashSaleCancelledMessage => 'Flash sale cancelled.';
+
+  @override
+  String flashSaleSold(int sold, int total) {
+    return '$sold of $total sold';
+  }
+
+  @override
+  String get flashSaleStatusScheduled => 'Scheduled';
+
+  @override
+  String get flashSaleStatusActive => 'Running';
+
+  @override
+  String get flashSaleStatusSoldOut => 'Sold out';
+
+  @override
+  String get flashSaleStatusEnded => 'Ended';
+
+  @override
+  String get flashSaleStatusCancelled => 'Cancelled';
+
+  @override
+  String get flashSaleLimit =>
+      'You can\'t buy that many at the flash sale price. Lower the quantity.';
+
+  @override
+  String get flashSaleOverlap => 'This product already has a flash sale at that time.';
+
+  @override
+  String get invalidFlashSale =>
+      'Check the sale: 5–90% off, 15 minutes to 7 days, starting within 30 days, at most 10 per customer.';
+
+  @override
+  String get flashSaleClosed => 'This flash sale has already ended or been cancelled.';
+
+  @override
   String restockWaitingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

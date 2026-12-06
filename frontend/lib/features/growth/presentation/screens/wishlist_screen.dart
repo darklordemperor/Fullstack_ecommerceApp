@@ -57,6 +57,8 @@ class WishlistScreen extends ConsumerWidget {
                   image: items[index].mainImage,
                   category: items[index].category,
                   price: items[index].price,
+                  salePrice: items[index].flashSale?.salePrice,
+                  saleDiscountPercent: items[index].flashSale?.discountPercent,
                   sellerName: items[index].sellerName,
                   onTap: () => ProductDetailRoute(
                     id: items[index].id,

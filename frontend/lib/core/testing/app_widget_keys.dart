@@ -58,6 +58,11 @@ abstract final class AppWidgetKeys {
   static const privacyExportButton = ValueKey<String>('privacy-export-button');
   static const orderPayAgainButton = ValueKey<String>('order-pay-again-button');
   static const orderReceiptButton = ValueKey<String>('order-receipt-button');
+  static const flashSaleBanner = ValueKey<String>('flash-sale-banner');
+  static const flashSaleRail = ValueKey<String>('flash-sale-rail');
+  static const sellerNewFlashSaleButton = ValueKey<String>('seller-new-flash-sale');
+  static const flashSaleSaveButton = ValueKey<String>('flash-sale-save');
+  static ValueKey<String> sellerCancelFlashSale(String id) => ValueKey<String>('seller-cancel-flash-sale-$id');
   static const orderCancelButton = ValueKey<String>('order-cancel-button');
   static const orderCancelConfirmButton = ValueKey<String>('order-cancel-confirm-button');
   static const productAddToCartButton = ValueKey<String>('product-add-to-cart-button');

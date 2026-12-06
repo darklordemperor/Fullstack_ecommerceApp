@@ -9,6 +9,7 @@ import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
+import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/flash_sale_widgets.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
@@ -167,6 +168,7 @@ class HomeScreen extends ConsumerWidget {
                         ),
                       ),
                       const SliverToBoxAdapter(child: CatalogToolbar()),
+                      const SliverToBoxAdapter(child: FlashSaleRail()),
                       const SliverToBoxAdapter(child: RecentlyViewedSection()),
                       products.when(
                         data: (page) {
@@ -206,6 +208,8 @@ class HomeScreen extends ConsumerWidget {
                                   image: items[i].mainImage,
                                   category: items[i].category,
                                   price: items[i].price,
+                                  salePrice: items[i].flashSale?.salePrice,
+                                  saleDiscountPercent: items[i].flashSale?.discountPercent,
                                   sellerName: items[i].sellerName,
                                   onTap: () => ProductDetailRoute(
                                     id: items[i].id,
@@ -595,6 +599,8 @@ class RecentlyViewedSection extends ConsumerWidget {
                       image: items[index].mainImage,
                       category: items[index].category,
                       price: items[index].price,
+                      salePrice: items[index].flashSale?.salePrice,
+                      saleDiscountPercent: items[index].flashSale?.discountPercent,
                       sellerName: items[index].sellerName,
                       onTap: () => ProductDetailRoute(
                         id: items[index].id,
