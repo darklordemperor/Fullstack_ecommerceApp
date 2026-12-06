@@ -622,6 +622,9 @@
   "questionInvalidLength": "Questions need 10 to 500 characters and answers 2 to 1,000.",
   "ownProductQuestion": "You can't ask about your own product.",
   "tooManyOpenQuestions": "Wait for the seller to answer your earlier questions on this product.",
+  "downloadReceipt": "Download receipt",
+  "@downloadReceipt": {"description": "Button on a paid order that downloads its PDF receipt."},
+  "receiptUnavailable": "A receipt is available once the order is paid.",
   "restockWaitingCount": "{count, plural, =1{1 customer waiting} other{{count} customers waiting}}",
   "@restockWaitingCount": {
     "description": "Seller product list: customers who asked to hear when this sold-out product is back.",

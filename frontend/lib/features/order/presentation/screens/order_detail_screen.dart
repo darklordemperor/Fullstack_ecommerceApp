@@ -11,6 +11,7 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/checkout_reservation_status_card.dart';
+import 'package:ecommerce_frontend/features/order/presentation/widgets/order_receipt_button.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/order_timeline_card.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/unpaid_order_actions_card.dart';
 import 'package:flutter/material.dart';
@@ -178,6 +179,10 @@ class OrderDetailScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+                if (value.hasReceipt) ...[
+                  AppSpace.gapSm,
+                  OrderReceiptButton(orderId: value.id),
+                ],
                 if (value.trackingNumber?.isNotEmpty == true)
                   Card(
                     child: ListTile(

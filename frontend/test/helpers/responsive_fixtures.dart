@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/features/address/domain/entities/address_model.dart';
@@ -128,6 +130,10 @@ class OrderRepositoryStub implements OrderRepository {
   @override
   Future<List<String>> cancel(String orderId) =>
       throw UnsupportedError('Paid orders cannot be cancelled');
+
+  @override
+  Future<Uint8List> receipt(String orderId, {required String language}) async =>
+      Uint8List.fromList('%PDF-1.7'.codeUnits);
 }
 
 /// Address book with one complete default entry and one legacy entry that

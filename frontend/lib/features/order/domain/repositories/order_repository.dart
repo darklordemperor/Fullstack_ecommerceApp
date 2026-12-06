@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
@@ -16,4 +18,7 @@ abstract interface class OrderRepository {
   /// Cancels the unpaid checkout that created [orderId] and returns the IDs
   /// of every order it cancelled.
   Future<List<String>> cancel(String orderId);
+
+  /// The PDF receipt of a paid order, with labels in [language] (en or th).
+  Future<Uint8List> receipt(String orderId, {required String language});
 }

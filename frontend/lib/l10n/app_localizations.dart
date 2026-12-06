@@ -2991,6 +2991,18 @@ abstract class AppLocalizations {
   /// **'Wait for the seller to answer your earlier questions on this product.'**
   String get tooManyOpenQuestions;
 
+  /// Button on a paid order that downloads its PDF receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Download receipt'**
+  String get downloadReceipt;
+
+  /// No description provided for @receiptUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'A receipt is available once the order is paid.'**
+  String get receiptUnavailable;
+
   /// Seller product list: customers who asked to hear when this sold-out product is back.
   ///
   /// In en, this message translates to:

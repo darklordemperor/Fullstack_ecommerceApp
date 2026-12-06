@@ -377,3 +377,110 @@ abstract class _$UnpaidOrderActions extends $Notifier<UnpaidOrderAction?> {
             ));
   }
 }
+
+/// Downloads an order's PDF receipt and hands it to the share sheet, where
+/// the customer saves or sends it. The state is loading while it runs and
+/// holds the last error.
+
+@ProviderFor(OrderReceiptDownloader)
+final orderReceiptDownloaderProvider = OrderReceiptDownloaderFamily._();
+
+/// Downloads an order's PDF receipt and hands it to the share sheet, where
+/// the customer saves or sends it. The state is loading while it runs and
+/// holds the last error.
+final class OrderReceiptDownloaderProvider
+    extends $AsyncNotifierProvider<OrderReceiptDownloader, void> {
+  /// Downloads an order's PDF receipt and hands it to the share sheet, where
+  /// the customer saves or sends it. The state is loading while it runs and
+  /// holds the last error.
+  OrderReceiptDownloaderProvider._(
+      {required OrderReceiptDownloaderFamily super.from, required String super.argument})
+      : super(
+          retry: null,
+          name: r'orderReceiptDownloaderProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$orderReceiptDownloaderHash();
+
+  @override
+  String toString() {
+    return r'orderReceiptDownloaderProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  OrderReceiptDownloader create() => OrderReceiptDownloader();
+
+  @override
+  bool operator ==(Object other) {
+    return other is OrderReceiptDownloaderProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$orderReceiptDownloaderHash() => r'c4ced8343219a52c088f10a07ed2a83d7930092c';
+
+/// Downloads an order's PDF receipt and hands it to the share sheet, where
+/// the customer saves or sends it. The state is loading while it runs and
+/// holds the last error.
+
+final class OrderReceiptDownloaderFamily extends $Family
+    with
+        $ClassFamilyOverride<OrderReceiptDownloader, AsyncValue<void>, void, FutureOr<void>,
+            String> {
+  OrderReceiptDownloaderFamily._()
+      : super(
+          retry: null,
+          name: r'orderReceiptDownloaderProvider',
+          dependencies: null,
+          $allTransitiveDependencies: null,
+          isAutoDispose: true,
+        );
+
+  /// Downloads an order's PDF receipt and hands it to the share sheet, where
+  /// the customer saves or sends it. The state is loading while it runs and
+  /// holds the last error.
+
+  OrderReceiptDownloaderProvider call(
+    String orderId,
+  ) =>
+      OrderReceiptDownloaderProvider._(argument: orderId, from: this);
+
+  @override
+  String toString() => r'orderReceiptDownloaderProvider';
+}
+
+/// Downloads an order's PDF receipt and hands it to the share sheet, where
+/// the customer saves or sends it. The state is loading while it runs and
+/// holds the last error.
+
+abstract class _$OrderReceiptDownloader extends $AsyncNotifier<void> {
+  late final _$args = ref.$arg as String;
+  String get orderId => _$args;
+
+  FutureOr<void> build(
+    String orderId,
+  );
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<void>, void>;
+    final element = ref.element as $ClassProviderElement<AnyNotifier<AsyncValue<void>, void>,
+        AsyncValue<void>, Object?, Object?>;
+    return element.handleCreate(
+        ref,
+        () => build(
+              _$args,
+            ));
+  }
+}

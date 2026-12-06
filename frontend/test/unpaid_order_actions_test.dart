@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
@@ -321,6 +323,10 @@ class _OrderRepositoryFake implements OrderRepository {
     status = ('cancelled', 'failed');
     return checkoutOrders;
   }
+
+  @override
+  Future<Uint8List> receipt(String orderId, {required String language}) =>
+      throw UnsupportedError('Unpaid orders have no receipt');
 }
 
 class _PaymentPresenterFake implements PaymentPresenter {

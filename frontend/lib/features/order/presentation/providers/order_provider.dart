@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list_notifier.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
+import 'package:ecommerce_frontend/core/share/file_share.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/checkout/data/payment_presenter.dart';
 import 'package:ecommerce_frontend/features/order/data/repositories/order_repository_impl.dart';
@@ -147,3 +149,36 @@ class UnpaidOrderActions extends _$UnpaidOrderActions {
     state = null;
   }
 }
+
+/// Downloads an order's PDF receipt and hands it to the share sheet, where
+/// the customer saves or sends it. The state is loading while it runs and
+/// holds the last error.
+@riverpod
+class OrderReceiptDownloader extends _$OrderReceiptDownloader {
+  @override
+  FutureOr<void> build(String orderId) {}
+
+  /// [language] is `en` or `th`: the receipt's labels and dates follow it.
+  Future<void> downloadAndShare(Rect origin, {required String language}) async {
+    state = const AsyncLoading();
+    // The share sheet can outlive the screen; finish the download anyway.
+    final link = ref.keepAlive();
+    try {
+      final result = await AsyncValue.guard(() async {
+        final bytes = await ref.read(orderRepositoryProvider).receipt(orderId, language: language);
+        await ref.read(fileShareGatewayProvider).shareFile(
+              fileName: receiptFileName(orderId),
+              mimeType: 'application/pdf',
+              bytes: bytes,
+              origin: origin,
+            );
+      });
+      if (ref.mounted) state = result;
+    } finally {
+      link.close();
+    }
+  }
+}
+
+/// `receipt-<order id>.pdf`, matching the API's attachment name.
+String receiptFileName(String orderId) => 'receipt-$orderId.pdf';

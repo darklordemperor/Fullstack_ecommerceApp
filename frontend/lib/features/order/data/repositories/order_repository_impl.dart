@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
@@ -50,5 +53,28 @@ class OrderRepositoryImpl implements OrderRepository {
     return (data['cancelled_order_ids'] as List<dynamic>? ?? const [])
         .map((id) => id.toString())
         .toList(growable: false);
+  }
+
+  @override
+  Future<Uint8List> receipt(String orderId, {required String language}) async {
+    try {
+      final response = await _dio.get<List<int>>(
+        '/orders/$orderId/receipt',
+        queryParameters: {'lang': language},
+        options: Options(responseType: ResponseType.bytes),
+      );
+      return Uint8List.fromList(response.data ?? const []);
+    } on DioException catch (error) {
+      // A refusal arrives as bytes too; decode the JSON error envelope so
+      // its code (receipt_unavailable) reaches the shared error messages.
+      if (error.response case final response? when response.data is List<int>) {
+        try {
+          response.data = jsonDecode(utf8.decode(response.data as List<int>));
+        } on FormatException {
+          // Not JSON: keep the original bytes.
+        }
+      }
+      rethrow;
+    }
   }
 }

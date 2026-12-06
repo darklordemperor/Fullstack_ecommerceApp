@@ -512,6 +512,9 @@ String _friendlyError(Object error) {
     if (data is Map && data['code'] == 'too_many_open_questions') {
       return lookupAppLocalizations(Locale(AppLanguage.currentCode)).tooManyOpenQuestions;
     }
+    if (data is Map && data['code'] == 'receipt_unavailable') {
+      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).receiptUnavailable;
+    }
     if (response.statusCode == 409 &&
         data is Map &&
         data['error'] == 'checkout inventory reservation has expired') {

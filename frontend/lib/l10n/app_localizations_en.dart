@@ -1691,6 +1691,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Wait for the seller to answer your earlier questions on this product.';
 
   @override
+  String get downloadReceipt => 'Download receipt';
+
+  @override
+  String get receiptUnavailable => 'A receipt is available once the order is paid.';
+
+  @override
   String restockWaitingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

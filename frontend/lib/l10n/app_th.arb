@@ -483,6 +483,8 @@
   "questionInvalidLength": "คำถามต้องมี 10 ถึง 500 ตัวอักษร และคำตอบ 2 ถึง 1,000 ตัวอักษร",
   "ownProductQuestion": "คุณไม่สามารถถามเกี่ยวกับสินค้าของตัวเองได้",
   "tooManyOpenQuestions": "รอให้ผู้ขายตอบคำถามก่อนหน้าของคุณสำหรับสินค้านี้ก่อน",
+  "downloadReceipt": "ดาวน์โหลดใบเสร็จ",
+  "receiptUnavailable": "ใบเสร็จจะพร้อมให้ดาวน์โหลดเมื่อชำระเงินแล้ว",
   "restockWaitingCount": "ลูกค้ารอ {count} คน",
   "loadingContent": "กำลังโหลด",
   "analytics": "วิเคราะห์",

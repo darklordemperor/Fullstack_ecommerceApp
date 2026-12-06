@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
@@ -226,4 +227,8 @@ class _PagedOrderRepository implements OrderRepository {
 
   @override
   Future<List<String>> cancel(String orderId) => throw UnimplementedError();
+
+  @override
+  Future<Uint8List> receipt(String orderId, {required String language}) =>
+      throw UnimplementedError();
 }

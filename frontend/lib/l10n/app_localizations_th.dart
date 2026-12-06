@@ -1637,6 +1637,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get tooManyOpenQuestions => 'รอให้ผู้ขายตอบคำถามก่อนหน้าของคุณสำหรับสินค้านี้ก่อน';
 
   @override
+  String get downloadReceipt => 'ดาวน์โหลดใบเสร็จ';
+
+  @override
+  String get receiptUnavailable => 'ใบเสร็จจะพร้อมให้ดาวน์โหลดเมื่อชำระเงินแล้ว';
+
+  @override
   String restockWaitingCount(int count) {
     return 'ลูกค้ารอ $count คน';
   }

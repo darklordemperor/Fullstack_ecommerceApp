@@ -70,6 +70,9 @@ class OrderModel {
   final String couponCode;
   final String status;
   final String paymentStatus;
+
+  /// A receipt exists once payment succeeded, also after a refund.
+  bool get hasReceipt => paymentStatus == 'paid' || paymentStatus == 'refunded';
   final String deliveryAddress;
 
   /// Recipient and phone from the order's `shipping_address` snapshot.

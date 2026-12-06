@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/address/domain/entities/address_model.dart';
@@ -387,6 +389,10 @@ class _JourneyOrderRepository implements OrderRepository {
   @override
   Future<List<String>> cancel(String orderId) =>
       throw UnsupportedError('Paid orders cannot be cancelled');
+
+  @override
+  Future<Uint8List> receipt(String orderId, {required String language}) async =>
+      Uint8List.fromList('%PDF-1.7'.codeUnits);
 }
 
 class _JourneyGrowthRepository implements GrowthRepository {
