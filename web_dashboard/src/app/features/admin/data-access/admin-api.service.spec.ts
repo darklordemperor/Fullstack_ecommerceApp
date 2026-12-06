@@ -230,6 +230,24 @@ describe('AdminApiService', () => {
     removed.flush({ data: null });
   });
 
+  it('lists flash sales by status and cancels one', () => {
+    const meta = { page: 1, limit: 50, total: 1, total_pages: 1 };
+    let page: unknown;
+    api.flashSales(1, 'scheduled').subscribe((value) => (page = value));
+    const listed = http.expectOne((request) => request.url.endsWith('/admin/flash-sales'));
+    expect(listed.request.params.get('status')).toBe('scheduled');
+    expect(listed.request.params.get('page')).toBe('1');
+    listed.flush({ data: [{ id: 's1', product_name: 'Kettle' }], meta });
+    expect(page).toEqual({ items: [{ id: 's1', product_name: 'Kettle' }], meta });
+
+    api.cancelFlashSale('s1').subscribe();
+    const cancelled = http.expectOne((request) =>
+      request.url.endsWith('/admin/flash-sales/s1/cancel'),
+    );
+    expect(cancelled.request.method).toBe('POST');
+    cancelled.flush({ data: null });
+  });
+
   it('sends a trimmed admin search only when there is one', () => {
     api.users(1, '  teapot ').subscribe();
     const searched = http.expectOne((request) => request.url.endsWith('/admin/users'));

@@ -101,6 +101,25 @@ export interface AdminProductQuestionModel {
   readonly created_at: string;
 }
 
+/** A seller's flash sale, as admins review and cancel it. */
+export interface AdminFlashSaleModel {
+  readonly id: string;
+  readonly seller_id: string;
+  readonly product_id: string;
+  readonly product_name: string;
+  readonly discount_percent: number;
+  readonly quantity_limit: number;
+  readonly remaining_units: number;
+  readonly per_customer_limit: number;
+  readonly starts_at: string;
+  readonly ends_at: string;
+  readonly cancelled_at?: string;
+  readonly status: 'scheduled' | 'active' | 'sold_out' | 'ended' | 'cancelled';
+}
+
+/** The admin flash sale list filter; the server filters before paging. */
+export type AdminFlashSaleFilter = 'all' | 'scheduled' | 'active' | 'ended' | 'cancelled';
+
 export interface SupportTicketModel {
   id: string;
   subject: string;

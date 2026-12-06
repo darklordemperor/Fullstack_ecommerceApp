@@ -10,6 +10,8 @@ import type {
   AdminAuditLogModel,
   AdminOperationsSummary,
   AdminProductQuestionModel,
+  AdminFlashSaleFilter,
+  AdminFlashSaleModel,
   AdminOrderModel,
   AdminStats,
   AdminStockReservationModel,
@@ -128,6 +130,22 @@ export class AdminApiService {
   /** Removes a question; the server records it in the audit log. */
   deleteQuestion(questionId: string): Observable<unknown> {
     return this.http.delete(`${this.baseUrl}/admin/questions/${questionId}`);
+  }
+
+  /** One page of flash sales with the given status (`all` for every sale). */
+  flashSales(
+    page = 1,
+    status: AdminFlashSaleFilter = 'all',
+  ): Observable<PagedData<AdminFlashSaleModel>> {
+    const params = listParams(page, '').set('status', status);
+    return this.http
+      .get<ListEnvelope<AdminFlashSaleModel>>(`${this.baseUrl}/admin/flash-sales`, { params })
+      .pipe(map(pagedList));
+  }
+
+  /** Cancels a sale that has not ended; the server records it in the audit log. */
+  cancelFlashSale(saleId: string): Observable<unknown> {
+    return this.http.post(`${this.baseUrl}/admin/flash-sales/${saleId}/cancel`, {});
   }
 
   coupons(): Observable<CouponModel[]> {

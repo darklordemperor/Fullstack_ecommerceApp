@@ -101,6 +101,33 @@ describe('AdminDashboardComponent', () => {
     expect(deleted).toHaveBeenCalledWith('q1');
   });
 
+  it('lists and cancels flash sales from the operations tab', () => {
+    const fixture = TestBed.createComponent(AdminDashboardComponent);
+    fixture.componentRef.setInput('admin', adminUser());
+    fixture.componentInstance.activeTab.set('operations');
+    fixture.detectChanges();
+
+    const panel = fixture.nativeElement.querySelector('[aria-labelledby="flash-sales-title"]');
+    expect(panel.textContent).toContain('Running Sneakers');
+    expect(panel.textContent).toContain('Running');
+    expect(panel.textContent).toContain('3 of 30 sold');
+
+    const api = TestBed.inject(AdminApiService);
+    const listed = vi.spyOn(api, 'flashSales');
+    const select = panel.querySelector('select') as HTMLSelectElement;
+    select.value = 'ended';
+    select.dispatchEvent(new Event('change'));
+    expect(listed).toHaveBeenCalledWith(1, 'ended');
+
+    const cancelled = vi.spyOn(api, 'cancelFlashSale');
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const cancel = [...panel.querySelectorAll('button')].find(
+      (button) => (button as HTMLButtonElement).textContent?.trim() === 'Cancel sale',
+    ) as HTMLButtonElement;
+    cancel.click();
+    expect(cancelled).toHaveBeenCalledWith('s1');
+  });
+
   it('emits logout and clears dashboard state', () => {
     const fixture = TestBed.createComponent(AdminDashboardComponent);
     fixture.componentRef.setInput('admin', adminUser());
@@ -197,6 +224,26 @@ function emptyDashboardApi(): Partial<AdminApiService> {
         meta: { ...meta, total: 1, total_pages: 1 },
       }),
     deleteQuestion: () => of({ data: null }),
+    flashSales: () =>
+      of({
+        items: [
+          {
+            id: 's1',
+            seller_id: 'u2',
+            product_id: 'p2',
+            product_name: 'Running Sneakers',
+            discount_percent: 20,
+            quantity_limit: 30,
+            remaining_units: 27,
+            per_customer_limit: 2,
+            starts_at: '2026-12-06T00:00:00Z',
+            ends_at: '2026-12-13T00:00:00Z',
+            status: 'active',
+          },
+        ],
+        meta: { ...meta, total: 1, total_pages: 1 },
+      }),
+    cancelFlashSale: () => of({ data: null }),
     auditLogs: () => of({ items: [], meta }),
     reservationIssues: () => of({ items: [], meta }),
   };

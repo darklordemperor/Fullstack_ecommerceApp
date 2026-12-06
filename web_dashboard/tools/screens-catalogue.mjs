@@ -43,7 +43,7 @@ export const SCREENS = [
 
   // Flutter, customer.
   { id: 'f10-home', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Home — catalog', route: '/home', path: () => '/home' },
-  { id: 'f11-home-2', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Home — product grid', route: '/home', actions: [{ scroll: 900 }] },
+  { id: 'f11-home-2', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Home — flash sale rail and recently viewed', route: '/home', actions: [{ scroll: 900 }] },
   { id: 'f12-home-3', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Home — paging', route: '/home', actions: [{ scroll: 12000 }] },
   { id: 'f13-home-category', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Home — Electronics category filter', route: '/home',
     path: () => '/home', actions: [{ tap: 'Electronics', exact: true }, { scroll: 500 }] },
@@ -63,6 +63,8 @@ export const SCREENS = [
     actions: [{ scroll: 900 }, { scroll: 900 }] },
   { id: 'f20-product-variants', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Product with size variants (Size M chosen)', route: '/products/:id',
     path: (ids) => `/products/${ids.product.tee}`, actions: [{ scroll: 500 }, { tap: 'Size M' }] },
+  { id: 'f20b-product-flash-sale', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Product on flash sale (countdown, units left)', route: '/products/:id',
+    path: (ids) => `/products/${ids.product.sneakers}` },
   { id: 'f21-product-soldout', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Sold-out product', route: '/products/:id',
     path: (ids) => `/products/${ids.product.serum}` },
   { id: 'f22-seller-storefront', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Seller storefront', route: '/sellers/:seller',
@@ -118,6 +120,7 @@ export const SCREENS = [
   ...[
     ['Products', 'products'], ['Orders', 'orders'], ['Analytics', 'analytics'],
     ['Stock ledger', 'ledger'], ['Coupons', 'coupons'], ['Questions', 'questions'],
+    ['Flash sales', 'flash-sales'],
   ].flatMap(([tab, slug], index) => [
     { id: `f6${index}a-seller-${slug}`, app: 'flutter', as: 'seller', section: SELLER, title: `Seller dashboard — ${tab}`, route: '/seller',
       path: () => '/seller', actions: [{ tab }] },

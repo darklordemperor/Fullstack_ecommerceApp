@@ -128,6 +128,7 @@ async function demoIds() {
       headphones: product('Wireless').id,
       tee: product('Cotton').id,
       serum: product('Vitamin C').id,
+      sneakers: product('Running Sneakers').id,
     },
     order: { delivered: order('delivered'), shipped: order('shipped'), unpaid: order('pending_payment') },
   };

@@ -11,6 +11,8 @@ import type {
   AdminOperationsSummary,
   AdminOrderModel,
   AdminProductQuestionModel,
+  AdminFlashSaleFilter,
+  AdminFlashSaleModel,
   AdminStats,
   AdminUserStatus,
   AdminStockReservationModel,
@@ -71,6 +73,10 @@ export class AdminDashboardStore {
   readonly questionMeta = signal<PageMeta>(this.emptyMeta());
   readonly questionSearch = signal('');
   private questionRequest?: Subscription;
+  readonly flashSales = signal<AdminFlashSaleModel[]>([]);
+  readonly flashSaleMeta = signal<PageMeta>(this.emptyMeta());
+  readonly flashSaleFilter = signal<AdminFlashSaleFilter>('all');
+  private flashSaleRequest?: Subscription;
   readonly refundRequests = signal<RefundRequestModel[]>([]);
   readonly orders = signal<AdminOrderModel[]>([]);
   readonly orderMeta = signal<PageMeta>(this.emptyMeta());
@@ -437,6 +443,45 @@ export class AdminDashboardStore {
         },
         error: (error: HttpErrorResponse) => {
           this.error.set(apiErrorMessage(error, 'Unable to remove the question.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  loadFlashSales(page = 1): void {
+    this.actionLoading.set('flash-sales');
+    this.flashSaleRequest?.unsubscribe();
+    this.flashSaleRequest = this.api
+      .flashSales(page, this.flashSaleFilter())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.flashSales.set(result.items);
+          this.flashSaleMeta.set(result.meta);
+          this.actionLoading.set('');
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to load flash sales.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  cancelFlashSale(sale: AdminFlashSaleModel): void {
+    const confirmed = window.confirm(`Cancel the flash sale on "${sale.product_name}"?`);
+    if (!confirmed) return;
+
+    this.actionLoading.set(sale.id);
+    this.api
+      .cancelFlashSale(sale.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.actionLoading.set('');
+          this.loadFlashSales(this.flashSaleMeta().page);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to cancel the flash sale.'));
           this.actionLoading.set('');
         },
       });

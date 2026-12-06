@@ -1,0 +1,91 @@
+<article
+  class="rounded-[28px] border border-line bg-surface shadow-card"
+  aria-labelledby="flash-sales-title"
+>
+  <div class="flex flex-wrap items-end justify-between gap-4 border-b border-line p-5">
+    <div>
+      <p class="text-sm font-black uppercase tracking-[0.16em] text-brand">Campaigns</p>
+      <h2 id="flash-sales-title" class="mt-2 text-xl font-black text-ink">Flash sales</h2>
+      <p class="mt-1 text-sm font-semibold text-muted">
+        Sellers' time-limited discounts with limited units. Cancellations are audited.
+      </p>
+    </div>
+    <label class="flex items-center gap-2 text-sm font-bold text-ink">
+      Status
+      <select
+        aria-label="Filter flash sales by status"
+        class="h-10 rounded-xl border border-line bg-surface px-3 text-sm"
+        [value]="store.flashSaleFilter()"
+        (change)="filter($any($event.target).value)"
+      >
+        @for (option of filters; track option) {
+          <option [value]="option">{{ option === 'all' ? 'All' : option }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (store.flashSales().length === 0) {
+    <p class="p-8 text-center font-semibold text-muted">No flash sales match.</p>
+  } @else {
+    <ul class="divide-y divide-line">
+      @for (sale of store.flashSales(); track sale.id) {
+        <li class="flex flex-wrap items-start justify-between gap-4 p-5">
+          <div class="min-w-0 flex-1">
+            <p class="font-black text-ink">
+              {{ sale.product_name }}
+              <span class="ml-2 rounded-full bg-info-soft px-2 py-0.5 text-xs font-black text-info">
+                {{ statusLabel(sale) }}
+              </span>
+            </p>
+            <p class="mt-1 text-sm font-semibold text-ink">
+              −{{ sale.discount_percent }}% · {{ sale.quantity_limit - sale.remaining_units }} of
+              {{ sale.quantity_limit }} sold · limit {{ sale.per_customer_limit }} per customer
+            </p>
+            <p class="mt-1 text-xs font-semibold text-muted">
+              {{ sale.starts_at | date: 'medium' }} – {{ sale.ends_at | date: 'medium' }}
+            </p>
+          </div>
+          @if (canCancel(sale)) {
+            <button
+              type="button"
+              (click)="store.cancelFlashSale(sale)"
+              [disabled]="store.actionLoading() === sale.id"
+              class="rounded-2xl bg-danger-gradient shadow-danger px-4 py-2 text-xs font-black text-white transition disabled:opacity-60"
+            >
+              Cancel sale
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="flex items-center justify-between border-t border-line p-5">
+    <p class="text-sm font-bold text-muted">
+      Page {{ store.flashSaleMeta().page }} of {{ store.flashSaleMeta().total_pages || 1 }} ·
+      {{ store.flashSaleMeta().total }} sales
+    </p>
+    <div class="flex gap-2">
+      <button
+        type="button"
+        (click)="store.loadFlashSales(store.flashSaleMeta().page - 1)"
+        [disabled]="store.flashSaleMeta().page <= 1 || store.actionLoading() === 'flash-sales'"
+        class="rounded-xl border border-line px-4 py-2 text-xs font-black text-ink disabled:opacity-40"
+      >
+        Previous
+      </button>
+      <button
+        type="button"
+        (click)="store.loadFlashSales(store.flashSaleMeta().page + 1)"
+        [disabled]="
+          store.flashSaleMeta().page >= store.flashSaleMeta().total_pages ||
+          store.actionLoading() === 'flash-sales'
+        "
+        class="rounded-xl border border-line px-4 py-2 text-xs font-black text-ink disabled:opacity-40"
+      >
+        Next
+      </button>
+    </div>
+  </div>
+</article>
