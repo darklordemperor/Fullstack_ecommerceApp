@@ -11,6 +11,10 @@ import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_user_status.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/providers/admin_provider.dart';
+import 'package:ecommerce_frontend/features/admin/presentation/widgets/admin_flash_sales_tab.dart';
+import 'package:ecommerce_frontend/features/admin/presentation/widgets/admin_questions_tab.dart';
+import 'package:ecommerce_frontend/features/admin/presentation/widgets/admin_refunds_tab.dart';
+import 'package:ecommerce_frontend/features/admin/presentation/widgets/admin_support_tab.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
@@ -66,6 +70,25 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             .show(context, friendlyError(next.error ?? StateError('Admin action failed')));
       }
     });
+    ref.listen(adminModerationProvider, (previous, next) {
+      final messenger = ref.read(appMessengerProvider);
+      if (next.errorSerial != (previous?.errorSerial ?? 0)) {
+        messenger.show(context, friendlyError(next.error ?? StateError('Admin action failed')));
+      }
+      if (next.successSerial != (previous?.successSerial ?? 0)) {
+        final message = switch (next.lastAction) {
+          AdminModerationAction.ticketReplied => l10n.adminReplySent,
+          AdminModerationAction.ticketUpdated => l10n.adminTicketSaved,
+          AdminModerationAction.refundApproved => l10n.adminRefundApproved,
+          AdminModerationAction.refundRejected => l10n.adminRefundRejected,
+          AdminModerationAction.refundRechecked => l10n.adminRefundRecheckScheduled,
+          AdminModerationAction.questionRemoved => l10n.adminQuestionRemoved,
+          AdminModerationAction.flashSaleCancelled => l10n.flashSaleCancelledMessage,
+          null => null,
+        };
+        if (message != null) messenger.show(context, message);
+      }
+    });
     final stats = ref.watch(adminStatsProvider);
     final users = ref.watch(adminUsersProvider);
     final products = ref.watch(adminProductsProvider);
@@ -73,7 +96,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     final mutation = ref.watch(adminMutationProvider);
 
     return DefaultTabController(
-      length: 3,
+      length: 7,
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
@@ -103,6 +126,30 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 child: AdminTabLabel(
                   icon: Icons.receipt_long_outlined,
                   label: l10n.orders,
+                ),
+              ),
+              Tab(
+                child: AdminTabLabel(
+                  icon: Icons.support_agent_outlined,
+                  label: l10n.adminSupportTab,
+                ),
+              ),
+              Tab(
+                child: AdminTabLabel(
+                  icon: Icons.currency_exchange_rounded,
+                  label: l10n.adminRefundsTab,
+                ),
+              ),
+              Tab(
+                child: AdminTabLabel(
+                  icon: Icons.question_answer_outlined,
+                  label: l10n.adminQuestionsTab,
+                ),
+              ),
+              Tab(
+                child: AdminTabLabel(
+                  icon: Icons.bolt_outlined,
+                  label: l10n.sellerFlashSalesTab,
                 ),
               ),
             ],
@@ -229,6 +276,10 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   ),
                 ),
               ),
+              const AdminSupportTab(),
+              const AdminRefundsTab(),
+              const AdminQuestionsTab(),
+              const AdminFlashSalesTab(),
             ],
           ),
         ),

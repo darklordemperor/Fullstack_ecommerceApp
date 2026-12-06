@@ -1643,6 +1643,161 @@ class AppLocalizationsTh extends AppLocalizations {
   String get receiptUnavailable => 'ใบเสร็จจะพร้อมให้ดาวน์โหลดเมื่อชำระเงินแล้ว';
 
   @override
+  String get adminSupportTab => 'ช่วยเหลือ';
+
+  @override
+  String get adminRefundsTab => 'คืนเงิน';
+
+  @override
+  String get adminQuestionsTab => 'คำถาม';
+
+  @override
+  String get adminFilterAll => 'ทั้งหมด';
+
+  @override
+  String get ticketStatusOpen => 'เปิดอยู่';
+
+  @override
+  String get ticketStatusInProgress => 'กำลังดำเนินการ';
+
+  @override
+  String get ticketStatusResolved => 'แก้ไขแล้ว';
+
+  @override
+  String get ticketStatusClosed => 'ปิดแล้ว';
+
+  @override
+  String get ticketPriorityLow => 'ต่ำ';
+
+  @override
+  String get ticketPriorityNormal => 'ปกติ';
+
+  @override
+  String get ticketPriorityHigh => 'สูง';
+
+  @override
+  String get ticketPriorityUrgent => 'เร่งด่วน';
+
+  @override
+  String get ticketStatusLabel => 'สถานะ';
+
+  @override
+  String get ticketPriorityLabel => 'ความสำคัญ';
+
+  @override
+  String get supportAuthorCustomer => 'ลูกค้า';
+
+  @override
+  String get supportAuthorSupport => 'ฝ่ายช่วยเหลือ';
+
+  @override
+  String get adminReplyHint => 'ตอบกลับลูกค้า';
+
+  @override
+  String get adminReplyRequired => 'เขียนคำตอบก่อน';
+
+  @override
+  String get adminSendReply => 'ส่งคำตอบ';
+
+  @override
+  String get adminSaveTicket => 'บันทึกสถานะ';
+
+  @override
+  String get noAdminSupportTickets => 'ไม่มีคำขอความช่วยเหลือที่ตรงกัน';
+
+  @override
+  String get adminReplySent => 'ส่งคำตอบแล้ว';
+
+  @override
+  String get adminTicketSaved => 'อัปเดตคำขอแล้ว';
+
+  @override
+  String adminRefundOrder(String orderId) {
+    return 'คำสั่งซื้อ $orderId';
+  }
+
+  @override
+  String adminRefundRisk(int score) {
+    return 'ความเสี่ยง $score';
+  }
+
+  @override
+  String adminRefundProvider(String status) {
+    return 'สถานะผู้ให้บริการ: $status';
+  }
+
+  @override
+  String get adminRefundNoteLabel => 'หมายเหตุถึงลูกค้า';
+
+  @override
+  String get adminApproveRefund => 'อนุมัติ';
+
+  @override
+  String get adminRejectRefund => 'ปฏิเสธ';
+
+  @override
+  String get adminRecheckRefund => 'ตรวจสอบกับผู้ให้บริการ';
+
+  @override
+  String get adminRecheckNote =>
+      'การตรวจสอบอ่านสถานะการคืนเงินจากผู้ให้บริการเท่านั้น ไม่คืนเงินซ้ำ';
+
+  @override
+  String get adminApproveRefundTitle => 'อนุมัติการคืนเงินนี้?';
+
+  @override
+  String adminApproveRefundMessage(String amount) {
+    return 'ผู้ให้บริการชำระเงินจะคืนเงิน $amount ให้ลูกค้า';
+  }
+
+  @override
+  String get adminRejectRefundTitle => 'ปฏิเสธการคืนเงินนี้?';
+
+  @override
+  String get adminRejectRefundMessage => 'ลูกค้าจะเห็นหมายเหตุของคุณ';
+
+  @override
+  String get noAdminRefunds => 'ไม่มีคำขอคืนเงินที่ตรงกัน';
+
+  @override
+  String get adminRefundApproved => 'อนุมัติการคืนเงินแล้ว ผู้ให้บริการกำลังดำเนินการ';
+
+  @override
+  String get adminRefundRejected => 'ปฏิเสธการคืนเงินแล้ว';
+
+  @override
+  String get adminRefundRecheckScheduled => 'ตั้งเวลาตรวจสอบกับผู้ให้บริการแล้ว';
+
+  @override
+  String get noAdminQuestions => 'ไม่มีคำถามที่ตรงกัน';
+
+  @override
+  String get adminRemoveQuestion => 'ลบ';
+
+  @override
+  String get adminRemoveQuestionTitle => 'ลบคำถามนี้?';
+
+  @override
+  String get adminRemoveQuestionMessage =>
+      'คำถามจะหายไปจากหน้าสินค้า และการลบจะถูกบันทึกในบันทึกการตรวจสอบ';
+
+  @override
+  String get adminQuestionRemoved => 'ลบคำถามแล้ว';
+
+  @override
+  String get noAdminFlashSales => 'ไม่มีแฟลชเซลที่ตรงกัน';
+
+  @override
+  String get adminCancelFlashSaleTitle => 'ยกเลิกแฟลชเซลนี้?';
+
+  @override
+  String get adminCancelFlashSaleMessage =>
+      'สินค้าจะกลับไปใช้ราคาปกติ และการยกเลิกจะถูกบันทึกในบันทึกการตรวจสอบ';
+
+  @override
+  String get adminKeepIt => 'เก็บไว้';
+
+  @override
   String get flashSaleTitle => 'แฟลชเซล';
 
   @override

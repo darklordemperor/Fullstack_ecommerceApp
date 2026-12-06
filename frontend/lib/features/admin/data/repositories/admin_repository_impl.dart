@@ -1,11 +1,15 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
+import 'package:ecommerce_frontend/features/admin/domain/entities/admin_moderation_filters.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_user_status.dart';
 import 'package:ecommerce_frontend/features/admin/domain/repositories/admin_repository.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
+import 'package:ecommerce_frontend/features/flash_sale/domain/entities/flash_sale_model.dart';
+import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/product_question_model.dart';
 
 /// Dio-backed implementation of [AdminRepository].
 class AdminRepositoryImpl implements AdminRepository {
@@ -66,5 +70,97 @@ class AdminRepositoryImpl implements AdminRepository {
   @override
   Future<void> deleteProduct(String productId) async {
     await _dio.delete<Object?>('/admin/products/$productId');
+  }
+
+  @override
+  Future<PagedList<SupportTicketModel>> supportTickets({
+    int page = 1,
+    AdminTicketFilter filter = AdminTicketFilter.all,
+  }) async {
+    final response = await _dio.get<Object?>(
+      '/admin/support/tickets',
+      queryParameters: {
+        ...listPageQuery(page),
+        if (filter != AdminTicketFilter.all) 'status': filter.apiValue,
+      },
+    );
+    return apiNestedPagedList(response, SupportTicketModel.fromJson);
+  }
+
+  @override
+  Future<void> replyTicket(String ticketId, String message) async {
+    await _dio
+        .post<Object?>('/admin/support/tickets/$ticketId/messages', data: {'message': message});
+  }
+
+  @override
+  Future<void> updateTicket(
+    String ticketId, {
+    required String status,
+    required String priority,
+  }) async {
+    await _dio.put<Object?>(
+      '/admin/support/tickets/$ticketId/status',
+      data: {'status': status, 'priority': priority},
+    );
+  }
+
+  @override
+  Future<PagedList<RefundRequestModel>> refundRequests({
+    int page = 1,
+    AdminRefundFilter filter = AdminRefundFilter.all,
+  }) async {
+    final response = await _dio.get<Object?>(
+      '/admin/refund-requests',
+      queryParameters: {
+        ...listPageQuery(page),
+        if (filter != AdminRefundFilter.all) 'status': filter.apiValue,
+      },
+    );
+    return apiNestedPagedList(response, RefundRequestModel.fromJson);
+  }
+
+  @override
+  Future<void> resolveRefund(String refundId, AdminRefundDecision decision, String note) async {
+    await _dio.put<Object?>(
+      '/admin/refund-requests/$refundId',
+      data: {'status': decision.apiValue, 'resolution': note.trim()},
+    );
+  }
+
+  @override
+  Future<void> recheckRefund(String refundId) async {
+    await _dio.post<Object?>('/admin/refund-requests/$refundId/reconcile');
+  }
+
+  @override
+  Future<PagedList<ProductQuestionModel>> questions({int page = 1, String search = ''}) async {
+    final response = await _dio.get<Object?>(
+      '/admin/questions',
+      queryParameters: listPageQuery(page, search: search),
+    );
+    return apiPagedList(response, ProductQuestionModel.fromJson);
+  }
+
+  @override
+  Future<void> removeQuestion(String questionId) async {
+    await _dio.delete<Object?>('/admin/questions/$questionId');
+  }
+
+  @override
+  Future<PagedList<FlashSaleModel>> flashSales({
+    int page = 1,
+    AdminFlashSaleFilter filter = AdminFlashSaleFilter.all,
+  }) async {
+    final response = await _dio.get<Object?>(
+      '/admin/flash-sales',
+      queryParameters: {...listPageQuery(page), 'status': filter.apiValue},
+    );
+    return apiPagedList(response, FlashSaleModel.fromJson);
+  }
+
+  @override
+  Future<void> cancelFlashSale(String saleId) async {
+    await _dio.post<Object?>('/admin/flash-sales/$saleId/cancel');
   }
 }

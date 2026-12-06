@@ -3003,6 +3003,294 @@ abstract class AppLocalizations {
   /// **'A receipt is available once the order is paid.'**
   String get receiptUnavailable;
 
+  /// No description provided for @adminSupportTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get adminSupportTab;
+
+  /// No description provided for @adminRefundsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds'**
+  String get adminRefundsTab;
+
+  /// No description provided for @adminQuestionsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get adminQuestionsTab;
+
+  /// No description provided for @adminFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get adminFilterAll;
+
+  /// No description provided for @ticketStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get ticketStatusOpen;
+
+  /// No description provided for @ticketStatusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get ticketStatusInProgress;
+
+  /// No description provided for @ticketStatusResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get ticketStatusResolved;
+
+  /// No description provided for @ticketStatusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get ticketStatusClosed;
+
+  /// No description provided for @ticketPriorityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get ticketPriorityLow;
+
+  /// No description provided for @ticketPriorityNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get ticketPriorityNormal;
+
+  /// No description provided for @ticketPriorityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get ticketPriorityHigh;
+
+  /// No description provided for @ticketPriorityUrgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent'**
+  String get ticketPriorityUrgent;
+
+  /// No description provided for @ticketStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get ticketStatusLabel;
+
+  /// No description provided for @ticketPriorityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get ticketPriorityLabel;
+
+  /// No description provided for @supportAuthorCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get supportAuthorCustomer;
+
+  /// No description provided for @supportAuthorSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get supportAuthorSupport;
+
+  /// No description provided for @adminReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to the customer'**
+  String get adminReplyHint;
+
+  /// No description provided for @adminReplyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reply first.'**
+  String get adminReplyRequired;
+
+  /// No description provided for @adminSendReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reply'**
+  String get adminSendReply;
+
+  /// No description provided for @adminSaveTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Save status'**
+  String get adminSaveTicket;
+
+  /// No description provided for @noAdminSupportTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'No support tickets match.'**
+  String get noAdminSupportTickets;
+
+  /// No description provided for @adminReplySent.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply sent.'**
+  String get adminReplySent;
+
+  /// No description provided for @adminTicketSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket updated.'**
+  String get adminTicketSaved;
+
+  /// Refund request card heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {orderId}'**
+  String adminRefundOrder(String orderId);
+
+  /// Refund risk score out of 100.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk {score}'**
+  String adminRefundRisk(int score);
+
+  /// Payment provider refund status.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider status: {status}'**
+  String adminRefundProvider(String status);
+
+  /// No description provided for @adminRefundNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note to the customer'**
+  String get adminRefundNoteLabel;
+
+  /// No description provided for @adminApproveRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get adminApproveRefund;
+
+  /// No description provided for @adminRejectRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get adminRejectRefund;
+
+  /// No description provided for @adminRecheckRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Recheck provider'**
+  String get adminRecheckRefund;
+
+  /// No description provided for @adminRecheckNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Recheck only reads the provider\'s refund. It never refunds twice.'**
+  String get adminRecheckNote;
+
+  /// No description provided for @adminApproveRefundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve this refund?'**
+  String get adminApproveRefundTitle;
+
+  /// Confirmation before approving a refund.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment provider will refund {amount} to the customer.'**
+  String adminApproveRefundMessage(String amount);
+
+  /// No description provided for @adminRejectRefundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject this refund?'**
+  String get adminRejectRefundTitle;
+
+  /// No description provided for @adminRejectRefundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer sees your note.'**
+  String get adminRejectRefundMessage;
+
+  /// No description provided for @noAdminRefunds.
+  ///
+  /// In en, this message translates to:
+  /// **'No refund requests match.'**
+  String get noAdminRefunds;
+
+  /// No description provided for @adminRefundApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund approved. The provider is processing it.'**
+  String get adminRefundApproved;
+
+  /// No description provided for @adminRefundRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund rejected.'**
+  String get adminRefundRejected;
+
+  /// No description provided for @adminRefundRecheckScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider recheck scheduled.'**
+  String get adminRefundRecheckScheduled;
+
+  /// No description provided for @noAdminQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'No product questions match.'**
+  String get noAdminQuestions;
+
+  /// No description provided for @adminRemoveQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get adminRemoveQuestion;
+
+  /// No description provided for @adminRemoveQuestionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this question?'**
+  String get adminRemoveQuestionTitle;
+
+  /// No description provided for @adminRemoveQuestionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It disappears from the product page. The removal is recorded in the audit log.'**
+  String get adminRemoveQuestionMessage;
+
+  /// No description provided for @adminQuestionRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Question removed.'**
+  String get adminQuestionRemoved;
+
+  /// No description provided for @noAdminFlashSales.
+  ///
+  /// In en, this message translates to:
+  /// **'No flash sales match.'**
+  String get noAdminFlashSales;
+
+  /// No description provided for @adminCancelFlashSaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this flash sale?'**
+  String get adminCancelFlashSaleTitle;
+
+  /// No description provided for @adminCancelFlashSaleMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The product goes back to its regular price. The cancellation is recorded in the audit log.'**
+  String get adminCancelFlashSaleMessage;
+
+  /// No description provided for @adminKeepIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get adminKeepIt;
+
   /// No description provided for @flashSaleTitle.
   ///
   /// In en, this message translates to:

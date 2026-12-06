@@ -1697,6 +1697,161 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptUnavailable => 'A receipt is available once the order is paid.';
 
   @override
+  String get adminSupportTab => 'Support';
+
+  @override
+  String get adminRefundsTab => 'Refunds';
+
+  @override
+  String get adminQuestionsTab => 'Questions';
+
+  @override
+  String get adminFilterAll => 'All';
+
+  @override
+  String get ticketStatusOpen => 'Open';
+
+  @override
+  String get ticketStatusInProgress => 'In progress';
+
+  @override
+  String get ticketStatusResolved => 'Resolved';
+
+  @override
+  String get ticketStatusClosed => 'Closed';
+
+  @override
+  String get ticketPriorityLow => 'Low';
+
+  @override
+  String get ticketPriorityNormal => 'Normal';
+
+  @override
+  String get ticketPriorityHigh => 'High';
+
+  @override
+  String get ticketPriorityUrgent => 'Urgent';
+
+  @override
+  String get ticketStatusLabel => 'Status';
+
+  @override
+  String get ticketPriorityLabel => 'Priority';
+
+  @override
+  String get supportAuthorCustomer => 'Customer';
+
+  @override
+  String get supportAuthorSupport => 'Support';
+
+  @override
+  String get adminReplyHint => 'Reply to the customer';
+
+  @override
+  String get adminReplyRequired => 'Write a reply first.';
+
+  @override
+  String get adminSendReply => 'Send reply';
+
+  @override
+  String get adminSaveTicket => 'Save status';
+
+  @override
+  String get noAdminSupportTickets => 'No support tickets match.';
+
+  @override
+  String get adminReplySent => 'Reply sent.';
+
+  @override
+  String get adminTicketSaved => 'Ticket updated.';
+
+  @override
+  String adminRefundOrder(String orderId) {
+    return 'Order $orderId';
+  }
+
+  @override
+  String adminRefundRisk(int score) {
+    return 'Risk $score';
+  }
+
+  @override
+  String adminRefundProvider(String status) {
+    return 'Provider status: $status';
+  }
+
+  @override
+  String get adminRefundNoteLabel => 'Note to the customer';
+
+  @override
+  String get adminApproveRefund => 'Approve';
+
+  @override
+  String get adminRejectRefund => 'Reject';
+
+  @override
+  String get adminRecheckRefund => 'Recheck provider';
+
+  @override
+  String get adminRecheckNote =>
+      'Recheck only reads the provider\'s refund. It never refunds twice.';
+
+  @override
+  String get adminApproveRefundTitle => 'Approve this refund?';
+
+  @override
+  String adminApproveRefundMessage(String amount) {
+    return 'The payment provider will refund $amount to the customer.';
+  }
+
+  @override
+  String get adminRejectRefundTitle => 'Reject this refund?';
+
+  @override
+  String get adminRejectRefundMessage => 'The customer sees your note.';
+
+  @override
+  String get noAdminRefunds => 'No refund requests match.';
+
+  @override
+  String get adminRefundApproved => 'Refund approved. The provider is processing it.';
+
+  @override
+  String get adminRefundRejected => 'Refund rejected.';
+
+  @override
+  String get adminRefundRecheckScheduled => 'Provider recheck scheduled.';
+
+  @override
+  String get noAdminQuestions => 'No product questions match.';
+
+  @override
+  String get adminRemoveQuestion => 'Remove';
+
+  @override
+  String get adminRemoveQuestionTitle => 'Remove this question?';
+
+  @override
+  String get adminRemoveQuestionMessage =>
+      'It disappears from the product page. The removal is recorded in the audit log.';
+
+  @override
+  String get adminQuestionRemoved => 'Question removed.';
+
+  @override
+  String get noAdminFlashSales => 'No flash sales match.';
+
+  @override
+  String get adminCancelFlashSaleTitle => 'Cancel this flash sale?';
+
+  @override
+  String get adminCancelFlashSaleMessage =>
+      'The product goes back to its regular price. The cancellation is recorded in the audit log.';
+
+  @override
+  String get adminKeepIt => 'Keep it';
+
+  @override
   String get flashSaleTitle => 'Flash sale';
 
   @override

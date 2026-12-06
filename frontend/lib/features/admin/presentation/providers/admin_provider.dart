@@ -3,11 +3,15 @@ import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list_notifier.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
 import 'package:ecommerce_frontend/features/admin/data/repositories/admin_repository_impl.dart';
+import 'package:ecommerce_frontend/features/admin/domain/entities/admin_moderation_filters.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_user_status.dart';
 import 'package:ecommerce_frontend/features/admin/domain/repositories/admin_repository.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
+import 'package:ecommerce_frontend/features/flash_sale/domain/entities/flash_sale_model.dart';
+import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/product_question_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -179,9 +183,262 @@ class AdminMutation extends _$AdminMutation {
   }
 }
 
+/// The ticket status the support queue is narrowed to on the server.
+@Riverpod(keepAlive: true)
+class AdminTicketStatusFilter extends _$AdminTicketStatusFilter {
+  @override
+  AdminTicketFilter build() {
+    ref.watch(sessionEpochProvider);
+    return AdminTicketFilter.all;
+  }
+
+  void select(AdminTicketFilter filter) {
+    if (filter != state) state = filter;
+  }
+}
+
+/// The refund status the refund queue is narrowed to on the server.
+@Riverpod(keepAlive: true)
+class AdminRefundStatusFilter extends _$AdminRefundStatusFilter {
+  @override
+  AdminRefundFilter build() {
+    ref.watch(sessionEpochProvider);
+    return AdminRefundFilter.all;
+  }
+
+  void select(AdminRefundFilter filter) {
+    if (filter != state) state = filter;
+  }
+}
+
+/// The status the flash sale list is narrowed to on the server.
+@Riverpod(keepAlive: true)
+class AdminFlashSaleStatusFilter extends _$AdminFlashSaleStatusFilter {
+  @override
+  AdminFlashSaleFilter build() {
+    ref.watch(sessionEpochProvider);
+    return AdminFlashSaleFilter.all;
+  }
+
+  void select(AdminFlashSaleFilter filter) {
+    if (filter != state) state = filter;
+  }
+}
+
+/// Support tickets with the chosen status, a page at a time.
+@Riverpod(keepAlive: true)
+class AdminSupportTickets extends _$AdminSupportTickets with PagedListNotifier<SupportTicketModel> {
+  @override
+  Future<PagedList<SupportTicketModel>> build() {
+    ref
+      ..watch(sessionEpochProvider)
+      ..watch(adminRepositoryProvider)
+      ..watch(adminTicketStatusFilterProvider);
+    return firstPage();
+  }
+
+  @override
+  Future<PagedList<SupportTicketModel>> fetchPage(int page) => ref
+      .read(adminRepositoryProvider)
+      .supportTickets(page: page, filter: ref.read(adminTicketStatusFilterProvider));
+
+  @override
+  Object keyOf(SupportTicketModel item) => item.id;
+}
+
+/// Refund requests with the chosen status, a page at a time.
+@Riverpod(keepAlive: true)
+class AdminRefunds extends _$AdminRefunds with PagedListNotifier<RefundRequestModel> {
+  @override
+  Future<PagedList<RefundRequestModel>> build() {
+    ref
+      ..watch(sessionEpochProvider)
+      ..watch(adminRepositoryProvider)
+      ..watch(adminRefundStatusFilterProvider);
+    return firstPage();
+  }
+
+  @override
+  Future<PagedList<RefundRequestModel>> fetchPage(int page) => ref
+      .read(adminRepositoryProvider)
+      .refundRequests(page: page, filter: ref.read(adminRefundStatusFilterProvider));
+
+  @override
+  Object keyOf(RefundRequestModel item) => item.id;
+}
+
+/// Product questions matching the admin search, a page at a time.
+@Riverpod(keepAlive: true)
+class AdminQuestions extends _$AdminQuestions with PagedListNotifier<ProductQuestionModel> {
+  @override
+  Future<PagedList<ProductQuestionModel>> build() {
+    ref
+      ..watch(sessionEpochProvider)
+      ..watch(adminRepositoryProvider)
+      ..watch(adminSearchProvider);
+    return firstPage();
+  }
+
+  @override
+  Future<PagedList<ProductQuestionModel>> fetchPage(int page) => ref
+      .read(adminRepositoryProvider)
+      .questions(page: page, search: ref.read(adminSearchProvider));
+
+  @override
+  Object keyOf(ProductQuestionModel item) => item.id;
+}
+
+/// Every seller's flash sales with the chosen status, a page at a time.
+@Riverpod(keepAlive: true)
+class AdminFlashSales extends _$AdminFlashSales with PagedListNotifier<FlashSaleModel> {
+  @override
+  Future<PagedList<FlashSaleModel>> build() {
+    ref
+      ..watch(sessionEpochProvider)
+      ..watch(adminRepositoryProvider)
+      ..watch(adminFlashSaleStatusFilterProvider);
+    return firstPage();
+  }
+
+  @override
+  Future<PagedList<FlashSaleModel>> fetchPage(int page) => ref
+      .read(adminRepositoryProvider)
+      .flashSales(page: page, filter: ref.read(adminFlashSaleStatusFilterProvider));
+
+  @override
+  Object keyOf(FlashSaleModel item) => item.id;
+}
+
+/// What the last finished moderation action did, for its message.
+enum AdminModerationAction {
+  ticketReplied,
+  ticketUpdated,
+  refundApproved,
+  refundRejected,
+  refundRechecked,
+  questionRemoved,
+  flashSaleCancelled,
+}
+
+class AdminModerationState {
+  const AdminModerationState({
+    this.runningId,
+    this.successSerial = 0,
+    this.lastAction,
+    this.errorSerial = 0,
+    this.error,
+  });
+
+  /// The ticket, refund, question or sale being changed, if any.
+  final String? runningId;
+  final int successSerial;
+  final AdminModerationAction? lastAction;
+  final int errorSerial;
+  final Object? error;
+
+  bool get isRunning => runningId != null;
+}
+
+/// Support, refund, question and flash sale actions. One runs at a time;
+/// each refreshes its list and bumps a serial the tabs listen to.
+@Riverpod(keepAlive: true)
+class AdminModeration extends _$AdminModeration {
+  @override
+  AdminModerationState build() {
+    ref.watch(sessionEpochProvider);
+    return const AdminModerationState();
+  }
+
+  AdminRepository get _repository => ref.read(adminRepositoryProvider);
+
+  Future<void> replyTicket(String ticketId, String message) => _run(
+        ticketId,
+        AdminModerationAction.ticketReplied,
+        () => _repository.replyTicket(ticketId, message.trim()),
+        () => ref.invalidate(adminSupportTicketsProvider),
+      );
+
+  Future<void> updateTicket(String ticketId, {required String status, required String priority}) =>
+      _run(
+        ticketId,
+        AdminModerationAction.ticketUpdated,
+        () => _repository.updateTicket(ticketId, status: status, priority: priority),
+        () => ref.invalidate(adminSupportTicketsProvider),
+      );
+
+  Future<void> resolveRefund(String refundId, AdminRefundDecision decision, String note) => _run(
+        refundId,
+        decision == AdminRefundDecision.approve
+            ? AdminModerationAction.refundApproved
+            : AdminModerationAction.refundRejected,
+        () => _repository.resolveRefund(refundId, decision, note),
+        () => ref.invalidate(adminRefundsProvider),
+      );
+
+  Future<void> recheckRefund(String refundId) => _run(
+        refundId,
+        AdminModerationAction.refundRechecked,
+        () => _repository.recheckRefund(refundId),
+        () => ref.invalidate(adminRefundsProvider),
+      );
+
+  Future<void> removeQuestion(String questionId) => _run(
+        questionId,
+        AdminModerationAction.questionRemoved,
+        () => _repository.removeQuestion(questionId),
+        () => ref.invalidate(adminQuestionsProvider),
+      );
+
+  Future<void> cancelFlashSale(String saleId) => _run(
+        saleId,
+        AdminModerationAction.flashSaleCancelled,
+        () => _repository.cancelFlashSale(saleId),
+        () => ref.invalidate(adminFlashSalesProvider),
+      );
+
+  Future<void> _run(
+    String id,
+    AdminModerationAction action,
+    Future<void> Function() request,
+    void Function() refresh,
+  ) async {
+    if (state.isRunning) return;
+    state = AdminModerationState(
+      runningId: id,
+      successSerial: state.successSerial,
+      lastAction: state.lastAction,
+      errorSerial: state.errorSerial,
+    );
+    try {
+      await request();
+      if (!ref.mounted) return;
+      refresh();
+      state = AdminModerationState(
+        successSerial: state.successSerial + 1,
+        lastAction: action,
+        errorSerial: state.errorSerial,
+      );
+    } catch (error) {
+      if (!ref.mounted) return;
+      // A refusal can mean the item changed meanwhile: reload it.
+      refresh();
+      state = AdminModerationState(
+        successSerial: state.successSerial,
+        lastAction: state.lastAction,
+        errorSerial: state.errorSerial + 1,
+        error: error,
+      );
+    }
+  }
+}
+
 void refreshAdmin(WidgetRef ref) {
   ref.invalidate(adminStatsProvider);
   ref.invalidate(adminUsersProvider);
   ref.invalidate(adminProductsProvider);
   ref.invalidate(adminOrdersProvider);
+  ref.invalidate(adminSupportTicketsProvider);
+  ref.invalidate(adminRefundsProvider);
+  ref.invalidate(adminQuestionsProvider);
+  ref.invalidate(adminFlashSalesProvider);
 }

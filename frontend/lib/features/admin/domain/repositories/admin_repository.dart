@@ -1,8 +1,12 @@
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
+import 'package:ecommerce_frontend/features/admin/domain/entities/admin_moderation_filters.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_user_status.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
+import 'package:ecommerce_frontend/features/flash_sale/domain/entities/flash_sale_model.dart';
+import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/product_question_model.dart';
 
 /// Domain contract for platform administration reads and moderation actions.
 abstract interface class AdminRepository {
@@ -20,4 +24,33 @@ abstract interface class AdminRepository {
   Future<void> setBanned(String userId, {required bool banned});
   Future<void> approveSeller(String userId);
   Future<void> deleteProduct(String productId);
+
+  /// Support tickets, a page at a time, narrowed to [filter].
+  Future<PagedList<SupportTicketModel>> supportTickets({
+    int page = 1,
+    AdminTicketFilter filter = AdminTicketFilter.all,
+  });
+  Future<void> replyTicket(String ticketId, String message);
+  Future<void> updateTicket(String ticketId, {required String status, required String priority});
+
+  /// Refund requests, a page at a time, narrowed to [filter].
+  Future<PagedList<RefundRequestModel>> refundRequests({
+    int page = 1,
+    AdminRefundFilter filter = AdminRefundFilter.all,
+  });
+  Future<void> resolveRefund(String refundId, AdminRefundDecision decision, String note);
+
+  /// Schedules a provider status lookup; it never refunds a second time.
+  Future<void> recheckRefund(String refundId);
+
+  /// Product questions, a page at a time; the server applies [search].
+  Future<PagedList<ProductQuestionModel>> questions({int page = 1, String search = ''});
+  Future<void> removeQuestion(String questionId);
+
+  /// Every seller's flash sales, a page at a time, narrowed to [filter].
+  Future<PagedList<FlashSaleModel>> flashSales({
+    int page = 1,
+    AdminFlashSaleFilter filter = AdminFlashSaleFilter.all,
+  });
+  Future<void> cancelFlashSale(String saleId);
 }

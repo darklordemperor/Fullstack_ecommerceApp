@@ -15,6 +15,7 @@ import 'package:ecommerce_frontend/features/seller/presentation/providers/seller
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/admin_moderation_fakes.dart';
 
 void main() {
   test('restock demand maps each waiting product to its count', () async {
@@ -243,7 +244,7 @@ class _FakeSellerRepository implements SellerRepository {
   );
 }
 
-class _FakeAdminRepository implements AdminRepository {
+class _FakeAdminRepository with EmptyAdminModeration implements AdminRepository {
   String? approvedSellerId;
 
   @override

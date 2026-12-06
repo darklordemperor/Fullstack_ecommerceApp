@@ -62,7 +62,25 @@ abstract final class AppWidgetKeys {
   static const flashSaleRail = ValueKey<String>('flash-sale-rail');
   static const sellerNewFlashSaleButton = ValueKey<String>('seller-new-flash-sale');
   static const flashSaleSaveButton = ValueKey<String>('flash-sale-save');
-  static ValueKey<String> sellerCancelFlashSale(String id) => ValueKey<String>('seller-cancel-flash-sale-$id');
+  static ValueKey<String> sellerCancelFlashSale(String id) =>
+      ValueKey<String>('seller-cancel-flash-sale-$id');
+  static ValueKey<String> adminTicketReply(String id) => ValueKey<String>('admin-ticket-reply-$id');
+  static ValueKey<String> adminTicketSend(String id) => ValueKey<String>('admin-ticket-send-$id');
+  static ValueKey<String> adminTicketStatus(String id) =>
+      ValueKey<String>('admin-ticket-status-$id');
+  static ValueKey<String> adminTicketPriority(String id) =>
+      ValueKey<String>('admin-ticket-priority-$id');
+  static ValueKey<String> adminTicketSave(String id) => ValueKey<String>('admin-ticket-save-$id');
+  static ValueKey<String> adminRefundNote(String id) => ValueKey<String>('admin-refund-note-$id');
+  static ValueKey<String> adminRefundApprove(String id) =>
+      ValueKey<String>('admin-refund-approve-$id');
+  static ValueKey<String> adminRefundReject(String id) =>
+      ValueKey<String>('admin-refund-reject-$id');
+  static ValueKey<String> adminRefundRecheck(String id) =>
+      ValueKey<String>('admin-refund-recheck-$id');
+  static ValueKey<String> adminRemoveQuestion(String id) =>
+      ValueKey<String>('admin-remove-question-$id');
+  static ValueKey<String> adminFilter(String group, int index) => ValueKey<String>('$group-$index');
   static const orderCancelButton = ValueKey<String>('order-cancel-button');
   static const orderCancelConfirmButton = ValueKey<String>('order-cancel-confirm-button');
   static const productAddToCartButton = ValueKey<String>('product-add-to-cart-button');

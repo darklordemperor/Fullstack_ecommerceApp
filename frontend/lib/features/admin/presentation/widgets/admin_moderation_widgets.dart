@@ -1,0 +1,149 @@
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+
+/// Chips that narrow an admin queue; the server filters before paging.
+class AdminFilterChips extends StatelessWidget {
+  const AdminFilterChips({
+    required this.labels,
+    required this.selected,
+    required this.onSelected,
+    this.keyPrefix = 'admin-filter',
+    super.key,
+  });
+
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onSelected;
+  final String keyPrefix;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.sm),
+      child: Wrap(
+        spacing: AppSpace.sm,
+        runSpacing: AppSpace.sm,
+        children: [
+          for (final (index, label) in labels.indexed)
+            ChoiceChip(
+              key: AppWidgetKeys.adminFilter(keyPrefix, index),
+              label: Text(label),
+              selected: index == selected,
+              onSelected: (_) => onSelected(index),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The list body every moderation tab shares: pull to refresh, an empty
+/// state under the filter, and the load-more footer.
+class AdminModerationList extends StatelessWidget {
+  const AdminModerationList({
+    required this.header,
+    required this.children,
+    required this.emptyTitle,
+    required this.footer,
+    required this.onRefresh,
+    super.key,
+  });
+
+  final Widget header;
+  final List<Widget> children;
+  final String emptyTitle;
+  final Widget footer;
+  final Future<void> Function() onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+        children: [
+          header,
+          if (children.isEmpty)
+            SizedBox(
+              height: 320,
+              child: AppEmptyState(
+                icon: Icons.inbox_outlined,
+                title: emptyTitle,
+                message: context.l10n.tryAnotherSearchOrPullDown,
+              ),
+            )
+          else
+            ...children,
+          footer,
+        ],
+      ),
+    );
+  }
+}
+
+/// Yes/no confirmation for a moderation action.
+abstract final class AdminConfirmDialog {
+  static Future<bool> show(
+    BuildContext context, {
+    required String routeName,
+    required String title,
+    required String message,
+    required String confirmLabel,
+    bool destructive = true,
+  }) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      routeSettings: RouteSettings(name: routeName),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(dialogContext.l10n.adminKeepIt),
+          ),
+          FilledButton(
+            style: destructive ? dialogContext.visuals.dangerButtonStyle : null,
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(confirmLabel),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
+  }
+}
+
+/// Labels for the API's ticket and refund values.
+abstract final class AdminModerationLabels {
+  static String ticketStatus(AppLocalizations l10n, String status) => switch (status) {
+        'open' => l10n.ticketStatusOpen,
+        'in_progress' => l10n.ticketStatusInProgress,
+        'resolved' => l10n.ticketStatusResolved,
+        'closed' => l10n.ticketStatusClosed,
+        _ => status,
+      };
+
+  static String ticketPriority(AppLocalizations l10n, String priority) => switch (priority) {
+        'low' => l10n.ticketPriorityLow,
+        'normal' => l10n.ticketPriorityNormal,
+        'high' => l10n.ticketPriorityHigh,
+        'urgent' => l10n.ticketPriorityUrgent,
+        _ => priority,
+      };
+
+  static String refundStatus(AppLocalizations l10n, String status) => switch (status) {
+        'approved_pending_provider' => l10n.refundProcessing,
+        'completed' => l10n.refundCompleted,
+        'provider_failed' => l10n.refundNeedsAttention,
+        'rejected' => l10n.requestRejected,
+        'manual_review' => l10n.underManualReview,
+        _ => l10n.requestReceived,
+      };
+}

@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/admin_moderation_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
 
 void main() {
@@ -172,7 +173,7 @@ void main() {
 
 /// Records each list request as `list:page:search`; only a search returns
 /// a user, and every products page claims there is another.
-class _RecordingAdminRepository implements AdminRepository {
+class _RecordingAdminRepository with EmptyAdminModeration implements AdminRepository {
   final calls = <String>[];
   final statuses = <AdminUserStatus>[];
 

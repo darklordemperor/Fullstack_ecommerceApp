@@ -42,6 +42,24 @@ PagedList<T> apiPagedList<T>(
   );
 }
 
+/// Reads a paged list nested as `{ "data": { "items": [...], "meta": {...} } }`,
+/// the shape of the admin support and refund queues.
+PagedList<T> apiNestedPagedList<T>(
+  Response<Object?> response,
+  T Function(Map<String, dynamic> json) fromJson,
+) {
+  final body = response.data as Map<String, dynamic>;
+  final data = body['data'];
+  final nested = data is Map ? Map<String, dynamic>.from(data) : const <String, dynamic>{};
+  return apiPagedList(
+    Response<Object?>(
+      requestOptions: response.requestOptions,
+      data: <String, dynamic>{'data': nested['items'], 'meta': nested['meta']},
+    ),
+    fromJson,
+  );
+}
+
 /// Shared HTTP client. Repositories receive this instance through their
 /// constructors, so the network layer can be mocked in tests and swapped per
 /// environment.

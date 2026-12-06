@@ -1,0 +1,57 @@
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
+import 'package:ecommerce_frontend/features/admin/domain/entities/admin_moderation_filters.dart';
+import 'package:ecommerce_frontend/features/admin/domain/repositories/admin_repository.dart';
+import 'package:ecommerce_frontend/features/flash_sale/domain/entities/flash_sale_model.dart';
+import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/product_question_model.dart';
+
+/// Empty moderation queues and no-op actions, for admin repository fakes
+/// whose tests do not touch support, refunds, questions or flash sales.
+mixin EmptyAdminModeration implements AdminRepository {
+  @override
+  Future<PagedList<SupportTicketModel>> supportTickets({
+    int page = 1,
+    AdminTicketFilter filter = AdminTicketFilter.all,
+  }) async =>
+      const PagedList([]);
+
+  @override
+  Future<void> replyTicket(String ticketId, String message) async {}
+
+  @override
+  Future<void> updateTicket(
+    String ticketId, {
+    required String status,
+    required String priority,
+  }) async {}
+
+  @override
+  Future<PagedList<RefundRequestModel>> refundRequests({
+    int page = 1,
+    AdminRefundFilter filter = AdminRefundFilter.all,
+  }) async =>
+      const PagedList([]);
+
+  @override
+  Future<void> resolveRefund(String refundId, AdminRefundDecision decision, String note) async {}
+
+  @override
+  Future<void> recheckRefund(String refundId) async {}
+
+  @override
+  Future<PagedList<ProductQuestionModel>> questions({int page = 1, String search = ''}) async =>
+      const PagedList([]);
+
+  @override
+  Future<void> removeQuestion(String questionId) async {}
+
+  @override
+  Future<PagedList<FlashSaleModel>> flashSales({
+    int page = 1,
+    AdminFlashSaleFilter filter = AdminFlashSaleFilter.all,
+  }) async =>
+      const PagedList([]);
+
+  @override
+  Future<void> cancelFlashSale(String saleId) async {}
+}
