@@ -50,6 +50,7 @@ var migrations = []Migration{
 	{Version: 18, Name: "account_codes", Up: migrateAccountCodes},
 	{Version: 19, Name: "restock_alerts", Up: migrateRestockAlerts},
 	{Version: 20, Name: "product_questions", Up: migrateProductQuestions},
+	{Version: 21, Name: "flash_sales", Up: migrateFlashSales},
 }
 
 func migrateOptimizedRefundReconciliationClaim(

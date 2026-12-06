@@ -270,6 +270,9 @@ func itemDetail(item model.CartItem, text labels) string {
 	if item.VariantSKU != "" {
 		parts = append(parts, text.sku+" "+item.VariantSKU)
 	}
+	if !item.FlashSaleID.IsZero() && item.RegularPriceSatang > item.PriceSatang {
+		parts = append(parts, fmt.Sprintf(text.flashSale, baht(item.RegularPriceSatang)))
+	}
 	return strings.Join(parts, " · ")
 }
 

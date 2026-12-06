@@ -497,6 +497,27 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /flash-sales:
+    get:
+      operationId: listActiveFlashSales
+      tags: [products]
+      summary: Products on flash sale now, the sale ending soonest first
+      description: Public. Each product carries its `flash_sale` offer; sold-out sales are left out.
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/Product" } }
+                      meta: { $ref: "#/components/schemas/PageMeta" }
+
   /products:
     get:
       tags: [products]
@@ -1202,6 +1223,83 @@ paths:
                       meta: { $ref: "#/components/schemas/PageMeta" }
         "400": { $ref: "#/components/responses/ValidationError" }
         "403": { $ref: "#/components/responses/Error" }
+
+  /seller/flash-sales:
+    get:
+      operationId: listSellerFlashSales
+      tags: [seller]
+      summary: The seller's flash sales, newest start first
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/FlashSale" } }
+                      meta: { $ref: "#/components/schemas/PageMeta" }
+        "403": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: createSellerFlashSale
+      tags: [seller]
+      summary: Schedule a flash sale on one of the seller's products
+      description: >-
+        While the sale runs and has units, the product sells at the sale
+        price everywhere (catalog, cart, coupon quotes, checkout). Checkout
+        claims the units and each customer's allowance atomically; more than
+        either allows is refused with 409 `flash_sale_limit`. A cancelled or
+        expired checkout returns its units. When the units run out the
+        product sells at its regular price again. Refunds do not return
+        units. Another seller's product is 404; an overlapping sale on the
+        product is 409 `flash_sale_overlap`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FlashSaleRequest" }
+      responses:
+        "201":
+          description: Scheduled
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/FlashSale" }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /seller/flash-sales/{id}/cancel:
+    post:
+      operationId: cancelSellerFlashSale
+      tags: [seller]
+      summary: Cancel one of the seller's flash sales that has not ended
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/FlashSale" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409":
+          description: Already ended or cancelled (`flash_sale_closed`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
 
   /seller/questions/{id}/answer:
     put:
@@ -2191,6 +2289,42 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
 
+  /admin/flash-sales:
+    get:
+      operationId: adminListFlashSales
+      tags: [admin]
+      summary: All flash sales, newest start first
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [all, scheduled, active, ended, cancelled], default: all } }
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/FlashSale" } }
+                      meta: { $ref: "#/components/schemas/PageMeta" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /admin/flash-sales/{id}/cancel:
+    post:
+      operationId: adminCancelFlashSale
+      tags: [admin]
+      summary: Cancel any seller's flash sale that has not ended (audited)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Cancelled }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
   /admin/questions:
     get:
       operationId: adminListProductQuestions
@@ -2546,6 +2680,66 @@ components:
         sold_count: { type: integer, format: int64, minimum: 0 }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
+        flash_sale:
+          $ref: "#/components/schemas/ProductFlashSale"
+
+    ProductFlashSale:
+      type: object
+      description: >-
+        The product's running flash sale, present only while it has units
+        left. sale_price_satang is for the base price; a variant's sale price
+        takes the same percentage off, rounded half up to the satang:
+        (price * (100 - discount_percent) + 50) / 100.
+      required: [id, discount_percent, sale_price_satang, remaining_units, quantity_limit, per_customer_limit, ends_at]
+      properties:
+        id: { type: string }
+        discount_percent: { type: integer, minimum: 5, maximum: 90 }
+        sale_price_satang: { type: integer, format: int64 }
+        sale_price: { type: number }
+        remaining_units: { type: integer, minimum: 1 }
+        quantity_limit: { type: integer }
+        per_customer_limit: { type: integer, minimum: 1, maximum: 10 }
+        ends_at: { type: string, format: date-time }
+
+    FlashSaleRequest:
+      type: object
+      required: [product_id, discount_percent, quantity_limit, per_customer_limit, starts_at, ends_at]
+      properties:
+        product_id: { type: string }
+        discount_percent: { type: integer, minimum: 5, maximum: 90 }
+        quantity_limit: { type: integer, minimum: 1, maximum: 10000 }
+        per_customer_limit:
+          type: integer
+          minimum: 1
+          maximum: 10
+          description: At most quantity_limit.
+        starts_at:
+          type: string
+          format: date-time
+          description: Within 30 days; a start up to 5 minutes ago means now.
+        ends_at:
+          type: string
+          format: date-time
+          description: 15 minutes to 7 days after starts_at.
+
+    FlashSale:
+      type: object
+      required: [id, seller_id, product_id, product_name, discount_percent, quantity_limit, remaining_units, per_customer_limit, starts_at, ends_at, status]
+      properties:
+        id: { type: string }
+        seller_id: { type: string }
+        product_id: { type: string }
+        product_name: { type: string }
+        discount_percent: { type: integer }
+        quantity_limit: { type: integer }
+        remaining_units: { type: integer }
+        per_customer_limit: { type: integer }
+        starts_at: { type: string, format: date-time }
+        ends_at: { type: string, format: date-time }
+        cancelled_at: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        status: { type: string, enum: [scheduled, active, sold_out, ended, cancelled] }
 
     ProductVariant:
       type: object
@@ -2636,6 +2830,13 @@ components:
           description: Canonical checkout price in Thai satang.
         image: { type: string }
         quantity: { type: integer }
+        flash_sale_id:
+          type: string
+          description: Set when the line is priced by a running flash sale.
+        regular_price_satang:
+          type: integer
+          format: int64
+          description: The price before the flash sale, on sale-priced lines.
 
     Cart:
       type: object

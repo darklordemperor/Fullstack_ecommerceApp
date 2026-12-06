@@ -109,6 +109,8 @@ type productDocument struct {
 	SoldCount       int64                  `bson:"sold_count"`
 	CreatedAt       time.Time              `bson:"created_at"`
 	UpdatedAt       time.Time              `bson:"updated_at"`
+	// FlashSale is computed when products are read, never stored.
+	FlashSale *model.ProductFlashSale `bson:"-"`
 }
 
 type cartDocument struct {
@@ -219,6 +221,33 @@ type wishlistEntryDocument struct {
 	UserID    model.ID  `bson:"user_id"`
 	ProductID model.ID  `bson:"product_id"`
 	CreatedAt time.Time `bson:"created_at"`
+}
+
+type flashSaleDocument struct {
+	ID               model.ID   `bson:"_id,omitempty"`
+	SellerID         model.ID   `bson:"seller_id"`
+	ProductID        model.ID   `bson:"product_id"`
+	ProductName      string     `bson:"product_name"`
+	DiscountPercent  int        `bson:"discount_percent"`
+	QuantityLimit    int        `bson:"quantity_limit"`
+	RemainingUnits   int        `bson:"remaining_units"`
+	PerCustomerLimit int        `bson:"per_customer_limit"`
+	StartsAt         time.Time  `bson:"starts_at"`
+	EndsAt           time.Time  `bson:"ends_at"`
+	CancelledAt      *time.Time `bson:"cancelled_at,omitempty"`
+	CreatedAt        time.Time  `bson:"created_at"`
+	UpdatedAt        time.Time  `bson:"updated_at"`
+}
+
+type flashSaleClaimDocument struct {
+	ID         model.ID  `bson:"_id,omitempty"`
+	SaleID     model.ID  `bson:"sale_id"`
+	UserID     model.ID  `bson:"user_id"`
+	CheckoutID model.ID  `bson:"checkout_id"`
+	Quantity   int       `bson:"quantity"`
+	Status     string    `bson:"status"`
+	CreatedAt  time.Time `bson:"created_at"`
+	UpdatedAt  time.Time `bson:"updated_at"`
 }
 
 type productQuestionDocument struct {
@@ -529,6 +558,12 @@ func registerDocumentCodecs(registry *bson.Registry) {
 	})
 	registerDocumentCodec(registry, func(value model.WishlistEntry) wishlistEntryDocument { return wishlistEntryDocument(value) }, func(value wishlistEntryDocument) model.WishlistEntry { return model.WishlistEntry(value) })
 	registerDocumentCodec(registry, func(value model.ProductQuestion) productQuestionDocument { return productQuestionDocument(value) }, func(value productQuestionDocument) model.ProductQuestion { return model.ProductQuestion(value) })
+	registerDocumentCodec(registry, func(value model.FlashSale) flashSaleDocument { return flashSaleDocument(value) }, func(value flashSaleDocument) model.FlashSale { return model.FlashSale(value) })
+	registerDocumentCodec(registry, func(value model.FlashSaleClaim) flashSaleClaimDocument {
+		return flashSaleClaimDocument(value)
+	}, func(value flashSaleClaimDocument) model.FlashSaleClaim {
+		return model.FlashSaleClaim(value)
+	})
 	registerDocumentCodec(registry, func(value model.RestockAlert) restockAlertDocument { return restockAlertDocument(value) }, func(value restockAlertDocument) model.RestockAlert { return model.RestockAlert(value) })
 	registerDocumentCodec(registry, func(value model.RecentlyViewedEntry) recentlyViewedEntryDocument {
 		return recentlyViewedEntryDocument(value)

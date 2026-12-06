@@ -56,15 +56,15 @@ come from Flutter screens/repositories and Angular feature composition.
 | --- | --- | --- |
 | Authentication | Customer registration, login, bootstrap/refresh/logout | Admin and approved-seller login/session |
 | Catalog and storefronts | Catalog/search/filter/sort, product details, variants, product questions and answers, seller storefronts and share links | Product moderation view for admins; admin question moderation |
-| Shopping | Wishlist, back-in-stock alerts, recently viewed, cart, selected-line checkout/buy-now, address-book delivery selection, coupons, payment presentation | No customer shopping surface; sellers see restock demand |
+| Shopping | Wishlist, back-in-stock alerts, flash sales (home rail, sale prices, countdown), recently viewed, cart, selected-line checkout/buy-now, address-book delivery selection, coupons, payment presentation | No customer shopping surface; sellers see restock demand |
 | Customer after-sales | Order history/detail, PDF receipts, checkout/reservation status, reviews, notifications, support and refund requests | Admin support/refund operations |
-| Seller management | Products, orders/fulfillment, analytics, stock ledger, coupons, customer questions inbox, storefront editor | Seller stock ledger |
+| Seller management | Products, orders/fulfillment, analytics, stock ledger, coupons, customer questions inbox, flash sales, storefront editor | Seller stock ledger |
 | Admin moderation | Summary and three tabs: users, products, orders; ban/unban, seller approval and product deletion | Users, products, orders, plus operations panels |
-| Advanced administration | Not exposed by the Flutter admin repository | Reservation/payment operations, audit logs, campaign/redemption views, support, refunds/recheck, manager-only admin creation |
+| Advanced administration | Not exposed by the Flutter admin repository | Reservation/payment operations, audit logs, campaign/redemption views, flash sales (status filter, audited cancel), support, refunds/recheck, manager-only admin creation |
 | Language/settings | EN/TH, persisted theme/language; some copy still uses `tr(ref, en, th)` | Separate browser UI; do not assume Flutter localization coverage |
 
-Flutter's seller dashboard has six tabs: products, orders, analytics, stock
-ledger, coupons and questions. Its storefront editor is a separate route.
+Flutter's seller dashboard has seven tabs: products, orders, analytics, stock
+ledger, coupons, questions and flash sales. Its storefront editor is a separate route.
 Angular's root `app.html` chooses admin, seller or login from `AuthStore`;
 these are composed surfaces rather than a copy of Flutter's route tree.
 
@@ -90,6 +90,7 @@ Flutter feature names are relative to `frontend/lib/features/`.
 | Back-in-stock alerts | Subscribe on a sold-out product (409 when in stock); a sweep worker sends one `back_in_stock` notification when stock returns by restock or released reservations; per-product seller demand; exported and erased with the account | `restock_alert_usecase.go`, `restock_alert_repo.go`; Flutter product detail, notifications and seller products tab; Angular seller restock-demand card |
 | Product Q&A | Public questions on a product (10-500 characters, signed in, not on your own product, at most 3 unanswered per customer and product); the seller answers or edits the answer (2-1000 characters) from an unanswered-first inbox; `product_question` and `question_answered` notifications; admin search and audited deletion; kept as "Deleted user" on account erasure; in the personal-data export (format 3); the demo seed adds answered and open questions | `product_question_usecase.go`, `product_question_repo.go`, `product_question_handler.go`, migration v20; Flutter product detail Q&A section and seller Questions tab; Angular admin questions panel |
 | Storefronts/follows | Public shop directory/profile/products/vouchers, seller profile editing, follow/unfollow, per-follow notification preference and follow rewards | `seller_profile_usecase.go`; Flutter seller storefront/editor/following screens |
+| Flash sales | A seller schedules 5-90% off one product for 15 minutes to 7 days (starting within 30 days) with 1-10000 sale units and a 1-10 per-customer limit; no overlapping sales per product. `FlashSaleProducts` attaches the running sale to shopper reads, so catalog, cart, coupon quotes and checkout use the sale price (variants take the same percentage, rounded half up). Checkout claims units and the allowance in its transaction (409 `flash_sale_limit`); payment redeems; cancel, expiry and failed payment release. A sold-out sale reverts to the regular price; refunds do not return units. Seller and admin cancel (admin audited); the demo seed runs two sales | `flash_sale_usecase.go`, `flash_sale_pricing.go`, `flash_sale_repo.go`, `flash_sale_handler.go`, migration v21; Flutter `flash_sale` (home rail, product banner, seller tab), product card and cart prices; Angular admin flash sales panel |
 | Promotions | Platform/shop/product coupons, fixed/percent discounts, scope, scheduling/status, visibility, min spend, usage/per-user/budget limits, reservation/redemption/release | `growth_usecase.go`, `coupon_repo.go`; Flutter coupon stack and seller UI; Angular admin coupons |
 | Notifications | In-app list/unread count, mark one/all read; payment/shipment/support/refund events and follower product/voucher fanout | `growth_usecase.go`, `notification_fanout.go`; Flutter notifications |
 | Seller reporting | Product/order/statistics views, date-bounded analytics with daily/top-product metrics, inventory movement history | `seller_usecase.go`; Flutter seller dashboard; Angular seller ledger |
@@ -203,6 +204,9 @@ This groups the registered surface without replacing request/response schemas.
 | Public / authenticated | `GET /products/{id}/questions`; `POST /products/{id}/questions` (signed in) | Product questions and answers |
 | Approved seller owner | `GET /seller/questions` (`status=unanswered`); `PUT /seller/questions/{id}/answer` | Seller question inbox |
 | Admin | `GET /admin/questions` (`search`); `DELETE /admin/questions/{id}` | Question moderation (audited) |
+| Public | `GET /flash-sales` | Products on sale now, ending soonest first |
+| Approved seller owner | `GET`, `POST /seller/flash-sales`; `POST /seller/flash-sales/{id}/cancel` | Seller flash sales |
+| Admin | `GET /admin/flash-sales` (`status`); `POST /admin/flash-sales/{id}/cancel` | Flash sale oversight (cancel audited) |
 
 Outside the API prefix, `GET /healthz`, `/readyz`, `/metrics` expose operations.
 `GET /products/:id` and `/sellers/:seller` serve share landing pages;
@@ -305,6 +309,7 @@ which versions an arbitrary running database has applied.
 | 18 | `account_codes`: unique (user_id, purpose) and TTL on `expires_at` |
 | 19 | `restock_alerts`: unique subscriber, waiting-alert sweep and seller demand |
 | 20 | `product_questions`: product list, seller inbox (unanswered first) and per-customer open count |
+| 21 | `flash_sales` (product window, seller, running), `flash_sale_claims` (per checkout) and unique `flash_sale_customers` allowances |
 
 Important invariants include unique provider receipts, one movement per
 `(reservation_id, type)`, and unique provider/refund association. The v16 claim

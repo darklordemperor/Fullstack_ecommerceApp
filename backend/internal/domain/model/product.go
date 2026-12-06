@@ -28,6 +28,9 @@ type Product struct {
 	SoldCount       int64            `json:"sold_count"`
 	CreatedAt       time.Time        `json:"created_at"`
 	UpdatedAt       time.Time        `json:"updated_at"`
+	// FlashSale is the product's active flash sale, attached when the
+	// product is read for shoppers. It is never stored on the product.
+	FlashSale *ProductFlashSale `json:"flash_sale,omitempty"`
 }
 
 type ProductRequest struct {

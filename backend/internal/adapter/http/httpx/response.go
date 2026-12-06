@@ -48,6 +48,11 @@ const (
 	CodeInvalidQuestion      = "invalid_question"
 	CodeOwnProductQuestion   = "own_product_question"
 	CodeTooManyOpenQuestions = "too_many_open_questions"
+	// Flash sale refusals clients explain.
+	CodeInvalidFlashSale  = "invalid_flash_sale"
+	CodeFlashSaleOverlap  = "flash_sale_overlap"
+	CodeFlashSaleLimit    = "flash_sale_limit"
+	CodeFlashSaleFinished = "flash_sale_closed"
 	// CodeReceiptUnavailable refuses a receipt for an unpaid order.
 	CodeReceiptUnavailable = "receipt_unavailable"
 )

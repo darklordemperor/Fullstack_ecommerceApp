@@ -83,7 +83,11 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	refundRepo := repository.NewRefundRepository(mongoDB.Database)
 	adminOperationsRepo := repository.NewAdminOperationsRepository(mongoDB.Database)
 	txManager := repository.NewMongoTransactionManager(mongoDB.Client)
-	couponUsecase := usecase.NewCouponUsecase(couponRepo, productRepo).
+	flashSaleRepo := repository.NewFlashSaleRepository(mongoDB.Database)
+	// Shopper-facing reads see running flash sales; stock, payment, admin
+	// and worker paths keep the stored products.
+	pricedProducts := usecase.NewFlashSaleProducts(productRepo, flashSaleRepo)
+	couponUsecase := usecase.NewCouponUsecase(couponRepo, pricedProducts).
 		WithFollowerFanout(notificationOutboxRepo, txManager)
 	reservationTTL := cfg.CheckoutReservationTTL
 	if reservationTTL <= 0 {
@@ -105,7 +109,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		couponRepo,
 		txManager,
 		reservationRetention,
-	).WithInventoryMovements(inventoryMovementRepo)
+	).WithInventoryMovements(inventoryMovementRepo).WithFlashSales(flashSaleRepo)
 
 	var paymentGateway domain.PaymentGateway
 	var refundGateway domain.RefundGateway
@@ -134,7 +138,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		orderRepo,
 		txManager,
 		notificationRepo,
-	).WithCoupons(couponRepo).WithProductSales(productRepo)
+	).WithCoupons(couponRepo).WithProductSales(productRepo).WithFlashSales(flashSaleRepo)
 	paymentUsecase.WithInventoryReconciliation(
 		stockReservationUsecase,
 		paymentWebhookEventRepo,
@@ -185,12 +189,12 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	userHandler := handler.NewUserHandler(
 		usecase.NewUserUsecase(userRepo).WithAddressBook(addressUsecase),
 	)
-	productUsecase := usecase.NewProductUsecase(productRepo, userRepo).
+	productUsecase := usecase.NewProductUsecase(pricedProducts, userRepo).
 		WithFollowerFanout(notificationOutboxRepo, txManager)
 	productHandler := handler.NewProductHandler(productUsecase)
 	cartUsecase := usecase.NewCartUsecase(
 		cartRepo,
-		productRepo,
+		pricedProducts,
 		userRepo,
 		orderRepo,
 		checkoutRequestRepo,
@@ -198,7 +202,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		reservationTTL,
 		txManager,
 		couponUsecase,
-	).WithInventoryMovements(inventoryMovementRepo).WithShippingRates(sellerProfileRepo)
+	).WithFlashSales(flashSaleRepo).WithInventoryMovements(inventoryMovementRepo).WithShippingRates(sellerProfileRepo)
 	cartHandler := handler.NewCartHandler(cartUsecase, paymentUsecase)
 	paymentHandler := handler.NewPaymentHandler(paymentUsecase)
 	orderUsecase := usecase.NewOrderUsecase(
@@ -213,13 +217,13 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	}
 	receiptHandler := handler.NewReceiptHandler(usecase.NewReceiptUsecase(orderRepo, receiptRenderer))
 	sellerHandler := handler.NewSellerHandler(
-		usecase.NewSellerUsecase(productRepo, orderRepo).
+		usecase.NewSellerUsecase(pricedProducts, orderRepo).
 			WithInventoryMovements(inventoryMovementRepo),
 	)
 	sellerProfileUsecase := usecase.NewSellerProfileUsecase(
 		sellerProfileRepo,
 		userRepo,
-		productRepo,
+		pricedProducts,
 		txManager,
 	).WithMarketplaceGrowth(orderRepo, couponRepo, notificationRepo)
 	sellerProfileHandler := handler.NewSellerProfileHandler(sellerProfileUsecase)
@@ -237,11 +241,14 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		usecase.NewAdminUsecase(userRepo, productRepo, orderRepo).
 			WithOperations(adminOperationsRepo, txManager).
 			WithReservationMonitoring(stockReservationRepo).
-			WithQuestions(productQuestionRepo),
+			WithQuestions(productQuestionRepo).
+			WithFlashSales(flashSaleRepo),
 	)
+	flashSaleUsecase := usecase.NewFlashSaleUsecase(flashSaleRepo, pricedProducts)
+	flashSaleHandler := handler.NewFlashSaleHandler(flashSaleUsecase)
 	engagementUsecase := usecase.NewEngagementUsecase(
 		engagementRepo,
-		productRepo,
+		pricedProducts,
 		orderRepo,
 		userRepo,
 		txManager,
@@ -279,6 +286,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			refunds:       refundUsecase,
 			restockAlerts: restockAlertUsecase,
 			questions:     productQuestionUsecase,
+			flashSales:    flashSaleUsecase,
 		}.seed(seedCtx)
 		cancelSeed()
 		if err != nil {
@@ -344,6 +352,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		restockAlert:    restockAlertHandler,
 		productQuestion: productQuestionHandler,
 		receipt:         receiptHandler,
+		flashSale:       flashSaleHandler,
 		health:          healthHandler,
 		image:           imageHandler,
 		mediaDir:        mediaDir,
@@ -409,6 +418,7 @@ type routeHandlers struct {
 	restockAlert    *handler.RestockAlertHandler
 	productQuestion *handler.ProductQuestionHandler
 	receipt         *handler.ReceiptHandler
+	flashSale       *handler.FlashSaleHandler
 	health          *handler.HealthHandler
 	image           *handler.ImageHandler
 	// mediaDir is set when media is stored on local disk and served here.
@@ -483,6 +493,7 @@ func registerRoutes(
 		h.user.SellerApprove,
 	)
 
+	api.GET("/flash-sales", h.flashSale.Active)
 	products := api.Group("/products")
 	products.GET("", h.product.List)
 	products.GET("/:id/reviews", h.engagement.Reviews)
@@ -604,6 +615,9 @@ func registerRoutes(
 	seller.GET("/inventory-movements", h.seller.InventoryMovements)
 	seller.GET("/restock-demand", h.restockAlert.SellerDemand)
 	seller.GET("/questions", h.productQuestion.SellerInbox)
+	seller.GET("/flash-sales", h.flashSale.SellerList)
+	seller.POST("/flash-sales", h.flashSale.SellerCreate)
+	seller.POST("/flash-sales/:id/cancel", h.flashSale.SellerCancel)
 	seller.PUT("/questions/:id/answer", h.productQuestion.Answer)
 	seller.PUT("/orders/:id/fulfillment", h.order.UpdateFulfillment)
 	seller.GET("/stats", h.seller.Stats)
@@ -637,6 +651,8 @@ func registerRoutes(
 	admin.PUT("/users/:id/ban", h.admin.SetUserBanned)
 	admin.DELETE("/products/:id", h.admin.DeleteProduct)
 	admin.GET("/questions", h.productQuestion.AdminList)
+	admin.GET("/flash-sales", h.flashSale.AdminList)
+	admin.POST("/flash-sales/:id/cancel", h.admin.CancelFlashSale)
 	admin.DELETE("/questions/:id", h.admin.DeleteQuestion)
 	admin.GET("/coupons", h.coupon.List)
 	admin.POST("/coupons", h.coupon.Create)

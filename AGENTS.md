@@ -118,6 +118,15 @@ product and seller detail links.
   seller answers (`/seller/questions`; another seller's question is 404).
   Admin deletion is audited. Erasure keeps questions as "Deleted user" like
   reviews; the export (format 3) includes the customer's questions.
+- Flash sales take a percentage off one product for a window with limited
+  units and a per-customer limit. Shopper-facing reads go through
+  `FlashSaleProducts` so catalog, cart, coupon quotes and checkout price the
+  same; stock, payment, admin and workers keep the stored product. Checkout
+  claims sale units and the customer's allowance in its transaction (409
+  `flash_sale_limit`); payment redeems, cancel/expiry/failure release with
+  coupons. Sold-out sales revert to the regular price; refunds keep units
+  sold. Allowance counters follow the coupon rule (create, then
+  conditionally increment) and are erased with the account.
 - Receipts (`GET /orders/{id}/receipt?lang=en|th`) are PDFs rendered from
   the stored order, owner only, once payment succeeded (refunded orders keep
   theirs; otherwise 409 `receipt_unavailable`), `Cache-Control: private,

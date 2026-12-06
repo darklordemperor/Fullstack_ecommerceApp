@@ -251,6 +251,18 @@ func (h *AdminHandler) DeleteQuestion(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "question deleted"})
 }
 
+func (h *AdminHandler) CancelFlashSale(c *gin.Context) {
+	id, ok := pathObjectID(c, "id")
+	if !ok {
+		return
+	}
+	if err := h.admin.CancelFlashSaleAs(c.Request.Context(), adminActor(c), id); err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "flash sale cancelled"})
+}
+
 func adminActor(c *gin.Context) model.AdminActor {
 	return model.AdminActor{
 		ID:        c.MustGet("user_id").(model.ID),

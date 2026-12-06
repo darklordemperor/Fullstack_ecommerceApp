@@ -23,6 +23,7 @@ type StockReservationUsecase struct {
 	checkouts    domain.CheckoutRequestRepository
 	orders       domain.OrderRepository
 	coupons      domain.CouponRepository
+	flashSales   flashSaleSettler
 	tx           domain.TransactionManager
 	payments     domain.PaymentIntentCanceller
 	retention    time.Duration
@@ -35,6 +36,13 @@ func (u *StockReservationUsecase) WithPaymentCancellation(
 	payments domain.PaymentIntentCanceller,
 ) *StockReservationUsecase {
 	u.payments = payments
+	return u
+}
+
+// WithFlashSales returns a cancelled or expired checkout's flash sale
+// units to the sale, alongside its stock and coupons.
+func (u *StockReservationUsecase) WithFlashSales(sales flashSaleSettler) *StockReservationUsecase {
+	u.flashSales = sales
 	return u
 }
 
@@ -295,6 +303,11 @@ func (u *StockReservationUsecase) cancelPending(
 		if u.coupons != nil {
 			if err := u.coupons.ReleaseCheckout(txCtx, checkout.Key); err != nil {
 				return fmt.Errorf("release cancelled checkout coupons: %w", err)
+			}
+		}
+		if u.flashSales != nil {
+			if err := u.flashSales.ReleaseCheckout(txCtx, checkout.ID); err != nil {
+				return fmt.Errorf("release cancelled checkout flash sale units: %w", err)
 			}
 		}
 		cancelled = true

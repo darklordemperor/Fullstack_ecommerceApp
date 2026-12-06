@@ -26,6 +26,43 @@ type CartUsecase struct {
 	tx             domain.TransactionManager
 	coupons        *CouponUsecase
 	shippingRates  domain.ShippingRateReader
+	flashSales     flashSaleClaimer
+}
+
+type flashSaleClaimer interface {
+	Claim(ctx context.Context, claim model.FlashSaleClaim, perCustomerLimit int, now time.Time) (bool, error)
+}
+
+// WithFlashSales claims flash sale units for sale-priced lines at checkout.
+// Products must then be read through FlashSaleProducts so lines carry the
+// sale.
+func (u *CartUsecase) WithFlashSales(sales flashSaleClaimer) *CartUsecase {
+	u.flashSales = sales
+	return u
+}
+
+// claimFlashSale takes a sale-priced line's units from its sale inside the
+// checkout transaction; more than the sale or the customer's allowance
+// allows is refused with ErrFlashSaleLimit.
+func (u *CartUsecase) claimFlashSale(
+	ctx context.Context,
+	userID, checkoutID model.ID,
+	product *model.Product,
+	item model.CartItem,
+) error {
+	if item.FlashSaleID.IsZero() || product.FlashSale == nil || u.flashSales == nil {
+		return nil
+	}
+	claimed, err := u.flashSales.Claim(ctx, model.FlashSaleClaim{
+		SaleID: item.FlashSaleID, UserID: userID, CheckoutID: checkoutID, Quantity: item.Quantity,
+	}, product.FlashSale.PerCustomerLimit, time.Now().UTC())
+	if err != nil {
+		return err
+	}
+	if !claimed {
+		return domain.ErrFlashSaleLimit
+	}
+	return nil
 }
 
 // WithShippingRates charges each order its shop's delivery fee. Without it
@@ -381,6 +418,9 @@ func (u *CartUsecase) BuyNowCoupons(
 		if !reserved {
 			return domain.ErrInsufficientStock
 		}
+		if err := u.claimFlashSale(txCtx, userID, checkoutID, product, item); err != nil {
+			return err
+		}
 		stockReservations := []model.StockReservation{newStockReservation(
 			checkoutID,
 			userID,
@@ -460,6 +500,9 @@ func (u *CartUsecase) buildAndReserveOrders(
 		}
 		if !reserved {
 			return nil, nil, domain.ErrInsufficientStock
+		}
+		if err := u.claimFlashSale(ctx, user.ID, checkoutID, product, fresh); err != nil {
+			return nil, nil, err
 		}
 		reservations = append(reservations, newStockReservation(
 			checkoutID,
@@ -598,6 +641,15 @@ func cartItemWithProductDetails(item model.CartItem, product *model.Product) (mo
 	if err != nil {
 		return model.CartItem{}, err
 	}
+	var flashSaleID model.ID
+	var regularSatang int64
+	if product.FlashSale != nil {
+		flashSaleID = product.FlashSale.ID
+		regularSatang, _, _, err = regularItemPrice(product, item.VariantID)
+		if err != nil {
+			return model.CartItem{}, err
+		}
+	}
 	image := ""
 	if len(product.Images) > 0 {
 		image = product.Images[0]
@@ -608,6 +660,7 @@ func cartItemWithProductDetails(item model.CartItem, product *model.Product) (mo
 		SellerID: product.SellerID, SellerName: product.SellerName,
 		Name: product.Name, Price: satangToBaht(priceSatang), PriceSatang: priceSatang,
 		Image: image, Quantity: item.Quantity,
+		FlashSaleID: flashSaleID, RegularPriceSatang: regularSatang,
 	}, nil
 }
 
@@ -693,7 +746,17 @@ func hashFingerprint(value string) string {
 	return hex.EncodeToString(sum[:])
 }
 
+// cartItemPrice is what a line costs now: the regular price, or the flash
+// sale price while the product (read through FlashSaleProducts) has one.
 func cartItemPrice(product *model.Product, variantID string) (int64, string, string, error) {
+	price, sku, name, err := regularItemPrice(product, variantID)
+	if err != nil || product.FlashSale == nil {
+		return price, sku, name, err
+	}
+	return model.FlashSalePrice(price, product.FlashSale.DiscountPercent), sku, name, nil
+}
+
+func regularItemPrice(product *model.Product, variantID string) (int64, string, string, error) {
 	if len(product.Variants) == 0 {
 		if variantID != "" {
 			return 0, "", "", domain.ErrVariantNotFound

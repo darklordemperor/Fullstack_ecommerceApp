@@ -29,6 +29,7 @@ type AdminUsecase struct {
 	ops          domain.AdminOperationsRepository
 	reservations domain.ReservationOperationsRepository
 	questions    domain.ProductQuestionRepository
+	flashSales   domain.FlashSaleRepository
 	tx           domain.TransactionManager
 }
 
@@ -353,6 +354,42 @@ func (u *AdminUsecase) DeleteQuestionAs(
 			}
 			if !deleted {
 				return domain.ErrNotFound
+			}
+			return nil
+		},
+	)
+}
+
+// WithFlashSales lets admins cancel any seller's flash sale.
+func (u *AdminUsecase) WithFlashSales(sales domain.FlashSaleRepository) *AdminUsecase {
+	u.flashSales = sales
+	return u
+}
+
+// CancelFlashSaleAs stops a sale that has not ended and records it in the
+// admin audit log.
+func (u *AdminUsecase) CancelFlashSaleAs(
+	ctx context.Context,
+	actor model.AdminActor,
+	saleID model.ID,
+) error {
+	sale, err := u.flashSales.FindByID(ctx, saleID)
+	if err != nil {
+		return err
+	}
+	if sale == nil {
+		return domain.ErrNotFound
+	}
+	return u.auditMutation(
+		ctx, actor, "flash_sale.cancelled", "flash_sale", saleID,
+		map[string]string{"product_id": sale.ProductID.Hex(), "product_name": sale.ProductName},
+		func(writeCtx context.Context) error {
+			cancelled, err := u.flashSales.Cancel(writeCtx, saleID, "", time.Now().UTC())
+			if err != nil {
+				return err
+			}
+			if !cancelled {
+				return domain.ErrFlashSaleFinished
 			}
 			return nil
 		},

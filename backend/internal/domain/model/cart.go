@@ -23,6 +23,10 @@ type CartItem struct {
 	PriceSatang int64   `json:"price_satang"`
 	Image       string  `json:"image"`
 	Quantity    int     `json:"quantity"`
+	// FlashSaleID marks a line priced by a flash sale; RegularPriceSatang
+	// is then the price before the sale.
+	FlashSaleID        ID    `json:"flash_sale_id,omitempty"`
+	RegularPriceSatang int64 `json:"regular_price_satang,omitempty"`
 }
 
 type CartQuantityRequest struct {

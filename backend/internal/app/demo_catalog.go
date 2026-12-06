@@ -90,6 +90,7 @@ type demoCatalogSeeder struct {
 	refunds       *usecase.RefundUsecase
 	restockAlerts *usecase.RestockAlertUsecase
 	questions     *usecase.ProductQuestionUsecase
+	flashSales    *usecase.FlashSaleUsecase
 }
 
 // seed builds the demo store once. It does nothing when the demo seller
@@ -292,6 +293,26 @@ func (s demoCatalogSeeder) seed(ctx context.Context) error {
 	if _, err := s.refunds.Create(ctx, customer.ID, deliveredOrder,
 		"One coffee bag arrived torn open, requesting a partial refund."); err != nil {
 		return fmt.Errorf("demo catalog: refund request: %w", err)
+	}
+
+	// Two flash sales run for a week from the seed, after the orders above
+	// so they claim no sale units; the sneakers in the cart show the price.
+	for _, sale := range []struct {
+		product          string
+		percent, units   int
+		perCustomerLimit int
+	}{
+		{"Running Sneakers", 20, 30, 2},
+		{"Smart Fitness Watch", 15, 12, 1},
+	} {
+		now := time.Now().UTC()
+		if _, err := s.flashSales.Create(ctx, seller.ID, model.FlashSaleRequest{
+			ProductID: products[sale.product].ID.Hex(), DiscountPercent: sale.percent,
+			QuantityLimit: sale.units, PerCustomerLimit: sale.perCustomerLimit,
+			StartsAt: now, EndsAt: now.Add(7 * 24 * time.Hour),
+		}); err != nil {
+			return fmt.Errorf("demo catalog: flash sale %s: %w", sale.product, err)
+		}
 	}
 
 	// Leave something in the cart and in the recently viewed rail.

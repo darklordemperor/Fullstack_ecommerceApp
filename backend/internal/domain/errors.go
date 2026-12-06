@@ -63,6 +63,12 @@ var (
 	ErrOwnProductQuestion   = errors.New("sellers cannot ask about their own products")
 	ErrTooManyOpenQuestions = errors.New("wait for the seller to answer your earlier questions on this product")
 
+	// Flash sales
+	ErrInvalidFlashSale  = errors.New("flash sales take 5-90% off for 15 minutes to 7 days, starting within 30 days, with 1-10000 units and 1-10 per customer")
+	ErrFlashSaleOverlap  = errors.New("this product already has a flash sale in that time")
+	ErrFlashSaleLimit    = errors.New("the flash sale cannot sell you that many: lower the quantity")
+	ErrFlashSaleFinished = errors.New("this flash sale has already ended or been cancelled")
+
 	// Receipts
 	ErrReceiptUnavailable = errors.New("a receipt is available once the order is paid")
 

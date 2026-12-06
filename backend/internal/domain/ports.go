@@ -271,6 +271,33 @@ type ImageProcessor interface {
 	Normalize(data []byte) (*model.ProcessedImage, error)
 }
 
+// FlashSaleRepository stores flash sales and the sale units each checkout
+// claims. Claims run inside the checkout transaction; redeeming and
+// releasing are idempotent per checkout.
+type FlashSaleRepository interface {
+	Create(ctx context.Context, sale *model.FlashSale) error
+	FindByID(ctx context.Context, id model.ID) (*model.FlashSale, error)
+	// HasOverlap reports a sale of the product, not cancelled, whose window
+	// overlaps [startsAt, endsAt).
+	HasOverlap(ctx context.Context, productID model.ID, startsAt, endsAt time.Time) (bool, error)
+	// ActiveForProducts returns, per product, the sale running at now that
+	// still has units.
+	ActiveForProducts(ctx context.Context, productIDs []model.ID, now time.Time) (map[model.ID]model.FlashSale, error)
+	// PageActive lists running sales with units left, ending soonest first.
+	PageActive(ctx context.Context, now time.Time, page model.PageRequest) ([]model.FlashSale, model.PageMeta, error)
+	PageBySeller(ctx context.Context, sellerID model.ID, page model.PageRequest) ([]model.FlashSale, model.PageMeta, error)
+	// PageAdmin filters by status (all, scheduled, active, ended, cancelled).
+	PageAdmin(ctx context.Context, status string, now time.Time, page model.PageRequest) ([]model.FlashSale, model.PageMeta, error)
+	// Cancel stops a sale that has not ended. A zero sellerID cancels any
+	// seller's sale (admin).
+	Cancel(ctx context.Context, id, sellerID model.ID, now time.Time) (bool, error)
+	// Claim takes sale units for a checkout when the sale is running, has
+	// the units, and the customer stays within the per-customer limit.
+	Claim(ctx context.Context, claim model.FlashSaleClaim, perCustomerLimit int, now time.Time) (bool, error)
+	RedeemCheckout(ctx context.Context, checkoutID model.ID) error
+	ReleaseCheckout(ctx context.Context, checkoutID model.ID) error
+}
+
 // ReceiptRenderer turns a paid order into a printable receipt (PDF).
 type ReceiptRenderer interface {
 	RenderReceipt(receipt model.Receipt) ([]byte, error)

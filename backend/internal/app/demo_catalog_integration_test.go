@@ -109,6 +109,24 @@ func TestDemoCatalogSeedBuildsTheStoreOnce(t *testing.T) {
 		t.Fatalf("seeded questions = %+v", questions)
 	}
 
+	// Two flash sales run, and the cart prices the sneakers at the sale.
+	salesResponse := server.request(t, http.MethodGet, "/api/v1/flash-sales", "", "", nil)
+	requireSuccess(t, salesResponse, http.StatusOK)
+	var onSale []model.Product
+	decodeJSON(t, salesResponse.Data, &onSale)
+	if len(onSale) != 2 || onSale[0].FlashSale == nil {
+		t.Fatalf("seeded flash sales = %+v", onSale)
+	}
+	saleLines := 0
+	for _, item := range cart.Items {
+		if !item.FlashSaleID.IsZero() && item.PriceSatang < item.RegularPriceSatang {
+			saleLines++
+		}
+	}
+	if saleLines != 1 {
+		t.Fatalf("cart should price the sneakers at the sale: %+v", cart.Items)
+	}
+
 	// A restart finds the catalog and leaves it as it is.
 	restartApplication(t, server, seedCatalog)
 	if again := demoCatalogProducts(t, server); again.Meta.Total != 10 {
