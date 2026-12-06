@@ -11,6 +11,7 @@ import 'package:ecommerce_frontend/features/growth/presentation/providers/growth
 import 'package:ecommerce_frontend/features/home/presentation/screens/home_screen.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/product_question_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/screens/product_detail_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
@@ -18,6 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/product_question_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
 
 void main() {
@@ -44,6 +46,7 @@ void main() {
             appSettingsProvider.overrideWith(() => SettingsStub(scenario.language)),
             cartProvider.overrideWith(CartStub.new),
             productDetailProvider(product.id).overrideWith((ref) async => product),
+            productQuestionRepositoryProvider.overrideWithValue(FakeProductQuestionRepository()),
             productsProvider.overrideWith(
               (ref) async => const ProductPageModel(items: [product], meta: PageMetaModel.empty),
             ),

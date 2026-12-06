@@ -597,6 +597,31 @@
     "description": "Stops waiting for a back-in-stock notification."
   },
   "restockAlertInStock": "This product is back in stock. You can buy it now.",
+  "productQuestionsTitle": "Questions & answers",
+  "askAQuestion": "Ask a question",
+  "noProductQuestionsYet": "No questions yet. Ask the seller anything about this product.",
+  "questionAwaitingAnswer": "Waiting for the seller to answer",
+  "sellerAnswerLabel": "Seller's answer",
+  "questionAskedBy": "Asked by {name}",
+  "@questionAskedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "questionFieldLabel": "Your question",
+  "questionFieldHint": "10 to 500 characters",
+  "questionPosted": "Question posted. The seller will be notified.",
+  "answerQuestion": "Answer",
+  "editAnswer": "Edit answer",
+  "answerFieldLabel": "Your answer",
+  "answerSaved": "Answer saved. The shopper will be notified.",
+  "sellerQuestionsTab": "Questions",
+  "noSellerQuestions": "No questions from shoppers yet.",
+  "questionInvalidLength": "Questions need 10 to 500 characters and answers 2 to 1,000.",
+  "ownProductQuestion": "You can't ask about your own product.",
+  "tooManyOpenQuestions": "Wait for the seller to answer your earlier questions on this product.",
   "restockWaitingCount": "{count, plural, =1{1 customer waiting} other{{count} customers waiting}}",
   "@restockWaitingCount": {
     "description": "Seller product list: customers who asked to hear when this sold-out product is back.",

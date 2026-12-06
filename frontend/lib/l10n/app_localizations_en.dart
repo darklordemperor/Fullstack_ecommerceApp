@@ -1633,6 +1633,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restockAlertInStock => 'This product is back in stock. You can buy it now.';
 
   @override
+  String get productQuestionsTitle => 'Questions & answers';
+
+  @override
+  String get askAQuestion => 'Ask a question';
+
+  @override
+  String get noProductQuestionsYet =>
+      'No questions yet. Ask the seller anything about this product.';
+
+  @override
+  String get questionAwaitingAnswer => 'Waiting for the seller to answer';
+
+  @override
+  String get sellerAnswerLabel => 'Seller\'s answer';
+
+  @override
+  String questionAskedBy(String name) {
+    return 'Asked by $name';
+  }
+
+  @override
+  String get questionFieldLabel => 'Your question';
+
+  @override
+  String get questionFieldHint => '10 to 500 characters';
+
+  @override
+  String get questionPosted => 'Question posted. The seller will be notified.';
+
+  @override
+  String get answerQuestion => 'Answer';
+
+  @override
+  String get editAnswer => 'Edit answer';
+
+  @override
+  String get answerFieldLabel => 'Your answer';
+
+  @override
+  String get answerSaved => 'Answer saved. The shopper will be notified.';
+
+  @override
+  String get sellerQuestionsTab => 'Questions';
+
+  @override
+  String get noSellerQuestions => 'No questions from shoppers yet.';
+
+  @override
+  String get questionInvalidLength => 'Questions need 10 to 500 characters and answers 2 to 1,000.';
+
+  @override
+  String get ownProductQuestion => 'You can\'t ask about your own product.';
+
+  @override
+  String get tooManyOpenQuestions =>
+      'Wait for the seller to answer your earlier questions on this product.';
+
+  @override
   String restockWaitingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

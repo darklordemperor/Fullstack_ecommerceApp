@@ -74,7 +74,7 @@ class NotificationsScreen extends ConsumerWidget {
                         ref.read(growthMutationProvider.notifier).markNotificationRead(item.id),
                       );
                     }
-                    if (item.backInStockProductId case final productId?) {
+                    if (item.productIdToOpen case final productId?) {
                       unawaited(ProductDetailRoute(id: productId).push<void>(context));
                     }
                   },

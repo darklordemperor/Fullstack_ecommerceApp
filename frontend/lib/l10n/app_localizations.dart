@@ -2883,6 +2883,114 @@ abstract class AppLocalizations {
   /// **'This product is back in stock. You can buy it now.'**
   String get restockAlertInStock;
 
+  /// No description provided for @productQuestionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions & answers'**
+  String get productQuestionsTitle;
+
+  /// No description provided for @askAQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a question'**
+  String get askAQuestion;
+
+  /// No description provided for @noProductQuestionsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No questions yet. Ask the seller anything about this product.'**
+  String get noProductQuestionsYet;
+
+  /// No description provided for @questionAwaitingAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the seller to answer'**
+  String get questionAwaitingAnswer;
+
+  /// No description provided for @sellerAnswerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller\'s answer'**
+  String get sellerAnswerLabel;
+
+  /// No description provided for @questionAskedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked by {name}'**
+  String questionAskedBy(String name);
+
+  /// No description provided for @questionFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your question'**
+  String get questionFieldLabel;
+
+  /// No description provided for @questionFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'10 to 500 characters'**
+  String get questionFieldHint;
+
+  /// No description provided for @questionPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Question posted. The seller will be notified.'**
+  String get questionPosted;
+
+  /// No description provided for @answerQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get answerQuestion;
+
+  /// No description provided for @editAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit answer'**
+  String get editAnswer;
+
+  /// No description provided for @answerFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get answerFieldLabel;
+
+  /// No description provided for @answerSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer saved. The shopper will be notified.'**
+  String get answerSaved;
+
+  /// No description provided for @sellerQuestionsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get sellerQuestionsTab;
+
+  /// No description provided for @noSellerQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'No questions from shoppers yet.'**
+  String get noSellerQuestions;
+
+  /// No description provided for @questionInvalidLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions need 10 to 500 characters and answers 2 to 1,000.'**
+  String get questionInvalidLength;
+
+  /// No description provided for @ownProductQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t ask about your own product.'**
+  String get ownProductQuestion;
+
+  /// No description provided for @tooManyOpenQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the seller to answer your earlier questions on this product.'**
+  String get tooManyOpenQuestions;
+
   /// Seller product list: customers who asked to hear when this sold-out product is back.
   ///
   /// In en, this message translates to:

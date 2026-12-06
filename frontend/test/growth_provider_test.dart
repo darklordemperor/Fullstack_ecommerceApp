@@ -35,13 +35,15 @@ void main() {
     expect(container.read(growthMutationProvider).isRunning(GrowthOperation.restockAlert), isFalse);
   });
 
-  test('only back-in-stock notifications point at a product', () {
+  test('product notifications point at the product to open', () {
     AppNotificationModel notification(String type, Map<String, Object?> data) =>
         AppNotificationModel.fromJson({'id': 'n1', 'type': type, 'data': data});
 
-    expect(notification('back_in_stock', {'product_id': 'p1'}).backInStockProductId, 'p1');
-    expect(notification('back_in_stock', {}).backInStockProductId, isNull);
-    expect(notification('product', {'product_id': 'p1'}).backInStockProductId, isNull);
+    expect(notification('back_in_stock', {'product_id': 'p1'}).productIdToOpen, 'p1');
+    expect(notification('back_in_stock', {}).productIdToOpen, isNull);
+    expect(notification('product', {'product_id': 'p1'}).productIdToOpen, isNull);
+    expect(notification('question_answered', {'product_id': 'p2'}).productIdToOpen, 'p2');
+    expect(notification('product_question', {'product_id': 'p3'}).productIdToOpen, 'p3');
   });
 
   test('coupon quote is stored only after repository validation', () async {

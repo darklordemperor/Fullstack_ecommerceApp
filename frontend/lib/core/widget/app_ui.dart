@@ -503,6 +503,15 @@ String _friendlyError(Object error) {
     if (data is Map && data['code'] == 'product_in_stock') {
       return lookupAppLocalizations(Locale(AppLanguage.currentCode)).restockAlertInStock;
     }
+    if (data is Map && data['code'] == 'invalid_question') {
+      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).questionInvalidLength;
+    }
+    if (data is Map && data['code'] == 'own_product_question') {
+      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).ownProductQuestion;
+    }
+    if (data is Map && data['code'] == 'too_many_open_questions') {
+      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).tooManyOpenQuestions;
+    }
     if (response.statusCode == 409 &&
         data is Map &&
         data['error'] == 'checkout inventory reservation has expired') {

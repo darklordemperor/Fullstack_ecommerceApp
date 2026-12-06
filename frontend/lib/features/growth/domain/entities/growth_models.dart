@@ -239,10 +239,12 @@ class AppNotificationModel {
 
   bool get isUnread => readAt == null;
 
-  /// The product a back-in-stock notification is about, or null for other
-  /// notifications (and one without a product id).
-  String? get backInStockProductId => switch ((type, data['product_id'])) {
-        ('back_in_stock', final String id) when id.isNotEmpty => id,
+  /// The product to open when the notification is tapped: back in stock, a
+  /// question answered, or (for sellers) a new question. Null otherwise.
+  String? get productIdToOpen => switch ((type, data['product_id'])) {
+        ('back_in_stock' || 'question_answered' || 'product_question', final String id)
+            when id.isNotEmpty =>
+          id,
         _ => null,
       };
 

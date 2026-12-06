@@ -16,6 +16,8 @@ import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_pro
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/product_question_provider.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -83,6 +85,16 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         ref.read(appMessengerProvider).show(context, friendlyError(error));
       },
     );
+
+    ref.listen(productQuestionMutationProvider, (previous, next) {
+      if (next.errorSerial != (previous?.errorSerial ?? 0)) {
+        final error = next.error ?? StateError('Question failed');
+        ref.read(appMessengerProvider).show(context, friendlyError(error));
+      }
+      if (next.askedSerial != (previous?.askedSerial ?? 0)) {
+        ref.read(appMessengerProvider).show(context, context.l10n.questionPosted);
+      }
+    });
 
     ref.listen<AuthState>(authProvider, (previous, next) {
       if (previous?.isLoggedIn != true && next.isLoggedIn) {
@@ -174,6 +186,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             onIncrease: () => setState(() => quantity++),
             onWriteReview: () => _writeReview(widget.id),
             onSignInRequired: _goToLogin,
+            onAskQuestion: _askQuestion,
           ),
         ),
       ),
@@ -226,6 +239,24 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         );
   }
 
+  Future<void> _askQuestion() async {
+    if (!_isAuthenticated()) return;
+    final l10n = context.l10n;
+    final question = await showDialog<String>(
+      context: context,
+      routeSettings: const RouteSettings(name: 'ask-product-question'),
+      builder: (_) => ProductTextEntryDialog(
+        title: l10n.askAQuestion,
+        label: l10n.questionFieldLabel,
+        hint: l10n.questionFieldHint,
+        minLength: 10,
+        maxLength: 500,
+      ),
+    );
+    if (question == null) return;
+    await ref.read(productQuestionMutationProvider.notifier).ask(widget.id, question);
+  }
+
   Future<void> _recordViewIfAuthenticated() async {
     if (!ref.read(authProvider).isLoggedIn) return;
     await ref.read(growthMutationProvider.notifier).recordView(widget.id);
@@ -266,6 +297,7 @@ class ProductDetailBody extends ConsumerWidget {
     required this.onIncrease,
     required this.onWriteReview,
     required this.onSignInRequired,
+    required this.onAskQuestion,
   });
 
   final String productId;
@@ -276,6 +308,7 @@ class ProductDetailBody extends ConsumerWidget {
   final VoidCallback onIncrease;
   final VoidCallback onWriteReview;
   final VoidCallback onSignInRequired;
+  final VoidCallback onAskQuestion;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -482,6 +515,11 @@ class ProductDetailBody extends ConsumerWidget {
                         ProductReviewsSection(
                           productId: item.id,
                           onWriteReview: onWriteReview,
+                        ),
+                        const SizedBox(height: 18),
+                        ProductQuestionsSection(
+                          productId: item.id,
+                          onAskQuestion: onAskQuestion,
                         ),
                       ],
                     ),

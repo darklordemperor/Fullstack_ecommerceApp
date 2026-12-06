@@ -12,6 +12,7 @@ import 'package:ecommerce_frontend/features/order/domain/entities/order_model.da
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/screens/order_detail_screen.dart';
 import 'package:ecommerce_frontend/features/order/presentation/screens/orders_screen.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/product_question_provider.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/profile_screen.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/seller_apply_screen.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/inventory_movement.dart';
@@ -27,6 +28,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/paged_fakes.dart';
+import 'helpers/product_question_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
 
 void main() {
@@ -112,6 +114,7 @@ void main() {
             sellerInventoryMovementsProvider
                 .overrideWith((ref) async => InventoryMovementPage.fromJson({})),
             sellerRestockWaitingProvider.overrideWith((ref) async => {}),
+            productQuestionRepositoryProvider.overrideWithValue(FakeProductQuestionRepository()),
             sellerProfileEditorProvider.overrideWith(StorefrontEditorStub.new),
           ],
         );
@@ -168,7 +171,7 @@ void main() {
           await tester.pumpAndSettle();
         }
         if (screen == 'admin' || screen == 'seller-dashboard') {
-          final tabCount = screen == 'admin' ? 3 : 5;
+          final tabCount = screen == 'admin' ? 3 : 6;
           for (var index = 1; index < tabCount; index++) {
             final tab = find.byType(Tab).at(index);
             await tester.ensureVisible(tab);

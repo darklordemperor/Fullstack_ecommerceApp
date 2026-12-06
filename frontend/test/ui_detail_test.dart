@@ -10,6 +10,7 @@ import 'package:ecommerce_frontend/features/growth/domain/repositories/growth_re
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/product_question_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/screens/product_detail_screen.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/inventory_movement.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_analytics_model.dart';
@@ -22,6 +23,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/paged_fakes.dart';
+import 'helpers/product_question_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
 
 void main() {
@@ -118,6 +120,7 @@ void main() {
         appSettingsProvider.overrideWith(() => SettingsStub('en')),
         cartProvider.overrideWith(CartStub.new),
         productDetailProvider(soldOut.id).overrideWith((ref) async => soldOut),
+        productQuestionRepositoryProvider.overrideWithValue(FakeProductQuestionRepository()),
         reviewsProvider(soldOut.id).overrideWith(
           (ref) async =>
               const ReviewPageModel(items: [], meta: PageMetaModel.empty, average: 0, count: 0),
@@ -229,6 +232,7 @@ void main() {
         sellerInventoryMovementsProvider
             .overrideWith((ref) async => InventoryMovementPage.fromJson({})),
         sellerRestockWaitingProvider.overrideWith((ref) async => {product.id: 2}),
+        productQuestionRepositoryProvider.overrideWithValue(FakeProductQuestionRepository()),
       ],
     );
     await tester.pumpWidget(

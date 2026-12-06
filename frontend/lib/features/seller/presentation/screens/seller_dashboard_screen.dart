@@ -5,10 +5,13 @@ import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/product_question_provider.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_product_mutation_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
@@ -49,7 +52,7 @@ class SellerDashboardScreen extends ConsumerWidget {
     final coupons = ref.watch(sellerCouponsProvider);
     final productMutation = ref.watch(sellerProductMutationProvider);
     return DefaultTabController(
-      length: 5,
+      length: 6,
       child: Scaffold(
         appBar: AppBar(
           leading: const AppBackButton(),
@@ -96,6 +99,12 @@ class SellerDashboardScreen extends ConsumerWidget {
                 child: SellerTabLabel(
                   icon: Icons.confirmation_number_outlined,
                   label: context.l10n.coupons,
+                ),
+              ),
+              Tab(
+                child: SellerTabLabel(
+                  icon: Icons.question_answer_outlined,
+                  label: context.l10n.sellerQuestionsTab,
                 ),
               ),
             ],
@@ -321,6 +330,7 @@ class SellerDashboardScreen extends ConsumerWidget {
               const SellerAnalyticsTab(),
               const SellerInventoryLedgerTab(),
               SellerCouponsTab(coupons: coupons),
+              const SellerQuestionsTab(),
             ],
           ),
         ),
@@ -1045,5 +1055,115 @@ class SellerRestockWaitingLabel extends ConsumerWidget {
       );
     }
     return const SizedBox.shrink();
+  }
+}
+
+/// Shoppers' questions on the seller's products, unanswered first, each with
+/// a button to answer (or edit the answer).
+@visibleForTesting
+class SellerQuestionsTab extends ConsumerWidget {
+  const SellerQuestionsTab({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    ref.listen(productQuestionMutationProvider, (previous, next) {
+      if (next.errorSerial != (previous?.errorSerial ?? 0)) {
+        final error = next.error ?? StateError('Answer failed');
+        ref.read(appMessengerProvider).show(context, friendlyError(error));
+      }
+      if (next.answeredSerial != (previous?.answeredSerial ?? 0)) {
+        ref.read(appMessengerProvider).show(context, l10n.answerSaved);
+      }
+    });
+    final questions = ref.watch(sellerQuestionsProvider);
+    final busy = ref.watch(productQuestionMutationProvider.select((state) => state.running));
+    return questions.when(
+      loading: () => const AppSkeletonList(),
+      error: (error, _) => AppErrorState(
+        message: friendlyError(error),
+        onRetry: () => ref.invalidate(sellerQuestionsProvider),
+      ),
+      data: (page) {
+        if (page.items.isEmpty) {
+          return AppEmptyState(
+            icon: Icons.question_answer_outlined,
+            title: l10n.sellerQuestionsTab,
+            message: l10n.noSellerQuestions,
+          );
+        }
+        return ListView(
+          padding: const EdgeInsets.all(AppSpace.md),
+          children: [
+            for (final question in page.items)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 8, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (question.productName case final name?)
+                        Text(
+                          name,
+                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                        ),
+                      ProductQuestionTile(
+                        question: question.question,
+                        askedBy: question.customerName,
+                        answer: question.answer,
+                        trailing: TextButton(
+                          key: AppWidgetKeys.sellerAnswerQuestionButton,
+                          onPressed: busy
+                              ? null
+                              : () => SellerQuestionAnswerFlow.open(
+                                    context,
+                                    ref,
+                                    questionId: question.id,
+                                    currentAnswer: question.answer,
+                                  ),
+                          child: Text(question.isAnswered ? l10n.editAnswer : l10n.answerQuestion),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            AppLoadMoreFooter(
+              hasMore: page.hasMore,
+              loading: page.loadingMore,
+              failed: page.loadMoreFailed,
+              onLoadMore: () => ref.read(sellerQuestionsProvider.notifier).loadMore(),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Opens the answer dialog and sends the answer it returns.
+abstract final class SellerQuestionAnswerFlow {
+  static Future<void> open(
+    BuildContext context,
+    WidgetRef ref, {
+    required String questionId,
+    required String? currentAnswer,
+  }) async {
+    final l10n = context.l10n;
+    final answer = await showDialog<String>(
+      context: context,
+      routeSettings: const RouteSettings(name: 'answer-product-question'),
+      builder: (_) => ProductTextEntryDialog(
+        title: currentAnswer == null ? l10n.answerQuestion : l10n.editAnswer,
+        label: l10n.answerFieldLabel,
+        minLength: 2,
+        maxLength: 1000,
+        initialText: currentAnswer ?? '',
+      ),
+    );
+    if (answer == null) return;
+    await ref.read(productQuestionMutationProvider.notifier).answer(questionId, answer);
   }
 }

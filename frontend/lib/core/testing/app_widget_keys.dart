@@ -64,6 +64,11 @@ abstract final class AppWidgetKeys {
   static const productOutOfStock = ValueKey<String>('product-out-of-stock');
   static const productRestockNotifyButton = ValueKey<String>('product-restock-notify-button');
   static const productRestockCancelButton = ValueKey<String>('product-restock-cancel-button');
+  static const productQuestionsSection = ValueKey<String>('product-questions-section');
+  static const productAskQuestionButton = ValueKey<String>('product-ask-question-button');
+  static const productTextEntryField = ValueKey<String>('product-text-entry-field');
+  static const productTextEntrySubmit = ValueKey<String>('product-text-entry-submit');
+  static const sellerAnswerQuestionButton = ValueKey<String>('seller-answer-question-button');
   static const cartCheckoutButton = ValueKey<String>('cart-checkout-button');
   static const orderTimeline = ValueKey<String>('order-timeline');
   static const orderCopyTrackingButton = ValueKey<String>('order-copy-tracking-button');

@@ -1580,6 +1580,63 @@ class AppLocalizationsTh extends AppLocalizations {
   String get restockAlertInStock => 'สินค้านี้กลับมามีสต็อกแล้ว สั่งซื้อได้เลย';
 
   @override
+  String get productQuestionsTitle => 'คำถามและคำตอบ';
+
+  @override
+  String get askAQuestion => 'ถามคำถาม';
+
+  @override
+  String get noProductQuestionsYet => 'ยังไม่มีคำถาม ถามผู้ขายเกี่ยวกับสินค้านี้ได้เลย';
+
+  @override
+  String get questionAwaitingAnswer => 'รอผู้ขายตอบ';
+
+  @override
+  String get sellerAnswerLabel => 'คำตอบจากผู้ขาย';
+
+  @override
+  String questionAskedBy(String name) {
+    return 'ถามโดย $name';
+  }
+
+  @override
+  String get questionFieldLabel => 'คำถามของคุณ';
+
+  @override
+  String get questionFieldHint => '10 ถึง 500 ตัวอักษร';
+
+  @override
+  String get questionPosted => 'ส่งคำถามแล้ว ผู้ขายจะได้รับการแจ้งเตือน';
+
+  @override
+  String get answerQuestion => 'ตอบ';
+
+  @override
+  String get editAnswer => 'แก้ไขคำตอบ';
+
+  @override
+  String get answerFieldLabel => 'คำตอบของคุณ';
+
+  @override
+  String get answerSaved => 'บันทึกคำตอบแล้ว ผู้ถามจะได้รับการแจ้งเตือน';
+
+  @override
+  String get sellerQuestionsTab => 'คำถาม';
+
+  @override
+  String get noSellerQuestions => 'ยังไม่มีคำถามจากผู้ซื้อ';
+
+  @override
+  String get questionInvalidLength =>
+      'คำถามต้องมี 10 ถึง 500 ตัวอักษร และคำตอบ 2 ถึง 1,000 ตัวอักษร';
+
+  @override
+  String get ownProductQuestion => 'คุณไม่สามารถถามเกี่ยวกับสินค้าของตัวเองได้';
+
+  @override
+  String get tooManyOpenQuestions => 'รอให้ผู้ขายตอบคำถามก่อนหน้าของคุณสำหรับสินค้านี้ก่อน';
+
+  @override
   String restockWaitingCount(int count) {
     return 'ลูกค้ารอ $count คน';
   }
