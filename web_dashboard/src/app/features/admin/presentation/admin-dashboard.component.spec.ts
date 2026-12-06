@@ -78,6 +78,29 @@ describe('AdminDashboardComponent', () => {
     expect(operationsText).not.toContain('store.coupons');
   });
 
+  it('moderates product questions from the operations tab', () => {
+    const fixture = TestBed.createComponent(AdminDashboardComponent);
+    fixture.componentRef.setInput('admin', adminUser());
+    fixture.componentInstance.activeTab.set('operations');
+    fixture.detectChanges();
+
+    const panel = fixture.nativeElement.querySelector(
+      '[aria-labelledby="product-questions-title"]',
+    );
+    expect(panel.textContent).toContain('Desk Lamp');
+    expect(panel.textContent).toContain('Is the lamp dimmable?');
+    expect(panel.textContent).toContain('Not answered yet');
+
+    const api = TestBed.inject(AdminApiService);
+    const deleted = vi.spyOn(api, 'deleteQuestion');
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const remove = [...panel.querySelectorAll('button')].find(
+      (button) => (button as HTMLButtonElement).textContent?.trim() === 'Remove',
+    ) as HTMLButtonElement;
+    remove.click();
+    expect(deleted).toHaveBeenCalledWith('q1');
+  });
+
   it('emits logout and clears dashboard state', () => {
     const fixture = TestBed.createComponent(AdminDashboardComponent);
     fixture.componentRef.setInput('admin', adminUser());
@@ -159,6 +182,21 @@ function emptyDashboardApi(): Partial<AdminApiService> {
         generated_at: '',
       }),
     operationOrders: () => of({ items: [], meta }),
+    questions: () =>
+      of({
+        items: [
+          {
+            id: 'q1',
+            product_id: 'p1',
+            product_name: 'Desk Lamp',
+            customer_name: 'Ada',
+            question: 'Is the lamp dimmable?',
+            created_at: '2026-12-06T00:00:00Z',
+          },
+        ],
+        meta: { ...meta, total: 1, total_pages: 1 },
+      }),
+    deleteQuestion: () => of({ data: null }),
     auditLogs: () => of({ items: [], meta }),
     reservationIssues: () => of({ items: [], meta }),
   };

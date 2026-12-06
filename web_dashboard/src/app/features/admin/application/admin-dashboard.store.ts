@@ -10,6 +10,7 @@ import type {
   AdminAuditLogModel,
   AdminOperationsSummary,
   AdminOrderModel,
+  AdminProductQuestionModel,
   AdminStats,
   AdminUserStatus,
   AdminStockReservationModel,
@@ -64,6 +65,12 @@ export class AdminDashboardStore {
   readonly coupons = signal<CouponModel[]>([]);
   readonly couponMeta = signal<PageMeta>(this.emptyMeta());
   readonly supportTickets = signal<SupportTicketModel[]>([]);
+  // Product question moderation has its own search, separate from the
+  // dashboard's users/products search.
+  readonly questions = signal<AdminProductQuestionModel[]>([]);
+  readonly questionMeta = signal<PageMeta>(this.emptyMeta());
+  readonly questionSearch = signal('');
+  private questionRequest?: Subscription;
   readonly refundRequests = signal<RefundRequestModel[]>([]);
   readonly orders = signal<AdminOrderModel[]>([]);
   readonly orderMeta = signal<PageMeta>(this.emptyMeta());
@@ -391,6 +398,45 @@ export class AdminDashboardStore {
         },
         error: (error: HttpErrorResponse) => {
           this.error.set(apiErrorMessage(error, 'Unable to load products.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  loadQuestions(page = 1): void {
+    this.actionLoading.set('questions');
+    this.questionRequest?.unsubscribe();
+    this.questionRequest = this.api
+      .questions(page, this.questionSearch())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.questions.set(result.items);
+          this.questionMeta.set(result.meta);
+          this.actionLoading.set('');
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to load product questions.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  deleteQuestion(question: AdminProductQuestionModel): void {
+    const confirmed = window.confirm(`Remove the question "${question.question}"?`);
+    if (!confirmed) return;
+
+    this.actionLoading.set(question.id);
+    this.api
+      .deleteQuestion(question.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.actionLoading.set('');
+          this.loadQuestions(this.questionMeta().page);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to remove the question.'));
           this.actionLoading.set('');
         },
       });

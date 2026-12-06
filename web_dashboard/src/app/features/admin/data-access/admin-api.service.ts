@@ -9,6 +9,7 @@ import type {
   AdminUserStatus,
   AdminAuditLogModel,
   AdminOperationsSummary,
+  AdminProductQuestionModel,
   AdminOrderModel,
   AdminStats,
   AdminStockReservationModel,
@@ -114,6 +115,19 @@ export class AdminApiService {
 
   deleteProduct(productId: string): Observable<unknown> {
     return this.http.delete(`${this.baseUrl}/admin/products/${productId}`);
+  }
+
+  /** One page of product questions; the server applies `search` before paging. */
+  questions(page = 1, search = ''): Observable<PagedData<AdminProductQuestionModel>> {
+    const params = listParams(page, search);
+    return this.http
+      .get<ListEnvelope<AdminProductQuestionModel>>(`${this.baseUrl}/admin/questions`, { params })
+      .pipe(map(pagedList));
+  }
+
+  /** Removes a question; the server records it in the audit log. */
+  deleteQuestion(questionId: string): Observable<unknown> {
+    return this.http.delete(`${this.baseUrl}/admin/questions/${questionId}`);
   }
 
   coupons(): Observable<CouponModel[]> {

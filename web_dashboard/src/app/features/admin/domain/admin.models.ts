@@ -89,6 +89,18 @@ export interface SupportMessageModel {
   created_at: string;
 }
 
+/** A shopper's public product question, for moderation. */
+export interface AdminProductQuestionModel {
+  readonly id: string;
+  readonly product_id: string;
+  readonly product_name: string;
+  readonly customer_name: string;
+  readonly question: string;
+  readonly answer?: string;
+  readonly answered_at?: string;
+  readonly created_at: string;
+}
+
 export interface SupportTicketModel {
   id: string;
   subject: string;

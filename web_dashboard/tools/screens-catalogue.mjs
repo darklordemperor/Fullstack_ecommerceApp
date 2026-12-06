@@ -59,6 +59,8 @@ export const SCREENS = [
     actions: [{ scroll: 800 }] },
   { id: 'f19-product-3', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Product detail — reviews', route: '/products/:id',
     actions: [{ scroll: 900 }] },
+  { id: 'f19b-product-questions', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Product detail — questions and answers', route: '/products/:id',
+    actions: [{ scroll: 900 }, { scroll: 900 }] },
   { id: 'f20-product-variants', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Product with size variants (Size M chosen)', route: '/products/:id',
     path: (ids) => `/products/${ids.product.tee}`, actions: [{ scroll: 500 }, { tap: 'Size M' }] },
   { id: 'f21-product-soldout', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Sold-out product', route: '/products/:id',
@@ -115,7 +117,7 @@ export const SCREENS = [
   // Flutter, seller.
   ...[
     ['Products', 'products'], ['Orders', 'orders'], ['Analytics', 'analytics'],
-    ['Stock ledger', 'ledger'], ['Coupons', 'coupons'],
+    ['Stock ledger', 'ledger'], ['Coupons', 'coupons'], ['Questions', 'questions'],
   ].flatMap(([tab, slug], index) => [
     { id: `f6${index}a-seller-${slug}`, app: 'flutter', as: 'seller', section: SELLER, title: `Seller dashboard — ${tab}`, route: '/seller',
       path: () => '/seller', actions: [{ tab }] },
@@ -143,7 +145,7 @@ export const SCREENS = [
   { id: 'n01-login', app: 'dashboard', as: 'guest', section: DASHBOARD_SIGN_IN, title: 'Dashboard sign-in' },
   ...['Users', 'Products', 'Orders', 'Operations'].map((tab, index) => ({
     id: `n1${index}-admin-${tab.toLowerCase()}`, app: 'dashboard', as: 'admin', section: DASHBOARD_ADMIN,
-    title: tab === 'Operations' ? 'Admin — Operations (monitoring, coupons, support, refunds)' : `Admin — ${tab}`,
+    title: tab === 'Operations' ? 'Admin — Operations (monitoring, coupons, support, refunds, questions)' : `Admin — ${tab}`,
     actions: [{ section: tab }],
   })),
   { id: 'n15-admin-users-search', app: 'dashboard', as: 'admin', section: DASHBOARD_ADMIN, title: 'Admin — users search ("seller")',

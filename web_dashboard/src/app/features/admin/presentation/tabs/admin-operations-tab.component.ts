@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { AdminCouponsPanelComponent } from './admin-coupons-panel.component';
 import { AdminMonitoringPanelComponent } from './admin-monitoring-panel.component';
+import { AdminQuestionsPanelComponent } from './admin-questions-panel.component';
 import { AdminRefundsPanelComponent } from './admin-refunds-panel.component';
 import { AdminSupportPanelComponent } from './admin-support-panel.component';
 
@@ -11,6 +12,7 @@ import { AdminSupportPanelComponent } from './admin-support-panel.component';
     AdminMonitoringPanelComponent,
     AdminCouponsPanelComponent,
     AdminSupportPanelComponent,
+    AdminQuestionsPanelComponent,
     AdminRefundsPanelComponent,
   ],
   templateUrl: './admin-operations-tab.component.html',

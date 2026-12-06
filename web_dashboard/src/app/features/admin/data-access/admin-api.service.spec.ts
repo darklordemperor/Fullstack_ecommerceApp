@@ -214,6 +214,22 @@ describe('AdminApiService', () => {
     expect(products).toEqual({ items: [], meta: { ...meta, page: 3, has_next: false } });
   });
 
+  it('lists product questions with search and removes one', () => {
+    const meta = { page: 2, limit: 50, total: 51, total_pages: 2 };
+    let page: unknown;
+    api.questions(2, ' lamp ').subscribe((value) => (page = value));
+    const listed = http.expectOne((request) => request.url.endsWith('/admin/questions'));
+    expect(listed.request.params.get('page')).toBe('2');
+    expect(listed.request.params.get('search')).toBe('lamp');
+    listed.flush({ data: [{ id: 'q1', question: 'Dimmable?' }], meta });
+    expect(page).toEqual({ items: [{ id: 'q1', question: 'Dimmable?' }], meta });
+
+    api.deleteQuestion('q1').subscribe();
+    const removed = http.expectOne((request) => request.url.endsWith('/admin/questions/q1'));
+    expect(removed.request.method).toBe('DELETE');
+    removed.flush({ data: null });
+  });
+
   it('sends a trimmed admin search only when there is one', () => {
     api.users(1, '  teapot ').subscribe();
     const searched = http.expectOne((request) => request.url.endsWith('/admin/users'));
