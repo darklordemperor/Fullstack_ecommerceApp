@@ -48,6 +48,8 @@ const (
 	CodeInvalidQuestion      = "invalid_question"
 	CodeOwnProductQuestion   = "own_product_question"
 	CodeTooManyOpenQuestions = "too_many_open_questions"
+	// CodeReceiptUnavailable refuses a receipt for an unpaid order.
+	CodeReceiptUnavailable = "receipt_unavailable"
 )
 
 // Error writes a consistent single-message error response.

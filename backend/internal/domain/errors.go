@@ -63,6 +63,9 @@ var (
 	ErrOwnProductQuestion   = errors.New("sellers cannot ask about their own products")
 	ErrTooManyOpenQuestions = errors.New("wait for the seller to answer your earlier questions on this product")
 
+	// Receipts
+	ErrReceiptUnavailable = errors.New("a receipt is available once the order is paid")
+
 	// Cart / checkout
 	ErrCartEmpty               = errors.New("cart is empty")
 	ErrCartItemNotFound        = errors.New("cart item not found")

@@ -1359,6 +1359,39 @@ paths:
                       data: { $ref: "#/components/schemas/CheckoutInventoryStatus" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /orders/{id}/receipt:
+    get:
+      operationId: customerDownloadReceipt
+      tags: [cart]
+      summary: Download the PDF receipt of an owned paid order
+      description: >-
+        Renders an A4 receipt (not a tax invoice) from the order as recorded:
+        seller, delivery address snapshot, line items, discounts, coupons,
+        shipping and total, in English or Thai (Thai dates use the Buddhist
+        era). Available once payment succeeded, including refunded orders;
+        an unpaid, failed or cancelled order is refused with 409
+        `receipt_unavailable`. Responses are `Cache-Control: private, no-store`.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - name: lang
+          in: query
+          required: false
+          schema: { type: string, enum: [en, th], default: en }
+      responses:
+        "200":
+          description: The receipt, as an attachment named `receipt-{id}.pdf`
+          headers:
+            Content-Disposition:
+              schema: { type: string }
+              description: attachment; filename="receipt-{id}.pdf"
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
   /orders/{id}/payment:
     post:
       operationId: customerRetryOrderPayment

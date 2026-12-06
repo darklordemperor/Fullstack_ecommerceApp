@@ -271,6 +271,11 @@ type ImageProcessor interface {
 	Normalize(data []byte) (*model.ProcessedImage, error)
 }
 
+// ReceiptRenderer turns a paid order into a printable receipt (PDF).
+type ReceiptRenderer interface {
+	RenderReceipt(receipt model.Receipt) ([]byte, error)
+}
+
 // ImageStore keeps uploaded files outside MongoDB. Keys are slash-separated
 // paths; PublicURL turns a key into the reference clients render.
 type ImageStore interface {

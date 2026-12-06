@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"os"
 	"time"
@@ -13,6 +14,7 @@ import (
 	"ecommerce/backend/internal/adapter/mongodb/db"
 	"ecommerce/backend/internal/adapter/mongodb/repository"
 	"ecommerce/backend/internal/adapter/payment"
+	"ecommerce/backend/internal/adapter/receipt"
 	"ecommerce/backend/internal/application/usecase"
 	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/platform/config"
@@ -50,6 +52,9 @@ func WithEmailSender(sender domain.EmailSender) Option {
 // New builds the production dependency graph around an established MongoDB
 // connection. Database connection, migrations, process signals, and shutdown
 // remain owned by Run so callers can control those lifecycle boundaries.
+// receiptStoreName heads customer receipts; it matches the app title.
+const receiptStoreName = "ShopApp"
+
 func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, error) {
 	var built options
 	for _, opt := range opts {
@@ -202,6 +207,11 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		txManager,
 	).WithCheckoutStatus(checkoutRequestRepo, stockReservationRepo)
 	orderHandler := handler.NewOrderHandler(orderUsecase)
+	receiptRenderer, err := receipt.NewRenderer(receiptStoreName)
+	if err != nil {
+		return nil, fmt.Errorf("receipt renderer: %w", err)
+	}
+	receiptHandler := handler.NewReceiptHandler(usecase.NewReceiptUsecase(orderRepo, receiptRenderer))
 	sellerHandler := handler.NewSellerHandler(
 		usecase.NewSellerUsecase(productRepo, orderRepo).
 			WithInventoryMovements(inventoryMovementRepo),
@@ -333,6 +343,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		refund:          refundHandler,
 		restockAlert:    restockAlertHandler,
 		productQuestion: productQuestionHandler,
+		receipt:         receiptHandler,
 		health:          healthHandler,
 		image:           imageHandler,
 		mediaDir:        mediaDir,
@@ -397,6 +408,7 @@ type routeHandlers struct {
 	refund          *handler.RefundHandler
 	restockAlert    *handler.RestockAlertHandler
 	productQuestion *handler.ProductQuestionHandler
+	receipt         *handler.ReceiptHandler
 	health          *handler.HealthHandler
 	image           *handler.ImageHandler
 	// mediaDir is set when media is stored on local disk and served here.
@@ -548,6 +560,7 @@ func registerRoutes(
 	orders := api.Group("/orders", authenticated)
 	orders.GET("", h.order.CustomerOrders)
 	orders.GET("/:id/checkout-status", h.order.CustomerCheckoutStatus)
+	orders.GET("/:id/receipt", h.receipt.CustomerReceipt)
 	orders.GET("/:id", h.order.CustomerOrder)
 	orders.POST("/:id/refund-requests", h.refund.Create)
 	orders.POST("/:id/payment", h.payment.RetryOrderPayment)

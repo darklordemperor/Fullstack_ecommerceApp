@@ -57,7 +57,7 @@ come from Flutter screens/repositories and Angular feature composition.
 | Authentication | Customer registration, login, bootstrap/refresh/logout | Admin and approved-seller login/session |
 | Catalog and storefronts | Catalog/search/filter/sort, product details, variants, product questions and answers, seller storefronts and share links | Product moderation view for admins; admin question moderation |
 | Shopping | Wishlist, back-in-stock alerts, recently viewed, cart, selected-line checkout/buy-now, address-book delivery selection, coupons, payment presentation | No customer shopping surface; sellers see restock demand |
-| Customer after-sales | Order history/detail, checkout/reservation status, reviews, notifications, support and refund requests | Admin support/refund operations |
+| Customer after-sales | Order history/detail, PDF receipts, checkout/reservation status, reviews, notifications, support and refund requests | Admin support/refund operations |
 | Seller management | Products, orders/fulfillment, analytics, stock ledger, coupons, customer questions inbox, storefront editor | Seller stock ledger |
 | Admin moderation | Summary and three tabs: users, products, orders; ban/unban, seller approval and product deletion | Users, products, orders, plus operations panels |
 | Advanced administration | Not exposed by the Flutter admin repository | Reservation/payment operations, audit logs, campaign/redemption views, support, refunds/recheck, manager-only admin creation |
@@ -84,6 +84,7 @@ Flutter feature names are relative to `frontend/lib/features/`.
 | Cart | Add/update/remove/clear, quantity checks, product/variant line identity, refreshed server product details | `cart_usecase.go`; Flutter `cart` |
 | Checkout/buy-now | All or selected cart lines, direct purchase, seller-grouped pending orders, durable idempotency, stock holds and coupon reservations | `cart_usecase.go`, `payment_usecase.go`; Flutter `checkout` and cart providers |
 | Orders/fulfillment | Customer-owned history/detail/status; seller-scoped processing, shipment and delivery updates with notifications | `order_usecase.go`; Flutter `order` and seller dashboard |
+| Order receipts | A4 PDF per paid order (refunded ones included) in English or Thai: seller, delivery snapshot, lines with variants, shop/platform discounts and coupon codes, shipping, total, Bangkok-time dates (Buddhist era in Thai); "not a tax invoice". HarfBuzz shaping (go-text/typesetting) and a small PDF writer embedding the OFL Prompt font, with a ToUnicode map so text copies out | `receipt_usecase.go`, `adapter/receipt/`, `receipt_handler.go`; Flutter order detail "Download receipt" (share sheet) |
 | Reviews | Public review list/summary; authenticated eligibility; create/update review only after a delivered purchase | `growth_usecase.go` engagement methods; Flutter product detail |
 | Wishlist/recent history | Wishlist membership/list, recently viewed records and product counters | `growth_usecase.go`, `engagement_repo.go`; Flutter `growth` and product providers |
 | Back-in-stock alerts | Subscribe on a sold-out product (409 when in stock); a sweep worker sends one `back_in_stock` notification when stock returns by restock or released reservations; per-product seller demand; exported and erased with the account | `restock_alert_usecase.go`, `restock_alert_repo.go`; Flutter product detail, notifications and seller products tab; Angular seller restock-demand card |
@@ -185,7 +186,7 @@ This groups the registered surface without replacing request/response schemas.
 | Authenticated | `POST /cart/checkout`, `/cart/buy-now` | Stock reservation, orders and payment session |
 | Authenticated | `POST /cart/shipping-quote` | Per-shop delivery charges for selected lines |
 | Authenticated | `POST /users/me/profile-image`; approved seller `POST /seller/images` (multipart `file`) | Image uploads stored outside MongoDB |
-| Authenticated owner | `GET /orders`, `/orders/{id}`, `/orders/{id}/checkout-status`; `POST /orders/{id}/payment`, `/orders/{id}/cancel`, `/orders/{id}/refund-requests`; `GET /refund-requests` | Orders, holds, pay-again/cancel of unpaid checkouts, refunds |
+| Authenticated owner | `GET /orders`, `/orders/{id}`, `/orders/{id}/checkout-status`, `/orders/{id}/receipt` (PDF, `lang`); `POST /orders/{id}/payment`, `/orders/{id}/cancel`, `/orders/{id}/refund-requests`; `GET /refund-requests` | Orders, holds, pay-again/cancel of unpaid checkouts, refunds |
 | Authenticated | `GET /wishlist`, `/wishlist/{product_id}`; `PUT`, `DELETE /wishlist/{product_id}`; `GET /recently-viewed`; `PUT /recently-viewed/{product_id}` | Engagement |
 | Authenticated | `POST /promotions/quote`, `/promotions/stack-quote` | Server-priced promotion quotes |
 | Authenticated | `GET /notifications`; `PUT /notifications/read-all`, `/notifications/{id}/read` | Inbox |

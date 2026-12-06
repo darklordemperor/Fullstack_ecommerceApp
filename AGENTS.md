@@ -118,6 +118,12 @@ product and seller detail links.
   seller answers (`/seller/questions`; another seller's question is 404).
   Admin deletion is audited. Erasure keeps questions as "Deleted user" like
   reviews; the export (format 3) includes the customer's questions.
+- Receipts (`GET /orders/{id}/receipt?lang=en|th`) are PDFs rendered from
+  the stored order, owner only, once payment succeeded (refunded orders keep
+  theirs; otherwise 409 `receipt_unavailable`), `Cache-Control: private,
+  no-store`. Text is shaped with go-text/typesetting and drawn by glyph id so
+  Thai marks stack correctly; the embedded Prompt font is OFL (keep
+  `fonts/OFL.txt`). They say "not a tax invoice": do not call them one.
 - Customer cancel (`POST /orders/{id}/cancel`) and expiry share one release
   path and cover every order of the checkout. Both cancel the provider payment
   before releasing stock; once the provider is processing or has completed it,
