@@ -32,6 +32,54 @@ describe('SellerDashboardStore', () => {
     expect(store.movements()).toEqual([]);
   });
 
+  it('loads restock demand separately from the ledger and resets it', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        SellerDashboardStore,
+        {
+          provide: SellerApiService,
+          useValue: {
+            restockDemand: () =>
+              of({
+                items: [{ product_id: 'p1', product_name: 'Serum', waiting: 3 }],
+                meta: { page: 1, limit: 10, total: 1, total_pages: 1 },
+              }),
+          },
+        },
+      ],
+    });
+    const store = TestBed.inject(SellerDashboardStore);
+
+    store.loadDemand();
+
+    expect(store.demand()).toEqual([{ product_id: 'p1', product_name: 'Serum', waiting: 3 }]);
+    expect(store.demandMeta().total).toBe(1);
+    expect(store.demandLoading()).toBe(false);
+    store.reset();
+    expect(store.demand()).toEqual([]);
+  });
+
+  it('reports a restock demand failure without touching the ledger error', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        SellerDashboardStore,
+        {
+          provide: SellerApiService,
+          useValue: {
+            restockDemand: () => throwError(() => new HttpErrorResponse({ status: 503 })),
+          },
+        },
+      ],
+    });
+    const store = TestBed.inject(SellerDashboardStore);
+
+    store.loadDemand();
+
+    expect(store.demandLoading()).toBe(false);
+    expect(store.demandError()).toContain('Unable to load restock demand');
+    expect(store.error()).toBe('');
+  });
+
   it('exposes API failures and releases loading state', () => {
     TestBed.configureTestingModule({
       providers: [

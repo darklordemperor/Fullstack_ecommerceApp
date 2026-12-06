@@ -21,10 +21,30 @@ describe('SellerDashboardComponent', () => {
                 ],
                 meta: { page: 1, limit: 20, total: 3, total_pages: 2 },
               }),
+            restockDemand: () =>
+              of({
+                items: [{ product_id: 'p1', product_name: 'Vitamin C Serum', waiting: 3 }],
+                meta: { page: 1, limit: 10, total: 1, total_pages: 1 },
+              }),
           },
         },
       ],
     }).compileComponents();
+  });
+
+  it('shows how many customers wait for each sold-out product', () => {
+    const fixture = TestBed.createComponent(SellerDashboardComponent);
+    fixture.componentRef.setInput('seller', sellerUser());
+    fixture.detectChanges();
+
+    const card = fixture.nativeElement.querySelector('[aria-labelledby="restock-demand-title"]');
+    expect(card.textContent).toContain('Restock demand');
+    expect(card.textContent).toContain('Vitamin C Serum');
+    expect(card.textContent).toContain('3 waiting');
+
+    fixture.componentInstance.store.demand.set([]);
+    fixture.detectChanges();
+    expect(card.textContent).toContain('No customers are waiting for a restock.');
   });
 
   it('renders the role-scoped movement ledger and pagination', () => {

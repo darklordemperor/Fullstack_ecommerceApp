@@ -11,7 +11,7 @@
       <div class="flex gap-2">
         <button
           type="button"
-          (click)="store.load(store.meta().page)"
+          (click)="store.load(store.meta().page); store.loadDemand(store.demandMeta().page)"
           [disabled]="store.loading()"
           class="rounded-xl border border-line px-4 py-2 text-sm font-black disabled:opacity-50"
         >
@@ -37,6 +37,66 @@
         {{ store.error() }}
       </p>
     }
+
+    <section
+      class="mb-6 overflow-hidden rounded-[28px] border border-line bg-surface shadow-card"
+      aria-labelledby="restock-demand-title"
+    >
+      <div class="border-b border-line p-5">
+        <h2 id="restock-demand-title" class="text-lg font-black">Restock demand</h2>
+        <p class="mt-1 text-sm font-semibold text-muted">
+          Sold-out products customers asked to hear about when they are back in stock.
+        </p>
+      </div>
+      @if (store.demandError()) {
+        <p
+          class="m-5 rounded-2xl border border-red-200 bg-red-50 p-4 font-bold text-red-700"
+          role="alert"
+        >
+          {{ store.demandError() }}
+        </p>
+      } @else if (store.demandLoading()) {
+        <p class="p-5 text-sm font-semibold text-muted" role="status">Loading restock demand…</p>
+      } @else if (store.demand().length === 0) {
+        <p class="p-5 text-sm font-semibold text-muted">No customers are waiting for a restock.</p>
+      } @else {
+        <ul class="divide-y divide-line">
+          @for (item of store.demand(); track item.product_id) {
+            <li class="flex items-center justify-between gap-4 px-5 py-4">
+              <span class="font-black">{{ item.product_name || item.product_id }}</span>
+              <span class="rounded-full bg-subtle px-3 py-1 text-xs font-black text-brand">
+                {{ item.waiting }} waiting
+              </span>
+            </li>
+          }
+        </ul>
+        @if (store.demandMeta().total_pages > 1) {
+          <div class="flex items-center justify-between border-t border-line px-5 py-3">
+            <p class="text-sm font-bold text-muted">
+              Page {{ store.demandMeta().page }} of {{ store.demandMeta().total_pages }}
+            </p>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                (click)="store.loadDemand(store.demandMeta().page - 1)"
+                [disabled]="store.demandMeta().page <= 1"
+                class="rounded-xl border border-line px-4 py-2 text-xs font-black disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                (click)="store.loadDemand(store.demandMeta().page + 1)"
+                [disabled]="store.demandMeta().page >= store.demandMeta().total_pages"
+                class="rounded-xl border border-line px-4 py-2 text-xs font-black disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </section>
 
     @if (store.loading()) {
       <div

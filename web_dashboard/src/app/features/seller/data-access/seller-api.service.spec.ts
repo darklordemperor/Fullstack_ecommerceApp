@@ -52,4 +52,23 @@ describe('SellerApiService', () => {
       },
     });
   });
+
+  it('loads restock demand with the meta that sits beside the data array', () => {
+    api.restockDemand(2).subscribe((page) => {
+      expect(page.items).toEqual([{ product_id: 'p1', product_name: 'Serum', waiting: 3 }]);
+      expect(page.meta.total).toBe(11);
+    });
+
+    const request = http.expectOne(
+      (candidate) =>
+        candidate.url.endsWith('/seller/restock-demand') &&
+        candidate.params.get('page') === '2' &&
+        candidate.params.get('limit') === '10',
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      data: [{ product_id: 'p1', product_name: 'Serum', waiting: 3 }],
+      meta: { page: 2, limit: 10, total: 11, total_pages: 2 },
+    });
+  });
 });

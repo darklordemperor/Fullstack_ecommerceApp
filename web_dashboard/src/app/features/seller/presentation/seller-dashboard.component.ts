@@ -18,6 +18,7 @@ export class SellerDashboardComponent {
 
   constructor() {
     this.store.load();
+    this.store.loadDemand();
   }
 
   movementLabel(type: 'reserved' | 'committed' | 'released'): string {
