@@ -88,6 +88,7 @@ type demoCatalogSeeder struct {
 	orders        *usecase.OrderUsecase
 	support       *usecase.SupportUsecase
 	refunds       *usecase.RefundUsecase
+	restockAlerts *usecase.RestockAlertUsecase
 }
 
 // seed builds the demo store once. It does nothing when the demo seller
@@ -176,6 +177,10 @@ func (s demoCatalogSeeder) seed(ctx context.Context) error {
 	}
 	if _, err := s.sellerProfile.Follow(ctx, customer.ID, string(seller.ID)); err != nil {
 		return fmt.Errorf("demo catalog: follow shop: %w", err)
+	}
+	// The customer waits for the sold-out serum, so the seller sees demand.
+	if _, err := s.restockAlerts.Subscribe(ctx, customer.ID, products["Vitamin C Brightening Serum"].ID); err != nil {
+		return fmt.Errorf("demo catalog: restock alert: %w", err)
 	}
 
 	// Orders in each state the screens show. The unpaid one expires through

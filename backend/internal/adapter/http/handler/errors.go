@@ -50,6 +50,8 @@ func respondError(c *gin.Context, err error) {
 		errors.Is(err, domain.ErrVariantNotFound),
 		errors.Is(err, usecase.ErrPaymentNotFound):
 		httpx.Error(c, http.StatusNotFound, httpx.CodeNotFound, err.Error())
+	case errors.Is(err, domain.ErrProductInStock):
+		httpx.Error(c, http.StatusConflict, httpx.CodeProductInStock, err.Error())
 	case errors.Is(err, domain.ErrAccountHasOpenActivity):
 		httpx.Error(c, http.StatusConflict, httpx.CodeAccountHasOpenActivity, err.Error())
 	case errors.Is(err, domain.ErrSellerAccountDeletion):

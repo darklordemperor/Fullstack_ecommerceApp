@@ -87,6 +87,7 @@ func TestAllRegisteredDocumentsRoundTrip(t *testing.T) {
 		model.PaymentWebhookEvent{},
 		model.Order{},
 		model.WishlistEntry{},
+		model.RestockAlert{},
 		model.RecentlyViewedEntry{},
 		model.Review{},
 		model.Coupon{},

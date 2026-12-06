@@ -3,8 +3,8 @@ package model
 import "time"
 
 // DataExportFormatVersion changes when the export's shape changes, so tools
-// reading saved exports can tell layouts apart.
-const DataExportFormatVersion = 1
+// reading saved exports can tell layouts apart. 2 added restock_alerts.
+const DataExportFormatVersion = 2
 
 // PersonalDataExport is everything the marketplace stores about a user that
 // the user can take with them (GET /users/me/export). Lists are never null.
@@ -21,6 +21,7 @@ type PersonalDataExport struct {
 	RecentlyViewed  []RecentlyViewedEntry `json:"recently_viewed"`
 	FollowedSellers []ExportedFollow      `json:"followed_sellers"`
 	Notifications   []AppNotification     `json:"notifications"`
+	RestockAlerts   []RestockAlert        `json:"restock_alerts"`
 }
 
 // PersonalActivity is the engagement data read for an export.
@@ -30,6 +31,7 @@ type PersonalActivity struct {
 	RecentlyViewed []RecentlyViewedEntry
 	Follows        []SellerFollow
 	Notifications  []AppNotification
+	RestockAlerts  []RestockAlert
 }
 
 // ExportedFollow is a followed seller in an export.

@@ -131,6 +131,7 @@ func (u *PrivacyUsecase) Export(ctx context.Context, userID model.ID) (*model.Pe
 		RecentlyViewed:  nonNil(activity.RecentlyViewed),
 		FollowedSellers: follows,
 		Notifications:   nonNil(activity.Notifications),
+		RestockAlerts:   nonNil(activity.RestockAlerts),
 	}, nil
 }
 

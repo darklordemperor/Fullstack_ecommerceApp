@@ -153,6 +153,9 @@ func TestLoadUsesDefaultsInDevWithoutExiting(t *testing.T) {
 	if cfg.SeedDemoCatalog {
 		t.Fatal("the demo catalog must be opt-in")
 	}
+	if cfg.RestockAlertSweepInterval != 30*time.Second {
+		t.Fatalf("restock alert sweep = %s, want 30s", cfg.RestockAlertSweepInterval)
+	}
 	if cfg.CheckoutReservationTTL != 15*time.Minute ||
 		cfg.ReservationRetention != 30*24*time.Hour ||
 		cfg.ReservationSweepInterval != 15*time.Second ||

@@ -238,6 +238,12 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	supportUsecase := usecase.NewSupportUsecase(supportRepo, notificationRepo)
 	supportHandler := handler.NewSupportHandler(supportUsecase)
 	refundHandler := handler.NewRefundHandler(refundUsecase)
+	restockAlertUsecase := usecase.NewRestockAlertUsecase(
+		repository.NewRestockAlertRepository(mongoDB.Database),
+		productRepo,
+		notificationRepo,
+	)
+	restockAlertHandler := handler.NewRestockAlertHandler(restockAlertUsecase)
 
 	if cfg.SeedDemoCatalog {
 		seedCtx, cancelSeed := context.WithTimeout(context.Background(), 2*time.Minute)
@@ -255,6 +261,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			orders:        orderUsecase,
 			support:       supportUsecase,
 			refunds:       refundUsecase,
+			restockAlerts: restockAlertUsecase,
 		}.seed(seedCtx)
 		cancelSeed()
 		if err != nil {
@@ -317,6 +324,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		notification:    notificationHandler,
 		support:         supportHandler,
 		refund:          refundHandler,
+		restockAlert:    restockAlertHandler,
 		health:          healthHandler,
 		image:           imageHandler,
 		mediaDir:        mediaDir,
@@ -335,6 +343,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		stockReservationUsecase,
 		cfg.ReservationSweepInterval,
 	)
+	restockAlertWorker := usecase.NewRestockAlertWorker(restockAlertUsecase, cfg.RestockAlertSweepInterval)
 	refundWorker := usecase.NewRefundReconciliationWorker(
 		refundRepo,
 		refundGateway,
@@ -351,6 +360,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		Workers: []func(context.Context){
 			fanoutWorker.Run,
 			reservationWorker.Run,
+			restockAlertWorker.Run,
 			refundWorker.Run,
 			mediaBackfill(cfg, imageUsecase),
 		},
@@ -377,6 +387,7 @@ type routeHandlers struct {
 	notification    *handler.NotificationHandler
 	support         *handler.SupportHandler
 	refund          *handler.RefundHandler
+	restockAlert    *handler.RestockAlertHandler
 	health          *handler.HealthHandler
 	image           *handler.ImageHandler
 	// mediaDir is set when media is stored on local disk and served here.
@@ -483,6 +494,9 @@ func registerRoutes(
 		authenticated,
 		h.engagement.Review,
 	)
+	products.GET("/:id/restock-alert", authenticated, h.restockAlert.Status)
+	products.PUT("/:id/restock-alert", authenticated, h.restockAlert.Subscribe)
+	products.DELETE("/:id/restock-alert", authenticated, h.restockAlert.Unsubscribe)
 
 	sellers := api.Group("/sellers")
 	sellers.GET("", h.sellerProfile.List)
@@ -564,6 +578,7 @@ func registerRoutes(
 	seller.POST("/images", h.image.UploadProductImage)
 	seller.GET("/orders", h.seller.Orders)
 	seller.GET("/inventory-movements", h.seller.InventoryMovements)
+	seller.GET("/restock-demand", h.restockAlert.SellerDemand)
 	seller.PUT("/orders/:id/fulfillment", h.order.UpdateFulfillment)
 	seller.GET("/stats", h.seller.Stats)
 	seller.GET("/analytics", h.seller.Analytics)

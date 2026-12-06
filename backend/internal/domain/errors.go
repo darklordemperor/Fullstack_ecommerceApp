@@ -57,6 +57,7 @@ var (
 	ErrInvalidProduct  = errors.New("product or variant data is invalid")
 	ErrVariantRequired = errors.New("select a product variant")
 	ErrVariantNotFound = errors.New("product variant is unavailable")
+	ErrProductInStock  = errors.New("the product is in stock; restock alerts are for sold-out products")
 
 	// Cart / checkout
 	ErrCartEmpty               = errors.New("cart is empty")

@@ -1180,6 +1180,29 @@ paths:
         "200": { description: OK }
         "403": { $ref: "#/components/responses/Error" }
 
+  /seller/restock-demand:
+    get:
+      operationId: listSellerRestockDemand
+      tags: [seller]
+      summary: The seller's products customers wait for, most wanted first
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: array
+                        items: { $ref: "#/components/schemas/RestockDemand" }
+                      meta: { $ref: "#/components/schemas/PageMeta" }
+        "403": { $ref: "#/components/responses/Error" }
+
   /seller/orders:
     get:
       tags: [seller]
@@ -1416,6 +1439,62 @@ paths:
       summary: Remove a product from the wishlist
       responses:
         "200": { description: Product removed from wishlist }
+
+  /products/{id}/restock-alert:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getRestockAlert
+      tags: [engagement]
+      summary: Whether the signed-in customer waits for this product to be back in stock
+      description: An alert that was already notified no longer counts as a subscription.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/RestockAlertStatus" } }
+        "401": { $ref: "#/components/responses/Error" }
+    put:
+      operationId: subscribeRestockAlert
+      tags: [engagement]
+      summary: Ask to be notified when a sold-out product is back in stock
+      description: >-
+        Only for products with no stock. A background sweep sends one in-app
+        notification of type `back_in_stock` (data `product_id`) when the
+        product has stock again, by a seller restock or released
+        reservations. Subscribing again after that starts a new alert.
+      responses:
+        "200":
+          description: Subscribed
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/RestockAlertStatus" } }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409":
+          description: The product is in stock; code `product_in_stock`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+    delete:
+      operationId: unsubscribeRestockAlert
+      tags: [engagement]
+      summary: Stop waiting for this product
+      responses:
+        "200":
+          description: Unsubscribed
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/RestockAlertStatus" } }
+        "401": { $ref: "#/components/responses/Error" }
 
   /recently-viewed:
     get:
@@ -2173,9 +2252,23 @@ components:
         Everything stored about the user. Lists are always present (possibly
         empty). Seller business records are not included.
       required: [format_version, exported_at, profile, addresses, orders, refund_requests,
-        support_tickets, reviews, wishlist, recently_viewed, followed_sellers, notifications]
+        support_tickets, reviews, wishlist, recently_viewed, followed_sellers, notifications,
+        restock_alerts]
       properties:
-        format_version: { type: integer, enum: [1] }
+        format_version:
+          type: integer
+          enum: [2]
+          description: 2 added restock_alerts; saved exports with 1 lack that list.
+        restock_alerts:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              product_id: { type: string }
+              status: { type: string, enum: [waiting, notified] }
+              subscribed_at: { type: string, format: date-time }
+              notified_at: { type: string, format: date-time }
         exported_at: { type: string, format: date-time }
         profile: { $ref: "#/components/schemas/User" }
         addresses: { type: array, items: { $ref: "#/components/schemas/Address" } }
@@ -2304,6 +2397,22 @@ components:
         total_pages: { type: integer }
         has_next: { type: boolean }
         has_previous: { type: boolean }
+
+    RestockAlertStatus:
+      type: object
+      required: [subscribed]
+      properties:
+        subscribed:
+          type: boolean
+          description: True while the customer waits for the product to be back in stock.
+
+    RestockDemand:
+      type: object
+      required: [product_id, product_name, waiting]
+      properties:
+        product_id: { type: string }
+        product_name: { type: string }
+        waiting: { type: integer, format: int64, minimum: 1, description: Customers waiting for a restock. }
 
     ProductPage:
       type: object

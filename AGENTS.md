@@ -104,6 +104,13 @@ product and seller detail links.
   E2E fixture keep it off: they rely on an empty catalog.
 - Coupon reservation must not upsert with `$expr` in the filter (MongoDB
   rejects it): the per-user counter is created, then conditionally incremented.
+- Back-in-stock alerts (`/products/{id}/restock-alert`) are per product and
+  only for sold-out products (409 `product_in_stock`). A worker
+  (`RESTOCK_ALERT_SWEEP_SECONDS`) finds waiting alerts whose product has stock
+  again, whatever restored it, writes one `back_in_stock` notification with a
+  per-cycle dedupe key, then marks the alert notified. Sellers read demand at
+  `/seller/restock-demand`. Alerts are personal data: in the export (format 2)
+  and erased with the account.
 - Customer cancel (`POST /orders/{id}/cancel`) and expiry share one release
   path and cover every order of the checkout. Both cancel the provider payment
   before releasing stock; once the provider is processing or has completed it,

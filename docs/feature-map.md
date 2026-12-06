@@ -56,7 +56,7 @@ come from Flutter screens/repositories and Angular feature composition.
 | --- | --- | --- |
 | Authentication | Customer registration, login, bootstrap/refresh/logout | Admin and approved-seller login/session |
 | Catalog and storefronts | Catalog/search/filter/sort, product details, variants, seller storefronts and share links | Product moderation view for admins |
-| Shopping | Wishlist, recently viewed, cart, selected-line checkout/buy-now, address-book delivery selection, coupons, payment presentation | No customer shopping surface |
+| Shopping | Wishlist, back-in-stock alerts, recently viewed, cart, selected-line checkout/buy-now, address-book delivery selection, coupons, payment presentation | No customer shopping surface; sellers see restock demand |
 | Customer after-sales | Order history/detail, checkout/reservation status, reviews, notifications, support and refund requests | Admin support/refund operations |
 | Seller management | Products, orders/fulfillment, analytics, stock ledger, coupons, storefront editor | Seller stock ledger |
 | Admin moderation | Summary and three tabs: users, products, orders; ban/unban, seller approval and product deletion | Users, products, orders, plus operations panels |
@@ -86,6 +86,7 @@ Flutter feature names are relative to `frontend/lib/features/`.
 | Orders/fulfillment | Customer-owned history/detail/status; seller-scoped processing, shipment and delivery updates with notifications | `order_usecase.go`; Flutter `order` and seller dashboard |
 | Reviews | Public review list/summary; authenticated eligibility; create/update review only after a delivered purchase | `growth_usecase.go` engagement methods; Flutter product detail |
 | Wishlist/recent history | Wishlist membership/list, recently viewed records and product counters | `growth_usecase.go`, `engagement_repo.go`; Flutter `growth` and product providers |
+| Back-in-stock alerts | Subscribe on a sold-out product (409 when in stock); a sweep worker sends one `back_in_stock` notification when stock returns by restock or released reservations; per-product seller demand; exported and erased with the account | `restock_alert_usecase.go`, `restock_alert_repo.go`; Flutter product detail, notifications and seller products tab; Angular seller restock-demand card |
 | Storefronts/follows | Public shop directory/profile/products/vouchers, seller profile editing, follow/unfollow, per-follow notification preference and follow rewards | `seller_profile_usecase.go`; Flutter seller storefront/editor/following screens |
 | Promotions | Platform/shop/product coupons, fixed/percent discounts, scope, scheduling/status, visibility, min spend, usage/per-user/budget limits, reservation/redemption/release | `growth_usecase.go`, `coupon_repo.go`; Flutter coupon stack and seller UI; Angular admin coupons |
 | Notifications | In-app list/unread count, mark one/all read; payment/shipment/support/refund events and follower product/voucher fanout | `growth_usecase.go`, `notification_fanout.go`; Flutter notifications |

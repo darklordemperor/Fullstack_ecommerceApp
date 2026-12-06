@@ -34,10 +34,13 @@ type Config struct {
 	CheckoutReservationTTL   time.Duration
 	ReservationRetention     time.Duration
 	ReservationSweepInterval time.Duration
-	PaymentEventRetention    time.Duration
-	RefundReconcileInterval  time.Duration
-	RefundReconcileLease     time.Duration
-	SeedDemoData             bool
+	// RestockAlertSweepInterval is how often waiting back-in-stock alerts
+	// are checked against product stock.
+	RestockAlertSweepInterval time.Duration
+	PaymentEventRetention     time.Duration
+	RefundReconcileInterval   time.Duration
+	RefundReconcileLease      time.Duration
+	SeedDemoData              bool
 	// SeedDemoCatalog fills an empty development database with a demo store
 	// (products, orders, coupons) through the use cases. Needs SeedDemoData
 	// and the mock payment provider.
@@ -105,26 +108,27 @@ func Load() Config {
 		// Short-lived access token: the client silently refreshes it on 401
 		// using the long-lived refresh token, so a leaked access token is only
 		// useful for ~15 minutes.
-		AccessTokenTTL:           time.Duration(getEnvInt("ACCESS_TOKEN_TTL_MINUTES", 15)) * time.Minute,
-		RefreshTokenTTL:          time.Duration(getEnvInt("REFRESH_TOKEN_TTL_HOURS", 720)) * time.Hour,
-		CheckoutReservationTTL:   time.Duration(getEnvInt("CHECKOUT_RESERVATION_TTL_MINUTES", 15)) * time.Minute,
-		ReservationRetention:     time.Duration(getEnvInt("STOCK_RESERVATION_RETENTION_HOURS", 720)) * time.Hour,
-		ReservationSweepInterval: time.Duration(getEnvInt("STOCK_RESERVATION_SWEEP_SECONDS", 15)) * time.Second,
-		PaymentEventRetention:    time.Duration(getEnvInt("PAYMENT_EVENT_RETENTION_HOURS", 2160)) * time.Hour,
-		RefundReconcileInterval:  time.Duration(getEnvInt("REFUND_RECONCILE_INTERVAL_SECONDS", 15)) * time.Second,
-		RefundReconcileLease:     time.Duration(getEnvInt("REFUND_RECONCILE_LEASE_SECONDS", 60)) * time.Second,
-		SeedDemoData:             getEnvBool("SEED_DEMO_DATA", false),
-		SeedDemoCatalog:          getEnvBool("SEED_DEMO_CATALOG", false),
-		PaymentProvider:          getEnv("PAYMENT_PROVIDER", "mock"),
-		StripeSecretKey:          getEnv("STRIPE_SECRET_KEY", ""),
-		StripePublishableKey:     getEnv("STRIPE_PUBLISHABLE_KEY", ""),
-		StripeWebhookSecret:      getEnv("STRIPE_WEBHOOK_SECRET", ""),
-		ServiceName:              getEnv("OTEL_SERVICE_NAME", "ecommerce-backend"),
-		ServiceVersion:           getEnv("APP_VERSION", "dev"),
-		OTLPTracesEndpoint:       getEnv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", ""),
-		TraceSampleRatio:         getEnvFloat("OTEL_TRACES_SAMPLER_ARG", 0.1),
-		MarketplaceBaseURL:       getEnv("MARKETPLACE_BASE_URL", "http://localhost:8080"),
-		AndroidAppID:             getEnv("ANDROID_APP_ID", ""),
+		AccessTokenTTL:            time.Duration(getEnvInt("ACCESS_TOKEN_TTL_MINUTES", 15)) * time.Minute,
+		RefreshTokenTTL:           time.Duration(getEnvInt("REFRESH_TOKEN_TTL_HOURS", 720)) * time.Hour,
+		CheckoutReservationTTL:    time.Duration(getEnvInt("CHECKOUT_RESERVATION_TTL_MINUTES", 15)) * time.Minute,
+		ReservationRetention:      time.Duration(getEnvInt("STOCK_RESERVATION_RETENTION_HOURS", 720)) * time.Hour,
+		ReservationSweepInterval:  time.Duration(getEnvInt("STOCK_RESERVATION_SWEEP_SECONDS", 15)) * time.Second,
+		RestockAlertSweepInterval: time.Duration(getEnvInt("RESTOCK_ALERT_SWEEP_SECONDS", 30)) * time.Second,
+		PaymentEventRetention:     time.Duration(getEnvInt("PAYMENT_EVENT_RETENTION_HOURS", 2160)) * time.Hour,
+		RefundReconcileInterval:   time.Duration(getEnvInt("REFUND_RECONCILE_INTERVAL_SECONDS", 15)) * time.Second,
+		RefundReconcileLease:      time.Duration(getEnvInt("REFUND_RECONCILE_LEASE_SECONDS", 60)) * time.Second,
+		SeedDemoData:              getEnvBool("SEED_DEMO_DATA", false),
+		SeedDemoCatalog:           getEnvBool("SEED_DEMO_CATALOG", false),
+		PaymentProvider:           getEnv("PAYMENT_PROVIDER", "mock"),
+		StripeSecretKey:           getEnv("STRIPE_SECRET_KEY", ""),
+		StripePublishableKey:      getEnv("STRIPE_PUBLISHABLE_KEY", ""),
+		StripeWebhookSecret:       getEnv("STRIPE_WEBHOOK_SECRET", ""),
+		ServiceName:               getEnv("OTEL_SERVICE_NAME", "ecommerce-backend"),
+		ServiceVersion:            getEnv("APP_VERSION", "dev"),
+		OTLPTracesEndpoint:        getEnv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", ""),
+		TraceSampleRatio:          getEnvFloat("OTEL_TRACES_SAMPLER_ARG", 0.1),
+		MarketplaceBaseURL:        getEnv("MARKETPLACE_BASE_URL", "http://localhost:8080"),
+		AndroidAppID:              getEnv("ANDROID_APP_ID", ""),
 		AndroidSHA256Fingerprints: getEnvList(
 			"ANDROID_SHA256_CERT_FINGERPRINTS", nil,
 		),

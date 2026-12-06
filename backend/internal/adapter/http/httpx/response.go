@@ -42,6 +42,8 @@ const (
 	// an inline data URL sent where an uploaded image reference is required.
 	CodeImageTooLarge = "image_too_large"
 	CodeInlineImage   = "inline_image_not_allowed"
+	// A restock alert was requested for a product that can be bought now.
+	CodeProductInStock = "product_in_stock"
 )
 
 // Error writes a consistent single-message error response.

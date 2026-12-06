@@ -88,6 +88,12 @@ func TestDemoCatalogSeedBuildsTheStoreOnce(t *testing.T) {
 		}
 	}
 
+	seller := login(t, server, testSellerEmail, testPassword)
+	if demand := restockDemand(t, server, seller.Token); len(demand) != 1 ||
+		demand[0].ProductID != byName["Vitamin C Brightening Serum"].ID || demand[0].Waiting != 1 {
+		t.Fatalf("seeded restock demand = %+v", demand)
+	}
+
 	// A restart finds the catalog and leaves it as it is.
 	restartApplication(t, server, seedCatalog)
 	if again := demoCatalogProducts(t, server); again.Meta.Total != 10 {

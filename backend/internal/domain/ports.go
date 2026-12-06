@@ -386,6 +386,24 @@ type CouponRepository interface {
 	HasFollowReward(ctx context.Context, userID, couponID model.ID) (bool, error)
 }
 
+// RestockAlertRepository stores back-in-stock subscriptions: one per
+// customer and product.
+type RestockAlertRepository interface {
+	// Subscribe creates the alert or restarts a notified one as waiting with
+	// a new SubscribedAt.
+	Subscribe(ctx context.Context, alert *model.RestockAlert) error
+	Unsubscribe(ctx context.Context, userID, productID model.ID) error
+	Find(ctx context.Context, userID, productID model.ID) (*model.RestockAlert, error)
+	// Due lists waiting alerts whose product has stock again, at most limit.
+	// The stock check runs in the query, so products that stay sold out
+	// never crowd out ones that came back.
+	Due(ctx context.Context, limit int) ([]model.RestockAlert, error)
+	// MarkNotified moves an alert to notified only while it is still waiting
+	// in the cycle that started at subscribedAt.
+	MarkNotified(ctx context.Context, id model.ID, subscribedAt, at time.Time) error
+	DemandBySeller(ctx context.Context, sellerID model.ID, page model.PageRequest) ([]model.RestockDemand, model.PageMeta, error)
+}
+
 type NotificationRepository interface {
 	CreateMany(ctx context.Context, notifications []model.AppNotification) error
 	List(ctx context.Context, userID model.ID, page, limit int, unreadOnly bool) (*model.NotificationPage, error)
