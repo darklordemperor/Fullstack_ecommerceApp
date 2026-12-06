@@ -58,6 +58,7 @@ abstract final class AppWidgetKeys {
   static const privacyExportButton = ValueKey<String>('privacy-export-button');
   static const orderPayAgainButton = ValueKey<String>('order-pay-again-button');
   static const orderReceiptButton = ValueKey<String>('order-receipt-button');
+  static const homeNotificationsButton = ValueKey<String>('home-notifications-button');
   static const flashSaleBanner = ValueKey<String>('flash-sale-banner');
   static const flashSaleRail = ValueKey<String>('flash-sale-rail');
   static const sellerNewFlashSaleButton = ValueKey<String>('seller-new-flash-sale');

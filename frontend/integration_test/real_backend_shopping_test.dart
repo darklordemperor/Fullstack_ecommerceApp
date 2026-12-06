@@ -1,15 +1,18 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/constants/api_constants.dart';
 import 'package:ecommerce_frontend/core/media/media_url.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/core/share/file_share.dart';
 import 'package:ecommerce_frontend/core/storage/session_token_datasource.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/checkout/presentation/providers/checkout_flow_provider.dart';
+import 'package:ecommerce_frontend/features/growth/presentation/screens/notifications_screen.dart';
 import 'package:ecommerce_frontend/features/privacy/domain/entities/consent_state.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/profile_screen.dart';
 import 'package:ecommerce_frontend/main.dart';
@@ -20,6 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:share_plus/share_plus.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -86,6 +90,50 @@ void main() {
       addTearDown(() async {
         await api.delete<Object?>('/products/$productId', options: seller);
       });
+      // A sold-out lamp the customer asks to hear about, and a speaker on a
+      // running flash sale (25% off, 2 per customer). The sale starts a
+      // minute ago so a device clock ahead of the server still sees it run.
+      Map<String, Object> extraProduct(String name, int stock) => {
+            'name': name,
+            'description': 'Isolated Android journey fixture.',
+            'category': 'Electronics',
+            'price': 1290,
+            'stock': stock,
+            'images': <String>[],
+          };
+      final lampName = 'Android restock lamp $runId';
+      final lampId = apiPayload<Map<String, dynamic>>(
+        await api.post<Object?>('/products', data: extraProduct(lampName, 0), options: seller),
+      )['id'] as String;
+      addTearDown(() async {
+        await api.delete<Object?>('/products/$lampId', options: seller);
+      });
+      final speakerName = 'Android flash speaker $runId';
+      final speakerId = apiPayload<Map<String, dynamic>>(
+        await api.post<Object?>('/products', data: extraProduct(speakerName, 5), options: seller),
+      )['id'] as String;
+      final saleStart = DateTime.now().toUtc().subtract(const Duration(minutes: 1));
+      final saleId = apiPayload<Map<String, dynamic>>(
+        await api.post<Object?>(
+          '/seller/flash-sales',
+          data: {
+            'product_id': speakerId,
+            'discount_percent': 25,
+            'quantity_limit': 5,
+            'per_customer_limit': 2,
+            'starts_at': saleStart.toIso8601String(),
+            'ends_at': saleStart.add(const Duration(hours: 1)).toIso8601String(),
+          },
+          options: seller,
+        ),
+      )['id'] as String;
+      addTearDown(() async {
+        await api.post<Object?>('/seller/flash-sales/$saleId/cancel', options: seller);
+        await api.delete<Object?>('/products/$speakerId', options: seller);
+      });
+      // The share sheet is native UI the test cannot tap; the receipt's real
+      // bytes are recorded here instead of being handed to it.
+      final receiptShare = RecordingFileShare();
       // A shop shipping fee puts delivery into every order total. The seed
       // seller is shared, so its profile is restored afterwards.
       final sellerProfile = apiPayload<Map<String, dynamic>>(
@@ -120,7 +168,12 @@ void main() {
           options: seller,
         );
       });
-      await tester.pumpWidget(const ProviderScope(child: ShopApp()));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [fileShareGatewayProvider.overrideWithValue(receiptShare)],
+          child: const ShopApp(),
+        ),
+      );
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
       await ShoppingTest.waitFor(
         tester,
@@ -277,6 +330,94 @@ void main() {
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
       debugPrint('E2E: email verified with the code mailed over SMTP');
 
+      // A running flash sale: the home rail, the product's banner and the
+      // cart price it at 25% off with the regular price struck through.
+      final rail = find.byKey(AppWidgetKeys.flashSaleRail);
+      await ShoppingTest.waitFor(tester, rail);
+      final saleCard = find.descendant(
+        of: rail,
+        matching: find.byKey(AppWidgetKeys.productCard(speakerId)),
+      );
+      await ShoppingTest.reveal(tester, saleCard);
+      await tester.tap(saleCard);
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.flashSaleBanner));
+      expect(find.textContaining('967.50'), findsWidgets);
+      expect(find.text('-25%'), findsOneWidget);
+      final addSale = find.byKey(AppWidgetKeys.productAddToCartButton);
+      await ShoppingTest.reveal(tester, addSale);
+      await tester.tap(addSale);
+      await ShoppingTest.waitFor(tester, find.text(text('Added to cart', 'เพิ่มลงตะกร้าแล้ว')));
+      await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeCartButton));
+      await tester.tap(find.byKey(AppWidgetKeys.homeCartButton));
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.cartLineCheckbox('$speakerId:')));
+      expect(find.textContaining('967.50'), findsOneWidget);
+      expect(find.textContaining('1,290.00'), findsOneWidget);
+      expect(find.text(text('Flash sale', 'แฟลชเซล')), findsOneWidget);
+      final saleCart = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/cart'));
+      final saleLine =
+          Map<String, dynamic>.from((saleCart['items'] as List<dynamic>).single as Map);
+      expect((saleLine['price_satang'], saleLine['regular_price_satang']), (96750, 129000));
+      expect(saleLine['flash_sale_id'], saleId);
+      await ShoppingTest.screenshot(binding, 'flash-sale-cart');
+      // Leave the cart empty for the checkout below.
+      await tester.tap(find.byTooltip(text('Remove', 'ลบ')));
+      await ShoppingTest.waitApi(
+        tester,
+        () async {
+          final cart = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/cart'));
+          return (cart['items'] as List<dynamic>? ?? const []).isEmpty;
+        },
+        'flash sale line removed',
+      );
+      await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
+      debugPrint('E2E: flash sale rail, banner and cart price verified');
+
+      // Back in stock: ask to hear about the sold-out lamp, restock it as
+      // the seller, and open it from the notification the worker sends.
+      final lampCard = find.byKey(AppWidgetKeys.productCard(lampId));
+      await ShoppingTest.reveal(tester, lampCard);
+      await tester.tap(lampCard);
+      final notify = find.byKey(AppWidgetKeys.productRestockNotifyButton);
+      await ShoppingTest.waitFor(tester, notify);
+      await ShoppingTest.reveal(tester, notify);
+      await tester.tap(notify);
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.productRestockCancelButton));
+      await api.put<Object?>('/products/$lampId', data: extraProduct(lampName, 4), options: seller);
+      await ShoppingTest.waitApi(
+        tester,
+        () async {
+          final page = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/notifications'));
+          final notes = page['items'] as List<dynamic>? ?? const [];
+          return notes.any(
+            (note) =>
+                (note as Map)['type'] == 'back_in_stock' &&
+                (note['data'] as Map?)?['product_id'] == lampId,
+          );
+        },
+        'back-in-stock notification',
+      );
+      await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeNotificationsButton));
+      await tester.tap(find.byKey(AppWidgetKeys.homeNotificationsButton));
+      // Scoped to the tiles: the home grid behind the route also shows the name.
+      final lampNote = find.descendant(
+        of: find.byType(NotificationTile),
+        matching: find.textContaining(lampName),
+      );
+      await ShoppingTest.waitFor(tester, lampNote);
+      await tester.tap(lampNote.first);
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.productAddToCartButton));
+      expect(find.byKey(AppWidgetKeys.productRestockNotifyButton), findsNothing);
+      await ShoppingTest.screenshot(binding, 'back-in-stock');
+      await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+      await ShoppingTest.settle(tester);
+      await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
+      debugPrint('E2E: back-in-stock alert notified within the sweep and opened the product');
+
       // The home feed and detail screen use the real product API.
       final card = find.byKey(AppWidgetKeys.productCard(productId));
       await ShoppingTest.waitFor(tester, card);
@@ -284,6 +425,34 @@ void main() {
       await tester.tap(card);
       final add = find.byKey(AppWidgetKeys.productAddToCartButton);
       await ShoppingTest.waitFor(tester, add);
+
+      // Ask the seller a public question with the native keyboard.
+      final question = text(
+        'Does it come with a carrying case?',
+        'มีกระเป๋าสำหรับพกพามาให้ด้วยไหมครับ',
+      );
+      final ask = find.byKey(AppWidgetKeys.productAskQuestionButton);
+      await ShoppingTest.reveal(tester, ask);
+      await tester.tap(ask);
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.productTextEntryField));
+      await ShoppingTest.fillKey(tester, AppWidgetKeys.productTextEntryField, question);
+      await ShoppingTest.waitForKeyboard(
+        tester,
+        find.byKey(AppWidgetKeys.productTextEntryField),
+        'question keyboard',
+      );
+      FocusManager.instance.primaryFocus?.unfocus();
+      await ShoppingTest.settle(tester);
+      await tester.ensureVisible(find.byKey(AppWidgetKeys.productTextEntrySubmit));
+      await ShoppingTest.settle(tester);
+      await tester.tap(find.byKey(AppWidgetKeys.productTextEntrySubmit));
+      await ShoppingTest.waitFor(tester, find.text(question));
+      final asked =
+          apiPayload<List<dynamic>>(await api.get<Object?>('/products/$productId/questions'));
+      expect(asked.map((entry) => (entry as Map)['question']), contains(question));
+      await ShoppingTest.reveal(tester, find.text(question));
+      await ShoppingTest.screenshot(binding, 'product-question');
+      debugPrint('E2E: product question asked with the native keyboard and stored');
       await ShoppingTest.reveal(tester, add);
       await tester.tap(add);
       await ShoppingTest.waitFor(tester, find.text(text('Added to cart', 'เพิ่มลงตะกร้าแล้ว')));
@@ -471,6 +640,27 @@ void main() {
       final cart = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/cart'));
       expect(cart['items'], anyOf(isNull, isEmpty));
       await ShoppingTest.screenshot(binding, 'paid-order');
+
+      // The PDF receipt downloads over the device's network stack; only the
+      // native share sheet is replaced by the recording gateway.
+      final receipt = find.byKey(AppWidgetKeys.orderReceiptButton);
+      // The payment message sits over the bottom of the order until it times out.
+      await ShoppingTest.waitUntil(
+        tester,
+        () => find.byType(SnackBar).evaluate().isEmpty,
+        'payment message dismissal',
+      );
+      await ShoppingTest.reveal(tester, receipt);
+      await tester.tap(receipt);
+      await ShoppingTest.waitUntil(tester, () => receiptShare.files.isNotEmpty, 'receipt shared');
+      final shared = receiptShare.files.single;
+      expect(shared.name, 'receipt-$orderId.pdf');
+      expect(shared.mimeType, 'application/pdf');
+      expect(ascii.decode(shared.bytes.sublist(0, 5)), '%PDF-');
+      expect(shared.bytes.length, greaterThan(100000), reason: 'the Prompt fonts are embedded');
+      debugPrint(
+        'E2E: PDF receipt downloaded (${shared.bytes.length} bytes) and handed to sharing',
+      );
       debugPrint(
         'E2E: one paid order with shipping in the total, the chosen address snapshot, '
         'exact items, stock 1 and empty cart verified',
@@ -1008,4 +1198,21 @@ class DevicePhotoPicker extends ImagePickerPlatform {
     ImagePickerOptions options = const ImagePickerOptions(),
   }) async =>
       XFile(path, name: 'android-journey-photo.png', mimeType: 'image/png');
+}
+
+/// Records the files the app hands to the share sheet.
+class RecordingFileShare implements FileShareGateway {
+  final files = <({String name, String mimeType, Uint8List bytes})>[];
+
+  @override
+  Future<ShareResult> shareFile({
+    required String fileName,
+    required String mimeType,
+    required Uint8List bytes,
+    required Rect origin,
+    String? subject,
+  }) async {
+    files.add((name: fileName, mimeType: mimeType, bytes: bytes));
+    return const ShareResult('', ShareResultStatus.success);
+  }
 }

@@ -61,6 +61,7 @@ class HomeScreen extends ConsumerWidget {
               null => 0,
             },
             child: IconButton(
+              key: AppWidgetKeys.homeNotificationsButton,
               tooltip: context.l10n.notifications,
               icon: const Icon(Icons.notifications_none_rounded),
               onPressed: () => const NotificationsRoute().push<void>(context),

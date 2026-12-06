@@ -10,11 +10,29 @@ import 'package:ecommerce_frontend/features/growth/presentation/providers/growth
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class NotificationsScreen extends ConsumerWidget {
+/// The inbox. The list is kept for the session (the home bell counts from
+/// it), so opening the screen reloads it: notifications the server wrote
+/// meanwhile, such as back-in-stock alerts, show without pulling to refresh.
+class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Providers cannot change while the tree builds; reload after the first
+    // frame. The cached items stay visible while it loads.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) ref.invalidate(notificationsProvider);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final notifications = ref.watch(notificationsProvider);
     final submitting = ref.watch(
       growthMutationProvider.select(
