@@ -55,15 +55,13 @@ android {
     // literal to find the app before the first APK exists (clean CI checkouts).
     namespace = "com.example.ecommerce_frontend"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = "27.0.12077973"
+    // Flutter's default NDK, which plugins such as integration_test require;
+    // it moves with Flutter upgrades instead of drifting behind them.
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
     defaultConfig {
@@ -94,6 +92,13 @@ android {
             // release must provide android/key.properties.
             signingConfig = signingConfigs.findByName("release")
         }
+    }
+}
+
+// Kotlin 2.2 removed android { kotlinOptions { } }; the JVM target lives here.
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 

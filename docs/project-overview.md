@@ -202,7 +202,7 @@ Android release signing requires a private keystore supplied outside Git.
 | GoRouter / builder, locked | `17.4.0` / `4.3.1` |
 | Dio / secure storage / Stripe Flutter, locked | `5.9.2` / `9.2.4` / `13.1.0` |
 | Angular declaration / TypeScript declaration | `^22.2.4` / `~6.0.2` |
-| Android project AGP / Kotlin / Gradle / pinned NDK | `8.9.1` / `2.1.0` / `8.12` / `27.0.12077973` |
+| Android project AGP / Kotlin / Gradle / NDK | `8.11.1` / `2.2.20` / `8.14.3` / `flutter.ndkVersion` (`28.2.13676358` on Flutter 3.44.1) |
 
 These are repository/local observations, not claims about latest upstream releases.
 The Flutter dependency override for `source_helper: 1.3.13` is documented in
@@ -751,9 +751,13 @@ No application source change was required to pass the device test.
   Firebase reporting, and production deployment were not verified.
 - Monitoring configuration exists; live metrics/alerts/traces were not audited.
 - Vulnerability scans and the backend race/coverage CI variant were not run locally.
-- Android tooling emitted future-support warnings for Gradle/AGP/Kotlin and an
-  NDK mismatch warning: the integration-test plugin requests `28.2.13676358`.
-  The debug build passed; release/toolchain alignment remains a planned follow-up.
+- On 2026-12-06 Gradle 8.14.3, AGP 8.11.1, Kotlin 2.2.20 and the Flutter
+  default NDK cleared Flutter's version-floor and NDK-mismatch warnings (the
+  app's `kotlinOptions` moved to `kotlin { compilerOptions }`). Flutter still
+  warns that the app and four plugins (firebase_analytics,
+  firebase_performance, share_plus, stripe_android) apply the Kotlin Gradle
+  Plugin; moving to built-in Kotlin needs AGP 9 and plugin updates, a
+  separate follow-up.
 - CI definitions exist; no remote Actions run or push was performed in this work.
 - The frontend workflow now uses package-root `dart analyze` and configures both
   native auth and Thai shopping at 200% font scale. Running the updated workflow
