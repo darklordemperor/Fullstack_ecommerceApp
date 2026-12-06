@@ -58,8 +58,11 @@ Angular uses `features/{auth,admin,seller}/{domain,data-access,application,prese
 - Root `app.ts` composes feature surfaces; do not couple feature internals.
 - Run `npm run check:architecture` and keep colocated tests with source.
 
-Keep client capabilities explicit in documentation: Flutter admin currently has
-users/products/orders tabs; Angular owns the broader operations panels. Angular's
+Keep client capabilities explicit in documentation: Flutter admin has users,
+products, orders and the moderation tabs (support, refunds, questions, flash
+sales); Angular also owns monitoring, coupons, audit log, reservation issues
+and admin creation. Admin support/refund lists answer `data: {items, meta}`
+(read with `apiNestedPagedList`), unlike the other paged lists. Angular's
 seller UI exposes inventory movements, while Flutter owns seller product,
 fulfillment, analytics, coupon and storefront management. Public API catalog
 access does not make Flutter `/home` public: its anonymous route exceptions are

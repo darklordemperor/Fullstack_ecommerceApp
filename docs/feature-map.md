@@ -59,8 +59,8 @@ come from Flutter screens/repositories and Angular feature composition.
 | Shopping | Wishlist, back-in-stock alerts, flash sales (home rail, sale prices, countdown), recently viewed, cart, selected-line checkout/buy-now, address-book delivery selection, coupons, payment presentation | No customer shopping surface; sellers see restock demand |
 | Customer after-sales | Order history/detail, PDF receipts, checkout/reservation status, reviews, notifications, support and refund requests | Admin support/refund operations |
 | Seller management | Products, orders/fulfillment, analytics, stock ledger, coupons, customer questions inbox, flash sales, storefront editor | Seller stock ledger |
-| Admin moderation | Summary and three tabs: users, products, orders; ban/unban, seller approval and product deletion | Users, products, orders, plus operations panels |
-| Advanced administration | Not exposed by the Flutter admin repository | Reservation/payment operations, audit logs, campaign/redemption views, flash sales (status filter, audited cancel), support, refunds/recheck, manager-only admin creation |
+| Admin moderation | Summary and seven tabs: users, products, orders (ban/unban, seller approval, product deletion), support (reply, status, priority), refunds (approve/reject with note, provider recheck), questions (search, audited removal) and flash sales (status filter, audited cancel) | Users, products, orders, plus operations panels |
+| Advanced administration | Not in Flutter: monitoring summary, coupons, audit log, reservation issues, admin creation | Reservation/payment operations, audit logs, campaign/redemption views, flash sales (status filter, audited cancel), support, refunds/recheck, manager-only admin creation |
 | Language/settings | EN/TH, persisted theme/language; some copy still uses `tr(ref, en, th)` | Separate browser UI; do not assume Flutter localization coverage |
 
 Flutter's seller dashboard has seven tabs: products, orders, analytics, stock

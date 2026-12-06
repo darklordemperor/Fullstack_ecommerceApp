@@ -139,8 +139,8 @@ export const SCREENS = [
     actions: [{ scroll: 900 }] },
 
   // Flutter, admin.
-  ...['Users', 'Products', 'Orders'].map((tab, index) => ({
-    id: `f9${index}-admin-${tab.toLowerCase()}`, app: 'flutter', as: 'admin', section: ADMIN, title: `Admin — ${tab}`, route: '/admin',
+  ...['Users', 'Products', 'Orders', 'Support', 'Refunds', 'Questions', 'Flash sales'].map((tab, index) => ({
+    id: `f9${index}-admin-${tab.toLowerCase().replace(' ', '-')}`, app: 'flutter', as: 'admin', section: ADMIN, title: `Admin — ${tab}`, route: '/admin',
     path: () => '/admin', actions: [{ tab }],
   })),
 
