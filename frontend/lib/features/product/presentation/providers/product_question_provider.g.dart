@@ -32,7 +32,8 @@ final class ProductQuestionRepositoryProvider extends $FunctionalProvider<
 
   @$internal
   @override
-  $ProviderElement<ProductQuestionRepository> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<ProductQuestionRepository> $createElement(
+          $ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
@@ -49,7 +50,8 @@ final class ProductQuestionRepositoryProvider extends $FunctionalProvider<
   }
 }
 
-String _$productQuestionRepositoryHash() => r'a11248216aad611e99ccd0e4a50b6b924c80e144';
+String _$productQuestionRepositoryHash() =>
+    r'a11248216aad611e99ccd0e4a50b6b924c80e144';
 
 /// A product's public questions, a page at a time, newest first.
 
@@ -57,11 +59,12 @@ String _$productQuestionRepositoryHash() => r'a11248216aad611e99ccd0e4a50b6b924c
 final productQuestionsProvider = ProductQuestionsFamily._();
 
 /// A product's public questions, a page at a time, newest first.
-final class ProductQuestionsProvider
-    extends $AsyncNotifierProvider<ProductQuestions, PagedList<ProductQuestionModel>> {
+final class ProductQuestionsProvider extends $AsyncNotifierProvider<
+    ProductQuestions, PagedList<ProductQuestionModel>> {
   /// A product's public questions, a page at a time, newest first.
   ProductQuestionsProvider._(
-      {required ProductQuestionsFamily super.from, required String super.argument})
+      {required ProductQuestionsFamily super.from,
+      required String super.argument})
       : super(
           retry: null,
           name: r'productQuestionsProvider',
@@ -101,8 +104,12 @@ String _$productQuestionsHash() => r'd24e946fa0e3d2d8a6a488df62410373abe4ae66';
 
 final class ProductQuestionsFamily extends $Family
     with
-        $ClassFamilyOverride<ProductQuestions, AsyncValue<PagedList<ProductQuestionModel>>,
-            PagedList<ProductQuestionModel>, FutureOr<PagedList<ProductQuestionModel>>, String> {
+        $ClassFamilyOverride<
+            ProductQuestions,
+            AsyncValue<PagedList<ProductQuestionModel>>,
+            PagedList<ProductQuestionModel>,
+            FutureOr<PagedList<ProductQuestionModel>>,
+            String> {
   ProductQuestionsFamily._()
       : super(
           retry: null,
@@ -125,7 +132,8 @@ final class ProductQuestionsFamily extends $Family
 
 /// A product's public questions, a page at a time, newest first.
 
-abstract class _$ProductQuestions extends $AsyncNotifier<PagedList<ProductQuestionModel>> {
+abstract class _$ProductQuestions
+    extends $AsyncNotifier<PagedList<ProductQuestionModel>> {
   late final _$args = ref.$arg as String;
   String get productId => _$args;
 
@@ -135,10 +143,11 @@ abstract class _$ProductQuestions extends $AsyncNotifier<PagedList<ProductQuesti
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref
-        as $Ref<AsyncValue<PagedList<ProductQuestionModel>>, PagedList<ProductQuestionModel>>;
+    final ref = this.ref as $Ref<AsyncValue<PagedList<ProductQuestionModel>>,
+        PagedList<ProductQuestionModel>>;
     final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<PagedList<ProductQuestionModel>>, PagedList<ProductQuestionModel>>,
+        AnyNotifier<AsyncValue<PagedList<ProductQuestionModel>>,
+            PagedList<ProductQuestionModel>>,
         AsyncValue<PagedList<ProductQuestionModel>>,
         Object?,
         Object?>;
@@ -156,8 +165,8 @@ abstract class _$ProductQuestions extends $AsyncNotifier<PagedList<ProductQuesti
 final sellerQuestionsProvider = SellerQuestionsProvider._();
 
 /// Questions on the signed-in seller's products, unanswered first.
-final class SellerQuestionsProvider
-    extends $AsyncNotifierProvider<SellerQuestions, PagedList<ProductQuestionModel>> {
+final class SellerQuestionsProvider extends $AsyncNotifierProvider<
+    SellerQuestions, PagedList<ProductQuestionModel>> {
   /// Questions on the signed-in seller's products, unanswered first.
   SellerQuestionsProvider._()
       : super(
@@ -182,15 +191,17 @@ String _$sellerQuestionsHash() => r'bd321a563137aa75285867811e2d10d51527df96';
 
 /// Questions on the signed-in seller's products, unanswered first.
 
-abstract class _$SellerQuestions extends $AsyncNotifier<PagedList<ProductQuestionModel>> {
+abstract class _$SellerQuestions
+    extends $AsyncNotifier<PagedList<ProductQuestionModel>> {
   FutureOr<PagedList<ProductQuestionModel>> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref
-        as $Ref<AsyncValue<PagedList<ProductQuestionModel>>, PagedList<ProductQuestionModel>>;
+    final ref = this.ref as $Ref<AsyncValue<PagedList<ProductQuestionModel>>,
+        PagedList<ProductQuestionModel>>;
     final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<PagedList<ProductQuestionModel>>, PagedList<ProductQuestionModel>>,
+        AnyNotifier<AsyncValue<PagedList<ProductQuestionModel>>,
+            PagedList<ProductQuestionModel>>,
         AsyncValue<PagedList<ProductQuestionModel>>,
         Object?,
         Object?>;
@@ -201,8 +212,8 @@ abstract class _$SellerQuestions extends $AsyncNotifier<PagedList<ProductQuestio
 @ProviderFor(ProductQuestionMutation)
 final productQuestionMutationProvider = ProductQuestionMutationProvider._();
 
-final class ProductQuestionMutationProvider
-    extends $NotifierProvider<ProductQuestionMutation, ProductQuestionMutationState> {
+final class ProductQuestionMutationProvider extends $NotifierProvider<
+    ProductQuestionMutation, ProductQuestionMutationState> {
   ProductQuestionMutationProvider._()
       : super(
           from: null,
@@ -230,14 +241,17 @@ final class ProductQuestionMutationProvider
   }
 }
 
-String _$productQuestionMutationHash() => r'5937d56b8ad03e58b70cffe08b8817aedab24828';
+String _$productQuestionMutationHash() =>
+    r'5937d56b8ad03e58b70cffe08b8817aedab24828';
 
-abstract class _$ProductQuestionMutation extends $Notifier<ProductQuestionMutationState> {
+abstract class _$ProductQuestionMutation
+    extends $Notifier<ProductQuestionMutationState> {
   ProductQuestionMutationState build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<ProductQuestionMutationState, ProductQuestionMutationState>;
+    final ref = this.ref
+        as $Ref<ProductQuestionMutationState, ProductQuestionMutationState>;
     final element = ref.element as $ClassProviderElement<
         AnyNotifier<ProductQuestionMutationState, ProductQuestionMutationState>,
         ProductQuestionMutationState,

@@ -12,9 +12,10 @@ part of 'address_provider.dart';
 @ProviderFor(addressRepository)
 final addressRepositoryProvider = AddressRepositoryProvider._();
 
-final class AddressRepositoryProvider
-    extends $FunctionalProvider<AddressRepository, AddressRepository, AddressRepository>
-    with $Provider<AddressRepository> {
+final class AddressRepositoryProvider extends $FunctionalProvider<
+    AddressRepository,
+    AddressRepository,
+    AddressRepository> with $Provider<AddressRepository> {
   AddressRepositoryProvider._()
       : super(
           from: null,
@@ -31,7 +32,8 @@ final class AddressRepositoryProvider
 
   @$internal
   @override
-  $ProviderElement<AddressRepository> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<AddressRepository> $createElement(
+          $ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
@@ -60,7 +62,8 @@ final addressBookProvider = AddressBookProvider._();
 /// The signed-in customer's address book, default first. Mutations replace
 /// the state with the server's list so ordering and the single default always
 /// match the API. Errors are rethrown for the calling form or sheet to show.
-final class AddressBookProvider extends $AsyncNotifierProvider<AddressBook, List<AddressModel>> {
+final class AddressBookProvider
+    extends $AsyncNotifierProvider<AddressBook, List<AddressModel>> {
   /// The signed-in customer's address book, default first. Mutations replace
   /// the state with the server's list so ordering and the single default always
   /// match the API. Errors are rethrown for the calling form or sheet to show.
@@ -94,7 +97,8 @@ abstract class _$AddressBook extends $AsyncNotifier<List<AddressModel>> {
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<List<AddressModel>>, List<AddressModel>>;
+    final ref =
+        this.ref as $Ref<AsyncValue<List<AddressModel>>, List<AddressModel>>;
     final element = ref.element as $ClassProviderElement<
         AnyNotifier<AsyncValue<List<AddressModel>>, List<AddressModel>>,
         AsyncValue<List<AddressModel>>,
@@ -118,7 +122,8 @@ final class AddressByIdProvider
     with $Provider<AddressModel?> {
   /// One loaded entry by id, so widgets can take an id and rebuild only when
   /// that entry changes. Null while loading or after the entry was deleted.
-  AddressByIdProvider._({required AddressByIdFamily super.from, required String super.argument})
+  AddressByIdProvider._(
+      {required AddressByIdFamily super.from, required String super.argument})
       : super(
           retry: null,
           name: r'addressByIdProvider',
@@ -237,7 +242,8 @@ final class CheckoutAddressSelectionProvider
   }
 }
 
-String _$checkoutAddressSelectionHash() => r'337845ab092a4b04e02efb9f4fd1ab5b1da3ca11';
+String _$checkoutAddressSelectionHash() =>
+    r'337845ab092a4b04e02efb9f4fd1ab5b1da3ca11';
 
 /// The entry chosen on the checkout screen; null means "use the default".
 /// It lives only as long as the checkout screen watches it.
@@ -248,8 +254,8 @@ abstract class _$CheckoutAddressSelection extends $Notifier<String?> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<String?, String?>;
-    final element = ref.element
-        as $ClassProviderElement<AnyNotifier<String?, String?>, String?, Object?, Object?>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<String?, String?>, String?, Object?, Object?>;
     return element.handleCreate(ref, build);
   }
 }

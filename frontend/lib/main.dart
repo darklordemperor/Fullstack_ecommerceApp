@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:ecommerce_frontend/core/config/env_config.dart';
+import 'package:ecommerce_frontend/core/push/push_gateway.dart';
 import 'package:ecommerce_frontend/core/router/app_router.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
 import 'package:ecommerce_frontend/core/theme/app_theme.dart';
 import 'package:ecommerce_frontend/core/widget/environment_banner.dart';
+import 'package:ecommerce_frontend/features/push/presentation/widgets/push_bootstrap.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +19,7 @@ Future<void> main() async {
       WidgetsFlutterBinding.ensureInitialized();
       usePathUrlStrategy();
       await Crash.init();
+      await PushSetup.init();
       // Orientation is declared per device in Info.plist / AndroidManifest, not
       // locked here: a runtime portrait lock fights iPad multitasking.
       runApp(const ProviderScope(child: ShopApp()));
@@ -53,7 +56,7 @@ class ShopApp extends ConsumerWidget {
       routerConfig: router,
       builder: (context, child) => EnvironmentBanner(
         label: EnvConfig.bannerLabel,
-        child: child ?? const SizedBox(),
+        child: PushBootstrap(child: child ?? const SizedBox()),
       ),
     );
   }

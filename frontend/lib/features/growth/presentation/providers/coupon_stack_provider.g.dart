@@ -36,22 +36,25 @@ final class CouponStackProvider
   Override overrideWithValue(AsyncValue<CouponStackQuoteModel?> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<AsyncValue<CouponStackQuoteModel?>>(value),
+      providerOverride:
+          $SyncValueProvider<AsyncValue<CouponStackQuoteModel?>>(value),
     );
   }
 }
 
 String _$couponStackHash() => r'49e9a75dceb9dc511bce2431f3324c498eb47823';
 
-abstract class _$CouponStack extends $Notifier<AsyncValue<CouponStackQuoteModel?>> {
+abstract class _$CouponStack
+    extends $Notifier<AsyncValue<CouponStackQuoteModel?>> {
   AsyncValue<CouponStackQuoteModel?> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref =
-        this.ref as $Ref<AsyncValue<CouponStackQuoteModel?>, AsyncValue<CouponStackQuoteModel?>>;
+    final ref = this.ref as $Ref<AsyncValue<CouponStackQuoteModel?>,
+        AsyncValue<CouponStackQuoteModel?>>;
     final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<CouponStackQuoteModel?>, AsyncValue<CouponStackQuoteModel?>>,
+        AnyNotifier<AsyncValue<CouponStackQuoteModel?>,
+            AsyncValue<CouponStackQuoteModel?>>,
         AsyncValue<CouponStackQuoteModel?>,
         Object?,
         Object?>;

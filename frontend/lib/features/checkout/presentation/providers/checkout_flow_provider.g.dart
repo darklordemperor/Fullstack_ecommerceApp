@@ -12,7 +12,8 @@ part of 'checkout_flow_provider.dart';
 @ProviderFor(CheckoutFlow)
 final checkoutFlowProvider = CheckoutFlowProvider._();
 
-final class CheckoutFlowProvider extends $NotifierProvider<CheckoutFlow, CheckoutFlowState> {
+final class CheckoutFlowProvider
+    extends $NotifierProvider<CheckoutFlow, CheckoutFlowState> {
   CheckoutFlowProvider._()
       : super(
           from: null,
@@ -49,7 +50,10 @@ abstract class _$CheckoutFlow extends $Notifier<CheckoutFlowState> {
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<CheckoutFlowState, CheckoutFlowState>;
     final element = ref.element as $ClassProviderElement<
-        AnyNotifier<CheckoutFlowState, CheckoutFlowState>, CheckoutFlowState, Object?, Object?>;
+        AnyNotifier<CheckoutFlowState, CheckoutFlowState>,
+        CheckoutFlowState,
+        Object?,
+        Object?>;
     return element.handleCreate(ref, build);
   }
 }

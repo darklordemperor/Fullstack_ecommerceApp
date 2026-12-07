@@ -12,6 +12,7 @@ import 'package:ecommerce_frontend/features/auth/data/repositories/auth_reposito
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/auth/domain/repositories/auth_repository.dart';
 import 'package:ecommerce_frontend/features/auth/domain/usecases/auth_usecases.dart';
+import 'package:ecommerce_frontend/features/push/presentation/providers/push_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'auth_provider.g.dart';
@@ -264,6 +265,8 @@ class Auth extends _$Auth {
   }
 
   Future<void> logout({String? message}) async {
+    await ref.read(pushLifecycleProvider.notifier).unregisterCurrentDevice();
+    if (!ref.mounted) return;
     final refreshToken = await _tokens.readRefreshToken();
     if (refreshToken != null && refreshToken.isNotEmpty) {
       try {

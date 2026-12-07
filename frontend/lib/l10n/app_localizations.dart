@@ -3584,6 +3584,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Promotion ({code})'**
   String promotionWithCode(String code);
+
+  /// No description provided for @pushSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Push notification preferences'**
+  String get pushSettingsTitle;
+
+  /// No description provided for @pushSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which alerts reach this device. Your in-app inbox always receives every update.'**
+  String get pushSettingsSubtitle;
+
+  /// No description provided for @pushSettingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification preferences saved.'**
+  String get pushSettingsSaved;
+
+  /// No description provided for @pushSettingsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load notification preferences.'**
+  String get pushSettingsLoadFailed;
+
+  /// No description provided for @pushCategoryOrdersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders, refunds & support'**
+  String get pushCategoryOrdersTitle;
+
+  /// No description provided for @pushCategoryOrdersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment confirmations, shipping updates, refund decisions and support replies.'**
+  String get pushCategoryOrdersBody;
+
+  /// No description provided for @pushCategoryStockAlertsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Back-in-stock alerts'**
+  String get pushCategoryStockAlertsTitle;
+
+  /// No description provided for @pushCategoryStockAlertsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When a sold-out product you subscribed to is available again.'**
+  String get pushCategoryStockAlertsBody;
+
+  /// No description provided for @pushCategoryQuestionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Product questions & answers'**
+  String get pushCategoryQuestionsTitle;
+
+  /// No description provided for @pushCategoryQuestionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers to your questions and new customer questions for sellers.'**
+  String get pushCategoryQuestionsBody;
+
+  /// No description provided for @pushCategoryShopsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Followed shops'**
+  String get pushCategoryShopsTitle;
+
+  /// No description provided for @pushCategoryShopsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New products, vouchers and rewards from shops you follow.'**
+  String get pushCategoryShopsBody;
+
+  /// No description provided for @pushOpenAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get pushOpenAction;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

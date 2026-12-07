@@ -19,7 +19,8 @@ final dioProvider = DioProvider._();
 /// constructors, so the network layer can be mocked in tests and swapped per
 /// environment.
 
-final class DioProvider extends $FunctionalProvider<Dio, Dio, Dio> with $Provider<Dio> {
+final class DioProvider extends $FunctionalProvider<Dio, Dio, Dio>
+    with $Provider<Dio> {
   /// Shared HTTP client. Repositories receive this instance through their
   /// constructors, so the network layer can be mocked in tests and swapped per
   /// environment.
@@ -39,7 +40,8 @@ final class DioProvider extends $FunctionalProvider<Dio, Dio, Dio> with $Provide
 
   @$internal
   @override
-  $ProviderElement<Dio> $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
+  $ProviderElement<Dio> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
 
   @override
   Dio create(Ref ref) {

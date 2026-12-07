@@ -2050,4 +2050,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String promotionWithCode(String code) {
     return 'Promotion ($code)';
   }
+
+  @override
+  String get pushSettingsTitle => 'Push notification preferences';
+
+  @override
+  String get pushSettingsSubtitle =>
+      'Choose which alerts reach this device. Your in-app inbox always receives every update.';
+
+  @override
+  String get pushSettingsSaved => 'Notification preferences saved.';
+
+  @override
+  String get pushSettingsLoadFailed => 'Could not load notification preferences.';
+
+  @override
+  String get pushCategoryOrdersTitle => 'Orders, refunds & support';
+
+  @override
+  String get pushCategoryOrdersBody =>
+      'Payment confirmations, shipping updates, refund decisions and support replies.';
+
+  @override
+  String get pushCategoryStockAlertsTitle => 'Back-in-stock alerts';
+
+  @override
+  String get pushCategoryStockAlertsBody =>
+      'When a sold-out product you subscribed to is available again.';
+
+  @override
+  String get pushCategoryQuestionsTitle => 'Product questions & answers';
+
+  @override
+  String get pushCategoryQuestionsBody =>
+      'Answers to your questions and new customer questions for sellers.';
+
+  @override
+  String get pushCategoryShopsTitle => 'Followed shops';
+
+  @override
+  String get pushCategoryShopsBody => 'New products, vouchers and rewards from shops you follow.';
+
+  @override
+  String get pushOpenAction => 'Open';
 }

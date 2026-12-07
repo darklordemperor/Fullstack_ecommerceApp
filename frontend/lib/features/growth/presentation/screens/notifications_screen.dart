@@ -4,9 +4,11 @@ import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
+import 'package:ecommerce_frontend/features/push/presentation/widgets/push_preferences_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,6 +23,8 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 }
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
+  bool _showPushSettings = false;
+
   @override
   void initState() {
     super.initState();
@@ -33,6 +37,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final notifications = ref.watch(notificationsProvider);
     final submitting = ref.watch(
       growthMutationProvider.select(
@@ -43,13 +48,16 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: Text(context.l10n.notifications),
+        title: Text(l10n.notifications, overflow: TextOverflow.ellipsis),
         actions: [
-          TextButton(
-            onPressed: submitting || (notifications.value?.unreadCount ?? 0) == 0
-                ? null
-                : () => ref.read(growthMutationProvider.notifier).markAllNotificationsRead(),
-            child: Text(context.l10n.readAll),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 160),
+            child: TextButton(
+              onPressed: submitting || (notifications.value?.unreadCount ?? 0) == 0
+                  ? null
+                  : () => ref.read(growthMutationProvider.notifier).markAllNotificationsRead(),
+              child: Text(l10n.readAll, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
           ),
         ],
       ),
@@ -58,50 +66,110 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           onRefresh: () => ref.refresh(notificationsProvider.future),
           child: notifications.when(
             loading: () => const AppSkeletonList(),
-            error: (error, _) => AppErrorState(
-              message: friendlyError(error),
-              onRetry: () => ref.invalidate(notificationsProvider),
+            error: (error, _) => ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                PushSettingsToggleHeader(
+                  expanded: _showPushSettings,
+                  onToggle: () => setState(() => _showPushSettings = !_showPushSettings),
+                ),
+                const SizedBox(height: 16),
+                AppErrorState(
+                  message: friendlyError(error),
+                  onRetry: () => ref.invalidate(notificationsProvider),
+                ),
+              ],
             ),
             data: (page) {
               if (page.items.isEmpty) {
                 return ListView(
+                  padding: const EdgeInsets.all(16),
                   children: [
-                    SizedBox(height: MediaQuery.sizeOf(context).height * .18),
+                    PushSettingsToggleHeader(
+                      expanded: _showPushSettings,
+                      onToggle: () => setState(() => _showPushSettings = !_showPushSettings),
+                    ),
+                    SizedBox(height: MediaQuery.sizeOf(context).height * .12),
                     AppEmptyState(
                       icon: Icons.notifications_none_rounded,
-                      title: context.l10n.noNotifications,
-                      message: context.l10n.paymentAndShippingUpdatesWillAppear,
+                      title: l10n.noNotifications,
+                      message: l10n.paymentAndShippingUpdatesWillAppear,
                     ),
                   ],
                 );
               }
               return ListView.separated(
                 padding: const EdgeInsets.all(16),
-                itemCount: page.items.length,
+                itemCount: page.items.length + 1,
                 separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (_, index) => NotificationTile(
-                  title: page.items[index].title,
-                  body: page.items[index].body,
-                  type: page.items[index].type,
-                  unread: page.items[index].isUnread,
-                  disabled: submitting,
-                  onTap: () {
-                    final item = page.items[index];
-                    if (item.isUnread) {
-                      unawaited(
-                        ref.read(growthMutationProvider.notifier).markNotificationRead(item.id),
-                      );
-                    }
-                    if (item.productIdToOpen case final productId?) {
-                      unawaited(ProductDetailRoute(id: productId).push<void>(context));
-                    }
-                  },
-                ),
+                itemBuilder: (_, index) {
+                  if (index == 0) {
+                    return PushSettingsToggleHeader(
+                      expanded: _showPushSettings,
+                      onToggle: () => setState(() => _showPushSettings = !_showPushSettings),
+                    );
+                  }
+                  final item = page.items[index - 1];
+                  return NotificationTile(
+                    title: item.title,
+                    body: item.body,
+                    type: item.type,
+                    unread: item.isUnread,
+                    disabled: submitting,
+                    onTap: () {
+                      if (item.isUnread) {
+                        unawaited(
+                          ref.read(growthMutationProvider.notifier).markNotificationRead(item.id),
+                        );
+                      }
+                      if (item.productIdToOpen case final productId?) {
+                        unawaited(ProductDetailRoute(id: productId).push<void>(context));
+                      }
+                    },
+                  );
+                },
               );
             },
           ),
         ),
       ),
+    );
+  }
+}
+
+@visibleForTesting
+class PushSettingsToggleHeader extends StatelessWidget {
+  const PushSettingsToggleHeader({
+    super.key,
+    required this.expanded,
+    required this.onToggle,
+  });
+
+  final bool expanded;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        OutlinedButton(
+          key: AppWidgetKeys.notificationsPushSettingsButton,
+          onPressed: onToggle,
+          child: Row(
+            children: [
+              Icon(expanded ? Icons.expand_less_rounded : Icons.tune_rounded),
+              const SizedBox(width: 8),
+              Expanded(child: Text(l10n.pushSettingsTitle)),
+            ],
+          ),
+        ),
+        if (expanded) ...[
+          const SizedBox(height: 12),
+          const PushPreferencesCard(),
+        ],
+      ],
     );
   }
 }

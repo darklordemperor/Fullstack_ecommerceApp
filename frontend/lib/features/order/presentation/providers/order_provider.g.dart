@@ -12,9 +12,8 @@ part of 'order_provider.dart';
 @ProviderFor(orderRepository)
 final orderRepositoryProvider = OrderRepositoryProvider._();
 
-final class OrderRepositoryProvider
-    extends $FunctionalProvider<OrderRepository, OrderRepository, OrderRepository>
-    with $Provider<OrderRepository> {
+final class OrderRepositoryProvider extends $FunctionalProvider<OrderRepository,
+    OrderRepository, OrderRepository> with $Provider<OrderRepository> {
   OrderRepositoryProvider._()
       : super(
           from: null,
@@ -95,7 +94,8 @@ abstract class _$CustomerOrders extends $AsyncNotifier<PagedList<OrderModel>> {
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>;
+    final ref = this.ref
+        as $Ref<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>;
     final element = ref.element as $ClassProviderElement<
         AnyNotifier<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>,
         AsyncValue<PagedList<OrderModel>>,
@@ -108,8 +108,10 @@ abstract class _$CustomerOrders extends $AsyncNotifier<PagedList<OrderModel>> {
 @ProviderFor(CustomerOrder)
 final customerOrderProvider = CustomerOrderFamily._();
 
-final class CustomerOrderProvider extends $AsyncNotifierProvider<CustomerOrder, OrderModel> {
-  CustomerOrderProvider._({required CustomerOrderFamily super.from, required String super.argument})
+final class CustomerOrderProvider
+    extends $AsyncNotifierProvider<CustomerOrder, OrderModel> {
+  CustomerOrderProvider._(
+      {required CustomerOrderFamily super.from, required String super.argument})
       : super(
           retry: null,
           name: r'customerOrderProvider',
@@ -179,7 +181,10 @@ abstract class _$CustomerOrder extends $AsyncNotifier<OrderModel> {
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<OrderModel>, OrderModel>;
     final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<OrderModel>, OrderModel>, AsyncValue<OrderModel>, Object?, Object?>;
+        AnyNotifier<AsyncValue<OrderModel>, OrderModel>,
+        AsyncValue<OrderModel>,
+        Object?,
+        Object?>;
     return element.handleCreate(
         ref,
         () => build(
@@ -195,9 +200,12 @@ final class CustomerCheckoutStatusProvider extends $FunctionalProvider<
         AsyncValue<CheckoutInventoryStatus>,
         CheckoutInventoryStatus,
         FutureOr<CheckoutInventoryStatus>>
-    with $FutureModifier<CheckoutInventoryStatus>, $FutureProvider<CheckoutInventoryStatus> {
+    with
+        $FutureModifier<CheckoutInventoryStatus>,
+        $FutureProvider<CheckoutInventoryStatus> {
   CustomerCheckoutStatusProvider._(
-      {required CustomerCheckoutStatusFamily super.from, required String super.argument})
+      {required CustomerCheckoutStatusFamily super.from,
+      required String super.argument})
       : super(
           retry: null,
           name: r'customerCheckoutStatusProvider',
@@ -218,7 +226,8 @@ final class CustomerCheckoutStatusProvider extends $FunctionalProvider<
 
   @$internal
   @override
-  $FutureProviderElement<CheckoutInventoryStatus> $createElement($ProviderPointer pointer) =>
+  $FutureProviderElement<CheckoutInventoryStatus> $createElement(
+          $ProviderPointer pointer) =>
       $FutureProviderElement(pointer);
 
   @override
@@ -232,7 +241,8 @@ final class CustomerCheckoutStatusProvider extends $FunctionalProvider<
 
   @override
   bool operator ==(Object other) {
-    return other is CustomerCheckoutStatusProvider && other.argument == argument;
+    return other is CustomerCheckoutStatusProvider &&
+        other.argument == argument;
   }
 
   @override
@@ -241,7 +251,8 @@ final class CustomerCheckoutStatusProvider extends $FunctionalProvider<
   }
 }
 
-String _$customerCheckoutStatusHash() => r'bbe1e81ced75c8819a346626a61abf8fd83b99ce';
+String _$customerCheckoutStatusHash() =>
+    r'bbe1e81ced75c8819a346626a61abf8fd83b99ce';
 
 final class CustomerCheckoutStatusFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<CheckoutInventoryStatus>, String> {
@@ -279,7 +290,8 @@ final class UnpaidOrderActionsProvider
   /// checkout that created it. The running action disables both buttons;
   /// failures are rethrown for the screen to explain.
   UnpaidOrderActionsProvider._(
-      {required UnpaidOrderActionsFamily super.from, required String super.argument})
+      {required UnpaidOrderActionsFamily super.from,
+      required String super.argument})
       : super(
           retry: null,
           name: r'unpaidOrderActionsProvider',
@@ -321,7 +333,8 @@ final class UnpaidOrderActionsProvider
   }
 }
 
-String _$unpaidOrderActionsHash() => r'f19a10ea694973833e426ba065102d625a59e4b4';
+String _$unpaidOrderActionsHash() =>
+    r'f19a10ea694973833e426ba065102d625a59e4b4';
 
 /// Pay-again and cancel for one unpaid order. Both act on every order of the
 /// checkout that created it. The running action disables both buttons;
@@ -329,8 +342,8 @@ String _$unpaidOrderActionsHash() => r'f19a10ea694973833e426ba065102d625a59e4b4'
 
 final class UnpaidOrderActionsFamily extends $Family
     with
-        $ClassFamilyOverride<UnpaidOrderActions, UnpaidOrderAction?, UnpaidOrderAction?,
-            UnpaidOrderAction?, String> {
+        $ClassFamilyOverride<UnpaidOrderActions, UnpaidOrderAction?,
+            UnpaidOrderAction?, UnpaidOrderAction?, String> {
   UnpaidOrderActionsFamily._()
       : super(
           retry: null,
@@ -369,7 +382,10 @@ abstract class _$UnpaidOrderActions extends $Notifier<UnpaidOrderAction?> {
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<UnpaidOrderAction?, UnpaidOrderAction?>;
     final element = ref.element as $ClassProviderElement<
-        AnyNotifier<UnpaidOrderAction?, UnpaidOrderAction?>, UnpaidOrderAction?, Object?, Object?>;
+        AnyNotifier<UnpaidOrderAction?, UnpaidOrderAction?>,
+        UnpaidOrderAction?,
+        Object?,
+        Object?>;
     return element.handleCreate(
         ref,
         () => build(
@@ -394,7 +410,8 @@ final class OrderReceiptDownloaderProvider
   /// the customer saves or sends it. The state is loading while it runs and
   /// holds the last error.
   OrderReceiptDownloaderProvider._(
-      {required OrderReceiptDownloaderFamily super.from, required String super.argument})
+      {required OrderReceiptDownloaderFamily super.from,
+      required String super.argument})
       : super(
           retry: null,
           name: r'orderReceiptDownloaderProvider',
@@ -419,7 +436,8 @@ final class OrderReceiptDownloaderProvider
 
   @override
   bool operator ==(Object other) {
-    return other is OrderReceiptDownloaderProvider && other.argument == argument;
+    return other is OrderReceiptDownloaderProvider &&
+        other.argument == argument;
   }
 
   @override
@@ -428,7 +446,8 @@ final class OrderReceiptDownloaderProvider
   }
 }
 
-String _$orderReceiptDownloaderHash() => r'c4ced8343219a52c088f10a07ed2a83d7930092c';
+String _$orderReceiptDownloaderHash() =>
+    r'c4ced8343219a52c088f10a07ed2a83d7930092c';
 
 /// Downloads an order's PDF receipt and hands it to the share sheet, where
 /// the customer saves or sends it. The state is loading while it runs and
@@ -436,8 +455,8 @@ String _$orderReceiptDownloaderHash() => r'c4ced8343219a52c088f10a07ed2a83d79300
 
 final class OrderReceiptDownloaderFamily extends $Family
     with
-        $ClassFamilyOverride<OrderReceiptDownloader, AsyncValue<void>, void, FutureOr<void>,
-            String> {
+        $ClassFamilyOverride<OrderReceiptDownloader, AsyncValue<void>, void,
+            FutureOr<void>, String> {
   OrderReceiptDownloaderFamily._()
       : super(
           retry: null,
@@ -475,8 +494,11 @@ abstract class _$OrderReceiptDownloader extends $AsyncNotifier<void> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<void>, void>;
-    final element = ref.element as $ClassProviderElement<AnyNotifier<AsyncValue<void>, void>,
-        AsyncValue<void>, Object?, Object?>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<void>, void>,
+        AsyncValue<void>,
+        Object?,
+        Object?>;
     return element.handleCreate(
         ref,
         () => build(

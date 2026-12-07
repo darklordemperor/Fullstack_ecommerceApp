@@ -53,9 +53,10 @@ String _$cartRepositoryHash() => r'cf9b1b7d5b847927a74b29e49b680c2484b790d8';
 @ProviderFor(paymentPresenter)
 final paymentPresenterProvider = PaymentPresenterProvider._();
 
-final class PaymentPresenterProvider
-    extends $FunctionalProvider<PaymentPresenter, PaymentPresenter, PaymentPresenter>
-    with $Provider<PaymentPresenter> {
+final class PaymentPresenterProvider extends $FunctionalProvider<
+    PaymentPresenter,
+    PaymentPresenter,
+    PaymentPresenter> with $Provider<PaymentPresenter> {
   PaymentPresenterProvider._()
       : super(
           from: null,
@@ -149,7 +150,10 @@ abstract class _$Cart extends $AsyncNotifier<CartModel> {
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<CartModel>, CartModel>;
     final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<CartModel>, CartModel>, AsyncValue<CartModel>, Object?, Object?>;
+        AnyNotifier<AsyncValue<CartModel>, CartModel>,
+        AsyncValue<CartModel>,
+        Object?,
+        Object?>;
     return element.handleCreate(ref, build);
   }
 }

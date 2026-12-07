@@ -12,8 +12,8 @@ part of 'seller_product_mutation_provider.dart';
 @ProviderFor(SellerProductMutation)
 final sellerProductMutationProvider = SellerProductMutationProvider._();
 
-final class SellerProductMutationProvider
-    extends $NotifierProvider<SellerProductMutation, SellerProductMutationState> {
+final class SellerProductMutationProvider extends $NotifierProvider<
+    SellerProductMutation, SellerProductMutationState> {
   SellerProductMutationProvider._()
       : super(
           from: null,
@@ -41,14 +41,17 @@ final class SellerProductMutationProvider
   }
 }
 
-String _$sellerProductMutationHash() => r'2bb5c88f22a6dde23275df1e4e3a74dc746fef7b';
+String _$sellerProductMutationHash() =>
+    r'2bb5c88f22a6dde23275df1e4e3a74dc746fef7b';
 
-abstract class _$SellerProductMutation extends $Notifier<SellerProductMutationState> {
+abstract class _$SellerProductMutation
+    extends $Notifier<SellerProductMutationState> {
   SellerProductMutationState build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<SellerProductMutationState, SellerProductMutationState>;
+    final ref = this.ref
+        as $Ref<SellerProductMutationState, SellerProductMutationState>;
     final element = ref.element as $ClassProviderElement<
         AnyNotifier<SellerProductMutationState, SellerProductMutationState>,
         SellerProductMutationState,

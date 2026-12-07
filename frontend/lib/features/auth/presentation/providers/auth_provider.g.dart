@@ -91,7 +91,7 @@ final class AuthProvider extends $NotifierProvider<Auth, AuthState> {
   }
 }
 
-String _$authHash() => r'4333ee87e3bf4fb8b87eb63647f100f9879e7e28';
+String _$authHash() => r'7e75c54c3a683ea91da08ac0bd54f4749f7e9712';
 
 abstract class _$Auth extends $Notifier<AuthState> {
   AuthState build();
@@ -99,8 +99,8 @@ abstract class _$Auth extends $Notifier<AuthState> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AuthState, AuthState>;
-    final element = ref.element
-        as $ClassProviderElement<AnyNotifier<AuthState, AuthState>, AuthState, Object?, Object?>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AuthState, AuthState>, AuthState, Object?, Object?>;
     return element.handleCreate(ref, build);
   }
 }

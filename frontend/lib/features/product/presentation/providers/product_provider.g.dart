@@ -12,9 +12,10 @@ part of 'product_provider.dart';
 @ProviderFor(productRepository)
 final productRepositoryProvider = ProductRepositoryProvider._();
 
-final class ProductRepositoryProvider
-    extends $FunctionalProvider<ProductRepository, ProductRepository, ProductRepository>
-    with $Provider<ProductRepository> {
+final class ProductRepositoryProvider extends $FunctionalProvider<
+    ProductRepository,
+    ProductRepository,
+    ProductRepository> with $Provider<ProductRepository> {
   ProductRepositoryProvider._()
       : super(
           from: null,
@@ -31,7 +32,8 @@ final class ProductRepositoryProvider
 
   @$internal
   @override
-  $ProviderElement<ProductRepository> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<ProductRepository> $createElement(
+          $ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
@@ -89,8 +91,8 @@ abstract class _$Category extends $Notifier<String> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<String, String>;
-    final element =
-        ref.element as $ClassProviderElement<AnyNotifier<String, String>, String, Object?, Object?>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<String, String>, String, Object?, Object?>;
     return element.handleCreate(ref, build);
   }
 }
@@ -134,8 +136,8 @@ abstract class _$Search extends $Notifier<String> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<String, String>;
-    final element =
-        ref.element as $ClassProviderElement<AnyNotifier<String, String>, String, Object?, Object?>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<String, String>, String, Object?, Object?>;
     return element.handleCreate(ref, build);
   }
 }
@@ -179,8 +181,8 @@ abstract class _$ProductSort extends $Notifier<String> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<String, String>;
-    final element =
-        ref.element as $ClassProviderElement<AnyNotifier<String, String>, String, Object?, Object?>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<String, String>, String, Object?, Object?>;
     return element.handleCreate(ref, build);
   }
 }
@@ -188,7 +190,8 @@ abstract class _$ProductSort extends $Notifier<String> {
 @ProviderFor(ProductMinPrice)
 final productMinPriceProvider = ProductMinPriceProvider._();
 
-final class ProductMinPriceProvider extends $NotifierProvider<ProductMinPrice, double?> {
+final class ProductMinPriceProvider
+    extends $NotifierProvider<ProductMinPrice, double?> {
   ProductMinPriceProvider._()
       : super(
           from: null,
@@ -224,8 +227,8 @@ abstract class _$ProductMinPrice extends $Notifier<double?> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<double?, double?>;
-    final element = ref.element
-        as $ClassProviderElement<AnyNotifier<double?, double?>, double?, Object?, Object?>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<double?, double?>, double?, Object?, Object?>;
     return element.handleCreate(ref, build);
   }
 }
@@ -233,7 +236,8 @@ abstract class _$ProductMinPrice extends $Notifier<double?> {
 @ProviderFor(ProductMaxPrice)
 final productMaxPriceProvider = ProductMaxPriceProvider._();
 
-final class ProductMaxPriceProvider extends $NotifierProvider<ProductMaxPrice, double?> {
+final class ProductMaxPriceProvider
+    extends $NotifierProvider<ProductMaxPrice, double?> {
   ProductMaxPriceProvider._()
       : super(
           from: null,
@@ -269,8 +273,8 @@ abstract class _$ProductMaxPrice extends $Notifier<double?> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<double?, double?>;
-    final element = ref.element
-        as $ClassProviderElement<AnyNotifier<double?, double?>, double?, Object?, Object?>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<double?, double?>, double?, Object?, Object?>;
     return element.handleCreate(ref, build);
   }
 }
@@ -314,8 +318,8 @@ abstract class _$ProductPage extends $Notifier<int> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<int, int>;
-    final element =
-        ref.element as $ClassProviderElement<AnyNotifier<int, int>, int, Object?, Object?>;
+    final element = ref.element
+        as $ClassProviderElement<AnyNotifier<int, int>, int, Object?, Object?>;
     return element.handleCreate(ref, build);
   }
 }
@@ -323,8 +327,10 @@ abstract class _$ProductPage extends $Notifier<int> {
 @ProviderFor(products)
 final productsProvider = ProductsProvider._();
 
-final class ProductsProvider extends $FunctionalProvider<AsyncValue<ProductPageModel>,
-        ProductPageModel, FutureOr<ProductPageModel>>
+final class ProductsProvider extends $FunctionalProvider<
+        AsyncValue<ProductPageModel>,
+        ProductPageModel,
+        FutureOr<ProductPageModel>>
     with $FutureModifier<ProductPageModel>, $FutureProvider<ProductPageModel> {
   ProductsProvider._()
       : super(
@@ -342,7 +348,8 @@ final class ProductsProvider extends $FunctionalProvider<AsyncValue<ProductPageM
 
   @$internal
   @override
-  $FutureProviderElement<ProductPageModel> $createElement($ProviderPointer pointer) =>
+  $FutureProviderElement<ProductPageModel> $createElement(
+          $ProviderPointer pointer) =>
       $FutureProviderElement(pointer);
 
   @override
@@ -356,10 +363,11 @@ String _$productsHash() => r'279867a3715a5f0c25d11b84d70a05e18706ca5b';
 @ProviderFor(productDetail)
 final productDetailProvider = ProductDetailFamily._();
 
-final class ProductDetailProvider
-    extends $FunctionalProvider<AsyncValue<ProductModel>, ProductModel, FutureOr<ProductModel>>
+final class ProductDetailProvider extends $FunctionalProvider<
+        AsyncValue<ProductModel>, ProductModel, FutureOr<ProductModel>>
     with $FutureModifier<ProductModel>, $FutureProvider<ProductModel> {
-  ProductDetailProvider._({required ProductDetailFamily super.from, required String super.argument})
+  ProductDetailProvider._(
+      {required ProductDetailFamily super.from, required String super.argument})
       : super(
           retry: null,
           name: r'productDetailProvider',
@@ -380,7 +388,8 @@ final class ProductDetailProvider
 
   @$internal
   @override
-  $FutureProviderElement<ProductModel> $createElement($ProviderPointer pointer) =>
+  $FutureProviderElement<ProductModel> $createElement(
+          $ProviderPointer pointer) =>
       $FutureProviderElement(pointer);
 
   @override

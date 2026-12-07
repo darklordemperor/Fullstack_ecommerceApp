@@ -33,14 +33,17 @@ final class SellerProfileEditorProvider
   SellerProfileEditor create() => SellerProfileEditor();
 }
 
-String _$sellerProfileEditorHash() => r'eac20c3ad9eb18c063133cb613901fa9c8d85579';
+String _$sellerProfileEditorHash() =>
+    r'eac20c3ad9eb18c063133cb613901fa9c8d85579';
 
-abstract class _$SellerProfileEditor extends $AsyncNotifier<SellerProfileModel> {
+abstract class _$SellerProfileEditor
+    extends $AsyncNotifier<SellerProfileModel> {
   FutureOr<SellerProfileModel> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<SellerProfileModel>, SellerProfileModel>;
+    final ref =
+        this.ref as $Ref<AsyncValue<SellerProfileModel>, SellerProfileModel>;
     final element = ref.element as $ClassProviderElement<
         AnyNotifier<AsyncValue<SellerProfileModel>, SellerProfileModel>,
         AsyncValue<SellerProfileModel>,

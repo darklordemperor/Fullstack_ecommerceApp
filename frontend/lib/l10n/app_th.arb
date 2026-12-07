@@ -581,5 +581,18 @@
   "topProducts": "สินค้าขายดี",
   "dailyPerformance": "ผลงานรายวัน",
   "promotionDiscount": "ส่วนลดโปรโมชัน",
-  "promotionWithCode": "โปรโมชัน ({code})"
+  "promotionWithCode": "โปรโมชัน ({code})",
+  "pushSettingsTitle": "ตั้งค่าการแจ้งเตือนพุช",
+  "pushSettingsSubtitle": "เลือกประเภทการแจ้งเตือนที่ต้องการให้ส่งถึงอุปกรณ์นี้ กล่องข้อความในแอปจะรับทุกอัปเดตเสมอ",
+  "pushSettingsSaved": "บันทึกการตั้งค่าการแจ้งเตือนแล้ว",
+  "pushSettingsLoadFailed": "โหลดการตั้งค่าการแจ้งเตือนไม่สำเร็จ",
+  "pushCategoryOrdersTitle": "คำสั่งซื้อ การคืนเงิน และฝ่ายบริการลูกค้า",
+  "pushCategoryOrdersBody": "ยืนยันการชำระเงิน อัปเดตการจัดส่ง ผลการคืนเงิน และข้อความจากฝ่ายบริการลูกค้า",
+  "pushCategoryStockAlertsTitle": "แจ้งเตือนสินค้ากลับมามีสต็อก",
+  "pushCategoryStockAlertsBody": "เมื่อสินค้าที่หมดสต็อกที่คุณกดแจ้งเตือนกลับมามีสินค้าอีกครั้ง",
+  "pushCategoryQuestionsTitle": "คำถามและคำตอบสินค้า",
+  "pushCategoryQuestionsBody": "คำตอบสำหรับคำถามของคุณ และคำถามใหม่จากลูกค้าสำหรับผู้ขาย",
+  "pushCategoryShopsTitle": "ร้านค้าที่ติดตาม",
+  "pushCategoryShopsBody": "สินค้าใหม่ คูปอง และรางวัลจากร้านค้าที่คุณติดตาม",
+  "pushOpenAction": "เปิดดู"
 }

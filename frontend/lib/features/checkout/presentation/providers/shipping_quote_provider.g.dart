@@ -12,9 +12,10 @@ part of 'shipping_quote_provider.dart';
 @ProviderFor(shippingRepository)
 final shippingRepositoryProvider = ShippingRepositoryProvider._();
 
-final class ShippingRepositoryProvider
-    extends $FunctionalProvider<ShippingRepository, ShippingRepository, ShippingRepository>
-    with $Provider<ShippingRepository> {
+final class ShippingRepositoryProvider extends $FunctionalProvider<
+    ShippingRepository,
+    ShippingRepository,
+    ShippingRepository> with $Provider<ShippingRepository> {
   ShippingRepositoryProvider._()
       : super(
           from: null,
@@ -31,7 +32,8 @@ final class ShippingRepositoryProvider
 
   @$internal
   @override
-  $ProviderElement<ShippingRepository> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<ShippingRepository> $createElement(
+          $ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
@@ -48,7 +50,8 @@ final class ShippingRepositoryProvider
   }
 }
 
-String _$shippingRepositoryHash() => r'0df95c04dc08509fdfb8215c6fa250083ef13668';
+String _$shippingRepositoryHash() =>
+    r'0df95c04dc08509fdfb8215c6fa250083ef13668';
 
 /// The delivery charges of the lines encoded in [linesKey] (see
 /// [shippingQuoteKey]). An empty selection ships nothing.
@@ -59,12 +62,13 @@ final shippingQuoteProvider = ShippingQuoteFamily._();
 /// The delivery charges of the lines encoded in [linesKey] (see
 /// [shippingQuoteKey]). An empty selection ships nothing.
 
-final class ShippingQuoteProvider
-    extends $FunctionalProvider<AsyncValue<ShippingQuote>, ShippingQuote, FutureOr<ShippingQuote>>
+final class ShippingQuoteProvider extends $FunctionalProvider<
+        AsyncValue<ShippingQuote>, ShippingQuote, FutureOr<ShippingQuote>>
     with $FutureModifier<ShippingQuote>, $FutureProvider<ShippingQuote> {
   /// The delivery charges of the lines encoded in [linesKey] (see
   /// [shippingQuoteKey]). An empty selection ships nothing.
-  ShippingQuoteProvider._({required ShippingQuoteFamily super.from, required String super.argument})
+  ShippingQuoteProvider._(
+      {required ShippingQuoteFamily super.from, required String super.argument})
       : super(
           retry: null,
           name: r'shippingQuoteProvider',
@@ -85,7 +89,8 @@ final class ShippingQuoteProvider
 
   @$internal
   @override
-  $FutureProviderElement<ShippingQuote> $createElement($ProviderPointer pointer) =>
+  $FutureProviderElement<ShippingQuote> $createElement(
+          $ProviderPointer pointer) =>
       $FutureProviderElement(pointer);
 
   @override

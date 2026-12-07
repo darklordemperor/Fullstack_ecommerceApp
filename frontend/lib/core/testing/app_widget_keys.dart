@@ -59,6 +59,13 @@ abstract final class AppWidgetKeys {
   static const orderPayAgainButton = ValueKey<String>('order-pay-again-button');
   static const orderReceiptButton = ValueKey<String>('order-receipt-button');
   static const homeNotificationsButton = ValueKey<String>('home-notifications-button');
+  static const notificationsPushSettingsButton =
+      ValueKey<String>('notifications-push-settings-button');
+  static const pushPreferencesCard = ValueKey<String>('push-preferences-card');
+  static const pushPrefOrdersSwitch = ValueKey<String>('push-pref-orders-switch');
+  static const pushPrefStockAlertsSwitch = ValueKey<String>('push-pref-stock-alerts-switch');
+  static const pushPrefQuestionsSwitch = ValueKey<String>('push-pref-questions-switch');
+  static const pushPrefShopsSwitch = ValueKey<String>('push-pref-shops-switch');
   static const flashSaleBanner = ValueKey<String>('flash-sale-banner');
   static const flashSaleRail = ValueKey<String>('flash-sale-rail');
   static const sellerNewFlashSaleButton = ValueKey<String>('seller-new-flash-sale');

@@ -1971,4 +1971,47 @@ class AppLocalizationsTh extends AppLocalizations {
   String promotionWithCode(String code) {
     return 'โปรโมชัน ($code)';
   }
+
+  @override
+  String get pushSettingsTitle => 'ตั้งค่าการแจ้งเตือนพุช';
+
+  @override
+  String get pushSettingsSubtitle =>
+      'เลือกประเภทการแจ้งเตือนที่ต้องการให้ส่งถึงอุปกรณ์นี้ กล่องข้อความในแอปจะรับทุกอัปเดตเสมอ';
+
+  @override
+  String get pushSettingsSaved => 'บันทึกการตั้งค่าการแจ้งเตือนแล้ว';
+
+  @override
+  String get pushSettingsLoadFailed => 'โหลดการตั้งค่าการแจ้งเตือนไม่สำเร็จ';
+
+  @override
+  String get pushCategoryOrdersTitle => 'คำสั่งซื้อ การคืนเงิน และฝ่ายบริการลูกค้า';
+
+  @override
+  String get pushCategoryOrdersBody =>
+      'ยืนยันการชำระเงิน อัปเดตการจัดส่ง ผลการคืนเงิน และข้อความจากฝ่ายบริการลูกค้า';
+
+  @override
+  String get pushCategoryStockAlertsTitle => 'แจ้งเตือนสินค้ากลับมามีสต็อก';
+
+  @override
+  String get pushCategoryStockAlertsBody =>
+      'เมื่อสินค้าที่หมดสต็อกที่คุณกดแจ้งเตือนกลับมามีสินค้าอีกครั้ง';
+
+  @override
+  String get pushCategoryQuestionsTitle => 'คำถามและคำตอบสินค้า';
+
+  @override
+  String get pushCategoryQuestionsBody =>
+      'คำตอบสำหรับคำถามของคุณ และคำถามใหม่จากลูกค้าสำหรับผู้ขาย';
+
+  @override
+  String get pushCategoryShopsTitle => 'ร้านค้าที่ติดตาม';
+
+  @override
+  String get pushCategoryShopsBody => 'สินค้าใหม่ คูปอง และรางวัลจากร้านค้าที่คุณติดตาม';
+
+  @override
+  String get pushOpenAction => 'เปิดดู';
 }

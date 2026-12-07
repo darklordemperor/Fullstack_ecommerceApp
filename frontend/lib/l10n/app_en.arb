@@ -758,5 +758,18 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pushSettingsTitle": "Push notification preferences",
+  "pushSettingsSubtitle": "Choose which alerts reach this device. Your in-app inbox always receives every update.",
+  "pushSettingsSaved": "Notification preferences saved.",
+  "pushSettingsLoadFailed": "Could not load notification preferences.",
+  "pushCategoryOrdersTitle": "Orders, refunds & support",
+  "pushCategoryOrdersBody": "Payment confirmations, shipping updates, refund decisions and support replies.",
+  "pushCategoryStockAlertsTitle": "Back-in-stock alerts",
+  "pushCategoryStockAlertsBody": "When a sold-out product you subscribed to is available again.",
+  "pushCategoryQuestionsTitle": "Product questions & answers",
+  "pushCategoryQuestionsBody": "Answers to your questions and new customer questions for sellers.",
+  "pushCategoryShopsTitle": "Followed shops",
+  "pushCategoryShopsBody": "New products, vouchers and rewards from shops you follow.",
+  "pushOpenAction": "Open"
 }

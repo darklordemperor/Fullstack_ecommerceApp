@@ -15,8 +15,10 @@ final sessionTokenDatasourceProvider = SessionTokenDatasourceProvider._();
 
 /// Injected so tests can substitute a fake.
 
-final class SessionTokenDatasourceProvider extends $FunctionalProvider<SessionTokenDatasource,
-    SessionTokenDatasource, SessionTokenDatasource> with $Provider<SessionTokenDatasource> {
+final class SessionTokenDatasourceProvider extends $FunctionalProvider<
+    SessionTokenDatasource,
+    SessionTokenDatasource,
+    SessionTokenDatasource> with $Provider<SessionTokenDatasource> {
   /// Injected so tests can substitute a fake.
   SessionTokenDatasourceProvider._()
       : super(
@@ -34,7 +36,8 @@ final class SessionTokenDatasourceProvider extends $FunctionalProvider<SessionTo
 
   @$internal
   @override
-  $ProviderElement<SessionTokenDatasource> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<SessionTokenDatasource> $createElement(
+          $ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
@@ -51,4 +54,5 @@ final class SessionTokenDatasourceProvider extends $FunctionalProvider<SessionTo
   }
 }
 
-String _$sessionTokenDatasourceHash() => r'6f1c5f8d4e26ec462a5e16cc31dd9f752aa8ce3b';
+String _$sessionTokenDatasourceHash() =>
+    r'6f1c5f8d4e26ec462a5e16cc31dd9f752aa8ce3b';

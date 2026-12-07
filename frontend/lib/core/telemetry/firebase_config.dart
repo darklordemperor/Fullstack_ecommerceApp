@@ -8,6 +8,11 @@ import 'package:flutter/foundation.dart';
 /// current platform are present.
 abstract final class FirebaseConfig {
   static const enabled = bool.fromEnvironment('TELEMETRY_ENABLED');
+
+  /// Phone push notifications (Firebase Cloud Messaging). Off unless
+  /// PUSH_ENABLED=true and the identifiers below are complete, so development,
+  /// CI and the Android journey run without Firebase.
+  static const pushEnabled = bool.fromEnvironment('PUSH_ENABLED');
   static const apiKey = String.fromEnvironment('FIREBASE_API_KEY');
   static const projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
   static const messagingSenderId = String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');
@@ -40,10 +45,21 @@ abstract final class FirebaseConfig {
       messagingSenderId.isNotEmpty &&
       appId.isNotEmpty;
 
+  /// Whether this build delivers push notifications. Web push also needs a
+  /// messaging service worker and a VAPID key, which the app does not ship
+  /// yet, so push covers Android and iOS.
+  static bool get pushActive => pushEnabled && isConfigured && !kIsWeb;
+
+  /// Initializes the default Firebase app once; telemetry and push share it.
+  static Future<FirebaseApp> ensureApp() async {
+    if (Firebase.apps.isNotEmpty) return Firebase.app();
+    return Firebase.initializeApp(options: options);
+  }
+
   static FirebaseOptions get options {
     if (!isConfigured) {
       throw StateError(
-        'Firebase telemetry is enabled but the current platform configuration '
+        'Firebase is enabled but the current platform configuration '
         'is unsupported or incomplete.',
       );
     }

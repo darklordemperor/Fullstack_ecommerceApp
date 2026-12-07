@@ -27,6 +27,8 @@ dependencies:
   firebase_crashlytics: ^5.2.6
   firebase_analytics: ^12.4.5
   firebase_performance: ^0.11.4+5
+  firebase_messaging: ^16.7.1
+  meta: ^1.18.0
   riverpod_annotation: ^4.0.3
   share_plus: ^11.1.0
   shared_preferences: ^2.5.5

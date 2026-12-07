@@ -12,9 +12,10 @@ part of 'seller_provider.dart';
 @ProviderFor(sellerRepository)
 final sellerRepositoryProvider = SellerRepositoryProvider._();
 
-final class SellerRepositoryProvider
-    extends $FunctionalProvider<SellerRepository, SellerRepository, SellerRepository>
-    with $Provider<SellerRepository> {
+final class SellerRepositoryProvider extends $FunctionalProvider<
+    SellerRepository,
+    SellerRepository,
+    SellerRepository> with $Provider<SellerRepository> {
   SellerRepositoryProvider._()
       : super(
           from: null,
@@ -53,9 +54,13 @@ String _$sellerRepositoryHash() => r'895d43ae31495eb1105eec088e899dce24d39065';
 @ProviderFor(sellerStats)
 final sellerStatsProvider = SellerStatsProvider._();
 
-final class SellerStatsProvider extends $FunctionalProvider<AsyncValue<Map<String, dynamic>>,
-        Map<String, dynamic>, FutureOr<Map<String, dynamic>>>
-    with $FutureModifier<Map<String, dynamic>>, $FutureProvider<Map<String, dynamic>> {
+final class SellerStatsProvider extends $FunctionalProvider<
+        AsyncValue<Map<String, dynamic>>,
+        Map<String, dynamic>,
+        FutureOr<Map<String, dynamic>>>
+    with
+        $FutureModifier<Map<String, dynamic>>,
+        $FutureProvider<Map<String, dynamic>> {
   SellerStatsProvider._()
       : super(
           from: null,
@@ -72,7 +77,8 @@ final class SellerStatsProvider extends $FunctionalProvider<AsyncValue<Map<Strin
 
   @$internal
   @override
-  $FutureProviderElement<Map<String, dynamic>> $createElement($ProviderPointer pointer) =>
+  $FutureProviderElement<Map<String, dynamic>> $createElement(
+          $ProviderPointer pointer) =>
       $FutureProviderElement(pointer);
 
   @override
@@ -86,9 +92,13 @@ String _$sellerStatsHash() => r'f3ac12cafd3a9f274a5133cdc12741fca7be2652';
 @ProviderFor(sellerAnalytics)
 final sellerAnalyticsProvider = SellerAnalyticsProvider._();
 
-final class SellerAnalyticsProvider extends $FunctionalProvider<AsyncValue<SellerAnalyticsModel>,
-        SellerAnalyticsModel, FutureOr<SellerAnalyticsModel>>
-    with $FutureModifier<SellerAnalyticsModel>, $FutureProvider<SellerAnalyticsModel> {
+final class SellerAnalyticsProvider extends $FunctionalProvider<
+        AsyncValue<SellerAnalyticsModel>,
+        SellerAnalyticsModel,
+        FutureOr<SellerAnalyticsModel>>
+    with
+        $FutureModifier<SellerAnalyticsModel>,
+        $FutureProvider<SellerAnalyticsModel> {
   SellerAnalyticsProvider._()
       : super(
           from: null,
@@ -105,7 +115,8 @@ final class SellerAnalyticsProvider extends $FunctionalProvider<AsyncValue<Selle
 
   @$internal
   @override
-  $FutureProviderElement<SellerAnalyticsModel> $createElement($ProviderPointer pointer) =>
+  $FutureProviderElement<SellerAnalyticsModel> $createElement(
+          $ProviderPointer pointer) =>
       $FutureProviderElement(pointer);
 
   @override
@@ -148,14 +159,17 @@ String _$sellerProductsHash() => r'905d79ab01af94e2f136e0bd224534d56f60b268';
 
 /// The signed-in seller's products, a page at a time.
 
-abstract class _$SellerProducts extends $AsyncNotifier<PagedList<ProductModel>> {
+abstract class _$SellerProducts
+    extends $AsyncNotifier<PagedList<ProductModel>> {
   FutureOr<PagedList<ProductModel>> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<PagedList<ProductModel>>, PagedList<ProductModel>>;
+    final ref = this.ref
+        as $Ref<AsyncValue<PagedList<ProductModel>>, PagedList<ProductModel>>;
     final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<PagedList<ProductModel>>, PagedList<ProductModel>>,
+        AnyNotifier<AsyncValue<PagedList<ProductModel>>,
+            PagedList<ProductModel>>,
         AsyncValue<PagedList<ProductModel>>,
         Object?,
         Object?>;
@@ -200,7 +214,8 @@ abstract class _$SellerOrders extends $AsyncNotifier<PagedList<OrderModel>> {
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>;
+    final ref = this.ref
+        as $Ref<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>;
     final element = ref.element as $ClassProviderElement<
         AnyNotifier<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>,
         AsyncValue<PagedList<OrderModel>>,
@@ -213,9 +228,13 @@ abstract class _$SellerOrders extends $AsyncNotifier<PagedList<OrderModel>> {
 @ProviderFor(sellerCoupons)
 final sellerCouponsProvider = SellerCouponsProvider._();
 
-final class SellerCouponsProvider extends $FunctionalProvider<AsyncValue<List<SellerCouponModel>>,
-        List<SellerCouponModel>, FutureOr<List<SellerCouponModel>>>
-    with $FutureModifier<List<SellerCouponModel>>, $FutureProvider<List<SellerCouponModel>> {
+final class SellerCouponsProvider extends $FunctionalProvider<
+        AsyncValue<List<SellerCouponModel>>,
+        List<SellerCouponModel>,
+        FutureOr<List<SellerCouponModel>>>
+    with
+        $FutureModifier<List<SellerCouponModel>>,
+        $FutureProvider<List<SellerCouponModel>> {
   SellerCouponsProvider._()
       : super(
           from: null,
@@ -232,7 +251,8 @@ final class SellerCouponsProvider extends $FunctionalProvider<AsyncValue<List<Se
 
   @$internal
   @override
-  $FutureProviderElement<List<SellerCouponModel>> $createElement($ProviderPointer pointer) =>
+  $FutureProviderElement<List<SellerCouponModel>> $createElement(
+          $ProviderPointer pointer) =>
       $FutureProviderElement(pointer);
 
   @override
@@ -254,8 +274,10 @@ final sellerRestockWaitingProvider = SellerRestockWaitingProvider._();
 /// first page, the most wanted products, which is what the product list
 /// marks; a product left out has no badge.
 
-final class SellerRestockWaitingProvider extends $FunctionalProvider<AsyncValue<Map<String, int>>,
-        Map<String, int>, FutureOr<Map<String, int>>>
+final class SellerRestockWaitingProvider extends $FunctionalProvider<
+        AsyncValue<Map<String, int>>,
+        Map<String, int>,
+        FutureOr<Map<String, int>>>
     with $FutureModifier<Map<String, int>>, $FutureProvider<Map<String, int>> {
   /// Customers waiting for each sold-out product, by product id. Reads the
   /// first page, the most wanted products, which is what the product list
@@ -276,7 +298,8 @@ final class SellerRestockWaitingProvider extends $FunctionalProvider<AsyncValue<
 
   @$internal
   @override
-  $FutureProviderElement<Map<String, int>> $createElement($ProviderPointer pointer) =>
+  $FutureProviderElement<Map<String, int>> $createElement(
+          $ProviderPointer pointer) =>
       $FutureProviderElement(pointer);
 
   @override
@@ -285,14 +308,19 @@ final class SellerRestockWaitingProvider extends $FunctionalProvider<AsyncValue<
   }
 }
 
-String _$sellerRestockWaitingHash() => r'987a7dea56f275198429109ed4472ec51f77ee96';
+String _$sellerRestockWaitingHash() =>
+    r'987a7dea56f275198429109ed4472ec51f77ee96';
 
 @ProviderFor(sellerInventoryMovements)
 final sellerInventoryMovementsProvider = SellerInventoryMovementsProvider._();
 
 final class SellerInventoryMovementsProvider extends $FunctionalProvider<
-        AsyncValue<InventoryMovementPage>, InventoryMovementPage, FutureOr<InventoryMovementPage>>
-    with $FutureModifier<InventoryMovementPage>, $FutureProvider<InventoryMovementPage> {
+        AsyncValue<InventoryMovementPage>,
+        InventoryMovementPage,
+        FutureOr<InventoryMovementPage>>
+    with
+        $FutureModifier<InventoryMovementPage>,
+        $FutureProvider<InventoryMovementPage> {
   SellerInventoryMovementsProvider._()
       : super(
           from: null,
@@ -309,7 +337,8 @@ final class SellerInventoryMovementsProvider extends $FunctionalProvider<
 
   @$internal
   @override
-  $FutureProviderElement<InventoryMovementPage> $createElement($ProviderPointer pointer) =>
+  $FutureProviderElement<InventoryMovementPage> $createElement(
+          $ProviderPointer pointer) =>
       $FutureProviderElement(pointer);
 
   @override
@@ -318,7 +347,8 @@ final class SellerInventoryMovementsProvider extends $FunctionalProvider<
   }
 }
 
-String _$sellerInventoryMovementsHash() => r'1d6a2cc54a7b972ed2e64aa2aeefb5e7fe8c31c6';
+String _$sellerInventoryMovementsHash() =>
+    r'1d6a2cc54a7b972ed2e64aa2aeefb5e7fe8c31c6';
 
 @ProviderFor(SellerFulfillment)
 final sellerFulfillmentProvider = SellerFulfillmentProvider._();
@@ -359,7 +389,8 @@ abstract class _$SellerFulfillment extends $Notifier<SellerFulfillmentState> {
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<SellerFulfillmentState, SellerFulfillmentState>;
+    final ref =
+        this.ref as $Ref<SellerFulfillmentState, SellerFulfillmentState>;
     final element = ref.element as $ClassProviderElement<
         AnyNotifier<SellerFulfillmentState, SellerFulfillmentState>,
         SellerFulfillmentState,
@@ -401,14 +432,17 @@ final class SellerCouponMutationProvider
   }
 }
 
-String _$sellerCouponMutationHash() => r'18799820fb3426de6ea903edc59c287ba49414e0';
+String _$sellerCouponMutationHash() =>
+    r'18799820fb3426de6ea903edc59c287ba49414e0';
 
-abstract class _$SellerCouponMutation extends $Notifier<SellerCouponMutationState> {
+abstract class _$SellerCouponMutation
+    extends $Notifier<SellerCouponMutationState> {
   SellerCouponMutationState build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<SellerCouponMutationState, SellerCouponMutationState>;
+    final ref =
+        this.ref as $Ref<SellerCouponMutationState, SellerCouponMutationState>;
     final element = ref.element as $ClassProviderElement<
         AnyNotifier<SellerCouponMutationState, SellerCouponMutationState>,
         SellerCouponMutationState,

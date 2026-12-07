@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:ecommerce_frontend/core/config/env_config.dart';
 import 'package:ecommerce_frontend/core/telemetry/firebase_config.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_performance/firebase_performance.dart';
 import 'package:flutter/foundation.dart';
@@ -25,7 +24,7 @@ abstract final class Crash {
       );
     }
 
-    await Firebase.initializeApp(options: FirebaseConfig.options);
+    await FirebaseConfig.ensureApp();
     await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(true);
     await FirebasePerformance.instance.setPerformanceCollectionEnabled(true);
     _firebaseReady = true;

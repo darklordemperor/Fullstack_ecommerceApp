@@ -12,9 +12,10 @@ part of 'privacy_provider.dart';
 @ProviderFor(privacyRepository)
 final privacyRepositoryProvider = PrivacyRepositoryProvider._();
 
-final class PrivacyRepositoryProvider
-    extends $FunctionalProvider<PrivacyRepository, PrivacyRepository, PrivacyRepository>
-    with $Provider<PrivacyRepository> {
+final class PrivacyRepositoryProvider extends $FunctionalProvider<
+    PrivacyRepository,
+    PrivacyRepository,
+    PrivacyRepository> with $Provider<PrivacyRepository> {
   PrivacyRepositoryProvider._()
       : super(
           from: null,
@@ -31,7 +32,8 @@ final class PrivacyRepositoryProvider
 
   @$internal
   @override
-  $ProviderElement<PrivacyRepository> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<PrivacyRepository> $createElement(
+          $ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
@@ -58,7 +60,8 @@ final consentSettingsProvider = ConsentSettingsProvider._();
 
 /// The signed-in user's consents. Changes replace the state with what the
 /// server stored; errors are rethrown for the screen to show.
-final class ConsentSettingsProvider extends $AsyncNotifierProvider<ConsentSettings, ConsentState> {
+final class ConsentSettingsProvider
+    extends $AsyncNotifierProvider<ConsentSettings, ConsentState> {
   /// The signed-in user's consents. Changes replace the state with what the
   /// server stored; errors are rethrown for the screen to show.
   ConsentSettingsProvider._()
@@ -131,7 +134,8 @@ final class PersonalDataExporterProvider
   PersonalDataExporter create() => PersonalDataExporter();
 }
 
-String _$personalDataExporterHash() => r'49b6df571752003041c648191b47e356791ca8b0';
+String _$personalDataExporterHash() =>
+    r'49b6df571752003041c648191b47e356791ca8b0';
 
 /// Downloads the personal-data export and hands it to the share sheet as a
 /// JSON file. The state is loading while it runs and holds the last error.
@@ -142,8 +146,11 @@ abstract class _$PersonalDataExporter extends $AsyncNotifier<void> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<void>, void>;
-    final element = ref.element as $ClassProviderElement<AnyNotifier<AsyncValue<void>, void>,
-        AsyncValue<void>, Object?, Object?>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<void>, void>,
+        AsyncValue<void>,
+        Object?,
+        Object?>;
     return element.handleCreate(ref, build);
   }
 }

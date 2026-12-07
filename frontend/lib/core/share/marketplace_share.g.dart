@@ -12,8 +12,10 @@ part of 'marketplace_share.dart';
 @ProviderFor(marketplaceLinkBuilder)
 final marketplaceLinkBuilderProvider = MarketplaceLinkBuilderProvider._();
 
-final class MarketplaceLinkBuilderProvider extends $FunctionalProvider<MarketplaceLinkBuilder,
-    MarketplaceLinkBuilder, MarketplaceLinkBuilder> with $Provider<MarketplaceLinkBuilder> {
+final class MarketplaceLinkBuilderProvider extends $FunctionalProvider<
+    MarketplaceLinkBuilder,
+    MarketplaceLinkBuilder,
+    MarketplaceLinkBuilder> with $Provider<MarketplaceLinkBuilder> {
   MarketplaceLinkBuilderProvider._()
       : super(
           from: null,
@@ -30,7 +32,8 @@ final class MarketplaceLinkBuilderProvider extends $FunctionalProvider<Marketpla
 
   @$internal
   @override
-  $ProviderElement<MarketplaceLinkBuilder> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<MarketplaceLinkBuilder> $createElement(
+          $ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
@@ -47,13 +50,16 @@ final class MarketplaceLinkBuilderProvider extends $FunctionalProvider<Marketpla
   }
 }
 
-String _$marketplaceLinkBuilderHash() => r'e96ca33ef222f6483372f65badb490723e96aa15';
+String _$marketplaceLinkBuilderHash() =>
+    r'e96ca33ef222f6483372f65badb490723e96aa15';
 
 @ProviderFor(marketplaceShareGateway)
 final marketplaceShareGatewayProvider = MarketplaceShareGatewayProvider._();
 
-final class MarketplaceShareGatewayProvider extends $FunctionalProvider<MarketplaceShareGateway,
-    MarketplaceShareGateway, MarketplaceShareGateway> with $Provider<MarketplaceShareGateway> {
+final class MarketplaceShareGatewayProvider extends $FunctionalProvider<
+    MarketplaceShareGateway,
+    MarketplaceShareGateway,
+    MarketplaceShareGateway> with $Provider<MarketplaceShareGateway> {
   MarketplaceShareGatewayProvider._()
       : super(
           from: null,
@@ -70,7 +76,8 @@ final class MarketplaceShareGatewayProvider extends $FunctionalProvider<Marketpl
 
   @$internal
   @override
-  $ProviderElement<MarketplaceShareGateway> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<MarketplaceShareGateway> $createElement(
+          $ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
@@ -87,10 +94,12 @@ final class MarketplaceShareGatewayProvider extends $FunctionalProvider<Marketpl
   }
 }
 
-String _$marketplaceShareGatewayHash() => r'dc918158c3cc6bc687d880643e5c0bdca3df675f';
+String _$marketplaceShareGatewayHash() =>
+    r'dc918158c3cc6bc687d880643e5c0bdca3df675f';
 
 @ProviderFor(MarketplaceShareController)
-final marketplaceShareControllerProvider = MarketplaceShareControllerProvider._();
+final marketplaceShareControllerProvider =
+    MarketplaceShareControllerProvider._();
 
 final class MarketplaceShareControllerProvider
     extends $NotifierProvider<MarketplaceShareController, AsyncValue<void>> {
@@ -121,16 +130,21 @@ final class MarketplaceShareControllerProvider
   }
 }
 
-String _$marketplaceShareControllerHash() => r'7e4bea9ecc1291ddf7cb9a7bb2ae6d5b834bdd86';
+String _$marketplaceShareControllerHash() =>
+    r'7e4bea9ecc1291ddf7cb9a7bb2ae6d5b834bdd86';
 
-abstract class _$MarketplaceShareController extends $Notifier<AsyncValue<void>> {
+abstract class _$MarketplaceShareController
+    extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<void>, AsyncValue<void>>;
     final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<void>, AsyncValue<void>>, AsyncValue<void>, Object?, Object?>;
+        AnyNotifier<AsyncValue<void>, AsyncValue<void>>,
+        AsyncValue<void>,
+        Object?,
+        Object?>;
     return element.handleCreate(ref, build);
   }
 }

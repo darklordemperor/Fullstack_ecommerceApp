@@ -12,9 +12,10 @@ part of 'growth_provider.dart';
 @ProviderFor(growthRepository)
 final growthRepositoryProvider = GrowthRepositoryProvider._();
 
-final class GrowthRepositoryProvider
-    extends $FunctionalProvider<GrowthRepository, GrowthRepository, GrowthRepository>
-    with $Provider<GrowthRepository> {
+final class GrowthRepositoryProvider extends $FunctionalProvider<
+    GrowthRepository,
+    GrowthRepository,
+    GrowthRepository> with $Provider<GrowthRepository> {
   GrowthRepositoryProvider._()
       : super(
           from: null,
@@ -53,9 +54,13 @@ String _$growthRepositoryHash() => r'f97f4ea5a2975a9b56f7ea4ada0310d2cd00977b';
 @ProviderFor(wishlist)
 final wishlistProvider = WishlistProvider._();
 
-final class WishlistProvider extends $FunctionalProvider<AsyncValue<List<ProductModel>>,
-        List<ProductModel>, FutureOr<List<ProductModel>>>
-    with $FutureModifier<List<ProductModel>>, $FutureProvider<List<ProductModel>> {
+final class WishlistProvider extends $FunctionalProvider<
+        AsyncValue<List<ProductModel>>,
+        List<ProductModel>,
+        FutureOr<List<ProductModel>>>
+    with
+        $FutureModifier<List<ProductModel>>,
+        $FutureProvider<List<ProductModel>> {
   WishlistProvider._()
       : super(
           from: null,
@@ -72,7 +77,8 @@ final class WishlistProvider extends $FunctionalProvider<AsyncValue<List<Product
 
   @$internal
   @override
-  $FutureProviderElement<List<ProductModel>> $createElement($ProviderPointer pointer) =>
+  $FutureProviderElement<List<ProductModel>> $createElement(
+          $ProviderPointer pointer) =>
       $FutureProviderElement(pointer);
 
   @override
@@ -90,7 +96,8 @@ final class WishlistStatusProvider
     extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
     with $FutureModifier<bool>, $FutureProvider<bool> {
   WishlistStatusProvider._(
-      {required WishlistStatusFamily super.from, required String super.argument})
+      {required WishlistStatusFamily super.from,
+      required String super.argument})
       : super(
           retry: null,
           name: r'wishlistStatusProvider',
@@ -163,7 +170,8 @@ final class RestockAlertStatusProvider
     extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
     with $FutureModifier<bool>, $FutureProvider<bool> {
   RestockAlertStatusProvider._(
-      {required RestockAlertStatusFamily super.from, required String super.argument})
+      {required RestockAlertStatusFamily super.from,
+      required String super.argument})
       : super(
           retry: null,
           name: r'restockAlertStatusProvider',
@@ -207,7 +215,8 @@ final class RestockAlertStatusProvider
   }
 }
 
-String _$restockAlertStatusHash() => r'20c617f27e9f6733d646d102541bde7b1e4d24db';
+String _$restockAlertStatusHash() =>
+    r'20c617f27e9f6733d646d102541bde7b1e4d24db';
 
 final class RestockAlertStatusFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<bool>, String> {
@@ -232,9 +241,13 @@ final class RestockAlertStatusFamily extends $Family
 @ProviderFor(recentlyViewed)
 final recentlyViewedProvider = RecentlyViewedProvider._();
 
-final class RecentlyViewedProvider extends $FunctionalProvider<AsyncValue<List<ProductModel>>,
-        List<ProductModel>, FutureOr<List<ProductModel>>>
-    with $FutureModifier<List<ProductModel>>, $FutureProvider<List<ProductModel>> {
+final class RecentlyViewedProvider extends $FunctionalProvider<
+        AsyncValue<List<ProductModel>>,
+        List<ProductModel>,
+        FutureOr<List<ProductModel>>>
+    with
+        $FutureModifier<List<ProductModel>>,
+        $FutureProvider<List<ProductModel>> {
   RecentlyViewedProvider._()
       : super(
           from: null,
@@ -251,7 +264,8 @@ final class RecentlyViewedProvider extends $FunctionalProvider<AsyncValue<List<P
 
   @$internal
   @override
-  $FutureProviderElement<List<ProductModel>> $createElement($ProviderPointer pointer) =>
+  $FutureProviderElement<List<ProductModel>> $createElement(
+          $ProviderPointer pointer) =>
       $FutureProviderElement(pointer);
 
   @override
@@ -265,10 +279,11 @@ String _$recentlyViewedHash() => r'b2268be35a1eaaf7b7a6f5176f5c03a068a094d0';
 @ProviderFor(reviews)
 final reviewsProvider = ReviewsFamily._();
 
-final class ReviewsProvider extends $FunctionalProvider<AsyncValue<ReviewPageModel>,
-        ReviewPageModel, FutureOr<ReviewPageModel>>
+final class ReviewsProvider extends $FunctionalProvider<
+        AsyncValue<ReviewPageModel>, ReviewPageModel, FutureOr<ReviewPageModel>>
     with $FutureModifier<ReviewPageModel>, $FutureProvider<ReviewPageModel> {
-  ReviewsProvider._({required ReviewsFamily super.from, required String super.argument})
+  ReviewsProvider._(
+      {required ReviewsFamily super.from, required String super.argument})
       : super(
           retry: null,
           name: r'reviewsProvider',
@@ -289,7 +304,8 @@ final class ReviewsProvider extends $FunctionalProvider<AsyncValue<ReviewPageMod
 
   @$internal
   @override
-  $FutureProviderElement<ReviewPageModel> $createElement($ProviderPointer pointer) =>
+  $FutureProviderElement<ReviewPageModel> $createElement(
+          $ProviderPointer pointer) =>
       $FutureProviderElement(pointer);
 
   @override
@@ -341,9 +357,12 @@ final class ReviewEligibilityProvider extends $FunctionalProvider<
         AsyncValue<ReviewEligibilityModel>,
         ReviewEligibilityModel,
         FutureOr<ReviewEligibilityModel>>
-    with $FutureModifier<ReviewEligibilityModel>, $FutureProvider<ReviewEligibilityModel> {
+    with
+        $FutureModifier<ReviewEligibilityModel>,
+        $FutureProvider<ReviewEligibilityModel> {
   ReviewEligibilityProvider._(
-      {required ReviewEligibilityFamily super.from, required String super.argument})
+      {required ReviewEligibilityFamily super.from,
+      required String super.argument})
       : super(
           retry: null,
           name: r'reviewEligibilityProvider',
@@ -364,7 +383,8 @@ final class ReviewEligibilityProvider extends $FunctionalProvider<
 
   @$internal
   @override
-  $FutureProviderElement<ReviewEligibilityModel> $createElement($ProviderPointer pointer) =>
+  $FutureProviderElement<ReviewEligibilityModel> $createElement(
+          $ProviderPointer pointer) =>
       $FutureProviderElement(pointer);
 
   @override
@@ -412,9 +432,13 @@ final class ReviewEligibilityFamily extends $Family
 @ProviderFor(notifications)
 final notificationsProvider = NotificationsProvider._();
 
-final class NotificationsProvider extends $FunctionalProvider<AsyncValue<NotificationPageModel>,
-        NotificationPageModel, FutureOr<NotificationPageModel>>
-    with $FutureModifier<NotificationPageModel>, $FutureProvider<NotificationPageModel> {
+final class NotificationsProvider extends $FunctionalProvider<
+        AsyncValue<NotificationPageModel>,
+        NotificationPageModel,
+        FutureOr<NotificationPageModel>>
+    with
+        $FutureModifier<NotificationPageModel>,
+        $FutureProvider<NotificationPageModel> {
   NotificationsProvider._()
       : super(
           from: null,
@@ -431,7 +455,8 @@ final class NotificationsProvider extends $FunctionalProvider<AsyncValue<Notific
 
   @$internal
   @override
-  $FutureProviderElement<NotificationPageModel> $createElement($ProviderPointer pointer) =>
+  $FutureProviderElement<NotificationPageModel> $createElement(
+          $ProviderPointer pointer) =>
       $FutureProviderElement(pointer);
 
   @override
@@ -448,8 +473,8 @@ String _$notificationsHash() => r'6861f5caa64bc2e4d9c2228f01c3ddb9f522d069';
 final supportTicketsProvider = SupportTicketsProvider._();
 
 /// The customer's support tickets, a page at a time.
-final class SupportTicketsProvider
-    extends $AsyncNotifierProvider<SupportTickets, PagedList<SupportTicketModel>> {
+final class SupportTicketsProvider extends $AsyncNotifierProvider<
+    SupportTickets, PagedList<SupportTicketModel>> {
   /// The customer's support tickets, a page at a time.
   SupportTicketsProvider._()
       : super(
@@ -474,15 +499,17 @@ String _$supportTicketsHash() => r'f97165bbb56dd55ec07a4c4df363f255d0ae8e18';
 
 /// The customer's support tickets, a page at a time.
 
-abstract class _$SupportTickets extends $AsyncNotifier<PagedList<SupportTicketModel>> {
+abstract class _$SupportTickets
+    extends $AsyncNotifier<PagedList<SupportTicketModel>> {
   FutureOr<PagedList<SupportTicketModel>> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref =
-        this.ref as $Ref<AsyncValue<PagedList<SupportTicketModel>>, PagedList<SupportTicketModel>>;
+    final ref = this.ref as $Ref<AsyncValue<PagedList<SupportTicketModel>>,
+        PagedList<SupportTicketModel>>;
     final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<PagedList<SupportTicketModel>>, PagedList<SupportTicketModel>>,
+        AnyNotifier<AsyncValue<PagedList<SupportTicketModel>>,
+            PagedList<SupportTicketModel>>,
         AsyncValue<PagedList<SupportTicketModel>>,
         Object?,
         Object?>;
@@ -498,8 +525,8 @@ final refundRequestsProvider = RefundRequestsProvider._();
 
 /// The customer's refund requests, a page at a time. While one is being
 /// processed the loaded pages are re-fetched every 10 seconds.
-final class RefundRequestsProvider
-    extends $AsyncNotifierProvider<RefundRequests, PagedList<RefundRequestModel>> {
+final class RefundRequestsProvider extends $AsyncNotifierProvider<
+    RefundRequests, PagedList<RefundRequestModel>> {
   /// The customer's refund requests, a page at a time. While one is being
   /// processed the loaded pages are re-fetched every 10 seconds.
   RefundRequestsProvider._()
@@ -526,15 +553,17 @@ String _$refundRequestsHash() => r'67fa5826fc713e07e5b042fb8145d7e92774eb83';
 /// The customer's refund requests, a page at a time. While one is being
 /// processed the loaded pages are re-fetched every 10 seconds.
 
-abstract class _$RefundRequests extends $AsyncNotifier<PagedList<RefundRequestModel>> {
+abstract class _$RefundRequests
+    extends $AsyncNotifier<PagedList<RefundRequestModel>> {
   FutureOr<PagedList<RefundRequestModel>> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref =
-        this.ref as $Ref<AsyncValue<PagedList<RefundRequestModel>>, PagedList<RefundRequestModel>>;
+    final ref = this.ref as $Ref<AsyncValue<PagedList<RefundRequestModel>>,
+        PagedList<RefundRequestModel>>;
     final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<PagedList<RefundRequestModel>>, PagedList<RefundRequestModel>>,
+        AnyNotifier<AsyncValue<PagedList<RefundRequestModel>>,
+            PagedList<RefundRequestModel>>,
         AsyncValue<PagedList<RefundRequestModel>>,
         Object?,
         Object?>;
@@ -545,7 +574,8 @@ abstract class _$RefundRequests extends $AsyncNotifier<PagedList<RefundRequestMo
 @ProviderFor(GrowthMutation)
 final growthMutationProvider = GrowthMutationProvider._();
 
-final class GrowthMutationProvider extends $NotifierProvider<GrowthMutation, GrowthMutationState> {
+final class GrowthMutationProvider
+    extends $NotifierProvider<GrowthMutation, GrowthMutationState> {
   GrowthMutationProvider._()
       : super(
           from: null,
@@ -629,8 +659,8 @@ abstract class _$Coupon extends $Notifier<CouponState> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<CouponState, CouponState>;
-    final element = ref.element as $ClassProviderElement<AnyNotifier<CouponState, CouponState>,
-        CouponState, Object?, Object?>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<CouponState, CouponState>, CouponState, Object?, Object?>;
     return element.handleCreate(ref, build);
   }
 }
