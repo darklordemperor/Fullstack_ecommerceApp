@@ -2,7 +2,7 @@
 
 Current project guide: [docs/project-overview.md](docs/project-overview.md).
 Detailed implementation map: [docs/feature-map.md](docs/feature-map.md).
-Last source/status review: **2026-11-30**.
+Last source/status review: **2026-12-07**.
 
 Use the shared instructions in `D:/agent-context-vault/AGENTS.md` and
 `D:/agent-context-vault/context/CODING_STANDARDS.md` on this Windows machine.
@@ -283,7 +283,29 @@ the address fix, and the Flutter and Angular visual refresh). Its last runs
 passed: frontend at `125ca9c` with the Pixel 7 Android journey (after one
 rerun: the registration keyboard did not appear on the first attempt,
 since retried by the harness), and Angular with the contrast check at
-`706502f`. Check `git status` and
-`git log origin/main..main` for later local work. The original 443-path inventory is historical, not a current count.
+`706502f`. Subsequent explicitly authorized pushes reached `b2f9804` on
+2026-12-07 (danger styling, Angular system dark mode, accessibility checks,
+CI Skia rendering and bounded adb cleanup, Flutter admin user-status filter,
+UI detail batch, opt-in `SEED_DEMO_CATALOG`, one-command UI screenshot
+catalogue `npm run screens`, back-in-stock alerts, Android Gradle 8.14.3 /
+AGP 8.11.1 / Kotlin 2.2.20 / NDK alignment, product Q&A, PDF order receipts,
+flash sales, Flutter 7-tab admin moderation, and native Android API 36
+evidence at 358 Flutter tests).
+
+Device push notifications and per-category push preferences were then completed
+and verified locally on 2026-12-07 across `backend/` (migration v22,
+`push_tokens`, `notification_preferences`, leased `PushDelivery` worker, `fcm`
+HTTP v1 and `log` adapters, OpenAPI, `.env` examples, export format v4, account
+erasure; `go test`/`go vet`/`go build`/`golangci-lint` 0 issues and the full
+disposable MongoDB/S3/Redis integration suite pass) and `frontend/`
+(`firebase_messaging`, `PushGateway`, `push` feature with `PushLifecycle`,
+`PushBootstrap`, `PushPreferencesCard` in `NotificationsScreen`, EN/TH ARB
+copy, generated providers; `dart analyze` clean, 364 Flutter tests plus the
+deterministic journey pass; real FCM delivery on a device remains unverified).
+Local commits were created per section with explicit user authorization (no
+push performed). Untracked `ui-screenshots/` (local PDF/PNG dump) and
+`.sonar-config.json` remain excluded from commits. Check `git status` and
+`git log origin/main..main` for local commits ahead of `origin/main`. The
+original 443-path inventory is historical, not a current count.
 A request to edit or document the project does not authorize additional commits,
 a push, or a pull request; obtain explicit authorization for those actions.

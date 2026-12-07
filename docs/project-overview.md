@@ -1,11 +1,10 @@
 # Project purpose, structure, and current status
 
-Verified local snapshot: **2026-11-07 (Asia/Bangkok)**, with the password-change
-and address-book update verified on **2026-11-30**.
+Verified local snapshot: **2026-12-07 (Asia/Bangkok)**.
 Repository: `C:/projects/Fullstack_ecommerceApp`.
-Branch: `main`. Latest local commits: `9d2bb04` (Android shopping verification and
-UI fixes), `96c0be3` (password change and address book) and `b9f2c9c` (emailed
-password reset and email verification); not pushed.
+Branch: `main` (pushed to `origin/main` through `b2f9804`, with local commits
+adding device push notifications, per-category push preferences, and refreshed
+project documentation).
 
 This guide records the implemented project and previously recorded local checks.
 The documentation review on 2026-11-07 inspected current source; the earlier
@@ -39,10 +38,10 @@ notification delivery, auditability, and recovery after a process restart.
 
 | Actor | Implemented capabilities |
 | --- | --- |
-| Visitor | Browse products, reviews, public storefronts and vouchers; open shared product/seller links |
-| Customer | Register/login/refresh/logout, profile, cart/buy-now, checkout, orders and reservation status, wishlist, recently viewed, promotion quotes, follows, notifications, support, refund requests |
-| Approved seller | Product management, paid-order fulfillment, storefront editing, coupons, statistics/analytics, inventory movement history |
-| Admin | User/product moderation, seller approval, order/payment filters, reservation issues, campaigns and redemptions, support/refund queues, audit investigation |
+| Visitor | Browse products, running flash sales, reviews, product Q&A, public storefronts and vouchers; open shared product/seller links and read the privacy policy |
+| Customer | Register/login/refresh/logout, password change/reset, email verification, profile & photo upload, address book, privacy consents/personal-data export/account deletion, cart/buy-now, per-shop shipping quotes, checkout, orders/timeline/PDF receipts, unpaid-order pay-again/cancel, wishlist, back-in-stock alerts, product questions, recently viewed, promotion quotes, follows, notifications, support, refund requests |
+| Approved seller | Product & image management, paid-order fulfillment with recipient label copy, storefront & shipping-rate editing, coupons, flash sales, customer Q&A inbox, restock demand, statistics/analytics, inventory movement history |
+| Admin | User/product/question/flash-sale moderation, seller approval, order/payment filters, reservation issues, campaigns and redemptions, support/refund queues, audit investigation |
 | Admin manager | Admin capabilities plus bounded creation of standard admin accounts |
 
 Seller API access checks both seller role and approval status.
@@ -52,11 +51,13 @@ explicit exception to its management-only routing.
 Role enforcement remains on the API as well as in client navigation.
 
 The capabilities above describe the system as a whole. Flutter's admin screen
-has three tabs (users, products and orders); Angular supplies the additional
-operations, coupon, support, refund, audit and admin-account controls.
-Angular's seller surface is the inventory ledger; the other seller tools live
-in Flutter. Anonymous Flutter navigation permits `/products/:id` and
-`/sellers/:seller`; `/home` still redirects to login even though the API catalog
+now has seven tabs (users, products, orders, support, refunds, questions and
+flash sales); Angular supplies those workflows plus monitoring summary,
+coupons/redemptions, reservation issues, audit log and admin-account creation.
+Angular's seller surface exposes the inventory movement ledger and a
+restock-demand card; the other seller tools live in Flutter. Anonymous Flutter
+navigation permits `/products/:id`, `/sellers/:seller`, `/forgot-password` and
+`/privacy-policy`; `/home` still redirects to login even though the API catalog
 is public. See the [client matrix](feature-map.md#client-capability-matrix).
 
 Features visible in source are not all equivalent to tested journeys.
@@ -101,12 +102,13 @@ migrations, HTTP server lifecycle, and coordinated worker shutdown.
 | `backend/internal/adapter/http/` | Gin handlers, HTTP error mapping, auth/rate-limit/observability middleware |
 | `backend/internal/adapter/mongodb/` | ObjectID/document codecs, connection, migrations, repository/transaction implementations |
 | `backend/internal/adapter/payment/` | Mock and Stripe payment/refund adapters |
+| `backend/internal/adapter/{email,imaging,storage,receipt,push,redisratelimit}/` | SMTP/log account email, JPEG image processor, S3/local media store, HarfBuzz PDF receipt renderer, FCM/log push senders, Redis shared rate-limit store |
 | `backend/internal/platform/` | Environment configuration, metrics, structured logging and tracing |
 | `backend/internal/architecture/` | Automated package-boundary rules |
 | `backend/api/openapi.yaml` | Versioned API contract |
-| `backend/scripts/` and `backend/testdata/` | Disposable MongoDB integration harness |
-| `frontend/lib/core/` | Config, networking, session, routing, settings, theme/UI, extensions, sharing, telemetry, test keys |
-| `frontend/lib/features/` | `address`, `admin`, `auth`, `cart`, `checkout`, `growth`, `home`, `order`, `product`, `profile`, `seller` |
+| `backend/scripts/` and `backend/testdata/` | Disposable MongoDB and Redis integration harness |
+| `frontend/lib/core/` | Config, networking, paging, feedback, push gateway, storage datasources, session, routing, settings, theme/UI, extensions, sharing, telemetry, test keys |
+| `frontend/lib/features/` | `address`, `admin`, `auth`, `cart`, `checkout`, `flash_sale`, `growth`, `home`, `order`, `privacy`, `product`, `profile`, `push`, `seller` (14 feature roots) |
 | `frontend/lib/l10n/` | English/Thai ARB resources and generated localization code |
 | `frontend/test/` and `frontend/integration_test/` | Unit/widget/provider/boundary tests and native journeys |
 | `frontend/test_driver/shopping_driver.dart` | Host driver for native shopping screenshots/results |
@@ -151,13 +153,17 @@ Architecture tests/checks enforce these boundaries.
    refund with a stable idempotency key and leaves it awaiting provider outcome.
    Signed provider events or reconciliation determine completion/failure.
 
-The composition root starts three managed workers:
+The composition root starts five managed workers by default, plus a sixth
+push-delivery worker when `PUSH_PROVIDER` is configured (`log` or `fcm`):
 
 | Worker | Purpose |
 | --- | --- |
 | Notification fanout | Process durable follower-notification outbox work |
-| Reservation expiry | Release overdue unpaid holds and reconcile stock/checkout state |
+| Reservation expiry | Cancel unpaid provider intents, release overdue holds and reconcile stock/checkout state |
+| Restock-alert sweep | Notify waiting subscribers once when a sold-out product regains stock |
 | Refund reconciliation | Lease due refunds, check provider identity/state, retry with backoff and reconcile orders |
+| Media backfill | Idempotently migrate legacy inline base64 images to `ImageStore` references on startup |
+| Push delivery (when `PUSH_PROVIDER` is `log`/`fcm`) | Lease pending `notifications`, enforce category preferences, deliver to registered device tokens, and prune rejected tokens |
 
 The seller ledger distinguishes stock reserved, released, and committed.
 A commit movement has zero stock delta because reservation already reduced the
@@ -166,9 +172,9 @@ stuck holds requiring investigation.
 
 ## API, security, and configuration
 
-Business API prefix: `/api/v1`. Main groups include `auth`, `users`, `products`,
-`sellers`, `cart`, `orders`, `refund-requests`, `wishlist`, `recently-viewed`,
-`promotions`, `notifications`, `support`, `seller`, and `admin`.
+Business API prefix: `/api/v1`. Main groups include `auth`, `users`, `flash-sales`,
+`products`, `sellers`, `cart`, `orders`, `refund-requests`, `wishlist`,
+`recently-viewed`, `promotions`, `notifications`, `support`, `seller`, and `admin`.
 
 `/healthz`, `/readyz`, and `/metrics` sit outside that prefix.
 Product/seller landing pages and platform association files are also root routes.
@@ -650,6 +656,82 @@ text. Results: `dart analyze` clean, gate 0 findings on the changed files,
 deterministic journey, and the native run on API 36. Details are in the
 [Android verification record](android-shopping-verification.md).
 
+### Marketplace growth, receipts, moderation parity and native journey — 2026-12-02 to 2026-12-07
+
+Subsequent commits through `b2f9804` (`origin/main` on 2026-12-07) delivered and
+verified:
+
+- **Native Android journey expansions (2026-12-02):** Emailed verification and
+  password-reset codes over SMTP to a `mailpit` fixture service (`96dd34d`),
+  profile photo upload and account deletion (`74ce061`), and page-2 `Load more`
+  against the real API (`0b8a613`). CI moved Android E2E rendering to Skia
+  (`E2E_NO_IMPELLER=true`, `295e17d`) because Impeller crashed `qemu` under
+  SwiftShader on GPU-less runners.
+- **Visual polish, accessibility, demo catalog and screenshot catalogue:**
+  Brand gradients, danger styling, system dark mode on Angular (`91aae07`),
+  accessibility checks on both clients (`d556d27`), Flutter admin user-status
+  chips (`fb4da3b`), UI detail batch (ICU plurals, skeletons, `Hero` images,
+  shared line/total/status widgets, `f7d9cab`), opt-in `SEED_DEMO_CATALOG`
+  through use cases (`6b24d10`), and one-command UI screenshot catalogue
+  `npm run screens` (`15d9c50`).
+- **Back-in-stock alerts (`974a6a9`, `18f06ef`, `b037efe`):** Per-product
+  subscriptions on sold-out items (409 `product_in_stock`), migration v19,
+  `RestockAlertWorker`, seller restock-demand endpoint and Angular seller card,
+  personal-data export v2 and account erasure.
+- **Product Q&A (`2561fe6`, `36b9f25`, `bc68ca1`):** Public questions on
+  products (10–500 chars, max 3 open per customer/product, not own product),
+  seller unanswered-first inbox and answer editor, audited admin moderation,
+  migration v20, export v3 and anonymized retention on erasure.
+- **PDF order receipts (`4aa6772`, `75ebd43`):** Owner-only `GET /orders/{id}/receipt?lang=en|th`
+  for paid/refunded orders (`Cache-Control: private, no-store`), shaped with
+  `go-text/typesetting` (HarfBuzz glyph positioning for stacked Thai marks) and
+  the embedded OFL Prompt font ("not a tax invoice").
+- **Flash sales and 7-tab Flutter admin (`7ba8a63`..`b2f9804`):** Time-windowed
+  percentage sales with unit caps and per-customer allowances (migration v21,
+  transactional claim/redeem/release through `FlashSaleProducts`), Flutter
+  shopper/seller UI, Angular admin flash-sales panel, and Flutter admin
+  moderation tabs for support, refunds, questions and flash sales.
+- **Verification on `b2f9804` (2026-12-07):** `dart analyze` clean and **358
+  Flutter tests** passed; English auth and the Thai native Android API 36
+  journey at font scale 2.0 passed end to end including flash sales,
+  back-in-stock notifications, product Q&A and PDF receipt download. Angular
+  passes architecture (35 files), types, tools (4 tests), **70 unit tests** in
+  17 files (statements 91.89%, branches 94.24%, functions 86.66%, lines 91.95%)
+  and production build.
+
+### Device push notifications and preferences — 2026-12-07
+
+Customers can register devices for push notifications and toggle four push
+categories (`orders`, `stock_alerts`, `questions`, `shops`) while the in-app
+inbox continues receiving every notification:
+
+- **Backend (`backend/`):** Migration v22 (`push_notifications`), `push_tokens`
+  (upserted by token so signing into another account on the same device moves
+  ownership), `notification_preferences`, `PUT`/`DELETE /users/me/push-tokens`,
+  `GET`/`PUT /users/me/notification-preferences`, leased `PushDelivery` /
+  `PushWorker` with 1-hour stale-push cutoff and rejected-token pruning, `fcm`
+  HTTP v1 (OAuth2 service account) and `log` adapters (`PUSH_PROVIDER=none|log|fcm`;
+  `log` rejected in production), personal-data export format v4 (`push_devices`
+  without raw tokens, plus `push_preferences`), account erasure cleanup,
+  OpenAPI contract, and `.env` templates.
+- **Frontend (`frontend/`):** `firebase_messaging`, opt-in `PUSH_ENABLED`
+  behind `FirebaseConfig.pushActive`, `PushGateway` / `PushSetup`, `PushLifecycle`
+  and `PushBootstrap` (permission, token register/refresh, logout removal,
+  foreground snackbar with inbox refresh, typed route navigation via
+  `PushTarget`), `PushPreferencesCard` toggled inside `NotificationsScreen`,
+  and EN/TH ARB strings.
+
+| Area | Result and scope |
+| --- | --- |
+| Go | `go test ./...` (including `push_usecase_test.go`, `fcm_test.go` against `httptest`, `config_test.go`), `go vet` (default and `integration` tags), `go build ./...`, `golangci-lint run ./...` (0 issues) |
+| MongoDB / S3 / Redis integration | Full tagged suite passed (`TestPushTokensPreferencesWorkerExportAndErasure` plus all existing integration tests) |
+| Flutter | Package-root `dart analyze` clean (0 issues with `riverpod_lint` + `flutter_skill_lints`), **364 unit/widget/responsive/l10n/architecture tests** passed (including 6 new tests in `test/push_feature_test.dart` covering 320 px Thai at 200% text), plus the deterministic customer journey |
+| Angular | `check:architecture` (35 files), `check:types`, `test:tools` (4/4), 70 unit tests (17 files) and production build passed |
+
+Not verified: live FCM delivery through Google's FCM servers on a physical
+Android/iOS device (the FCM adapter is verified against an in-process HTTP test
+server and the worker against the `log` provider in MongoDB integration).
+
 ### Responsive UI verification
 
 The UI pass improves color contrast, touch targets, desktop product layout,
@@ -758,10 +840,13 @@ No application source change was required to pass the device test.
   firebase_performance, share_plus, stripe_android) apply the Kotlin Gradle
   Plugin; moving to built-in Kotlin needs AGP 9 and plugin updates, a
   separate follow-up.
-- CI definitions exist; no remote Actions run or push was performed in this work.
-- The frontend workflow now uses package-root `dart analyze` and configures both
-  native auth and Thai shopping at 200% font scale. Running the updated workflow
-  on a remote runner remains unverified; local tests do not establish a CI pass.
+- Remote GitHub Actions workflows have passed at earlier pushed checkpoints
+  (including `8f43aae`, `562dfb8`, `125ca9c` and `706502f`; see
+  [the Android verification record](android-shopping-verification.md) and
+  `AGENTS.md`), using Skia (`E2E_NO_IMPELLER=true`) for the GPU-less runner's
+  API 35 Android journey while local hardware-accelerated API 36 runs verify
+  Impeller. Real SMTP provider delivery (beyond the Mailpit E2E container) and
+  live FCM push delivery on a physical device remain unverified.
 
 ## Commit organization and evidence
 

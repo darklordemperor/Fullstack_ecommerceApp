@@ -4,8 +4,8 @@ The Flutter application uses feature-first Clean Architecture. Each feature owns
 its data, domain, and presentation code instead of sharing feature internals
 through global folders.
 
-Source/status review: **2026-11-07**. The application serves customer shopping,
-approved-seller management and Flutter admin workflows in English and Thai.
+Source/status review: **2026-12-07**. The application serves customer shopping,
+approved-seller management and 7-tab Flutter admin workflows in English and Thai.
 See [the project guide](../../docs/project-overview.md) for the cross-stack map.
 
 ```text
@@ -28,9 +28,16 @@ lib/
 
 The `privacy` feature owns consents, the policy screen and the personal-data
 export; it shares the export through `core/share/file_share.dart`, whose
-gateway provider tests replace with a fake. The `order` feature owns pay-again
-and cancel for unpaid orders (`UnpaidOrderActions`); it reuses the checkout
-feature's payment presenter and the cart repository's mock confirmation.
+gateway provider tests replace with a fake (reused by `order` for PDF receipt
+downloads). The `order` feature owns pay-again and cancel for unpaid orders
+(`UnpaidOrderActions`); it reuses the checkout feature's payment presenter and
+the cart repository's mock confirmation. The `flash_sale` feature owns active
+shopper rails, product sale banners and seller flash-sale management; `admin` exposes seven moderation tabs (users, products, orders, support, refunds,
+questions and flash sales). The `push` feature (`core/push` and `features/push`)
+owns opt-in FCM device-token registration/removal (`PushLifecycle` +
+`PushBootstrap`), foreground notification banners, tapped push routing via
+`PushTarget`, and per-category push preferences (`PushPreferencesCard` in
+`NotificationsScreen`).
 
 Features that contain only UI composition, such as `home` and `profile`, may
 start with only a `presentation` layer. Add `domain` or `data` only when the
@@ -120,24 +127,29 @@ flutter test --exclude-tags integration
 flutter test --tags integration --exclude-tags real-backend
 ~~~
 
-The latest full local `flutter test` run (2026-12-01) passed 266 tests, plus the
-deterministic journey. Layout checks include 24 product/cart/catalog scenarios,
-84 remaining-screen scenarios, a contrast check and localized stock errors.
-Native API 36 Android verification separately passed English auth and Thai
-shopping with Android font scale 2.0 and keyboard-open registration/checkout.
+The latest local `flutter test` run (**2026-12-07**) passed **364 tests** plus
+the deterministic journey with clean package-root `dart analyze`.
+Layout checks include 24 product/cart/catalog scenarios, 84 remaining-screen
+scenarios, accessibility/contrast checks and localized stock errors. Native API
+36 Android verification passed English auth and Thai shopping at Android font
+scale 2.0 across registration, Mailpit SMTP codes, profile photo upload,
+address-book checkout, shop shipping fee, stock rejection/retry, mock payment,
+pay-again/cancel, `Load more`, flash sales, back-in-stock alerts, product Q&A,
+PDF receipt download and account deletion.
 See [the Android verification record](../../docs/android-shopping-verification.md)
 for commands, actor/data isolation, screenshot limitations and cleanup.
 
 The GitHub Actions definition uses package-root `dart analyze` and runs the
-real-backend journeys on API 35 through `scripts/test-real-backend-android.sh`:
-English auth at font scale 1.0, followed by Thai shopping at font scale 2.0 with
-native keyboard enabled. The runner restores settings and stops the app on exit;
-the workflow captures backend logs, removes its disposable fixture and uploads
+real-backend journeys on API 35 through `scripts/test-real-backend-android.sh`
+(with `E2E_NO_IMPELLER=true` Skia rendering on GPU-less runners): English auth
+at font scale 1.0, followed by Thai shopping at font scale 2.0 with native
+keyboard enabled. The runner restores settings and stops the app on exit; the
+workflow captures backend logs, removes its disposable fixture and uploads
 test/device/backend logs plus available screenshots/results for seven days.
 `bash scripts/test-real-backend-android.test.sh` checks runner success/failure
 propagation and cleanup using command stubs before starting the fixture.
 
-The earlier API 36 native result remains local evidence, not a remote CI result.
-External Stripe/refund execution, physical devices, iOS, signed releases,
-production Firebase activation and execution of the updated remote workflow
-remain separate verification work.
+Remote CI workflows have passed at earlier pushed checkpoints (see `AGENTS.md`
+and the verification record). External Stripe/refund execution, real SMTP/FCM
+providers, physical devices, iOS, signed releases and production Firebase
+activation remain separate verification work.

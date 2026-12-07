@@ -1,12 +1,12 @@
 # Implemented features and source map
 
-Source review: **2026-11-07 (Asia/Bangkok)**, local checkout on `main` at
-`e4a95ff` with the then-uncommitted Android shopping changes (since committed as
-`9d2bb04`). Updated **2026-11-30** for the password change and address book
-(`96c0be3`) and for emailed reset/verification codes (`b9f2c9c`): accounts,
-address book, routes, HTTP surface, checkout, configuration and migrations.
-This is a source inventory, not a new runtime or production verification report.
-The [project overview](project-overview.md) retains earlier local test results;
+Source review: **2026-12-07 (Asia/Bangkok)**, local checkout on `main`
+(including image storage, shop shipping fees, order timeline, paged lists, Redis
+shared rate limits, admin server-side search/status, back-in-stock alerts,
+product Q&A, PDF receipts, flash sales, 7-tab Flutter admin moderation, and
+device push notifications with per-category preferences).
+This is a source inventory, not a production verification report.
+The [project overview](project-overview.md) retains verification evidence;
 the [README](../README.md) contains startup commands.
 
 ## Repository and dependency ownership
@@ -19,17 +19,18 @@ and MongoDB; Flutter and Angular are launched separately. Its optional
 | --- | --- |
 | `backend/cmd/api/main.go` | Process entrypoint delegating to `app.Run` |
 | `backend/internal/app/app.go` | Configuration, tracing, MongoDB connection, migrations, optional demo seed through application construction, HTTP lifecycle and worker shutdown |
-| `backend/internal/app/application.go` | Concrete repository/gateway/use-case injection, middleware, all route registration, three managed workers |
+| `backend/internal/app/application.go` | Concrete repository/gateway/use-case injection, middleware, all route registration, five default managed workers plus optional push-delivery worker |
 | `backend/internal/domain/` | `model/` entities and IDs, `ports.go` contracts, `errors.go` business errors |
-| `backend/internal/application/usecase/` | Business workflows, payment/reservation reconciliation and notification fanout |
+| `backend/internal/application/usecase/` | Business workflows, payment/reservation reconciliation, restock alerts, Q&A, flash sales, receipts, push delivery and notification fanout |
 | `backend/internal/adapter/http/` | `handler/`, `middleware/`, `httpx/`; request validation, authentication, delivery and error mapping |
 | `backend/internal/adapter/mongodb/` | `db/` connection, document/ID codecs and ordered migrations; `repository/` persistence and transactions |
 | `backend/internal/adapter/payment/` | Mock and Stripe implementations of payment/refund ports |
+| `backend/internal/adapter/{email,imaging,storage,receipt,push,redisratelimit}/` | SMTP/log email, JPEG processor, S3/local media store, HarfBuzz PDF renderer, FCM/log push senders, Redis rate-limit buckets |
 | `backend/internal/platform/` | `config/`, `metrics/`, `observability/` |
 | `backend/api/openapi.yaml` | API schemas and endpoint contract |
-| `frontend/lib/main.dart` | Flutter bootstrap and app shell |
-| `frontend/lib/core/` | Config/constants, Dio, session, router, sharing, settings, theme, responsive UI, telemetry, extensions and widget test keys |
-| `frontend/lib/features/` | Eleven feature roots, listed below; `data`, `domain`, `presentation` layers where needed |
+| `frontend/lib/main.dart` | Flutter bootstrap (`Crash.init`, `PushSetup.init`) and app shell |
+| `frontend/lib/core/` | Config/constants, Dio, paging, feedback, push gateway, storage datasources, session, router, sharing, settings, theme, responsive UI, telemetry, extensions and widget test keys |
+| `frontend/lib/features/` | Fourteen feature roots, listed below; `data`, `domain`, `presentation` layers where needed |
 | `frontend/lib/l10n/` | EN/TH ARB resources and generated localization classes |
 | `web_dashboard/src/app/` | Root composition/configuration, `core/`, `shared/domain/`, and layered auth/admin/seller features |
 | `backend/scripts/`, `backend/testdata/` | Disposable backend MongoDB integration harness |
@@ -58,10 +59,10 @@ come from Flutter screens/repositories and Angular feature composition.
 | Catalog and storefronts | Catalog/search/filter/sort, product details, variants, product questions and answers, seller storefronts and share links | Product moderation view for admins; admin question moderation |
 | Shopping | Wishlist, back-in-stock alerts, flash sales (home rail, sale prices, countdown), recently viewed, cart, selected-line checkout/buy-now, address-book delivery selection, coupons, payment presentation | No customer shopping surface; sellers see restock demand |
 | Customer after-sales | Order history/detail, PDF receipts, checkout/reservation status, reviews, notifications, support and refund requests | Admin support/refund operations |
-| Seller management | Products, orders/fulfillment, analytics, stock ledger, coupons, customer questions inbox, flash sales, storefront editor | Seller stock ledger |
-| Admin moderation | Summary and seven tabs: users, products, orders (ban/unban, seller approval, product deletion), support (reply, status, priority), refunds (approve/reject with note, provider recheck), questions (search, audited removal) and flash sales (status filter, audited cancel) | Users, products, orders, plus operations panels |
-| Advanced administration | Not in Flutter: monitoring summary, coupons, audit log, reservation issues, admin creation | Reservation/payment operations, audit logs, campaign/redemption views, flash sales (status filter, audited cancel), support, refunds/recheck, manager-only admin creation |
-| Language/settings | EN/TH, persisted theme/language; some copy still uses `tr(ref, en, th)` | Separate browser UI; do not assume Flutter localization coverage |
+| Seller management | Products, orders/fulfillment, analytics, stock ledger, coupons, customer questions inbox, flash sales, storefront editor | Seller stock ledger and restock-demand card |
+| Admin moderation | Summary and seven tabs: users (`search`, `status`), products (`search`), orders (`search`), support (reply, status, priority), refunds (approve/reject with note, provider recheck), questions (search, audited removal) and flash sales (status filter, audited cancel) | Users (`search`, `status`), products (`search`), orders, plus operations panels |
+| Advanced administration | Not in Flutter: monitoring summary, coupons, audit log, reservation issues, admin creation | Reservation/payment operations, audit logs, campaign/redemption views, questions (search, audited delete), flash sales (status filter, audited cancel), support, refunds/recheck, manager-only admin creation |
+| Language/settings | EN/TH via ARB/gen-l10n (`context.l10n`, parity-tested; `tr` helper removed), persisted theme/language | Browser UI with system-following dark mode; do not assume Flutter localization coverage |
 
 Flutter's seller dashboard has seven tabs: products, orders, analytics, stock
 ledger, coupons, questions and flash sales. Its storefront editor is a separate route.
@@ -121,8 +122,9 @@ implementations; neither cached roles nor router redirects replace API checks.
 
 ## Flutter features and navigation
 
-The eleven feature roots are `address`, `admin`, `auth`, `cart`, `checkout`, `growth`,
-`home`, `order`, `product`, `profile` and `seller`. `home` and `profile` currently compose
+The fourteen feature roots are `address`, `admin`, `auth`, `cart`,
+`checkout`, `flash_sale`, `growth`, `home`, `order`, `privacy`, `product`,
+`profile`, `push` and `seller`. `home` and `profile` currently compose
 presentation code without a full set of data/domain subfolders.
 
 Route sources:
@@ -176,6 +178,7 @@ This groups the registered surface without replacing request/response schemas.
 | Authenticated, mock provider only | `POST /payments/mock/confirm` | Explicit development payment confirmation |
 | Public | `GET /products`, `/products/{id}`, `/products/{id}/reviews` | Catalog, detail and reviews |
 | Authenticated | `GET /products/{id}/review-eligibility`; `PUT /products/{id}/reviews` | Delivered-purchase review access |
+| Authenticated | `GET`, `PUT`, `DELETE /products/{id}/restock-alert` | Back-in-stock subscription on sold-out products |
 | Approved seller | `POST /products`; `PUT`, `DELETE /products/{id}` | Own product mutations |
 | Public | `GET /sellers`, `/sellers/{seller}`, `/sellers/{seller}/products`, `/sellers/{seller}/vouchers` | Shop discovery and public projections |
 | Authenticated | `GET /sellers/{seller}/follow-status`; `PUT`, `DELETE /sellers/{seller}/follow`; `PATCH /sellers/{seller}/follow/notifications` | Follow state and notification preference |
@@ -192,9 +195,9 @@ This groups the registered surface without replacing request/response schemas.
 | Authenticated | `POST /promotions/quote`, `/promotions/stack-quote` | Server-priced promotion quotes |
 | Authenticated | `GET /notifications`; `PUT /notifications/read-all`, `/notifications/{id}/read` | Inbox |
 | Authenticated owner | `GET`, `POST /support/tickets`; `POST /support/tickets/{id}/messages` | Customer tickets |
-| Approved seller | `GET /seller/products`, `/seller/orders`, `/seller/inventory-movements`, `/seller/stats`, `/seller/analytics` | Seller reads/reporting |
+| Approved seller | `GET /seller/products`, `/seller/orders`, `/seller/inventory-movements`, `/seller/restock-demand`, `/seller/stats`, `/seller/analytics` | Seller reads/reporting |
 | Approved seller owner | `PUT /seller/orders/{id}/fulfillment`; `GET`, `PUT /seller/profile`; `GET`, `POST /seller/coupons`; `PATCH /seller/coupons/{id}/status` | Seller operations |
-| Admin | `GET /admin/stats`, `/admin/users`, `/admin/products`, `/admin/orders` | Basic administration |
+| Admin | `GET /admin/stats`, `/admin/users` (`search`, `status`), `/admin/products` (`search`), `/admin/orders` (`search`) | Basic administration |
 | Admin | `GET /admin/operations/summary`, `/admin/operations/orders`, `/admin/operations/reservations`, `/admin/audit-logs`, `/admin/coupons/{id}/redemptions` | Operations and audit |
 | Admin manager | `POST /admin/admin-accounts` | Create standard admin accounts |
 | Admin | `PUT /admin/seller-applications/{id}/approve`, `/admin/users/{id}/ban`; `DELETE /admin/products/{id}` | Moderation |
@@ -207,6 +210,7 @@ This groups the registered surface without replacing request/response schemas.
 | Public | `GET /flash-sales` | Products on sale now, ending soonest first |
 | Approved seller owner | `GET`, `POST /seller/flash-sales`; `POST /seller/flash-sales/{id}/cancel` | Seller flash sales |
 | Admin | `GET /admin/flash-sales` (`status`); `POST /admin/flash-sales/{id}/cancel` | Flash sale oversight (cancel audited) |
+| Authenticated | `PUT /users/me/push-tokens`; `DELETE /users/me/push-tokens/{token}`; `GET`, `PUT /users/me/notification-preferences` | Device push token registration and per-category push preferences |
 
 Outside the API prefix, `GET /healthz`, `/readyz`, `/metrics` expose operations.
 `GET /products/:id` and `/sellers/:seller` serve share landing pages;
@@ -216,9 +220,13 @@ routes are registered outside the API rate-limiter group.
 
 Catalog query parameters are `search`, `category`, `sort`, `page`, `limit`,
 `min_price` and `max_price`. HTTP price filters are baht and convert to satang.
-Paged projections return `items` and `meta` (page, limit, total, total pages,
-next/previous flags). Some legacy admin/customer/seller list endpoints return
-arrays; do not describe every list as paginated.
+Catalog and admin moderation sub-lists (`support/tickets`, `refund-requests`,
+`questions`, `flash-sales`) return `data: {items, meta}`, whereas the eight
+paged customer/seller/admin lists (`/orders`, `/seller/orders`,
+`/seller/products`, `/support/tickets`, `/refund-requests`, `/admin/users`,
+`/admin/products`, `/admin/orders`) keep `data` as the array and place `meta`
+beside it (`page`, `limit` default/max 100, `total`, `total_pages`, `has_next`,
+`has_previous`).
 
 Business handlers commonly return a `data` envelope and message. Failures use
 `error`, `code`, `request_id`, `trace_id`; validation can place a field-message
@@ -265,8 +273,10 @@ contracts are owned by the handlers and `httpx/response.go`.
    `approved_pending_provider`. A verified provider outcome/reconciliation marks
    completion or provider failure; clicking approval is not final settlement.
 
-The composition root starts notification fanout, reservation expiry and refund
-reconciliation workers. Fanout uses a durable outbox for follower events.
+The composition root starts notification fanout, reservation expiry,
+restock-alert sweep, refund reconciliation and startup media-backfill workers,
+plus a push-delivery worker when `PUSH_PROVIDER` is configured (`log` or `fcm`).
+Fanout uses a durable outbox for follower events.
 Refund reconciliation leases due requests, checks immutable provider identity,
 reconciles transactionally and backs off failed lookups. Admin recheck schedules
 a lookup rather than submitting another refund. There is no separate queue
@@ -278,7 +288,7 @@ The owning source is
 [`migrate.go`](../backend/internal/adapter/mongodb/db/migrate.go) and the
 [`MongoDB repositories`](../backend/internal/adapter/mongodb/repository/).
 Startup applies the ordered ledger and records versions in `schema_migrations`.
-The source currently declares versions **1-18**; this inventory does not assert
+The source currently declares versions **1-22**; this inventory does not assert
 which versions an arbitrary running database has applied.
 
 | Collections | Stored responsibility |
@@ -290,10 +300,11 @@ which versions an arbitrary running database has applied.
 | `carts`, `checkout_requests`, `orders` | Cart lines, durable checkout/idempotency/payment state and seller-grouped orders |
 | `stock_reservations`, `inventory_movements` | Stock hold lifecycle and immutable reserve/release/commit history |
 | `payment_webhook_events` | Durable provider event receipts |
-| `wishlists`, `recently_viewed`, `reviews` | Customer engagement and delivered-purchase reviews |
-| `seller_profiles`, `seller_follows`, `seller_follow_rewards` | Public shop projection, follow preferences and reward deduplication |
+| `wishlists`, `recently_viewed`, `reviews`, `restock_alerts`, `product_questions` | Customer engagement, delivered-purchase reviews, sold-out restock subscriptions and public product Q&A |
+| `seller_profiles`, `seller_follows`, `seller_follow_rewards` | Public shop projection, per-shop shipping rates, follow preferences and reward deduplication |
 | `coupons`, `coupon_redemptions`, `coupon_user_counters` | Promotion definitions, reserved/redeemed/released usage and per-user counters |
-| `notifications`, `notification_outbox` | Customer inbox and durable follower delivery work |
+| `flash_sales`, `flash_sale_claims`, `flash_sale_customers` | Scheduled/running percentage sales, per-checkout unit claims and per-customer allowances |
+| `notifications`, `notification_outbox`, `push_tokens`, `notification_preferences` | Customer inbox with push claim state, durable follower delivery work, registered device tokens and per-category push preferences |
 | `support_tickets`, `refund_requests`, `admin_audit_logs` | Customer service, refund/provider/recovery state and admin mutation audit |
 | `schema_migrations`, `product_quarantine` | Migration ledger and invalid historical product-price quarantine |
 
@@ -310,6 +321,7 @@ which versions an arbitrary running database has applied.
 | 19 | `restock_alerts`: unique subscriber, waiting-alert sweep and seller demand |
 | 20 | `product_questions`: product list, seller inbox (unanswered first) and per-customer open count |
 | 21 | `flash_sales` (product window, seller, running), `flash_sale_claims` (per checkout) and unique `flash_sale_customers` allowances |
+| 22 | `notifications` partial pending-push index, unique `push_tokens`, and per-user `notification_preferences` |
 
 Important invariants include unique provider receipts, one movement per
 `(reservation_id, type)`, and unique provider/refund association. The v16 claim
@@ -336,9 +348,13 @@ is 8080, host MongoDB port 27018, backend integration MongoDB port 27019, and
 shared client E2E API port 18080. See the README for Compose versus host Mongo URI.
 
 Shipping is seller-entered tracking, order updates use polling, and notifications
-are persisted in-app records. Those features do not establish carrier-webhook,
-WebSocket, mobile push or email delivery integrations. Stripe adapters and
-Firebase hooks in source likewise do not establish external execution/activation.
+are persisted in-app records with opt-in FCM/log push delivery. SMTP
+account-code email is verified against Mailpit in E2E (external SMTP provider
+delivery remains unverified), and FCM push delivery is verified against an
+in-process HTTP test server and the `log` provider in MongoDB integration (live
+FCM delivery on physical devices remains unverified). Carrier webhooks,
+WebSockets, external Stripe execution and activated production Firebase remain
+outside local verification.
 
 ## Verification sources and maintenance
 

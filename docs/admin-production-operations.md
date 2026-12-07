@@ -17,7 +17,7 @@ trace reference returned in the response headers.
 | Runtime queues | Monitor notification fanout pending/processing/completed/failed state and oldest pending work | `notification_outbox` |
 | Review queues | Monitor open/urgent support and pending/manual-review refunds | `support_tickets`, `refund_requests` |
 | Admin access | An `admin_manager` can create a standard `admin`; new admins cannot create more admins | `users.role` |
-| Audit | Record actor, target, action, request/trace IDs, timestamp, and non-secret metadata for admin creation, bans, seller approval, and product deletion | `admin_audit_logs` |
+| Audit | Record actor, target, action, request/trace IDs, timestamp, and non-secret metadata for admin creation, bans, seller approval, product deletion, product-question removal, and flash-sale cancellation | `admin_audit_logs` |
 
 The original `/api/v1/admin/orders` response is unchanged for backward
 compatibility. The web control desk uses the bounded
@@ -77,10 +77,12 @@ idempotency key or verified provider state.
 
 ## Known production follow-ups
 
-- Replace temporary-password account creation with an expiring email invite,
-  MFA enrollment, password reset, and session revocation.
-- Add paginated server-side user/product search before the marketplace reaches
-  a size where the legacy list endpoints are expensive.
+- Replace temporary-password admin account creation with an expiring email
+  invite and MFA enrollment (customer password reset and email verification over
+  SMTP are implemented).
+- Consider full-text or indexed prefix search for admin user/product/order lists
+  if collection sizes outgrow the current paged literal `search` and `status`
+  filters.
 - Consume shipping-carrier webhooks and display scan-level tracking events;
   the current model stores seller-entered carrier/tracking and shipped/delivered
   milestones.

@@ -52,15 +52,16 @@ mutations. It is provided by the dashboard shell, so every tab shares one state
 instance and the state is destroyed when the authenticated dashboard leaves the
 component tree. The shell owns navigation only and composes standalone users,
 products, orders, and operations tabs. The operations tab further composes
-monitoring/audit, coupon, support, and refund panels. Templates use Angular
-control flow and stable identifiers for `@for` tracking.
+monitoring/audit, coupon, support, refund, product-question, and flash-sale
+panels. Templates use Angular control flow and stable identifiers for `@for`
+tracking.
 
 Run `npm run check:architecture` to enforce these rules.
 
 ## Seller inventory surface
 
 `SellerDashboardComponent` provides its own `SellerDashboardStore`, loads the
-approved seller's inventory movements, and resets state when logging out.
-The root `App` composes this feature alongside auth and admin; the seller
-surface does not import admin feature internals. The broader shopping and
-seller-management UI remains in Flutter.
+approved seller's inventory movements and per-product restock-alert demand, and
+resets state when logging out. The root `App` composes this feature alongside
+auth and admin; the seller surface does not import admin feature internals. The
+broader shopping and seller-management UI remains in Flutter.

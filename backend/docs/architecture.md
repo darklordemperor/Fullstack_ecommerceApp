@@ -17,14 +17,20 @@ backend/
 │   │   ├── errors.go                # Business error vocabulary
 │   │   └── ports.go                 # Repository and gateway interfaces
 │   ├── adapter/
+│   │   ├── email/                   # SMTP and development log email senders
 │   │   ├── http/
 │   │   │   ├── handler/             # Gin delivery adapters
 │   │   │   ├── httpx/               # HTTP response helpers
-│   │   │   └── middleware/          # Authentication and request middleware
+│   │   │   └── middleware/          # Authentication, per-IP/per-account rate-limit, observability
+│   │   ├── imaging/                 # JPEG re-encoding, EXIF stripping, thumbnailing
 │   │   ├── mongodb/
-│   │   │   ├── db/                  # Connection and migrations
+│   │   │   ├── db/                  # Connection, document codecs, ordered migrations
 │   │   │   └── repository/          # MongoDB port implementations
-│   │   └── payment/                 # Payment-gateway implementations
+│   │   ├── payment/                 # Mock and Stripe payment/refund adapters
+│   │   ├── push/                    # FCM HTTP v1 and development log push senders
+│   │   ├── receipt/                 # HarfBuzz text shaping and embedded-font PDF receipts
+│   │   ├── redisratelimit/          # Shared Redis Lua token-bucket store with local fallback
+│   │   └── storage/                 # S3-compatible and local-disk media storage
 │   ├── platform/
 │   │   ├── config/                  # Environment configuration
 │   │   ├── metrics/                 # Operational metrics

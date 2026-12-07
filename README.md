@@ -5,11 +5,14 @@ application, and an Angular operations dashboard. It connects product discovery,
 seller storefronts, cart checkout, inventory reservations, payments, order
 fulfillment, promotions, customer support, and platform administration.
 
-Current implementation and local verification snapshot: **2026-11-07**, updated
-**2026-11-30** for the password change, customer address book and emailed
-reset/verification codes.
-The application has passed local backend, browser, and Android integration checks;
-production deployment and external Stripe test-mode execution remain unverified.
+Current implementation and local verification snapshot: **2026-12-07** (including
+device push notifications and per-category push preferences on top of `b2f9804`).
+The application has passed local backend (unit, MongoDB, S3-mock, Redis,
+`golangci-lint`), browser (70 Angular unit tests, Playwright), and Flutter/Android
+checks (364 Flutter tests, clean `dart analyze`, deterministic journey, plus
+2026-12-07 native Android API 36 English auth and Thai shopping at 200% font
+scale); production deployment, real SMTP/FCM providers, and external Stripe
+test-mode execution remain unverified.
 
 Start with [Project purpose, structure, and current status](docs/project-overview.md)
 for the complete ownership map, workflows, verification evidence, and release gaps.
@@ -26,12 +29,17 @@ MongoDB collections/migrations, recovery workers, and verification boundaries.
 | [frontend/](frontend/) | EN/TH shopping app, seller tools, and Flutter admin screens | Customers, approved sellers, admins |
 | [web_dashboard/](web_dashboard/) | Browser control plane and seller inventory ledger | Admins/admin managers, approved sellers |
 
-Customers browse public products and storefronts, manage wishlists and cart,
-apply promotions, pay, track orders, request refunds, and contact support.
-Sellers manage products, storefront details, coupons, fulfillment, analytics,
-and inventory movements. Admins moderate users/products, approve sellers, handle
-operational queues, manage promotions/support/refunds, and investigate audit logs.
-Only an admin manager can create another admin account.
+Customers browse public products, flash sales, product Q&A, and storefronts,
+subscribe to back-in-stock alerts, manage address books, wishlists, and carts,
+apply promotions, pay (or retry/cancel unpaid orders), download PDF receipts,
+track order timelines, request refunds, contact support, and manage privacy
+consents, data exports, or account deletion. Sellers manage products, shipping
+rates, storefront details, coupons, flash sales, customer questions, restock
+demand, fulfillment, analytics, and inventory movements. Admins moderate
+users/products/questions/flash sales, approve sellers, handle operational
+queues, manage promotions/support/refunds, and investigate audit logs across
+both the 7-tab Flutter admin UI and the Angular control plane. Only an admin
+manager can create another admin account.
 
 ## Repository structure
 
@@ -41,7 +49,7 @@ backend/
   internal/app/                    Dependency wiring, router, workers, shutdown
   internal/domain/                 Storage-neutral models, errors, ports
   internal/application/usecase/    Business workflows
-  internal/adapter/                HTTP, MongoDB, payment implementations
+  internal/adapter/                HTTP, MongoDB, payment, email, media, receipt, push, Redis rate-limit adapters
   internal/platform/               Configuration, metrics, logging, tracing
   internal/architecture/           Dependency-boundary tests
   api/openapi.yaml                 HTTP contract
@@ -195,20 +203,26 @@ flutter test --exclude-tags integration
 flutter test --tags integration --exclude-tags real-backend
 ~~~
 
-The latest local Flutter run (2026-11-30) passed **235 tests** plus the
-deterministic journey, and package-root `dart analyze` reported no issues.
-On 2026-11-07 the Android API 36 emulator also passed the real-backend
-shopping journey in Thai with native 200% font scaling and keyboard-open forms:
-registration, cart updates, stock rejection/retry, mock payment, persisted order
-history after login, and logout. This verifies the development mock provider.
+The latest local Flutter run (**2026-12-07**) passed **364 tests** plus the
+deterministic journey with clean package-root `dart analyze`.
+On **2026-12-07** the Android API 36 emulator passed English auth and the full
+real-backend Thai shopping journey at native 200% font scale with keyboard-open
+forms: registration with privacy consent, email verification and password reset
+via Mailpit SMTP, profile photo upload, address-book checkout, shop shipping
+fee, stock rejection/retry, mock payment, unpaid-order pay-again and cancel,
+Load more pagination, flash-sale pricing, back-in-stock notification, product
+Q&A, PDF receipt download, open-order deletion refusal plus clean-account
+deletion, and logout. This verifies the development mock payment provider and
+local Mailpit SMTP capture.
 
 See [Android shopping verification](docs/android-shopping-verification.md) for
 the `flutter drive` command, disposable-fixture guard, screenshot export,
 Windows Java workaround, and settings/data cleanup. The Android CI definition
-now runs English authentication followed by Thai shopping at native 200% font
-scale on API 35, and uploads logs/screenshots as `android-shopping-evidence`.
-The API 36 results above remain local evidence; the updated workflow has not
-been executed remotely in this work.
+runs English authentication followed by Thai shopping at native 200% font scale
+on API 35 (with `E2E_NO_IMPELLER=true` on GPU-less runners) and uploads
+logs/screenshots as `android-shopping-evidence`; remote GitHub Actions runs
+have passed across backend, Flutter, and Angular workflows (see `AGENTS.md` and
+the verification record for exact commit checkpoints).
 
 From `web_dashboard/`:
 
