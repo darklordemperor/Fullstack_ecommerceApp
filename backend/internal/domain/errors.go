@@ -69,6 +69,12 @@ var (
 	ErrFlashSaleLimit    = errors.New("the flash sale cannot sell you that many: lower the quantity")
 	ErrFlashSaleFinished = errors.New("this flash sale has already ended or been cancelled")
 
+	// Push notifications
+	ErrInvalidPushToken = errors.New("push tokens need a token and a platform of android, ios or web")
+	// ErrPushTokenRejected is returned by a PushSender when the provider says
+	// the device token is no longer valid; the token is then forgotten.
+	ErrPushTokenRejected = errors.New("push token rejected by the provider")
+
 	// Receipts
 	ErrReceiptUnavailable = errors.New("a receipt is available once the order is paid")
 

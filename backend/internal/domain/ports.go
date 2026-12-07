@@ -298,6 +298,36 @@ type FlashSaleRepository interface {
 	ReleaseCheckout(ctx context.Context, checkoutID model.ID) error
 }
 
+// PushTokenRepository stores the devices registered for push. Save upserts
+// by token, moving it to the account that registered it last.
+type PushTokenRepository interface {
+	Save(ctx context.Context, token *model.PushToken) error
+	Delete(ctx context.Context, userID model.ID, token string) error
+	DeleteToken(ctx context.Context, token string) error
+	ListByUser(ctx context.Context, userID model.ID) ([]model.PushToken, error)
+}
+
+// NotificationPreferenceRepository stores which categories a customer wants
+// pushed; Get returns the defaults until they change something.
+type NotificationPreferenceRepository interface {
+	Get(ctx context.Context, userID model.ID) (model.NotificationPreferences, error)
+	Save(ctx context.Context, userID model.ID, prefs model.NotificationPreferences) error
+}
+
+// PushQueue hands stored notifications waiting for push to one worker at a
+// time. Claim leases one until leaseUntil and counts the attempt.
+type PushQueue interface {
+	ClaimPush(ctx context.Context, now, leaseUntil time.Time) (*model.AppNotification, error)
+	FinishPush(ctx context.Context, notificationID model.ID, state string) error
+	RetryPush(ctx context.Context, notificationID model.ID, availableAt time.Time) error
+}
+
+// PushSender delivers one message to one device. It returns
+// ErrPushTokenRejected when the provider no longer knows the token.
+type PushSender interface {
+	Send(ctx context.Context, token string, message model.PushMessage) error
+}
+
 // ReceiptRenderer turns a paid order into a printable receipt (PDF).
 type ReceiptRenderer interface {
 	RenderReceipt(receipt model.Receipt) ([]byte, error)

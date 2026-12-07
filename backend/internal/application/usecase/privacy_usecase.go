@@ -133,6 +133,8 @@ func (u *PrivacyUsecase) Export(ctx context.Context, userID model.ID) (*model.Pe
 		Notifications:    nonNil(activity.Notifications),
 		RestockAlerts:    nonNil(activity.RestockAlerts),
 		ProductQuestions: nonNil(activity.ProductQuestions),
+		PushDevices:      nonNil(activity.PushDevices),
+		PushPreferences:  activity.PushPreferences,
 	}, nil
 }
 

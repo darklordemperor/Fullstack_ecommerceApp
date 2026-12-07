@@ -248,6 +248,11 @@ type AppNotification struct {
 	DedupeKey string            `json:"-"`
 	ReadAt    *time.Time        `json:"read_at,omitempty"`
 	CreatedAt time.Time         `json:"created_at"`
+	// Push delivery state, set when the notification is stored and kept off
+	// the API. PushAvailableAt is when a worker may next claim it.
+	PushState       string     `json:"-"`
+	PushAttempts    int        `json:"-"`
+	PushAvailableAt *time.Time `json:"-"`
 }
 
 const (

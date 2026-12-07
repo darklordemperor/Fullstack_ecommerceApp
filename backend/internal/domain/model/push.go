@@ -1,0 +1,113 @@
+package model
+
+import (
+	"strings"
+	"time"
+)
+
+// Push platforms a device token can belong to.
+const (
+	PushPlatformAndroid = "android"
+	PushPlatformIOS     = "ios"
+	PushPlatformWeb     = "web"
+	PushTokenMaxLength  = 4096
+)
+
+// Push delivery states of a notification. A notification stored before
+// push delivery existed has no state and is never pushed.
+const (
+	PushStatePending = "pending"
+	PushStateSent    = "sent"
+	PushStateSkipped = "skipped"
+	PushStateFailed  = "failed"
+)
+
+// Push categories a customer can turn off.
+const (
+	PushCategoryOrders      = "orders"
+	PushCategoryStockAlerts = "stock_alerts"
+	PushCategoryQuestions   = "questions"
+	PushCategoryShops       = "shops"
+)
+
+// PushToken is one device registered for push notifications. A token
+// belongs to the account that registered it last.
+type PushToken struct {
+	ID        ID        `json:"-"`
+	UserID    ID        `json:"-"`
+	Token     string    `json:"-"`
+	Platform  string    `json:"platform"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// PushTokenRequest is PUT /users/me/push-tokens.
+type PushTokenRequest struct {
+	Token    string `json:"token"`
+	Platform string `json:"platform"`
+}
+
+// Valid reports a non-empty token of reasonable length from a known platform.
+func (r PushTokenRequest) Valid() bool {
+	token := strings.TrimSpace(r.Token)
+	switch r.Platform {
+	case PushPlatformAndroid, PushPlatformIOS, PushPlatformWeb:
+	default:
+		return false
+	}
+	return token != "" && len(token) <= PushTokenMaxLength
+}
+
+// NotificationPreferences says which categories a customer wants pushed.
+// The in-app inbox always receives every notification.
+type NotificationPreferences struct {
+	Orders      bool `json:"orders"`
+	StockAlerts bool `json:"stock_alerts"`
+	Questions   bool `json:"questions"`
+	Shops       bool `json:"shops"`
+}
+
+// DefaultNotificationPreferences pushes every category.
+func DefaultNotificationPreferences() NotificationPreferences {
+	return NotificationPreferences{Orders: true, StockAlerts: true, Questions: true, Shops: true}
+}
+
+// PushCategory maps a notification type to the category that controls its
+// push; empty means the type is never pushed.
+func PushCategory(notificationType string) string {
+	switch notificationType {
+	case NotificationTypePayment, NotificationTypeShipment, NotificationTypeRefund, NotificationTypeSupport:
+		return PushCategoryOrders
+	case NotificationTypeBackInStock:
+		return PushCategoryStockAlerts
+	case NotificationTypeQuestionAnswered, NotificationTypeProductQuestion:
+		return PushCategoryQuestions
+	case NotificationTypeProduct, NotificationTypeVoucher, NotificationTypeFollowReward:
+		return PushCategoryShops
+	default:
+		return ""
+	}
+}
+
+// Allows reports whether a notification type may be pushed.
+func (p NotificationPreferences) Allows(notificationType string) bool {
+	switch PushCategory(notificationType) {
+	case PushCategoryOrders:
+		return p.Orders
+	case PushCategoryStockAlerts:
+		return p.StockAlerts
+	case PushCategoryQuestions:
+		return p.Questions
+	case PushCategoryShops:
+		return p.Shops
+	default:
+		return false
+	}
+}
+
+// PushMessage is what a device shows and what the app reads when tapped.
+type PushMessage struct {
+	Title string
+	Body  string
+	Data  map[string]string
+}

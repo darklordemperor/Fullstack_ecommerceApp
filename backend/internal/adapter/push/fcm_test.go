@@ -1,0 +1,164 @@
+package push
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/rsa"
+	"crypto/x509"
+	"encoding/json"
+	"encoding/pem"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"ecommerce/backend/internal/domain"
+	"ecommerce/backend/internal/domain/model"
+)
+
+func testServiceAccountJSON(t *testing.T, tokenURL string) []byte {
+	t.Helper()
+	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		t.Fatalf("generate rsa key: %v", err)
+	}
+	pemBytes := pem.EncodeToMemory(&pem.Block{
+		Type:  "RSA PRIVATE KEY",
+		Bytes: x509.MarshalPKCS1PrivateKey(key),
+	})
+	raw, err := json.Marshal(map[string]string{
+		"type":         "service_account",
+		"project_id":   "test-project",
+		"private_key":  string(pemBytes),
+		"client_email": "push@test-project.iam.gserviceaccount.com",
+		"token_uri":    tokenURL,
+	})
+	if err != nil {
+		t.Fatalf("marshal service account: %v", err)
+	}
+	return raw
+}
+
+func TestNewFCMSenderValidatesInputs(t *testing.T) {
+	if _, err := NewFCMSender(context.Background(), "", []byte("{}")); err == nil {
+		t.Fatal("expected empty project id to fail")
+	}
+	if _, err := NewFCMSender(context.Background(), "proj", []byte("not-json")); err == nil {
+		t.Fatal("expected invalid service account json to fail")
+	}
+}
+
+func TestFCMSenderSendOutcomes(t *testing.T) {
+	tests := []struct {
+		name         string
+		status       int
+		responseBody string
+		wantErr      bool
+		wantRejected bool
+	}{
+		{
+			name:         "success",
+			status:       http.StatusOK,
+			responseBody: `{"name":"projects/shop-proj/messages/1"}`,
+		},
+		{
+			name:   "unregistered rejects token",
+			status: http.StatusNotFound,
+			responseBody: `{"error":{"status":"NOT_FOUND","message":"Requested entity was not found.",` +
+				`"details":[{"@type":"type.googleapis.com/google.firebase.fcm.v1.FcmError","errorCode":"UNREGISTERED"}]}}`,
+			wantErr:      true,
+			wantRejected: true,
+		},
+		{
+			name:   "invalid argument rejects token",
+			status: http.StatusBadRequest,
+			responseBody: `{"error":{"status":"INVALID_ARGUMENT","message":"The registration token is not valid.",` +
+				`"details":[{"@type":"type.googleapis.com/google.firebase.fcm.v1.FcmError","errorCode":"INVALID_ARGUMENT"}]}}`,
+			wantErr:      true,
+			wantRejected: true,
+		},
+		{
+			name:         "404 without details rejects token",
+			status:       http.StatusNotFound,
+			responseBody: `{"error":{"status":"NOT_FOUND","message":"not found"}}`,
+			wantErr:      true,
+			wantRejected: true,
+		},
+		{
+			name:         "503 is transient",
+			status:       http.StatusServiceUnavailable,
+			responseBody: `{"error":{"status":"UNAVAILABLE","message":"try again"}}`,
+			wantErr:      true,
+			wantRejected: false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var gotPath, gotAuth string
+			var gotPayload fcmRequest
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path == "/token" {
+					w.Header().Set("Content-Type", "application/json")
+					_, _ = w.Write([]byte(`{"access_token":"fake-token","token_type":"Bearer","expires_in":3600}`))
+					return
+				}
+				gotPath = r.URL.Path
+				gotAuth = r.Header.Get("Authorization")
+				if err := json.NewDecoder(r.Body).Decode(&gotPayload); err != nil {
+					t.Errorf("decode request body: %v", err)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(tt.status)
+				_, _ = w.Write([]byte(tt.responseBody))
+			}))
+			defer server.Close()
+
+			sa := testServiceAccountJSON(t, server.URL+"/token")
+			sender, err := NewFCMSender(context.Background(), "shop-proj", sa, WithFCMBaseURL(server.URL))
+			if err != nil {
+				t.Fatalf("NewFCMSender: %v", err)
+			}
+
+			err = sender.Send(context.Background(), "dev:token-1", model.PushMessage{
+				Title: "Order shipped",
+				Body:  "Parcel is on the way",
+				Data:  map[string]string{"type": "shipment", "order_id": "ord-1"},
+			})
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("Send err = %v, wantErr %v", err, tt.wantErr)
+			}
+			if errors.Is(err, domain.ErrPushTokenRejected) != tt.wantRejected {
+				t.Fatalf("ErrPushTokenRejected = %v (err=%v), want %v",
+					errors.Is(err, domain.ErrPushTokenRejected), err, tt.wantRejected)
+			}
+			if gotPath != "/v1/projects/shop-proj/messages:send" {
+				t.Fatalf("path = %q", gotPath)
+			}
+			if !strings.HasPrefix(gotAuth, "Bearer ") {
+				t.Fatalf("authorization header = %q", gotAuth)
+			}
+			if gotPayload.Message.Token != "dev:token-1" ||
+				gotPayload.Message.Notification.Title != "Order shipped" ||
+				gotPayload.Message.Notification.Body != "Parcel is on the way" ||
+				gotPayload.Message.Data["order_id"] != "ord-1" ||
+				gotPayload.Message.Android.Priority != "HIGH" {
+				t.Fatalf("unexpected payload: %+v", gotPayload)
+			}
+		})
+	}
+}
+
+func TestLogSenderSucceeds(t *testing.T) {
+	if err := (LogSender{}).Send(context.Background(), "short", model.PushMessage{
+		Title: "Hello", Body: "World", Data: map[string]string{"type": "payment"},
+	}); err != nil {
+		t.Fatalf("LogSender.Send short: %v", err)
+	}
+	if err := (LogSender{}).Send(context.Background(), "long-device-token-123456", model.PushMessage{
+		Title: "Hello", Body: "World", Data: map[string]string{"type": "payment"},
+	}); err != nil {
+		t.Fatalf("LogSender.Send long: %v", err)
+	}
+}

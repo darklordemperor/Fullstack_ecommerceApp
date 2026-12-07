@@ -346,6 +346,88 @@ paths:
                   - properties: { data: { $ref: "#/components/schemas/PersonalDataExport" } }
         "401": { $ref: "#/components/responses/Error" }
 
+  /users/me/push-tokens:
+    put:
+      tags: [users]
+      summary: Register a device token for push notifications
+      description: >-
+        Idempotent upsert keyed by device token. If the token was previously
+        registered to another account on the same device, ownership moves to
+        the signed-in user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PushTokenRequest" }
+      responses:
+        "200":
+          description: Device registered
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Envelope" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+
+  /users/me/push-tokens/{token}:
+    delete:
+      tags: [users]
+      summary: Remove a registered device token
+      description: >-
+        Stops push delivery to this device for the signed-in user (called on
+        logout). Removing a token not owned by the user succeeds as a no-op.
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 4096 }
+      responses:
+        "200":
+          description: Device removed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Envelope" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+
+  /users/me/notification-preferences:
+    get:
+      tags: [users]
+      summary: Read the current user's push notification category preferences
+      description: >-
+        Returns per-category push switches. Every category defaults to true
+        until updated. The in-app notification inbox always receives every
+        notification regardless of push preferences.
+      responses:
+        "200":
+          description: Notification preferences
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/NotificationPreferences" } }
+        "401": { $ref: "#/components/responses/Error" }
+    put:
+      tags: [users]
+      summary: Save the current user's push notification category preferences
+      description: Replaces all four category switches at once; all four booleans are required.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NotificationPreferences" }
+      responses:
+        "200":
+          description: Saved notification preferences
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/NotificationPreferences" } }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Error" }
+
   /users/me/addresses:
     get:
       tags: [users]
@@ -2553,6 +2635,31 @@ components:
         width: { type: integer }
         height: { type: integer }
 
+    PushTokenRequest:
+      type: object
+      required: [token, platform]
+      properties:
+        token: { type: string, minLength: 1, maxLength: 4096 }
+        platform: { type: string, enum: [android, ios, web] }
+
+    PushDevice:
+      type: object
+      description: Registered push device metadata in a personal-data export (raw token is never exported).
+      required: [platform, created_at, updated_at]
+      properties:
+        platform: { type: string, enum: [android, ios, web] }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    NotificationPreferences:
+      type: object
+      required: [orders, stock_alerts, questions, shops]
+      properties:
+        orders: { type: boolean }
+        stock_alerts: { type: boolean }
+        questions: { type: boolean }
+        shops: { type: boolean }
+
     PersonalDataExport:
       type: object
       description: >-
@@ -2560,15 +2667,18 @@ components:
         empty). Seller business records are not included.
       required: [format_version, exported_at, profile, addresses, orders, refund_requests,
         support_tickets, reviews, wishlist, recently_viewed, followed_sellers, notifications,
-        restock_alerts, product_questions]
+        restock_alerts, product_questions, push_devices, push_preferences]
       properties:
         format_version:
           type: integer
-          enum: [3]
+          enum: [4]
           description: >-
-            2 added restock_alerts and 3 added product_questions; saved exports
-            with an older version lack those lists.
+            2 added restock_alerts, 3 added product_questions, and 4 added
+            push_devices and push_preferences; saved exports with an older
+            version lack those fields.
         product_questions: { type: array, items: { $ref: "#/components/schemas/ProductQuestion" } }
+        push_devices: { type: array, items: { $ref: "#/components/schemas/PushDevice" } }
+        push_preferences: { $ref: "#/components/schemas/NotificationPreferences" }
         restock_alerts:
           type: array
           items:

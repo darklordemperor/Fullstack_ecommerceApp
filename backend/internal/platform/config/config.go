@@ -58,6 +58,12 @@ type Config struct {
 	AndroidAppID              string
 	AndroidSHA256Fingerprints []string
 	AppleAppID                string
+	// PushProvider is "none" (default), "log" (development: pushes go to the
+	// API log) or "fcm" (Firebase Cloud Messaging HTTP v1).
+	PushProvider       string
+	FCMProjectID       string
+	FCMCredentialsFile string
+	PushSweepInterval  time.Duration
 	// EmailProvider is "log" (development: codes go to the API log) or "smtp".
 	EmailProvider string
 	SMTPHost      string
@@ -139,6 +145,10 @@ func Load() Config {
 			"http://localhost:4200",
 			"http://127.0.0.1:4200",
 		}),
+		PushProvider:       getEnv("PUSH_PROVIDER", "none"),
+		FCMProjectID:       getEnv("FCM_PROJECT_ID", ""),
+		FCMCredentialsFile: getEnv("FCM_CREDENTIALS_FILE", ""),
+		PushSweepInterval:  time.Duration(getEnvInt("PUSH_SWEEP_SECONDS", 2)) * time.Second,
 		EmailProvider:      getEnv("EMAIL_PROVIDER", "log"),
 		SMTPHost:           getEnv("SMTP_HOST", ""),
 		SMTPPort:           getEnvInt("SMTP_PORT", 587),
@@ -170,6 +180,10 @@ func (c Config) validate() {
 	}
 	if c.EmailProvider != "log" && c.EmailProvider != "smtp" {
 		slog.Error("invalid EMAIL_PROVIDER", "value", c.EmailProvider)
+		os.Exit(1)
+	}
+	if problems := c.pushProblems(); len(problems) > 0 {
+		slog.Error("invalid push configuration", "problems", problems)
 		os.Exit(1)
 	}
 	if c.MediaStorage != "local" && c.MediaStorage != "s3" {
@@ -233,6 +247,10 @@ func (c Config) productionProblems() []string {
 	}
 	if c.OTLPTracesEndpoint == "" {
 		problems = append(problems, "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT must be set in production")
+	}
+	// The log provider would write notification text into the logs.
+	if c.PushProvider == "log" {
+		problems = append(problems, "PUSH_PROVIDER must be none or fcm in production")
 	}
 	// The log provider would write live password-reset codes into the logs.
 	if c.EmailProvider != "smtp" {
@@ -367,4 +385,24 @@ func getEnvList(key string, fallback []string) []string {
 		}
 	}
 	return result
+}
+
+// pushProblems checks the push provider and, for FCM, that its project and
+// service-account key file are named (the file is read at startup).
+func (c Config) pushProblems() []string {
+	switch c.PushProvider {
+	case "none", "log":
+		return nil
+	case "fcm":
+		var problems []string
+		if c.FCMProjectID == "" {
+			problems = append(problems, "FCM_PROJECT_ID is required with PUSH_PROVIDER=fcm")
+		}
+		if c.FCMCredentialsFile == "" {
+			problems = append(problems, "FCM_CREDENTIALS_FILE is required with PUSH_PROVIDER=fcm")
+		}
+		return problems
+	default:
+		return []string{"PUSH_PROVIDER must be none, log or fcm"}
+	}
 }

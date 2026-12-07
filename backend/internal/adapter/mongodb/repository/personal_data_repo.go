@@ -47,6 +47,14 @@ func (r *PersonalDataRepository) PersonalActivity(ctx context.Context, userID mo
 	if err := findAllOldestFirst(ctx, r.db.Collection("product_questions"), bson.M{"customer_id": userID}, &activity.ProductQuestions); err != nil {
 		return nil, err
 	}
+	if err := findAllOldestFirst(ctx, r.db.Collection("push_tokens"), byUser, &activity.PushDevices); err != nil {
+		return nil, err
+	}
+	prefs, err := NewNotificationPreferenceRepository(r.db).Get(ctx, userID)
+	if err != nil {
+		return nil, fmt.Errorf("read notification_preferences: %w", err)
+	}
+	activity.PushPreferences = prefs
 	return activity, nil
 }
 

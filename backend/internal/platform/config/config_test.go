@@ -227,3 +227,28 @@ func TestProductionProblemsRequireS3Media(t *testing.T) {
 		})
 	}
 }
+
+func TestPushConfigValidation(t *testing.T) {
+	tests := []struct {
+		name string
+		cfg  Config
+		want int
+	}{
+		{name: "none", cfg: Config{PushProvider: "none"}, want: 0},
+		{name: "log", cfg: Config{PushProvider: "log"}, want: 0},
+		{name: "fcm complete", cfg: Config{PushProvider: "fcm", FCMProjectID: "proj", FCMCredentialsFile: "/run/secrets/fcm.json"}, want: 0},
+		{name: "fcm missing both", cfg: Config{PushProvider: "fcm"}, want: 2},
+		{name: "unknown provider", cfg: Config{PushProvider: "apns"}, want: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := tt.cfg.pushProblems(); len(got) != tt.want {
+				t.Fatalf("pushProblems() = %v, want %d problems", got, tt.want)
+			}
+		})
+	}
+	prodLog := Config{AppEnv: "prod", PushProvider: "log"}
+	if !slices.Contains(prodLog.productionProblems(), "PUSH_PROVIDER must be none or fcm in production") {
+		t.Fatalf("expected prod to reject log push provider, got %v", prodLog.productionProblems())
+	}
+}

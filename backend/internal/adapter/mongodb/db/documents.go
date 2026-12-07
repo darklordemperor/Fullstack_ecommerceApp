@@ -343,15 +343,27 @@ type couponRedemptionDocument struct {
 }
 
 type appNotificationDocument struct {
-	ID        model.ID          `bson:"_id,omitempty"`
-	UserID    model.ID          `bson:"user_id"`
-	Type      string            `bson:"type"`
-	Title     string            `bson:"title"`
-	Body      string            `bson:"body"`
-	Data      map[string]string `bson:"data"`
-	DedupeKey string            `bson:"dedupe_key,omitempty"`
-	ReadAt    *time.Time        `bson:"read_at,omitempty"`
-	CreatedAt time.Time         `bson:"created_at"`
+	ID              model.ID          `bson:"_id,omitempty"`
+	UserID          model.ID          `bson:"user_id"`
+	Type            string            `bson:"type"`
+	Title           string            `bson:"title"`
+	Body            string            `bson:"body"`
+	Data            map[string]string `bson:"data"`
+	DedupeKey       string            `bson:"dedupe_key,omitempty"`
+	ReadAt          *time.Time        `bson:"read_at,omitempty"`
+	CreatedAt       time.Time         `bson:"created_at"`
+	PushState       string            `bson:"push_state,omitempty"`
+	PushAttempts    int               `bson:"push_attempts,omitempty"`
+	PushAvailableAt *time.Time        `bson:"push_available_at,omitempty"`
+}
+
+type pushTokenDocument struct {
+	ID        model.ID  `bson:"_id,omitempty"`
+	UserID    model.ID  `bson:"user_id"`
+	Token     string    `bson:"token"`
+	Platform  string    `bson:"platform"`
+	CreatedAt time.Time `bson:"created_at"`
+	UpdatedAt time.Time `bson:"updated_at"`
 }
 
 type notificationOutboxEventDocument struct {
@@ -573,6 +585,7 @@ func registerDocumentCodecs(registry *bson.Registry) {
 	registerDocumentCodec(registry, func(value model.Review) reviewDocument { return reviewDocument(value) }, func(value reviewDocument) model.Review { return model.Review(value) })
 	registerDocumentCodec(registry, func(value model.Coupon) couponDocument { return couponDocument(value) }, func(value couponDocument) model.Coupon { return model.Coupon(value) })
 	registerDocumentCodec(registry, func(value model.CouponRedemption) couponRedemptionDocument { return couponRedemptionDocument(value) }, func(value couponRedemptionDocument) model.CouponRedemption { return model.CouponRedemption(value) })
+	registerDocumentCodec(registry, func(value model.PushToken) pushTokenDocument { return pushTokenDocument(value) }, func(value pushTokenDocument) model.PushToken { return model.PushToken(value) })
 	registerDocumentCodec(registry, func(value model.AppNotification) appNotificationDocument { return appNotificationDocument(value) }, func(value appNotificationDocument) model.AppNotification { return model.AppNotification(value) })
 	registerDocumentCodec(registry, func(value model.NotificationOutboxEvent) notificationOutboxEventDocument {
 		return notificationOutboxEventDocument(value)

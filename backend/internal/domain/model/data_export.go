@@ -4,8 +4,8 @@ import "time"
 
 // DataExportFormatVersion changes when the export's shape changes, so tools
 // reading saved exports can tell layouts apart. 2 added restock_alerts,
-// 3 added product_questions.
-const DataExportFormatVersion = 3
+// 3 added product_questions, 4 added push_devices and push_preferences.
+const DataExportFormatVersion = 4
 
 // PersonalDataExport is everything the marketplace stores about a user that
 // the user can take with them (GET /users/me/export). Lists are never null.
@@ -24,6 +24,10 @@ type PersonalDataExport struct {
 	Notifications    []AppNotification     `json:"notifications"`
 	RestockAlerts    []RestockAlert        `json:"restock_alerts"`
 	ProductQuestions []ProductQuestion     `json:"product_questions"`
+	// PushDevices lists registered devices by platform and date; the device
+	// tokens themselves are never exported.
+	PushDevices     []PushToken             `json:"push_devices"`
+	PushPreferences NotificationPreferences `json:"push_preferences"`
 }
 
 // PersonalActivity is the engagement data read for an export.
@@ -35,6 +39,8 @@ type PersonalActivity struct {
 	Notifications    []AppNotification
 	RestockAlerts    []RestockAlert
 	ProductQuestions []ProductQuestion
+	PushDevices      []PushToken
+	PushPreferences  NotificationPreferences
 }
 
 // ExportedFollow is a followed seller in an export.

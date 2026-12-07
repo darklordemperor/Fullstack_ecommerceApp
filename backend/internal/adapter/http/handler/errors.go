@@ -58,6 +58,8 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusForbidden, httpx.CodeOwnProductQuestion, err.Error())
 	case errors.Is(err, domain.ErrTooManyOpenQuestions):
 		httpx.Error(c, http.StatusConflict, httpx.CodeTooManyOpenQuestions, err.Error())
+	case errors.Is(err, domain.ErrInvalidPushToken):
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidPushToken, err.Error())
 	case errors.Is(err, domain.ErrInvalidFlashSale):
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidFlashSale, err.Error())
 	case errors.Is(err, domain.ErrFlashSaleOverlap):

@@ -68,7 +68,7 @@ func (r *AccountErasureRepository) EraseAccount(
 	}
 
 	byUser := bson.M{"user_id": userID}
-	for _, collection := range []string{"refresh_tokens", "account_codes", "carts", "recently_viewed", "notifications", "restock_alerts", "flash_sale_claims", "flash_sale_customers"} {
+	for _, collection := range []string{"refresh_tokens", "account_codes", "carts", "recently_viewed", "notifications", "restock_alerts", "flash_sale_claims", "flash_sale_customers", "push_tokens", "notification_preferences"} {
 		if _, err := r.db.Collection(collection).DeleteMany(ctx, byUser); err != nil {
 			return fmt.Errorf("delete %s: %w", collection, err)
 		}

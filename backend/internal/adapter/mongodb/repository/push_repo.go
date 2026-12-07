@@ -1,0 +1,112 @@
+package repository
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"ecommerce/backend/internal/domain"
+	"ecommerce/backend/internal/domain/model"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
+)
+
+var (
+	_ domain.PushTokenRepository              = (*PushTokenRepository)(nil)
+	_ domain.NotificationPreferenceRepository = (*NotificationPreferenceRepository)(nil)
+)
+
+// PushTokenRepository keeps one document per device token in push_tokens.
+type PushTokenRepository struct {
+	tokens *mongo.Collection
+}
+
+func NewPushTokenRepository(db *mongo.Database) *PushTokenRepository {
+	return &PushTokenRepository{tokens: db.Collection("push_tokens")}
+}
+
+// Save upserts by token: a device that signs in to another account moves
+// to it, so the previous account stops receiving its pushes.
+func (r *PushTokenRepository) Save(ctx context.Context, token *model.PushToken) error {
+	now := time.Now().UTC()
+	_, err := r.tokens.UpdateOne(ctx, bson.M{"token": token.Token},
+		bson.M{
+			"$set":         bson.M{"user_id": token.UserID, "platform": token.Platform, "updated_at": now},
+			"$setOnInsert": bson.M{"_id": model.NewID(), "created_at": now},
+		},
+		options.UpdateOne().SetUpsert(true),
+	)
+	return err
+}
+
+func (r *PushTokenRepository) Delete(ctx context.Context, userID model.ID, token string) error {
+	_, err := r.tokens.DeleteOne(ctx, bson.M{"user_id": userID, "token": token})
+	return err
+}
+
+func (r *PushTokenRepository) DeleteToken(ctx context.Context, token string) error {
+	_, err := r.tokens.DeleteOne(ctx, bson.M{"token": token})
+	return err
+}
+
+func (r *PushTokenRepository) ListByUser(ctx context.Context, userID model.ID) ([]model.PushToken, error) {
+	cursor, err := r.tokens.Find(ctx, bson.M{"user_id": userID},
+		options.Find().SetSort(bson.D{{Key: "updated_at", Value: -1}}).SetLimit(20))
+	if err != nil {
+		return nil, err
+	}
+	tokens := []model.PushToken{}
+	if err := cursor.All(ctx, &tokens); err != nil {
+		return nil, err
+	}
+	return tokens, nil
+}
+
+// NotificationPreferenceRepository keeps one document per customer who
+// changed a push category, in notification_preferences.
+type NotificationPreferenceRepository struct {
+	preferences *mongo.Collection
+}
+
+func NewNotificationPreferenceRepository(db *mongo.Database) *NotificationPreferenceRepository {
+	return &NotificationPreferenceRepository{preferences: db.Collection("notification_preferences")}
+}
+
+type notificationPreferencesDocument struct {
+	Orders      bool `bson:"orders"`
+	StockAlerts bool `bson:"stock_alerts"`
+	Questions   bool `bson:"questions"`
+	Shops       bool `bson:"shops"`
+}
+
+func (r *NotificationPreferenceRepository) Get(
+	ctx context.Context,
+	userID model.ID,
+) (model.NotificationPreferences, error) {
+	var stored notificationPreferencesDocument
+	err := r.preferences.FindOne(ctx, bson.M{"user_id": userID}).Decode(&stored)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return model.DefaultNotificationPreferences(), nil
+	}
+	if err != nil {
+		return model.NotificationPreferences{}, err
+	}
+	return model.NotificationPreferences(stored), nil
+}
+
+func (r *NotificationPreferenceRepository) Save(
+	ctx context.Context,
+	userID model.ID,
+	prefs model.NotificationPreferences,
+) error {
+	_, err := r.preferences.UpdateOne(ctx, bson.M{"user_id": userID},
+		bson.M{"$set": bson.M{
+			"orders": prefs.Orders, "stock_alerts": prefs.StockAlerts,
+			"questions": prefs.Questions, "shops": prefs.Shops,
+			"updated_at": time.Now().UTC(),
+		}},
+		options.UpdateOne().SetUpsert(true),
+	)
+	return err
+}

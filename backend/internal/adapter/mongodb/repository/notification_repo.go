@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"ecommerce/backend/internal/domain"
@@ -38,6 +39,11 @@ func (r *NotificationRepository) CreateMany(
 			notifications[i].Data = map[string]string{}
 		}
 		notifications[i].CreatedAt = now
+		// Every new notification waits for the push worker, which decides
+		// from the customer's devices and preferences whether to send it.
+		notifications[i].PushState = model.PushStatePending
+		notifications[i].PushAttempts = 0
+		notifications[i].PushAvailableAt = &now
 		if notifications[i].DedupeKey != "" {
 			_, err := r.collection.UpdateOne(
 				ctx,
@@ -146,5 +152,45 @@ func (r *NotificationRepository) MarkAllRead(ctx context.Context, userID model.I
 		bson.M{"user_id": userID, "read_at": bson.M{"$exists": false}},
 		bson.M{"$set": bson.M{"read_at": time.Now().UTC()}},
 	)
+	return err
+}
+
+var _ domain.PushQueue = (*NotificationRepository)(nil)
+
+// ClaimPush leases the oldest notification waiting for push and counts the
+// attempt. Concurrent workers never get the same one.
+func (r *NotificationRepository) ClaimPush(
+	ctx context.Context,
+	now, leaseUntil time.Time,
+) (*model.AppNotification, error) {
+	var claimed model.AppNotification
+	err := r.collection.FindOneAndUpdate(ctx,
+		bson.M{"push_state": model.PushStatePending, "push_available_at": bson.M{"$lte": now}},
+		bson.M{"$set": bson.M{"push_available_at": leaseUntil}, "$inc": bson.M{"push_attempts": 1}},
+		options.FindOneAndUpdate().
+			SetSort(bson.D{{Key: "push_available_at", Value: 1}, {Key: "_id", Value: 1}}).
+			SetReturnDocument(options.After),
+	).Decode(&claimed)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &claimed, nil
+}
+
+// FinishPush records the outcome (sent, skipped or failed).
+func (r *NotificationRepository) FinishPush(ctx context.Context, notificationID model.ID, state string) error {
+	_, err := r.collection.UpdateOne(ctx, bson.M{"_id": notificationID},
+		bson.M{"$set": bson.M{"push_state": state}, "$unset": bson.M{"push_available_at": ""}})
+	return err
+}
+
+// RetryPush leaves the notification pending until availableAt.
+func (r *NotificationRepository) RetryPush(ctx context.Context, notificationID model.ID, availableAt time.Time) error {
+	_, err := r.collection.UpdateOne(ctx,
+		bson.M{"_id": notificationID, "push_state": model.PushStatePending},
+		bson.M{"$set": bson.M{"push_available_at": availableAt}})
 	return err
 }

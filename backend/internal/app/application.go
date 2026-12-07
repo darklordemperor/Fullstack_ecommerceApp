@@ -14,6 +14,7 @@ import (
 	"ecommerce/backend/internal/adapter/mongodb/db"
 	"ecommerce/backend/internal/adapter/mongodb/repository"
 	"ecommerce/backend/internal/adapter/payment"
+	"ecommerce/backend/internal/adapter/push"
 	"ecommerce/backend/internal/adapter/receipt"
 	"ecommerce/backend/internal/application/usecase"
 	"ecommerce/backend/internal/domain"
@@ -216,6 +217,13 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		return nil, fmt.Errorf("receipt renderer: %w", err)
 	}
 	receiptHandler := handler.NewReceiptHandler(usecase.NewReceiptUsecase(orderRepo, receiptRenderer))
+	pushTokenRepo := repository.NewPushTokenRepository(mongoDB.Database)
+	pushPreferenceRepo := repository.NewNotificationPreferenceRepository(mongoDB.Database)
+	pushHandler := handler.NewPushHandler(usecase.NewPushSettingsUsecase(pushTokenRepo, pushPreferenceRepo))
+	pushSender, err := newPushSender(cfg)
+	if err != nil {
+		return nil, err
+	}
 	sellerHandler := handler.NewSellerHandler(
 		usecase.NewSellerUsecase(pricedProducts, orderRepo).
 			WithInventoryMovements(inventoryMovementRepo),
@@ -352,6 +360,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		restockAlert:    restockAlertHandler,
 		productQuestion: productQuestionHandler,
 		receipt:         receiptHandler,
+		push:            pushHandler,
 		flashSale:       flashSaleHandler,
 		health:          healthHandler,
 		image:           imageHandler,
@@ -385,14 +394,47 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	return &Application{
 		Handler: router,
 		Close:   closeSharedLimits,
-		Workers: []func(context.Context){
+		Workers: append([]func(context.Context){
 			fanoutWorker.Run,
 			reservationWorker.Run,
 			restockAlertWorker.Run,
 			refundWorker.Run,
 			mediaBackfill(cfg, imageUsecase),
-		},
+		}, pushWorkers(pushSender, notificationRepo, pushTokenRepo, pushPreferenceRepo, cfg)...),
 	}, nil
+}
+
+// newPushSender picks the push provider; nil means pushes stay off.
+func newPushSender(cfg config.Config) (domain.PushSender, error) {
+	switch cfg.PushProvider {
+	case "fcm":
+		key, err := os.ReadFile(cfg.FCMCredentialsFile)
+		if err != nil {
+			return nil, fmt.Errorf("read FCM_CREDENTIALS_FILE: %w", err)
+		}
+		return push.NewFCMSender(context.Background(), cfg.FCMProjectID, key)
+	case "log":
+		return push.LogSender{}, nil
+	default:
+		return nil, nil
+	}
+}
+
+// pushWorkers runs push delivery when a provider is configured. Without
+// one, notifications stay pending; once a provider is added, those older
+// than an hour are skipped rather than pushed late.
+func pushWorkers(
+	sender domain.PushSender,
+	queue domain.PushQueue,
+	tokens domain.PushTokenRepository,
+	preferences domain.NotificationPreferenceRepository,
+	cfg config.Config,
+) []func(context.Context) {
+	if sender == nil {
+		return nil
+	}
+	delivery := usecase.NewPushDelivery(queue, tokens, preferences, sender)
+	return []func(context.Context){usecase.NewPushWorker(delivery, cfg.PushSweepInterval).Run}
 }
 
 type routeHandlers struct {
@@ -418,6 +460,7 @@ type routeHandlers struct {
 	restockAlert    *handler.RestockAlertHandler
 	productQuestion *handler.ProductQuestionHandler
 	receipt         *handler.ReceiptHandler
+	push            *handler.PushHandler
 	flashSale       *handler.FlashSaleHandler
 	health          *handler.HealthHandler
 	image           *handler.ImageHandler
@@ -478,6 +521,10 @@ func registerRoutes(
 	users.POST("/me/profile-image", h.image.UploadProfileImage)
 	users.PUT("/me/consents", h.privacy.UpdateConsents)
 	users.GET("/me/export", h.privacy.Export)
+	users.PUT("/me/push-tokens", h.push.RegisterDevice)
+	users.DELETE("/me/push-tokens/:token", h.push.RemoveDevice)
+	users.GET("/me/notification-preferences", h.push.Preferences)
+	users.PUT("/me/notification-preferences", h.push.SavePreferences)
 	users.POST("/me/email/verification", perAccount, h.account.RequestEmailVerification)
 	users.POST("/me/email/verify", perAccount, h.account.VerifyEmail)
 	users.GET("/me/addresses", h.address.List)
