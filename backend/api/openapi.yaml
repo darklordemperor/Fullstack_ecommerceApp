@@ -2400,6 +2400,42 @@ paths:
                       data: { $ref: "#/components/schemas/AdminOperationsSummary" }
         "403": { $ref: "#/components/responses/Error" }
 
+  /admin/sales:
+    get:
+      operationId: adminGetSalesReport
+      tags: [admin]
+      summary: Platform sales for a range of Bangkok calendar days
+      description: >-
+        Daily GMV and paid orders, top sellers and products, platform
+        commission from the payout ledger, completed refunds and cancelled
+        orders for the inclusive range `from`..`to` of Asia/Bangkok
+        (UTC+7) calendar days. Give both dates or neither; neither is the
+        30 days ending today in Bangkok. A malformed date, `from` after
+        `to`, one date alone or more than 366 days is 400
+        `invalid_sales_range`. GMV counts orders whose payment succeeded
+        (`total_satang`, including shipping, after discounts) on the day
+        they were paid; an order refunded later stays in GMV and its refund
+        is reported on the refund's completion day. Commission is the
+        ledger's sale commissions (booked when an order is delivered) plus
+        refund reversals (negative). Cancelled orders are those cancelled
+        before payment (customer cancel, reservation expiry or failed
+        payment). Every day of the range has a row.
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date, example: "2026-11-10" }, description: First day (inclusive) }
+        - { name: to, in: query, schema: { type: string, format: date, example: "2026-12-09" }, description: Last day (inclusive) }
+      responses:
+        "200":
+          description: Sales report
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/AdminSalesReport" }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
   /admin/operations/orders:
     get:
       operationId: adminListOperationOrders
@@ -3497,6 +3533,75 @@ components:
           type: array
           items: { $ref: "#/components/schemas/AdminOrderRow" }
         meta: { $ref: "#/components/schemas/PageMeta" }
+
+    AdminSalesReport:
+      type: object
+      required: [from, to, timezone, totals, daily, top_sellers, top_products, commission]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        timezone: { type: string, example: Asia/Bangkok }
+        totals:
+          type: object
+          required: [gmv_satang, orders, units, average_order_satang, commission_satang, refunds_satang, refund_count, cancelled_orders]
+          properties:
+            gmv_satang: { type: integer, format: int64 }
+            orders: { type: integer, format: int64 }
+            units: { type: integer, format: int64 }
+            average_order_satang: { type: integer, format: int64, description: GMV per paid order, rounded half up }
+            commission_satang: { type: integer, format: int64, description: Net commission (equals commission.net_satang) }
+            refunds_satang: { type: integer, format: int64 }
+            refund_count: { type: integer, format: int64 }
+            cancelled_orders: { type: integer, format: int64 }
+        daily:
+          type: array
+          description: One row per day of the range, in date order; days without activity are zeros.
+          items: { $ref: "#/components/schemas/AdminSalesDay" }
+        top_sellers:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required: [seller_id, seller_name, gmv_satang, orders, units]
+            properties:
+              seller_id: { type: string }
+              seller_name: { type: string }
+              gmv_satang: { type: integer, format: int64 }
+              orders: { type: integer, format: int64 }
+              units: { type: integer, format: int64 }
+        top_products:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required: [product_id, name, seller_name, sales_satang, units, orders]
+            properties:
+              product_id: { type: string }
+              name: { type: string }
+              seller_name: { type: string }
+              sales_satang: { type: integer, format: int64, description: Line price times quantity, before order discounts }
+              units: { type: integer, format: int64 }
+              orders: { type: integer, format: int64 }
+        commission:
+          type: object
+          required: [sales_satang, reversals_satang, net_satang]
+          properties:
+            sales_satang: { type: integer, format: int64 }
+            reversals_satang: { type: integer, format: int64, description: Refund reversals; zero or negative }
+            net_satang: { type: integer, format: int64 }
+
+    AdminSalesDay:
+      type: object
+      required: [date, gmv_satang, orders, units, commission_satang, refunds_satang, refund_count, cancelled_orders]
+      properties:
+        date: { type: string, format: date }
+        gmv_satang: { type: integer, format: int64 }
+        orders: { type: integer, format: int64 }
+        units: { type: integer, format: int64 }
+        commission_satang: { type: integer, format: int64 }
+        refunds_satang: { type: integer, format: int64 }
+        refund_count: { type: integer, format: int64 }
+        cancelled_orders: { type: integer, format: int64 }
 
     AdminOperationsSummary:
       type: object

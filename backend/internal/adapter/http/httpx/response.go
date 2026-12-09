@@ -61,6 +61,8 @@ const (
 	CodeFlashSaleOverlap     = "flash_sale_overlap"
 	CodeFlashSaleLimit       = "flash_sale_limit"
 	CodeFlashSaleFinished    = "flash_sale_closed"
+	// CodeInvalidSalesRange refuses a malformed or too long sales report range.
+	CodeInvalidSalesRange = "invalid_sales_range"
 	// CodeReceiptUnavailable refuses a receipt for an unpaid order.
 	CodeReceiptUnavailable = "receipt_unavailable"
 )

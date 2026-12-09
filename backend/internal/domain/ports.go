@@ -446,6 +446,26 @@ type AdminOperationsRepository interface {
 	AuditPage(ctx context.Context, query model.AdminAuditQuery) (*model.AdminAuditPage, error)
 }
 
+// SalesReportRepository aggregates the admin sales dashboard. Every method
+// buckets by Bangkok calendar day (model.SalesReportUTCOffset) within the
+// UTC window and returns only days with activity, in date order.
+type SalesReportRepository interface {
+	// OrderSalesByDay sums orders whose payment succeeded (paid, or paid and
+	// later refunded) by the day they were paid.
+	OrderSalesByDay(ctx context.Context, window model.SalesWindow) ([]model.SalesOrderDay, error)
+	// TopSellers ranks shops by the value of those orders.
+	TopSellers(ctx context.Context, window model.SalesWindow, limit int) ([]model.SalesTopSeller, error)
+	// TopProducts ranks products by line sales in those orders.
+	TopProducts(ctx context.Context, window model.SalesWindow, limit int) ([]model.SalesTopProduct, error)
+	// CancelledOrdersByDay counts orders cancelled before payment (customer
+	// cancel, reservation expiry or failed payment) by the day it happened.
+	CancelledOrdersByDay(ctx context.Context, window model.SalesWindow) ([]model.SalesCountDay, error)
+	// CompletedRefundsByDay sums completed refunds by completion day.
+	CompletedRefundsByDay(ctx context.Context, window model.SalesWindow) ([]model.SalesRefundDay, error)
+	// CommissionByDay sums payout ledger commission by the day it was booked.
+	CommissionByDay(ctx context.Context, window model.SalesWindow) ([]model.SalesCommissionDay, error)
+}
+
 type EngagementRepository interface {
 	AddWishlist(ctx context.Context, entry *model.WishlistEntry) (bool, error)
 	RemoveWishlist(ctx context.Context, userID, productID model.ID) (bool, error)

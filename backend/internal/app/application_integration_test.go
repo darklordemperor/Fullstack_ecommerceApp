@@ -94,10 +94,11 @@ func TestDatabaseScaleReadinessMigrationContract(t *testing.T) {
 		"inventory_movements":    {"inventory_movement_seller_created", "inventory_movement_reservation_type"},
 		"products":               {"seller_products_updated"},
 		"notifications":          {"notification_recipient_created"},
-		"orders":                 {"admin_orders_created", "seller_paid_orders_created", "customer_delivered_product", "customer_delivered_at"},
+		"orders":                 {"admin_orders_created", "seller_paid_orders_created", "customer_delivered_product", "customer_delivered_at", "sales_orders_paid_at", "sales_orders_cancelled_at"},
 		"seller_profiles":        {"seller_profiles_status_created", "seller_profiles_status_name"},
 		"support_tickets":        {"support_updated"},
-		"refund_requests":        {"refund_created", "refund_provider_reference", "refund_status_updated", "refund_reconciliation_claim_v2"},
+		"refund_requests":        {"refund_created", "refund_provider_reference", "refund_status_updated", "refund_reconciliation_claim_v2", "refund_status_completed"},
+		"seller_ledger":          {"seller_ledger_kind_created"},
 		"stock_reservations":     {"stock_reservation_checkout_line", "stock_reservation_expiry", "stock_reservation_checkout_status", "stock_reservation_purge"},
 		"payment_webhook_events": {"payment_webhook_event_purge", "payment_webhook_reference_received", "provider_event_kind_reference"},
 	}

@@ -262,6 +262,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		WithFlashSales(flashSaleRepo).
 		WithPayouts(payoutUsecase)
 	adminHandler := handler.NewAdminHandler(adminUsecase)
+	adminSalesHandler := handler.NewAdminSalesHandler(
+		usecase.NewAdminSalesUsecase(repository.NewSalesReportRepository(mongoDB.Database)),
+	)
 	payoutHandler := handler.NewPayoutHandler(payoutUsecase, adminUsecase)
 	flashSaleUsecase := usecase.NewFlashSaleUsecase(flashSaleRepo, pricedProducts).
 		WithWishlistAlerts(notificationOutboxRepo, txManager)
@@ -364,6 +367,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		sellerProfile:   sellerProfileHandler,
 		marketplaceLink: marketplaceLinkHandler,
 		admin:           adminHandler,
+		adminSales:      adminSalesHandler,
 		engagement:      engagementHandler,
 		coupon:          couponHandler,
 		notification:    notificationHandler,
@@ -467,6 +471,7 @@ type routeHandlers struct {
 	sellerProfile   *handler.SellerProfileHandler
 	marketplaceLink *handler.MarketplaceLinkHandler
 	admin           *handler.AdminHandler
+	adminSales      *handler.AdminSalesHandler
 	engagement      *handler.EngagementHandler
 	coupon          *handler.CouponHandler
 	notification    *handler.NotificationHandler
@@ -706,6 +711,7 @@ func registerRoutes(
 	admin.GET("/products", h.admin.Products)
 	admin.GET("/orders", h.admin.Orders)
 	admin.GET("/operations/summary", h.admin.OperationsSummary)
+	admin.GET("/sales", h.adminSales.Report)
 	admin.GET("/operations/orders", h.admin.OperationOrders)
 	admin.GET("/operations/reservations", h.admin.ReservationIssues)
 	admin.GET("/coupons/:id/redemptions", h.admin.CouponRedemptions)

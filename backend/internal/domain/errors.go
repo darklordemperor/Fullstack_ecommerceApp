@@ -81,6 +81,9 @@ var (
 	ErrPayoutExceedsBalance = errors.New("the payout is more than the seller's available balance")
 	ErrPayoutAccountMissing = errors.New("the seller has not added a payout account")
 
+	// Sales report
+	ErrInvalidSalesRange = errors.New("sales reports take from and to as YYYY-MM-DD Bangkok dates, from on or before to, at most 366 days")
+
 	// Receipts
 	ErrReceiptUnavailable = errors.New("a receipt is available once the order is paid")
 
