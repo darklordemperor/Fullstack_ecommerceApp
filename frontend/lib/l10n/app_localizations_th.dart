@@ -1798,6 +1798,93 @@ class AppLocalizationsTh extends AppLocalizations {
   String get adminKeepIt => 'เก็บไว้';
 
   @override
+  String get sellerPayoutsTab => 'การจ่ายเงิน';
+
+  @override
+  String get payoutPending => 'รอระยะประกัน';
+
+  @override
+  String get payoutAvailable => 'พร้อมจ่าย';
+
+  @override
+  String get payoutPaidOut => 'จ่ายแล้ว';
+
+  @override
+  String payoutOwed(String amount) {
+    return 'คุณค้างชำระ $amount: มีการคืนเงินของยอดขายที่จ่ายไปแล้ว จะหักจากการจ่ายเงินครั้งถัดไป';
+  }
+
+  @override
+  String payoutTerms(String percent, int days) {
+    return 'ค่าคอมมิชชัน $percent% จากราคาสินค้า · จ่ายหลังส่งถึง $days วัน';
+  }
+
+  @override
+  String get payoutAccountTitle => 'บัญชีรับเงิน';
+
+  @override
+  String get payoutAccountMissing => 'เพิ่มบัญชีธนาคารที่ใช้รับเงินจากตลาด';
+
+  @override
+  String get payoutAccountAdd => 'เพิ่มบัญชี';
+
+  @override
+  String get payoutAccountChange => 'เปลี่ยน';
+
+  @override
+  String get payoutBankName => 'ธนาคาร';
+
+  @override
+  String get payoutAccountName => 'ชื่อบัญชี';
+
+  @override
+  String get payoutAccountNumber => 'เลขที่บัญชี';
+
+  @override
+  String get payoutAccountSaved => 'บันทึกบัญชีรับเงินแล้ว';
+
+  @override
+  String get payoutNameRule => 'กรอก 2–80 ตัวอักษร';
+
+  @override
+  String get payoutNumberRule => 'กรอกตัวเลข 6–20 หลัก';
+
+  @override
+  String get invalidPayoutAccount =>
+      'ตรวจสอบบัญชี: ชื่อธนาคารและชื่อบัญชี 2–80 ตัวอักษร เลขที่บัญชี 6–20 หลัก';
+
+  @override
+  String get payoutLedgerTitle => 'ความเคลื่อนไหว';
+
+  @override
+  String get noPayoutActivity => 'คำสั่งซื้อที่จัดส่งสำเร็จจะแสดงที่นี่พร้อมค่าคอมมิชชัน';
+
+  @override
+  String ledgerSale(String order) {
+    return 'ยอดขาย · คำสั่งซื้อ $order';
+  }
+
+  @override
+  String ledgerReversal(String order) {
+    return 'คืนเงิน · คำสั่งซื้อ $order';
+  }
+
+  @override
+  String ledgerPayout(String reference) {
+    return 'จ่ายเงิน · $reference';
+  }
+
+  @override
+  String ledgerBreakdown(String items, String commission, String shipping) {
+    return 'สินค้า $items · ค่าคอมมิชชัน $commission · ค่าส่ง $shipping';
+  }
+
+  @override
+  String ledgerAvailableOn(String date) {
+    return 'พร้อมจ่าย $date';
+  }
+
+  @override
   String get flashSaleTitle => 'แฟลชเซล';
 
   @override

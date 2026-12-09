@@ -1852,6 +1852,93 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminKeepIt => 'Keep it';
 
   @override
+  String get sellerPayoutsTab => 'Payouts';
+
+  @override
+  String get payoutPending => 'Pending';
+
+  @override
+  String get payoutAvailable => 'Available';
+
+  @override
+  String get payoutPaidOut => 'Paid out';
+
+  @override
+  String payoutOwed(String amount) {
+    return 'You owe $amount: a refund reversed a sale already paid out. It comes off your next payout.';
+  }
+
+  @override
+  String payoutTerms(String percent, int days) {
+    return '$percent% commission on items · paid out $days days after delivery';
+  }
+
+  @override
+  String get payoutAccountTitle => 'Payout account';
+
+  @override
+  String get payoutAccountMissing => 'Add the bank account the marketplace pays you into.';
+
+  @override
+  String get payoutAccountAdd => 'Add account';
+
+  @override
+  String get payoutAccountChange => 'Change';
+
+  @override
+  String get payoutBankName => 'Bank';
+
+  @override
+  String get payoutAccountName => 'Account name';
+
+  @override
+  String get payoutAccountNumber => 'Account number';
+
+  @override
+  String get payoutAccountSaved => 'Payout account saved.';
+
+  @override
+  String get payoutNameRule => 'Enter 2–80 characters';
+
+  @override
+  String get payoutNumberRule => 'Enter 6–20 digits';
+
+  @override
+  String get invalidPayoutAccount =>
+      'Check the account: bank and account name need 2–80 characters, the number 6–20 digits.';
+
+  @override
+  String get payoutLedgerTitle => 'Activity';
+
+  @override
+  String get noPayoutActivity => 'Delivered orders appear here with their commission.';
+
+  @override
+  String ledgerSale(String order) {
+    return 'Sale · order $order';
+  }
+
+  @override
+  String ledgerReversal(String order) {
+    return 'Refund · order $order';
+  }
+
+  @override
+  String ledgerPayout(String reference) {
+    return 'Payout · $reference';
+  }
+
+  @override
+  String ledgerBreakdown(String items, String commission, String shipping) {
+    return 'Items $items · commission $commission · shipping $shipping';
+  }
+
+  @override
+  String ledgerAvailableOn(String date) {
+    return 'Available $date';
+  }
+
+  @override
   String get flashSaleTitle => 'Flash sale';
 
   @override

@@ -512,6 +512,9 @@ String _friendlyError(Object error) {
     if (data is Map && data['code'] == 'too_many_open_questions') {
       return lookupAppLocalizations(Locale(AppLanguage.currentCode)).tooManyOpenQuestions;
     }
+    if (data is Map && data['code'] == 'invalid_payout_account') {
+      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).invalidPayoutAccount;
+    }
     if (data is Map && data['code'] == 'flash_sale_limit') {
       return lookupAppLocalizations(Locale(AppLanguage.currentCode)).flashSaleLimit;
     }

@@ -11,6 +11,7 @@ import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/seller_flash_sales_tab.dart';
+import 'package:ecommerce_frontend/features/payout/presentation/widgets/seller_payouts_tab.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_question_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
@@ -53,7 +54,7 @@ class SellerDashboardScreen extends ConsumerWidget {
     final coupons = ref.watch(sellerCouponsProvider);
     final productMutation = ref.watch(sellerProductMutationProvider);
     return DefaultTabController(
-      length: 7,
+      length: 8,
       child: Scaffold(
         appBar: AppBar(
           leading: const AppBackButton(),
@@ -112,6 +113,12 @@ class SellerDashboardScreen extends ConsumerWidget {
                 child: SellerTabLabel(
                   icon: Icons.bolt_outlined,
                   label: context.l10n.sellerFlashSalesTab,
+                ),
+              ),
+              Tab(
+                child: SellerTabLabel(
+                  icon: Icons.account_balance_wallet_outlined,
+                  label: context.l10n.sellerPayoutsTab,
                 ),
               ),
             ],
@@ -339,6 +346,7 @@ class SellerDashboardScreen extends ConsumerWidget {
               SellerCouponsTab(coupons: coupons),
               const SellerQuestionsTab(),
               const SellerFlashSalesTab(),
+              const SellerPayoutsTab(),
             ],
           ),
         ),

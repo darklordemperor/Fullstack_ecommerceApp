@@ -3291,6 +3291,150 @@ abstract class AppLocalizations {
   /// **'Keep it'**
   String get adminKeepIt;
 
+  /// No description provided for @sellerPayoutsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts'**
+  String get sellerPayoutsTab;
+
+  /// No description provided for @payoutPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get payoutPending;
+
+  /// No description provided for @payoutAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get payoutAvailable;
+
+  /// No description provided for @payoutPaidOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid out'**
+  String get payoutPaidOut;
+
+  /// Negative available balance.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {amount}: a refund reversed a sale already paid out. It comes off your next payout.'**
+  String payoutOwed(String amount);
+
+  /// Payout terms line.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% commission on items · paid out {days} days after delivery'**
+  String payoutTerms(String percent, int days);
+
+  /// No description provided for @payoutAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout account'**
+  String get payoutAccountTitle;
+
+  /// No description provided for @payoutAccountMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the bank account the marketplace pays you into.'**
+  String get payoutAccountMissing;
+
+  /// No description provided for @payoutAccountAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add account'**
+  String get payoutAccountAdd;
+
+  /// No description provided for @payoutAccountChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get payoutAccountChange;
+
+  /// No description provided for @payoutBankName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get payoutBankName;
+
+  /// No description provided for @payoutAccountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Account name'**
+  String get payoutAccountName;
+
+  /// No description provided for @payoutAccountNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Account number'**
+  String get payoutAccountNumber;
+
+  /// No description provided for @payoutAccountSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout account saved.'**
+  String get payoutAccountSaved;
+
+  /// No description provided for @payoutNameRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 2–80 characters'**
+  String get payoutNameRule;
+
+  /// No description provided for @payoutNumberRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 6–20 digits'**
+  String get payoutNumberRule;
+
+  /// No description provided for @invalidPayoutAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the account: bank and account name need 2–80 characters, the number 6–20 digits.'**
+  String get invalidPayoutAccount;
+
+  /// No description provided for @payoutLedgerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get payoutLedgerTitle;
+
+  /// No description provided for @noPayoutActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered orders appear here with their commission.'**
+  String get noPayoutActivity;
+
+  /// Ledger line for a delivered order.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale · order {order}'**
+  String ledgerSale(String order);
+
+  /// Ledger line for a refunded order.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund · order {order}'**
+  String ledgerReversal(String order);
+
+  /// Ledger line for a payout with its transfer reference.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout · {reference}'**
+  String ledgerPayout(String reference);
+
+  /// Sale breakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Items {items} · commission {commission} · shipping {shipping}'**
+  String ledgerBreakdown(String items, String commission, String shipping);
+
+  /// When a pending sale can be paid out.
+  ///
+  /// In en, this message translates to:
+  /// **'Available {date}'**
+  String ledgerAvailableOn(String date);
+
   /// No description provided for @flashSaleTitle.
   ///
   /// In en, this message translates to:

@@ -58,6 +58,14 @@ abstract final class AppWidgetKeys {
   static const privacyExportButton = ValueKey<String>('privacy-export-button');
   static const orderPayAgainButton = ValueKey<String>('order-pay-again-button');
   static const orderReceiptButton = ValueKey<String>('order-receipt-button');
+  static const payoutAvailable = ValueKey<String>('payout-available');
+  static const payoutOwed = ValueKey<String>('payout-owed');
+  static const payoutAccountEditButton = ValueKey<String>('payout-account-edit');
+  static const payoutBankField = ValueKey<String>('payout-bank-field');
+  static const payoutAccountNameField = ValueKey<String>('payout-account-name-field');
+  static const payoutAccountNumberField = ValueKey<String>('payout-account-number-field');
+  static const payoutAccountSaveButton = ValueKey<String>('payout-account-save');
+  static ValueKey<String> payoutLedgerEntry(String id) => ValueKey<String>('payout-ledger-$id');
   static const homeNotificationsButton = ValueKey<String>('home-notifications-button');
   static const notificationsPushSettingsButton =
       ValueKey<String>('notifications-push-settings-button');
