@@ -96,6 +96,8 @@ export const SCREENS = [
     actions: [{ tap: 'Cancel order' }] },
   { id: 'f36-wishlist', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Wishlist', route: '/wishlist', path: () => '/wishlist' },
   { id: 'f37-notifications', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Notifications', route: '/notifications', path: () => '/notifications' },
+  { id: 'f37a-push-preferences', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Notifications — push preferences with wishlist deals', route: '/notifications',
+    path: () => '/notifications', actions: [{ tap: 'Push notification preferences' }, { scroll: 600 }] },
   { id: 'f38-support', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Support tickets', route: '/support', path: () => '/support' },
   { id: 'f39-refunds', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Refund requests', route: '/refund-requests', path: () => '/refund-requests' },
   { id: 'f40-profile', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Profile', route: '/profile', path: () => '/profile' },

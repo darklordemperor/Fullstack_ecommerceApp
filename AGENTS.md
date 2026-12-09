@@ -107,6 +107,15 @@ product and seller detail links.
   E2E fixture keep it off: they rely on an empty catalog.
 - Coupon reservation must not upsert with `$expr` in the filter (MongoDB
   rejects it): the per-user counter is created, then conditionally incremented.
+- Wishlist deals: cutting a product's regular price by at least 5% (in the
+  product update's transaction) and creating a flash sale (delivered at its
+  start) queue outbox events that the fanout worker sends to the product's
+  wishlisters, not shop followers. Delivery re-checks the seller account
+  (approved, not banned; shop profiles are created lazily), the price still
+  being down, or the sale still running. One price-drop alert per product,
+  customer and day (dedupe key with the date). Push follows the
+  `wishlist_deals` preference (default on; optional in the PUT so older apps
+  keep it; migration v24 backfills it); export format 7.
 - Back-in-stock alerts (`/products/{id}/restock-alert`) are per product and
   only for sold-out products (409 `product_in_stock`). A worker
   (`RESTOCK_ALERT_SWEEP_SECONDS`) finds waiting alerts whose product has stock
