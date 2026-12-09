@@ -114,6 +114,13 @@ product and seller detail links.
   per-cycle dedupe key, then marks the alert notified. Sellers read demand at
   `/seller/restock-demand`. Alerts are personal data: in the export (format 2)
   and erased with the account.
+- Review photos: a customer with a delivered purchase uploads up to 3 per
+  review (`POST /products/{id}/reviews/photos`, else 403) and attaches the
+  returned URLs on save; the API accepts only its own `images/review/` URLs
+  (400 `invalid_review_photo`). Account erasure clears them from the reviews
+  and then deletes files no other review shows (`ImageStore.Delete`, best
+  effort); the export (format 6) includes them. Admin removal comes with
+  review reporting.
 - Product questions (`/products/{id}/questions`) are public once asked and
   need sign-in to ask: 10-500 characters (400 `invalid_question`), never on
   your own product (403 `own_product_question`), at most 3 unanswered per
