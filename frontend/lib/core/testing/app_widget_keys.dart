@@ -7,8 +7,15 @@ abstract final class AppWidgetKeys {
   static const loginSubmitButton = ValueKey<String>('login-submit-button');
   static const homeScreen = ValueKey<String>('home-screen');
   static const loadMoreButton = ValueKey<String>('load-more-button');
-  static const homeProfileButton = ValueKey<String>('home-profile-button');
-  static const homeCartButton = ValueKey<String>('home-cart-button');
+  // Destinations of the main shell's bottom bar (a rail on wide windows).
+  static const navHomeTab = ValueKey<String>('nav-home-tab');
+  static const navWishlistTab = ValueKey<String>('nav-wishlist-tab');
+  static const navCartTab = ValueKey<String>('nav-cart-tab');
+  static const navNotificationsTab = ValueKey<String>('nav-notifications-tab');
+  static const navAccountTab = ValueKey<String>('nav-account-tab');
+  static const savedFollowingTab = ValueKey<String>('saved-following-tab');
+  static const accountOrdersButton = ValueKey<String>('account-orders-button');
+  static const accountSellerDashboardButton = ValueKey<String>('account-seller-dashboard-button');
   static const profileLogoutButton = ValueKey<String>('profile-logout-button');
   static const profileEditButton = ValueKey<String>('profile-edit-button');
   static const profilePhotoButton = ValueKey<String>('profile-photo-button');
@@ -78,7 +85,6 @@ abstract final class AppWidgetKeys {
   static const payoutAccountNumberField = ValueKey<String>('payout-account-number-field');
   static const payoutAccountSaveButton = ValueKey<String>('payout-account-save');
   static ValueKey<String> payoutLedgerEntry(String id) => ValueKey<String>('payout-ledger-$id');
-  static const homeNotificationsButton = ValueKey<String>('home-notifications-button');
   static const notificationsPushSettingsButton =
       ValueKey<String>('notifications-push-settings-button');
   static const pushPreferencesCard = ValueKey<String>('push-preferences-card');

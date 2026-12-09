@@ -2284,4 +2284,53 @@ class AppLocalizationsTh extends AppLocalizations {
   String adminReviewBy(String name) {
     return 'โดย $name';
   }
+
+  @override
+  String get navHomeTab => 'หน้าแรก';
+
+  @override
+  String get navWishlistTab => 'ถูกใจ';
+
+  @override
+  String get navCartTab => 'ตะกร้า';
+
+  @override
+  String get navNotificationsTab => 'แจ้งเตือน';
+
+  @override
+  String get navAccountTab => 'บัญชี';
+
+  @override
+  String get accountShoppingSection => 'การสั่งซื้อ';
+
+  @override
+  String get followingEmptyTitle => 'ยังไม่ได้ติดตามร้านค้า';
+
+  @override
+  String get followingEmptyMessage => 'ติดตามร้านค้าเพื่อดูสินค้าและโค้ดส่วนลดของร้านได้ที่นี่';
+
+  @override
+  String followingFollowerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ผู้ติดตาม $count คน',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String followingAlertsOn(String shop) {
+    return 'ปิดการแจ้งเตือนจาก $shop';
+  }
+
+  @override
+  String followingAlertsOff(String shop) {
+    return 'เปิดการแจ้งเตือนจาก $shop';
+  }
+
+  @override
+  String shopLogoLabel(String shop) {
+    return 'โลโก้ร้าน $shop';
+  }
 }

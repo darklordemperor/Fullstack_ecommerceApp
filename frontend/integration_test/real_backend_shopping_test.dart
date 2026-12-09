@@ -252,7 +252,7 @@ void main() {
       );
 
       // Verify the new account's email with the code mailed to it over SMTP.
-      await tester.tap(find.byKey(AppWidgetKeys.homeProfileButton));
+      await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
       await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
       final verifyNow = find.byKey(AppWidgetKeys.profileVerifyEmailButton);
       await ShoppingTest.waitFor(tester, verifyNow);
@@ -326,7 +326,8 @@ void main() {
       );
       await ShoppingTest.screenshot(binding, 'profile-photo');
       debugPrint('E2E: profile photo uploaded from a device file, stored and served');
-      await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+      // The profile is a tab root: leave it through the bottom bar.
+      await tester.tap(find.byKey(AppWidgetKeys.navHomeTab));
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
       debugPrint('E2E: email verified with the code mailed over SMTP');
 
@@ -348,8 +349,8 @@ void main() {
       await tester.tap(addSale);
       await ShoppingTest.waitFor(tester, find.text(text('Added to cart', 'เพิ่มลงตะกร้าแล้ว')));
       await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
-      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeCartButton));
-      await tester.tap(find.byKey(AppWidgetKeys.homeCartButton));
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.navCartTab));
+      await tester.tap(find.byKey(AppWidgetKeys.navCartTab));
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.cartLineCheckbox('$speakerId:')));
       expect(find.textContaining('967.50'), findsOneWidget);
       expect(find.textContaining('1,290.00'), findsOneWidget);
@@ -370,7 +371,7 @@ void main() {
         },
         'flash sale line removed',
       );
-      await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+      await tester.tap(find.byKey(AppWidgetKeys.navHomeTab));
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
       debugPrint('E2E: flash sale rail, banner and cart price verified');
 
@@ -400,8 +401,8 @@ void main() {
       );
       await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
-      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeNotificationsButton));
-      await tester.tap(find.byKey(AppWidgetKeys.homeNotificationsButton));
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.navNotificationsTab));
+      await tester.tap(find.byKey(AppWidgetKeys.navNotificationsTab));
       // Scoped to the tiles: the home grid behind the route also shows the name.
       final lampNote = find.descendant(
         of: find.byType(NotificationTile),
@@ -414,7 +415,7 @@ void main() {
       await ShoppingTest.screenshot(binding, 'back-in-stock');
       await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
       await ShoppingTest.settle(tester);
-      await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+      await tester.tap(find.byKey(AppWidgetKeys.navHomeTab));
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
       debugPrint('E2E: back-in-stock alert notified within the sweep and opened the product');
 
@@ -457,8 +458,8 @@ void main() {
       await tester.tap(add);
       await ShoppingTest.waitFor(tester, find.text(text('Added to cart', 'เพิ่มลงตะกร้าแล้ว')));
       await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
-      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeCartButton));
-      await tester.tap(find.byKey(AppWidgetKeys.homeCartButton));
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.navCartTab));
+      await tester.tap(find.byKey(AppWidgetKeys.navCartTab));
       final line = find.byKey(AppWidgetKeys.cartLineCheckbox('$productId:'));
       await ShoppingTest.waitFor(tester, line);
       final checkout = find.byKey(AppWidgetKeys.cartCheckoutButton);
@@ -677,8 +678,8 @@ void main() {
       await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
       await ShoppingTest.waitFor(tester, find.text(text('My Orders', 'คำสั่งซื้อของฉัน')));
       await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
-      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeProfileButton));
-      await tester.tap(find.byKey(AppWidgetKeys.homeProfileButton));
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.navAccountTab));
+      await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
       await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
       await ShoppingTest.tapProfileLogout(tester);
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
@@ -751,11 +752,9 @@ void main() {
       final reservedStock = await stock();
       String shortOf(String id) => '#${id.substring(id.length - 8)}';
 
-      final material = MaterialLocalizations.of(
-        tester.element(find.byKey(AppWidgetKeys.homeScreen)),
-      );
-      await tester.tap(find.byTooltip(material.openAppDrawerTooltip));
-      final history = find.text(text('My Orders', 'คำสั่งซื้อของฉัน'));
+      // Orders sit in the account tab.
+      await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
+      final history = find.byKey(AppWidgetKeys.accountOrdersButton);
       await ShoppingTest.waitFor(tester, history);
       await ShoppingTest.reveal(tester, history);
       await tester.tap(history);
@@ -841,12 +840,8 @@ void main() {
       debugPrint('E2E: Load more fetched page 2 of 23 orders from the real API');
 
       await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
-      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeProfileButton));
-      expect(
-        tester.state<ScaffoldState>(find.byKey(AppWidgetKeys.homeScreen)).isDrawerOpen,
-        isFalse,
-      );
-      await tester.tap(find.byKey(AppWidgetKeys.homeProfileButton));
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.navAccountTab));
+      await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
       await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
 
       // Paid orders that have not shipped are open: deleting is refused and
@@ -899,7 +894,7 @@ void main() {
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
       final leaverToken = await storage.read(key: StorageKeys.token);
       expect(leaverToken, isNotNull);
-      await tester.tap(find.byKey(AppWidgetKeys.homeProfileButton));
+      await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
       await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
       await ShoppingTest.deleteAccountFromProfile(tester, 'abc12345');
       await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));

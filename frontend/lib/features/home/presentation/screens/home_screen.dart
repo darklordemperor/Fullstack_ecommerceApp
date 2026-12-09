@@ -4,11 +4,8 @@ import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
-import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
-import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
-import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/flash_sale_widgets.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
@@ -30,11 +27,8 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cart = ref.watch(cartProvider);
     final products = ref.watch(productsProvider);
     final selected = ref.watch(categoryProvider);
-    final notifications = ref.watch(notificationsProvider);
-    final wide = context.isExpanded;
     final visuals = context.visuals;
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
@@ -54,415 +48,166 @@ class HomeScreen extends ConsumerWidget {
               fontWeight: FontWeight.w900,
             ),
         title: Text(context.l10n.appTitle),
-        actions: [
-          AppCountBadge(
-            count: switch (notifications.value) {
-              final value? => value.unreadCount,
-              null => 0,
-            },
-            child: IconButton(
-              key: AppWidgetKeys.homeNotificationsButton,
-              tooltip: context.l10n.notifications,
-              icon: const Icon(Icons.notifications_none_rounded),
-              onPressed: () => const NotificationsRoute().push<void>(context),
-            ),
-          ),
-          IconButton(
-            key: AppWidgetKeys.homeProfileButton,
-            tooltip: context.l10n.profile,
-            icon: const Icon(Icons.person_outline_rounded),
-            onPressed: () => const ProfileRoute().push<void>(context),
-          ),
-          AppCountBadge(
-            count: switch (cart.value) {
-              final value? => value.count,
-              null => 0,
-            },
-            child: IconButton(
-              key: AppWidgetKeys.homeCartButton,
-              tooltip: context.l10n.cart,
-              icon: const Icon(Icons.shopping_bag_outlined),
-              onPressed: () => const CartRoute().push<void>(context),
-            ),
-          ),
-        ],
       ),
-      // Adaptive navigation: a permanent side drawer on expanded windows
-      // (tablet / desktop / wide split-view pane), a hamburger drawer on
-      // compact and medium — driven purely by the window (pane) width.
-      drawer: wide ? null : const ShopDrawer(),
-      body: Row(
-        children: [
-          if (wide) const ShopDrawer(),
-          Expanded(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: context.contentMaxWidth),
-                child: RefreshIndicator(
-                  onRefresh: () async {
-                    ref.invalidate(productsProvider);
-                  },
-                  child: CustomScrollView(
-                    slivers: [
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-                          child: AppHeroPanel(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                AppGradientText(
-                                  context.l10n.discoverProducts,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headlineMedium
-                                      ?.copyWith(fontWeight: FontWeight.w900),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  context.l10n.curatedPicksFromTrustedSellers,
-                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                      ),
-                                ),
-                                const SizedBox(height: 16),
-                                TextField(
-                                  decoration: InputDecoration(
-                                    prefixIcon: const Icon(Icons.search_rounded),
-                                    hintText: context.l10n.searchProducts,
-                                    filled: true,
-                                  ),
-                                  textInputAction: TextInputAction.search,
-                                  onSubmitted: (value) {
-                                    ref.read(searchProvider.notifier).set(value.trim());
-                                    ref.read(productPageProvider.notifier).set(1);
-                                  },
-                                ),
-                              ],
-                            ),
+      // Cart, notifications and account are tabs of the main shell (see
+      // MainNavigationShell), which also owns the wide-window rail.
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: context.contentMaxWidth),
+          child: RefreshIndicator(
+            onRefresh: () async {
+              ref.invalidate(productsProvider);
+            },
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                    child: AppHeroPanel(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppGradientText(
+                            context.l10n.discoverProducts,
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineMedium
+                                ?.copyWith(fontWeight: FontWeight.w900),
                           ),
-                        ),
-                      ),
-                      SliverToBoxAdapter(
-                        child: Container(
-                          height: 52,
-                          margin: const EdgeInsets.only(bottom: 8),
-                          child: ListView.separated(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            scrollDirection: Axis.horizontal,
-                            itemCount: categories.length,
-                            separatorBuilder: (_, __) => const SizedBox(width: 10),
-                            itemBuilder: (_, i) => ChoiceChip(
-                              label: Text(categoryLabel(context, categories[i])),
-                              selected: selected == categories[i],
-                              showCheckmark: false,
-                              avatar: selected == categories[i]
-                                  ? const Icon(Icons.check_rounded, size: 16)
-                                  : null,
-                              onSelected: (_) {
-                                ref.read(categoryProvider.notifier).set(categories[i]);
-                                ref.read(productPageProvider.notifier).set(1);
-                              },
-                            ),
+                          const SizedBox(height: 6),
+                          Text(
+                            context.l10n.curatedPicksFromTrustedSellers,
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
                           ),
-                        ),
-                      ),
-                      const SliverToBoxAdapter(child: CatalogToolbar()),
-                      const SliverToBoxAdapter(child: FlashSaleRail()),
-                      const SliverToBoxAdapter(child: RecentlyViewedSection()),
-                      products.when(
-                        data: (page) {
-                          final items = page.items;
-                          if (items.isEmpty) {
-                            return SliverFillRemaining(
-                              child: AppEmptyState(
-                                icon: Icons.inventory_2_outlined,
-                                title: context.l10n.noProductsYet,
-                                message: context.l10n.productsWillAppearHereAfterSellers,
-                                action: OutlinedButton.icon(
-                                  onPressed: () => ref.invalidate(productsProvider),
-                                  icon: const Icon(Icons.refresh),
-                                  label: Text(context.l10n.refresh),
-                                ),
-                              ),
-                            );
-                          }
-                          return SliverPadding(
-                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                            sliver: SliverGrid(
-                              // Columns derived from the available width, so the grid
-                              // reflows: ~1-2 in a narrow split-view pane, 4+ on a tablet
-                              // or wide window — no device/orientation checks needed.
-                              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                                maxCrossAxisExtent: 200,
-                                mainAxisExtent:
-                                    340 + 120 * (MediaQuery.textScalerOf(context).scale(1) - 1),
-                                crossAxisSpacing: 14,
-                                mainAxisSpacing: 14,
-                              ),
-                              delegate: SliverChildBuilderDelegate(
-                                (_, i) => ProductCard(
-                                  heroImage: true,
-                                  productId: items[i].id,
-                                  name: items[i].name,
-                                  image: items[i].mainImage,
-                                  category: items[i].category,
-                                  price: items[i].price,
-                                  salePrice: items[i].flashSale?.salePrice,
-                                  saleDiscountPercent: items[i].flashSale?.discountPercent,
-                                  sellerName: items[i].sellerName,
-                                  onTap: () => ProductDetailRoute(
-                                    id: items[i].id,
-                                  ).push<void>(context),
-                                  onSellerTap: () => SellerProfileRoute(
-                                    seller: items[i].sellerId,
-                                  ).push<void>(context),
-                                ),
-                                childCount: items.length,
-                              ),
+                          const SizedBox(height: 16),
+                          TextField(
+                            decoration: InputDecoration(
+                              prefixIcon: const Icon(Icons.search_rounded),
+                              hintText: context.l10n.searchProducts,
+                              filled: true,
                             ),
-                          );
+                            textInputAction: TextInputAction.search,
+                            onSubmitted: (value) {
+                              ref.read(searchProvider.notifier).set(value.trim());
+                              ref.read(productPageProvider.notifier).set(1);
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: Container(
+                    height: 52,
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: ListView.separated(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      scrollDirection: Axis.horizontal,
+                      itemCount: categories.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 10),
+                      itemBuilder: (_, i) => ChoiceChip(
+                        label: Text(categoryLabel(context, categories[i])),
+                        selected: selected == categories[i],
+                        showCheckmark: false,
+                        avatar: selected == categories[i]
+                            ? const Icon(Icons.check_rounded, size: 16)
+                            : null,
+                        onSelected: (_) {
+                          ref.read(categoryProvider.notifier).set(categories[i]);
+                          ref.read(productPageProvider.notifier).set(1);
                         },
-                        loading: () => const SliverFillRemaining(
-                          child: AppSkeletonProductGrid(),
-                        ),
-                        error: (e, _) => SliverFillRemaining(
-                          child: AppErrorState(
-                            message: friendlyError(e),
-                            onRetry: () => ref.invalidate(productsProvider),
-                          ),
-                        ),
                       ),
-                      products.maybeWhen(
-                        data: (page) => page.items.isEmpty
-                            ? const SliverToBoxAdapter(child: SizedBox.shrink())
-                            : SliverToBoxAdapter(
-                                child: CatalogPagination(
-                                  page: page.meta.page,
-                                  totalPages: page.meta.totalPages,
-                                  total: page.meta.total,
-                                  hasPrevious: page.meta.hasPrevious,
-                                  hasNext: page.meta.hasNext,
-                                ),
-                              ),
-                        orElse: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class ShopDrawer extends ConsumerWidget {
-  const ShopDrawer({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authProvider).user;
-    final settings = ref.watch(appSettingsProvider);
-    final colors = Theme.of(context).colorScheme;
-    return Drawer(
-      width: 320,
-      backgroundColor: colors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.horizontal(right: Radius.circular(28)),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(20, 54, 20, 24),
-            decoration: BoxDecoration(
-              gradient: context.visuals.brandGradient,
-              borderRadius: const BorderRadius.only(topRight: Radius.circular(28)),
-              boxShadow: context.visuals.raisedShadow,
-            ),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 34,
-                  backgroundColor: colors.surface,
-                  child: ClipOval(
-                    child: user?.profileImage?.isNotEmpty == true
-                        ? AppProductImage(
-                            image: user!.profileImage!,
-                            width: 68,
-                            height: 68,
-                          )
-                        : Text(
-                            user?.initials ?? 'U',
-                            style: TextStyle(
-                              color: colors.onSurface,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 20,
-                            ),
+                const SliverToBoxAdapter(child: CatalogToolbar()),
+                const SliverToBoxAdapter(child: FlashSaleRail()),
+                const SliverToBoxAdapter(child: RecentlyViewedSection()),
+                products.when(
+                  data: (page) {
+                    final items = page.items;
+                    if (items.isEmpty) {
+                      return SliverFillRemaining(
+                        child: AppEmptyState(
+                          icon: Icons.inventory_2_outlined,
+                          title: context.l10n.noProductsYet,
+                          message: context.l10n.productsWillAppearHereAfterSellers,
+                          action: OutlinedButton.icon(
+                            onPressed: () => ref.invalidate(productsProvider),
+                            icon: const Icon(Icons.refresh),
+                            label: Text(context.l10n.refresh),
                           ),
+                        ),
+                      );
+                    }
+                    return SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                      sliver: SliverGrid(
+                        // Columns derived from the available width, so the grid
+                        // reflows: ~1-2 in a narrow split-view pane, 4+ on a tablet
+                        // or wide window — no device/orientation checks needed.
+                        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 200,
+                          mainAxisExtent:
+                              340 + 120 * (MediaQuery.textScalerOf(context).scale(1) - 1),
+                          crossAxisSpacing: 14,
+                          mainAxisSpacing: 14,
+                        ),
+                        delegate: SliverChildBuilderDelegate(
+                          (_, i) => ProductCard(
+                            heroImage: true,
+                            productId: items[i].id,
+                            name: items[i].name,
+                            image: items[i].mainImage,
+                            category: items[i].category,
+                            price: items[i].price,
+                            salePrice: items[i].flashSale?.salePrice,
+                            saleDiscountPercent: items[i].flashSale?.discountPercent,
+                            sellerName: items[i].sellerName,
+                            onTap: () => ProductDetailRoute(
+                              id: items[i].id,
+                            ).push<void>(context),
+                            onSellerTap: () => SellerProfileRoute(
+                              seller: items[i].sellerId,
+                            ).push<void>(context),
+                          ),
+                          childCount: items.length,
+                        ),
+                      ),
+                    );
+                  },
+                  loading: () => const SliverFillRemaining(
+                    child: AppSkeletonProductGrid(),
+                  ),
+                  error: (e, _) => SliverFillRemaining(
+                    child: AppErrorState(
+                      message: friendlyError(e),
+                      onRetry: () => ref.invalidate(productsProvider),
+                    ),
                   ),
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        user?.fullName ?? context.l10n.customer,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: context.visuals.onBrand,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
+                products.maybeWhen(
+                  data: (page) => page.items.isEmpty
+                      ? const SliverToBoxAdapter(child: SizedBox.shrink())
+                      : SliverToBoxAdapter(
+                          child: CatalogPagination(
+                            page: page.meta.page,
+                            totalPages: page.meta.totalPages,
+                            total: page.meta.total,
+                            hasPrevious: page.meta.hasPrevious,
+                            hasNext: page.meta.hasNext,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        user?.email ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: context.visuals.onBrand.withValues(alpha: .86),
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
+                  orElse: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
                 ),
               ],
             ),
           ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
-              children: [
-                HomeDrawerTile(
-                  icon: Icons.home_rounded,
-                  label: context.l10n.home,
-                  selected: true,
-                  onTap: () => const HomeRoute().go(context),
-                ),
-                HomeDrawerTile(
-                  icon: Icons.shopping_cart_rounded,
-                  label: context.l10n.cart,
-                  onTap: () => const CartRoute().push<void>(context),
-                ),
-                HomeDrawerTile(
-                  icon: Icons.favorite_rounded,
-                  label: context.l10n.wishlist,
-                  onTap: () => const WishlistRoute().push<void>(context),
-                ),
-                HomeDrawerTile(
-                  icon: Icons.storefront_rounded,
-                  label: context.l10n.following,
-                  onTap: () => const FollowingSellersRoute().push<void>(context),
-                ),
-                HomeDrawerTile(
-                  icon: Icons.notifications_rounded,
-                  label: context.l10n.notifications,
-                  onTap: () => const NotificationsRoute().push<void>(context),
-                ),
-                HomeDrawerTile(
-                  icon: Icons.receipt_long_rounded,
-                  label: context.l10n.myOrders,
-                  onTap: () => const OrdersRoute().push<void>(context),
-                ),
-                HomeDrawerTile(
-                  icon: Icons.support_agent_rounded,
-                  label: context.l10n.customerSupportMenu,
-                  onTap: () => const SupportRoute().push<void>(context),
-                ),
-                HomeDrawerTile(
-                  icon: Icons.currency_exchange_rounded,
-                  label: context.l10n.refundRequestsMenu,
-                  onTap: () => const RefundRequestsRoute().push<void>(context),
-                ),
-                HomeDrawerTile(
-                  icon: Icons.person_rounded,
-                  label: context.l10n.profile,
-                  onTap: () => const ProfileRoute().push<void>(context),
-                ),
-                if (user?.isApprovedSeller ?? false)
-                  HomeDrawerTile(
-                    icon: Icons.storefront_rounded,
-                    label: context.l10n.sellerDashboard,
-                    onTap: () => const SellerDashboardRoute().push<void>(context),
-                  ),
-                if (user?.isAdmin ?? false)
-                  HomeDrawerTile(
-                    icon: Icons.admin_panel_settings_rounded,
-                    label: context.l10n.adminDashboard,
-                    onTap: () => const AdminRoute().push<void>(context),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 18, 8, 10),
-                  child: Text(
-                    context.l10n.preferences,
-                    style: TextStyle(
-                      color: colors.onSurfaceVariant,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-                HomeSettingTile(
-                  icon: settings.themeMode == ThemeMode.dark
-                      ? Icons.dark_mode_rounded
-                      : Icons.light_mode_rounded,
-                  title: context.l10n.theme,
-                  subtitle:
-                      settings.themeMode == ThemeMode.dark ? context.l10n.dark : context.l10n.light,
-                  onTap: () => ref.read(appSettingsProvider.notifier).toggleTheme(),
-                ),
-                HomeSettingTile(
-                  icon: Icons.language_rounded,
-                  title: context.l10n.language,
-                  subtitle: settings.languageCode == 'en' ? 'English' : 'ไทย',
-                  trailing: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: colors.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        HomeLanguagePill(
-                          label: 'EN',
-                          selected: settings.languageCode == 'en',
-                        ),
-                        HomeLanguagePill(
-                          label: 'TH',
-                          selected: settings.languageCode == 'th',
-                        ),
-                      ],
-                    ),
-                  ),
-                  onTap: () => ref.read(appSettingsProvider.notifier).toggleLanguage(),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 8, 14, 20),
-            child: HomeDrawerTile(
-              icon: Icons.logout_rounded,
-              label: context.l10n.logout,
-              danger: true,
-              onTap: () async {
-                await ref.read(authProvider.notifier).logout();
-                if (context.mounted) {
-                  const LoginRoute().go(context);
-                }
-              },
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -668,180 +413,6 @@ class CatalogPagination extends ConsumerWidget {
             icon: const Icon(Icons.chevron_right_rounded),
           ),
         ],
-      ),
-    );
-  }
-}
-
-@visibleForTesting
-class HomeDrawerTile extends StatelessWidget {
-  const HomeDrawerTile({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.selected = false,
-    this.danger = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool selected;
-  final bool danger;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final foreground = danger
-        ? Theme.of(context).colorScheme.primary
-        : selected
-            ? colors.primary
-            : colors.onSurfaceVariant;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Material(
-        color: selected
-            ? colors.primary.withValues(alpha: .12)
-            : danger
-                ? Theme.of(context).colorScheme.primary.withValues(alpha: .08)
-                : Colors.transparent,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: () {
-            final scaffold = Scaffold.maybeOf(context);
-            if (scaffold != null && scaffold.isDrawerOpen) {
-              scaffold.closeDrawer();
-            }
-            onTap();
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-            child: Row(
-              children: [
-                Icon(icon, color: foreground),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: foreground,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 16,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-@visibleForTesting
-class HomeSettingTile extends StatelessWidget {
-  const HomeSettingTile({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.trailing,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Material(
-        color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-            child: Row(
-              children: [
-                Icon(icon, color: colors.onSurfaceVariant),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w900,
-                          color: colors.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          color: colors.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (trailing != null) trailing!,
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-@visibleForTesting
-class HomeLanguagePill extends StatelessWidget {
-  const HomeLanguagePill({super.key, required this.label, required this.selected});
-
-  final String label;
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
-        color: selected ? colors.surface : Colors.transparent,
-        borderRadius: BorderRadius.circular(999),
-        boxShadow: selected
-            ? const [
-                BoxShadow(
-                  color: Color(0x12000000),
-                  blurRadius: 8,
-                  offset: Offset(0, 3),
-                ),
-              ]
-            : null,
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: selected ? Theme.of(context).colorScheme.primary : colors.onSurfaceVariant,
-          fontWeight: FontWeight.w900,
-          fontSize: 11,
-        ),
       ),
     );
   }

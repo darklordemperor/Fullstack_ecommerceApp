@@ -2370,4 +2370,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminReviewBy(String name) {
     return 'By $name';
   }
+
+  @override
+  String get navHomeTab => 'Home';
+
+  @override
+  String get navWishlistTab => 'Wishlist';
+
+  @override
+  String get navCartTab => 'Cart';
+
+  @override
+  String get navNotificationsTab => 'Alerts';
+
+  @override
+  String get navAccountTab => 'Account';
+
+  @override
+  String get accountShoppingSection => 'Shopping';
+
+  @override
+  String get followingEmptyTitle => 'No followed shops';
+
+  @override
+  String get followingEmptyMessage => 'Follow sellers to find their products and vouchers here.';
+
+  @override
+  String followingFollowerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count followers',
+      one: '1 follower',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String followingAlertsOn(String shop) {
+    return 'Disable alerts from $shop';
+  }
+
+  @override
+  String followingAlertsOff(String shop) {
+    return 'Enable alerts from $shop';
+  }
+
+  @override
+  String shopLogoLabel(String shop) {
+    return '$shop logo';
+  }
 }

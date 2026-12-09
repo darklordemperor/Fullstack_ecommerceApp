@@ -4130,6 +4130,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'By {name}'**
   String adminReviewBy(String name);
+
+  /// Bottom navigation tab label; keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHomeTab;
+
+  /// Bottom navigation tab label for saved products and followed shops; keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Wishlist'**
+  String get navWishlistTab;
+
+  /// Bottom navigation tab label; keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Cart'**
+  String get navCartTab;
+
+  /// Bottom navigation tab label for notifications; keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get navNotificationsTab;
+
+  /// Bottom navigation tab label for the profile and account hub; keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get navAccountTab;
+
+  /// Heading of the account hub group with orders, refunds and support.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get accountShoppingSection;
+
+  /// No description provided for @followingEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No followed shops'**
+  String get followingEmptyTitle;
+
+  /// No description provided for @followingEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow sellers to find their products and vouchers here.'**
+  String get followingEmptyMessage;
+
+  /// No description provided for @followingFollowerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 follower} other{{count} followers}}'**
+  String followingFollowerCount(int count);
+
+  /// Accessibility label of the switch when alerts are on.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable alerts from {shop}'**
+  String followingAlertsOn(String shop);
+
+  /// Accessibility label of the switch when alerts are off.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable alerts from {shop}'**
+  String followingAlertsOff(String shop);
+
+  /// No description provided for @shopLogoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop} logo'**
+  String shopLogoLabel(String shop);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

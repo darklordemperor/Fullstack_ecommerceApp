@@ -91,8 +91,8 @@ void registerCustomerJourneyTests() {
 
       await tester.pump(const Duration(seconds: 4));
       await tester.pageBack();
-      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.homeCartButton));
-      await tester.tap(find.byKey(AppWidgetKeys.homeCartButton));
+      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.navCartTab));
+      await tester.tap(find.byKey(AppWidgetKeys.navCartTab));
 
       final lineId = '${_product.id}:';
       await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.cartLineCheckbox(lineId)));

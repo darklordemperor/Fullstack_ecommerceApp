@@ -49,10 +49,8 @@ export const SCREENS = [
     path: () => '/home', actions: [{ tap: 'Electronics', exact: true }, { scroll: 500 }] },
   { id: 'f14-home-search', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Home — search results ("shirt")', route: '/home',
     path: () => '/home', actions: [{ type: 'Search products', text: 'shirt' }, { press: 'Enter' }, { scroll: 500 }] },
-  { id: 'f15-drawer', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Navigation drawer', route: '/home',
-    path: () => '/home', actions: [{ tap: 'Open navigation menu', exact: true }] },
-  { id: 'f16-drawer-2', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Navigation drawer — preferences', route: '/home',
-    actions: [{ scroll: 800 }] },
+  { id: 'f15-saved-following', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Wishlist tab — followed shops', route: '/wishlist',
+    path: () => '/wishlist', actions: [{ tap: 'Following' }] },
   { id: 'f17-product', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Product detail', route: '/products/:id',
     path: (ids) => `/products/${ids.product.headphones}` },
   { id: 'f18-product-2', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Product detail — seller and description', route: '/products/:id',
@@ -200,6 +198,21 @@ export function flutterRoutes(source) {
       }
     }
     index = source.indexOf('@TypedGoRoute<', close);
+  }
+  // Tabs of a stateful shell: the routes of every branch are top level.
+  let shell = source.indexOf('@TypedStatefulShellRoute<');
+  while (shell >= 0) {
+    const open = source.indexOf('(', shell);
+    let depth = 0;
+    let close = open;
+    for (; close < source.length; close++) {
+      if (source[close] === '(') depth++;
+      if (source[close] === ')' && --depth === 0) break;
+    }
+    for (const route of source.slice(open + 1, close).matchAll(/TypedGoRoute<\w+>\(\s*path:\s*('[^']*'|\w+)/g)) {
+      routes.push(pathOf(route[1]));
+    }
+    shell = source.indexOf('@TypedStatefulShellRoute<', close);
   }
   return routes;
 }

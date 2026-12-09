@@ -101,7 +101,8 @@ Catalog pagination text wraps between its navigation buttons. Registration and
 checkout avoid competing fixed-width fields/actions. Admin/seller headers scroll
 when little vertical space remains; tabs scroll horizontally. Order history,
 seller names, amounts and reservation status content can wrap or stack.
-Mobile drawer destinations close the drawer before returning to the home page.
+Signed-in navigation is a five-tab bar (a rail on expanded windows); tab roots
+have no back button and secondary pages open over the bar.
 
 A stock rejection displays actionable EN/TH copy with the API trace reference.
 Successful checkout retry clears previous notifications. These behaviors have

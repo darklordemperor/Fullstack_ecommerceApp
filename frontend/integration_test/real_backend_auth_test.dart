@@ -51,7 +51,7 @@ void main() {
       expect(me['email'], 'test@example.com');
       expect((me['role'] as List<dynamic>).cast<String>(), contains('customer'));
 
-      await tester.tap(find.byKey(AppWidgetKeys.homeProfileButton));
+      await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
       // Seeded accounts carry the consents registration records, so the
       // profile does not ask them to review the current policy.
       await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.profileEditButton));

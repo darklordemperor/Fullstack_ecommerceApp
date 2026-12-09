@@ -250,7 +250,9 @@ The 2026-11-07 local snapshot passed package-root `dart analyze` and 205 Flutter
 tests. Native Android shopping passed with Thai text at font scale 2.0, real API
 and MongoDB persistence, and the development mock payment provider. Preserve the
 scrolled catalog-footer checks, wrapping order/reservation content, localized
-stock errors, cleared retry notifications and mobile drawer dismissal.
+stock errors, cleared retry notifications and the five-tab bottom navigation
+(Home, Wishlist, Cart, Notifications, Account; it replaced the drawer on
+2026-12-09 and has not yet been rerun natively).
 Widget-test keyboard insets and native keyboard checks are separate evidence.
 
 On 2026-11-30 the password-change and address-book work passed Go unit tests,

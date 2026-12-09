@@ -672,5 +672,17 @@
   "contentRemovedPhotoTitle": "รูปในรีวิวของคุณถูกลบ",
   "contentRemovedQuestionTitle": "คำถามของคุณถูกลบ",
   "contentRemovedBody": "เหตุผล: {reason} แตะเพื่อเปิดหน้าสินค้า",
-  "adminReviewBy": "โดย {name}"
+  "adminReviewBy": "โดย {name}",
+  "navHomeTab": "หน้าแรก",
+  "navWishlistTab": "ถูกใจ",
+  "navCartTab": "ตะกร้า",
+  "navNotificationsTab": "แจ้งเตือน",
+  "navAccountTab": "บัญชี",
+  "accountShoppingSection": "การสั่งซื้อ",
+  "followingEmptyTitle": "ยังไม่ได้ติดตามร้านค้า",
+  "followingEmptyMessage": "ติดตามร้านค้าเพื่อดูสินค้าและโค้ดส่วนลดของร้านได้ที่นี่",
+  "followingFollowerCount": "{count, plural, other{ผู้ติดตาม {count} คน}}",
+  "followingAlertsOn": "ปิดการแจ้งเตือนจาก {shop}",
+  "followingAlertsOff": "เปิดการแจ้งเตือนจาก {shop}",
+  "shopLogoLabel": "โลโก้ร้าน {shop}"
 }

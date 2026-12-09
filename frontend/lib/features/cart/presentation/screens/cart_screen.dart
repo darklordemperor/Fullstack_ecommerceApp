@@ -37,7 +37,6 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: const AppBackButton(),
         title: Text(context.l10n.myCart),
       ),
       bottomNavigationBar: value == null

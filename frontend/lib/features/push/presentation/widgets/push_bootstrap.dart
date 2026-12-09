@@ -49,7 +49,7 @@ class PushBootstrap extends ConsumerWidget {
               text,
               action: SnackBarAction(
                 label: l10n.pushOpenAction,
-                onPressed: () => _openTarget(ref, target),
+                onPressed: () => _openTarget(target),
               ),
             );
       },
@@ -61,21 +61,37 @@ class PushBootstrap extends ConsumerWidget {
         if (next <= (previous ?? 0)) return;
         final target = ref.read(pushLifecycleProvider).pendingTarget;
         if (target == null) return;
-        _openTarget(ref, target);
+        _openTarget(target);
       },
     );
 
     return child;
   }
 
-  void _openTarget(WidgetRef ref, PushTarget target) {
-    final router = ref.read(appRouterProvider);
-    final location = switch (target) {
-      ProductPushTarget(:final productId) => ProductDetailRoute(id: productId).location,
-      OrderPushTarget(:final orderId) => OrderDetailRoute(id: orderId).location,
-      OrdersPushTarget() => const OrdersRoute().location,
-      NotificationsPushTarget() => const NotificationsRoute().location,
-    };
-    unawaited(router.push<void>(location));
+  /// This widget sits above the router, so it navigates from the root
+  /// navigator's context. Before the first frame there is none yet: retry
+  /// once the frame is drawn.
+  void _openTarget(PushTarget target, {bool retry = true}) {
+    final navigatorContext = rootNavigatorKey.currentContext;
+    if (navigatorContext == null) {
+      if (retry) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _openTarget(target, retry: false),
+        );
+      }
+      return;
+    }
+    switch (target) {
+      case ProductPushTarget(:final productId):
+        unawaited(ProductDetailRoute(id: productId).push<void>(navigatorContext));
+      case OrderPushTarget(:final orderId):
+        unawaited(OrderDetailRoute(id: orderId).push<void>(navigatorContext));
+      case OrdersPushTarget():
+        unawaited(const OrdersRoute().push<void>(navigatorContext));
+      // A tab of the main shell: switch to it. A push would stack a second
+      // shell on the root navigator.
+      case NotificationsPushTarget():
+        const NotificationsRoute().go(navigatorContext);
+    }
   }
 }

@@ -156,6 +156,19 @@ Route sources:
 | `/seller`, `/seller/product`, `/seller/profile` | Seller dashboard, product create/edit (`id` query), storefront editor |
 | `/admin` | Flutter admin dashboard |
 
+Signed-in customers move between five tabs of a stateful shell route
+(`MainShellRoute`, drawn by
+[`main_navigation_shell.dart`](../frontend/lib/core/router/main_navigation_shell.dart)):
+Home `/home`, Wishlist `/wishlist` (with a Following tab for followed shops),
+Cart `/cart` (count badge), Notifications `/notifications` (unread badge) and
+Account `/profile` (orders, refunds, support, seller dashboard, address book,
+privacy, theme and language). Compact and medium windows show a bottom
+`NavigationBar`, expanded windows a `NavigationRail`; there is no drawer. Each
+tab keeps its own navigator. Every other page stays a top-level route on the
+root navigator, so it covers the bar and popping it returns to the tab. Reach
+a tab from outside the shell with `go`, never `push` (a push stacks a second
+shell). Tapping the open tab returns it to its first page.
+
 Only product and seller detail paths are anonymous marketplace exceptions.
 The public API catalog does not make `/home` anonymously navigable. Other
 unauthenticated destinations redirect to login with a local `next` target.

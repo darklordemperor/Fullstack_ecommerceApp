@@ -168,7 +168,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               child: IconButton(
                 key: AppWidgetKeys.productCartButton,
                 tooltip: context.l10n.cart,
-                onPressed: () => const CartRoute().push<void>(context),
+                onPressed: () => const CartRoute().go(context),
                 icon: const Icon(Icons.shopping_bag_outlined),
               ),
             ),

@@ -51,7 +51,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     _listenForMutationErrors(context, ref);
     return Scaffold(
       appBar: AppBar(
-        leading: const AppBackButton(),
         title: Text(l10n.notifications, overflow: TextOverflow.ellipsis),
         actions: [
           ConstrainedBox(

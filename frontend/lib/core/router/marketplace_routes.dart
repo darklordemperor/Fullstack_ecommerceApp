@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ecommerce_frontend/core/router/main_navigation_shell.dart';
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
 import 'package:ecommerce_frontend/features/address/presentation/screens/address_book_screen.dart';
 import 'package:ecommerce_frontend/features/address/presentation/screens/address_form_screen.dart';
@@ -282,7 +283,74 @@ class RegisterRoute extends GoRouteData with $RegisterRoute {
 
 const registerPath = '/register';
 
-@TypedGoRoute<HomeRoute>(path: homePath)
+/// The signed-in customer's five tabs. Each branch keeps its own navigator,
+/// so switching tabs keeps the scroll position and state of the others.
+/// Paths are the same as before the shell existed, so links keep working.
+///
+/// Every other page is a top-level route on the root navigator: pushed from
+/// a tab it covers the bar, and popping it returns to that tab. Open a tab
+/// from outside the shell with `go`, never `push`, which would stack a second
+/// shell (and its navigator keys) on the root navigator.
+@TypedStatefulShellRoute<MainShellRoute>(
+  branches: [
+    TypedStatefulShellBranch<HomeBranch>(
+      routes: [TypedGoRoute<HomeRoute>(path: homePath)],
+    ),
+    TypedStatefulShellBranch<WishlistBranch>(
+      routes: [TypedGoRoute<WishlistRoute>(path: '/wishlist')],
+    ),
+    TypedStatefulShellBranch<CartBranch>(
+      routes: [TypedGoRoute<CartRoute>(path: '/cart')],
+    ),
+    TypedStatefulShellBranch<NotificationsBranch>(
+      routes: [TypedGoRoute<NotificationsRoute>(path: '/notifications')],
+    ),
+    TypedStatefulShellBranch<AccountBranch>(
+      routes: [TypedGoRoute<ProfileRoute>(path: '/profile')],
+    ),
+  ],
+)
+class MainShellRoute extends StatefulShellRouteData {
+  const MainShellRoute();
+
+  @override
+  Widget builder(
+    BuildContext context,
+    GoRouterState state,
+    StatefulNavigationShell navigationShell,
+  ) {
+    return MainNavigationShell(
+      currentIndex: navigationShell.currentIndex,
+      // Tapping the open tab again returns it to its first page.
+      onSelected: (index) => navigationShell.goBranch(
+        index,
+        initialLocation: index == navigationShell.currentIndex,
+      ),
+      child: navigationShell,
+    );
+  }
+}
+
+class HomeBranch extends StatefulShellBranchData {
+  const HomeBranch();
+}
+
+class WishlistBranch extends StatefulShellBranchData {
+  const WishlistBranch();
+}
+
+class CartBranch extends StatefulShellBranchData {
+  const CartBranch();
+}
+
+class NotificationsBranch extends StatefulShellBranchData {
+  const NotificationsBranch();
+}
+
+class AccountBranch extends StatefulShellBranchData {
+  const AccountBranch();
+}
+
 class HomeRoute extends GoRouteData with $HomeRoute {
   const HomeRoute();
 
@@ -291,6 +359,36 @@ class HomeRoute extends GoRouteData with $HomeRoute {
 }
 
 const homePath = '/home';
+
+/// Wishlist tab, with the followed shops as its second tab.
+class WishlistRoute extends GoRouteData with $WishlistRoute {
+  const WishlistRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const WishlistScreen();
+}
+
+class CartRoute extends GoRouteData with $CartRoute {
+  const CartRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const CartScreen();
+}
+
+class NotificationsRoute extends GoRouteData with $NotificationsRoute {
+  const NotificationsRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const NotificationsScreen();
+}
+
+/// Account tab: the profile plus the hub for orders, support, settings.
+class ProfileRoute extends GoRouteData with $ProfileRoute {
+  const ProfileRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const ProfileScreen();
+}
 
 @TypedGoRoute<AdminRoute>(path: adminPath)
 class AdminRoute extends GoRouteData with $AdminRoute {
@@ -301,30 +399,6 @@ class AdminRoute extends GoRouteData with $AdminRoute {
 }
 
 const adminPath = '/admin';
-
-@TypedGoRoute<CartRoute>(path: '/cart')
-class CartRoute extends GoRouteData with $CartRoute {
-  const CartRoute();
-
-  @override
-  Widget build(BuildContext context, GoRouterState state) => const CartScreen();
-}
-
-@TypedGoRoute<WishlistRoute>(path: '/wishlist')
-class WishlistRoute extends GoRouteData with $WishlistRoute {
-  const WishlistRoute();
-
-  @override
-  Widget build(BuildContext context, GoRouterState state) => const WishlistScreen();
-}
-
-@TypedGoRoute<NotificationsRoute>(path: '/notifications')
-class NotificationsRoute extends GoRouteData with $NotificationsRoute {
-  const NotificationsRoute();
-
-  @override
-  Widget build(BuildContext context, GoRouterState state) => const NotificationsScreen();
-}
 
 @TypedGoRoute<SupportRoute>(path: '/support')
 class SupportRoute extends GoRouteData with $SupportRoute {
@@ -368,14 +442,6 @@ class CheckoutRoute extends GoRouteData with $CheckoutRoute {
       selectedLineIds: (cartLineIds ?? '').split(',').where((id) => id.isNotEmpty).toList(),
     );
   }
-}
-
-@TypedGoRoute<ProfileRoute>(path: '/profile')
-class ProfileRoute extends GoRouteData with $ProfileRoute {
-  const ProfileRoute();
-
-  @override
-  Widget build(BuildContext context, GoRouterState state) => const ProfileScreen();
 }
 
 @TypedGoRoute<SellerApplyRoute>(path: '/seller-apply')

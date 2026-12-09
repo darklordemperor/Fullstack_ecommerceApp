@@ -9,6 +9,7 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/privacy/domain/entities/consent_state.dart';
+import 'package:ecommerce_frontend/features/profile/presentation/widgets/account_hub_sections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,8 +54,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
 
     return Scaffold(
+      // The account tab root: no back button, the bottom bar leaves it.
       appBar: AppBar(
-        leading: const AppBackButton(),
         title: Text(context.l10n.profile),
       ),
       body: ListView(
@@ -201,7 +202,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               child: Text(context.l10n.saveProfile),
             ),
           ] else ...[
-            AppSpace.gapLg,
+            AppSpace.gapMd,
+            const AccountShoppingSection(),
+            AccountSectionHeader(title: context.l10n.profile),
             ProfileInfoTile(
               icon: Icons.cake_outlined,
               label: context.l10n.age,
@@ -231,6 +234,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => const PrivacySettingsRoute().push<void>(context),
             ),
+            const AccountPreferencesSection(),
             AppSpace.gapLg,
             ElevatedButton(
               key: AppWidgetKeys.profileEditButton,

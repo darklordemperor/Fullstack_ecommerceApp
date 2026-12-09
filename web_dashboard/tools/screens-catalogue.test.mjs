@@ -40,6 +40,20 @@ const loginPath = '/login';
 )
 class OrdersRoute {}`;
   assert.deepEqual(flutterRoutes(source), ['/login', '/orders', '/orders/:id']);
+  const shell = `
+@TypedStatefulShellRoute<MainShellRoute>(
+  branches: [
+    TypedStatefulShellBranch<HomeBranch>(
+      routes: [TypedGoRoute<HomeRoute>(path: homePath)],
+    ),
+    TypedStatefulShellBranch<CartBranch>(
+      routes: [TypedGoRoute<CartRoute>(path: '/cart')],
+    ),
+  ],
+)
+class MainShellRoute {}
+const homePath = '/home';`;
+  assert.deepEqual(flutterRoutes(shell), ['/home', '/cart']);
   assert.deepEqual(uncoveredRoutes(['/login', '/new-page'], [{ app: 'flutter', route: '/login' }], {}), ['/new-page']);
 });
 
