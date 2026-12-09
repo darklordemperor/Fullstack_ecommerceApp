@@ -60,8 +60,8 @@ Angular uses `features/{auth,admin,seller}/{domain,data-access,application,prese
 
 Keep client capabilities explicit in documentation: Flutter admin has users,
 products, orders and the moderation tabs (support, refunds, questions, flash
-sales); Angular also owns monitoring, coupons, audit log, reservation issues
-and admin creation. Admin support/refund lists answer `data: {items, meta}`
+sales); Angular also owns monitoring, coupons, audit log, reservation issues,
+the Sales dashboard and admin creation. Admin support/refund lists answer `data: {items, meta}`
 (read with `apiNestedPagedList`), unlike the other paged lists. Angular's
 seller UI exposes inventory movements, while Flutter owns seller product,
 fulfillment, analytics, coupon and storefront management. Public API catalog
@@ -155,6 +155,15 @@ product and seller detail links.
   (startup backfill is idempotent); a per-seller lock serializes payouts.
   Payout accounts are private: masked to the seller, full to admins (reads
   audited), in the seller's export (format 5), never on the storefront.
+- The admin sales report (`GET /admin/sales?from&to`, Angular Sales tab)
+  takes inclusive Asia/Bangkok dates (fixed UTC+7; both or neither, default
+  the 30 days ending today, at most 366, else 400 `invalid_sales_range`).
+  GMV is `total_satang` of orders paid that day (`paid_at`, legacy
+  `created_at`), refunded orders included; refunds count on completion,
+  cancellations (before payment) on `cancelled_at`, and commission comes
+  from `seller_ledger` sales plus refund reversals. Every day has a row.
+  The CSV export is built in the browser and prefixes formula-like text
+  (seller and product names) with an apostrophe; keep that guard.
 - Receipts (`GET /orders/{id}/receipt?lang=en|th`) are PDFs rendered from
   the stored order, owner only, once payment succeeded (refunded orders keep
   theirs; otherwise 409 `receipt_unavailable`), `Cache-Control: private,

@@ -3,8 +3,9 @@
 Source review: **2026-12-07 (Asia/Bangkok)**, local checkout on `main`
 (including image storage, shop shipping fees, order timeline, paged lists, Redis
 shared rate limits, admin server-side search/status, back-in-stock alerts,
-product Q&A, PDF receipts, flash sales, 7-tab Flutter admin moderation, and
-device push notifications with per-category preferences).
+product Q&A, PDF receipts, flash sales, 7-tab Flutter admin moderation,
+device push notifications with per-category preferences, and the Angular admin
+Sales dashboard).
 This is a source inventory, not a production verification report.
 The [project overview](project-overview.md) retains verification evidence;
 the [README](../README.md) contains startup commands.
@@ -61,7 +62,7 @@ come from Flutter screens/repositories and Angular feature composition.
 | Customer after-sales | Order history/detail, PDF receipts, checkout/reservation status, reviews, notifications, support and refund requests | Admin support/refund operations |
 | Seller management | Products, orders/fulfillment, analytics, stock ledger, coupons, customer questions inbox, flash sales, payouts (balance, ledger, payout account), storefront editor | Seller stock ledger and restock-demand card |
 | Admin moderation | Summary and seven tabs: users (`search`, `status`), products (`search`), orders (`search`), support (reply, status, priority), refunds (approve/reject with note, provider recheck), questions (search, audited removal) and flash sales (status filter, audited cancel) | Users (`search`, `status`), products (`search`), orders, plus operations panels |
-| Advanced administration | Not in Flutter: monitoring summary, coupons, audit log, reservation issues, admin creation | Reservation/payment operations, audit logs, campaign/redemption views, questions (search, audited delete), flash sales (status filter, audited cancel), payouts (balances, record with transfer reference, history, audited account read), support, refunds/recheck, manager-only admin creation |
+| Advanced administration | Not in Flutter: monitoring summary, coupons, audit log, reservation issues, sales dashboard, admin creation | Sales tab (7/30/90-day or custom Bangkok-day ranges up to 366 days, totals, plain SVG daily GMV and order charts with summaries and a day table, top sellers and products, commission, refunds, cancellations, CSV export), reservation/payment operations, audit logs, campaign/redemption views, questions (search, audited delete), flash sales (status filter, audited cancel), payouts (balances, record with transfer reference, history, audited account read), support, refunds/recheck, manager-only admin creation |
 | Language/settings | EN/TH via ARB/gen-l10n (`context.l10n`, parity-tested; `tr` helper removed), persisted theme/language | Browser UI with system-following dark mode; do not assume Flutter localization coverage |
 
 Flutter's seller dashboard has eight tabs: products, orders, analytics, stock
@@ -99,6 +100,7 @@ Flutter feature names are relative to `frontend/lib/features/`.
 | Seller reporting | Product/order/statistics views, date-bounded analytics with daily/top-product metrics, inventory movement history | `seller_usecase.go`; Flutter seller dashboard; Angular seller ledger |
 | Support | Customer ticket creation/list/replies; admin replies, priority and status management | `growth_usecase.go`, `support_repo.go`; Flutter support; Angular support panel |
 | Refunds | Customer request, risk signals/manual review, admin resolution, idempotent provider submission, webhook and leased lookup reconciliation | `growth_usecase.go` refund methods, `refund_reconciliation_worker.go`; Flutter refunds; Angular refund panel |
+| Admin sales report | Platform sales for inclusive Asia/Bangkok days: GMV and paid orders by payment day (refunded orders stay in GMV), units, average order, top 10 sellers by GMV and products by line sales, net commission from the payout ledger (sales less refund reversals), completed refunds and pre-payment cancellations per day; 400 `invalid_sales_range` beyond 366 days. CSV export in the browser with a spreadsheet-formula guard | `admin_sales_usecase.go`, `sales_report_repo.go`, `admin_sales_handler.go`, migration v25; Angular `admin-sales.store.ts`, `sales-report.ts`, `sales-chart.ts`, `admin-sales-tab.component` |
 | Admin operations | Moderation, seller approvals, order/payment queries, expired/stuck reservations, coupon redemptions, audit trail and bounded admin creation | `admin_usecase.go`, `admin_operations_repo.go`; Flutter basic admin; Angular admin feature |
 | Sharing/telemetry | Product/seller landing pages, Android/Apple association files, typed Flutter links/share actions, correlation/trace IDs and opt-in Firebase | Marketplace link handler; Flutter `core/router`, `core/share`, `core/telemetry`; backend platform |
 
@@ -200,6 +202,7 @@ This groups the registered surface without replacing request/response schemas.
 | Approved seller | `GET /seller/products`, `/seller/orders`, `/seller/inventory-movements`, `/seller/restock-demand`, `/seller/stats`, `/seller/analytics` | Seller reads/reporting |
 | Approved seller owner | `PUT /seller/orders/{id}/fulfillment`; `GET`, `PUT /seller/profile`; `GET`, `POST /seller/coupons`; `PATCH /seller/coupons/{id}/status` | Seller operations |
 | Admin | `GET /admin/stats`, `/admin/users` (`search`, `status`), `/admin/products` (`search`), `/admin/orders` (`search`) | Basic administration |
+| Admin | `GET /admin/sales` (`from`, `to`: inclusive Bangkok dates) | Sales dashboard |
 | Admin | `GET /admin/operations/summary`, `/admin/operations/orders`, `/admin/operations/reservations`, `/admin/audit-logs`, `/admin/coupons/{id}/redemptions` | Operations and audit |
 | Admin manager | `POST /admin/admin-accounts` | Create standard admin accounts |
 | Admin | `PUT /admin/seller-applications/{id}/approve`, `/admin/users/{id}/ban`; `DELETE /admin/products/{id}` | Moderation |
@@ -326,6 +329,7 @@ which versions an arbitrary running database has applied.
 | 22 | `notifications` partial pending-push index, unique `push_tokens`, and per-user `notification_preferences` |
 | 23 | `seller_ledger` (unique order and kind, by seller), `seller_balances` lock, `seller_payouts`, unique `seller_payout_accounts` |
 | 24 | `wishlists (product_id, user_id)` for the wishlist-deal fanout; backfills `wishlist_deals: true` in stored `notification_preferences` |
+| 25 | Sales report indexes: `orders (payment_status, paid_at)` and `(status, cancelled_at)`, `seller_ledger (kind, created_at)`, `refund_requests (status, completed_at)` |
 
 Important invariants include unique provider receipts, one movement per
 `(reservation_id, type)`, and unique provider/refund association. The v16 claim
