@@ -49,11 +49,16 @@ const (
 	CodeOwnProductQuestion   = "own_product_question"
 	CodeTooManyOpenQuestions = "too_many_open_questions"
 	// Flash sale refusals clients explain.
-	CodeInvalidPushToken  = "invalid_push_token"
-	CodeInvalidFlashSale  = "invalid_flash_sale"
-	CodeFlashSaleOverlap  = "flash_sale_overlap"
-	CodeFlashSaleLimit    = "flash_sale_limit"
-	CodeFlashSaleFinished = "flash_sale_closed"
+	CodeInvalidPushToken = "invalid_push_token"
+	// Payout refusals clients explain.
+	CodeInvalidPayout        = "invalid_payout"
+	CodeInvalidPayoutAccount = "invalid_payout_account"
+	CodePayoutExceedsBalance = "payout_exceeds_balance"
+	CodePayoutAccountMissing = "payout_account_missing"
+	CodeInvalidFlashSale     = "invalid_flash_sale"
+	CodeFlashSaleOverlap     = "flash_sale_overlap"
+	CodeFlashSaleLimit       = "flash_sale_limit"
+	CodeFlashSaleFinished    = "flash_sale_closed"
 	// CodeReceiptUnavailable refuses a receipt for an unpaid order.
 	CodeReceiptUnavailable = "receipt_unavailable"
 )

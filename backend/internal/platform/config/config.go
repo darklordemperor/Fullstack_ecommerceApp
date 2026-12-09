@@ -64,6 +64,11 @@ type Config struct {
 	FCMProjectID       string
 	FCMCredentialsFile string
 	PushSweepInterval  time.Duration
+	// PlatformCommissionBPS is the marketplace commission on a delivered
+	// order's items, in basis points (500 = 5%). PayoutHoldDays is how long
+	// a sale stays pending before it can be paid out.
+	PlatformCommissionBPS int
+	PayoutHoldDays        int
 	// EmailProvider is "log" (development: codes go to the API log) or "smtp".
 	EmailProvider string
 	SMTPHost      string
@@ -145,26 +150,28 @@ func Load() Config {
 			"http://localhost:4200",
 			"http://127.0.0.1:4200",
 		}),
-		PushProvider:       getEnv("PUSH_PROVIDER", "none"),
-		FCMProjectID:       getEnv("FCM_PROJECT_ID", ""),
-		FCMCredentialsFile: getEnv("FCM_CREDENTIALS_FILE", ""),
-		PushSweepInterval:  time.Duration(getEnvInt("PUSH_SWEEP_SECONDS", 2)) * time.Second,
-		EmailProvider:      getEnv("EMAIL_PROVIDER", "log"),
-		SMTPHost:           getEnv("SMTP_HOST", ""),
-		SMTPPort:           getEnvInt("SMTP_PORT", 587),
-		SMTPUsername:       getEnv("SMTP_USERNAME", ""),
-		SMTPPassword:       getEnv("SMTP_PASSWORD", ""),
-		EmailFrom:          getEnv("EMAIL_FROM", "Marketplace <no-reply@localhost>"),
-		MediaStorage:       getEnv("MEDIA_STORAGE", "local"),
-		MediaLocalDir:      getEnv("MEDIA_LOCAL_DIR", "data/media"),
-		MediaPublicBaseURL: getEnv("MEDIA_PUBLIC_BASE_URL", ""),
-		MediaS3Endpoint:    getEnv("MEDIA_S3_ENDPOINT", ""),
-		MediaS3Region:      getEnv("MEDIA_S3_REGION", "us-east-1"),
-		MediaS3Bucket:      getEnv("MEDIA_S3_BUCKET", ""),
-		MediaS3AccessKey:   getEnv("MEDIA_S3_ACCESS_KEY", ""),
-		MediaS3SecretKey:   getEnv("MEDIA_S3_SECRET_KEY", ""),
-		MediaS3UseSSL:      getEnvBool("MEDIA_S3_USE_SSL", true),
-		MediaBackfill:      getEnvBool("MEDIA_BACKFILL", true),
+		PushProvider:          getEnv("PUSH_PROVIDER", "none"),
+		FCMProjectID:          getEnv("FCM_PROJECT_ID", ""),
+		FCMCredentialsFile:    getEnv("FCM_CREDENTIALS_FILE", ""),
+		PushSweepInterval:     time.Duration(getEnvInt("PUSH_SWEEP_SECONDS", 2)) * time.Second,
+		PlatformCommissionBPS: getEnvInt("PLATFORM_COMMISSION_BPS", 500),
+		PayoutHoldDays:        getEnvInt("PAYOUT_HOLD_DAYS", 7),
+		EmailProvider:         getEnv("EMAIL_PROVIDER", "log"),
+		SMTPHost:              getEnv("SMTP_HOST", ""),
+		SMTPPort:              getEnvInt("SMTP_PORT", 587),
+		SMTPUsername:          getEnv("SMTP_USERNAME", ""),
+		SMTPPassword:          getEnv("SMTP_PASSWORD", ""),
+		EmailFrom:             getEnv("EMAIL_FROM", "Marketplace <no-reply@localhost>"),
+		MediaStorage:          getEnv("MEDIA_STORAGE", "local"),
+		MediaLocalDir:         getEnv("MEDIA_LOCAL_DIR", "data/media"),
+		MediaPublicBaseURL:    getEnv("MEDIA_PUBLIC_BASE_URL", ""),
+		MediaS3Endpoint:       getEnv("MEDIA_S3_ENDPOINT", ""),
+		MediaS3Region:         getEnv("MEDIA_S3_REGION", "us-east-1"),
+		MediaS3Bucket:         getEnv("MEDIA_S3_BUCKET", ""),
+		MediaS3AccessKey:      getEnv("MEDIA_S3_ACCESS_KEY", ""),
+		MediaS3SecretKey:      getEnv("MEDIA_S3_SECRET_KEY", ""),
+		MediaS3UseSSL:         getEnvBool("MEDIA_S3_USE_SSL", true),
+		MediaBackfill:         getEnvBool("MEDIA_BACKFILL", true),
 	}
 	cfg.validate()
 	return cfg
@@ -180,6 +187,14 @@ func (c Config) validate() {
 	}
 	if c.EmailProvider != "log" && c.EmailProvider != "smtp" {
 		slog.Error("invalid EMAIL_PROVIDER", "value", c.EmailProvider)
+		os.Exit(1)
+	}
+	if c.PlatformCommissionBPS < 0 || c.PlatformCommissionBPS > 5000 {
+		slog.Error("invalid PLATFORM_COMMISSION_BPS (0-5000)", "value", c.PlatformCommissionBPS)
+		os.Exit(1)
+	}
+	if c.PayoutHoldDays < 0 || c.PayoutHoldDays > 60 {
+		slog.Error("invalid PAYOUT_HOLD_DAYS (0-60)", "value", c.PayoutHoldDays)
 		os.Exit(1)
 	}
 	if problems := c.pushProblems(); len(problems) > 0 {

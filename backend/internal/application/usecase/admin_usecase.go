@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/mail"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 	"unicode"
@@ -30,6 +31,7 @@ type AdminUsecase struct {
 	reservations domain.ReservationOperationsRepository
 	questions    domain.ProductQuestionRepository
 	flashSales   domain.FlashSaleRepository
+	payouts      *SellerPayoutUsecase
 	tx           domain.TransactionManager
 }
 
@@ -394,6 +396,61 @@ func (u *AdminUsecase) CancelFlashSaleAs(
 			return nil
 		},
 	)
+}
+
+// WithPayouts lets admins record payouts and read payout accounts.
+func (u *AdminUsecase) WithPayouts(payouts *SellerPayoutUsecase) *AdminUsecase {
+	u.payouts = payouts
+	return u
+}
+
+// RecordPayoutAs records money the admin transferred to a seller
+// off-platform, in the same transaction as its audit entry.
+func (u *AdminUsecase) RecordPayoutAs(
+	ctx context.Context,
+	actor model.AdminActor,
+	req model.PayoutRequest,
+) (*model.SellerPayout, error) {
+	sellerID, err := model.IDFromHex(strings.TrimSpace(req.SellerID))
+	if err != nil || !req.Valid() {
+		return nil, domain.ErrInvalidPayout
+	}
+	actorUser, err := u.users.FindByID(ctx, actor.ID)
+	if err != nil {
+		return nil, err
+	}
+	if actorUser == nil {
+		return nil, domain.ErrForbidden
+	}
+	var payout *model.SellerPayout
+	err = u.auditMutation(
+		ctx, actor, "payout.recorded", "seller", sellerID,
+		map[string]string{"amount_satang": strconv.FormatInt(req.AmountSatang, 10), "reference": strings.TrimSpace(req.Reference)},
+		func(writeCtx context.Context) error {
+			recorded, err := u.payouts.recordPayout(writeCtx, actor.ID, actorUser.Email, sellerID, req)
+			payout = recorded
+			return err
+		},
+	)
+	return payout, err
+}
+
+// PayoutAccountAs reads a seller's full payout account and records the
+// read in the audit log.
+func (u *AdminUsecase) PayoutAccountAs(
+	ctx context.Context,
+	actor model.AdminActor,
+	sellerID model.ID,
+) (*model.PayoutAccount, error) {
+	var account *model.PayoutAccount
+	err := u.auditMutation(ctx, actor, "payout_account.viewed", "seller", sellerID, nil,
+		func(writeCtx context.Context) error {
+			found, err := u.payouts.adminAccount(writeCtx, sellerID)
+			account = found
+			return err
+		},
+	)
+	return account, err
 }
 
 func (u *AdminUsecase) auditMutation(

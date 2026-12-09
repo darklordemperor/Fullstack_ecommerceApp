@@ -328,6 +328,36 @@ type PushSender interface {
 	Send(ctx context.Context, token string, message model.PushMessage) error
 }
 
+// SellerLedgerRepository stores what the marketplace owes each seller. A
+// sale and its refund reversal are stored once per order (Append reports a
+// duplicate as false).
+type SellerLedgerRepository interface {
+	Append(ctx context.Context, entry *model.SellerLedgerEntry) (bool, error)
+	FindSale(ctx context.Context, orderID model.ID) (*model.SellerLedgerEntry, error)
+	Balance(ctx context.Context, sellerID model.ID, now time.Time) (model.SellerBalance, error)
+	Page(ctx context.Context, sellerID model.ID, page model.PageRequest) ([]model.SellerLedgerEntry, model.PageMeta, error)
+	// PageBalances lists sellers whose available balance is above zero,
+	// largest first; names and accounts are filled in by the use case.
+	PageBalances(ctx context.Context, now time.Time, page model.PageRequest) ([]model.SellerPayoutBalance, model.PageMeta, error)
+	// LockSeller writes the seller's balance version inside a transaction,
+	// so two concurrent payouts for one seller conflict.
+	LockSeller(ctx context.Context, sellerID model.ID) error
+}
+
+// PayoutRepository records payouts admins made off-platform.
+type PayoutRepository interface {
+	Create(ctx context.Context, payout *model.SellerPayout) error
+	// Page lists payouts newest first; a zero sellerID lists every seller's.
+	Page(ctx context.Context, sellerID model.ID, page model.PageRequest) ([]model.SellerPayout, model.PageMeta, error)
+}
+
+// PayoutAccountRepository stores each seller's payout account, privately.
+type PayoutAccountRepository interface {
+	Get(ctx context.Context, sellerID model.ID) (*model.PayoutAccount, error)
+	Save(ctx context.Context, account *model.PayoutAccount) error
+	Has(ctx context.Context, sellerIDs []model.ID) (map[model.ID]bool, error)
+}
+
 // ReceiptRenderer turns a paid order into a printable receipt (PDF).
 type ReceiptRenderer interface {
 	RenderReceipt(receipt model.Receipt) ([]byte, error)

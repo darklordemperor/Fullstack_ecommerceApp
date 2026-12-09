@@ -75,6 +75,12 @@ var (
 	// the device token is no longer valid; the token is then forgotten.
 	ErrPushTokenRejected = errors.New("push token rejected by the provider")
 
+	// Payouts
+	ErrInvalidPayout        = errors.New("payouts need an amount above zero and a transfer reference of 3-100 characters")
+	ErrInvalidPayoutAccount = errors.New("payout accounts need a bank and account name of 2-80 characters and an account number of 6-20 digits")
+	ErrPayoutExceedsBalance = errors.New("the payout is more than the seller's available balance")
+	ErrPayoutAccountMissing = errors.New("the seller has not added a payout account")
+
 	// Receipts
 	ErrReceiptUnavailable = errors.New("a receipt is available once the order is paid")
 

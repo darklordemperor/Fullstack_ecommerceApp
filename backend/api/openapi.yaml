@@ -1383,6 +1383,89 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
 
+  /seller/payouts/summary:
+    get:
+      operationId: sellerPayoutSummary
+      tags: [seller]
+      summary: What the marketplace owes the seller
+      description: >-
+        A delivered order earns its items (subtotal less the shop's own
+        discount) minus the commission (PLATFORM_COMMISSION_BPS, default 5%,
+        rounded half up) plus the shipping fee. It is pending for
+        PAYOUT_HOLD_DAYS (default 7) after delivery, then available. A
+        completed refund reverses it at once, so available can be negative
+        after a payout; the next payout is then smaller.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/SellerBalance" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /seller/payouts/ledger:
+    get:
+      operationId: sellerPayoutLedger
+      tags: [seller]
+      summary: Sales, refund reversals and payouts, newest first
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/SellerLedgerEntry" } }
+                      meta: { $ref: "#/components/schemas/PageMeta" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /seller/payout-account:
+    get:
+      operationId: sellerPayoutAccount
+      tags: [seller]
+      summary: The seller's payout account, masked (data is null until added)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/MaskedPayoutAccount" }
+        "403": { $ref: "#/components/responses/Error" }
+    put:
+      operationId: saveSellerPayoutAccount
+      tags: [seller]
+      summary: Add or replace the payout account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PayoutAccountRequest" }
+      responses:
+        "200":
+          description: Saved, returned masked
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/MaskedPayoutAccount" }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
   /seller/questions/{id}/answer:
     put:
       operationId: answerProductQuestion
@@ -2407,6 +2490,97 @@ paths:
         "404": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
 
+  /admin/payouts/balances:
+    get:
+      operationId: adminPayoutBalances
+      tags: [admin]
+      summary: Sellers with money available to pay, largest first
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/SellerPayoutBalance" } }
+                      meta: { $ref: "#/components/schemas/PageMeta" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /admin/payouts:
+    get:
+      operationId: adminPayouts
+      tags: [admin]
+      summary: Recorded payouts, newest first
+      parameters:
+        - { name: seller_id, in: query, schema: { type: string } }
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/SellerPayout" } }
+                      meta: { $ref: "#/components/schemas/PageMeta" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "403": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: adminRecordPayout
+      tags: [admin]
+      summary: Record money transferred to a seller off-platform (audited)
+      description: >-
+        Records, does not send, money. The seller must have a payout account
+        (409 payout_account_missing) and the amount must not exceed the
+        available balance (409 payout_exceeds_balance). Concurrent payouts
+        for one seller are serialized; the later one sees the earlier one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PayoutRequest" }
+      responses:
+        "201":
+          description: Recorded
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/SellerPayout" }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /admin/sellers/{id}/payout-account:
+    get:
+      operationId: adminSellerPayoutAccount
+      tags: [admin]
+      summary: A seller's full payout account (the read is audited)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/PayoutAccount" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /admin/questions:
     get:
       operationId: adminListProductQuestions
@@ -2850,6 +3024,86 @@ components:
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
         status: { type: string, enum: [scheduled, active, sold_out, ended, cancelled] }
+
+    SellerBalance:
+      type: object
+      required: [pending_satang, available_satang, paid_out_satang, commission_bps, hold_days]
+      properties:
+        pending_satang: { type: integer, format: int64 }
+        available_satang: { type: integer, format: int64, description: Can be negative after a refund of a paid-out sale. }
+        paid_out_satang: { type: integer, format: int64 }
+        commission_bps: { type: integer }
+        hold_days: { type: integer }
+
+    SellerLedgerEntry:
+      type: object
+      required: [id, kind, items_satang, commission_satang, shipping_satang, net_satang, available_at, created_at]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [sale, refund_reversal, payout] }
+        order_id: { type: string }
+        payout_id: { type: string }
+        reference: { type: string }
+        items_satang: { type: integer, format: int64 }
+        commission_satang: { type: integer, format: int64 }
+        shipping_satang: { type: integer, format: int64 }
+        net_satang: { type: integer, format: int64, description: Negative for reversals and payouts. }
+        available_at: { type: string, format: date-time }
+        created_at: { type: string, format: date-time }
+
+    PayoutAccountRequest:
+      type: object
+      required: [bank_name, account_name, account_number]
+      properties:
+        bank_name: { type: string, minLength: 2, maxLength: 80 }
+        account_name: { type: string, minLength: 2, maxLength: 80 }
+        account_number: { type: string, description: 6-20 digits; spaces and dashes are removed. }
+
+    MaskedPayoutAccount:
+      type: object
+      properties:
+        bank_name: { type: string }
+        account_name: { type: string }
+        account_number_masked: { type: string, example: "••••7890" }
+        updated_at: { type: string, format: date-time }
+
+    PayoutAccount:
+      type: object
+      properties:
+        bank_name: { type: string }
+        account_name: { type: string }
+        account_number: { type: string }
+        updated_at: { type: string, format: date-time }
+
+    SellerPayoutBalance:
+      type: object
+      properties:
+        seller_id: { type: string }
+        seller_name: { type: string }
+        available_satang: { type: integer, format: int64 }
+        pending_satang: { type: integer, format: int64 }
+        has_payout_account: { type: boolean }
+
+    SellerPayout:
+      type: object
+      properties:
+        id: { type: string }
+        seller_id: { type: string }
+        seller_name: { type: string }
+        amount_satang: { type: integer, format: int64 }
+        reference: { type: string }
+        note: { type: string }
+        created_by_email: { type: string }
+        created_at: { type: string, format: date-time }
+
+    PayoutRequest:
+      type: object
+      required: [seller_id, amount_satang, reference]
+      properties:
+        seller_id: { type: string }
+        amount_satang: { type: integer, format: int64, minimum: 1 }
+        reference: { type: string, minLength: 3, maxLength: 100, description: The bank transfer reference. }
+        note: { type: string, maxLength: 500 }
 
     ProductVariant:
       type: object

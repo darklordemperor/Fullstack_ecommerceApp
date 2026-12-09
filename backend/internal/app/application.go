@@ -127,11 +127,21 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		paymentGateway = gateway
 		refundGateway = gateway
 	}
+	// The seller ledger books delivered orders and completed refunds.
+	payoutUsecase := usecase.NewSellerPayoutUsecase(
+		repository.NewSellerLedgerRepository(mongoDB.Database),
+		repository.NewPayoutRepository(mongoDB.Database),
+		repository.NewPayoutAccountRepository(mongoDB.Database),
+		orderRepo,
+		sellerProfileRepo,
+		cfg.PlatformCommissionBPS,
+		time.Duration(cfg.PayoutHoldDays)*24*time.Hour,
+	)
 	refundUsecase := usecase.NewRefundUsecase(
 		refundRepo,
 		orderRepo,
 		notificationRepo,
-	).WithProvider(refundGateway)
+	).WithProvider(refundGateway).WithPayouts(payoutUsecase)
 	stockReservationUsecase.WithPaymentCancellation(paymentGateway)
 	paymentUsecase := usecase.NewPaymentUsecase(
 		paymentGateway,
@@ -210,7 +220,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		orderRepo,
 		notificationRepo,
 		txManager,
-	).WithCheckoutStatus(checkoutRequestRepo, stockReservationRepo)
+	).WithCheckoutStatus(checkoutRequestRepo, stockReservationRepo).WithPayouts(payoutUsecase)
 	orderHandler := handler.NewOrderHandler(orderUsecase)
 	receiptRenderer, err := receipt.NewRenderer(receiptStoreName)
 	if err != nil {
@@ -245,13 +255,14 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		productQuestionRepo, productRepo, userRepo, notificationRepo,
 	)
 	productQuestionHandler := handler.NewProductQuestionHandler(productQuestionUsecase)
-	adminHandler := handler.NewAdminHandler(
-		usecase.NewAdminUsecase(userRepo, productRepo, orderRepo).
-			WithOperations(adminOperationsRepo, txManager).
-			WithReservationMonitoring(stockReservationRepo).
-			WithQuestions(productQuestionRepo).
-			WithFlashSales(flashSaleRepo),
-	)
+	adminUsecase := usecase.NewAdminUsecase(userRepo, productRepo, orderRepo).
+		WithOperations(adminOperationsRepo, txManager).
+		WithReservationMonitoring(stockReservationRepo).
+		WithQuestions(productQuestionRepo).
+		WithFlashSales(flashSaleRepo).
+		WithPayouts(payoutUsecase)
+	adminHandler := handler.NewAdminHandler(adminUsecase)
+	payoutHandler := handler.NewPayoutHandler(payoutUsecase, adminUsecase)
 	flashSaleUsecase := usecase.NewFlashSaleUsecase(flashSaleRepo, pricedProducts)
 	flashSaleHandler := handler.NewFlashSaleHandler(flashSaleUsecase)
 	engagementUsecase := usecase.NewEngagementUsecase(
@@ -360,6 +371,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		restockAlert:    restockAlertHandler,
 		productQuestion: productQuestionHandler,
 		receipt:         receiptHandler,
+		payout:          payoutHandler,
 		push:            pushHandler,
 		flashSale:       flashSaleHandler,
 		health:          healthHandler,
@@ -400,6 +412,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			restockAlertWorker.Run,
 			refundWorker.Run,
 			mediaBackfill(cfg, imageUsecase),
+			usecase.PayoutBackfill(payoutUsecase),
 		}, pushWorkers(pushSender, notificationRepo, pushTokenRepo, pushPreferenceRepo, cfg)...),
 	}, nil
 }
@@ -460,6 +473,7 @@ type routeHandlers struct {
 	restockAlert    *handler.RestockAlertHandler
 	productQuestion *handler.ProductQuestionHandler
 	receipt         *handler.ReceiptHandler
+	payout          *handler.PayoutHandler
 	push            *handler.PushHandler
 	flashSale       *handler.FlashSaleHandler
 	health          *handler.HealthHandler
@@ -663,6 +677,10 @@ func registerRoutes(
 	seller.GET("/restock-demand", h.restockAlert.SellerDemand)
 	seller.GET("/questions", h.productQuestion.SellerInbox)
 	seller.GET("/flash-sales", h.flashSale.SellerList)
+	seller.GET("/payouts/summary", h.payout.SellerSummary)
+	seller.GET("/payouts/ledger", h.payout.SellerLedger)
+	seller.GET("/payout-account", h.payout.SellerAccount)
+	seller.PUT("/payout-account", h.payout.SaveSellerAccount)
 	seller.POST("/flash-sales", h.flashSale.SellerCreate)
 	seller.POST("/flash-sales/:id/cancel", h.flashSale.SellerCancel)
 	seller.PUT("/questions/:id/answer", h.productQuestion.Answer)
@@ -699,6 +717,10 @@ func registerRoutes(
 	admin.DELETE("/products/:id", h.admin.DeleteProduct)
 	admin.GET("/questions", h.productQuestion.AdminList)
 	admin.GET("/flash-sales", h.flashSale.AdminList)
+	admin.GET("/payouts/balances", h.payout.AdminBalances)
+	admin.GET("/payouts", h.payout.AdminPayouts)
+	admin.POST("/payouts", h.payout.RecordPayout)
+	admin.GET("/sellers/:id/payout-account", h.payout.AdminAccount)
 	admin.POST("/flash-sales/:id/cancel", h.admin.CancelFlashSale)
 	admin.DELETE("/questions/:id", h.admin.DeleteQuestion)
 	admin.GET("/coupons", h.coupon.List)

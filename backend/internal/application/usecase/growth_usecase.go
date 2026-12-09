@@ -1275,6 +1275,17 @@ type RefundUsecase struct {
 	orders        domain.OrderRepository
 	notifications domain.NotificationRepository
 	gateway       domain.RefundGateway
+	reversals     refundRecorder
+}
+
+type refundRecorder interface {
+	RecordRefund(ctx context.Context, orderID model.ID) error
+}
+
+// WithPayouts books each completed refund as a seller ledger reversal.
+func (u *RefundUsecase) WithPayouts(reversals refundRecorder) *RefundUsecase {
+	u.reversals = reversals
+	return u
 }
 
 func NewRefundUsecase(
@@ -1588,6 +1599,11 @@ func (u *RefundUsecase) ReconcileProviderRefund(
 		}
 		if !orderUpdated {
 			return domain.ErrRefundProviderMismatch
+		}
+		if u.reversals != nil {
+			if err := u.reversals.RecordRefund(ctx, request.OrderID); err != nil {
+				return fmt.Errorf("book refund reversal: %w", err)
+			}
 		}
 		return u.notifyRefund(ctx, request, model.RefundStatusCompleted)
 	case model.RefundProviderStatusFailed,

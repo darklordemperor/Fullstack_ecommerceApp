@@ -55,6 +55,11 @@ func (r *PersonalDataRepository) PersonalActivity(ctx context.Context, userID mo
 		return nil, fmt.Errorf("read notification_preferences: %w", err)
 	}
 	activity.PushPreferences = prefs
+	account, err := NewPayoutAccountRepository(r.db).Get(ctx, userID)
+	if err != nil {
+		return nil, fmt.Errorf("read seller_payout_accounts: %w", err)
+	}
+	activity.PayoutAccount = account
 	return activity, nil
 }
 

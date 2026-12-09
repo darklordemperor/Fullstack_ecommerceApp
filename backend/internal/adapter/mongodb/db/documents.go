@@ -357,6 +357,41 @@ type appNotificationDocument struct {
 	PushAvailableAt *time.Time        `bson:"push_available_at,omitempty"`
 }
 
+type sellerLedgerEntryDocument struct {
+	ID               model.ID  `bson:"_id,omitempty"`
+	SellerID         model.ID  `bson:"seller_id"`
+	Kind             string    `bson:"kind"`
+	OrderID          model.ID  `bson:"order_id,omitempty"`
+	PayoutID         model.ID  `bson:"payout_id,omitempty"`
+	Reference        string    `bson:"reference,omitempty"`
+	ItemsSatang      int64     `bson:"items_satang"`
+	CommissionSatang int64     `bson:"commission_satang"`
+	ShippingSatang   int64     `bson:"shipping_satang"`
+	NetSatang        int64     `bson:"net_satang"`
+	AvailableAt      time.Time `bson:"available_at"`
+	CreatedAt        time.Time `bson:"created_at"`
+}
+
+type sellerPayoutDocument struct {
+	ID             model.ID  `bson:"_id,omitempty"`
+	SellerID       model.ID  `bson:"seller_id"`
+	SellerName     string    `bson:"seller_name"`
+	AmountSatang   int64     `bson:"amount_satang"`
+	Reference      string    `bson:"reference"`
+	Note           string    `bson:"note,omitempty"`
+	CreatedBy      model.ID  `bson:"created_by"`
+	CreatedByEmail string    `bson:"created_by_email"`
+	CreatedAt      time.Time `bson:"created_at"`
+}
+
+type payoutAccountDocument struct {
+	SellerID      model.ID  `bson:"seller_id"`
+	BankName      string    `bson:"bank_name"`
+	AccountName   string    `bson:"account_name"`
+	AccountNumber string    `bson:"account_number"`
+	UpdatedAt     time.Time `bson:"updated_at"`
+}
+
 type pushTokenDocument struct {
 	ID        model.ID  `bson:"_id,omitempty"`
 	UserID    model.ID  `bson:"user_id"`
@@ -585,6 +620,11 @@ func registerDocumentCodecs(registry *bson.Registry) {
 	registerDocumentCodec(registry, func(value model.Review) reviewDocument { return reviewDocument(value) }, func(value reviewDocument) model.Review { return model.Review(value) })
 	registerDocumentCodec(registry, func(value model.Coupon) couponDocument { return couponDocument(value) }, func(value couponDocument) model.Coupon { return model.Coupon(value) })
 	registerDocumentCodec(registry, func(value model.CouponRedemption) couponRedemptionDocument { return couponRedemptionDocument(value) }, func(value couponRedemptionDocument) model.CouponRedemption { return model.CouponRedemption(value) })
+	registerDocumentCodec(registry, func(value model.SellerLedgerEntry) sellerLedgerEntryDocument {
+		return sellerLedgerEntryDocument(value)
+	}, func(value sellerLedgerEntryDocument) model.SellerLedgerEntry { return model.SellerLedgerEntry(value) })
+	registerDocumentCodec(registry, func(value model.SellerPayout) sellerPayoutDocument { return sellerPayoutDocument(value) }, func(value sellerPayoutDocument) model.SellerPayout { return model.SellerPayout(value) })
+	registerDocumentCodec(registry, func(value model.PayoutAccount) payoutAccountDocument { return payoutAccountDocument(value) }, func(value payoutAccountDocument) model.PayoutAccount { return model.PayoutAccount(value) })
 	registerDocumentCodec(registry, func(value model.PushToken) pushTokenDocument { return pushTokenDocument(value) }, func(value pushTokenDocument) model.PushToken { return model.PushToken(value) })
 	registerDocumentCodec(registry, func(value model.AppNotification) appNotificationDocument { return appNotificationDocument(value) }, func(value appNotificationDocument) model.AppNotification { return model.AppNotification(value) })
 	registerDocumentCodec(registry, func(value model.NotificationOutboxEvent) notificationOutboxEventDocument {

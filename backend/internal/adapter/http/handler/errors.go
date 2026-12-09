@@ -58,6 +58,14 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusForbidden, httpx.CodeOwnProductQuestion, err.Error())
 	case errors.Is(err, domain.ErrTooManyOpenQuestions):
 		httpx.Error(c, http.StatusConflict, httpx.CodeTooManyOpenQuestions, err.Error())
+	case errors.Is(err, domain.ErrInvalidPayout):
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidPayout, err.Error())
+	case errors.Is(err, domain.ErrInvalidPayoutAccount):
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidPayoutAccount, err.Error())
+	case errors.Is(err, domain.ErrPayoutExceedsBalance):
+		httpx.Error(c, http.StatusConflict, httpx.CodePayoutExceedsBalance, err.Error())
+	case errors.Is(err, domain.ErrPayoutAccountMissing):
+		httpx.Error(c, http.StatusConflict, httpx.CodePayoutAccountMissing, err.Error())
 	case errors.Is(err, domain.ErrInvalidPushToken):
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidPushToken, err.Error())
 	case errors.Is(err, domain.ErrInvalidFlashSale):

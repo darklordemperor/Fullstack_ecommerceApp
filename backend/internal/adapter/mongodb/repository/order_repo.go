@@ -416,3 +416,38 @@ func (r *OrderRepository) Page(
 	filter := searchFilter(search, "customer_name", "seller_name", "status")
 	return findPage[model.Order](ctx, r.collection, filter, newestOrdersFirst, page)
 }
+
+// FindByID reads one order regardless of its owner (payout bookkeeping).
+func (r *OrderRepository) FindByID(ctx context.Context, orderID model.ID) (*model.Order, error) {
+	var order model.Order
+	err := r.collection.FindOne(ctx, bson.M{"_id": orderID}).Decode(&order)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &order, nil
+}
+
+// FindSettledAfter pages delivered and refunded orders by id, for the
+// payout ledger backfill.
+func (r *OrderRepository) FindSettledAfter(ctx context.Context, afterID model.ID, limit int) ([]model.Order, error) {
+	filter := bson.M{
+		"status":       bson.M{"$in": bson.A{model.OrderStatusDelivered, model.OrderStatusRefunded}},
+		"delivered_at": bson.M{"$exists": true},
+	}
+	if !afterID.IsZero() {
+		filter["_id"] = bson.M{"$gt": afterID}
+	}
+	cursor, err := r.collection.Find(ctx, filter,
+		options.Find().SetSort(bson.D{{Key: "_id", Value: 1}}).SetLimit(int64(limit)))
+	if err != nil {
+		return nil, err
+	}
+	orders := []model.Order{}
+	if err := cursor.All(ctx, &orders); err != nil {
+		return nil, err
+	}
+	return orders, nil
+}

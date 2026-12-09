@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"time"
 
 	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/domain/model"
@@ -16,7 +17,19 @@ type OrderUsecase struct {
 	checkouts     domain.CheckoutStatusRepository
 	reservations  domain.StockReservationReader
 	notifications domain.NotificationRepository
+	sales         saleRecorder
 	tx            domain.TransactionManager
+}
+
+type saleRecorder interface {
+	RecordSale(ctx context.Context, order model.Order) error
+}
+
+// WithPayouts books each delivered order in the seller ledger, inside the
+// delivery transaction.
+func (u *OrderUsecase) WithPayouts(sales saleRecorder) *OrderUsecase {
+	u.sales = sales
+	return u
 }
 
 func (u *OrderUsecase) WithCheckoutStatus(
@@ -151,6 +164,14 @@ func (u *OrderUsecase) UpdateFulfillment(
 		)
 		if updateErr != nil || !updated {
 			return updateErr
+		}
+		if req.Status == model.OrderStatusDelivered && u.sales != nil {
+			delivered := *order
+			deliveredAt := time.Now().UTC()
+			delivered.Status, delivered.DeliveredAt = model.OrderStatusDelivered, &deliveredAt
+			if err := u.sales.RecordSale(txCtx, delivered); err != nil {
+				return err
+			}
 		}
 		if u.notifications == nil {
 			return nil
