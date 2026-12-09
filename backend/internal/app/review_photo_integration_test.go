@@ -3,6 +3,7 @@
 package app_test
 
 import (
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
@@ -68,7 +69,7 @@ func TestReviewPhotosFromUploadToErasure(t *testing.T) {
 
 	export := server.request(t, http.MethodGet, "/api/v1/users/me/export", customer.Token, "", nil)
 	requireSuccess(t, export, http.StatusOK)
-	if !strings.Contains(string(export.Data), urls[2]) || !strings.Contains(string(export.Data), `"format_version":6`) {
+	if !strings.Contains(string(export.Data), urls[2]) || !strings.Contains(string(export.Data), fmt.Sprintf(`"format_version":%d`, model.DataExportFormatVersion)) {
 		t.Fatalf("export lacks the review photos: %s", export.Data)
 	}
 

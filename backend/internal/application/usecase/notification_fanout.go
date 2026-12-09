@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
+	"strconv"
 	"time"
 
 	"ecommerce/backend/internal/domain"
@@ -17,8 +18,43 @@ type NotificationFanoutWorker struct {
 	profiles      domain.SellerProfileRepository
 	products      domain.ProductRepository
 	coupons       domain.CouponRepository
+	wishlists     WishlisterLister
+	flashSales    FlashSaleFinder
+	sellers       SellerFinder
 	workerID      string
 	observer      func(string)
+}
+
+// WishlisterLister pages the customers who wishlisted a product.
+type WishlisterLister interface {
+	ListWishlisterIDs(ctx context.Context, productID, afterID model.ID, limit int) ([]model.ID, error)
+}
+
+// FlashSaleFinder reads a flash sale to check it is still running.
+type FlashSaleFinder interface {
+	FindByID(ctx context.Context, id model.ID) (*model.FlashSale, error)
+}
+
+// SellerFinder reads the seller's account to check it can still sell.
+type SellerFinder interface {
+	FindByID(ctx context.Context, id model.ID) (*model.User, error)
+}
+
+// WithWishlistAudience delivers price-drop and flash-sale events to the
+// product's wishlisters. Without it those events complete unsent.
+func (w *NotificationFanoutWorker) WithWishlistAudience(
+	wishlists WishlisterLister,
+	flashSales FlashSaleFinder,
+	sellers SellerFinder,
+) *NotificationFanoutWorker {
+	w.wishlists, w.flashSales, w.sellers = wishlists, flashSales, sellers
+	return w
+}
+
+// isWishlistEvent reports events addressed to a product's wishlisters
+// rather than the shop's followers.
+func isWishlistEvent(eventType string) bool {
+	return eventType == model.NotificationTypePriceDrop || eventType == model.NotificationTypeWishlistFlashSale
 }
 
 func NewNotificationFanoutWorker(
@@ -115,11 +151,31 @@ func (w *NotificationFanoutWorker) deliver(
 	if !valid {
 		return nil
 	}
+	audience := func(afterID model.ID) ([]model.ID, error) {
+		return w.profiles.ListFollowerIDs(ctx, event.SellerID, afterID, 500)
+	}
+	dedupeKey := func(userID model.ID) string { return event.EventKey + ":" + userID.Hex() }
+	if isWishlistEvent(event.Type) {
+		if w.wishlists == nil {
+			return nil
+		}
+		productID, err := model.IDFromHex(event.Data["product_id"])
+		if err != nil {
+			return fmt.Errorf("invalid product target: %w", err)
+		}
+		audience = func(afterID model.ID) ([]model.ID, error) {
+			return w.wishlists.ListWishlisterIDs(ctx, productID, afterID, 500)
+		}
+		if event.Type == model.NotificationTypePriceDrop {
+			// One price-drop alert per product and day, however many cuts.
+			dedupeKey = func(userID model.ID) string {
+				return "price_drop:" + productID.Hex() + ":" + event.Data["drop_date"] + ":" + userID.Hex()
+			}
+		}
+	}
 	var afterID model.ID
 	for {
-		userIDs, err := w.profiles.ListFollowerIDs(
-			ctx, event.SellerID, afterID, 500,
-		)
+		userIDs, err := audience(afterID)
 		if err != nil {
 			return err
 		}
@@ -134,7 +190,7 @@ func (w *NotificationFanoutWorker) deliver(
 				Title:     event.Title,
 				Body:      event.Body,
 				Data:      event.Data,
-				DedupeKey: event.EventKey + ":" + userID.Hex(),
+				DedupeKey: dedupeKey(userID),
 			})
 		}
 		if err := w.notifications.CreateMany(ctx, notifications); err != nil {
@@ -151,12 +207,28 @@ func (w *NotificationFanoutWorker) targetStillPublished(
 	ctx context.Context,
 	event *model.NotificationOutboxEvent,
 ) (bool, error) {
-	profile, err := w.profiles.FindBySellerID(ctx, event.SellerID)
-	if err != nil {
-		return false, err
-	}
-	if profile == nil || profile.Status != model.SellerProfileStatusActive {
-		return false, nil
+	if isWishlistEvent(event.Type) {
+		// Wishlisters follow the product, not the shop: a seller's shop
+		// profile is only created once its storefront is opened, so the
+		// product is checked against the seller's account instead.
+		if w.sellers == nil {
+			return false, nil
+		}
+		seller, err := w.sellers.FindByID(ctx, event.SellerID)
+		if err != nil {
+			return false, err
+		}
+		if seller == nil || seller.Banned || seller.SellerStatus != "approved" {
+			return false, nil
+		}
+	} else {
+		profile, err := w.profiles.FindBySellerID(ctx, event.SellerID)
+		if err != nil {
+			return false, err
+		}
+		if profile == nil || profile.Status != model.SellerProfileStatusActive {
+			return false, nil
+		}
 	}
 	switch event.Type {
 	case model.NotificationTypeProduct:
@@ -178,6 +250,35 @@ func (w *NotificationFanoutWorker) targetStillPublished(
 		now := time.Now().UTC()
 		return coupon.Active && !now.Before(coupon.StartsAt) &&
 			now.Before(coupon.EndsAt), nil
+	case model.NotificationTypePriceDrop:
+		// Skipped when the product is gone or its price went back up.
+		id, err := model.IDFromHex(event.Data["product_id"])
+		if err != nil {
+			return false, fmt.Errorf("invalid product target: %w", err)
+		}
+		price, err := strconv.ParseInt(event.Data["price_satang"], 10, 64)
+		if err != nil {
+			return false, fmt.Errorf("invalid price drop: %w", err)
+		}
+		product, err := w.products.FindByID(ctx, id)
+		if err != nil || product == nil {
+			return false, err
+		}
+		return product.PriceSatang <= price, nil
+	case model.NotificationTypeWishlistFlashSale:
+		// Skipped when the sale was cancelled, sold out or already ended.
+		if w.flashSales == nil {
+			return false, nil
+		}
+		id, err := model.IDFromHex(event.Data["flash_sale_id"])
+		if err != nil {
+			return false, fmt.Errorf("invalid flash sale target: %w", err)
+		}
+		sale, err := w.flashSales.FindByID(ctx, id)
+		if err != nil || sale == nil {
+			return false, err
+		}
+		return sale.StatusAt(time.Now().UTC()) == model.FlashSaleStatusActive && sale.RemainingUnits > 0, nil
 	default:
 		return true, nil
 	}

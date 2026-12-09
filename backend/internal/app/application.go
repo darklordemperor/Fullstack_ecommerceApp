@@ -263,7 +263,8 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		WithPayouts(payoutUsecase)
 	adminHandler := handler.NewAdminHandler(adminUsecase)
 	payoutHandler := handler.NewPayoutHandler(payoutUsecase, adminUsecase)
-	flashSaleUsecase := usecase.NewFlashSaleUsecase(flashSaleRepo, pricedProducts)
+	flashSaleUsecase := usecase.NewFlashSaleUsecase(flashSaleRepo, pricedProducts).
+		WithWishlistAlerts(notificationOutboxRepo, txManager)
 	flashSaleHandler := handler.NewFlashSaleHandler(flashSaleUsecase)
 	engagementUsecase := usecase.NewEngagementUsecase(
 		engagementRepo,
@@ -387,7 +388,8 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		productRepo,
 		couponRepo,
 		host+"-"+cfg.ServiceVersion,
-	).WithObserver(metrics.RecordNotificationFanout)
+	).WithObserver(metrics.RecordNotificationFanout).
+		WithWishlistAudience(engagementRepo, flashSaleRepo, userRepo)
 	reservationWorker := usecase.NewStockReservationExpiryWorker(
 		stockReservationUsecase,
 		cfg.ReservationSweepInterval,

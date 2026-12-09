@@ -28,6 +28,8 @@ const (
 	PushCategoryStockAlerts = "stock_alerts"
 	PushCategoryQuestions   = "questions"
 	PushCategoryShops       = "shops"
+	// Price cuts and flash sales on wishlisted products.
+	PushCategoryWishlistDeals = "wishlist_deals"
 )
 
 // PushToken is one device registered for push notifications. A token
@@ -61,15 +63,16 @@ func (r PushTokenRequest) Valid() bool {
 // NotificationPreferences says which categories a customer wants pushed.
 // The in-app inbox always receives every notification.
 type NotificationPreferences struct {
-	Orders      bool `json:"orders"`
-	StockAlerts bool `json:"stock_alerts"`
-	Questions   bool `json:"questions"`
-	Shops       bool `json:"shops"`
+	Orders        bool `json:"orders"`
+	StockAlerts   bool `json:"stock_alerts"`
+	Questions     bool `json:"questions"`
+	Shops         bool `json:"shops"`
+	WishlistDeals bool `json:"wishlist_deals"`
 }
 
 // DefaultNotificationPreferences pushes every category.
 func DefaultNotificationPreferences() NotificationPreferences {
-	return NotificationPreferences{Orders: true, StockAlerts: true, Questions: true, Shops: true}
+	return NotificationPreferences{Orders: true, StockAlerts: true, Questions: true, Shops: true, WishlistDeals: true}
 }
 
 // PushCategory maps a notification type to the category that controls its
@@ -84,6 +87,8 @@ func PushCategory(notificationType string) string {
 		return PushCategoryQuestions
 	case NotificationTypeProduct, NotificationTypeVoucher, NotificationTypeFollowReward:
 		return PushCategoryShops
+	case NotificationTypePriceDrop, NotificationTypeWishlistFlashSale:
+		return PushCategoryWishlistDeals
 	default:
 		return ""
 	}
@@ -100,6 +105,8 @@ func (p NotificationPreferences) Allows(notificationType string) bool {
 		return p.Questions
 	case PushCategoryShops:
 		return p.Shops
+	case PushCategoryWishlistDeals:
+		return p.WishlistDeals
 	default:
 		return false
 	}

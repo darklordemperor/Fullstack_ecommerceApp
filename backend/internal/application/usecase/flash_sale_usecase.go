@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"ecommerce/backend/internal/domain"
@@ -19,7 +20,19 @@ type flashSaleProducts interface {
 type FlashSaleUsecase struct {
 	sales    domain.FlashSaleRepository
 	products flashSaleProducts
+	outbox   domain.NotificationOutboxRepository
+	tx       domain.TransactionManager
 	now      func() time.Time
+}
+
+// WithWishlistAlerts notifies the product's wishlisters when a new sale
+// starts; the sale and its alert are written together.
+func (u *FlashSaleUsecase) WithWishlistAlerts(
+	outbox domain.NotificationOutboxRepository,
+	tx domain.TransactionManager,
+) *FlashSaleUsecase {
+	u.outbox, u.tx = outbox, tx
+	return u
 }
 
 // NewFlashSaleUsecase takes products read through FlashSaleProducts, so
@@ -67,7 +80,34 @@ func (u *FlashSaleUsecase) Create(
 		RemainingUnits: req.QuantityLimit, PerCustomerLimit: req.PerCustomerLimit,
 		StartsAt: startsAt, EndsAt: endsAt, CreatedAt: now, UpdatedAt: now,
 	}
-	if err := u.sales.Create(ctx, sale); err != nil {
+	create := func(writeCtx context.Context) error {
+		if err := u.sales.Create(writeCtx, sale); err != nil {
+			return err
+		}
+		if u.outbox == nil {
+			return nil
+		}
+		// Delivered when the sale starts; the fanout worker skips it if the
+		// sale was cancelled, sold out or ended by then.
+		return u.outbox.Enqueue(writeCtx, &model.NotificationOutboxEvent{
+			EventKey:    "flash_sale:" + sale.ID.Hex(),
+			SellerID:    sellerID,
+			Type:        model.NotificationTypeWishlistFlashSale,
+			Title:       "Flash sale on your wishlist",
+			Body:        fmt.Sprintf("%s is %d%% off for a limited time.", product.Name, sale.DiscountPercent),
+			AvailableAt: startsAt,
+			Data: map[string]string{
+				"product_id":    productID.Hex(),
+				"flash_sale_id": sale.ID.Hex(),
+			},
+		})
+	}
+	if u.tx != nil {
+		err = u.tx.WithinTransaction(ctx, create)
+	} else {
+		err = create(ctx)
+	}
+	if err != nil {
 		return nil, err
 	}
 	return u.view(*sale), nil

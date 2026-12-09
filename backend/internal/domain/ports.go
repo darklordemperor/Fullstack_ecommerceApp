@@ -453,6 +453,9 @@ type EngagementRepository interface {
 	WishlistProductIDs(ctx context.Context, userID model.ID, limit int) ([]model.ID, error)
 	RecordView(ctx context.Context, entry *model.RecentlyViewedEntry) (bool, error)
 	RecentProductIDs(ctx context.Context, userID model.ID, limit int) ([]model.ID, error)
+	// ListWishlisterIDs pages, in user id order, the customers who
+	// wishlisted the product.
+	ListWishlisterIDs(ctx context.Context, productID, afterID model.ID, limit int) ([]model.ID, error)
 	UpsertReview(ctx context.Context, review *model.Review) error
 	ReviewPage(ctx context.Context, productID model.ID, page, limit int) (*model.ReviewPage, error)
 	ReviewSummary(ctx context.Context, productID model.ID) (model.ReviewSummary, error)

@@ -258,3 +258,33 @@ func reviewPhotos(photos []model.ReviewPhoto) []model.ReviewPhoto {
 	}
 	return photos
 }
+
+func (r *EngagementRepository) ListWishlisterIDs(
+	ctx context.Context,
+	productID, afterID model.ID,
+	limit int,
+) ([]model.ID, error) {
+	if limit < 1 || limit > 1000 {
+		limit = 500
+	}
+	filter := bson.M{"product_id": productID}
+	if !afterID.IsZero() {
+		filter["user_id"] = bson.M{"$gt": afterID}
+	}
+	cursor, err := r.wishlists.Find(ctx, filter, options.Find().
+		SetSort(bson.D{{Key: "user_id", Value: 1}}).
+		SetLimit(int64(limit)).
+		SetProjection(bson.M{"user_id": 1}))
+	if err != nil {
+		return nil, err
+	}
+	var entries []model.WishlistEntry
+	if err := cursor.All(ctx, &entries); err != nil {
+		return nil, err
+	}
+	ids := make([]model.ID, 0, len(entries))
+	for _, entry := range entries {
+		ids = append(ids, entry.UserID)
+	}
+	return ids, nil
+}

@@ -780,6 +780,9 @@ func (*engagementFake) AddWishlist(context.Context, *model.WishlistEntry) (bool,
 func (*engagementFake) RemoveWishlist(context.Context, model.ID, model.ID) (bool, error) {
 	return true, nil
 }
+func (*engagementFake) ListWishlisterIDs(context.Context, model.ID, model.ID, int) ([]model.ID, error) {
+	return nil, nil
+}
 func (*engagementFake) IsWishlisted(context.Context, model.ID, model.ID) (bool, error) {
 	return false, nil
 }

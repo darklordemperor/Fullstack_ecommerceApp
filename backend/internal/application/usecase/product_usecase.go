@@ -3,7 +3,10 @@ package usecase
 import (
 	"context"
 	"errors"
+	"fmt"
+	"strconv"
 	"strings"
+	"time"
 
 	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/domain/model"
@@ -131,9 +134,11 @@ func (u *ProductUsecase) Update(ctx context.Context, id, sellerID model.ID, req 
 	// Inline images the product already has may be resent until the backfill
 	// moves them; new ones must be uploaded.
 	kept := map[string]bool{}
-	if current, err := u.products.FindByID(ctx, id); err != nil {
+	current, err := u.products.FindByID(ctx, id)
+	if err != nil {
 		return nil, err
-	} else if current != nil && current.SellerID == sellerID {
+	}
+	if current != nil && current.SellerID == sellerID {
 		for _, image := range current.Images {
 			kept[image] = true
 		}
@@ -141,14 +146,49 @@ func (u *ProductUsecase) Update(ctx context.Context, id, sellerID model.ID, req 
 	if err := checkProductImages(canonical.Images, kept); err != nil {
 		return nil, err
 	}
-	updated, err := u.products.Update(ctx, id, sellerID, canonical)
+	update := func(writeCtx context.Context) error {
+		updated, err := u.products.Update(writeCtx, id, sellerID, canonical)
+		if err != nil {
+			return err
+		}
+		if !updated {
+			return domain.ErrProductNotOwned
+		}
+		return u.enqueuePriceDrop(writeCtx, current, canonical)
+	}
+	if u.tx != nil {
+		err = u.tx.WithinTransaction(ctx, update)
+	} else {
+		err = update(ctx)
+	}
 	if err != nil {
 		return nil, err
 	}
-	if !updated {
-		return nil, domain.ErrProductNotOwned
-	}
 	return u.products.FindByID(ctx, id)
+}
+
+// enqueuePriceDrop tells the product's wishlisters when the seller cut the
+// regular price by at least model.PriceDropMinPercent. Each cut is its own
+// event; customers get at most one alert per product and day (the
+// notification dedupe key carries the date).
+func (u *ProductUsecase) enqueuePriceDrop(ctx context.Context, before *model.Product, after model.Product) error {
+	if u.outbox == nil || before == nil || !model.IsPriceDrop(before.PriceSatang, after.PriceSatang) {
+		return nil
+	}
+	now := time.Now().UTC()
+	return u.outbox.Enqueue(ctx, &model.NotificationOutboxEvent{
+		EventKey: "price_drop:" + before.ID.Hex() + ":" + strconv.FormatInt(now.UnixNano(), 10),
+		SellerID: before.SellerID,
+		Type:     model.NotificationTypePriceDrop,
+		Title:    "Price drop on your wishlist",
+		Body: fmt.Sprintf("%s is now %s (was %s).", after.Name,
+			model.FormatBaht(after.PriceSatang), model.FormatBaht(before.PriceSatang)),
+		Data: map[string]string{
+			"product_id":   before.ID.Hex(),
+			"price_satang": strconv.FormatInt(after.PriceSatang, 10),
+			"drop_date":    now.Format(time.DateOnly),
+		},
+	})
 }
 
 func canonicalProductFromRequest(req model.ProductRequest) (model.Product, error) {

@@ -410,7 +410,10 @@ paths:
     put:
       tags: [users]
       summary: Save the current user's push notification category preferences
-      description: Replaces all four category switches at once; all four booleans are required.
+      description: >-
+        Replaces the category switches. orders, stock_alerts, questions and
+        shops are required; wishlist_deals is optional and keeps its stored
+        value when left out (apps released before it send four fields).
       requestBody:
         required: true
         content:
@@ -2874,6 +2877,11 @@ components:
         stock_alerts: { type: boolean }
         questions: { type: boolean }
         shops: { type: boolean }
+        wishlist_deals:
+          type: boolean
+          description: >-
+            Push for price_drop and wishlist_flash_sale notifications. Always
+            present in responses (default true); optional in the PUT body.
 
     PersonalDataExport:
       type: object
@@ -2886,12 +2894,13 @@ components:
       properties:
         format_version:
           type: integer
-          enum: [6]
+          enum: [7]
           description: >-
             2 added restock_alerts, 3 added product_questions, 4 added
-            push_devices and push_preferences, 5 added payout_account and 6
-            added photos to each review; saved exports with an older version
-            lack those fields.
+            push_devices and push_preferences, 5 added payout_account, 6
+            added photos to each review and 7 added
+            push_preferences.wishlist_deals; saved exports with an older
+            version lack those fields.
         product_questions: { type: array, items: { $ref: "#/components/schemas/ProductQuestion" } }
         push_devices: { type: array, items: { $ref: "#/components/schemas/PushDevice" } }
         push_preferences: { $ref: "#/components/schemas/NotificationPreferences" }
@@ -4220,7 +4229,14 @@ components:
       required: [id, type, title, body, data, created_at]
       properties:
         id: { type: string }
-        type: { type: string, enum: [payment, shipment, support, refund] }
+        type:
+          type: string
+          enum: [payment, shipment, support, refund, product, voucher, follow_reward, back_in_stock,
+            product_question, question_answered, price_drop, wishlist_flash_sale]
+          description: >-
+            price_drop (a wishlisted product's regular price fell at least 5%;
+            at most one per product and day) and wishlist_flash_sale (a flash
+            sale on a wishlisted product started) carry data.product_id.
         title: { type: string }
         body: { type: string }
         data:
