@@ -82,10 +82,76 @@ export const order = {
   updated_at: '2026-11-05T00:01:00Z',
 };
 
+/** A sales report for any range: sales on the first and last day. */
+export function salesReport(from: string, to: string) {
+  const days: string[] = [];
+  for (
+    let day = Date.parse(from + 'T00:00:00Z');
+    day <= Date.parse(to + 'T00:00:00Z');
+    day += 86_400_000
+  ) {
+    days.push(new Date(day).toISOString().slice(0, 10));
+  }
+  const empty = {
+    gmv_satang: 0,
+    orders: 0,
+    units: 0,
+    commission_satang: 0,
+    refunds_satang: 0,
+    refund_count: 0,
+    cancelled_orders: 0,
+  };
+  const daily = days.map((date, index) =>
+    index === 0
+      ? { ...empty, date, gmv_satang: 125_000, orders: 2, units: 3, cancelled_orders: 1 }
+      : index === days.length - 1
+        ? { ...empty, date, gmv_satang: 50_000, orders: 1, units: 1, commission_satang: 2_500 }
+        : { ...empty, date },
+  );
+  return {
+    from,
+    to,
+    timezone: 'Asia/Bangkok',
+    totals: {
+      gmv_satang: 175_000,
+      orders: 3,
+      units: 4,
+      average_order_satang: 58_333,
+      commission_satang: 2_500,
+      refunds_satang: 0,
+      refund_count: 0,
+      cancelled_orders: 1,
+    },
+    daily,
+    top_sellers: [
+      {
+        seller_id: 'seller-1',
+        seller_name: 'ร้านโคมไฟ, Lamp Shop',
+        gmv_satang: 175_000,
+        orders: 3,
+        units: 4,
+      },
+    ],
+    top_products: [
+      {
+        product_id: 'product-1',
+        name: '=Desk Lamp',
+        seller_name: 'ร้านโคมไฟ, Lamp Shop',
+        sales_satang: 175_000,
+        units: 4,
+        orders: 3,
+      },
+    ],
+    commission: { sales_satang: 2_500, reversals_satang: 0, net_satang: 2_500 },
+  };
+}
+
 export async function installApi(page: Page): Promise<{
   banPayload: () => unknown;
   filteredOrderRequest: () => URL | undefined;
+  salesRequests: () => URL[];
 }> {
+  const salesRequests: URL[] = [];
   let buyerBanned = false;
   let capturedBanPayload: unknown;
   let capturedFilteredOrderRequest: URL | undefined;
@@ -138,6 +204,15 @@ export async function installApi(page: Page): Promise<{
       await route.fulfill({ json: { data: emptyPage } });
       return;
     }
+    if (path === '/admin/sales' && method === 'GET') {
+      salesRequests.push(url);
+      const from = url.searchParams.get('from') ?? '';
+      const to = url.searchParams.get('to') ?? '';
+      await route.fulfill({
+        json: { data: salesReport(from, to), message: 'admin sales report loaded' },
+      });
+      return;
+    }
     if (path === '/admin/operations/summary') {
       await route.fulfill({ json: { data: operationsSummary } });
       return;
@@ -163,5 +238,6 @@ export async function installApi(page: Page): Promise<{
   return {
     banPayload: () => capturedBanPayload,
     filteredOrderRequest: () => capturedFilteredOrderRequest,
+    salesRequests: () => salesRequests,
   };
 }

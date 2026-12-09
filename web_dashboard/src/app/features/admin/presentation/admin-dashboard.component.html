@@ -57,6 +57,16 @@
         </button>
         <button
           type="button"
+          (click)="activeTab.set('sales')"
+          [class.bg-brand-gradient]="activeTab() === 'sales'"
+          [class.shadow-raised]="activeTab() === 'sales'"
+          [class.text-white]="activeTab() === 'sales'"
+          class="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-black text-muted transition hover:bg-subtle-strong"
+        >
+          <span>Sales</span>
+        </button>
+        <button
+          type="button"
           (click)="activeTab.set('operations')"
           [class.bg-brand-gradient]="activeTab() === 'operations'"
           [class.shadow-raised]="activeTab() === 'operations'"
@@ -127,7 +137,7 @@
 
       <nav
         aria-label="Dashboard sections"
-        class="sticky top-0 z-20 mt-4 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-surface p-1 shadow-card sm:grid-cols-4 lg:hidden"
+        class="sticky top-0 z-20 mt-4 grid grid-cols-3 gap-1 rounded-2xl border border-line bg-surface p-1 shadow-card sm:grid-cols-5 lg:hidden"
       >
         <button
           type="button"
@@ -161,6 +171,17 @@
           class="min-h-12 min-w-0 rounded-xl px-2 py-2 text-sm font-black text-muted"
         >
           Products
+        </button>
+        <button
+          type="button"
+          (click)="activeTab.set('sales')"
+          [attr.aria-current]="activeTab() === 'sales' ? 'page' : null"
+          [class.bg-brand-gradient]="activeTab() === 'sales'"
+          [class.shadow-raised]="activeTab() === 'sales'"
+          [class.text-white]="activeTab() === 'sales'"
+          class="min-h-12 min-w-0 rounded-xl px-2 py-2 text-sm font-black text-muted"
+        >
+          Sales
         </button>
         <button
           type="button"
@@ -282,6 +303,9 @@
         }
         @case ('orders') {
           <app-admin-orders-tab />
+        }
+        @case ('sales') {
+          <app-admin-sales-tab />
         }
         @case ('operations') {
           <app-admin-operations-tab />

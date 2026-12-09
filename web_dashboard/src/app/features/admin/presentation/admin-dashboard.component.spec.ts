@@ -61,6 +61,24 @@ describe('AdminDashboardComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('10m');
   });
 
+  it('opens the sales tab from the navigation', () => {
+    const fixture = TestBed.createComponent(AdminDashboardComponent);
+    fixture.componentRef.setInput('admin', adminUser());
+    fixture.detectChanges();
+
+    const salesButtons = [...fixture.nativeElement.querySelectorAll('button')].filter(
+      (button: HTMLButtonElement) => button.textContent?.trim() === 'Sales',
+    ) as HTMLButtonElement[];
+    expect(salesButtons).toHaveLength(2); // sidebar and mobile navigation
+    salesButtons[1].click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.activeTab()).toBe('sales');
+    expect(salesButtons[1].getAttribute('aria-current')).toBe('page');
+    expect(fixture.nativeElement.querySelector('app-admin-sales-tab')).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('Sales dashboard');
+  });
+
   it('labels the orders tab paging and empty state in plain words', () => {
     const fixture = TestBed.createComponent(AdminDashboardComponent);
     fixture.componentRef.setInput('admin', adminUser());
@@ -249,6 +267,26 @@ function emptyDashboardApi(): Partial<AdminApiService> {
     payouts: () => of({ items: [], meta }),
     auditLogs: () => of({ items: [], meta }),
     reservationIssues: () => of({ items: [], meta }),
+    salesReport: (from: string, to: string) =>
+      of({
+        from,
+        to,
+        timezone: 'Asia/Bangkok',
+        totals: {
+          gmv_satang: 0,
+          orders: 0,
+          units: 0,
+          average_order_satang: 0,
+          commission_satang: 0,
+          refunds_satang: 0,
+          refund_count: 0,
+          cancelled_orders: 0,
+        },
+        daily: [],
+        top_sellers: [],
+        top_products: [],
+        commission: { sales_satang: 0, reversals_satang: 0, net_satang: 0 },
+      }),
   };
 }
 

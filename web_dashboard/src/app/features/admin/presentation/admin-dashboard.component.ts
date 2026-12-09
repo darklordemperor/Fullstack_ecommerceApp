@@ -8,9 +8,10 @@ import { formatSatang } from './admin-view';
 import { AdminOperationsTabComponent } from './tabs/admin-operations-tab.component';
 import { AdminOrdersTabComponent } from './tabs/admin-orders-tab.component';
 import { AdminProductsTabComponent } from './tabs/admin-products-tab.component';
+import { AdminSalesTabComponent } from './tabs/admin-sales-tab.component';
 import { AdminUsersTabComponent } from './tabs/admin-users-tab.component';
 
-type DashboardTab = 'users' | 'products' | 'orders' | 'operations';
+type DashboardTab = 'users' | 'products' | 'orders' | 'sales' | 'operations';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -20,6 +21,7 @@ type DashboardTab = 'users' | 'products' | 'orders' | 'operations';
     AdminUsersTabComponent,
     AdminProductsTabComponent,
     AdminOrdersTabComponent,
+    AdminSalesTabComponent,
     AdminOperationsTabComponent,
   ],
   providers: [AdminDashboardStore],

@@ -1,0 +1,412 @@
+<section class="mt-5 space-y-4" aria-labelledby="sales-title">
+  <article class="rounded-[28px] border border-line bg-surface p-5 shadow-card">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="text-sm font-black uppercase tracking-[0.16em] text-brand">Sales</p>
+        <h2 id="sales-title" class="mt-2 text-xl font-black text-ink">Sales dashboard</h2>
+        <p class="mt-1 max-w-3xl text-sm font-semibold text-muted">
+          Days are Bangkok calendar days. GMV counts orders whose payment succeeded, on the day they
+          were paid; a later refund stays in GMV and shows under refunds. Commission comes from the
+          payout ledger, booked when an order is delivered.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          (click)="store.refresh()"
+          [disabled]="store.loading()"
+          class="rounded-xl border border-line px-4 py-2 text-xs font-black text-ink disabled:opacity-40"
+        >
+          Reload
+        </button>
+        <button
+          type="button"
+          (click)="store.exportDaily()"
+          [disabled]="!store.report()"
+          class="rounded-xl border border-line px-4 py-2 text-xs font-black text-ink disabled:opacity-40"
+        >
+          Export daily CSV
+        </button>
+        <button
+          type="button"
+          (click)="store.exportTopLists()"
+          [disabled]="!store.report()"
+          class="rounded-xl border border-line px-4 py-2 text-xs font-black text-ink disabled:opacity-40"
+        >
+          Export top lists CSV
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-5 flex flex-wrap items-end gap-4">
+      <div role="group" aria-label="Preset ranges" class="flex flex-wrap gap-2">
+        @for (days of presets; track days) {
+          <button
+            type="button"
+            (click)="store.selectPreset(days)"
+            [attr.aria-pressed]="store.choice() === days"
+            [class.bg-brand-gradient]="store.choice() === days"
+            [class.text-white]="store.choice() === days"
+            [class.shadow-raised]="store.choice() === days"
+            [class.border-line]="store.choice() !== days"
+            [class.text-ink]="store.choice() !== days"
+            class="min-h-10 rounded-full border px-4 text-sm font-black"
+          >
+            {{ days }} days
+          </button>
+        }
+      </div>
+      <form
+        class="flex flex-wrap items-end gap-2"
+        aria-label="Custom range"
+        (submit)="$event.preventDefault(); store.applyCustom()"
+      >
+        <label class="grid gap-1 text-xs font-black text-muted">
+          From
+          <input
+            type="date"
+            name="from"
+            [value]="store.customFrom()"
+            [max]="store.today()"
+            (input)="store.customFrom.set(value($event))"
+            class="h-10 rounded-xl border border-line bg-subtle px-3 text-sm font-semibold text-ink"
+          />
+        </label>
+        <label class="grid gap-1 text-xs font-black text-muted">
+          To
+          <input
+            type="date"
+            name="to"
+            [value]="store.customTo()"
+            [max]="store.today()"
+            (input)="store.customTo.set(value($event))"
+            class="h-10 rounded-xl border border-line bg-subtle px-3 text-sm font-semibold text-ink"
+          />
+        </label>
+        <button
+          type="submit"
+          [attr.aria-pressed]="store.choice() === 'custom'"
+          [class.bg-brand-gradient]="store.choice() === 'custom'"
+          [class.text-white]="store.choice() === 'custom'"
+          [class.text-ink]="store.choice() !== 'custom'"
+          class="h-10 rounded-xl border border-line px-4 text-sm font-black"
+        >
+          Apply range
+        </button>
+      </form>
+    </div>
+    @if (store.customError()) {
+      <p class="mt-3 text-sm font-bold text-red-700" role="alert">{{ store.customError() }}</p>
+    }
+    <p class="mt-3 text-sm font-semibold text-muted" aria-live="polite">
+      @if (store.loading()) {
+        Loading sales…
+      } @else if (store.report(); as report) {
+        Showing {{ formatDay(report.from) }} – {{ formatDay(report.to) }} ({{ days() }}
+        {{ days() === 1 ? 'day' : 'days' }}, Asia/Bangkok). At most {{ maxDays }} days.
+      }
+    </p>
+  </article>
+
+  @if (store.error()) {
+    <p
+      class="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700"
+      role="alert"
+    >
+      {{ store.error() }}
+    </p>
+  }
+
+  @if (store.report(); as report) {
+    <div class="grid grid-cols-2 gap-3 [&>*]:min-w-0 xl:grid-cols-3">
+      <article class="rounded-[24px] border border-line bg-surface p-4 shadow-card">
+        <p class="text-xs font-black uppercase tracking-wide text-muted">GMV</p>
+        <p class="mt-2 break-words text-2xl font-black text-ink">
+          {{ formatSatang(report.totals.gmv_satang) }}
+        </p>
+        <p class="mt-1 text-xs font-bold text-muted">{{ report.totals.units }} units sold</p>
+      </article>
+      <article class="rounded-[24px] border border-line bg-surface p-4 shadow-card">
+        <p class="text-xs font-black uppercase tracking-wide text-muted">Paid orders</p>
+        <p class="mt-2 text-2xl font-black text-ink">{{ report.totals.orders }}</p>
+        <p class="mt-1 text-xs font-bold text-muted">
+          {{ formatBaht(report.totals.average_order_satang) }} average
+        </p>
+      </article>
+      <article class="rounded-[24px] border border-line bg-surface p-4 shadow-card">
+        <p class="text-xs font-black uppercase tracking-wide text-muted">Net commission</p>
+        <p class="mt-2 break-words text-2xl font-black text-ink">
+          {{ formatBaht(report.commission.net_satang) }}
+        </p>
+        <p class="mt-1 text-xs font-bold text-muted">
+          {{ formatBaht(report.commission.sales_satang) }} earned ·
+          {{ formatBaht(report.commission.reversals_satang) }} reversed
+        </p>
+      </article>
+      <article class="rounded-[24px] border border-line bg-surface p-4 shadow-card">
+        <p class="text-xs font-black uppercase tracking-wide text-muted">Refunds</p>
+        <p class="mt-2 break-words text-2xl font-black text-ink">
+          {{ formatBaht(report.totals.refunds_satang) }}
+        </p>
+        <p class="mt-1 text-xs font-bold text-muted">
+          {{ report.totals.refund_count }} completed
+          {{ report.totals.refund_count === 1 ? 'refund' : 'refunds' }}
+        </p>
+      </article>
+      <article class="rounded-[24px] border border-line bg-surface p-4 shadow-card">
+        <p class="text-xs font-black uppercase tracking-wide text-muted">Cancelled or expired</p>
+        <p class="mt-2 text-2xl font-black text-ink">{{ report.totals.cancelled_orders }}</p>
+        <p class="mt-1 text-xs font-bold text-muted">orders closed before payment</p>
+      </article>
+      <article class="rounded-[24px] border border-line bg-surface p-4 shadow-card">
+        <p class="text-xs font-black uppercase tracking-wide text-muted">Days</p>
+        <p class="mt-2 text-2xl font-black text-ink">{{ days() }}</p>
+        <p class="mt-1 text-xs font-bold text-muted">
+          {{ formatDay(report.from) }} – {{ formatDay(report.to) }}
+        </p>
+      </article>
+    </div>
+
+    <div class="grid gap-4 2xl:grid-cols-2">
+      <article
+        class="min-w-0 rounded-[28px] border border-line bg-surface p-5 shadow-card"
+        aria-labelledby="sales-gmv-heading"
+      >
+        <h3 id="sales-gmv-heading" class="text-base font-black text-ink">Daily GMV</h3>
+        <p id="sales-gmv-summary" class="mt-1 text-sm font-semibold text-muted">
+          {{ gmvSummary() }}
+        </p>
+        @let gmv = gmvChart();
+        <svg
+          [attr.viewBox]="'0 0 ' + gmv.width + ' ' + gmv.height"
+          class="mt-4 h-auto w-full"
+          role="img"
+          aria-labelledby="sales-gmv-heading"
+          aria-describedby="sales-gmv-summary"
+        >
+          @for (tick of gmv.ticks; track $index) {
+            <line
+              [attr.x1]="gmv.left"
+              [attr.x2]="gmv.right"
+              [attr.y1]="tick.y"
+              [attr.y2]="tick.y"
+              class="stroke-line"
+            />
+            <text
+              [attr.x]="gmv.left - 8"
+              [attr.y]="tick.y + 4"
+              text-anchor="end"
+              class="fill-muted text-[12px] font-bold"
+            >
+              {{ formatCompactBaht(tick.value) }}
+            </text>
+          }
+          @for (bar of gmv.bars; track bar.label) {
+            <rect
+              [attr.x]="bar.x"
+              [attr.y]="bar.y"
+              [attr.width]="bar.width"
+              [attr.height]="bar.height"
+              rx="2"
+              class="fill-brand"
+            >
+              <title>{{ formatDay(bar.label) }}: {{ formatBaht(bar.value) }}</title>
+            </rect>
+          }
+          @for (label of gmv.xLabels; track label.text) {
+            <text
+              [attr.x]="label.x"
+              [attr.y]="gmv.height - 8"
+              [attr.text-anchor]="label.anchor"
+              class="fill-muted text-[12px] font-bold"
+            >
+              {{ formatDay(label.text) }}
+            </text>
+          }
+        </svg>
+      </article>
+
+      <article
+        class="min-w-0 rounded-[28px] border border-line bg-surface p-5 shadow-card"
+        aria-labelledby="sales-orders-heading"
+      >
+        <h3 id="sales-orders-heading" class="text-base font-black text-ink">Daily paid orders</h3>
+        <p id="sales-orders-summary" class="mt-1 text-sm font-semibold text-muted">
+          {{ ordersSummary() }}
+        </p>
+        @let orders = ordersChart();
+        <svg
+          [attr.viewBox]="'0 0 ' + orders.width + ' ' + orders.height"
+          class="mt-4 h-auto w-full"
+          role="img"
+          aria-labelledby="sales-orders-heading"
+          aria-describedby="sales-orders-summary"
+        >
+          @for (tick of orders.ticks; track $index) {
+            <line
+              [attr.x1]="orders.left"
+              [attr.x2]="orders.right"
+              [attr.y1]="tick.y"
+              [attr.y2]="tick.y"
+              class="stroke-line"
+            />
+            <text
+              [attr.x]="orders.left - 8"
+              [attr.y]="tick.y + 4"
+              text-anchor="end"
+              class="fill-muted text-[12px] font-bold"
+            >
+              {{ orderTick(tick.value) }}
+            </text>
+          }
+          @for (bar of orders.bars; track bar.label) {
+            <rect
+              [attr.x]="bar.x"
+              [attr.y]="bar.y"
+              [attr.width]="bar.width"
+              [attr.height]="bar.height"
+              rx="2"
+              class="fill-mint"
+            >
+              <title>{{ formatDay(bar.label) }}: {{ bar.value }} orders</title>
+            </rect>
+          }
+          @for (label of orders.xLabels; track label.text) {
+            <text
+              [attr.x]="label.x"
+              [attr.y]="orders.height - 8"
+              [attr.text-anchor]="label.anchor"
+              class="fill-muted text-[12px] font-bold"
+            >
+              {{ formatDay(label.text) }}
+            </text>
+          }
+        </svg>
+      </article>
+    </div>
+
+    <details class="min-w-0 rounded-[28px] border border-line bg-surface shadow-card">
+      <summary class="cursor-pointer p-5 text-base font-black text-ink">Daily table</summary>
+      <div class="overflow-x-auto border-t border-line">
+        <table class="w-full min-w-[760px] text-left text-sm">
+          <caption class="sr-only">
+            Sales by Bangkok calendar day
+          </caption>
+          <thead class="bg-subtle text-xs font-black uppercase tracking-wide text-muted">
+            <tr>
+              <th scope="col" class="px-4 py-3">Date</th>
+              <th scope="col" class="px-4 py-3 text-right">GMV</th>
+              <th scope="col" class="px-4 py-3 text-right">Orders</th>
+              <th scope="col" class="px-4 py-3 text-right">Units</th>
+              <th scope="col" class="px-4 py-3 text-right">Commission</th>
+              <th scope="col" class="px-4 py-3 text-right">Refunds</th>
+              <th scope="col" class="px-4 py-3 text-right">Cancelled</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line font-semibold text-ink">
+            @for (day of report.daily; track day.date) {
+              <tr>
+                <th scope="row" class="px-4 py-2 font-black">{{ formatDay(day.date) }}</th>
+                <td class="px-4 py-2 text-right">{{ formatBaht(day.gmv_satang) }}</td>
+                <td class="px-4 py-2 text-right">{{ day.orders }}</td>
+                <td class="px-4 py-2 text-right">{{ day.units }}</td>
+                <td class="px-4 py-2 text-right">{{ formatBaht(day.commission_satang) }}</td>
+                <td class="px-4 py-2 text-right">
+                  {{ formatBaht(day.refunds_satang) }} ({{ day.refund_count }})
+                </td>
+                <td class="px-4 py-2 text-right">{{ day.cancelled_orders }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <div class="grid gap-4 2xl:grid-cols-2">
+      <article
+        class="min-w-0 rounded-[28px] border border-line bg-surface shadow-card"
+        aria-labelledby="sales-top-sellers"
+      >
+        <h3 id="sales-top-sellers" class="p-5 text-base font-black text-ink">Top sellers</h3>
+        @if (report.top_sellers.length === 0) {
+          <p class="px-5 pb-8 text-center font-semibold text-muted">
+            No paid orders in this range.
+          </p>
+        } @else {
+          <div class="overflow-x-auto border-t border-line">
+            <table class="w-full min-w-[520px] text-left text-sm">
+              <thead class="bg-subtle text-xs font-black uppercase tracking-wide text-muted">
+                <tr>
+                  <th scope="col" class="px-4 py-3">#</th>
+                  <th scope="col" class="px-4 py-3">Shop</th>
+                  <th scope="col" class="px-4 py-3 text-right">GMV</th>
+                  <th scope="col" class="px-4 py-3 text-right">Orders</th>
+                  <th scope="col" class="px-4 py-3 text-right">Units</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line font-semibold text-ink">
+                @for (seller of report.top_sellers; track seller.seller_id; let rank = $index) {
+                  <tr>
+                    <td class="px-4 py-2 text-muted">{{ rank + 1 }}</td>
+                    <th scope="row" class="px-4 py-2 font-black">{{ seller.seller_name }}</th>
+                    <td class="px-4 py-2 text-right">{{ formatBaht(seller.gmv_satang) }}</td>
+                    <td class="px-4 py-2 text-right">{{ seller.orders }}</td>
+                    <td class="px-4 py-2 text-right">{{ seller.units }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </article>
+
+      <article
+        class="min-w-0 rounded-[28px] border border-line bg-surface shadow-card"
+        aria-labelledby="sales-top-products"
+      >
+        <h3 id="sales-top-products" class="p-5 text-base font-black text-ink">Top products</h3>
+        @if (report.top_products.length === 0) {
+          <p class="px-5 pb-8 text-center font-semibold text-muted">
+            No paid orders in this range.
+          </p>
+        } @else {
+          <div class="overflow-x-auto border-t border-line">
+            <table class="w-full min-w-[620px] text-left text-sm">
+              <thead class="bg-subtle text-xs font-black uppercase tracking-wide text-muted">
+                <tr>
+                  <th scope="col" class="px-4 py-3">#</th>
+                  <th scope="col" class="px-4 py-3">Product</th>
+                  <th scope="col" class="px-4 py-3">Shop</th>
+                  <th scope="col" class="px-4 py-3 text-right">Sales</th>
+                  <th scope="col" class="px-4 py-3 text-right">Units</th>
+                  <th scope="col" class="px-4 py-3 text-right">Orders</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line font-semibold text-ink">
+                @for (product of report.top_products; track product.product_id; let rank = $index) {
+                  <tr>
+                    <td class="px-4 py-2 text-muted">{{ rank + 1 }}</td>
+                    <th scope="row" class="px-4 py-2 font-black">{{ product.name }}</th>
+                    <td class="px-4 py-2">{{ product.seller_name }}</td>
+                    <td class="px-4 py-2 text-right">{{ formatBaht(product.sales_satang) }}</td>
+                    <td class="px-4 py-2 text-right">{{ product.units }}</td>
+                    <td class="px-4 py-2 text-right">{{ product.orders }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="px-5 py-3 text-xs font-semibold text-muted">
+            Sales are line prices times quantity, before order discounts.
+          </p>
+        }
+      </article>
+    </div>
+  } @else if (!store.loading() && !store.error()) {
+    <p
+      class="rounded-[28px] border border-line bg-surface p-8 text-center font-semibold text-muted"
+    >
+      Choose a range to see sales.
+    </p>
+  }
+</section>

@@ -327,3 +327,66 @@ export interface RecordPayoutDraft {
   readonly reference: string;
   readonly note: string;
 }
+
+/** One Bangkok calendar day of the sales report; money is in satang. */
+export interface AdminSalesDayModel {
+  /** YYYY-MM-DD in Asia/Bangkok. */
+  readonly date: string;
+  /** Orders whose payment succeeded that day (refunded later included). */
+  readonly gmv_satang: number;
+  readonly orders: number;
+  readonly units: number;
+  /** Ledger commission booked that day, net of refund reversals. */
+  readonly commission_satang: number;
+  readonly refunds_satang: number;
+  readonly refund_count: number;
+  /** Orders cancelled before payment (cancel, expiry or failed payment). */
+  readonly cancelled_orders: number;
+}
+
+export interface AdminSalesTotalsModel {
+  readonly gmv_satang: number;
+  readonly orders: number;
+  readonly units: number;
+  readonly average_order_satang: number;
+  readonly commission_satang: number;
+  readonly refunds_satang: number;
+  readonly refund_count: number;
+  readonly cancelled_orders: number;
+}
+
+export interface AdminSalesTopSellerModel {
+  readonly seller_id: string;
+  readonly seller_name: string;
+  readonly gmv_satang: number;
+  readonly orders: number;
+  readonly units: number;
+}
+
+export interface AdminSalesTopProductModel {
+  readonly product_id: string;
+  readonly name: string;
+  readonly seller_name: string;
+  /** Line price times quantity, before order discounts. */
+  readonly sales_satang: number;
+  readonly units: number;
+  readonly orders: number;
+}
+
+/** GET /admin/sales: platform sales for inclusive Bangkok dates `from`..`to`. */
+export interface AdminSalesReportModel {
+  readonly from: string;
+  readonly to: string;
+  readonly timezone: string;
+  readonly totals: AdminSalesTotalsModel;
+  /** Every day of the range, in date order. */
+  readonly daily: readonly AdminSalesDayModel[];
+  readonly top_sellers: readonly AdminSalesTopSellerModel[];
+  readonly top_products: readonly AdminSalesTopProductModel[];
+  readonly commission: {
+    readonly sales_satang: number;
+    /** Refund reversals; zero or negative. */
+    readonly reversals_satang: number;
+    readonly net_satang: number;
+  };
+}

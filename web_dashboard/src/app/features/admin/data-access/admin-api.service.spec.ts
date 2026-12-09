@@ -403,6 +403,17 @@ describe('AdminApiService', () => {
     audit.flush({ data: { items: [], meta: {} } });
   });
 
+  it('loads the sales report for inclusive Bangkok dates', () => {
+    let from = '';
+    api.salesReport('2026-11-10', '2026-12-09').subscribe((value) => (from = value.from));
+    const request = http.expectOne((req) => req.url.endsWith('/api/v1/admin/sales'));
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('from')).toBe('2026-11-10');
+    expect(request.request.params.get('to')).toBe('2026-12-09');
+    request.flush({ data: { from: '2026-11-10' } });
+    expect(from).toBe('2026-11-10');
+  });
+
   it('pages seller payout balances', () => {
     const meta = { page: 2, limit: 50, total: 51, total_pages: 2 };
     const balance = {

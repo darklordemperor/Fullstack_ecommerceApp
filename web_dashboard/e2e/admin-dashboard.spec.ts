@@ -69,3 +69,55 @@ for (const viewport of [
     expect(overflow).toBe(false);
   });
 }
+
+test('admin reads sales for Bangkok days, switches range and exports CSV', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const api = await installApi(page);
+  await page.goto('/');
+  await page.getByLabel('Email', { exact: true }).fill(admin.email);
+  await page.getByLabel('Password', { exact: true }).fill('abc12345');
+  await page.getByRole('button', { name: 'Sign in to dashboard' }).click();
+
+  const navigation = page.getByRole('navigation', { name: 'Dashboard sections' });
+  await navigation.getByRole('button', { name: 'Sales', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Sales dashboard' })).toBeVisible();
+  await expect.poll(() => api.salesRequests().length).toBe(1);
+  const first = api.salesRequests()[0];
+  const days = (url: URL) =>
+    (Date.parse(url.searchParams.get('to')!) - Date.parse(url.searchParams.get('from')!)) /
+      86_400_000 +
+    1;
+  expect(days(first)).toBe(30);
+  // Today in Bangkok, whatever the browser's time zone.
+  const bangkokToday = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
+  expect(first.searchParams.get('to')).toBe(bangkokToday);
+
+  await expect(page.getByRole('img', { name: 'Daily GMV' })).toBeVisible();
+  await expect(page.locator('#sales-gmv-summary')).toContainText('฿1,750.00 GMV');
+  await expect(page.getByRole('row').filter({ hasText: 'Lamp Shop' }).first()).toBeVisible();
+
+  await page.getByRole('button', { name: '7 days', exact: true }).click();
+  await expect.poll(() => api.salesRequests().length).toBe(2);
+  expect(days(api.salesRequests()[1])).toBe(7);
+  await expect(page.getByRole('button', { name: '7 days', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export top lists CSV' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^sales-top-\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}\.csv$/);
+  const stream = await file.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  const csv = Buffer.concat(chunks).toString('utf8');
+  expect(csv.charCodeAt(0)).toBe(0xfeff);
+  expect(csv).toContain('"ร้านโคมไฟ, Lamp Shop"');
+  expect(csv).toContain("'=Desk Lamp");
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(overflow).toBe(false);
+});

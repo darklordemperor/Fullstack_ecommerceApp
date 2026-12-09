@@ -23,6 +23,19 @@ export function formatDate(value?: string): string {
   }).format(new Date(value));
 }
 
+const dayFormat = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/** A YYYY-MM-DD calendar date as "1 Dec 2026", whatever the viewer's time zone. */
+export function formatDay(date: string): string {
+  const time = Date.parse(`${date}T00:00:00Z`);
+  return Number.isNaN(time) ? date : dayFormat.format(time);
+}
+
 export function userInitials(user: UserModel): string {
   return `${user.name?.[0] ?? ''}${user.lastname?.[0] ?? ''}`.toUpperCase();
 }

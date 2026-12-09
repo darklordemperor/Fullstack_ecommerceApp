@@ -10,6 +10,7 @@ import type {
   AdminAuditLogModel,
   AdminOperationsSummary,
   AdminProductQuestionModel,
+  AdminSalesReportModel,
   AdminFlashSaleFilter,
   AdminFlashSaleModel,
   AdminOrderModel,
@@ -80,6 +81,14 @@ export class AdminApiService {
     return this.http
       .get<ListEnvelope<ProductModel>>(`${this.baseUrl}/admin/products`, { params })
       .pipe(map(pagedList));
+  }
+
+  /** Platform sales for inclusive Asia/Bangkok dates (YYYY-MM-DD). */
+  salesReport(from: string, to: string): Observable<AdminSalesReportModel> {
+    const params = new HttpParams().set('from', from).set('to', to);
+    return this.http
+      .get<ApiEnvelope<AdminSalesReportModel>>(`${this.baseUrl}/admin/sales`, { params })
+      .pipe(map((response) => response.data));
   }
 
   operationsSummary(): Observable<AdminOperationsSummary> {

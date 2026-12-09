@@ -72,7 +72,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.getByLabel('Password', { exact: true }).fill('abc12345');
     await page.getByRole('button', { name: 'Sign in to dashboard' }).click();
     await expect(page.getByRole('heading', { name: 'Admin Dashboard' })).toBeVisible();
-    for (const tab of ['Users', 'Products', /Orders & payments/, 'Operations']) {
+    for (const tab of ['Users', 'Products', /Orders & payments/, 'Sales', 'Operations']) {
       await page.getByRole('button', { name: tab }).first().click();
       expect(await unnamedControls(page), `dashboard tab ${String(tab)}`).toEqual([]);
     }
