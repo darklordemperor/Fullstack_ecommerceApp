@@ -12,23 +12,38 @@
         Public questions shoppers asked and the sellers' answers. Removals are audited.
       </p>
     </div>
-    <form class="flex gap-2" (submit)="$event.preventDefault(); search(questionQuery.value)">
-      <input
-        #questionQuery
-        type="search"
-        maxlength="100"
-        aria-label="Search product questions"
-        placeholder="Search questions…"
-        [value]="store.questionSearch()"
-        class="h-10 rounded-xl border border-line px-3 text-sm"
-      />
-      <button
-        type="submit"
-        class="rounded-xl border border-line px-4 py-2 text-xs font-black text-ink"
-      >
-        Search
-      </button>
-    </form>
+    <div class="flex flex-wrap items-end gap-2">
+      <label class="grid gap-1 text-xs font-black text-muted">
+        Removal reason
+        <select
+          (change)="chooseReason($event)"
+          class="h-10 rounded-xl border border-line bg-subtle px-3 text-sm font-semibold text-ink"
+        >
+          @for (reason of reasons; track reason.value) {
+            <option [value]="reason.value" [selected]="reason.value === removalReason()">
+              {{ reason.label }}
+            </option>
+          }
+        </select>
+      </label>
+      <form class="flex gap-2" (submit)="$event.preventDefault(); search(questionQuery.value)">
+        <input
+          #questionQuery
+          type="search"
+          maxlength="100"
+          aria-label="Search product questions"
+          placeholder="Search questions…"
+          [value]="store.questionSearch()"
+          class="h-10 rounded-xl border border-line px-3 text-sm"
+        />
+        <button
+          type="submit"
+          class="rounded-xl border border-line px-4 py-2 text-xs font-black text-ink"
+        >
+          Search
+        </button>
+      </form>
+    </div>
   </div>
 
   @if (store.questions().length === 0) {
@@ -55,7 +70,7 @@
           </div>
           <button
             type="button"
-            (click)="store.deleteQuestion(question)"
+            (click)="store.deleteQuestion(question, removalReason())"
             [disabled]="store.actionLoading() === question.id"
             class="rounded-2xl bg-danger-gradient shadow-danger px-4 py-2 text-xs font-black text-white transition disabled:opacity-60"
           >

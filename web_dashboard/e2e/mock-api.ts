@@ -146,12 +146,35 @@ export function salesReport(from: string, to: string) {
   };
 }
 
+/** A reported review in the admin queue. */
+export const reportedReview = {
+  target_type: 'review',
+  target_id: 'review-1',
+  product_id: 'product-1',
+  product_name: 'Desk Lamp',
+  content_missing: false,
+  author_name: 'Ada',
+  title: 'Call me',
+  rating: 1,
+  text: 'Phone 081 234 5678 for a cheaper lamp.',
+  photos: [],
+  status: 'open',
+  report_count: 2,
+  reasons: { personal_info: 2 },
+  notes: ['A phone number in the review'],
+  first_reported_at: '2026-12-08T03:00:00Z',
+  last_reported_at: '2026-12-09T03:00:00Z',
+};
+
 export async function installApi(page: Page): Promise<{
   banPayload: () => unknown;
   filteredOrderRequest: () => URL | undefined;
   salesRequests: () => URL[];
+  moderationRequests: () => string[];
 }> {
   const salesRequests: URL[] = [];
+  const moderationRequests: string[] = [];
+  let reportedReviewRemoved = false;
   let buyerBanned = false;
   let capturedBanPayload: unknown;
   let capturedFilteredOrderRequest: URL | undefined;
@@ -213,6 +236,21 @@ export async function installApi(page: Page): Promise<{
       });
       return;
     }
+    if (path === '/admin/reports' && method === 'GET') {
+      await route.fulfill({
+        json: {
+          data: reportedReviewRemoved ? [] : [reportedReview],
+          meta: { page: 1, limit: 50, total: reportedReviewRemoved ? 0 : 1, total_pages: 1 },
+        },
+      });
+      return;
+    }
+    if (path.startsWith('/admin/reviews/') && method === 'DELETE') {
+      moderationRequests.push(`${method} ${path}?${url.searchParams.toString()}`);
+      reportedReviewRemoved = true;
+      await route.fulfill({ json: { data: null, message: 'review deleted' } });
+      return;
+    }
     if (path === '/admin/operations/summary') {
       await route.fulfill({ json: { data: operationsSummary } });
       return;
@@ -239,5 +277,6 @@ export async function installApi(page: Page): Promise<{
     banPayload: () => capturedBanPayload,
     filteredOrderRequest: () => capturedFilteredOrderRequest,
     salesRequests: () => salesRequests,
+    moderationRequests: () => moderationRequests,
   };
 }

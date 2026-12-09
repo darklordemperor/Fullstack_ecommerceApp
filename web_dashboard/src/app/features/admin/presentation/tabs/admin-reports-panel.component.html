@@ -1,0 +1,217 @@
+<article
+  class="rounded-[28px] border border-line bg-surface shadow-card"
+  aria-labelledby="reports-title"
+>
+  <div class="flex flex-wrap items-end justify-between gap-4 border-b border-line p-5">
+    <div>
+      <p class="text-sm font-black uppercase tracking-[0.16em] text-brand">Moderation</p>
+      <h2 id="reports-title" class="mt-2 text-xl font-black text-ink">Reported content</h2>
+      <p class="mt-1 max-w-3xl text-sm font-semibold text-muted">
+        Reviews and questions users reported. They stay public until you remove them; the author is
+        told the reason you pick. Every action is audited.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-end gap-2">
+      <label class="grid gap-1 text-xs font-black text-muted">
+        Status
+        <select
+          (change)="store.setStatus(asStatus(selected($event)))"
+          class="h-10 rounded-xl border border-line bg-subtle px-3 text-sm font-semibold text-ink"
+        >
+          @for (status of statuses; track status.value) {
+            <option [value]="status.value" [selected]="status.value === store.status()">
+              {{ status.label }}
+            </option>
+          }
+        </select>
+      </label>
+      <label class="grid gap-1 text-xs font-black text-muted">
+        Type
+        <select
+          (change)="store.setType(asType(selected($event)))"
+          class="h-10 rounded-xl border border-line bg-subtle px-3 text-sm font-semibold text-ink"
+        >
+          <option value="" [selected]="store.type() === ''">Reviews and questions</option>
+          <option value="review" [selected]="store.type() === 'review'">Reviews</option>
+          <option value="question" [selected]="store.type() === 'question'">Questions</option>
+        </select>
+      </label>
+      <button
+        type="button"
+        (click)="store.load(store.meta().page)"
+        [disabled]="store.loading()"
+        class="h-10 rounded-xl border border-line px-4 text-xs font-black text-ink disabled:opacity-40"
+      >
+        Reload
+      </button>
+    </div>
+  </div>
+
+  @if (store.error()) {
+    <p
+      class="m-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700"
+      role="alert"
+    >
+      {{ store.error() }}
+    </p>
+  }
+  @if (store.notice()) {
+    <p
+      class="m-5 rounded-2xl border border-line bg-info-soft p-4 text-sm font-bold text-info"
+      role="status"
+    >
+      {{ store.notice() }}
+    </p>
+  }
+
+  @if (store.rows().length === 0) {
+    <p class="p-8 text-center font-semibold text-muted">
+      @if (store.loading()) {
+        Loading reports…
+      } @else {
+        No reports here.
+      }
+    </p>
+  } @else {
+    <ul class="divide-y divide-line">
+      @for (row of store.rows(); track row.target_type + row.target_id) {
+        <li class="p-5">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-black uppercase tracking-wide text-brand">
+                {{ row.target_type === 'review' ? 'Review' : 'Question' }} ·
+                {{ row.product_name || row.product_id }}
+              </p>
+              @if (row.content_missing) {
+                <p class="mt-1 font-semibold italic text-muted">Already removed.</p>
+              } @else {
+                @if (row.target_type === 'review') {
+                  <p class="mt-1 font-black text-ink">{{ row.rating }}★ {{ row.title }}</p>
+                }
+                <p class="mt-1 break-words text-sm font-semibold text-ink">{{ row.text }}</p>
+                @if (row.answer) {
+                  <p class="mt-2 rounded-2xl bg-info-soft p-3 text-sm text-info">
+                    <span class="font-black">Seller:</span> {{ row.answer }}
+                  </p>
+                }
+                <p class="mt-1 text-xs font-semibold text-muted">By {{ row.author_name }}</p>
+              }
+              <p class="mt-2 text-sm font-bold text-ink">
+                {{ row.report_count }} {{ row.report_count === 1 ? 'report' : 'reports' }}:
+                {{ reasonSummary(row.reasons) }}
+              </p>
+              <p class="text-xs font-semibold text-muted">
+                {{ row.first_reported_at | date: 'medium' }}
+                @if (row.last_reported_at !== row.first_reported_at) {
+                  – {{ row.last_reported_at | date: 'medium' }}
+                }
+              </p>
+              @if (row.notes.length) {
+                <ul class="mt-2 space-y-1" aria-label="Reporter notes">
+                  @for (note of row.notes; track $index) {
+                    <li class="rounded-xl bg-subtle px-3 py-2 text-sm font-semibold text-ink">
+                      “{{ note }}”
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+            @if (store.status() === 'open' && !row.content_missing) {
+              <div class="flex flex-wrap items-end gap-2">
+                <label class="grid gap-1 text-xs font-black text-muted">
+                  Reason
+                  <select
+                    (change)="store.chooseReason(row, asReason(selected($event)))"
+                    class="h-10 rounded-xl border border-line bg-subtle px-3 text-sm font-semibold text-ink"
+                  >
+                    @for (reason of reasons; track reason.value) {
+                      <option
+                        [value]="reason.value"
+                        [selected]="reason.value === store.reasonFor(row)"
+                      >
+                        {{ reason.label }}
+                      </option>
+                    }
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  (click)="store.dismiss(row)"
+                  [disabled]="store.busy() === row.target_id"
+                  class="h-10 rounded-xl border border-line px-4 text-xs font-black text-ink disabled:opacity-40"
+                >
+                  Dismiss
+                </button>
+                <button
+                  type="button"
+                  (click)="store.remove(row)"
+                  [disabled]="store.busy() === row.target_id"
+                  class="h-10 rounded-2xl bg-danger-gradient shadow-danger px-4 text-xs font-black text-white disabled:opacity-60"
+                >
+                  Remove {{ row.target_type }}
+                </button>
+              </div>
+            } @else if (store.status() === 'open') {
+              <button
+                type="button"
+                (click)="store.dismiss(row)"
+                [disabled]="store.busy() === row.target_id"
+                class="h-10 rounded-xl border border-line px-4 text-xs font-black text-ink disabled:opacity-40"
+              >
+                Close reports
+              </button>
+            }
+          </div>
+          @if (row.photos.length && !row.content_missing) {
+            <ul class="mt-3 flex flex-wrap gap-3" aria-label="Review photos">
+              @for (photo of row.photos; track photo.url; let index = $index) {
+                <li class="grid gap-2">
+                  <img
+                    [src]="photoUrl(photo.thumbnail_url || photo.url)"
+                    [alt]="'Review photo ' + (index + 1)"
+                    class="h-24 w-24 rounded-2xl border border-line object-cover"
+                  />
+                  @if (store.status() === 'open') {
+                    <button
+                      type="button"
+                      (click)="store.removePhoto(row, photo.url)"
+                      [disabled]="store.busy() === row.target_id"
+                      class="rounded-xl border border-line px-2 py-1 text-xs font-black text-ink disabled:opacity-40"
+                    >
+                      Remove photo {{ index + 1 }}
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="flex items-center justify-between border-t border-line p-5">
+    <p class="text-sm font-bold text-muted">
+      Page {{ store.meta().page }} of {{ store.meta().total_pages || 1 }} ·
+      {{ store.meta().total }} reported {{ store.meta().total === 1 ? 'item' : 'items' }}
+    </p>
+    <div class="flex gap-2">
+      <button
+        type="button"
+        (click)="store.load(store.meta().page - 1)"
+        [disabled]="store.meta().page <= 1 || store.loading()"
+        class="rounded-xl border border-line px-4 py-2 text-xs font-black text-ink disabled:opacity-40"
+      >
+        Previous
+      </button>
+      <button
+        type="button"
+        (click)="store.load(store.meta().page + 1)"
+        [disabled]="store.meta().page >= store.meta().total_pages || store.loading()"
+        class="rounded-xl border border-line px-4 py-2 text-xs font-black text-ink disabled:opacity-40"
+      >
+        Next
+      </button>
+    </div>
+  </div>
+</article>

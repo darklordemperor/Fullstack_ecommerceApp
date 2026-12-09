@@ -57,6 +57,7 @@ describe('AdminDashboardComponent', () => {
     expect(fixture.nativeElement.querySelector('app-admin-support-panel')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('app-admin-refunds-panel')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('app-admin-payouts-panel')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('app-admin-reports-panel')).toBeTruthy();
     expect(fixture.nativeElement.textContent).toContain('Limited keyboard');
     expect(fixture.nativeElement.textContent).toContain('10m');
   });
@@ -117,7 +118,7 @@ describe('AdminDashboardComponent', () => {
       (button) => (button as HTMLButtonElement).textContent?.trim() === 'Remove',
     ) as HTMLButtonElement;
     remove.click();
-    expect(deleted).toHaveBeenCalledWith('q1');
+    expect(deleted).toHaveBeenCalledWith('q1', 'other');
   });
 
   it('lists and cancels flash sales from the operations tab', () => {
@@ -243,6 +244,7 @@ function emptyDashboardApi(): Partial<AdminApiService> {
         meta: { ...meta, total: 1, total_pages: 1 },
       }),
     deleteQuestion: () => of({ data: null }),
+    reports: () => of({ items: [], meta }),
     flashSales: () =>
       of({
         items: [

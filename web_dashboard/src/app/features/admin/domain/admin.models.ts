@@ -390,3 +390,45 @@ export interface AdminSalesReportModel {
     readonly net_satang: number;
   };
 }
+
+/** What users can report. Reporting a question covers its seller answer. */
+export type ContentReportTarget = 'review' | 'question';
+
+/** Why something was reported, and why an admin removed it. */
+export type ContentReportReason = 'spam' | 'offensive' | 'off_topic' | 'personal_info' | 'other';
+
+/** Where an item's reports stand. */
+export type ContentReportStatus = 'open' | 'dismissed' | 'actioned';
+
+/** A review photo and its list-size thumbnail. */
+export interface ReviewPhotoModel {
+  readonly url: string;
+  readonly thumbnail_url: string;
+}
+
+/** One reported review or question with what reporters said about it. */
+export interface ReportedContentModel {
+  readonly target_type: ContentReportTarget;
+  readonly target_id: string;
+  readonly product_id: string;
+  readonly product_name: string;
+  /** The item was removed some other way; its text is empty. */
+  readonly content_missing: boolean;
+  readonly author_name: string;
+  /** Review title and rating. */
+  readonly title?: string;
+  readonly rating?: number;
+  /** Review body or question. */
+  readonly text: string;
+  /** The seller's answer to a question. */
+  readonly answer?: string;
+  readonly photos: readonly ReviewPhotoModel[];
+  readonly status: ContentReportStatus;
+  readonly report_count: number;
+  /** Reports per reason. */
+  readonly reasons: Partial<Record<ContentReportReason, number>>;
+  /** Latest non-empty notes, newest first (at most 3). */
+  readonly notes: readonly string[];
+  readonly first_reported_at: string;
+  readonly last_reported_at: string;
+}

@@ -7,6 +7,7 @@ import { apiErrorMessage } from '../../../core/http/api-error-message';
 import type { UserModel } from '../../../shared/domain/user.model';
 import { AdminApiService } from '../data-access/admin-api.service';
 import type {
+  ContentReportReason,
   AdminAuditLogModel,
   AdminOperationsSummary,
   AdminOrderModel,
@@ -428,13 +429,14 @@ export class AdminDashboardStore {
       });
   }
 
-  deleteQuestion(question: AdminProductQuestionModel): void {
+  /** Removes a question; the asker is told the reason. */
+  deleteQuestion(question: AdminProductQuestionModel, reason: ContentReportReason = 'other'): void {
     const confirmed = window.confirm(`Remove the question "${question.question}"?`);
     if (!confirmed) return;
 
     this.actionLoading.set(question.id);
     this.api
-      .deleteQuestion(question.id)
+      .deleteQuestion(question.id, reason)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {

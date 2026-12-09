@@ -121,3 +121,21 @@ test('admin reads sales for Bangkok days, switches range and exports CSV', async
   );
   expect(overflow).toBe(false);
 });
+
+test('admin removes a reported review with the reported reason', async ({ page }) => {
+  const api = await installApi(page);
+  await page.goto('/');
+  await page.getByLabel('Email', { exact: true }).fill(admin.email);
+  await page.getByLabel('Password', { exact: true }).fill('abc12345');
+  await page.getByRole('button', { name: 'Sign in to dashboard' }).click();
+  await page.getByRole('button', { name: 'Operations' }).first().click();
+
+  const panel = page.getByRole('article', { name: 'Reported content' });
+  await expect(panel.getByText('2 reports: 2 × Personal information')).toBeVisible();
+  await expect(panel.getByRole('combobox', { name: 'Reason' })).toHaveValue('personal_info');
+  page.once('dialog', (dialog) => dialog.accept());
+  await panel.getByRole('button', { name: 'Remove review' }).click();
+  await expect(panel.getByText('The review was removed and its author notified.')).toBeVisible();
+  await expect(panel.getByText('No reports here.')).toBeVisible();
+  expect(api.moderationRequests()).toEqual(['DELETE /admin/reviews/review-1?reason=personal_info']);
+});

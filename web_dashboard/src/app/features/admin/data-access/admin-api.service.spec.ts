@@ -227,7 +227,51 @@ describe('AdminApiService', () => {
     api.deleteQuestion('q1').subscribe();
     const removed = http.expectOne((request) => request.url.endsWith('/admin/questions/q1'));
     expect(removed.request.method).toBe('DELETE');
+    expect(removed.request.params.get('reason')).toBe('other');
     removed.flush({ data: null });
+
+    api.deleteQuestion('q2', 'spam').subscribe();
+    const spam = http.expectOne((request) => request.url.endsWith('/admin/questions/q2'));
+    expect(spam.request.params.get('reason')).toBe('spam');
+    spam.flush({ data: null });
+  });
+
+  it('pages the report queue and moderates reported content', () => {
+    const meta = { page: 2, limit: 50, total: 51, total_pages: 2 };
+    let page: unknown;
+    api.reports(2, 'dismissed', 'review').subscribe((value) => (page = value));
+    const list = http.expectOne((request) => request.url.endsWith('/admin/reports'));
+    expect(list.request.params.get('page')).toBe('2');
+    expect(list.request.params.get('status')).toBe('dismissed');
+    expect(list.request.params.get('type')).toBe('review');
+    list.flush({ data: [{ target_id: 'r1' }], meta });
+    expect(page).toEqual({ items: [{ target_id: 'r1' }], meta });
+
+    api.reports().subscribe();
+    const all = http.expectOne((request) => request.url.endsWith('/admin/reports'));
+    expect(all.request.params.get('status')).toBe('open');
+    expect(all.request.params.has('type')).toBe(false);
+    all.flush({ data: [], meta });
+
+    api.dismissReports('question', 'q1').subscribe();
+    const dismiss = http.expectOne((request) =>
+      request.url.endsWith('/admin/reports/question/q1/dismiss'),
+    );
+    expect(dismiss.request.method).toBe('POST');
+    dismiss.flush({ data: null });
+
+    api.deleteReview('r1', 'offensive').subscribe();
+    const review = http.expectOne((request) => request.url.endsWith('/admin/reviews/r1'));
+    expect(review.request.method).toBe('DELETE');
+    expect(review.request.params.get('reason')).toBe('offensive');
+    review.flush({ data: null });
+
+    api.deleteReviewPhoto('r1', 'https://cdn/a.jpg', 'personal_info').subscribe();
+    const photo = http.expectOne((request) => request.url.endsWith('/admin/reviews/r1/photos'));
+    expect(photo.request.method).toBe('DELETE');
+    expect(photo.request.params.get('url')).toBe('https://cdn/a.jpg');
+    expect(photo.request.params.get('reason')).toBe('personal_info');
+    photo.flush({ data: null });
   });
 
   it('lists flash sales by status and cancels one', () => {

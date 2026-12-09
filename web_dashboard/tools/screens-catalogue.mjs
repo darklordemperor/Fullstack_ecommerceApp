@@ -143,7 +143,7 @@ export const SCREENS = [
     actions: [{ scroll: 900 }] },
 
   // Flutter, admin.
-  ...['Users', 'Products', 'Orders', 'Support', 'Refunds', 'Questions', 'Flash sales'].map((tab, index) => ({
+  ...['Users', 'Products', 'Orders', 'Support', 'Refunds', 'Questions', 'Flash sales', 'Reports'].map((tab, index) => ({
     id: `f9${index}-admin-${tab.toLowerCase().replace(' ', '-')}`, app: 'flutter', as: 'admin', section: ADMIN, title: `Admin — ${tab}`, route: '/admin',
     path: () => '/admin', actions: [{ tab }],
   })),
@@ -152,7 +152,7 @@ export const SCREENS = [
   { id: 'n01-login', app: 'dashboard', as: 'guest', section: DASHBOARD_SIGN_IN, title: 'Dashboard sign-in' },
   ...['Users', 'Products', 'Orders', 'Operations'].map((tab, index) => ({
     id: `n1${index}-admin-${tab.toLowerCase()}`, app: 'dashboard', as: 'admin', section: DASHBOARD_ADMIN,
-    title: tab === 'Operations' ? 'Admin — Operations (monitoring, coupons, support, refunds, questions)' : `Admin — ${tab}`,
+    title: tab === 'Operations' ? 'Admin — Operations (monitoring, coupons, reported content, support, refunds, questions)' : `Admin — ${tab}`,
     actions: [{ section: tab }],
   })),
   { id: 'n14-admin-sales', app: 'dashboard', as: 'admin', section: DASHBOARD_ADMIN,

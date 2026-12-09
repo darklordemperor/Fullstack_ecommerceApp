@@ -11,6 +11,9 @@ import type {
   AdminOperationsSummary,
   AdminProductQuestionModel,
   AdminSalesReportModel,
+  ContentReportReason,
+  ContentReportStatus,
+  ContentReportTarget,
   AdminFlashSaleFilter,
   AdminFlashSaleModel,
   AdminOrderModel,
@@ -23,6 +26,7 @@ import type {
   PageMeta,
   PagedData,
   ProductModel,
+  ReportedContentModel,
   RecordPayoutDraft,
   RefundRequestModel,
   SellerPayoutAccountModel,
@@ -140,9 +144,53 @@ export class AdminApiService {
       .pipe(map(pagedList));
   }
 
-  /** Removes a question; the server records it in the audit log. */
-  deleteQuestion(questionId: string): Observable<unknown> {
-    return this.http.delete(`${this.baseUrl}/admin/questions/${questionId}`);
+  /**
+   * Removes a question; the server records it in the audit log, closes its
+   * reports and tells the asker the reason.
+   */
+  deleteQuestion(questionId: string, reason: ContentReportReason = 'other'): Observable<unknown> {
+    return this.http.delete(`${this.baseUrl}/admin/questions/${questionId}`, {
+      params: new HttpParams().set('reason', reason),
+    });
+  }
+
+  /** One page of reported reviews and questions with the given status. */
+  reports(
+    page = 1,
+    status: ContentReportStatus = 'open',
+    type: ContentReportTarget | '' = '',
+  ): Observable<PagedData<ReportedContentModel>> {
+    let params = new HttpParams()
+      .set('page', page)
+      .set('limit', ADMIN_LIST_PAGE_SIZE)
+      .set('status', status);
+    if (type) params = params.set('type', type);
+    return this.http
+      .get<ListEnvelope<ReportedContentModel>>(`${this.baseUrl}/admin/reports`, { params })
+      .pipe(map(pagedList));
+  }
+
+  /** Closes an item's open reports and keeps the item (audited). */
+  dismissReports(type: ContentReportTarget, targetId: string): Observable<unknown> {
+    return this.http.post(`${this.baseUrl}/admin/reports/${type}/${targetId}/dismiss`, {});
+  }
+
+  /** Removes a review (audited); its author is told the reason. */
+  deleteReview(reviewId: string, reason: ContentReportReason): Observable<unknown> {
+    return this.http.delete(`${this.baseUrl}/admin/reviews/${reviewId}`, {
+      params: new HttpParams().set('reason', reason),
+    });
+  }
+
+  /** Removes one photo from a review (audited). */
+  deleteReviewPhoto(
+    reviewId: string,
+    url: string,
+    reason: ContentReportReason,
+  ): Observable<unknown> {
+    return this.http.delete(`${this.baseUrl}/admin/reviews/${reviewId}/photos`, {
+      params: new HttpParams().set('url', url).set('reason', reason),
+    });
   }
 
   /** One page of flash sales with the given status (`all` for every sale). */
