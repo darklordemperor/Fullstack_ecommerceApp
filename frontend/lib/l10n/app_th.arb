@@ -630,5 +630,7 @@
   "reviewRemovePhoto": "ลบรูป",
   "reviewPhotoUploading": "กำลังอัปโหลดรูป…",
   "reviewPhotoLabel": "รูปรีวิว {index} จาก {count}",
-  "invalidReviewPhoto": "แนบรูปเหล่านี้ไม่ได้ กรุณาลบแล้วอัปโหลดใหม่"
+  "invalidReviewPhoto": "แนบรูปเหล่านี้ไม่ได้ กรุณาลบแล้วอัปโหลดใหม่",
+  "pushCategoryWishlistDealsTitle": "ดีลสินค้าในรายการโปรด",
+  "pushCategoryWishlistDealsBody": "ราคาลดตั้งแต่ 5% ขึ้นไป และแฟลชเซลของสินค้าในรายการโปรดของคุณ"
 }

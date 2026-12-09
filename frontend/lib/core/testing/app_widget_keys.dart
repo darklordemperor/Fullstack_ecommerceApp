@@ -86,6 +86,7 @@ abstract final class AppWidgetKeys {
   static const pushPrefStockAlertsSwitch = ValueKey<String>('push-pref-stock-alerts-switch');
   static const pushPrefQuestionsSwitch = ValueKey<String>('push-pref-questions-switch');
   static const pushPrefShopsSwitch = ValueKey<String>('push-pref-shops-switch');
+  static const pushPrefWishlistDealsSwitch = ValueKey<String>('push-pref-wishlist-deals-switch');
   static const flashSaleBanner = ValueKey<String>('flash-sale-banner');
   static const flashSaleRail = ValueKey<String>('flash-sale-rail');
   static const sellerNewFlashSaleButton = ValueKey<String>('seller-new-flash-sale');

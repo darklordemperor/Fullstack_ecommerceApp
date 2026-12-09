@@ -13,7 +13,10 @@ enum PushCategory {
   questions('questions'),
 
   /// New products, vouchers and rewards from followed shops.
-  shops('shops');
+  shops('shops'),
+
+  /// Price cuts and flash sales on wishlisted products.
+  wishlistDeals('wishlist_deals');
 
   const PushCategory(this.wireName);
 
@@ -31,6 +34,7 @@ class PushPreferences {
     this.stockAlerts = true,
     this.questions = true,
     this.shops = true,
+    this.wishlistDeals = true,
   });
 
   factory PushPreferences.fromJson(Map<String, dynamic> json) => PushPreferences(
@@ -38,18 +42,21 @@ class PushPreferences {
         stockAlerts: json[PushCategory.stockAlerts.wireName] as bool? ?? true,
         questions: json[PushCategory.questions.wireName] as bool? ?? true,
         shops: json[PushCategory.shops.wireName] as bool? ?? true,
+        wishlistDeals: json[PushCategory.wishlistDeals.wireName] as bool? ?? true,
       );
 
   final bool orders;
   final bool stockAlerts;
   final bool questions;
   final bool shops;
+  final bool wishlistDeals;
 
   bool allows(PushCategory category) => switch (category) {
         PushCategory.orders => orders,
         PushCategory.stockAlerts => stockAlerts,
         PushCategory.questions => questions,
         PushCategory.shops => shops,
+        PushCategory.wishlistDeals => wishlistDeals,
       };
 
   /// These preferences with [category] turned on or off.
@@ -58,6 +65,7 @@ class PushPreferences {
         stockAlerts: category == PushCategory.stockAlerts ? enabled : stockAlerts,
         questions: category == PushCategory.questions ? enabled : questions,
         shops: category == PushCategory.shops ? enabled : shops,
+        wishlistDeals: category == PushCategory.wishlistDeals ? enabled : wishlistDeals,
       );
 
   Map<String, Object> toJson() => {
@@ -70,8 +78,9 @@ class PushPreferences {
       other.orders == orders &&
       other.stockAlerts == stockAlerts &&
       other.questions == questions &&
-      other.shops == shops;
+      other.shops == shops &&
+      other.wishlistDeals == wishlistDeals;
 
   @override
-  int get hashCode => Object.hash(orders, stockAlerts, questions, shops);
+  int get hashCode => Object.hash(orders, stockAlerts, questions, shops, wishlistDeals);
 }

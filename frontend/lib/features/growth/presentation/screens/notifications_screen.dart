@@ -232,6 +232,8 @@ class NotificationTile extends StatelessWidget {
   IconData _iconFor(String type) => switch (type) {
         'payment' => Icons.payments_outlined,
         'shipment' => Icons.local_shipping_outlined,
+        'price_drop' => Icons.trending_down_rounded,
+        'wishlist_flash_sale' => Icons.bolt_outlined,
         _ => Icons.notifications_outlined,
       };
 }

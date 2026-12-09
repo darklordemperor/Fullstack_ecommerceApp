@@ -44,6 +44,8 @@ void main() {
     expect(notification('product', {'product_id': 'p1'}).productIdToOpen, isNull);
     expect(notification('question_answered', {'product_id': 'p2'}).productIdToOpen, 'p2');
     expect(notification('product_question', {'product_id': 'p3'}).productIdToOpen, 'p3');
+    expect(notification('price_drop', {'product_id': 'p4'}).productIdToOpen, 'p4');
+    expect(notification('wishlist_flash_sale', {'product_id': 'p5'}).productIdToOpen, 'p5');
   });
 
   test('coupon quote is stored only after repository validation', () async {

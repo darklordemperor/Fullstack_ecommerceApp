@@ -3878,6 +3878,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These photos can\'t be attached. Remove them and upload again.'**
   String get invalidReviewPhoto;
+
+  /// No description provided for @pushCategoryWishlistDealsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wishlist deals'**
+  String get pushCategoryWishlistDealsTitle;
+
+  /// No description provided for @pushCategoryWishlistDealsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Price drops of 5% or more and flash sales on products in your wishlist.'**
+  String get pushCategoryWishlistDealsBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

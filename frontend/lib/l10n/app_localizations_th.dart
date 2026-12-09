@@ -2143,4 +2143,11 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get invalidReviewPhoto => 'แนบรูปเหล่านี้ไม่ได้ กรุณาลบแล้วอัปโหลดใหม่';
+
+  @override
+  String get pushCategoryWishlistDealsTitle => 'ดีลสินค้าในรายการโปรด';
+
+  @override
+  String get pushCategoryWishlistDealsBody =>
+      'ราคาลดตั้งแต่ 5% ขึ้นไป และแฟลชเซลของสินค้าในรายการโปรดของคุณ';
 }

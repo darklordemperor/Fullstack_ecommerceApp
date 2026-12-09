@@ -109,6 +109,7 @@ void main() {
     expect(defaults.allows(PushCategory.stockAlerts), isTrue);
     expect(defaults.allows(PushCategory.questions), isTrue);
     expect(defaults.allows(PushCategory.shops), isTrue);
+    expect(defaults.allows(PushCategory.wishlistDeals), isTrue);
 
     final updated = defaults.withCategory(PushCategory.stockAlerts, enabled: false);
     expect(updated.stockAlerts, isFalse);
@@ -116,6 +117,14 @@ void main() {
     expect(
       PushPreferences.fromJson(updated.toJson()),
       equals(updated),
+    );
+    final noDeals = defaults.withCategory(PushCategory.wishlistDeals, enabled: false);
+    expect(noDeals.toJson()['wishlist_deals'], isFalse);
+    expect(noDeals, isNot(equals(defaults)));
+    // An API without the field (older backend) keeps the switch on.
+    expect(
+      PushPreferences.fromJson(const {'orders': true, 'stock_alerts': true}).wishlistDeals,
+      isTrue,
     );
   });
 
@@ -162,7 +171,10 @@ void main() {
     expect(gateway.permissionCalls, 1);
     expect(repo.registeredTokens, ['fcm:device:1']);
     expect(container.read(pushLifecycleProvider).registeredToken, 'fcm:device:1');
-    expect(container.read(pushLifecycleProvider).pendingTarget, equals(const OrderPushTarget('ord-9')));
+    expect(
+      container.read(pushLifecycleProvider).pendingTarget,
+      equals(const OrderPushTarget('ord-9')),
+    );
 
     gateway.tokenController.add('fcm:device:2');
     gateway.foregroundController.add(
@@ -254,6 +266,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.savedPreferences.single.stockAlerts, isFalse);
     expect(find.text('Notification preferences saved.'), findsOneWidget);
+
+    // Wishlist deals have their own switch (the snackbar would cover it).
+    ScaffoldMessenger.of(tester.element(find.byKey(AppWidgetKeys.pushPreferencesCard)))
+        .hideCurrentSnackBar();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(AppWidgetKeys.pushPrefWishlistDealsSwitch));
+    await tester.tap(find.byKey(AppWidgetKeys.pushPrefWishlistDealsSwitch));
+    await tester.pumpAndSettle();
+    expect(repo.savedPreferences.last.wishlistDeals, isFalse);
+    expect(repo.savedPreferences.last.stockAlerts, isFalse);
   });
 
   testWidgets('PushPreferencesCard fits at 320px Thai 200% text scale without overflow',
@@ -297,5 +319,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(AppWidgetKeys.pushPreferencesCard), findsOneWidget);
+    await tester.ensureVisible(find.byKey(AppWidgetKeys.pushPrefWishlistDealsSwitch));
+    await tester.pumpAndSettle();
+    expect(find.text('ดีลสินค้าในรายการโปรด'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

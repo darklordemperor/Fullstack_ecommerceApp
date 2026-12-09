@@ -817,5 +817,7 @@
   "reviewPhotoUploading": "Uploading photo…",
   "reviewPhotoLabel": "Review photo {index} of {count}",
   "@reviewPhotoLabel": {"description":"Accessibility label and viewer counter for a review photo.","placeholders":{"index":{"type":"int"},"count":{"type":"int"}}},
-  "invalidReviewPhoto": "These photos can't be attached. Remove them and upload again."
+  "invalidReviewPhoto": "These photos can't be attached. Remove them and upload again.",
+  "pushCategoryWishlistDealsTitle": "Wishlist deals",
+  "pushCategoryWishlistDealsBody": "Price drops of 5% or more and flash sales on products in your wishlist."
 }

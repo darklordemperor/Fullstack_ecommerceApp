@@ -95,11 +95,20 @@ class PushPreferencesCard extends ConsumerWidget {
                       key: AppWidgetKeys.pushPrefShopsSwitch,
                       contentPadding: EdgeInsets.zero,
                       value: value.shops,
-                      onChanged: saving
-                          ? null
-                          : (enabled) => toggle(PushCategory.shops, enabled: enabled),
+                      onChanged:
+                          saving ? null : (enabled) => toggle(PushCategory.shops, enabled: enabled),
                       title: Text(l10n.pushCategoryShopsTitle),
                       subtitle: Text(l10n.pushCategoryShopsBody),
+                    ),
+                    SwitchListTile(
+                      key: AppWidgetKeys.pushPrefWishlistDealsSwitch,
+                      contentPadding: EdgeInsets.zero,
+                      value: value.wishlistDeals,
+                      onChanged: saving
+                          ? null
+                          : (enabled) => toggle(PushCategory.wishlistDeals, enabled: enabled),
+                      title: Text(l10n.pushCategoryWishlistDealsTitle),
+                      subtitle: Text(l10n.pushCategoryWishlistDealsBody),
                     ),
                   ],
                 ),

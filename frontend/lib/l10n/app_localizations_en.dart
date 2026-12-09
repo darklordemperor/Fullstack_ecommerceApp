@@ -2228,4 +2228,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidReviewPhoto => 'These photos can\'t be attached. Remove them and upload again.';
+
+  @override
+  String get pushCategoryWishlistDealsTitle => 'Wishlist deals';
+
+  @override
+  String get pushCategoryWishlistDealsBody =>
+      'Price drops of 5% or more and flash sales on products in your wishlist.';
 }
