@@ -117,6 +117,16 @@ type erasureFake struct {
 	userID       model.ID
 	passwordHash string
 	inTx         bool
+	photos       []string
+	inUse        map[string]bool
+}
+
+func (e *erasureFake) ReviewPhotoURLs(context.Context, model.ID) ([]string, error) {
+	return e.photos, nil
+}
+
+func (e *erasureFake) ReviewPhotosInUse(context.Context, []string) (map[string]bool, error) {
+	return e.inUse, nil
 }
 
 func (e *erasureFake) EraseAccount(ctx context.Context, userID model.ID, _ time.Time, hash string) error {

@@ -53,6 +53,12 @@ type AccountErasureRepository interface {
 	// notifications (keeping wishlist and follower counters consistent), and
 	// anonymizes the customer on retained orders and reviews.
 	EraseAccount(ctx context.Context, userID model.ID, at time.Time, unusablePasswordHash string) error
+	// ReviewPhotoURLs lists the photos on the user's reviews, read before
+	// erasure (which removes them) so their files can be deleted after it.
+	ReviewPhotoURLs(ctx context.Context, userID model.ID) ([]string, error)
+	// ReviewPhotosInUse reports which of urls another review still shows:
+	// keys are content hashes, so two reviews can share one file.
+	ReviewPhotosInUse(ctx context.Context, urls []string) (map[string]bool, error)
 }
 
 // ConsentRepository records consents embedded in the user record.
@@ -367,6 +373,8 @@ type ReceiptRenderer interface {
 // paths; PublicURL turns a key into the reference clients render.
 type ImageStore interface {
 	Put(ctx context.Context, key, contentType string, data []byte) error
+	// Delete removes a stored file; a missing file is not an error.
+	Delete(ctx context.Context, key string) error
 	PublicURL(key string) string
 }
 

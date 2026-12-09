@@ -98,3 +98,11 @@ func (s *S3ImageStore) Get(ctx context.Context, key string) ([]byte, string, err
 	}
 	return buf.Bytes(), info.ContentType, nil
 }
+
+// Delete removes the object; S3 treats a missing key as success.
+func (s *S3ImageStore) Delete(ctx context.Context, key string) error {
+	if err := s.client.RemoveObject(ctx, s.bucket, key, minio.RemoveObjectOptions{}); err != nil {
+		return fmt.Errorf("delete s3 object %s: %w", key, err)
+	}
+	return nil
+}

@@ -6,6 +6,7 @@ import "strings"
 const (
 	ImagePurposeProduct = "product"
 	ImagePurposeProfile = "profile"
+	ImagePurposeReview  = "review"
 )
 
 // MaxImageUploadBytes bounds one uploaded file before decoding.
@@ -30,6 +31,12 @@ type UploadedImage struct {
 	ThumbnailURL string `json:"thumbnail_url"`
 	Width        int    `json:"width"`
 	Height       int    `json:"height"`
+}
+
+// ThumbnailURLFor returns the thumbnail stored beside an uploaded image:
+// the same URL with "-thumb" before ".jpg".
+func ThumbnailURLFor(url string) string {
+	return strings.TrimSuffix(url, ".jpg") + "-thumb.jpg"
 }
 
 // IsInlineImage reports a legacy base64 data URL stored inside a document.

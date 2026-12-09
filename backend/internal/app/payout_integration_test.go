@@ -187,6 +187,12 @@ func TestSellerPayoutsHoldSalesUntilTheHoldEnds(t *testing.T) {
 func deliveredOrder(t *testing.T, server *integrationServer, seller, customer sessionData, key string, price float64) model.ID {
 	t.Helper()
 	product := createProduct(t, server, seller.Token, validProduct("Payout "+key, price))
+	return deliverProduct(t, server, seller, customer, product, key)
+}
+
+// deliverProduct has customer buy one product and seller deliver it.
+func deliverProduct(t *testing.T, server *integrationServer, seller, customer sessionData, product model.Product, key string) model.ID {
+	t.Helper()
 	requireSuccess(t, server.request(t, http.MethodPost, "/api/v1/cart/add", customer.Token, "",
 		map[string]any{"product_id": product.ID.Hex(), "quantity": 1}), http.StatusOK)
 	response := server.request(t, http.MethodPost, "/api/v1/cart/checkout", customer.Token,

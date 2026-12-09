@@ -102,6 +102,7 @@ var (
 
 	// Growth
 	ErrReviewNotVerified         = errors.New("only customers with a delivered purchase can review this product")
+	ErrInvalidReviewPhoto        = errors.New("attach at most 3 photos uploaded for this review")
 	ErrCouponInvalid             = errors.New("coupon is invalid or unavailable")
 	ErrCouponUsed                = errors.New("coupon usage limit has been reached")
 	ErrInvalidSellerProfile      = errors.New("seller profile data is invalid")

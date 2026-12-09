@@ -71,12 +71,10 @@ func TestDemoCatalogSeedBuildsTheStoreOnce(t *testing.T) {
 	reviewsResponse := server.request(t, http.MethodGet,
 		"/api/v1/products/"+byName["Wireless Noise-Cancelling Headphones"].ID.Hex()+"/reviews", "", "", nil)
 	requireSuccess(t, reviewsResponse, http.StatusOK)
-	var reviews struct {
-		Items []json.RawMessage `json:"items"`
-	}
+	var reviews model.ReviewPage
 	decodeJSON(t, reviewsResponse.Data, &reviews)
-	if len(reviews.Items) != 1 {
-		t.Fatalf("headphones have %d reviews, want 1", len(reviews.Items))
+	if len(reviews.Items) != 1 || len(reviews.Items[0].Photos) != 1 {
+		t.Fatalf("headphones want 1 review with 1 photo, got %+v", reviews.Items)
 	}
 	for _, path := range []string{"/api/v1/refund-requests", "/api/v1/support/tickets", "/api/v1/wishlist"} {
 		response := server.request(t, http.MethodGet, path, customer.Token, "", nil)

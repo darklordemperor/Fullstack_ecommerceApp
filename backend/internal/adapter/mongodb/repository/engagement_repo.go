@@ -161,6 +161,7 @@ func (r *EngagementRepository) UpsertReview(ctx context.Context, review *model.R
 			"$set": bson.M{
 				"customer_name": review.CustomerName,
 				"rating":        review.Rating, "title": review.Title, "body": review.Body,
+				"photos":            reviewPhotos(review.Photos),
 				"verified_purchase": true, "updated_at": now,
 			},
 			"$setOnInsert": bson.M{
@@ -248,4 +249,12 @@ func (r *EngagementRepository) ReviewSummary(
 		return model.ReviewSummary{}, nil
 	}
 	return summaries[0], nil
+}
+
+// reviewPhotos stores an empty list rather than null.
+func reviewPhotos(photos []model.ReviewPhoto) []model.ReviewPhoto {
+	if photos == nil {
+		return []model.ReviewPhoto{}
+	}
+	return photos
 }

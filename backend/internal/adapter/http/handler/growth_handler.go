@@ -152,6 +152,27 @@ func (h *EngagementHandler) Review(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "review saved"})
 }
 
+// UploadReviewPhoto stores a photo the caller can then attach to their
+// review of the product.
+func (h *EngagementHandler) UploadReviewPhoto(c *gin.Context) {
+	productID, ok := pathObjectID(c, "id")
+	if !ok {
+		return
+	}
+	data, ok := readImageUpload(c)
+	if !ok {
+		return
+	}
+	uploaded, err := h.engagement.UploadReviewPhoto(
+		c.Request.Context(), c.MustGet("user_id").(model.ID), productID, data,
+	)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusCreated, gin.H{"data": uploaded, "message": "review photo uploaded"})
+}
+
 type CouponHandler struct {
 	coupons *usecase.CouponUsecase
 }

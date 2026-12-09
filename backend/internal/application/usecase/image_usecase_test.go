@@ -23,8 +23,9 @@ func (imageProcessorFake) Normalize(data []byte) (*model.ProcessedImage, error) 
 }
 
 type imageStoreFake struct {
-	files map[string][]byte
-	err   error
+	files   map[string][]byte
+	deleted []string
+	err     error
 }
 
 func (f *imageStoreFake) Put(_ context.Context, key, contentType string, data []byte) error {
@@ -38,6 +39,12 @@ func (f *imageStoreFake) Put(_ context.Context, key, contentType string, data []
 		f.files = map[string][]byte{}
 	}
 	f.files[key] = data
+	return nil
+}
+
+func (f *imageStoreFake) Delete(_ context.Context, key string) error {
+	f.deleted = append(f.deleted, key)
+	delete(f.files, key)
 	return nil
 }
 

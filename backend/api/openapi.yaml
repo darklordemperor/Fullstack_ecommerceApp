@@ -716,7 +716,48 @@ paths:
             schema: { $ref: "#/components/schemas/ReviewRequest" }
       responses:
         "200": { description: Review saved and product rating recalculated }
+        "400":
+          description: >-
+            Invalid review; code `invalid_review_photo` when photos are not
+            this API's review uploads, repeat, or number more than 3.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
         "403": { $ref: "#/components/responses/Error" }
+
+  /products/{id}/reviews/photos:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: uploadReviewPhoto
+      tags: [engagement]
+      summary: Upload a photo for the customer's review of this product
+      description: >-
+        Requires a delivered purchase containing this product (403
+        otherwise), so uploads cannot be used as general image hosting. The
+        photo is re-encoded as JPEG without metadata. Attach the returned
+        url through the review's photos list; account erasure removes the
+        photos from the reviews and deletes their files.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/ImageUploadRequest" }
+      responses:
+        "201":
+          description: Stored
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/UploadedImage" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "413":
+          description: The file exceeds 10 MB or 40 megapixels; code `image_too_large`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
 
   /products/{id}/review-eligibility:
     parameters:
@@ -2845,11 +2886,12 @@ components:
       properties:
         format_version:
           type: integer
-          enum: [4]
+          enum: [6]
           description: >-
-            2 added restock_alerts, 3 added product_questions, and 4 added
-            push_devices and push_preferences; saved exports with an older
-            version lack those fields.
+            2 added restock_alerts, 3 added product_questions, 4 added
+            push_devices and push_preferences, 5 added payout_account and 6
+            added photos to each review; saved exports with an older version
+            lack those fields.
         product_questions: { type: array, items: { $ref: "#/components/schemas/ProductQuestion" } }
         push_devices: { type: array, items: { $ref: "#/components/schemas/PushDevice" } }
         push_preferences: { $ref: "#/components/schemas/NotificationPreferences" }
@@ -3871,8 +3913,20 @@ components:
         title: { type: string, maxLength: 120 }
         body: { type: string, maxLength: 2000 }
         verified_purchase: { type: boolean }
+        photos:
+          type: array
+          maxItems: 3
+          description: Always present; empty when there are none or after account erasure.
+          items: { $ref: "#/components/schemas/ReviewPhoto" }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
+
+    ReviewPhoto:
+      type: object
+      required: [url, thumbnail_url]
+      properties:
+        url: { type: string }
+        thumbnail_url: { type: string }
 
     ReviewRequest:
       type: object
@@ -3881,6 +3935,13 @@ components:
         rating: { type: integer, minimum: 1, maximum: 5 }
         title: { type: string, maxLength: 120 }
         body: { type: string, maxLength: 2000 }
+        photos:
+          type: array
+          maxItems: 3
+          description: >-
+            URLs returned by the review photo upload. Saving replaces the
+            review's photos with this list; omit or send [] for none.
+          items: { type: string }
 
     ReviewEligibility:
       type: object

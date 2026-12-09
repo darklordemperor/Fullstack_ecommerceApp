@@ -274,7 +274,16 @@ func (s demoCatalogSeeder) seed(ctx context.Context) error {
 		{"Doi Chang Coffee Beans 500g", model.ReviewRequest{
 			Rating: 4, Title: "Smooth roast", Body: "Fresh beans and a smooth cup. One bag arrived slightly crushed."}},
 	} {
-		if err := s.engagement.Review(ctx, customer.ID, products[review.product].ID, review.request); err != nil {
+		productID := products[review.product].ID
+		if review.product == "Wireless Noise-Cancelling Headphones" {
+			// One review shows a customer photo, so screens cover review photos.
+			url, err := s.reviewPhoto(ctx, customer.ID, productID)
+			if err != nil {
+				return err
+			}
+			review.request.Photos = []string{url}
+		}
+		if err := s.engagement.Review(ctx, customer.ID, productID, review.request); err != nil {
 			return fmt.Errorf("demo catalog: review %s: %w", review.product, err)
 		}
 	}
@@ -343,6 +352,22 @@ func (s demoCatalogSeeder) demoUser(ctx context.Context, email string) (*model.U
 		return nil, fmt.Errorf("demo catalog: demo user %s is missing", email)
 	}
 	return user, nil
+}
+
+// reviewPhoto uploads a rendered customer photo through the review photo
+// use case, which checks the delivered purchase like a real upload.
+func (s demoCatalogSeeder) reviewPhoto(ctx context.Context, customerID, productID model.ID) (string, error) {
+	photo, err := demoProductPhoto(demoProduct{
+		from: color.RGBA{R: 38, G: 70, B: 83, A: 255}, to: color.RGBA{R: 233, G: 196, B: 106, A: 255},
+	})
+	if err != nil {
+		return "", fmt.Errorf("demo catalog: render review photo: %w", err)
+	}
+	uploaded, err := s.engagement.UploadReviewPhoto(ctx, customerID, productID, photo)
+	if err != nil {
+		return "", fmt.Errorf("demo catalog: upload review photo: %w", err)
+	}
+	return uploaded.URL, nil
 }
 
 func (s demoCatalogSeeder) createProduct(

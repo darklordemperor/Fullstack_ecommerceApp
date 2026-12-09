@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"regexp"
 	"strings"
 
 	"ecommerce/backend/internal/domain"
@@ -45,7 +46,8 @@ func (u *ImageUsecase) WithLegacyImages(legacy domain.LegacyImageRepository) *Im
 // its references. Keys are content hashes, so the same picture uploaded twice
 // shares one file.
 func (u *ImageUsecase) Upload(ctx context.Context, purpose string, data []byte) (*model.UploadedImage, error) {
-	if purpose != model.ImagePurposeProduct && purpose != model.ImagePurposeProfile {
+	if purpose != model.ImagePurposeProduct && purpose != model.ImagePurposeProfile &&
+		purpose != model.ImagePurposeReview {
 		return nil, domain.ErrInvalidImage
 	}
 	processed, err := u.processor.Normalize(data)
@@ -185,4 +187,35 @@ func checkImageReference(value string, kept map[string]bool) error {
 		return domain.ErrInvalidImage
 	}
 	return nil
+}
+
+// reviewPhotoName is the file name put gives a full-size image.
+var reviewPhotoName = regexp.MustCompile(`^[0-9a-f]{32}\.jpg$`)
+
+// ReviewPhotoKey returns the storage key of a review photo URL this store
+// issued, and false for anything else: other hosts, other purposes,
+// thumbnails and paths that try to leave the folder.
+func (u *ImageUsecase) ReviewPhotoKey(url string) (string, bool) {
+	prefix := u.store.PublicURL("images/" + model.ImagePurposeReview + "/")
+	name, ok := strings.CutPrefix(url, prefix)
+	if !ok || !reviewPhotoName.MatchString(name) {
+		return "", false
+	}
+	return "images/" + model.ImagePurposeReview + "/" + name, true
+}
+
+// DeleteReviewPhotos removes the photos' files and thumbnails. It is best
+// effort: a failure is logged and leaves an unreferenced file behind.
+func (u *ImageUsecase) DeleteReviewPhotos(ctx context.Context, urls []string) {
+	for _, url := range urls {
+		key, ok := u.ReviewPhotoKey(url)
+		if !ok {
+			continue
+		}
+		for _, target := range []string{model.ThumbnailURLFor(key), key} {
+			if err := u.store.Delete(ctx, target); err != nil {
+				slog.WarnContext(ctx, "review photo could not be deleted", "key", target, "error", err)
+			}
+		}
+	}
 }

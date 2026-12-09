@@ -194,7 +194,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	))
 	accountDeletionHandler := handler.NewAccountDeletionHandler(usecase.NewAccountDeletionUsecase(
 		userRepo, orderRepo, refundRepo, repository.NewAccountErasureRepository(mongoDB.Database), txManager,
-	))
+	).WithReviewPhotoCleanup(imageUsecase))
 	addressUsecase := usecase.NewAddressUsecase(userRepo, userRepo)
 	addressHandler := handler.NewAddressHandler(addressUsecase)
 	userHandler := handler.NewUserHandler(
@@ -271,7 +271,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		orderRepo,
 		userRepo,
 		txManager,
-	)
+	).WithReviewPhotos(imageUsecase)
 	engagementHandler := handler.NewEngagementHandler(engagementUsecase)
 	couponHandler := handler.NewCouponHandler(couponUsecase)
 	notificationHandler := handler.NewNotificationHandler(
@@ -587,6 +587,7 @@ func registerRoutes(
 		authenticated,
 		h.engagement.Review,
 	)
+	products.POST("/:id/reviews/photos", authenticated, h.engagement.UploadReviewPhoto)
 	products.GET("/:id/restock-alert", authenticated, h.restockAlert.Status)
 	products.PUT("/:id/restock-alert", authenticated, h.restockAlert.Subscribe)
 	products.DELETE("/:id/restock-alert", authenticated, h.restockAlert.Unsubscribe)

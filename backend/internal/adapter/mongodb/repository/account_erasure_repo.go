@@ -9,6 +9,7 @@ import (
 	"ecommerce/backend/internal/domain/model"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 var _ domain.AccountErasureRepository = (*AccountErasureRepository)(nil)
@@ -124,8 +125,10 @@ func (r *AccountErasureRepository) EraseAccount(
 	); err != nil {
 		return fmt.Errorf("anonymize shipping snapshots: %w", err)
 	}
+	// Photos can show the customer or their home, so they go; rating and
+	// text stay for other shoppers.
 	if _, err := r.db.Collection("reviews").UpdateMany(ctx, byCustomer, bson.M{
-		"$set": bson.M{"customer_name": DeletedUserName},
+		"$set": bson.M{"customer_name": DeletedUserName, "photos": bson.A{}},
 	}); err != nil {
 		return fmt.Errorf("anonymize reviews: %w", err)
 	}
@@ -144,4 +147,42 @@ func distinctIDs(ctx context.Context, collection *mongo.Collection, field string
 		return nil, fmt.Errorf("list %s.%s: %w", collection.Name(), field, err)
 	}
 	return ids, nil
+}
+
+func (r *AccountErasureRepository) ReviewPhotoURLs(ctx context.Context, userID model.ID) ([]string, error) {
+	cursor, err := r.db.Collection("reviews").Find(ctx,
+		bson.M{"customer_id": userID, "photos.0": bson.M{"$exists": true}},
+		options.Find().SetProjection(bson.M{"photos": 1}),
+	)
+	if err != nil {
+		return nil, fmt.Errorf("find review photos: %w", err)
+	}
+	var reviews []model.Review
+	if err := cursor.All(ctx, &reviews); err != nil {
+		return nil, fmt.Errorf("read review photos: %w", err)
+	}
+	var urls []string
+	for _, review := range reviews {
+		for _, photo := range review.Photos {
+			urls = append(urls, photo.URL)
+		}
+	}
+	return urls, nil
+}
+
+func (r *AccountErasureRepository) ReviewPhotosInUse(ctx context.Context, urls []string) (map[string]bool, error) {
+	inUse := map[string]bool{}
+	if len(urls) == 0 {
+		return inUse, nil
+	}
+	var used []string
+	if err := r.db.Collection("reviews").Distinct(ctx, "photos.url",
+		bson.M{"photos.url": bson.M{"$in": urls}},
+	).Decode(&used); err != nil {
+		return nil, fmt.Errorf("find review photos in use: %w", err)
+	}
+	for _, url := range used {
+		inUse[url] = true
+	}
+	return inUse, nil
 }

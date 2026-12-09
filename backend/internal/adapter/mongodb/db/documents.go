@@ -283,16 +283,22 @@ type recentlyViewedEntryDocument struct {
 }
 
 type reviewDocument struct {
-	ID               model.ID  `bson:"_id,omitempty"`
-	ProductID        model.ID  `bson:"product_id"`
-	CustomerID       model.ID  `bson:"customer_id"`
-	CustomerName     string    `bson:"customer_name"`
-	Rating           int       `bson:"rating"`
-	Title            string    `bson:"title"`
-	Body             string    `bson:"body"`
-	VerifiedPurchase bool      `bson:"verified_purchase"`
-	CreatedAt        time.Time `bson:"created_at"`
-	UpdatedAt        time.Time `bson:"updated_at"`
+	ID               model.ID            `bson:"_id,omitempty"`
+	ProductID        model.ID            `bson:"product_id"`
+	CustomerID       model.ID            `bson:"customer_id"`
+	CustomerName     string              `bson:"customer_name"`
+	Rating           int                 `bson:"rating"`
+	Title            string              `bson:"title"`
+	Body             string              `bson:"body"`
+	VerifiedPurchase bool                `bson:"verified_purchase"`
+	Photos           []model.ReviewPhoto `bson:"photos"`
+	CreatedAt        time.Time           `bson:"created_at"`
+	UpdatedAt        time.Time           `bson:"updated_at"`
+}
+
+type reviewPhotoDocument struct {
+	URL          string `bson:"url"`
+	ThumbnailURL string `bson:"thumbnail_url"`
 }
 
 type couponDocument struct {
@@ -617,7 +623,14 @@ func registerDocumentCodecs(registry *bson.Registry) {
 	}, func(value recentlyViewedEntryDocument) model.RecentlyViewedEntry {
 		return model.RecentlyViewedEntry(value)
 	})
-	registerDocumentCodec(registry, func(value model.Review) reviewDocument { return reviewDocument(value) }, func(value reviewDocument) model.Review { return model.Review(value) })
+	registerDocumentCodec(registry, func(value model.Review) reviewDocument { return reviewDocument(value) }, func(value reviewDocument) model.Review {
+		review := model.Review(value)
+		if review.Photos == nil {
+			review.Photos = []model.ReviewPhoto{}
+		}
+		return review
+	})
+	registerDocumentCodec(registry, func(value model.ReviewPhoto) reviewPhotoDocument { return reviewPhotoDocument(value) }, func(value reviewPhotoDocument) model.ReviewPhoto { return model.ReviewPhoto(value) })
 	registerDocumentCodec(registry, func(value model.Coupon) couponDocument { return couponDocument(value) }, func(value couponDocument) model.Coupon { return model.Coupon(value) })
 	registerDocumentCodec(registry, func(value model.CouponRedemption) couponRedemptionDocument { return couponRedemptionDocument(value) }, func(value couponRedemptionDocument) model.CouponRedemption { return model.CouponRedemption(value) })
 	registerDocumentCodec(registry, func(value model.SellerLedgerEntry) sellerLedgerEntryDocument {

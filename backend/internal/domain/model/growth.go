@@ -21,22 +21,36 @@ type RecentlyViewedEntry struct {
 }
 
 type Review struct {
-	ID               ID        `json:"id"`
-	ProductID        ID        `json:"product_id"`
-	CustomerID       ID        `json:"-"`
-	CustomerName     string    `json:"customer_name"`
-	Rating           int       `json:"rating"`
-	Title            string    `json:"title"`
-	Body             string    `json:"body"`
-	VerifiedPurchase bool      `json:"verified_purchase"`
-	CreatedAt        time.Time `json:"created_at"`
-	UpdatedAt        time.Time `json:"updated_at"`
+	ID               ID     `json:"id"`
+	ProductID        ID     `json:"product_id"`
+	CustomerID       ID     `json:"-"`
+	CustomerName     string `json:"customer_name"`
+	Rating           int    `json:"rating"`
+	Title            string `json:"title"`
+	Body             string `json:"body"`
+	VerifiedPurchase bool   `json:"verified_purchase"`
+	// Photos the customer attached; never nil. Erasure removes them.
+	Photos    []ReviewPhoto `json:"photos"`
+	CreatedAt time.Time     `json:"created_at"`
+	UpdatedAt time.Time     `json:"updated_at"`
+}
+
+// MaxReviewPhotos bounds the photos on one review.
+const MaxReviewPhotos = 3
+
+// ReviewPhoto is an uploaded review photo and its list-size thumbnail.
+type ReviewPhoto struct {
+	URL          string `json:"url"`
+	ThumbnailURL string `json:"thumbnail_url"`
 }
 
 type ReviewRequest struct {
 	Rating int    `json:"rating"`
 	Title  string `json:"title"`
 	Body   string `json:"body"`
+	// Photos are URLs returned by the review photo upload, at most
+	// MaxReviewPhotos. Saving a review replaces its photos with this list.
+	Photos []string `json:"photos"`
 }
 
 const (

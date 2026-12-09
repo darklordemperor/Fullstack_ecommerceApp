@@ -26,7 +26,20 @@ type AccountDeletionUsecase struct {
 	refunds domain.RefundRepository
 	erasure domain.AccountErasureRepository
 	tx      domain.TransactionManager
+	photos  ReviewPhotoCleaner
 	now     func() time.Time
+}
+
+// ReviewPhotoCleaner deletes review photo files no review shows any more.
+type ReviewPhotoCleaner interface {
+	DeleteReviewPhotos(ctx context.Context, urls []string)
+}
+
+// WithReviewPhotoCleanup deletes the erased customer's review photo files
+// once erasure commits.
+func (u *AccountDeletionUsecase) WithReviewPhotoCleanup(photos ReviewPhotoCleaner) *AccountDeletionUsecase {
+	u.photos = photos
+	return u
 }
 
 func NewAccountDeletionUsecase(
@@ -77,6 +90,10 @@ func (u *AccountDeletionUsecase) DeleteAccount(ctx context.Context, userID model
 	if err != nil {
 		return err
 	}
+	photos, err := u.erasure.ReviewPhotoURLs(ctx, userID)
+	if err != nil {
+		return err
+	}
 	at := u.now()
 	if err := u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
 		return u.erasure.EraseAccount(txCtx, userID, at, unusable)
@@ -84,7 +101,29 @@ func (u *AccountDeletionUsecase) DeleteAccount(ctx context.Context, userID model
 		return err
 	}
 	slog.InfoContext(ctx, "account deleted by its owner", "user_id", userID.Hex())
+	u.deletePhotoFiles(ctx, photos)
 	return nil
+}
+
+// deletePhotoFiles removes the erased reviews' photo files unless another
+// review shows the same file. The account is already erased, so a failure
+// here is logged, not returned.
+func (u *AccountDeletionUsecase) deletePhotoFiles(ctx context.Context, urls []string) {
+	if u.photos == nil || len(urls) == 0 {
+		return
+	}
+	inUse, err := u.erasure.ReviewPhotosInUse(ctx, urls)
+	if err != nil {
+		slog.WarnContext(ctx, "erased review photos kept: usage check failed", "error", err)
+		return
+	}
+	unused := make([]string, 0, len(urls))
+	for _, url := range urls {
+		if !inUse[url] {
+			unused = append(unused, url)
+		}
+	}
+	u.photos.DeleteReviewPhotos(ctx, unused)
 }
 
 func (u *AccountDeletionUsecase) hasOpenActivity(ctx context.Context, userID model.ID) (bool, error) {

@@ -262,11 +262,46 @@ func TestInlineImageBackfillRewritesEveryStoredCopy(t *testing.T) {
 // integration Compose file (MEDIA_TEST_S3_ENDPOINT, for example
 // localhost:9095).
 func TestImageUploadsToS3CompatibleStorage(t *testing.T) {
+	server, store, s3Config := newS3IntegrationServer(t)
+	ctx := t.Context()
+	seller := login(t, server, testSellerEmail, testPassword)
+	response := server.upload(t, "/api/v1/seller/images", seller.Token, testPNG(t, 900, 600))
+	requireSuccess(t, response, http.StatusCreated)
+	var uploaded model.UploadedImage
+	decodeJSON(t, response.Data, &uploaded)
+	if !strings.HasPrefix(uploaded.URL, s3Config.PublicBaseURL+"/images/product/") {
+		t.Fatalf("expected a bucket URL, got %+v", uploaded)
+	}
+	for _, reference := range []string{uploaded.URL, uploaded.ThumbnailURL} {
+		key := strings.TrimPrefix(reference, s3Config.PublicBaseURL+"/")
+		data, contentType, err := store.Get(ctx, key)
+		if err != nil || contentType != "image/jpeg" {
+			t.Fatalf("object %s: type=%q err=%v", key, contentType, err)
+		}
+		if _, err := jpeg.Decode(bytes.NewReader(data)); err != nil {
+			t.Fatalf("object %s is not a JPEG: %v", key, err)
+		}
+	}
+	// The local /media route is not served when files live in the bucket.
+	local, err := server.client.Get(server.url + "/media/images/product/x.jpg")
+	if err != nil {
+		t.Fatalf("get local media: %v", err)
+	}
+	local.Body.Close()
+	if local.StatusCode != http.StatusNotFound {
+		t.Fatalf("expected 404 for local media with S3 storage, got %d", local.StatusCode)
+	}
+}
+
+// newS3IntegrationServer starts the API with images in a fresh bucket of the
+// integration S3 mock, skipping when MEDIA_TEST_S3_ENDPOINT is unset.
+func newS3IntegrationServer(t *testing.T) (*integrationServer, *storage.S3ImageStore, storage.S3Config) {
+	t.Helper()
 	endpoint := strings.TrimSpace(os.Getenv("MEDIA_TEST_S3_ENDPOINT"))
 	if endpoint == "" {
 		t.Skip("MEDIA_TEST_S3_ENDPOINT is not set; use scripts/test-integration.ps1")
 	}
-	bucket := "media-" + time.Now().Format("20060102150405")
+	bucket := "media-" + strings.ToLower(strings.ReplaceAll(t.Name(), "_", "-")) + "-" + time.Now().Format("150405")
 	s3Config := storage.S3Config{
 		Endpoint: endpoint, Region: "us-east-1", Bucket: bucket,
 		AccessKey: "integration", SecretKey: "integration-secret",
@@ -298,31 +333,5 @@ func TestImageUploadsToS3CompatibleStorage(t *testing.T) {
 		cfg.MediaS3UseSSL = false
 		cfg.MediaPublicBaseURL = s3Config.PublicBaseURL
 	})
-	seller := login(t, server, testSellerEmail, testPassword)
-	response := server.upload(t, "/api/v1/seller/images", seller.Token, testPNG(t, 900, 600))
-	requireSuccess(t, response, http.StatusCreated)
-	var uploaded model.UploadedImage
-	decodeJSON(t, response.Data, &uploaded)
-	if !strings.HasPrefix(uploaded.URL, s3Config.PublicBaseURL+"/images/product/") {
-		t.Fatalf("expected a bucket URL, got %+v", uploaded)
-	}
-	for _, reference := range []string{uploaded.URL, uploaded.ThumbnailURL} {
-		key := strings.TrimPrefix(reference, s3Config.PublicBaseURL+"/")
-		data, contentType, err := store.Get(ctx, key)
-		if err != nil || contentType != "image/jpeg" {
-			t.Fatalf("object %s: type=%q err=%v", key, contentType, err)
-		}
-		if _, err := jpeg.Decode(bytes.NewReader(data)); err != nil {
-			t.Fatalf("object %s is not a JPEG: %v", key, err)
-		}
-	}
-	// The local /media route is not served when files live in the bucket.
-	local, err := server.client.Get(server.url + "/media/images/product/x.jpg")
-	if err != nil {
-		t.Fatalf("get local media: %v", err)
-	}
-	local.Body.Close()
-	if local.StatusCode != http.StatusNotFound {
-		t.Fatalf("expected 404 for local media with S3 storage, got %d", local.StatusCode)
-	}
+	return server, store, s3Config
 }

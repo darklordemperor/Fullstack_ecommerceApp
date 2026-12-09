@@ -17,6 +17,76 @@ type EngagementUsecase struct {
 	orders     domain.OrderRepository
 	users      domain.UserRepository
 	tx         domain.TransactionManager
+	photos     ReviewPhotoStore
+}
+
+// ReviewPhotoStore stores review photos and recognizes the URLs it issued.
+type ReviewPhotoStore interface {
+	Upload(ctx context.Context, purpose string, data []byte) (*model.UploadedImage, error)
+	ReviewPhotoKey(url string) (string, bool)
+}
+
+// WithReviewPhotos enables photo upload and attachment; without it a review
+// with photos is refused.
+func (u *EngagementUsecase) WithReviewPhotos(photos ReviewPhotoStore) *EngagementUsecase {
+	u.photos = photos
+	return u
+}
+
+// UploadReviewPhoto stores a photo for a review of productID. Only a
+// customer with a delivered purchase of the product may upload, so the
+// endpoint cannot serve as free image hosting.
+func (u *EngagementUsecase) UploadReviewPhoto(
+	ctx context.Context,
+	customerID, productID model.ID,
+	data []byte,
+) (*model.UploadedImage, error) {
+	if u.photos == nil {
+		return nil, domain.ErrInvalidReviewPhoto
+	}
+	if err := u.requireDeliveredPurchase(ctx, customerID, productID); err != nil {
+		return nil, err
+	}
+	return u.photos.Upload(ctx, model.ImagePurposeReview, data)
+}
+
+func (u *EngagementUsecase) requireDeliveredPurchase(ctx context.Context, customerID, productID model.ID) error {
+	product, err := u.products.FindByID(ctx, productID)
+	if err != nil {
+		return err
+	}
+	if product == nil {
+		return domain.ErrNotFound
+	}
+	verified, err := u.orders.HasDeliveredProduct(ctx, customerID, productID)
+	if err != nil {
+		return err
+	}
+	if !verified {
+		return domain.ErrReviewNotVerified
+	}
+	return nil
+}
+
+// reviewPhotos validates the requested photo URLs: at most MaxReviewPhotos,
+// no repeats, each one a review photo this store issued.
+func (u *EngagementUsecase) reviewPhotos(urls []string) ([]model.ReviewPhoto, error) {
+	photos := make([]model.ReviewPhoto, 0, len(urls))
+	if len(urls) == 0 {
+		return photos, nil
+	}
+	if u.photos == nil || len(urls) > model.MaxReviewPhotos {
+		return nil, domain.ErrInvalidReviewPhoto
+	}
+	seen := map[string]bool{}
+	for _, url := range urls {
+		if _, ok := u.photos.ReviewPhotoKey(url); !ok || seen[url] {
+			return nil, domain.ErrInvalidReviewPhoto
+		}
+		seen[url] = true
+		photos = append(photos, model.ReviewPhoto{URL: url, ThumbnailURL: model.ThumbnailURLFor(url)})
+	}
+	return photos, nil
 }
 
 func NewEngagementUsecase(
@@ -161,19 +231,12 @@ func (u *EngagementUsecase) Review(
 		len(req.Title) > 120 || len(req.Body) < 10 || len(req.Body) > 2_000 {
 		return domain.ErrInvalidProduct
 	}
-	product, err := u.products.FindByID(ctx, productID)
+	photos, err := u.reviewPhotos(req.Photos)
 	if err != nil {
 		return err
 	}
-	if product == nil {
-		return domain.ErrNotFound
-	}
-	verified, err := u.orders.HasDeliveredProduct(ctx, customerID, productID)
-	if err != nil {
+	if err := u.requireDeliveredPurchase(ctx, customerID, productID); err != nil {
 		return err
-	}
-	if !verified {
-		return domain.ErrReviewNotVerified
 	}
 	user, err := u.users.FindByID(ctx, customerID)
 	if err != nil {
@@ -187,6 +250,7 @@ func (u *EngagementUsecase) Review(
 			ProductID: productID, CustomerID: customerID,
 			CustomerName: strings.TrimSpace(user.Name + " " + user.Lastname),
 			Rating:       req.Rating, Title: req.Title, Body: req.Body, VerifiedPurchase: true,
+			Photos: photos,
 		}); err != nil {
 			return err
 		}

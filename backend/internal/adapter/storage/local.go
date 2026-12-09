@@ -77,3 +77,15 @@ func (s *LocalImageStore) path(key string) (string, error) {
 	}
 	return filepath.Join(s.dir, filepath.FromSlash(strings.TrimPrefix(clean, "/"))), nil
 }
+
+// Delete removes the file; a missing file is not an error.
+func (s *LocalImageStore) Delete(_ context.Context, key string) error {
+	target, err := s.path(key)
+	if err != nil {
+		return err
+	}
+	if err := os.Remove(target); err != nil && !os.IsNotExist(err) {
+		return fmt.Errorf("delete media file: %w", err)
+	}
+	return nil
+}

@@ -42,6 +42,8 @@ const (
 	// an inline data URL sent where an uploaded image reference is required.
 	CodeImageTooLarge = "image_too_large"
 	CodeInlineImage   = "inline_image_not_allowed"
+	// A review named photos that are not its uploads, or more than 3.
+	CodeInvalidReviewPhoto = "invalid_review_photo"
 	// A restock alert was requested for a product that can be bought now.
 	CodeProductInStock = "product_in_stock"
 	// Product question refusals clients explain.
