@@ -47,6 +47,9 @@ func (r *PersonalDataRepository) PersonalActivity(ctx context.Context, userID mo
 	if err := findAllOldestFirst(ctx, r.db.Collection("product_questions"), bson.M{"customer_id": userID}, &activity.ProductQuestions); err != nil {
 		return nil, err
 	}
+	if err := findAllOldestFirst(ctx, r.db.Collection("content_reports"), bson.M{"reporter_id": userID}, &activity.ContentReports); err != nil {
+		return nil, err
+	}
 	if err := findAllOldestFirst(ctx, r.db.Collection("push_tokens"), byUser, &activity.PushDevices); err != nil {
 		return nil, err
 	}

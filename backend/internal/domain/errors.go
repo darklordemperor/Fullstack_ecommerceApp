@@ -81,6 +81,11 @@ var (
 	ErrPayoutExceedsBalance = errors.New("the payout is more than the seller's available balance")
 	ErrPayoutAccountMissing = errors.New("the seller has not added a payout account")
 
+	// Content reports
+	ErrInvalidReport   = errors.New("reports need a review or question, a reason (spam, offensive, off_topic, personal_info or other) and a note of at most 500 characters (10 or more for other)")
+	ErrOwnContent      = errors.New("you cannot report your own review or question")
+	ErrAlreadyReported = errors.New("you already reported this")
+
 	// Sales report
 	ErrInvalidSalesRange = errors.New("sales reports take from and to as YYYY-MM-DD Bangkok dates, from on or before to, at most 366 days")
 

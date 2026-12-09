@@ -32,6 +32,7 @@ type AdminUsecase struct {
 	questions    domain.ProductQuestionRepository
 	flashSales   domain.FlashSaleRepository
 	payouts      *SellerPayoutUsecase
+	moderation   ContentModeration
 	tx           domain.TransactionManager
 }
 
@@ -332,13 +333,19 @@ func (u *AdminUsecase) WithQuestions(questions domain.ProductQuestionRepository)
 	return u
 }
 
-// DeleteQuestionAs removes a product question (moderation) and records it
-// in the admin audit log with the question text.
+// DeleteQuestionAs removes a product question (moderation), records it in
+// the admin audit log with the question text, closes its reports as
+// actioned and tells the asker why. An empty reason is "other".
 func (u *AdminUsecase) DeleteQuestionAs(
 	ctx context.Context,
 	actor model.AdminActor,
 	questionID model.ID,
+	reason string,
 ) error {
+	reason, err := removalReason(reason)
+	if err != nil {
+		return err
+	}
 	question, err := u.questions.FindByID(ctx, questionID)
 	if err != nil {
 		return err
@@ -348,7 +355,7 @@ func (u *AdminUsecase) DeleteQuestionAs(
 	}
 	return u.auditMutation(
 		ctx, actor, "product_question.deleted", "product_question", questionID,
-		map[string]string{"product_id": question.ProductID.Hex(), "question": question.Question},
+		map[string]string{"product_id": question.ProductID.Hex(), "question": question.Question, "reason": reason},
 		func(writeCtx context.Context) error {
 			deleted, err := u.questions.Delete(writeCtx, questionID)
 			if err != nil {
@@ -357,7 +364,8 @@ func (u *AdminUsecase) DeleteQuestionAs(
 			if !deleted {
 				return domain.ErrNotFound
 			}
-			return nil
+			return u.closeAndNotify(writeCtx, actor, model.ReportTargetQuestion, questionID,
+				question.CustomerID, question.ProductID, model.RemovedQuestion, reason)
 		},
 	)
 }

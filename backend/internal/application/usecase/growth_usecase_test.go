@@ -802,6 +802,31 @@ func (f *engagementFake) UpsertReview(_ context.Context, review *model.Review) e
 func (*engagementFake) ReviewPage(context.Context, model.ID, int, int) (*model.ReviewPage, error) {
 	return &model.ReviewPage{}, nil
 }
+func (f *engagementFake) FindReview(_ context.Context, id model.ID) (*model.Review, error) {
+	if f.review == nil || f.review.ID != id {
+		return nil, nil
+	}
+	return f.review, nil
+}
+func (f *engagementFake) DeleteReview(_ context.Context, id model.ID) (bool, error) {
+	if f.review == nil || f.review.ID != id {
+		return false, nil
+	}
+	f.review = nil
+	return true, nil
+}
+func (f *engagementFake) RemoveReviewPhoto(_ context.Context, id model.ID, url string) (bool, error) {
+	if f.review == nil || f.review.ID != id {
+		return false, nil
+	}
+	for i, photo := range f.review.Photos {
+		if photo.URL == url {
+			f.review.Photos = append(f.review.Photos[:i:i], f.review.Photos[i+1:]...)
+			return true, nil
+		}
+	}
+	return false, nil
+}
 func (f *engagementFake) ReviewSummary(context.Context, model.ID) (model.ReviewSummary, error) {
 	if f.review == nil {
 		return model.ReviewSummary{}, nil

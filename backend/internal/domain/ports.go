@@ -466,6 +466,20 @@ type SalesReportRepository interface {
 	CommissionByDay(ctx context.Context, window model.SalesWindow) ([]model.SalesCommissionDay, error)
 }
 
+// ContentReportRepository stores user reports of reviews and questions.
+type ContentReportRepository interface {
+	// Create stores an open report; false when the reporter already
+	// reported the item.
+	Create(ctx context.Context, report *model.ContentReport) (bool, error)
+	// Queue groups the reports with the filter status per item, most
+	// reported first, then most recently reported.
+	Queue(ctx context.Context, filter model.ReportQueueFilter, page model.PageRequest) ([]model.ReportGroup, model.PageMeta, error)
+	// Resolve moves the item's open reports to status and returns how many.
+	Resolve(ctx context.Context, targetType string, targetID model.ID, status string, admin model.ID, at time.Time) (int64, error)
+	// ByReporter lists the user's reports, oldest first (data export).
+	ByReporter(ctx context.Context, reporterID model.ID) ([]model.ContentReport, error)
+}
+
 type EngagementRepository interface {
 	AddWishlist(ctx context.Context, entry *model.WishlistEntry) (bool, error)
 	RemoveWishlist(ctx context.Context, userID, productID model.ID) (bool, error)
@@ -479,6 +493,11 @@ type EngagementRepository interface {
 	UpsertReview(ctx context.Context, review *model.Review) error
 	ReviewPage(ctx context.Context, productID model.ID, page, limit int) (*model.ReviewPage, error)
 	ReviewSummary(ctx context.Context, productID model.ID) (model.ReviewSummary, error)
+	FindReview(ctx context.Context, id model.ID) (*model.Review, error)
+	DeleteReview(ctx context.Context, id model.ID) (bool, error)
+	// RemoveReviewPhoto takes one photo off a review; false when the review
+	// does not show it.
+	RemoveReviewPhoto(ctx context.Context, id model.ID, url string) (bool, error)
 }
 
 type CouponRepository interface {

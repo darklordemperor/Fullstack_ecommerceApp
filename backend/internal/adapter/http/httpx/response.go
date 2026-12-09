@@ -61,6 +61,10 @@ const (
 	CodeFlashSaleOverlap     = "flash_sale_overlap"
 	CodeFlashSaleLimit       = "flash_sale_limit"
 	CodeFlashSaleFinished    = "flash_sale_closed"
+	// Content report refusals clients explain.
+	CodeInvalidReport   = "invalid_report"
+	CodeOwnContent      = "own_content"
+	CodeAlreadyReported = "already_reported"
 	// CodeInvalidSalesRange refuses a malformed or too long sales report range.
 	CodeInvalidSalesRange = "invalid_sales_range"
 	// CodeReceiptUnavailable refuses a receipt for an unpaid order.

@@ -107,6 +107,16 @@ func TestDemoCatalogSeedBuildsTheStoreOnce(t *testing.T) {
 		t.Fatalf("seeded questions = %+v", questions)
 	}
 
+	// The seller reported a review and a question, so the admin queue has work.
+	admin := login(t, server, testAdminEmail, testPassword)
+	reportsResponse := server.request(t, http.MethodGet, "/api/v1/admin/reports", admin.Token, "", nil)
+	requireSuccess(t, reportsResponse, http.StatusOK)
+	var reported []model.ReportedContent
+	decodeJSON(t, reportsResponse.Data, &reported)
+	if len(reported) != 2 || reported[0].ContentMissing || reported[1].ContentMissing {
+		t.Fatalf("seeded report queue = %+v", reported)
+	}
+
 	// Two flash sales run, and the cart prices the sneakers at the sale.
 	salesResponse := server.request(t, http.MethodGet, "/api/v1/flash-sales", "", "", nil)
 	requireSuccess(t, salesResponse, http.StatusOK)

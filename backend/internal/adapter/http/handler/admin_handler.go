@@ -244,7 +244,7 @@ func (h *AdminHandler) DeleteQuestion(c *gin.Context) {
 	if !ok {
 		return
 	}
-	if err := h.admin.DeleteQuestionAs(c.Request.Context(), adminActor(c), id); err != nil {
+	if err := h.admin.DeleteQuestionAs(c.Request.Context(), adminActor(c), id, c.Query("reason")); err != nil {
 		respondError(c, err)
 		return
 	}
@@ -261,6 +261,63 @@ func (h *AdminHandler) CancelFlashSale(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "flash sale cancelled"})
+}
+
+// Reports answers GET /admin/reports (status open, dismissed or actioned;
+// type review or question): one row per reported item.
+func (h *AdminHandler) Reports(c *gin.Context) {
+	rows, meta, err := h.admin.ReportQueue(c.Request.Context(), model.ReportQueueFilter{
+		Status: c.Query("status"), TargetType: c.Query("type"),
+	}, listPage(c))
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": rows, "meta": meta, "message": "reports loaded"})
+}
+
+// DismissReports closes an item's open reports and keeps the item.
+func (h *AdminHandler) DismissReports(c *gin.Context) {
+	id, ok := pathObjectID(c, "id")
+	if !ok {
+		return
+	}
+	if err := h.admin.DismissReportsAs(c.Request.Context(), adminActor(c), c.Param("type"), id); err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "reports dismissed"})
+}
+
+// DeleteReview removes a review (audited) and tells its author why.
+func (h *AdminHandler) DeleteReview(c *gin.Context) {
+	id, ok := pathObjectID(c, "id")
+	if !ok {
+		return
+	}
+	if err := h.admin.RemoveReviewAs(c.Request.Context(), adminActor(c), id, c.Query("reason")); err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "review deleted"})
+}
+
+// DeleteReviewPhoto removes one photo (?url=) from a review (audited).
+func (h *AdminHandler) DeleteReviewPhoto(c *gin.Context) {
+	id, ok := pathObjectID(c, "id")
+	if !ok {
+		return
+	}
+	url := c.Query("url")
+	if url == "" {
+		httpx.ValidationError(c, map[string]string{"url": "is required"})
+		return
+	}
+	if err := h.admin.RemoveReviewPhotoAs(c.Request.Context(), adminActor(c), id, url, c.Query("reason")); err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "review photo removed"})
 }
 
 func adminActor(c *gin.Context) model.AdminActor {

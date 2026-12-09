@@ -99,6 +99,7 @@ func TestDatabaseScaleReadinessMigrationContract(t *testing.T) {
 		"support_tickets":        {"support_updated"},
 		"refund_requests":        {"refund_created", "refund_provider_reference", "refund_status_updated", "refund_reconciliation_claim_v2", "refund_status_completed"},
 		"seller_ledger":          {"seller_ledger_kind_created"},
+		"content_reports":        {"content_report_target_reporter", "content_report_status_created", "content_report_reporter"},
 		"stock_reservations":     {"stock_reservation_checkout_line", "stock_reservation_expiry", "stock_reservation_checkout_status", "stock_reservation_purge"},
 		"payment_webhook_events": {"payment_webhook_event_purge", "payment_webhook_reference_received", "provider_event_kind_reference"},
 	}

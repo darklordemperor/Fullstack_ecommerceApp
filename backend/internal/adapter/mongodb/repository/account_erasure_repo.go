@@ -75,6 +75,12 @@ func (r *AccountErasureRepository) EraseAccount(
 		}
 	}
 
+	// Reports the user filed are theirs; reports about their content stay
+	// with that content (kept as "Deleted user").
+	if _, err := r.db.Collection("content_reports").DeleteMany(ctx, bson.M{"reporter_id": userID}); err != nil {
+		return fmt.Errorf("delete content_reports: %w", err)
+	}
+
 	// Wishlist entries and follows feed public counters; decrement them for
 	// each removed entry so product and storefront figures stay correct.
 	productIDs, err := distinctIDs(ctx, r.db.Collection("wishlists"), "product_id", byUser)

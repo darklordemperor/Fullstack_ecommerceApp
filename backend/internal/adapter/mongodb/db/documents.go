@@ -263,6 +263,20 @@ type productQuestionDocument struct {
 	UpdatedAt    time.Time  `bson:"updated_at"`
 }
 
+type contentReportDocument struct {
+	ID         model.ID   `bson:"_id,omitempty"`
+	TargetType string     `bson:"target_type"`
+	TargetID   model.ID   `bson:"target_id"`
+	ProductID  model.ID   `bson:"product_id"`
+	ReporterID model.ID   `bson:"reporter_id"`
+	Reason     string     `bson:"reason"`
+	Note       string     `bson:"note"`
+	Status     string     `bson:"status"`
+	CreatedAt  time.Time  `bson:"created_at"`
+	ResolvedAt *time.Time `bson:"resolved_at,omitempty"`
+	ResolvedBy model.ID   `bson:"resolved_by,omitempty"`
+}
+
 type restockAlertDocument struct {
 	ID           model.ID   `bson:"_id,omitempty"`
 	UserID       model.ID   `bson:"user_id"`
@@ -610,6 +624,7 @@ func registerDocumentCodecs(registry *bson.Registry) {
 		return order
 	})
 	registerDocumentCodec(registry, func(value model.WishlistEntry) wishlistEntryDocument { return wishlistEntryDocument(value) }, func(value wishlistEntryDocument) model.WishlistEntry { return model.WishlistEntry(value) })
+	registerDocumentCodec(registry, func(value model.ContentReport) contentReportDocument { return contentReportDocument(value) }, func(value contentReportDocument) model.ContentReport { return model.ContentReport(value) })
 	registerDocumentCodec(registry, func(value model.ProductQuestion) productQuestionDocument { return productQuestionDocument(value) }, func(value productQuestionDocument) model.ProductQuestion { return model.ProductQuestion(value) })
 	registerDocumentCodec(registry, func(value model.FlashSale) flashSaleDocument { return flashSaleDocument(value) }, func(value flashSaleDocument) model.FlashSale { return model.FlashSale(value) })
 	registerDocumentCodec(registry, func(value model.FlashSaleClaim) flashSaleClaimDocument {

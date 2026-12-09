@@ -91,6 +91,7 @@ type demoCatalogSeeder struct {
 	restockAlerts *usecase.RestockAlertUsecase
 	questions     *usecase.ProductQuestionUsecase
 	flashSales    *usecase.FlashSaleUsecase
+	reports       *usecase.ContentReportUsecase
 }
 
 // seed builds the demo store once. It does nothing when the demo seller
@@ -191,8 +192,9 @@ func (s demoCatalogSeeder) seed(ctx context.Context) error {
 		model.ProductAnswerRequest{Answer: "Yes, they clip off and replacements are available in the shop."}); err != nil {
 		return fmt.Errorf("demo catalog: answer: %w", err)
 	}
-	if _, err := s.questions.Ask(ctx, customer.ID, headphones,
-		model.ProductQuestionRequest{Question: "Can I use them on a plane with the included cable?"}); err != nil {
+	openQuestion, err := s.questions.Ask(ctx, customer.ID, headphones,
+		model.ProductQuestionRequest{Question: "Can I use them on a plane with the included cable?"})
+	if err != nil {
 		return fmt.Errorf("demo catalog: open question: %w", err)
 	}
 	// The customer waits for the sold-out serum, so the seller sees demand.
@@ -285,6 +287,22 @@ func (s demoCatalogSeeder) seed(ctx context.Context) error {
 		}
 		if err := s.engagement.Review(ctx, customer.ID, productID, review.request); err != nil {
 			return fmt.Errorf("demo catalog: review %s: %w", review.product, err)
+		}
+	}
+	// The seller reports a review and a question, so the admin report
+	// queue has work to show.
+	coffeeReviews, err := s.engagement.Reviews(ctx, products["Doi Chang Coffee Beans 500g"].ID, 1, 10)
+	if err != nil || len(coffeeReviews.Items) == 0 {
+		return fmt.Errorf("demo catalog: coffee review: %w", err)
+	}
+	for _, report := range []model.ContentReportRequest{
+		{TargetType: model.ReportTargetReview, TargetID: coffeeReviews.Items[0].ID.Hex(),
+			Reason: model.ReportReasonOffTopic, Note: "This review is about the delivery, not the beans."},
+		{TargetType: model.ReportTargetQuestion, TargetID: openQuestion.ID.Hex(),
+			Reason: model.ReportReasonOther, Note: "The cable is listed in the product description."},
+	} {
+		if _, err := s.reports.Report(ctx, seller.ID, report); err != nil {
+			return fmt.Errorf("demo catalog: report: %w", err)
 		}
 	}
 	ticket, err := s.support.Create(ctx, customer.ID, model.CreateSupportTicketRequest{

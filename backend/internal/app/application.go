@@ -255,13 +255,23 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		productQuestionRepo, productRepo, userRepo, notificationRepo,
 	)
 	productQuestionHandler := handler.NewProductQuestionHandler(productQuestionUsecase)
+	contentReportRepo := repository.NewContentReportRepository(mongoDB.Database)
 	adminUsecase := usecase.NewAdminUsecase(userRepo, productRepo, orderRepo).
 		WithOperations(adminOperationsRepo, txManager).
 		WithReservationMonitoring(stockReservationRepo).
 		WithQuestions(productQuestionRepo).
 		WithFlashSales(flashSaleRepo).
-		WithPayouts(payoutUsecase)
+		WithPayouts(payoutUsecase).
+		WithContentModeration(usecase.ContentModeration{
+			Reports:       contentReportRepo,
+			Reviews:       engagementRepo,
+			Notifications: notificationRepo,
+			PhotoUsage:    repository.NewAccountErasureRepository(mongoDB.Database),
+			PhotoFiles:    imageUsecase,
+		})
 	adminHandler := handler.NewAdminHandler(adminUsecase)
+	contentReportUsecase := usecase.NewContentReportUsecase(contentReportRepo, engagementRepo, productQuestionRepo)
+	contentReportHandler := handler.NewContentReportHandler(contentReportUsecase)
 	adminSalesHandler := handler.NewAdminSalesHandler(
 		usecase.NewAdminSalesUsecase(repository.NewSalesReportRepository(mongoDB.Database)),
 	)
@@ -310,6 +320,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			restockAlerts: restockAlertUsecase,
 			questions:     productQuestionUsecase,
 			flashSales:    flashSaleUsecase,
+			reports:       contentReportUsecase,
 		}.seed(seedCtx)
 		cancelSeed()
 		if err != nil {
@@ -368,6 +379,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		marketplaceLink: marketplaceLinkHandler,
 		admin:           adminHandler,
 		adminSales:      adminSalesHandler,
+		contentReport:   contentReportHandler,
 		engagement:      engagementHandler,
 		coupon:          couponHandler,
 		notification:    notificationHandler,
@@ -472,6 +484,7 @@ type routeHandlers struct {
 	marketplaceLink *handler.MarketplaceLinkHandler
 	admin           *handler.AdminHandler
 	adminSales      *handler.AdminSalesHandler
+	contentReport   *handler.ContentReportHandler
 	engagement      *handler.EngagementHandler
 	coupon          *handler.CouponHandler
 	notification    *handler.NotificationHandler
@@ -532,6 +545,8 @@ func registerRoutes(
 		authenticated,
 		h.payment.ConfirmMock,
 	)
+
+	api.POST("/reports", authenticated, h.contentReport.Create)
 
 	users := api.Group("/users", authenticated)
 	users.GET("/me", h.user.Me)
@@ -712,6 +727,10 @@ func registerRoutes(
 	admin.GET("/orders", h.admin.Orders)
 	admin.GET("/operations/summary", h.admin.OperationsSummary)
 	admin.GET("/sales", h.adminSales.Report)
+	admin.GET("/reports", h.admin.Reports)
+	admin.POST("/reports/:type/:id/dismiss", h.admin.DismissReports)
+	admin.DELETE("/reviews/:id", h.admin.DeleteReview)
+	admin.DELETE("/reviews/:id/photos", h.admin.DeleteReviewPhoto)
 	admin.GET("/operations/orders", h.admin.OperationOrders)
 	admin.GET("/operations/reservations", h.admin.ReservationIssues)
 	admin.GET("/coupons/:id/redemptions", h.admin.CouponRedemptions)

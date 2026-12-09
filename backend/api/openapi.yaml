@@ -2400,6 +2400,39 @@ paths:
                       data: { $ref: "#/components/schemas/AdminOperationsSummary" }
         "403": { $ref: "#/components/responses/Error" }
 
+  /reports:
+    post:
+      operationId: reportContent
+      tags: [engagement]
+      summary: Report a review or a product question to the admins
+      description: >-
+        Any signed-in user can report a review or a question (which covers
+        its seller answer), once per item and never their own: 403
+        own_content, 409 already_reported, 404 for an unknown item and 400
+        invalid_report for a bad type, reason or note (at most 500
+        characters; reason other needs at least 10). Content stays visible
+        until an admin removes it; reporters are not told the outcome.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ContentReportRequest" }
+      responses:
+        "201":
+          description: Report stored
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/ContentReport" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
   /admin/sales:
     get:
       operationId: adminGetSalesReport
@@ -2689,10 +2722,107 @@ paths:
       operationId: adminDeleteProductQuestion
       tags: [admin]
       summary: Remove a product question; recorded in the admin audit log
+      description: >-
+        Also closes the question's open reports as actioned and sends the
+        asker an in-app content_removed notification (not when their account
+        is deleted). An unknown reason is 400 invalid_report.
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
+        - name: reason
+          in: query
+          description: Why it was removed (default other); named in the author's notification.
+          schema: { type: string, enum: [spam, offensive, off_topic, personal_info, other] }
       responses:
         "200": { description: Removed }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /admin/reports:
+    get:
+      operationId: adminListReports
+      tags: [admin]
+      summary: Reported reviews and questions, one row per item
+      description: >-
+        Groups reports with the given status per item, most reported first,
+        then most recently reported. Each row shows the item as it is now
+        (content_missing when it was removed some other way), the product
+        name, counts per reason and up to three latest notes. Reported
+        content stays visible to shoppers until an admin removes it.
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [open, dismissed, actioned], default: open } }
+        - { name: type, in: query, schema: { type: string, enum: [review, question] } }
+        - { name: page, in: query, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 100, minimum: 1, maximum: 100 } }
+      responses:
+        "200":
+          description: Report queue page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/ReportedContent" } }
+                      meta: { $ref: "#/components/schemas/PageMeta" }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /admin/reports/{type}/{id}/dismiss:
+    post:
+      operationId: adminDismissReports
+      tags: [admin]
+      summary: Close an item's open reports and keep the item (audited)
+      parameters:
+        - { name: type, in: path, required: true, schema: { type: string, enum: [review, question] } }
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Dismissed }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { description: No open reports for the item, content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+
+  /admin/reviews/{id}:
+    delete:
+      operationId: adminDeleteReview
+      tags: [admin]
+      summary: Remove a review (audited)
+      description: >-
+        Deletes the review and updates the product rating in one
+        transaction, closes its open reports as actioned and sends the author
+        an in-app content_removed notification. Photo files no other review
+        shows are deleted afterwards (best effort).
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - name: reason
+          in: query
+          description: Why it was removed (default other); named in the author's notification.
+          schema: { type: string, enum: [spam, offensive, off_topic, personal_info, other] }
+      responses:
+        "200": { description: Removed }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /admin/reviews/{id}/photos:
+    delete:
+      operationId: adminDeleteReviewPhoto
+      tags: [admin]
+      summary: Remove one photo from a review (audited)
+      description: >-
+        Takes the photo off the review, closes the review's open reports as
+        actioned and notifies the author; the file is deleted afterwards
+        unless another review shows it. A URL the review does not show is 404.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: url, in: query, required: true, schema: { type: string }, description: The photo URL as the review lists it }
+        - name: reason
+          in: query
+          description: Why it was removed (default other); named in the author's notification.
+          schema: { type: string, enum: [spam, offensive, off_topic, personal_info, other] }
+      responses:
+        "200": { description: Removed }
+        "400": { $ref: "#/components/responses/ValidationError" }
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
 
@@ -2926,18 +3056,19 @@ components:
         empty). Seller business records are not included.
       required: [format_version, exported_at, profile, addresses, orders, refund_requests,
         support_tickets, reviews, wishlist, recently_viewed, followed_sellers, notifications,
-        restock_alerts, product_questions, push_devices, push_preferences]
+        restock_alerts, product_questions, content_reports, push_devices, push_preferences]
       properties:
         format_version:
           type: integer
-          enum: [7]
+          enum: [8]
           description: >-
             2 added restock_alerts, 3 added product_questions, 4 added
             push_devices and push_preferences, 5 added payout_account, 6
-            added photos to each review and 7 added
-            push_preferences.wishlist_deals; saved exports with an older
-            version lack those fields.
+            added photos to each review, 7 added
+            push_preferences.wishlist_deals and 8 added content_reports;
+            saved exports with an older version lack those fields.
         product_questions: { type: array, items: { $ref: "#/components/schemas/ProductQuestion" } }
+        content_reports: { type: array, items: { $ref: "#/components/schemas/ContentReport" }, description: Reviews and questions the user reported }
         push_devices: { type: array, items: { $ref: "#/components/schemas/PushDevice" } }
         push_preferences: { $ref: "#/components/schemas/NotificationPreferences" }
         restock_alerts:
@@ -3533,6 +3664,55 @@ components:
           type: array
           items: { $ref: "#/components/schemas/AdminOrderRow" }
         meta: { $ref: "#/components/schemas/PageMeta" }
+
+    ContentReportRequest:
+      type: object
+      required: [target_type, target_id, reason]
+      properties:
+        target_type: { type: string, enum: [review, question] }
+        target_id: { type: string }
+        reason: { type: string, enum: [spam, offensive, off_topic, personal_info, other] }
+        note: { type: string, maxLength: 500, description: Optional; at least 10 characters when reason is other }
+
+    ContentReport:
+      type: object
+      required: [id, target_type, target_id, product_id, reason, status, created_at]
+      properties:
+        id: { type: string }
+        target_type: { type: string, enum: [review, question] }
+        target_id: { type: string }
+        product_id: { type: string }
+        reason: { type: string, enum: [spam, offensive, off_topic, personal_info, other] }
+        note: { type: string }
+        status: { type: string, enum: [open, dismissed, actioned] }
+        created_at: { type: string, format: date-time }
+        resolved_at: { type: string, format: date-time }
+
+    ReportedContent:
+      type: object
+      required: [target_type, target_id, product_id, product_name, content_missing, author_name, text,
+        photos, status, report_count, reasons, notes, first_reported_at, last_reported_at]
+      properties:
+        target_type: { type: string, enum: [review, question] }
+        target_id: { type: string }
+        product_id: { type: string }
+        product_name: { type: string }
+        content_missing: { type: boolean, description: The item was removed some other way; text fields are empty }
+        author_name: { type: string }
+        title: { type: string, description: Review title }
+        rating: { type: integer, minimum: 1, maximum: 5, description: Review rating }
+        text: { type: string, description: Review body or question }
+        answer: { type: string, description: The seller answer to a question }
+        photos: { type: array, items: { $ref: "#/components/schemas/ReviewPhoto" } }
+        status: { type: string, enum: [open, dismissed, actioned] }
+        report_count: { type: integer }
+        reasons:
+          type: object
+          description: Number of reports per reason
+          additionalProperties: { type: integer }
+        notes: { type: array, maxItems: 3, items: { type: string }, description: Latest non-empty notes, newest first }
+        first_reported_at: { type: string, format: date-time }
+        last_reported_at: { type: string, format: date-time }
 
     AdminSalesReport:
       type: object
@@ -4337,11 +4517,15 @@ components:
         type:
           type: string
           enum: [payment, shipment, support, refund, product, voucher, follow_reward, back_in_stock,
-            product_question, question_answered, price_drop, wishlist_flash_sale]
+            product_question, question_answered, price_drop, wishlist_flash_sale, content_removed]
           description: >-
             price_drop (a wishlisted product's regular price fell at least 5%;
             at most one per product and day) and wishlist_flash_sale (a flash
             sale on a wishlisted product started) carry data.product_id.
+            content_removed (an admin removed the user's review, review photo
+            or question; in-app only, never pushed) carries data.product_id,
+            data.reason, data.target_type and data.removed (review,
+            review_photo or question).
         title: { type: string }
         body: { type: string }
         data:
