@@ -3,9 +3,9 @@
 Source review: **2026-12-07 (Asia/Bangkok)**, local checkout on `main`
 (including image storage, shop shipping fees, order timeline, paged lists, Redis
 shared rate limits, admin server-side search/status, back-in-stock alerts,
-product Q&A, PDF receipts, flash sales, 7-tab Flutter admin moderation,
-device push notifications with per-category preferences, and the Angular admin
-Sales dashboard).
+product Q&A, PDF receipts, flash sales, 8-tab Flutter admin moderation,
+device push notifications with per-category preferences, the Angular admin
+Sales dashboard, and review/question reporting with an admin report queue).
 This is a source inventory, not a production verification report.
 The [project overview](project-overview.md) retains verification evidence;
 the [README](../README.md) contains startup commands.
@@ -61,7 +61,7 @@ come from Flutter screens/repositories and Angular feature composition.
 | Shopping | Wishlist, back-in-stock alerts, flash sales (home rail, sale prices, countdown), recently viewed, cart, selected-line checkout/buy-now, address-book delivery selection, coupons, payment presentation | No customer shopping surface; sellers see restock demand |
 | Customer after-sales | Order history/detail, PDF receipts, checkout/reservation status, reviews, notifications, support and refund requests | Admin support/refund operations |
 | Seller management | Products, orders/fulfillment, analytics, stock ledger, coupons, customer questions inbox, flash sales, payouts (balance, ledger, payout account), storefront editor | Seller stock ledger and restock-demand card |
-| Admin moderation | Summary and seven tabs: users (`search`, `status`), products (`search`), orders (`search`), support (reply, status, priority), refunds (approve/reject with note, provider recheck), questions (search, audited removal) and flash sales (status filter, audited cancel) | Users (`search`, `status`), products (`search`), orders, plus operations panels |
+| Admin moderation | Summary and eight tabs: users (`search`, `status`), products (`search`), orders (`search`), support (reply, status, priority), refunds (approve/reject with note, provider recheck), questions (search, audited removal with a reason), reports (open/dismissed/removed, dismiss, remove review, photo or question with a reason) and flash sales (status filter, audited cancel) | Users (`search`, `status`), products (`search`), orders, plus operations panels including reported content |
 | Advanced administration | Not in Flutter: monitoring summary, coupons, audit log, reservation issues, sales dashboard, admin creation | Sales tab (7/30/90-day or custom Bangkok-day ranges up to 366 days, totals, plain SVG daily GMV and order charts with summaries and a day table, top sellers and products, commission, refunds, cancellations, CSV export), reservation/payment operations, audit logs, campaign/redemption views, questions (search, audited delete), flash sales (status filter, audited cancel), payouts (balances, record with transfer reference, history, audited account read), support, refunds/recheck, manager-only admin creation |
 | Language/settings | EN/TH via ARB/gen-l10n (`context.l10n`, parity-tested; `tr` helper removed), persisted theme/language | Browser UI with system-following dark mode; do not assume Flutter localization coverage |
 
@@ -90,6 +90,7 @@ Flutter feature names are relative to `frontend/lib/features/`.
 | Reviews | Public review list/summary; authenticated eligibility; create/update review only after a delivered purchase; up to 3 photos per review (upload needs the delivered purchase, only the API's own review uploads attach, erasure removes them and deletes unshared files) | `growth_usecase.go` engagement methods, `image_usecase.go` (`ReviewPhotoKey`, `DeleteReviewPhotos`), `account_deletion_usecase.go`; Flutter product detail, `review_photo_widgets.dart` (form, thumbnails, full-screen viewer) |
 | Wishlist/recent history | Wishlist membership/list, recently viewed records and product counters | `growth_usecase.go`, `engagement_repo.go`; Flutter `growth` and product providers |
 | Back-in-stock alerts | Subscribe on a sold-out product (409 when in stock); a sweep worker sends one `back_in_stock` notification when stock returns by restock or released reservations; per-product seller demand; exported and erased with the account | `restock_alert_usecase.go`, `restock_alert_repo.go`; Flutter product detail, notifications and seller products tab; Angular seller restock-demand card |
+| Content reports | Signed-in users report a review or question once (not their own) with a reason and optional note from a flag on the product page; reported content stays public until an admin acts. The admin queue groups reports per item (counts per reason, latest notes, current content); dismiss, or remove the review (rating recomputed), one review photo or the question with a reason: audited, reports closed as actioned, author told in-app (`content_removed`, worded by the app in EN/TH); unshared photo files deleted. Reports are exported (format 8) and erased with the reporter's account; the demo seed adds two | `content_report_usecase.go`, `admin_moderation_usecase.go`, `content_report_repo.go`, `content_report_handler.go`, migration v26; Flutter `content_report_widgets.dart`, admin `admin_reports_tab.dart`; Angular `admin-reports-panel.component`, `admin-reports.store.ts` |
 | Product Q&A | Public questions on a product (10-500 characters, signed in, not on your own product, at most 3 unanswered per customer and product); the seller answers or edits the answer (2-1000 characters) from an unanswered-first inbox; `product_question` and `question_answered` notifications; admin search and audited deletion; kept as "Deleted user" on account erasure; in the personal-data export (format 3); the demo seed adds answered and open questions | `product_question_usecase.go`, `product_question_repo.go`, `product_question_handler.go`, migration v20; Flutter product detail Q&A section and seller Questions tab; Angular admin questions panel |
 | Storefronts/follows | Public shop directory/profile/products/vouchers, seller profile editing, follow/unfollow, per-follow notification preference and follow rewards | `seller_profile_usecase.go`; Flutter seller storefront/editor/following screens |
 | Flash sales | A seller schedules 5-90% off one product for 15 minutes to 7 days (starting within 30 days) with 1-10000 sale units and a 1-10 per-customer limit; no overlapping sales per product. `FlashSaleProducts` attaches the running sale to shopper reads, so catalog, cart, coupon quotes and checkout use the sale price (variants take the same percentage, rounded half up). Checkout claims units and the allowance in its transaction (409 `flash_sale_limit`); payment redeems; cancel, expiry and failed payment release. A sold-out sale reverts to the regular price; refunds do not return units. Seller and admin cancel (admin audited); the demo seed runs two sales | `flash_sale_usecase.go`, `flash_sale_pricing.go`, `flash_sale_repo.go`, `flash_sale_handler.go`, migration v21; Flutter `flash_sale` (home rail, product banner, seller tab), product card and cart prices; Angular admin flash sales panel |
@@ -183,6 +184,7 @@ This groups the registered surface without replacing request/response schemas.
 | Public | `GET /products`, `/products/{id}`, `/products/{id}/reviews` | Catalog, detail and reviews |
 | Authenticated | `GET /products/{id}/review-eligibility`; `PUT /products/{id}/reviews`; `POST /products/{id}/reviews/photos` | Delivered-purchase review access and review photos |
 | Authenticated | `GET`, `PUT`, `DELETE /products/{id}/restock-alert` | Back-in-stock subscription on sold-out products |
+| Authenticated | `POST /reports` | Report a review or question to the admins |
 | Approved seller | `POST /products`; `PUT`, `DELETE /products/{id}` | Own product mutations |
 | Public | `GET /sellers`, `/sellers/{seller}`, `/sellers/{seller}/products`, `/sellers/{seller}/vouchers` | Shop discovery and public projections |
 | Authenticated | `GET /sellers/{seller}/follow-status`; `PUT`, `DELETE /sellers/{seller}/follow`; `PATCH /sellers/{seller}/follow/notifications` | Follow state and notification preference |
@@ -203,6 +205,7 @@ This groups the registered surface without replacing request/response schemas.
 | Approved seller owner | `PUT /seller/orders/{id}/fulfillment`; `GET`, `PUT /seller/profile`; `GET`, `POST /seller/coupons`; `PATCH /seller/coupons/{id}/status` | Seller operations |
 | Admin | `GET /admin/stats`, `/admin/users` (`search`, `status`), `/admin/products` (`search`), `/admin/orders` (`search`) | Basic administration |
 | Admin | `GET /admin/sales` (`from`, `to`: inclusive Bangkok dates) | Sales dashboard |
+| Admin | `GET /admin/reports` (`status`, `type`); `POST /admin/reports/{type}/{id}/dismiss`; `DELETE /admin/reviews/{id}`, `/admin/reviews/{id}/photos` (`url`), `/admin/questions/{id}` (all with `reason`) | Report queue and audited content removal |
 | Admin | `GET /admin/operations/summary`, `/admin/operations/orders`, `/admin/operations/reservations`, `/admin/audit-logs`, `/admin/coupons/{id}/redemptions` | Operations and audit |
 | Admin manager | `POST /admin/admin-accounts` | Create standard admin accounts |
 | Admin | `PUT /admin/seller-applications/{id}/approve`, `/admin/users/{id}/ban`; `DELETE /admin/products/{id}` | Moderation |
@@ -330,6 +333,7 @@ which versions an arbitrary running database has applied.
 | 23 | `seller_ledger` (unique order and kind, by seller), `seller_balances` lock, `seller_payouts`, unique `seller_payout_accounts` |
 | 24 | `wishlists (product_id, user_id)` for the wishlist-deal fanout; backfills `wishlist_deals: true` in stored `notification_preferences` |
 | 25 | Sales report indexes: `orders (payment_status, paid_at)` and `(status, cancelled_at)`, `seller_ledger (kind, created_at)`, `refund_requests (status, completed_at)` |
+| 26 | `content_reports`: unique `(target_type, target_id, reporter_id)`, `(status, created_at)` queue, `(reporter_id, created_at)` for export and erasure |
 
 Important invariants include unique provider receipts, one movement per
 `(reservation_id, type)`, and unique provider/refund association. The v16 claim

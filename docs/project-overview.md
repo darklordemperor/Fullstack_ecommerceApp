@@ -51,9 +51,10 @@ explicit exception to its management-only routing.
 Role enforcement remains on the API as well as in client navigation.
 
 The capabilities above describe the system as a whole. Flutter's admin screen
-now has seven tabs (users, products, orders, support, refunds, questions and
-flash sales); Angular supplies those workflows plus monitoring summary,
-coupons/redemptions, reservation issues, audit log and admin-account creation.
+now has eight tabs (users, products, orders, support, refunds, questions,
+reports and flash sales); Angular supplies those workflows plus monitoring
+summary, coupons/redemptions, reservation issues, audit log, the Sales
+dashboard and admin-account creation.
 Angular's seller surface exposes the inventory movement ledger and a
 restock-demand card; the other seller tools live in Flutter. Anonymous Flutter
 navigation permits `/products/:id`, `/sellers/:seller`, `/forgot-password` and

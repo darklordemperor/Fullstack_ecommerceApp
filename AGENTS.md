@@ -59,9 +59,10 @@ Angular uses `features/{auth,admin,seller}/{domain,data-access,application,prese
 - Run `npm run check:architecture` and keep colocated tests with source.
 
 Keep client capabilities explicit in documentation: Flutter admin has users,
-products, orders and the moderation tabs (support, refunds, questions, flash
-sales); Angular also owns monitoring, coupons, audit log, reservation issues,
-the Sales dashboard and admin creation. Admin support/refund lists answer `data: {items, meta}`
+products, orders and the moderation tabs (support, refunds, questions, reports,
+flash sales); Angular also owns monitoring, coupons, audit log, reservation
+issues, the Sales dashboard and admin creation (its Operations tab has the
+report queue too). Admin support/refund lists answer `data: {items, meta}`
 (read with `apiNestedPagedList`), unlike the other paged lists. Angular's
 seller UI exposes inventory movements, while Flutter owns seller product,
 fulfillment, analytics, coupon and storefront management. Public API catalog
@@ -128,8 +129,8 @@ product and seller detail links.
   returned URLs on save; the API accepts only its own `images/review/` URLs
   (400 `invalid_review_photo`). Account erasure clears them from the reviews
   and then deletes files no other review shows (`ImageStore.Delete`, best
-  effort); the export (format 6) includes them. Admin removal comes with
-  review reporting.
+  effort); the export (format 6) includes them. Admins remove a single
+  photo from the report queue (below).
 - Product questions (`/products/{id}/questions`) are public once asked and
   need sign-in to ask: 10-500 characters (400 `invalid_question`), never on
   your own product (403 `own_product_question`), at most 3 unanswered per
@@ -155,6 +156,21 @@ product and seller detail links.
   (startup backfill is idempotent); a per-seller lock serializes payouts.
   Payout accounts are private: masked to the seller, full to admins (reads
   audited), in the seller's export (format 5), never on the storefront.
+- Reports (`POST /reports`): any signed-in user reports a review or a
+  question (which covers its seller answer) once (409 `already_reported`,
+  unique index), never their own (403 `own_content`), with a reason
+  (spam, offensive, off_topic, personal_info, other) and an optional note of
+  at most 500 characters (other needs 10; else 400 `invalid_report`).
+  Nothing is hidden automatically: content stays public until an admin
+  removes it. The queue (`GET /admin/reports`, Angular Operations panel and
+  Flutter Reports tab) groups reports per item; admins dismiss (keeps it) or
+  remove the review (rating recomputed in the same transaction), one review
+  photo, or the question, with a reason. Every action is audited, closes the
+  item's open reports and sends the author an in-app `content_removed`
+  notification (never pushed; `data.removed` says what went). Photo files
+  are deleted only when no other review shows them. Reports are the
+  reporter's personal data: in the export (format 8) and erased with the
+  account. Migration v26 indexes `content_reports`.
 - The admin sales report (`GET /admin/sales?from&to`, Angular Sales tab)
   takes inclusive Asia/Bangkok dates (fixed UTC+7; both or neither, default
   the 30 days ending today, at most 366, else 400 `invalid_sales_range`).
