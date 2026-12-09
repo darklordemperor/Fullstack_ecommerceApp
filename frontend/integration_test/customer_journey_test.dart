@@ -445,7 +445,13 @@ class _JourneyGrowthRepository implements GrowthRepository {
   Future<void> unsubscribeRestockAlert(String productId) => throw UnimplementedError();
 
   @override
-  Future<void> submitReview(String productId, int rating, String title, String body) =>
+  Future<void> submitReview(
+    String productId,
+    int rating,
+    String title,
+    String body, {
+    List<String> photos = const [],
+  }) =>
       throw UnimplementedError();
 
   @override

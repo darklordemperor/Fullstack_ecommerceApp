@@ -30,6 +30,11 @@ void main() {
       // Arbitrary external pictures have no thumbnail sibling.
       const external = 'https://example.test/images/product/photo.jpg';
       expect(resolveMediaUrl(external, thumbnail: true), external);
+      const review = '/media/images/review/0123456789abcdef0123456789abcdef.jpg';
+      expect(
+        resolveMediaUrl(review, thumbnail: true),
+        endsWith('/review/0123456789abcdef0123456789abcdef-thumb.jpg'),
+      );
     });
 
     test('other references pass through unchanged', () {
@@ -46,8 +51,13 @@ void main() {
 
     final product = await repository.uploadProductImage(Uint8List.fromList([9, 8, 7]), 'lamp.png');
     await repository.uploadProfileImage(Uint8List.fromList([1]), 'me.jpg');
+    await repository.uploadReviewPhoto('p1', Uint8List.fromList([2]), 'mug.jpg');
 
-    expect(adapter.paths, ['/api/v1/seller/images', '/api/v1/users/me/profile-image']);
+    expect(adapter.paths, [
+      '/api/v1/seller/images',
+      '/api/v1/users/me/profile-image',
+      '/api/v1/products/p1/reviews/photos',
+    ]);
     expect(adapter.contentTypes.first, startsWith('multipart/form-data'));
     expect(adapter.bodies.first, contains('filename="lamp.png"'));
     expect(adapter.bodies.first, isNot(contains('base64')));

@@ -2101,4 +2101,46 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get pushOpenAction => 'เปิดดู';
+
+  @override
+  String get reviewRatingLabel => 'คะแนน';
+
+  @override
+  String reviewStars(int count) {
+    return '$count ดาว';
+  }
+
+  @override
+  String get reviewTitleLabel => 'หัวข้อ';
+
+  @override
+  String get reviewBodyLabel => 'รีวิว';
+
+  @override
+  String get reviewTitleRule => 'ใช้อย่างน้อย 3 ตัวอักษร';
+
+  @override
+  String get reviewBodyRule => 'ใช้อย่างน้อย 10 ตัวอักษร';
+
+  @override
+  String get reviewAddPhoto => 'เพิ่มรูป';
+
+  @override
+  String reviewPhotosHint(int max) {
+    return 'เพิ่มรูปสินค้าที่ได้รับได้สูงสุด $max รูป';
+  }
+
+  @override
+  String get reviewRemovePhoto => 'ลบรูป';
+
+  @override
+  String get reviewPhotoUploading => 'กำลังอัปโหลดรูป…';
+
+  @override
+  String reviewPhotoLabel(int index, int count) {
+    return 'รูปรีวิว $index จาก $count';
+  }
+
+  @override
+  String get invalidReviewPhoto => 'แนบรูปเหล่านี้ไม่ได้ กรุณาลบแล้วอัปโหลดใหม่';
 }

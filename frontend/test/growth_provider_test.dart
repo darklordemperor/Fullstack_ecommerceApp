@@ -112,10 +112,11 @@ void main() {
 
     await container
         .read(growthMutationProvider.notifier)
-        .submitReview('p1', 5, 'Excellent', 'Delivered as expected');
+        .submitReview('p1', 5, 'Excellent', 'Delivered as expected', photos: ['/media/r.jpg']);
 
     expect(repository.reviewProductId, 'p1');
     expect(repository.reviewRating, 5);
+    expect(repository.reviewPhotos, ['/media/r.jpg']);
     expect(container.read(growthMutationProvider).successSerial, 1);
   });
 
@@ -226,6 +227,7 @@ class _GrowthRepository implements GrowthRepository {
   List<CouponQuoteLineModel> quotedLines = const [];
   String? reviewProductId;
   int? reviewRating;
+  List<String>? reviewPhotos;
   String? eligibilityProductId;
 
   @override
@@ -362,10 +364,12 @@ class _GrowthRepository implements GrowthRepository {
     String productId,
     int rating,
     String title,
-    String body,
-  ) async {
+    String body, {
+    List<String> photos = const [],
+  }) async {
     reviewProductId = productId;
     reviewRating = rating;
+    reviewPhotos = photos;
   }
 
   @override

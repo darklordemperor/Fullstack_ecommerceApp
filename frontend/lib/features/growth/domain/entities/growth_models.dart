@@ -1,5 +1,18 @@
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 
+/// A photo a customer attached to a review, with its list-size thumbnail.
+class ReviewPhotoModel {
+  const ReviewPhotoModel({required this.url, required this.thumbnailUrl});
+
+  factory ReviewPhotoModel.fromJson(Map<String, dynamic> json) => ReviewPhotoModel(
+        url: json['url'] as String? ?? '',
+        thumbnailUrl: json['thumbnail_url'] as String? ?? '',
+      );
+
+  final String url;
+  final String thumbnailUrl;
+}
+
 class ReviewModel {
   const ReviewModel({
     required this.id,
@@ -9,6 +22,7 @@ class ReviewModel {
     required this.body,
     required this.verifiedPurchase,
     required this.createdAt,
+    this.photos = const [],
   });
 
   final String id;
@@ -19,6 +33,9 @@ class ReviewModel {
   final bool verifiedPurchase;
   final DateTime? createdAt;
 
+  /// Empty for reviews without photos and after the author's account erasure.
+  final List<ReviewPhotoModel> photos;
+
   factory ReviewModel.fromJson(Map<String, dynamic> json) => ReviewModel(
         id: json['id'] as String? ?? '',
         customerName: json['customer_name'] as String? ?? '',
@@ -27,6 +44,10 @@ class ReviewModel {
         body: json['body'] as String? ?? '',
         verifiedPurchase: json['verified_purchase'] as bool? ?? false,
         createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
+        photos: (json['photos'] as List<dynamic>? ?? const <dynamic>[])
+            .map((photo) => ReviewPhotoModel.fromJson(Map<String, dynamic>.from(photo as Map)))
+            .where((photo) => photo.url.isNotEmpty)
+            .toList(growable: false),
       );
 }
 

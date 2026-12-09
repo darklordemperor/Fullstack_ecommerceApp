@@ -515,6 +515,9 @@ String _friendlyError(Object error) {
     if (data is Map && data['code'] == 'invalid_payout_account') {
       return lookupAppLocalizations(Locale(AppLanguage.currentCode)).invalidPayoutAccount;
     }
+    if (data is Map && data['code'] == 'invalid_review_photo') {
+      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).invalidReviewPhoto;
+    }
     if (data is Map && data['code'] == 'flash_sale_limit') {
       return lookupAppLocalizations(Locale(AppLanguage.currentCode)).flashSaleLimit;
     }

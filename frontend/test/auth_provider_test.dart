@@ -413,6 +413,10 @@ class _ImageUploadFake implements ImageUploadRepository {
   @override
   Future<UploadedImage> uploadProductImage(Uint8List bytes, String fileName) =>
       throw UnimplementedError();
+
+  @override
+  Future<UploadedImage> uploadReviewPhoto(String productId, Uint8List bytes, String fileName) =>
+      throw UnimplementedError();
 }
 
 /// Fake used by the startup-restore tests. Records whether `/me` was called so

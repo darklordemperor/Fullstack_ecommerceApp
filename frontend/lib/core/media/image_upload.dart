@@ -36,6 +36,10 @@ abstract interface class ImageUploadRepository {
 
   /// Stores a photo and makes it the signed-in user's profile image.
   Future<UploadedImage> uploadProfileImage(Uint8List bytes, String fileName);
+
+  /// Stores a photo for the signed-in customer's review of [productId]
+  /// (customers with a delivered purchase only).
+  Future<UploadedImage> uploadReviewPhoto(String productId, Uint8List bytes, String fileName);
 }
 
 class DioImageUploadRepository implements ImageUploadRepository {
@@ -50,6 +54,10 @@ class DioImageUploadRepository implements ImageUploadRepository {
   @override
   Future<UploadedImage> uploadProfileImage(Uint8List bytes, String fileName) =>
       _upload('/users/me/profile-image', bytes, fileName);
+
+  @override
+  Future<UploadedImage> uploadReviewPhoto(String productId, Uint8List bytes, String fileName) =>
+      _upload('/products/$productId/reviews/photos', bytes, fileName);
 
   Future<UploadedImage> _upload(String path, Uint8List bytes, String fileName) async {
     final response = await _dio.post<Object?>(

@@ -81,11 +81,12 @@ class GrowthRepositoryImpl implements GrowthRepository {
     String productId,
     int rating,
     String title,
-    String body,
-  ) =>
+    String body, {
+    List<String> photos = const [],
+  }) =>
       _dio.put<Object?>(
         '/products/$productId/reviews',
-        data: {'rating': rating, 'title': title, 'body': body},
+        data: {'rating': rating, 'title': title, 'body': body, 'photos': photos},
       );
 
   @override

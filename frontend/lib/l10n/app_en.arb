@@ -802,5 +802,20 @@
   "pushCategoryQuestionsBody": "Answers to your questions and new customer questions for sellers.",
   "pushCategoryShopsTitle": "Followed shops",
   "pushCategoryShopsBody": "New products, vouchers and rewards from shops you follow.",
-  "pushOpenAction": "Open"
+  "pushOpenAction": "Open",
+  "reviewRatingLabel": "Rating",
+  "reviewStars": "{count, plural, =1{1 star} other{{count} stars}}",
+  "@reviewStars": {"description":"Rating choice in the review form.","placeholders":{"count":{"type":"int"}}},
+  "reviewTitleLabel": "Title",
+  "reviewBodyLabel": "Review",
+  "reviewTitleRule": "Use at least 3 characters.",
+  "reviewBodyRule": "Use at least 10 characters.",
+  "reviewAddPhoto": "Add photo",
+  "reviewPhotosHint": "Add up to {max} photos of what you received.",
+  "@reviewPhotosHint": {"description":"Hint under the review photo picker.","placeholders":{"max":{"type":"int"}}},
+  "reviewRemovePhoto": "Remove photo",
+  "reviewPhotoUploading": "Uploading photo…",
+  "reviewPhotoLabel": "Review photo {index} of {count}",
+  "@reviewPhotoLabel": {"description":"Accessibility label and viewer counter for a review photo.","placeholders":{"index":{"type":"int"},"count":{"type":"int"}}},
+  "invalidReviewPhoto": "These photos can't be attached. Remove them and upload again."
 }

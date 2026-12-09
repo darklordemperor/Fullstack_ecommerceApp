@@ -189,10 +189,13 @@ class GrowthMutation extends _$GrowthMutation {
     String productId,
     int rating,
     String title,
-    String body,
-  ) async {
+    String body, {
+    List<String> photos = const [],
+  }) async {
     await _run(GrowthOperation.review, () async {
-      await ref.read(growthRepositoryProvider).submitReview(productId, rating, title, body);
+      await ref
+          .read(growthRepositoryProvider)
+          .submitReview(productId, rating, title, body, photos: photos);
       ref.invalidate(reviewsProvider(productId));
     });
   }

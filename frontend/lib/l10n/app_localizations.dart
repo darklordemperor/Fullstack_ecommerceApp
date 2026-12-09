@@ -3806,6 +3806,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open'**
   String get pushOpenAction;
+
+  /// No description provided for @reviewRatingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get reviewRatingLabel;
+
+  /// Rating choice in the review form.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 star} other{{count} stars}}'**
+  String reviewStars(int count);
+
+  /// No description provided for @reviewTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get reviewTitleLabel;
+
+  /// No description provided for @reviewBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get reviewBodyLabel;
+
+  /// No description provided for @reviewTitleRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 3 characters.'**
+  String get reviewTitleRule;
+
+  /// No description provided for @reviewBodyRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 10 characters.'**
+  String get reviewBodyRule;
+
+  /// No description provided for @reviewAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get reviewAddPhoto;
+
+  /// Hint under the review photo picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Add up to {max} photos of what you received.'**
+  String reviewPhotosHint(int max);
+
+  /// No description provided for @reviewRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get reviewRemovePhoto;
+
+  /// No description provided for @reviewPhotoUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photo…'**
+  String get reviewPhotoUploading;
+
+  /// Accessibility label and viewer counter for a review photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Review photo {index} of {count}'**
+  String reviewPhotoLabel(int index, int count);
+
+  /// No description provided for @invalidReviewPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'These photos can\'t be attached. Remove them and upload again.'**
+  String get invalidReviewPhoto;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

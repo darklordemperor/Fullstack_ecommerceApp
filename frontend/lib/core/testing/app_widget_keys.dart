@@ -58,6 +58,18 @@ abstract final class AppWidgetKeys {
   static const privacyExportButton = ValueKey<String>('privacy-export-button');
   static const orderPayAgainButton = ValueKey<String>('order-pay-again-button');
   static const orderReceiptButton = ValueKey<String>('order-receipt-button');
+  static const reviewTitleField = ValueKey<String>('review-title-field');
+  static const reviewBodyField = ValueKey<String>('review-body-field');
+  static const reviewSubmitButton = ValueKey<String>('review-submit');
+  static const reviewAddPhotoButton = ValueKey<String>('review-add-photo');
+  static const reviewPhotoViewer = ValueKey<String>('review-photo-viewer');
+  static const reviewPhotoViewerClose = ValueKey<String>('review-photo-viewer-close');
+  static ValueKey<String> reviewDraftPhoto(int index) =>
+      ValueKey<String>('review-draft-photo-$index');
+  static ValueKey<String> reviewRemovePhoto(int index) =>
+      ValueKey<String>('review-remove-photo-$index');
+  static ValueKey<String> reviewPhotoThumbnail(int index) =>
+      ValueKey<String>('review-photo-$index');
   static const payoutAvailable = ValueKey<String>('payout-available');
   static const payoutOwed = ValueKey<String>('payout-owed');
   static const payoutAccountEditButton = ValueKey<String>('payout-account-edit');

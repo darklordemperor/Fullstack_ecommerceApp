@@ -618,5 +618,17 @@
   "pushCategoryQuestionsBody": "คำตอบสำหรับคำถามของคุณ และคำถามใหม่จากลูกค้าสำหรับผู้ขาย",
   "pushCategoryShopsTitle": "ร้านค้าที่ติดตาม",
   "pushCategoryShopsBody": "สินค้าใหม่ คูปอง และรางวัลจากร้านค้าที่คุณติดตาม",
-  "pushOpenAction": "เปิดดู"
+  "pushOpenAction": "เปิดดู",
+  "reviewRatingLabel": "คะแนน",
+  "reviewStars": "{count} ดาว",
+  "reviewTitleLabel": "หัวข้อ",
+  "reviewBodyLabel": "รีวิว",
+  "reviewTitleRule": "ใช้อย่างน้อย 3 ตัวอักษร",
+  "reviewBodyRule": "ใช้อย่างน้อย 10 ตัวอักษร",
+  "reviewAddPhoto": "เพิ่มรูป",
+  "reviewPhotosHint": "เพิ่มรูปสินค้าที่ได้รับได้สูงสุด {max} รูป",
+  "reviewRemovePhoto": "ลบรูป",
+  "reviewPhotoUploading": "กำลังอัปโหลดรูป…",
+  "reviewPhotoLabel": "รูปรีวิว {index} จาก {count}",
+  "invalidReviewPhoto": "แนบรูปเหล่านี้ไม่ได้ กรุณาลบแล้วอัปโหลดใหม่"
 }

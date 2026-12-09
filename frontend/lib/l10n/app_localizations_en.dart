@@ -2180,4 +2180,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pushOpenAction => 'Open';
+
+  @override
+  String get reviewRatingLabel => 'Rating';
+
+  @override
+  String reviewStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewTitleLabel => 'Title';
+
+  @override
+  String get reviewBodyLabel => 'Review';
+
+  @override
+  String get reviewTitleRule => 'Use at least 3 characters.';
+
+  @override
+  String get reviewBodyRule => 'Use at least 10 characters.';
+
+  @override
+  String get reviewAddPhoto => 'Add photo';
+
+  @override
+  String reviewPhotosHint(int max) {
+    return 'Add up to $max photos of what you received.';
+  }
+
+  @override
+  String get reviewRemovePhoto => 'Remove photo';
+
+  @override
+  String get reviewPhotoUploading => 'Uploading photo…';
+
+  @override
+  String reviewPhotoLabel(int index, int count) {
+    return 'Review photo $index of $count';
+  }
+
+  @override
+  String get invalidReviewPhoto => 'These photos can\'t be attached. Remove them and upload again.';
 }

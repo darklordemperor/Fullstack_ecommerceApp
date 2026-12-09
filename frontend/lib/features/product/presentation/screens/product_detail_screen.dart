@@ -19,6 +19,7 @@ import 'package:ecommerce_frontend/features/product/domain/entities/product_mode
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_question_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/review_photo_widgets.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -226,17 +227,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
   Future<void> _writeReview(String productId) async {
     if (!_isAuthenticated()) return;
-    final draft = await showDialog<_ReviewDraft>(
-      context: context,
-      routeSettings: const RouteSettings(name: 'write-product-review'),
-      builder: (_) => const ProductReviewDialog(),
-    );
+    final draft = await ProductReviewDialog.open(context, productId);
     if (draft == null) return;
     await ref.read(growthMutationProvider.notifier).submitReview(
           productId,
           draft.rating,
           draft.title,
           draft.body,
+          photos: draft.photos,
         );
   }
 
@@ -1084,6 +1082,8 @@ class ProductReviewsSection extends ConsumerWidget {
                       rating: review.rating,
                       title: review.title,
                       body: review.body,
+                      photoUrls: [for (final photo in review.photos) photo.url],
+                      thumbnailUrls: [for (final photo in review.photos) photo.thumbnailUrl],
                     ),
                 ],
               );
@@ -1154,6 +1154,8 @@ class ProductReviewTile extends StatelessWidget {
     required this.rating,
     required this.title,
     required this.body,
+    this.photoUrls = const [],
+    this.thumbnailUrls = const [],
   });
 
   final String customerName;
@@ -1161,6 +1163,8 @@ class ProductReviewTile extends StatelessWidget {
   final int rating;
   final String title;
   final String body;
+  final List<String> photoUrls;
+  final List<String> thumbnailUrls;
 
   @override
   Widget build(BuildContext context) {
@@ -1204,6 +1208,10 @@ class ProductReviewTile extends StatelessWidget {
           if (body.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(body),
+          ],
+          if (thumbnailUrls.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            ReviewPhotoStrip(photoUrls: photoUrls, thumbnailUrls: thumbnailUrls),
           ],
           const Divider(height: 24),
         ],
@@ -1315,102 +1323,6 @@ class ProductQuantityStepper extends StatelessWidget {
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           onPressed: canIncrease ? onIncrease : null,
           icon: const Icon(Icons.add_rounded),
-        ),
-      ],
-    );
-  }
-}
-
-class _ReviewDraft {
-  const _ReviewDraft(this.rating, this.title, this.body);
-
-  final int rating;
-  final String title;
-  final String body;
-}
-
-@visibleForTesting
-class ProductReviewDialog extends StatefulWidget {
-  const ProductReviewDialog({super.key});
-
-  @override
-  State<ProductReviewDialog> createState() => _ProductReviewDialogState();
-}
-
-class _ProductReviewDialogState extends State<ProductReviewDialog> {
-  final formKey = GlobalKey<FormState>();
-  final title = TextEditingController();
-  final body = TextEditingController();
-  int rating = 5;
-
-  @override
-  void dispose() {
-    title.dispose();
-    body.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(context.l10n.writeAReview),
-      content: SizedBox(
-        width: 480,
-        child: Form(
-          key: formKey,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<int>(
-                  initialValue: rating,
-                  decoration: const InputDecoration(labelText: 'Rating'),
-                  items: [
-                    for (var value = 5; value >= 1; value--)
-                      DropdownMenuItem(
-                        value: value,
-                        child: Text('$value stars'),
-                      ),
-                  ],
-                  onChanged: (value) => setState(() => rating = value ?? 5),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: title,
-                  maxLength: 120,
-                  decoration: const InputDecoration(labelText: 'Title'),
-                  validator: (value) =>
-                      (value?.trim().length ?? 0) < 3 ? 'Use at least 3 characters.' : null,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: body,
-                  minLines: 3,
-                  maxLines: 6,
-                  maxLength: 2000,
-                  decoration: const InputDecoration(labelText: 'Review'),
-                  validator: (value) =>
-                      (value?.trim().length ?? 0) < 10 ? 'Use at least 10 characters.' : null,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(context.l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () {
-            if (!(formKey.currentState?.validate() ?? false)) return;
-            Navigator.pop(
-              context,
-              _ReviewDraft(rating, title.text.trim(), body.text.trim()),
-            );
-          },
-          child: Text(context.l10n.submit),
         ),
       ],
     );

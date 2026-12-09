@@ -16,12 +16,16 @@ abstract interface class GrowthRepository {
   Future<void> recordView(String productId);
   Future<ReviewPageModel> reviews(String productId, {int page = 1});
   Future<ReviewEligibilityModel> reviewEligibility(String productId);
+
+  /// Saves the customer's review; [photos] (uploaded review photo URLs)
+  /// replace the review's photos.
   Future<void> submitReview(
     String productId,
     int rating,
     String title,
-    String body,
-  );
+    String body, {
+    List<String> photos = const [],
+  });
   Future<CouponQuoteModel> quoteCoupon(
     String code,
     List<CouponQuoteLineModel> lines,
