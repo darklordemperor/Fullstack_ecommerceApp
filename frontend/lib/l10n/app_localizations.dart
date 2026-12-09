@@ -3258,7 +3258,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminRemoveQuestionMessage.
   ///
   /// In en, this message translates to:
-  /// **'It disappears from the product page. The removal is recorded in the audit log.'**
+  /// **'It disappears from the product page. The asker is told the reason; the removal is recorded in the audit log.'**
   String get adminRemoveQuestionMessage;
 
   /// No description provided for @adminQuestionRemoved.
@@ -3890,6 +3890,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Price drops of 5% or more and flash sales on products in your wishlist.'**
   String get pushCategoryWishlistDealsBody;
+
+  /// No description provided for @reportContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get reportContent;
+
+  /// No description provided for @reportReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this review'**
+  String get reportReviewTitle;
+
+  /// No description provided for @reportQuestionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this question'**
+  String get reportQuestionTitle;
+
+  /// No description provided for @reportIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what\'s wrong. Our team checks every report; the content stays visible until they decide.'**
+  String get reportIntro;
+
+  /// No description provided for @reportReasonSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or advertising'**
+  String get reportReasonSpam;
+
+  /// No description provided for @reportReasonOffensive.
+  ///
+  /// In en, this message translates to:
+  /// **'Offensive or abusive'**
+  String get reportReasonOffensive;
+
+  /// No description provided for @reportReasonOffTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Not about this product'**
+  String get reportReasonOffTopic;
+
+  /// No description provided for @reportReasonPersonalInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal information'**
+  String get reportReasonPersonalInfo;
+
+  /// No description provided for @reportReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get reportReasonOther;
+
+  /// No description provided for @reportNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Details (optional)'**
+  String get reportNoteLabel;
+
+  /// No description provided for @reportNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the problem in at least 10 characters.'**
+  String get reportNoteRequired;
+
+  /// No description provided for @reportSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get reportSubmit;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks. Our team will review it.'**
+  String get reportSent;
+
+  /// No description provided for @reportOwnContent.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t report your own review or question.'**
+  String get reportOwnContent;
+
+  /// No description provided for @reportAlreadySent.
+  ///
+  /// In en, this message translates to:
+  /// **'You already reported this.'**
+  String get reportAlreadySent;
+
+  /// No description provided for @reportInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a reason and keep the details under 500 characters.'**
+  String get reportInvalid;
+
+  /// No description provided for @adminReportsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get adminReportsTab;
+
+  /// No description provided for @adminReportStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get adminReportStatusOpen;
+
+  /// No description provided for @adminReportStatusDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismissed'**
+  String get adminReportStatusDismissed;
+
+  /// No description provided for @adminReportStatusActioned.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get adminReportStatusActioned;
+
+  /// No description provided for @noAdminReports.
+  ///
+  /// In en, this message translates to:
+  /// **'No reports here.'**
+  String get noAdminReports;
+
+  /// No description provided for @adminReportedReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get adminReportedReview;
+
+  /// No description provided for @adminReportedQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get adminReportedQuestion;
+
+  /// How many users reported an item.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 report} other{{count} reports}}'**
+  String adminReportCount(int count);
+
+  /// No description provided for @adminReportContentMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Already removed.'**
+  String get adminReportContentMissing;
+
+  /// No description provided for @adminDismissReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get adminDismissReports;
+
+  /// No description provided for @adminReportsDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports dismissed; the content stays.'**
+  String get adminReportsDismissed;
+
+  /// No description provided for @adminRemoveReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this review?'**
+  String get adminRemoveReviewTitle;
+
+  /// No description provided for @adminRemoveReviewMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It disappears from the product page and the rating is recalculated. The author is told the reason; the removal is audited.'**
+  String get adminRemoveReviewMessage;
+
+  /// No description provided for @adminRemoveReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason told to the author'**
+  String get adminRemoveReasonLabel;
+
+  /// No description provided for @adminRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get adminRemovePhoto;
+
+  /// No description provided for @adminRemovePhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this photo?'**
+  String get adminRemovePhotoTitle;
+
+  /// No description provided for @adminRemovePhotoMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The review stays without this photo. The author is told the reason; the removal is audited.'**
+  String get adminRemovePhotoMessage;
+
+  /// No description provided for @adminReviewRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Review removed.'**
+  String get adminReviewRemoved;
+
+  /// No description provided for @adminReviewPhotoRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo removed.'**
+  String get adminReviewPhotoRemoved;
+
+  /// No description provided for @contentRemovedReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your review was removed'**
+  String get contentRemovedReviewTitle;
+
+  /// No description provided for @contentRemovedPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo was removed from your review'**
+  String get contentRemovedPhotoTitle;
+
+  /// No description provided for @contentRemovedQuestionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your question was removed'**
+  String get contentRemovedQuestionTitle;
+
+  /// Body of the notification an author gets when an admin removes their content.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed for: {reason}. Tap to open the product.'**
+  String contentRemovedBody(String reason);
+
+  /// Who wrote a reported review.
+  ///
+  /// In en, this message translates to:
+  /// **'By {name}'**
+  String adminReviewBy(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -1,3 +1,15 @@
+/// Report statuses the admin report queue shows.
+enum AdminReportFilter {
+  open('open'),
+  dismissed('dismissed'),
+  actioned('actioned');
+
+  const AdminReportFilter(this.apiValue);
+
+  /// The `status` query value.
+  final String apiValue;
+}
+
 /// Support ticket statuses an admin narrows the queue to.
 enum AdminTicketFilter {
   all(''),

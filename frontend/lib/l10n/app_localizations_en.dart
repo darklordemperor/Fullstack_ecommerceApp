@@ -1833,7 +1833,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminRemoveQuestionMessage =>
-      'It disappears from the product page. The removal is recorded in the audit log.';
+      'It disappears from the product page. The asker is told the reason; the removal is recorded in the audit log.';
 
   @override
   String get adminQuestionRemoved => 'Question removed.';
@@ -2235,4 +2235,139 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pushCategoryWishlistDealsBody =>
       'Price drops of 5% or more and flash sales on products in your wishlist.';
+
+  @override
+  String get reportContent => 'Report';
+
+  @override
+  String get reportReviewTitle => 'Report this review';
+
+  @override
+  String get reportQuestionTitle => 'Report this question';
+
+  @override
+  String get reportIntro =>
+      'Tell us what\'s wrong. Our team checks every report; the content stays visible until they decide.';
+
+  @override
+  String get reportReasonSpam => 'Spam or advertising';
+
+  @override
+  String get reportReasonOffensive => 'Offensive or abusive';
+
+  @override
+  String get reportReasonOffTopic => 'Not about this product';
+
+  @override
+  String get reportReasonPersonalInfo => 'Personal information';
+
+  @override
+  String get reportReasonOther => 'Something else';
+
+  @override
+  String get reportNoteLabel => 'Details (optional)';
+
+  @override
+  String get reportNoteRequired => 'Describe the problem in at least 10 characters.';
+
+  @override
+  String get reportSubmit => 'Send report';
+
+  @override
+  String get reportSent => 'Thanks. Our team will review it.';
+
+  @override
+  String get reportOwnContent => 'You can\'t report your own review or question.';
+
+  @override
+  String get reportAlreadySent => 'You already reported this.';
+
+  @override
+  String get reportInvalid => 'Choose a reason and keep the details under 500 characters.';
+
+  @override
+  String get adminReportsTab => 'Reports';
+
+  @override
+  String get adminReportStatusOpen => 'Open';
+
+  @override
+  String get adminReportStatusDismissed => 'Dismissed';
+
+  @override
+  String get adminReportStatusActioned => 'Removed';
+
+  @override
+  String get noAdminReports => 'No reports here.';
+
+  @override
+  String get adminReportedReview => 'Review';
+
+  @override
+  String get adminReportedQuestion => 'Question';
+
+  @override
+  String adminReportCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reports',
+      one: '1 report',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminReportContentMissing => 'Already removed.';
+
+  @override
+  String get adminDismissReports => 'Dismiss';
+
+  @override
+  String get adminReportsDismissed => 'Reports dismissed; the content stays.';
+
+  @override
+  String get adminRemoveReviewTitle => 'Remove this review?';
+
+  @override
+  String get adminRemoveReviewMessage =>
+      'It disappears from the product page and the rating is recalculated. The author is told the reason; the removal is audited.';
+
+  @override
+  String get adminRemoveReasonLabel => 'Reason told to the author';
+
+  @override
+  String get adminRemovePhoto => 'Remove photo';
+
+  @override
+  String get adminRemovePhotoTitle => 'Remove this photo?';
+
+  @override
+  String get adminRemovePhotoMessage =>
+      'The review stays without this photo. The author is told the reason; the removal is audited.';
+
+  @override
+  String get adminReviewRemoved => 'Review removed.';
+
+  @override
+  String get adminReviewPhotoRemoved => 'Photo removed.';
+
+  @override
+  String get contentRemovedReviewTitle => 'Your review was removed';
+
+  @override
+  String get contentRemovedPhotoTitle => 'A photo was removed from your review';
+
+  @override
+  String get contentRemovedQuestionTitle => 'Your question was removed';
+
+  @override
+  String contentRemovedBody(String reason) {
+    return 'Removed for: $reason. Tap to open the product.';
+  }
+
+  @override
+  String adminReviewBy(String name) {
+    return 'By $name';
+  }
 }

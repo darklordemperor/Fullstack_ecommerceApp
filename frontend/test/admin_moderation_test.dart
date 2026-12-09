@@ -8,6 +8,7 @@ import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/admin/data/repositories/admin_repository_impl.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_moderation_filters.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_user_status.dart';
+import 'package:ecommerce_frontend/features/admin/domain/entities/reported_content.dart';
 import 'package:ecommerce_frontend/features/admin/domain/repositories/admin_repository.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/providers/admin_provider.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/screens/admin_dashboard_screen.dart';
@@ -15,6 +16,7 @@ import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart
 import 'package:ecommerce_frontend/features/flash_sale/domain/entities/flash_sale_model.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_question_model.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
@@ -63,6 +65,10 @@ void main() {
       await repository.recheckRefund('r1');
       await repository.removeQuestion('q1');
       await repository.cancelFlashSale('s1');
+      await repository.dismissReports(ContentReportTarget.question, 'q2');
+      await repository.removeReview('r1', ContentReportReason.personalInfo);
+      await repository.removeReviewPhoto('r1', 'https://cdn/a.jpg', ContentReportReason.spam);
+      await repository.removeQuestion('q3', reason: ContentReportReason.offensive);
 
       expect(
         [for (final request in adapter.requests) '${request.method} ${request.uri.path}'],
@@ -73,8 +79,19 @@ void main() {
           'POST /api/v1/admin/refund-requests/r1/reconcile',
           'DELETE /api/v1/admin/questions/q1',
           'POST /api/v1/admin/flash-sales/s1/cancel',
+          'POST /api/v1/admin/reports/question/q2/dismiss',
+          'DELETE /api/v1/admin/reviews/r1',
+          'DELETE /api/v1/admin/reviews/r1/photos',
+          'DELETE /api/v1/admin/questions/q3',
         ],
       );
+      expect(adapter.requests[4].uri.queryParameters, {'reason': 'other'});
+      expect(adapter.requests[7].uri.queryParameters, {'reason': 'personal_info'});
+      expect(
+        adapter.requests[8].uri.queryParameters,
+        {'url': 'https://cdn/a.jpg', 'reason': 'spam'},
+      );
+      expect(adapter.requests[9].uri.queryParameters, {'reason': 'offensive'});
       expect(adapter.requests[0].data, {'message': 'On its way'});
       expect(adapter.requests[1].data, {'status': 'resolved', 'priority': 'high'});
       expect(adapter.requests[2].data, {'status': 'rejected', 'resolution': 'Outside the window'});
@@ -175,9 +192,11 @@ void main() {
 
     await tester.tap(find.byKey(AppWidgetKeys.adminRemoveQuestion('q1')));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
+    await tester.tap(find.byKey(AppWidgetKeys.reportReason('spam')));
     await tester.pumpAndSettle();
-    expect(repository.calls, ['remove q1']);
+    await tester.tap(find.byKey(AppWidgetKeys.adminRemovalConfirm));
+    await tester.pumpAndSettle();
+    expect(repository.calls, ['remove q1 spam']);
     expect(find.text('Question removed.'), findsOneWidget);
 
     await _openTab(tester, 'Flash sales');
@@ -196,10 +215,60 @@ void main() {
     expect(find.text('Flash sale cancelled.'), findsOneWidget);
   });
 
+  testWidgets('admins work the report queue: dismiss, remove a photo, remove a review',
+      (tester) async {
+    final repository = _ModerationRepository();
+    await _pump(tester, repository);
+    await _openTab(tester, 'Reports');
+
+    expect(find.text('Review · Desk Lamp'), findsOneWidget);
+    expect(find.text('★ Call me'), findsOneWidget);
+    expect(find.text('By Ada'), findsOneWidget);
+    expect(
+        find.text('3 reports: 2 × Personal information · 1 × Spam or advertising'), findsOneWidget,);
+    expect(find.text('“A phone number in the review”'), findsOneWidget);
+    expect(find.text('Question · Desk Lamp'), findsOneWidget);
+    expect(find.text('Already removed.'), findsNothing);
+
+    await tester.tap(find.byKey(AppWidgetKeys.adminDismissReport('q9')));
+    await tester.pumpAndSettle();
+    expect(repository.calls.last, 'dismiss question q9');
+    expect(find.text('Reports dismissed; the content stays.'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(AppWidgetKeys.adminRemoveReviewPhoto('r1', 0)));
+    await tester.tap(find.byKey(AppWidgetKeys.adminRemoveReviewPhoto('r1', 0)));
+    await tester.pumpAndSettle();
+    // The top reported reason is chosen first; keeping it closes the dialog.
+    await tester.tap(find.text('Keep it'));
+    await tester.pumpAndSettle();
+    expect(repository.calls.last, 'dismiss question q9');
+    await tester.tap(find.byKey(AppWidgetKeys.adminRemoveReviewPhoto('r1', 0)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppWidgetKeys.adminRemovalConfirm));
+    await tester.pumpAndSettle();
+    expect(repository.calls.last, 'remove photo r1 https://cdn/a.jpg personal_info');
+    expect(find.text('Photo removed.'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(AppWidgetKeys.adminRemoveReported('r1')));
+    await tester.tap(find.byKey(AppWidgetKeys.adminRemoveReported('r1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppWidgetKeys.reportReason('offensive')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppWidgetKeys.adminRemovalConfirm));
+    await tester.pumpAndSettle();
+    expect(repository.calls.last, 'remove review r1 offensive');
+    expect(find.text('Review removed.'), findsOneWidget);
+
+    await tester.tap(find.byKey(AppWidgetKeys.adminFilter('admin-report-filter', 2)));
+    await tester.pumpAndSettle();
+    expect(repository.reportFilters.last, AdminReportFilter.actioned);
+    expect(find.byKey(AppWidgetKeys.adminDismissReport('q9')), findsNothing);
+  });
+
   testWidgets('moderation cards fit in Thai at 200% text on a narrow phone', (tester) async {
     final repository = _ModerationRepository();
     await _pump(tester, repository, language: 'th', size: const Size(360, 780), textScale: 2);
-    for (final tab in ['ช่วยเหลือ', 'คืนเงิน', 'คำถาม', 'แฟลชเซล']) {
+    for (final tab in ['ช่วยเหลือ', 'คืนเงิน', 'คำถาม', 'รายงาน', 'แฟลชเซล']) {
       await _openTab(tester, tab);
       expect(tester.takeException(), isNull, reason: tab);
     }
@@ -281,6 +350,7 @@ class _ModerationRepository implements AdminRepository {
   final ticketFilters = <AdminTicketFilter>[];
   final saleFilters = <AdminFlashSaleFilter>[];
   final questionSearches = <String>[];
+  final reportFilters = <AdminReportFilter>[];
   bool failNext = false;
 
   Future<void> _record(String call) async {
@@ -405,7 +475,66 @@ class _ModerationRepository implements AdminRepository {
   }
 
   @override
-  Future<void> removeQuestion(String questionId) => _record('remove $questionId');
+  Future<void> removeQuestion(
+    String questionId, {
+    ContentReportReason reason = ContentReportReason.other,
+  }) =>
+      _record('remove $questionId ${reason.apiValue}');
+
+  @override
+  Future<PagedList<ReportedContentModel>> reports({
+    int page = 1,
+    AdminReportFilter filter = AdminReportFilter.open,
+  }) async {
+    reportFilters.add(filter);
+    return PagedList([
+      ReportedContentModel.fromJson({
+        'target_type': 'review',
+        'target_id': 'r1',
+        'product_id': 'p1',
+        'product_name': 'Desk Lamp',
+        'content_missing': false,
+        'author_name': 'Ada',
+        'title': 'Call me',
+        'rating': 1,
+        'text': 'Phone 081 234 5678 for a cheaper lamp.',
+        'photos': [
+          {'url': 'https://cdn/a.jpg', 'thumbnail_url': 'https://cdn/a-thumb.jpg'},
+        ],
+        'status': filter.apiValue,
+        'report_count': 3,
+        'reasons': {'personal_info': 2, 'spam': 1},
+        'notes': ['A phone number in the review'],
+        'last_reported_at': '2026-12-09T03:00:00Z',
+      }),
+      ReportedContentModel.fromJson({
+        'target_type': 'question',
+        'target_id': 'q9',
+        'product_id': 'p1',
+        'product_name': 'Desk Lamp',
+        'author_name': 'Bo',
+        'text': 'Is there a cheaper shop nearby?',
+        'answer': 'Please buy here.',
+        'photos': <Object?>[],
+        'status': filter.apiValue,
+        'report_count': 1,
+        'reasons': {'off_topic': 1},
+        'notes': <Object?>[],
+      }),
+    ]);
+  }
+
+  @override
+  Future<void> dismissReports(ContentReportTarget target, String targetId) =>
+      _record('dismiss ${target.apiValue} $targetId');
+
+  @override
+  Future<void> removeReview(String reviewId, ContentReportReason reason) =>
+      _record('remove review $reviewId ${reason.apiValue}');
+
+  @override
+  Future<void> removeReviewPhoto(String reviewId, String url, ContentReportReason reason) =>
+      _record('remove photo $reviewId $url ${reason.apiValue}');
 
   @override
   Future<PagedList<FlashSaleModel>> flashSales({

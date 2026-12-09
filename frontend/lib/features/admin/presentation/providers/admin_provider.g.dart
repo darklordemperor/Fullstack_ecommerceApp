@@ -500,6 +500,62 @@ abstract class _$AdminRefundStatusFilter extends $Notifier<AdminRefundFilter> {
   }
 }
 
+/// The report status the report queue shows.
+
+@ProviderFor(AdminReportStatusFilter)
+final adminReportStatusFilterProvider = AdminReportStatusFilterProvider._();
+
+/// The report status the report queue shows.
+final class AdminReportStatusFilterProvider
+    extends $NotifierProvider<AdminReportStatusFilter, AdminReportFilter> {
+  /// The report status the report queue shows.
+  AdminReportStatusFilterProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'adminReportStatusFilterProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$adminReportStatusFilterHash();
+
+  @$internal
+  @override
+  AdminReportStatusFilter create() => AdminReportStatusFilter();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AdminReportFilter value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AdminReportFilter>(value),
+    );
+  }
+}
+
+String _$adminReportStatusFilterHash() =>
+    r'3819652d74a58a50b6632f892b73fe098a4e975b';
+
+/// The report status the report queue shows.
+
+abstract class _$AdminReportStatusFilter extends $Notifier<AdminReportFilter> {
+  AdminReportFilter build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AdminReportFilter, AdminReportFilter>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AdminReportFilter, AdminReportFilter>,
+        AdminReportFilter,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// The status the flash sale list is narrowed to on the server.
 
 @ProviderFor(AdminFlashSaleStatusFilter)
@@ -709,6 +765,56 @@ abstract class _$AdminQuestions
   }
 }
 
+/// Reported reviews and questions with the chosen status, most reported first.
+
+@ProviderFor(AdminReports)
+final adminReportsProvider = AdminReportsProvider._();
+
+/// Reported reviews and questions with the chosen status, most reported first.
+final class AdminReportsProvider extends $AsyncNotifierProvider<AdminReports,
+    PagedList<ReportedContentModel>> {
+  /// Reported reviews and questions with the chosen status, most reported first.
+  AdminReportsProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'adminReportsProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$adminReportsHash();
+
+  @$internal
+  @override
+  AdminReports create() => AdminReports();
+}
+
+String _$adminReportsHash() => r'6c303508a37b7e7805e76b5dbcfd017ebdbc2182';
+
+/// Reported reviews and questions with the chosen status, most reported first.
+
+abstract class _$AdminReports
+    extends $AsyncNotifier<PagedList<ReportedContentModel>> {
+  FutureOr<PagedList<ReportedContentModel>> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<PagedList<ReportedContentModel>>,
+        PagedList<ReportedContentModel>>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<AsyncValue<PagedList<ReportedContentModel>>,
+            PagedList<ReportedContentModel>>,
+        AsyncValue<PagedList<ReportedContentModel>>,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// Every seller's flash sales with the chosen status, a page at a time.
 
 @ProviderFor(AdminFlashSales)
@@ -798,7 +904,7 @@ final class AdminModerationProvider
   }
 }
 
-String _$adminModerationHash() => r'38af77bb7c49f9f0b0378d3bf4a4011c41bd59c2';
+String _$adminModerationHash() => r'aa5090962413aa815627e92ae8553eb555b3f5ea';
 
 /// Support, refund, question and flash sale actions. One runs at a time;
 /// each refreshes its list and bumps a serial the tabs listen to.

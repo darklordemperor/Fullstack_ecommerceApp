@@ -15,9 +15,12 @@ import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_pro
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/flash_sale_widgets.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/content_report_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_question_provider.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/content_report_widgets.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/review_photo_widgets.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
@@ -95,6 +98,16 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       }
       if (next.askedSerial != (previous?.askedSerial ?? 0)) {
         ref.read(appMessengerProvider).show(context, context.l10n.questionPosted);
+      }
+    });
+
+    ref.listen(contentReportMutationProvider, (previous, next) {
+      final messenger = ref.read(appMessengerProvider);
+      if (next.errorSerial != (previous?.errorSerial ?? 0)) {
+        messenger.show(context, contentReportError(context.l10n, next.error));
+      }
+      if (next.sentSerial != (previous?.sentSerial ?? 0)) {
+        messenger.show(context, context.l10n.reportSent);
       }
     });
 
@@ -189,6 +202,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             onWriteReview: () => _writeReview(widget.id),
             onSignInRequired: _goToLogin,
             onAskQuestion: _askQuestion,
+            onReportReview: (id) => _report(ContentReportTarget.review, id),
+            onReportQuestion: (id) => _report(ContentReportTarget.question, id),
           ),
         ),
       ),
@@ -236,6 +251,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           draft.body,
           photos: draft.photos,
         );
+  }
+
+  Future<void> _report(ContentReportTarget target, String id) async {
+    if (!_isAuthenticated()) return;
+    final draft = await ContentReportDialog.show(context, target);
+    if (draft == null || !context.mounted) return;
+    await ref.read(contentReportMutationProvider.notifier).report(target, id, draft);
   }
 
   Future<void> _askQuestion() async {
@@ -297,6 +319,8 @@ class ProductDetailBody extends ConsumerWidget {
     required this.onWriteReview,
     required this.onSignInRequired,
     required this.onAskQuestion,
+    required this.onReportReview,
+    required this.onReportQuestion,
   });
 
   final String productId;
@@ -308,6 +332,8 @@ class ProductDetailBody extends ConsumerWidget {
   final VoidCallback onWriteReview;
   final VoidCallback onSignInRequired;
   final VoidCallback onAskQuestion;
+  final ValueChanged<String> onReportReview;
+  final ValueChanged<String> onReportQuestion;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -537,11 +563,13 @@ class ProductDetailBody extends ConsumerWidget {
                         ProductReviewsSection(
                           productId: item.id,
                           onWriteReview: onWriteReview,
+                          onReport: onReportReview,
                         ),
                         const SizedBox(height: 18),
                         ProductQuestionsSection(
                           productId: item.id,
                           onAskQuestion: onAskQuestion,
+                          onReport: onReportQuestion,
                         ),
                       ],
                     ),
@@ -1019,10 +1047,14 @@ class ProductReviewsSection extends ConsumerWidget {
     super.key,
     required this.productId,
     required this.onWriteReview,
+    this.onReport,
   });
 
   final String productId;
   final VoidCallback onWriteReview;
+
+  /// Reports a review by id; null hides the report buttons.
+  final ValueChanged<String>? onReport;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1084,6 +1116,11 @@ class ProductReviewsSection extends ConsumerWidget {
                       body: review.body,
                       photoUrls: [for (final photo in review.photos) photo.url],
                       thumbnailUrls: [for (final photo in review.photos) photo.thumbnailUrl],
+                      reportButtonKey: AppWidgetKeys.reviewReport(review.id),
+                      onReport: switch (onReport) {
+                        final report? when review.id.isNotEmpty => () => report(review.id),
+                        _ => null,
+                      },
                     ),
                 ],
               );
@@ -1156,6 +1193,8 @@ class ProductReviewTile extends StatelessWidget {
     required this.body,
     this.photoUrls = const [],
     this.thumbnailUrls = const [],
+    this.onReport,
+    this.reportButtonKey,
   });
 
   final String customerName;
@@ -1165,6 +1204,10 @@ class ProductReviewTile extends StatelessWidget {
   final String body;
   final List<String> photoUrls;
   final List<String> thumbnailUrls;
+
+  /// Opens the report dialog; null hides the button.
+  final VoidCallback? onReport;
+  final Key? reportButtonKey;
 
   @override
   Widget build(BuildContext context) {
@@ -1186,6 +1229,8 @@ class ProductReviewTile extends StatelessWidget {
                   avatar: const Icon(Icons.verified_rounded, size: 16),
                   label: Text(context.l10n.verifiedPurchase),
                 ),
+              if (onReport case final report?)
+                ContentReportButton(key: reportButtonKey, onPressed: report),
             ],
           ),
           Row(

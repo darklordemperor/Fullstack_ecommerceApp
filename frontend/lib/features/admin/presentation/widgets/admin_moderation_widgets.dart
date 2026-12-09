@@ -3,6 +3,8 @@ import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/content_report_widgets.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -83,6 +85,88 @@ class AdminModerationList extends StatelessWidget {
           footer,
         ],
       ),
+    );
+  }
+}
+
+/// Confirms removing a review, review photo or question and picks the
+/// reason its author is told. Pops the reason, or null when kept.
+class AdminRemovalDialog extends StatefulWidget {
+  const AdminRemovalDialog({
+    required this.title,
+    required this.message,
+    required this.confirmLabel,
+    required this.initialReason,
+    super.key,
+  });
+
+  final String title;
+  final String message;
+  final String confirmLabel;
+
+  /// The API value of the reason selected at first.
+  final String initialReason;
+
+  static Future<ContentReportReason?> show(
+    BuildContext context, {
+    required String routeName,
+    required String title,
+    required String message,
+    required String confirmLabel,
+    String initialReason = 'other',
+  }) =>
+      showDialog<ContentReportReason>(
+        context: context,
+        routeSettings: RouteSettings(name: routeName),
+        builder: (_) => AdminRemovalDialog(
+          title: title,
+          message: message,
+          confirmLabel: confirmLabel,
+          initialReason: initialReason,
+        ),
+      );
+
+  @override
+  State<AdminRemovalDialog> createState() => _AdminRemovalDialogState();
+}
+
+class _AdminRemovalDialogState extends State<AdminRemovalDialog> {
+  late String reason = widget.initialReason;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(widget.title),
+      scrollable: true,
+      content: SizedBox(
+        width: 480,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(widget.message),
+            const SizedBox(height: AppSpace.sm),
+            Text(l10n.adminRemoveReasonLabel, style: Theme.of(context).textTheme.labelLarge),
+            ContentReportReasonPicker(
+              selected: reason,
+              onChanged: (value) => setState(() => reason = value),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.adminKeepIt),
+        ),
+        FilledButton(
+          key: AppWidgetKeys.adminRemovalConfirm,
+          style: context.visuals.dangerButtonStyle,
+          onPressed: () => Navigator.pop(context, ContentReportReason.fromApi(reason)),
+          child: Text(widget.confirmLabel),
+        ),
+      ],
     );
   }
 }

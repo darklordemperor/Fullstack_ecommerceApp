@@ -3,11 +3,13 @@ import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_moderation_filters.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_user_status.dart';
+import 'package:ecommerce_frontend/features/admin/domain/entities/reported_content.dart';
 import 'package:ecommerce_frontend/features/admin/domain/repositories/admin_repository.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/flash_sale/domain/entities/flash_sale_model.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_question_model.dart';
 
@@ -143,8 +145,47 @@ class AdminRepositoryImpl implements AdminRepository {
   }
 
   @override
-  Future<void> removeQuestion(String questionId) async {
-    await _dio.delete<Object?>('/admin/questions/$questionId');
+  Future<void> removeQuestion(
+    String questionId, {
+    ContentReportReason reason = ContentReportReason.other,
+  }) async {
+    await _dio.delete<Object?>(
+      '/admin/questions/$questionId',
+      queryParameters: {'reason': reason.apiValue},
+    );
+  }
+
+  @override
+  Future<PagedList<ReportedContentModel>> reports({
+    int page = 1,
+    AdminReportFilter filter = AdminReportFilter.open,
+  }) async {
+    final response = await _dio.get<Object?>(
+      '/admin/reports',
+      queryParameters: {...listPageQuery(page), 'status': filter.apiValue},
+    );
+    return apiPagedList(response, ReportedContentModel.fromJson);
+  }
+
+  @override
+  Future<void> dismissReports(ContentReportTarget target, String targetId) async {
+    await _dio.post<Object?>('/admin/reports/${target.apiValue}/$targetId/dismiss');
+  }
+
+  @override
+  Future<void> removeReview(String reviewId, ContentReportReason reason) async {
+    await _dio.delete<Object?>(
+      '/admin/reviews/$reviewId',
+      queryParameters: {'reason': reason.apiValue},
+    );
+  }
+
+  @override
+  Future<void> removeReviewPhoto(String reviewId, String url, ContentReportReason reason) async {
+    await _dio.delete<Object?>(
+      '/admin/reviews/$reviewId/photos',
+      queryParameters: {'url': url, 'reason': reason.apiValue},
+    );
   }
 
   @override

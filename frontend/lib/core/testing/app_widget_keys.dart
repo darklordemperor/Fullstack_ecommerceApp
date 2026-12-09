@@ -107,6 +107,19 @@ abstract final class AppWidgetKeys {
       ValueKey<String>('admin-refund-reject-$id');
   static ValueKey<String> adminRefundRecheck(String id) =>
       ValueKey<String>('admin-refund-recheck-$id');
+  static ValueKey<String> reviewReport(String id) => ValueKey<String>('review-report-$id');
+  static ValueKey<String> questionReport(String id) => ValueKey<String>('question-report-$id');
+  static ValueKey<String> reportReason(String reason) => ValueKey<String>('report-reason-$reason');
+  static const reportNote = ValueKey<String>('report-note');
+  static const reportSubmit = ValueKey<String>('report-submit');
+  static ValueKey<String> adminReport(String id) => ValueKey<String>('admin-report-$id');
+  static ValueKey<String> adminDismissReport(String id) =>
+      ValueKey<String>('admin-dismiss-report-$id');
+  static ValueKey<String> adminRemoveReported(String id) =>
+      ValueKey<String>('admin-remove-reported-$id');
+  static ValueKey<String> adminRemoveReviewPhoto(String id, int index) =>
+      ValueKey<String>('admin-remove-review-photo-$id-$index');
+  static const adminRemovalConfirm = ValueKey<String>('admin-removal-confirm');
   static ValueKey<String> adminRemoveQuestion(String id) =>
       ValueKey<String>('admin-remove-question-$id');
   static ValueKey<String> adminFilter(String group, int index) => ValueKey<String>('$group-$index');

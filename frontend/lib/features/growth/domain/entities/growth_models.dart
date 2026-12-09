@@ -261,15 +261,16 @@ class AppNotificationModel {
   bool get isUnread => readAt == null;
 
   /// The product to open when the notification is tapped: back in stock, a
-  /// wishlist price drop or flash sale, a question answered, or (for
-  /// sellers) a new question. Null otherwise.
+  /// wishlist price drop or flash sale, a question answered, removed
+  /// content, or (for sellers) a new question. Null otherwise.
   String? get productIdToOpen => switch ((type, data['product_id'])) {
         (
           'back_in_stock' ||
               'price_drop' ||
               'wishlist_flash_sale' ||
               'question_answered' ||
-              'product_question',
+              'product_question' ||
+              'content_removed',
           final String id
         )
             when id.isNotEmpty =>

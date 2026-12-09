@@ -2,6 +2,7 @@ import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_question_provider.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/content_report_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,10 +13,14 @@ class ProductQuestionsSection extends ConsumerWidget {
     super.key,
     required this.productId,
     required this.onAskQuestion,
+    this.onReport,
   });
 
   final String productId;
   final VoidCallback onAskQuestion;
+
+  /// Reports a question (and its answer) by id; null hides the buttons.
+  final ValueChanged<String>? onReport;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,6 +65,13 @@ class ProductQuestionsSection extends ConsumerWidget {
                       question: question.question,
                       askedBy: question.customerName,
                       answer: question.answer,
+                      trailing: switch (onReport) {
+                        final report? => ContentReportButton(
+                            key: AppWidgetKeys.questionReport(question.id),
+                            onPressed: () => report(question.id),
+                          ),
+                        null => null,
+                      },
                     ),
                   AppLoadMoreFooter(
                     hasMore: value.hasMore,

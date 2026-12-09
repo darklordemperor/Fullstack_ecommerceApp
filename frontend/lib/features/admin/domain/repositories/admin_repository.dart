@@ -1,10 +1,12 @@
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_moderation_filters.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_user_status.dart';
+import 'package:ecommerce_frontend/features/admin/domain/entities/reported_content.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/flash_sale/domain/entities/flash_sale_model.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_question_model.dart';
 
@@ -45,7 +47,27 @@ abstract interface class AdminRepository {
 
   /// Product questions, a page at a time; the server applies [search].
   Future<PagedList<ProductQuestionModel>> questions({int page = 1, String search = ''});
-  Future<void> removeQuestion(String questionId);
+
+  /// Removes a question (audited); the asker is told [reason].
+  Future<void> removeQuestion(
+    String questionId, {
+    ContentReportReason reason = ContentReportReason.other,
+  });
+
+  /// Reported reviews and questions with [filter]'s status, a page at a time.
+  Future<PagedList<ReportedContentModel>> reports({
+    int page = 1,
+    AdminReportFilter filter = AdminReportFilter.open,
+  });
+
+  /// Closes an item's open reports and keeps the item (audited).
+  Future<void> dismissReports(ContentReportTarget target, String targetId);
+
+  /// Removes a review (audited); the author is told [reason].
+  Future<void> removeReview(String reviewId, ContentReportReason reason);
+
+  /// Removes one photo from a review (audited); the author is told [reason].
+  Future<void> removeReviewPhoto(String reviewId, String url, ContentReportReason reason);
 
   /// Every seller's flash sales, a page at a time, narrowed to [filter].
   Future<PagedList<FlashSaleModel>> flashSales({

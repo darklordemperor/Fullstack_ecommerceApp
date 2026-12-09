@@ -5,11 +5,13 @@ import 'package:ecommerce_frontend/core/session/session_epoch.dart';
 import 'package:ecommerce_frontend/features/admin/data/repositories/admin_repository_impl.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_moderation_filters.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_user_status.dart';
+import 'package:ecommerce_frontend/features/admin/domain/entities/reported_content.dart';
 import 'package:ecommerce_frontend/features/admin/domain/repositories/admin_repository.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/flash_sale/domain/entities/flash_sale_model.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_question_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -211,6 +213,20 @@ class AdminRefundStatusFilter extends _$AdminRefundStatusFilter {
   }
 }
 
+/// The report status the report queue shows.
+@Riverpod(keepAlive: true)
+class AdminReportStatusFilter extends _$AdminReportStatusFilter {
+  @override
+  AdminReportFilter build() {
+    ref.watch(sessionEpochProvider);
+    return AdminReportFilter.open;
+  }
+
+  void select(AdminReportFilter filter) {
+    if (filter != state) state = filter;
+  }
+}
+
 /// The status the flash sale list is narrowed to on the server.
 @Riverpod(keepAlive: true)
 class AdminFlashSaleStatusFilter extends _$AdminFlashSaleStatusFilter {
@@ -288,6 +304,27 @@ class AdminQuestions extends _$AdminQuestions with PagedListNotifier<ProductQues
   Object keyOf(ProductQuestionModel item) => item.id;
 }
 
+/// Reported reviews and questions with the chosen status, most reported first.
+@Riverpod(keepAlive: true)
+class AdminReports extends _$AdminReports with PagedListNotifier<ReportedContentModel> {
+  @override
+  Future<PagedList<ReportedContentModel>> build() {
+    ref
+      ..watch(sessionEpochProvider)
+      ..watch(adminRepositoryProvider)
+      ..watch(adminReportStatusFilterProvider);
+    return firstPage();
+  }
+
+  @override
+  Future<PagedList<ReportedContentModel>> fetchPage(int page) => ref
+      .read(adminRepositoryProvider)
+      .reports(page: page, filter: ref.read(adminReportStatusFilterProvider));
+
+  @override
+  Object keyOf(ReportedContentModel item) => '${item.target.apiValue}:${item.targetId}';
+}
+
 /// Every seller's flash sales with the chosen status, a page at a time.
 @Riverpod(keepAlive: true)
 class AdminFlashSales extends _$AdminFlashSales with PagedListNotifier<FlashSaleModel> {
@@ -309,6 +346,9 @@ class AdminFlashSales extends _$AdminFlashSales with PagedListNotifier<FlashSale
   Object keyOf(FlashSaleModel item) => item.id;
 }
 
+/// A reported item to act on: its type and id.
+typedef ReportedContentTarget = ({ContentReportTarget target, String id});
+
 /// What the last finished moderation action did, for its message.
 enum AdminModerationAction {
   ticketReplied,
@@ -318,6 +358,9 @@ enum AdminModerationAction {
   refundRechecked,
   questionRemoved,
   flashSaleCancelled,
+  reportsDismissed,
+  reviewRemoved,
+  reviewPhotoRemoved,
 }
 
 class AdminModerationState {
@@ -382,11 +425,43 @@ class AdminModeration extends _$AdminModeration {
         () => ref.invalidate(adminRefundsProvider),
       );
 
-  Future<void> removeQuestion(String questionId) => _run(
+  Future<void> removeQuestion(
+    String questionId, {
+    ContentReportReason reason = ContentReportReason.other,
+  }) =>
+      _run(
         questionId,
         AdminModerationAction.questionRemoved,
-        () => _repository.removeQuestion(questionId),
-        () => ref.invalidate(adminQuestionsProvider),
+        () => _repository.removeQuestion(questionId, reason: reason),
+        () => ref
+          ..invalidate(adminQuestionsProvider)
+          ..invalidate(adminReportsProvider),
+      );
+
+  Future<void> dismissReports(ContentReportTarget target, String targetId) => _run(
+        targetId,
+        AdminModerationAction.reportsDismissed,
+        () => _repository.dismissReports(target, targetId),
+        () => ref.invalidate(adminReportsProvider),
+      );
+
+  /// Removes a reported review or question.
+  Future<void> removeReported(ReportedContentTarget item, ContentReportReason reason) =>
+      switch (item.target) {
+        ContentReportTarget.question => removeQuestion(item.id, reason: reason),
+        ContentReportTarget.review => _run(
+            item.id,
+            AdminModerationAction.reviewRemoved,
+            () => _repository.removeReview(item.id, reason),
+            () => ref.invalidate(adminReportsProvider),
+          ),
+      };
+
+  Future<void> removeReviewPhoto(String reviewId, String url, ContentReportReason reason) => _run(
+        reviewId,
+        AdminModerationAction.reviewPhotoRemoved,
+        () => _repository.removeReviewPhoto(reviewId, url, reason),
+        () => ref.invalidate(adminReportsProvider),
       );
 
   Future<void> cancelFlashSale(String saleId) => _run(
@@ -440,5 +515,6 @@ void refreshAdmin(WidgetRef ref) {
   ref.invalidate(adminSupportTicketsProvider);
   ref.invalidate(adminRefundsProvider);
   ref.invalidate(adminQuestionsProvider);
+  ref.invalidate(adminReportsProvider);
   ref.invalidate(adminFlashSalesProvider);
 }

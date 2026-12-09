@@ -1779,7 +1779,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get adminRemoveQuestionMessage =>
-      'คำถามจะหายไปจากหน้าสินค้า และการลบจะถูกบันทึกในบันทึกการตรวจสอบ';
+      'คำถามจะหายไปจากหน้าสินค้า ผู้ถามจะได้รับแจ้งเหตุผล และการลบจะถูกบันทึกในบันทึกการตรวจสอบ';
 
   @override
   String get adminQuestionRemoved => 'ลบคำถามแล้ว';
@@ -2150,4 +2150,138 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get pushCategoryWishlistDealsBody =>
       'ราคาลดตั้งแต่ 5% ขึ้นไป และแฟลชเซลของสินค้าในรายการโปรดของคุณ';
+
+  @override
+  String get reportContent => 'รายงาน';
+
+  @override
+  String get reportReviewTitle => 'รายงานรีวิวนี้';
+
+  @override
+  String get reportQuestionTitle => 'รายงานคำถามนี้';
+
+  @override
+  String get reportIntro =>
+      'บอกเราว่ามีปัญหาอะไร ทีมงานจะตรวจสอบทุกรายงาน เนื้อหาจะยังแสดงอยู่จนกว่าทีมงานจะตัดสิน';
+
+  @override
+  String get reportReasonSpam => 'สแปมหรือโฆษณา';
+
+  @override
+  String get reportReasonOffensive => 'ไม่สุภาพหรือก้าวร้าว';
+
+  @override
+  String get reportReasonOffTopic => 'ไม่เกี่ยวกับสินค้านี้';
+
+  @override
+  String get reportReasonPersonalInfo => 'ข้อมูลส่วนตัว';
+
+  @override
+  String get reportReasonOther => 'อื่น ๆ';
+
+  @override
+  String get reportNoteLabel => 'รายละเอียด (ไม่บังคับ)';
+
+  @override
+  String get reportNoteRequired => 'อธิบายปัญหาอย่างน้อย 10 ตัวอักษร';
+
+  @override
+  String get reportSubmit => 'ส่งรายงาน';
+
+  @override
+  String get reportSent => 'ขอบคุณ ทีมงานจะตรวจสอบรายงานนี้';
+
+  @override
+  String get reportOwnContent => 'คุณรายงานรีวิวหรือคำถามของตัวเองไม่ได้';
+
+  @override
+  String get reportAlreadySent => 'คุณรายงานรายการนี้ไปแล้ว';
+
+  @override
+  String get reportInvalid => 'เลือกเหตุผล และเขียนรายละเอียดไม่เกิน 500 ตัวอักษร';
+
+  @override
+  String get adminReportsTab => 'รายงาน';
+
+  @override
+  String get adminReportStatusOpen => 'รอตรวจสอบ';
+
+  @override
+  String get adminReportStatusDismissed => 'ปิดรายงานแล้ว';
+
+  @override
+  String get adminReportStatusActioned => 'ลบแล้ว';
+
+  @override
+  String get noAdminReports => 'ไม่มีรายงานในหมวดนี้';
+
+  @override
+  String get adminReportedReview => 'รีวิว';
+
+  @override
+  String get adminReportedQuestion => 'คำถาม';
+
+  @override
+  String adminReportCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count รายงาน',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminReportContentMissing => 'ถูกลบไปแล้ว';
+
+  @override
+  String get adminDismissReports => 'ปิดรายงาน';
+
+  @override
+  String get adminReportsDismissed => 'ปิดรายงานแล้ว เนื้อหายังแสดงอยู่';
+
+  @override
+  String get adminRemoveReviewTitle => 'ลบรีวิวนี้หรือไม่';
+
+  @override
+  String get adminRemoveReviewMessage =>
+      'รีวิวจะหายจากหน้าสินค้าและคะแนนจะคำนวณใหม่ ผู้เขียนจะได้รับแจ้งเหตุผล และการลบจะถูกบันทึกไว้';
+
+  @override
+  String get adminRemoveReasonLabel => 'เหตุผลที่แจ้งผู้เขียน';
+
+  @override
+  String get adminRemovePhoto => 'ลบรูป';
+
+  @override
+  String get adminRemovePhotoTitle => 'ลบรูปนี้หรือไม่';
+
+  @override
+  String get adminRemovePhotoMessage =>
+      'รีวิวยังอยู่แต่ไม่มีรูปนี้ ผู้เขียนจะได้รับแจ้งเหตุผล และการลบจะถูกบันทึกไว้';
+
+  @override
+  String get adminReviewRemoved => 'ลบรีวิวแล้ว';
+
+  @override
+  String get adminReviewPhotoRemoved => 'ลบรูปแล้ว';
+
+  @override
+  String get contentRemovedReviewTitle => 'รีวิวของคุณถูกลบ';
+
+  @override
+  String get contentRemovedPhotoTitle => 'รูปในรีวิวของคุณถูกลบ';
+
+  @override
+  String get contentRemovedQuestionTitle => 'คำถามของคุณถูกลบ';
+
+  @override
+  String contentRemovedBody(String reason) {
+    return 'เหตุผล: $reason แตะเพื่อเปิดหน้าสินค้า';
+  }
+
+  @override
+  String adminReviewBy(String name) {
+    return 'โดย $name';
+  }
 }

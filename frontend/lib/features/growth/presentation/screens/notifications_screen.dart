@@ -7,8 +7,12 @@ import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/content_report_widgets.dart';
 import 'package:ecommerce_frontend/features/push/presentation/widgets/push_preferences_card.dart';
+import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -110,9 +114,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     );
                   }
                   final item = page.items[index - 1];
+                  final (title, body) = notificationText(context.l10n, item);
                   return NotificationTile(
-                    title: item.title,
-                    body: item.body,
+                    title: title,
+                    body: body,
                     type: item.type,
                     unread: item.isUnread,
                     disabled: submitting,
@@ -172,6 +177,19 @@ class PushSettingsToggleHeader extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The title and body to show: the app words content removals in the
+/// user's language; other notifications keep the server's text.
+(String, String) notificationText(AppLocalizations l10n, AppNotificationModel item) {
+  if (item.type != 'content_removed') return (item.title, item.body);
+  final title = switch (item.data['removed']) {
+    'review_photo' => l10n.contentRemovedPhotoTitle,
+    'question' => l10n.contentRemovedQuestionTitle,
+    _ => l10n.contentRemovedReviewTitle,
+  };
+  final reason = ContentReportReason.fromApi(item.data['reason'] ?? '');
+  return (title, l10n.contentRemovedBody(contentReportReasonLabel(l10n, reason)));
 }
 
 @visibleForTesting
@@ -234,6 +252,7 @@ class NotificationTile extends StatelessWidget {
         'shipment' => Icons.local_shipping_outlined,
         'price_drop' => Icons.trending_down_rounded,
         'wishlist_flash_sale' => Icons.bolt_outlined,
+        'content_removed' => Icons.outlined_flag_rounded,
         _ => Icons.notifications_outlined,
       };
 }

@@ -9,21 +9,22 @@ import 'package:ecommerce_frontend/features/product/presentation/widgets/product
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Product questions matching the admin search, with audited removal.
+/// Product questions matching the admin search, with audited removal; the
+/// asker is told the reason chosen.
 class AdminQuestionsTab extends ConsumerWidget {
   const AdminQuestionsTab({super.key});
 
   Future<void> remove(BuildContext context, WidgetRef ref, String questionId) async {
     final l10n = context.l10n;
-    final confirmed = await AdminConfirmDialog.show(
+    final reason = await AdminRemovalDialog.show(
       context,
       routeName: 'confirm-admin-question-remove',
       title: l10n.adminRemoveQuestionTitle,
       message: l10n.adminRemoveQuestionMessage,
       confirmLabel: l10n.adminRemoveQuestion,
     );
-    if (!confirmed || !context.mounted) return;
-    await ref.read(adminModerationProvider.notifier).removeQuestion(questionId);
+    if (reason == null || !context.mounted) return;
+    await ref.read(adminModerationProvider.notifier).removeQuestion(questionId, reason: reason);
   }
 
   @override
