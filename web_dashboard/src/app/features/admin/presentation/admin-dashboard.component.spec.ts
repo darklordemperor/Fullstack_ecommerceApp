@@ -56,6 +56,7 @@ describe('AdminDashboardComponent', () => {
     expect(fixture.nativeElement.querySelector('app-admin-coupons-panel')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('app-admin-support-panel')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('app-admin-refunds-panel')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('app-admin-payouts-panel')).toBeTruthy();
     expect(fixture.nativeElement.textContent).toContain('Limited keyboard');
     expect(fixture.nativeElement.textContent).toContain('10m');
   });
@@ -244,6 +245,8 @@ function emptyDashboardApi(): Partial<AdminApiService> {
         meta: { ...meta, total: 1, total_pages: 1 },
       }),
     cancelFlashSale: () => of({ data: null }),
+    payoutBalances: () => of({ items: [], meta }),
+    payouts: () => of({ items: [], meta }),
     auditLogs: () => of({ items: [], meta }),
     reservationIssues: () => of({ items: [], meta }),
   };

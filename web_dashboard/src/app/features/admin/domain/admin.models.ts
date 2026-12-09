@@ -288,3 +288,42 @@ export interface CreateAdminAccountDraft {
   email: string;
   password: string;
 }
+
+/** A seller's payout balance; money is in satang. Only sellers with money available are listed. */
+export interface SellerPayoutBalanceModel {
+  readonly seller_id: string;
+  readonly seller_name: string;
+  /** Delivered earnings past the hold, less commission, refunds and earlier payouts. */
+  readonly available_satang: number;
+  /** Earnings still inside the hold period. */
+  readonly pending_satang: number;
+  readonly has_payout_account: boolean;
+}
+
+/** A payout an admin recorded after transferring the money off-platform. */
+export interface SellerPayoutModel {
+  readonly id: string;
+  readonly seller_id: string;
+  readonly seller_name: string;
+  readonly amount_satang: number;
+  readonly reference: string;
+  readonly note: string;
+  readonly created_by_email: string;
+  readonly created_at: string;
+}
+
+/** The bank account a seller entered for payouts; reading it is audited. */
+export interface SellerPayoutAccountModel {
+  readonly bank_name: string;
+  readonly account_name: string;
+  readonly account_number: string;
+  readonly updated_at: string;
+}
+
+/** Records a payout that was already transferred; the API does not move money. */
+export interface RecordPayoutDraft {
+  readonly seller_id: string;
+  readonly amount_satang: number;
+  readonly reference: string;
+  readonly note: string;
+}

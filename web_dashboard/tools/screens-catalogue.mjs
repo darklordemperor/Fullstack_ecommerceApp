@@ -120,7 +120,7 @@ export const SCREENS = [
   ...[
     ['Products', 'products'], ['Orders', 'orders'], ['Analytics', 'analytics'],
     ['Stock ledger', 'ledger'], ['Coupons', 'coupons'], ['Questions', 'questions'],
-    ['Flash sales', 'flash-sales'],
+    ['Flash sales', 'flash-sales'], ['Payouts', 'payouts'],
   ].flatMap(([tab, slug], index) => [
     { id: `f6${index}a-seller-${slug}`, app: 'flutter', as: 'seller', section: SELLER, title: `Seller dashboard — ${tab}`, route: '/seller',
       path: () => '/seller', actions: [{ tab }] },

@@ -22,7 +22,11 @@ import type {
   PageMeta,
   PagedData,
   ProductModel,
+  RecordPayoutDraft,
   RefundRequestModel,
+  SellerPayoutAccountModel,
+  SellerPayoutBalanceModel,
+  SellerPayoutModel,
   SupportTicketModel,
 } from '../domain/admin.models';
 
@@ -146,6 +150,40 @@ export class AdminApiService {
   /** Cancels a sale that has not ended; the server records it in the audit log. */
   cancelFlashSale(saleId: string): Observable<unknown> {
     return this.http.post(`${this.baseUrl}/admin/flash-sales/${saleId}/cancel`, {});
+  }
+
+  /** One page of sellers with money available to pay out. */
+  payoutBalances(page = 1): Observable<PagedData<SellerPayoutBalanceModel>> {
+    const params = listParams(page, '');
+    return this.http
+      .get<ListEnvelope<SellerPayoutBalanceModel>>(`${this.baseUrl}/admin/payouts/balances`, {
+        params,
+      })
+      .pipe(map(pagedList));
+  }
+
+  /** One page of recorded payouts, newest first; one seller's when `sellerId` is set. */
+  payouts(page = 1, sellerId = ''): Observable<PagedData<SellerPayoutModel>> {
+    const base = listParams(page, '');
+    const params = sellerId ? base.set('seller_id', sellerId) : base;
+    return this.http
+      .get<ListEnvelope<SellerPayoutModel>>(`${this.baseUrl}/admin/payouts`, { params })
+      .pipe(map(pagedList));
+  }
+
+  /** Records a payout the admin already transferred off-platform; it moves no money. */
+  recordPayout(draft: RecordPayoutDraft): Observable<SellerPayoutModel> {
+    return this.http
+      .post<ApiEnvelope<SellerPayoutModel>>(`${this.baseUrl}/admin/payouts`, draft)
+      .pipe(map((response) => response.data));
+  }
+
+  /** The seller's full payout account; the server audits the read and answers 404 without one. */
+  sellerPayoutAccount(sellerId: string): Observable<SellerPayoutAccountModel> {
+    const url = `${this.baseUrl}/admin/sellers/${encodeURIComponent(sellerId)}/payout-account`;
+    return this.http
+      .get<ApiEnvelope<SellerPayoutAccountModel>>(url)
+      .pipe(map((response) => response.data));
   }
 
   coupons(): Observable<CouponModel[]> {

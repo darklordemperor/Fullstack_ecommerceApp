@@ -402,4 +402,73 @@ describe('AdminApiService', () => {
     expect(audit.request.params.has('reference')).toBe(false);
     audit.flush({ data: { items: [], meta: {} } });
   });
+
+  it('pages seller payout balances', () => {
+    const meta = { page: 2, limit: 50, total: 51, total_pages: 2 };
+    const balance = {
+      seller_id: 'seller-1',
+      seller_name: 'Lamp Shop',
+      available_satang: 125050,
+      pending_satang: 4000,
+      has_payout_account: true,
+    };
+    let page: unknown;
+    api.payoutBalances(2).subscribe((value) => (page = value));
+    const request = http.expectOne((req) => req.url.endsWith('/api/v1/admin/payouts/balances'));
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('page')).toBe('2');
+    expect(request.request.params.get('limit')).toBe('50');
+    request.flush({ data: [balance], meta });
+    expect(page).toEqual({ items: [balance], meta });
+  });
+
+  it('lists payout history for every seller or one seller', () => {
+    let page: unknown;
+    api.payouts().subscribe((value) => (page = value));
+    const all = http.expectOne((req) => req.url.endsWith('/api/v1/admin/payouts'));
+    expect(all.request.method).toBe('GET');
+    expect(all.request.params.get('page')).toBe('1');
+    expect(all.request.params.has('seller_id')).toBe(false);
+    all.flush({ data: null });
+    expect(page).toEqual({ items: [], meta: { page: 1, limit: 0, total: 0, total_pages: 1 } });
+
+    api.payouts(3, 'seller-1').subscribe();
+    const one = http.expectOne((req) => req.url.endsWith('/api/v1/admin/payouts'));
+    expect(one.request.params.get('page')).toBe('3');
+    expect(one.request.params.get('seller_id')).toBe('seller-1');
+    one.flush({ data: [], meta: { page: 3, limit: 50, total: 0, total_pages: 0 } });
+  });
+
+  it('records a payout with the transfer reference', () => {
+    const draft = {
+      seller_id: 'seller-1',
+      amount_satang: 125050,
+      reference: 'KBANK-123',
+      note: 'December',
+    };
+    let recorded: unknown;
+    api.recordPayout(draft).subscribe((value) => (recorded = value));
+    const request = http.expectOne((req) => req.url.endsWith('/api/v1/admin/payouts'));
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(draft);
+    request.flush({ data: { id: 'payout-1', ...draft } }, { status: 201, statusText: 'Created' });
+    expect(recorded).toEqual({ id: 'payout-1', ...draft });
+  });
+
+  it("reads a seller's payout account", () => {
+    const account = {
+      bank_name: 'KBank',
+      account_name: 'Lamp Shop Co.',
+      account_number: '1234567890',
+      updated_at: '2026-12-01T00:00:00Z',
+    };
+    let result: unknown;
+    api.sellerPayoutAccount('seller-1').subscribe((value) => (result = value));
+    const request = http.expectOne((req) =>
+      req.url.endsWith('/api/v1/admin/sellers/seller-1/payout-account'),
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({ data: account });
+    expect(result).toEqual(account);
+  });
 });
