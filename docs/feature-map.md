@@ -59,13 +59,13 @@ come from Flutter screens/repositories and Angular feature composition.
 | Catalog and storefronts | Catalog/search/filter/sort, product details, variants, product questions and answers, seller storefronts and share links | Product moderation view for admins; admin question moderation |
 | Shopping | Wishlist, back-in-stock alerts, flash sales (home rail, sale prices, countdown), recently viewed, cart, selected-line checkout/buy-now, address-book delivery selection, coupons, payment presentation | No customer shopping surface; sellers see restock demand |
 | Customer after-sales | Order history/detail, PDF receipts, checkout/reservation status, reviews, notifications, support and refund requests | Admin support/refund operations |
-| Seller management | Products, orders/fulfillment, analytics, stock ledger, coupons, customer questions inbox, flash sales, storefront editor | Seller stock ledger and restock-demand card |
+| Seller management | Products, orders/fulfillment, analytics, stock ledger, coupons, customer questions inbox, flash sales, payouts (balance, ledger, payout account), storefront editor | Seller stock ledger and restock-demand card |
 | Admin moderation | Summary and seven tabs: users (`search`, `status`), products (`search`), orders (`search`), support (reply, status, priority), refunds (approve/reject with note, provider recheck), questions (search, audited removal) and flash sales (status filter, audited cancel) | Users (`search`, `status`), products (`search`), orders, plus operations panels |
-| Advanced administration | Not in Flutter: monitoring summary, coupons, audit log, reservation issues, admin creation | Reservation/payment operations, audit logs, campaign/redemption views, questions (search, audited delete), flash sales (status filter, audited cancel), support, refunds/recheck, manager-only admin creation |
+| Advanced administration | Not in Flutter: monitoring summary, coupons, audit log, reservation issues, admin creation | Reservation/payment operations, audit logs, campaign/redemption views, questions (search, audited delete), flash sales (status filter, audited cancel), payouts (balances, record with transfer reference, history, audited account read), support, refunds/recheck, manager-only admin creation |
 | Language/settings | EN/TH via ARB/gen-l10n (`context.l10n`, parity-tested; `tr` helper removed), persisted theme/language | Browser UI with system-following dark mode; do not assume Flutter localization coverage |
 
-Flutter's seller dashboard has seven tabs: products, orders, analytics, stock
-ledger, coupons, questions and flash sales. Its storefront editor is a separate route.
+Flutter's seller dashboard has eight tabs: products, orders, analytics, stock
+ledger, coupons, questions, flash sales and payouts. Its storefront editor is a separate route.
 Angular's root `app.html` chooses admin, seller or login from `AuthStore`;
 these are composed surfaces rather than a copy of Flutter's route tree.
 
@@ -94,6 +94,7 @@ Flutter feature names are relative to `frontend/lib/features/`.
 | Flash sales | A seller schedules 5-90% off one product for 15 minutes to 7 days (starting within 30 days) with 1-10000 sale units and a 1-10 per-customer limit; no overlapping sales per product. `FlashSaleProducts` attaches the running sale to shopper reads, so catalog, cart, coupon quotes and checkout use the sale price (variants take the same percentage, rounded half up). Checkout claims units and the allowance in its transaction (409 `flash_sale_limit`); payment redeems; cancel, expiry and failed payment release. A sold-out sale reverts to the regular price; refunds do not return units. Seller and admin cancel (admin audited); the demo seed runs two sales | `flash_sale_usecase.go`, `flash_sale_pricing.go`, `flash_sale_repo.go`, `flash_sale_handler.go`, migration v21; Flutter `flash_sale` (home rail, product banner, seller tab), product card and cart prices; Angular admin flash sales panel |
 | Promotions | Platform/shop/product coupons, fixed/percent discounts, scope, scheduling/status, visibility, min spend, usage/per-user/budget limits, reservation/redemption/release | `growth_usecase.go`, `coupon_repo.go`; Flutter coupon stack and seller UI; Angular admin coupons |
 | Notifications | In-app list/unread count, mark one/all read; payment/shipment/support/refund events and follower product/voucher fanout | `growth_usecase.go`, `notification_fanout.go`; Flutter notifications |
+| Seller payouts | Ledger of sales (on delivery: items after the shop discount, 5% default commission, plus shipping; pending 7 days by default), refund reversals and recorded payouts; balances can go negative after a refund; private payout account (masked for the seller, audited full read for admins, in the seller export); per-seller lock against double payouts; idempotent startup backfill | `payout_usecase.go`, `payout_repo.go`, `payout_handler.go`, `AdminUsecase.RecordPayoutAs`, migration v23; Flutter `payout` (seller tab); Angular admin payouts panel |
 | Seller reporting | Product/order/statistics views, date-bounded analytics with daily/top-product metrics, inventory movement history | `seller_usecase.go`; Flutter seller dashboard; Angular seller ledger |
 | Support | Customer ticket creation/list/replies; admin replies, priority and status management | `growth_usecase.go`, `support_repo.go`; Flutter support; Angular support panel |
 | Refunds | Customer request, risk signals/manual review, admin resolution, idempotent provider submission, webhook and leased lookup reconciliation | `growth_usecase.go` refund methods, `refund_reconciliation_worker.go`; Flutter refunds; Angular refund panel |
@@ -322,6 +323,7 @@ which versions an arbitrary running database has applied.
 | 20 | `product_questions`: product list, seller inbox (unanswered first) and per-customer open count |
 | 21 | `flash_sales` (product window, seller, running), `flash_sale_claims` (per checkout) and unique `flash_sale_customers` allowances |
 | 22 | `notifications` partial pending-push index, unique `push_tokens`, and per-user `notification_preferences` |
+| 23 | `seller_ledger` (unique order and kind, by seller), `seller_balances` lock, `seller_payouts`, unique `seller_payout_accounts` |
 
 Important invariants include unique provider receipts, one movement per
 `(reservation_id, type)`, and unique provider/refund association. The v16 claim

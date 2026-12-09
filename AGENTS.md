@@ -130,6 +130,15 @@ product and seller detail links.
   coupons. Sold-out sales revert to the regular price; refunds keep units
   sold. Allowance counters follow the coupon rule (create, then
   conditionally increment) and are erased with the account.
+- Seller payouts are recorded, never executed: admins transfer off-platform
+  and record the reference (`POST /admin/payouts`, audited). The ledger
+  books a sale when an order is delivered (items less the shop's own
+  discount, minus `PLATFORM_COMMISSION_BPS` rounded half up, plus shipping),
+  pending for `PAYOUT_HOLD_DAYS`; a completed refund books the reversal at
+  once, so a balance can go negative. Entries are unique per order and kind
+  (startup backfill is idempotent); a per-seller lock serializes payouts.
+  Payout accounts are private: masked to the seller, full to admins (reads
+  audited), in the seller's export (format 5), never on the storefront.
 - Receipts (`GET /orders/{id}/receipt?lang=en|th`) are PDFs rendered from
   the stored order, owner only, once payment succeeded (refunded orders keep
   theirs; otherwise 409 `receipt_unavailable`), `Cache-Control: private,
