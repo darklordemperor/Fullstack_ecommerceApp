@@ -289,6 +289,27 @@ export interface CreateAdminAccountDraft {
   password: string;
 }
 
+export type ReservationReconcileOutcome =
+  'released' | 'committed' | 'waiting_for_payment' | 'not_due' | 'nothing_to_do';
+
+export interface ReservationReconcileResult {
+  checkout_id: string;
+  outcome: ReservationReconcileOutcome;
+}
+
+/** A notification outbox event that stopped being delivered (dead) or is still retrying (failed). */
+export interface AdminOutboxEventModel {
+  id: string;
+  event_key: string;
+  seller_id: string;
+  type: string;
+  status: 'dead' | 'failed';
+  attempts: number;
+  last_error: string;
+  created_at: string;
+  updated_at: string;
+}
+
 /** Access an admin manager can give another admin; `none` leaves a customer account. */
 export type AdminAccessLevel = 'admin' | 'admin_manager' | 'none';
 

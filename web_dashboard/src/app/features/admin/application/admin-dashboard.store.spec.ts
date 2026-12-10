@@ -260,6 +260,25 @@ describe('AdminDashboardStore', () => {
     expect(store.users()[0]?.role).toEqual(['customer']);
   });
 
+  it('reconciles a stuck reservation and replays a dead letter', () => {
+    const store = TestBed.inject(AdminDashboardStore);
+    store.loadDashboard();
+    const reservation = store.reservationIssues()[0];
+    expect(reservation).toBeDefined();
+
+    store.reconcileReservation(reservation!);
+    expect(store.reconcileOutcomes()[reservation!.checkout_id]).toBe('released');
+
+    store.loadDeadLetters();
+    expect(store.deadLetters()).toHaveLength(1);
+    expect(store.deadLetterMeta().total).toBe(1);
+    store.replayOutboxEvent(store.deadLetters()[0]!);
+    expect(store.deadLetters()).toHaveLength(0);
+    expect(store.deadLetterMeta().total).toBe(0);
+    expect(store.actionLoading()).toBe('');
+    expect(store.error()).toBe('');
+  });
+
   it('keeps the access dialog open with the API error', () => {
     responses = { ...responses, actionFailure: true };
     const store = TestBed.inject(AdminDashboardStore);
@@ -350,6 +369,26 @@ function dashboardApi(read: () => DashboardResponses): Partial<AdminApiService> 
         role: ['admin'],
         banned: false,
       }),
+    reconcileReservation: (checkoutId) =>
+      of({ checkout_id: checkoutId, outcome: 'released' as const }),
+    outboxEvents: () =>
+      of({
+        items: [
+          {
+            id: 'event-1',
+            event_key: 'product-created:1',
+            seller_id: 'seller-1',
+            type: 'follower_new_product',
+            status: 'dead' as const,
+            attempts: 10,
+            last_error: 'timeout',
+            created_at: '2026-12-10T00:00:00Z',
+            updated_at: '2026-12-10T00:00:00Z',
+          },
+        ],
+        meta: { ...emptyMeta(), total: 1, total_pages: 1 },
+      }),
+    replayOutboxEvent: () => of(null),
     changeAdminAccess: (userId, draft) =>
       read().actionFailure
         ? throwError(

@@ -229,6 +229,7 @@ function emptyDashboardApi(): Partial<AdminApiService> {
         generated_at: '',
       }),
     operationOrders: () => of({ items: [], meta }),
+    outboxEvents: () => of({ items: [], meta }),
     questions: () =>
       of({
         items: [

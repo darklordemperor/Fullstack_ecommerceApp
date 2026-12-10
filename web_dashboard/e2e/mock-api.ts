@@ -219,6 +219,7 @@ export async function installApi(page: Page): Promise<{
     }
     if (
       path === '/admin/operations/reservations' ||
+      path === '/admin/operations/outbox' ||
       path === '/admin/coupons' ||
       path === '/admin/support/tickets' ||
       path === '/admin/refund-requests' ||

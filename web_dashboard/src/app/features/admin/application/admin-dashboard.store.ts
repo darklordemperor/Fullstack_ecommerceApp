@@ -21,6 +21,8 @@ import type {
   CouponModel,
   CouponRedemptionModel,
   AdminAccessLevel,
+  AdminOutboxEventModel,
+  ReservationReconcileOutcome,
   CreateAdminAccountDraft,
   PageMeta,
   ProductModel,
@@ -85,6 +87,10 @@ export class AdminDashboardStore {
   readonly auditLogs = signal<AdminAuditLogModel[]>([]);
   readonly reservationIssues = signal<AdminStockReservationModel[]>([]);
   readonly reservationIssueMeta = signal<PageMeta>(this.emptyMeta());
+  /** Last reconcile outcome per checkout, shown on its reservation rows. */
+  readonly reconcileOutcomes = signal<Record<string, ReservationReconcileOutcome>>({});
+  readonly deadLetters = signal<AdminOutboxEventModel[]>([]);
+  readonly deadLetterMeta = signal<PageMeta>(this.emptyMeta());
   readonly auditReference = signal('');
   readonly operationsSummary = signal<AdminOperationsSummary>(this.emptyOperationsSummary());
   readonly orderStatus = signal('');
@@ -132,6 +138,9 @@ export class AdminDashboardStore {
   );
   readonly pendingOutbox = computed(
     () => this.operationsSummary().queues.notification_outbox['pending'] ?? 0,
+  );
+  readonly deadOutbox = computed(
+    () => this.operationsSummary().queues.notification_outbox['dead'] ?? 0,
   );
 
   reset(): void {
@@ -651,6 +660,64 @@ export class AdminDashboardStore {
         },
         error: (error: HttpErrorResponse) => {
           this.error.set(apiErrorMessage(error, 'Unable to load inventory reservation issues.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  reconcileReservation(reservation: AdminStockReservationModel): void {
+    const checkoutId = reservation.checkout_id;
+    this.actionLoading.set(`reconcile-${checkoutId}`);
+    this.api
+      .reconcileReservation(checkoutId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.reconcileOutcomes.update((outcomes) => ({
+            ...outcomes,
+            [checkoutId]: result.outcome,
+          }));
+          this.actionLoading.set('');
+          this.loadReservationIssues(this.reservationIssueMeta().page);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to reconcile the reservation.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  loadDeadLetters(page = 1): void {
+    this.actionLoading.set('dead-letters');
+    this.api
+      .outboxEvents('dead', page)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.deadLetters.set(result.items);
+          this.deadLetterMeta.set(result.meta);
+          this.actionLoading.set('');
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to load dead-lettered notifications.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  replayOutboxEvent(event: AdminOutboxEventModel): void {
+    this.actionLoading.set(`replay-${event.id}`);
+    this.api
+      .replayOutboxEvent(event.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.deadLetters.update((events) => events.filter((item) => item.id !== event.id));
+          this.deadLetterMeta.update((meta) => ({ ...meta, total: Math.max(0, meta.total - 1) }));
+          this.actionLoading.set('');
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error, 'Unable to replay the notification event.'));
           this.actionLoading.set('');
         },
       });

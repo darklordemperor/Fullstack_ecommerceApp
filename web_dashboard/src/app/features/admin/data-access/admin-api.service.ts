@@ -23,6 +23,8 @@ import type {
   CouponModel,
   CouponRedemptionPage,
   AdminAccessChangeModel,
+  AdminOutboxEventModel,
+  ReservationReconcileResult,
   AdminAccessDraft,
   CreateAdminAccountDraft,
   PageMeta,
@@ -126,6 +128,29 @@ export class AdminApiService {
         { params },
       )
       .pipe(map((response) => response.data));
+  }
+
+  reconcileReservation(checkoutId: string): Observable<ReservationReconcileResult> {
+    return this.http
+      .post<ApiEnvelope<ReservationReconcileResult>>(
+        `${this.baseUrl}/admin/operations/reservations/${checkoutId}/reconcile`,
+        {},
+      )
+      .pipe(map((response) => response.data));
+  }
+
+  outboxEvents(status: 'dead' | 'failed', page = 1): Observable<PagedData<AdminOutboxEventModel>> {
+    const params = new HttpParams().set('status', status).set('page', page).set('limit', 20);
+    return this.http
+      .get<ApiEnvelope<PagedData<AdminOutboxEventModel>>>(
+        `${this.baseUrl}/admin/operations/outbox`,
+        { params },
+      )
+      .pipe(map((response) => response.data));
+  }
+
+  replayOutboxEvent(eventId: string): Observable<unknown> {
+    return this.http.post(`${this.baseUrl}/admin/operations/outbox/${eventId}/replay`, {});
   }
 
   setBanned(userId: string, banned: boolean): Observable<unknown> {
