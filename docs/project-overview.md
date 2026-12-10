@@ -197,6 +197,29 @@ it writes live reset and verification codes to the API log.
 Firebase telemetry is opt-in and requires platform identifiers.
 Deep-link release configuration needs real domains, app identities and certificates.
 Android release signing requires a private keystore supplied outside Git.
+`.github/workflows/android-release.yml` builds a signed, obfuscated App
+Bundle when started by hand or for a `v*` tag: it decodes the upload keystore
+from repository secrets into the runner's temp directory, writes
+`android/key.properties`, merges release URLs (and optional Firebase values)
+from repository variables into `env/prod.json`, verifies the bundle signature
+with `jarsigner`, prints the upload certificate's SHA-256 for `assetlinks.json`
+and uploads the bundle with its symbol files. The header of the workflow lists
+the secrets and variables; it fails early when any is missing or a URL is a
+placeholder. To create an upload key:
+
+~~~powershell
+keytool -genkeypair -v -keystore upload-keystore.jks -keyalg RSA -keysize 4096 -validity 10000 -alias upload
+~~~
+
+Keep the keystore and its passwords in a password manager; the repository
+secret holds its base64 (`[Convert]::ToBase64String([IO.File]::ReadAllBytes("upload-keystore.jks"))`).
+Enrol the app in Play App Signing so a lost upload key can be reset.
+On 2026-12-10 a local `flutter build appbundle --release --obfuscate` with a
+throwaway upload key, `ANDROID_APP_ID` and `MARKETPLACE_LINK_HOST` set produced
+a 70.6 MB bundle that `jarsigner -verify` accepted, signed by that key (not the
+debug key). The workflow itself passed actionlint but has not run on GitHub:
+it needs the repository secrets and variables first, and a Play upload was
+not attempted.
 
 ## Runtime and tooling snapshot
 
@@ -204,16 +227,17 @@ Android release signing requires a private keystore supplied outside Git.
 | --- | --- |
 | Go module / selected toolchain | `1.26.0` / `go1.26.11` |
 | Gin / MongoDB driver / Stripe Go module | `v1.10.1` / `v2.4.2` / `v85.2.0` |
-| Locally exercised Flutter / Dart | `3.44.1` / `3.12.1` |
-| Flutter Riverpod / annotations / generator, locked | `3.4.3` / `4.0.7` / `4.0.9` |
-| GoRouter / builder, locked | `17.4.0` / `4.3.1` |
-| Dio / secure storage / Stripe Flutter, locked | `5.9.2` / `9.2.4` / `13.1.0` |
+| Locally exercised Flutter / Dart | `3.50.2` / `3.14.2` |
+| Flutter Riverpod / annotations / generator, locked | `3.5.0` / `4.0.8` / `4.0.10` |
+| GoRouter / builder, locked | `18.2.0` / `4.5.4` |
+| Dio / secure storage / Stripe Flutter, locked | `5.11.1` / `11.2.0` / `16.0.0` |
 | Angular declaration / TypeScript declaration | `^22.2.4` / `~6.0.2` |
-| Android project AGP / Kotlin / Gradle / NDK | `8.11.1` / `2.2.20` / `8.14.3` / `flutter.ndkVersion` (`28.2.13676358` on Flutter 3.44.1) |
+| Android project AGP / Kotlin / Gradle / NDK | `9.3.1` / AGP built-in Kotlin (`android.builtInKotlin=true`, no KGP) / `9.5.0` / `flutter.ndkVersion` (`28.2.13676358` on Flutter 3.50.2) |
+| Android compile / target SDK | `37` (`permission_handler` 13 needs it) / `flutter.targetSdkVersion` (`36`) |
 
 These are repository/local observations, not claims about latest upstream releases.
-The Flutter dependency override for `source_helper: 1.3.13` is documented in
-[pubspec.yaml](../frontend/pubspec.yaml); review its SDK compatibility before upgrades.
+The `source_helper` override that Dart 3.12 needed was removed with the
+Flutter 3.50 upgrade; [pubspec.yaml](../frontend/pubspec.yaml) has no overrides.
 
 ## Verification and current results
 

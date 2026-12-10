@@ -92,6 +92,7 @@ Flutter feature names are relative to `frontend/lib/features/`.
 | Back-in-stock alerts | Subscribe on a sold-out product (409 when in stock); a sweep worker sends one `back_in_stock` notification when stock returns by restock or released reservations; per-product seller demand; exported and erased with the account | `restock_alert_usecase.go`, `restock_alert_repo.go`; Flutter product detail, notifications and seller products tab; Angular seller restock-demand card |
 | Content reports | Signed-in users report a review or question once (not their own) with a reason and optional note from a flag on the product page; reported content stays public until an admin acts. The admin queue groups reports per item (counts per reason, latest notes, current content); dismiss, or remove the review (rating recomputed), one review photo or the question with a reason: audited, reports closed as actioned, author told in-app (`content_removed`, worded by the app in EN/TH); unshared photo files deleted. Reports are exported (format 8) and erased with the reporter's account; the demo seed adds two | `content_report_usecase.go`, `admin_moderation_usecase.go`, `content_report_repo.go`, `content_report_handler.go`, migration v26; Flutter `content_report_widgets.dart`, admin `admin_reports_tab.dart`; Angular `admin-reports-panel.component`, `admin-reports.store.ts` |
 | Product Q&A | Public questions on a product (10-500 characters, signed in, not on your own product, at most 3 unanswered per customer and product); the seller answers or edits the answer (2-1000 characters) from an unanswered-first inbox; `product_question` and `question_answered` notifications; admin search and audited deletion; kept as "Deleted user" on account erasure; in the personal-data export (format 3); the demo seed adds answered and open questions | `product_question_usecase.go`, `product_question_repo.go`, `product_question_handler.go`, migration v20; Flutter product detail Q&A section and seller Questions tab; Angular admin questions panel |
+| Customer-shop chat | One private conversation per customer and shop, started by the customer from a product page (the product rides on the message); both sides write 1-1000 characters; only participants read (others 404) and reading marks it read; one `chat_message` notification per unread burst (pushed under the questions preference); per-user write limit; Flutter polls an open chat every 5 s; export format 9 and deletion with the customer account; the demo seed adds one chat; migration v27 | `chat_usecase.go`, `chat_repo.go`, `chat_handler.go`, `migrate_chat.go`; Flutter `chat` (`/chats`, `/chats/:id`, Account → Chats / Shop chats, product page "Chat with shop", notification tap) |
 | Storefronts/follows | Public shop directory/profile/products/vouchers, seller profile editing, follow/unfollow, per-follow notification preference and follow rewards | `seller_profile_usecase.go`; Flutter seller storefront/editor/following screens |
 | Flash sales | A seller schedules 5-90% off one product for 15 minutes to 7 days (starting within 30 days) with 1-10000 sale units and a 1-10 per-customer limit; no overlapping sales per product. `FlashSaleProducts` attaches the running sale to shopper reads, so catalog, cart, coupon quotes and checkout use the sale price (variants take the same percentage, rounded half up). Checkout claims units and the allowance in its transaction (409 `flash_sale_limit`); payment redeems; cancel, expiry and failed payment release. A sold-out sale reverts to the regular price; refunds do not return units. Seller and admin cancel (admin audited); the demo seed runs two sales | `flash_sale_usecase.go`, `flash_sale_pricing.go`, `flash_sale_repo.go`, `flash_sale_handler.go`, migration v21; Flutter `flash_sale` (home rail, product banner, seller tab), product card and cart prices; Angular admin flash sales panel |
 | Promotions | Platform/shop/product coupons, fixed/percent discounts, scope, scheduling/status, visibility, min spend, usage/per-user/budget limits, reservation/redemption/release | `growth_usecase.go`, `coupon_repo.go`; Flutter coupon stack and seller UI; Angular admin coupons |
@@ -102,7 +103,7 @@ Flutter feature names are relative to `frontend/lib/features/`.
 | Support | Customer ticket creation/list/replies; admin replies, priority and status management | `growth_usecase.go`, `support_repo.go`; Flutter support; Angular support panel |
 | Refunds | Customer request, risk signals/manual review, admin resolution, idempotent provider submission, webhook and leased lookup reconciliation | `growth_usecase.go` refund methods, `refund_reconciliation_worker.go`; Flutter refunds; Angular refund panel |
 | Admin sales report | Platform sales for inclusive Asia/Bangkok days: GMV and paid orders by payment day (refunded orders stay in GMV), units, average order, top 10 sellers by GMV and products by line sales, net commission from the payout ledger (sales less refund reversals), completed refunds and pre-payment cancellations per day; 400 `invalid_sales_range` beyond 366 days. CSV export in the browser with a spreadsheet-formula guard | `admin_sales_usecase.go`, `sales_report_repo.go`, `admin_sales_handler.go`, migration v25; Angular `admin-sales.store.ts`, `sales-report.ts`, `sales-chart.ts`, `admin-sales-tab.component` |
-| Admin operations | Moderation, seller approvals, order/payment queries, expired/stuck reservations, coupon redemptions, audit trail and bounded admin creation | `admin_usecase.go`, `admin_operations_repo.go`; Flutter basic admin; Angular admin feature |
+| Admin operations | Moderation, seller approvals, order/payment queries, expired/stuck reservations, coupon redemptions, audit trail, bounded admin creation and admin access changes by an `admin_manager` (password re-check, reason, sessions ended on removal, never their own) | `admin_usecase.go`, `admin_access_usecase.go`, `admin_operations_repo.go`; Flutter basic admin; Angular admin feature |
 | Sharing/telemetry | Product/seller landing pages, Android/Apple association files, typed Flutter links/share actions, correlation/trace IDs and opt-in Firebase | Marketplace link handler; Flutter `core/router`, `core/share`, `core/telemetry`; backend platform |
 
 ### Access and session rules
@@ -127,9 +128,9 @@ implementations; neither cached roles nor router redirects replace API checks.
 
 ## Flutter features and navigation
 
-The fourteen feature roots are `address`, `admin`, `auth`, `cart`,
-`checkout`, `flash_sale`, `growth`, `home`, `order`, `privacy`, `product`,
-`profile`, `push` and `seller`. `home` and `profile` currently compose
+The sixteen feature roots are `address`, `admin`, `auth`, `cart`, `chat`,
+`checkout`, `flash_sale`, `growth`, `home`, `order`, `payout`, `privacy`,
+`product`, `profile`, `push` and `seller`. `home` and `profile` currently compose
 presentation code without a full set of data/domain subfolders.
 
 Route sources:
@@ -145,6 +146,7 @@ Route sources:
 | `/orders`, `/orders/:id` | Customer history and detail |
 | `/wishlist`, `/following`, `/notifications` | Saved products, followed shops and inbox |
 | `/support`, `/refund-requests` | Customer service and refund requests |
+| `/chats`, `/chats/:id` | Chats with shops (`seller=true`: the shop's inbox) and one conversation (`title`, `seller` query) |
 | `/profile`, `/seller-apply` | Account editing and seller application |
 | `/change-password` | Signed-in password change (typed route, opened from profile) |
 | `/forgot-password` | Signed-out password reset with an emailed code (typed route from login; allowed without a session) |
@@ -237,10 +239,25 @@ Outside the API prefix, `GET /healthz`, `/readyz`, `/metrics` expose operations.
 `GET /products/:id` and `/sellers/:seller` serve share landing pages;
 `/.well-known/assetlinks.json`, `/.well-known/apple-app-site-association` and
 `/apple-app-site-association` serve platform associations. Operational/root
-routes are registered outside the API rate-limiter group.
+routes are registered outside the API rate-limiter group; the two share pages
+have a per-IP limit of their own (the `RATE_LIMIT_*` values in a separate
+bucket), since they read MongoDB for anyone holding a link. Follow, unfollow
+and follow-alert toggles, and the two coupon quote endpoints, are also limited
+per signed-in user across IPs (`USER_ACTION_RATE_LIMIT_*`, default 20 at once
+then 120 per hour, one bucket per group) against follower-count churn and
+coupon-code guessing. Follow rewards are already granted once per customer and
+shop.
 
 Catalog query parameters are `search`, `category`, `sort`, `page`, `limit`,
 `min_price` and `max_price`. HTTP price filters are baht and convert to satang.
+Product and shop search split `search` on spaces (at most 5 terms). Terms
+containing Thai are literal, case-insensitive substring matches on the text
+index's fields (every one must match), because MongoDB's text index has no Thai
+word breaking and Thai is written without spaces; other terms keep the text
+index's word search, and `sort=relevance` uses its score only when there is
+such a term (`catalog_search.go`). The substring match scans the documents left
+by the other filters; past tens of thousands of products, move search to an
+engine with a Thai analyzer (for example Atlas Search `lucene.thai`).
 Catalog and admin moderation sub-lists (`support/tickets`, `refund-requests`,
 `questions`, `flash-sales`) return `data: {items, meta}`, whereas the eight
 paged customer/seller/admin lists (`/orders`, `/seller/orders`,
@@ -347,6 +364,7 @@ which versions an arbitrary running database has applied.
 | 24 | `wishlists (product_id, user_id)` for the wishlist-deal fanout; backfills `wishlist_deals: true` in stored `notification_preferences` |
 | 25 | Sales report indexes: `orders (payment_status, paid_at)` and `(status, cancelled_at)`, `seller_ledger (kind, created_at)`, `refund_requests (status, completed_at)` |
 | 26 | `content_reports`: unique `(target_type, target_id, reporter_id)`, `(status, created_at)` queue, `(reporter_id, created_at)` for export and erasure |
+| 27 | `conversations`: unique `(customer_id, seller_id)`, each side's inbox by `last_message_at`; `chat_messages`: `(conversation_id, _id)` for paging |
 
 Important invariants include unique provider receipts, one movement per
 `(reservation_id, type)`, and unique provider/refund association. The v16 claim

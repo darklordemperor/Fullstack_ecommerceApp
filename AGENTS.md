@@ -61,7 +61,8 @@ Angular uses `features/{auth,admin,seller}/{domain,data-access,application,prese
 Keep client capabilities explicit in documentation: Flutter admin has users,
 products, orders and the moderation tabs (support, refunds, questions, reports,
 flash sales); Angular also owns monitoring, coupons, audit log, reservation
-issues, the Sales dashboard and admin creation (its Operations tab has the
+issues, the Sales dashboard, admin creation and admin access changes
+(`admin_manager` only, password plus reason, never your own; its Operations tab has the
 report queue too). Admin support/refund lists answer `data: {items, meta}`
 (read with `apiNestedPagedList`), unlike the other paged lists. Angular's
 seller UI exposes inventory movements, while Flutter owns seller product,
@@ -138,6 +139,18 @@ product and seller detail links.
   seller answers (`/seller/questions`; another seller's question is 404).
   Admin deletion is audited. Erasure keeps questions as "Deleted user" like
   reviews; the export (format 3) includes the customer's questions.
+- Chat (`/conversations`, shops at `/seller/conversations`) is private,
+  one conversation per customer and shop, started only by the customer
+  (never with their own shop, 403 `own_shop_chat`; unknown or unapproved
+  shop 404), 1-1000 characters (400 `invalid_chat_message`), with an
+  optional product of that shop on a message. Only the two participants can
+  read or write (others 404); reading the newest page marks it read. A
+  `chat_message` notification goes out when the recipient's unread count
+  goes from zero (one per unread burst, `data.from` and `data.side` for the
+  app), pushed under the `questions` preference. Writes share the per-user
+  action limit (own `chat` bucket). Flutter polls an open chat every 5
+  seconds; there is no WebSocket. The customer's chats are in the export
+  (format 9) and deleted, both sides, with the account. Migration v27.
 - Flash sales take a percentage off one product for a window with limited
   units and a per-customer limit. Shopper-facing reads go through
   `FlashSaleProducts` so catalog, cart, coupon quotes and checkout price the
@@ -196,6 +209,9 @@ product and seller detail links.
 - Images are stored through the ImageStore port (S3 in production, local
   `/media` in development); documents keep references only. Never accept new
   base64 data URLs, and keep the backfill idempotent.
+- Storefront product and shop search matches Thai terms as literal substrings
+  (Thai has no spaces, and MongoDB's text index cannot split it); do not go
+  back to `$text` alone, which misses a Thai word inside a name.
 - Customer, seller and admin lists are paged (`page`, `limit` default/max
   100): `data` stays the array older clients read and `meta` sits beside it.
   Flutter reads them through `PagedList`/`PagedListNotifier` (Load more) and
@@ -208,6 +224,9 @@ product and seller detail links.
   email (or signed-in user) across IPs; the 429 must look the same whether or
   not the account exists. With `RATE_LIMIT_REDIS_URL` both limiters share
   buckets in Redis across instances (hashed keys, per-instance fallback).
+  Follow toggles and coupon quotes are limited per signed-in user
+  (`USER_ACTION_RATE_LIMIT_*`, one bucket per group), and the public share
+  pages have a per-IP bucket separate from the API's.
 - Keep `backend/.env`, signing files, credentials, binaries and coverage artifacts
   out of staging. Preserve local files when removing tracked secret/config files.
 
@@ -252,7 +271,7 @@ and MongoDB persistence, and the development mock payment provider. Preserve the
 scrolled catalog-footer checks, wrapping order/reservation content, localized
 stock errors, cleared retry notifications and the five-tab bottom navigation
 (Home, Wishlist, Cart, Notifications, Account; it replaced the drawer on
-2026-12-09 and has not yet been rerun natively).
+2026-12-09 and passed natively on 2026-12-10).
 Widget-test keyboard insets and native keyboard checks are separate evidence.
 
 On 2026-11-30 the password-change and address-book work passed Go unit tests,
@@ -321,6 +340,32 @@ On 2026-12-07 the Thai journey added flash sales, back-in-stock alerts,
 product Q&A and receipt download and passed natively (API 36, font scale
 2.0); it found that new notifications needed a pull to refresh, now fixed
 by reloading the list when the screen opens.
+
+On 2026-12-10 (uncommitted at the time of writing) abuse limits, Thai
+search, admin access management, outbox dead letters and reservation
+reconcile, the k6 load test, the signed release workflow and customer-shop
+chat passed `go vet`/`go test`, golangci-lint (0 issues), the full
+disposable MongoDB/S3/Redis integration suite, `dart analyze`, 396 Flutter
+tests plus the deterministic journey, 134 Angular tests with build and e2e,
+the catalogue tool tests and a one-minute k6 run. Native Android (API 36,
+`scripts/test-real-backend-android.sh`) then passed English auth and the
+Thai journey at font scale 2.0 with the five-tab navigation and a new chat
+step. That run found two issues, both fixed: the auth test waited for a
+profile button the longer account hub no longer builds unscrolled, and an
+"Added to cart" message covered the Cart tab's checkout button (the shell now
+clears messages when switching tabs).
+
+Later on 2026-12-10 (uncommitted) Flutter moved to 3.50.2 / Dart 3.14.2 (CI
+pins the same) with every package on its latest major, `material_ui` imports
+(Flutter 3.47 deprecated `package:flutter/material.dart`), AGP 9.3.1, Gradle
+9.5.0, built-in Kotlin without the Kotlin Gradle plugin and compileSdk 37.
+`dart analyze` is clean, 396 Flutter tests plus the journey pass, and native
+Android passed again (emulator on `-gpu host`; software rendering crashes it
+under Impeller). `flutter_skill_lints` stays commented out: it never loaded
+before Dart 3.13 and 0.16.0 reports about 5,700 findings. FCM keeps the
+deprecated token API because its replacement returns installation IDs the
+backend cannot send to. From the Claude desktop app, Gradle needs
+`JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=<path outside AppData>`.
 
 ## Git state and authorization
 

@@ -70,6 +70,15 @@ generic `BAD_REQUEST` code for this domain error.
 
 ## Reproduce
 
+The canonical runner is `frontend/scripts/test-real-backend-android.sh` (see
+below): it also runs English auth, sets `E2E_MAILBOX_URL`, and grants
+`READ_MEDIA_IMAGES` once `flutter drive` has installed the app, which the
+profile-photo step requires. The PowerShell recipe below does not grant that
+permission, so it stops at the photo step unless you grant it by hand
+(`adb shell pm grant com.example.ecommerce_frontend android.permission.READ_MEDIA_IMAGES`
+after the install). On Windows, the script runs from Git Bash with
+`JAVA_TOOL_OPTIONS` pointing at the socket directory below.
+
 Start an emulator and confirm its ID with `flutter devices`. From the repo root:
 
 ~~~powershell
@@ -90,7 +99,7 @@ $env:E2E_ARTIFACT_DIR = Join-Path $env:TEMP 'ecommerce-android-shopping'
 try {
   adb -s emulator-5554 shell settings put system font_scale 2.0
   adb -s emulator-5554 shell settings put secure show_ime_with_hard_keyboard 1
-  flutter drive -d emulator-5554 --driver=test_driver/shopping_driver.dart --target=integration_test/real_backend_shopping_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:18080/api/v1 --dart-define=E2E_DISPOSABLE=true --dart-define=E2E_LANGUAGE=th
+  flutter drive -d emulator-5554 --driver=test_driver/shopping_driver.dart --target=integration_test/real_backend_shopping_test.dart --dart-define=API_BASE_URL=http://10.0.2.2:18080/api/v1 --dart-define=E2E_DISPOSABLE=true --dart-define=E2E_LANGUAGE=th --dart-define=E2E_MAILBOX_URL=http://10.0.2.2:18025
   if ($LASTEXITCODE -ne 0) { throw 'Android shopping test failed.' }
 } finally {
   adb -s emulator-5554 shell settings put system font_scale $savedFontScale
@@ -549,3 +558,62 @@ unchanged; `dart analyze` clean and 358 Flutter tests passed. Not verified
 natively: the share sheet itself, and buying at the sale price (covered by
 the Go integration test `TestFlashSaleFromScheduleToSoldOut`). The bell
 count still refreshes only when its list reloads.
+
+## 2026-12-10: five-tab navigation and shop chat
+
+Run with `frontend/scripts/test-real-backend-android.sh` from Git Bash on a
+cold-booted local API 36 Pixel 10 Pro XL emulator against the disposable
+fixture (`testdata/docker-compose.e2e.yml`, rebuilt with the day's backend).
+
+- **Shop chat (new step).** After the product question the customer taps
+  "แชทกับร้านค้า" in the seller card, writes the first message in the text
+  dialog, lands in the chat, and sends a second message from the composer
+  with the native keyboard. The API lists one conversation whose two
+  messages match, the first carrying the product id. Screenshot `shop-chat`.
+- The journey now reaches every tab through the five-tab bottom navigation.
+
+**Found and fixed.**
+
+- The English auth test waited for the profile's edit button straight after
+  opening the Account tab. The account hub now lists Chats (and Shop chats
+  for sellers) above it, so at 200% text the lazy list had not built it.
+  The test now scrolls to it, as it already did for logout.
+- An "Added to cart" message stayed on screen when the customer switched to
+  the Cart tab and covered the checkout button. `MainNavigationShell` now
+  clears messages when a tab is selected
+  (`test/main_navigation_shell_test.dart`).
+- The PowerShell recipe above lacked `E2E_MAILBOX_URL` and the photo
+  permission grant; it now passes the mailbox, and the section notes that
+  the script is the canonical runner.
+
+**Result:** English auth and the Thai journey at font scale 2.0 passed end to
+end (exit 0), every earlier checkpoint unchanged; `dart analyze` clean and
+396 Flutter tests plus the deterministic journey passed. Font scale and the
+IME setting were restored (1.0) and the fixture volumes removed. Not verified
+natively: the shop's side of the chat (covered by the Go integration test
+`TestCustomerAndShopChat`) and receiving a chat push on a device.
+
+## 2026-12-10: Flutter 3.50.2, AGP 9 and built-in Kotlin
+
+The same runner, unchanged, against the toolchain upgrade: Flutter 3.50.2 /
+Dart 3.14.2, AGP 9.3.1, Gradle 9.5.0, AGP built-in Kotlin
+(`android.builtInKotlin=true`, the Kotlin Gradle plugin removed), compileSdk 37
+and every package on its latest major (Firebase 5/13/17/0.12/6, Stripe 16,
+go_router 18, secure storage 11, permission_handler 13, share_plus 13,
+cached_network_image 4). `MainActivity` is compiled by AGP's
+`built_in_kotlinc`; every plugin builds without the Kotlin Gradle plugin.
+
+**Emulator rendering.** Started from the desktop app with default options,
+the emulator chose software rendering (SwiftShader GL, llvmpipe Vulkan), and
+the emulator process crashed (exit 139) seven seconds into the auth test,
+twice. This is the case the runner's `E2E_NO_IMPELLER` comment describes.
+Started with `-gpu host` (the RTX 5060 Ti), the default Impeller renderer ran
+the whole journey.
+
+**Result:** English auth and the Thai journey at font scale 2.0 passed end to
+end (exit 0) on a cold-booted API 36 Pixel 10 Pro XL, with every checkpoint
+unchanged, including chat, profile photo, receipt download and account
+deletion. Font scale was restored to 1.0 and the fixture volumes removed.
+A signed release APK built with a throwaway key (deleted afterwards) passed
+`apksigner verify` (v2 scheme); its `libapp.so` has no debug sections. CI's
+Skia emulator run on Flutter 3.50.2 is not yet verified.

@@ -159,7 +159,11 @@ These are later enhancements, not blockers for the delivered P3 scope:
 1. Push delivery (FCM/APNs) consuming the in-app notification stream.
 2. Coupon edit versioning/audit history and settlement reports split by
    `funded_by`.
-3. Reservation expiry reconciliation and dead-letter/admin replay tooling.
-4. Abuse/rate controls for follows, rewards, coupons, and public share pages.
+3. Done 2026-12-10: admin reservation reconcile and fanout dead letters with
+   replay (see the admin operations guide's recovery tools).
+4. Done 2026-12-10: per-user limits on follow toggles and coupon quotes, and
+   a per-IP limit on share pages (see the feature map's HTTP surface). Follow
+   rewards were already once per customer and shop; abuse through many
+   accounts is left to registration limits and monitoring.
 5. Real-Mongo transaction integration tests and automated Android/iOS
    lifecycle E2E in CI device farms.

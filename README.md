@@ -86,7 +86,7 @@ Contributor guidance: [AGENTS.md](AGENTS.md) (Claude Code loads it through [CLAU
 ## Run locally
 
 The checked-in manifests select Go **1.26.0** with toolchain **go1.26.11**.
-This machine validated Flutter **3.44.1** / Dart **3.12.1**.
+This machine validated Flutter **3.50.2** / Dart **3.14.2** (CI pins the same).
 Angular dependencies declare **^22.2.4**; CI uses Node **24**.
 Use the lockfiles for resolved dependency versions.
 
@@ -194,6 +194,20 @@ go vet ./...
 go build ./...
 ./scripts/test-integration.ps1
 ~~~
+
+`./scripts/load-test.ps1` (Docker only; `-Duration 5m`, `-KeepStack`) runs the
+k6 script `backend/loadtest/checkout.js` against its own disposable stack
+(`testdata/docker-compose.load.yml`, API port 18090, mock payments, rate limits
+lifted): catalog browsing at a fixed request rate, cart → checkout → mock
+payment confirmation, and 40 customers racing for 25 units of one product. It
+fails when p95 latency or error-rate thresholds are missed, or when the raced
+product's remaining stock plus units sold differs from what it started with.
+The k6 summary is written to `backend/loadtest/results/` (ignored by Git).
+On **2026-12-10** a one-minute run on the development PC (Docker Desktop, one
+API container) served 307 requests/s with 0% errors: browse p95 4 ms,
+checkout p95 68 ms, 3,749 paid orders, buy-now p95 591 ms during the race,
+and exactly 25 of 40 racers bought (stock 0, none oversold). These are
+single-machine numbers, not a capacity plan.
 
 From `frontend/`:
 

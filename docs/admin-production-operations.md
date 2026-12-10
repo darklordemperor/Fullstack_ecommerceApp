@@ -33,8 +33,17 @@ compatibility. The web control desk uses the bounded
 - Admin passwords are 12–72 characters and must contain lowercase, uppercase,
   and numeric characters. The password is bcrypt-hashed and never returned.
 - The API prevents an administrator from banning their own account.
-- The general user-ban endpoint cannot ban another admin account; admin
-  lifecycle changes require a future dedicated, stronger workflow.
+- The general user-ban endpoint cannot ban another admin account. Admin
+  lifecycle changes go through `PUT /admin/admin-accounts/{id}/access`
+  (Angular users tab, "Manage access" on another admin's row): an
+  `admin_manager` re-enters their password and gives a 10-500 character
+  reason to set the target to `admin`, `admin_manager` or `none`.
+  `none` keeps the account's other roles (or makes it a customer), deletes
+  all its refresh tokens, and admin routes refuse its remaining access token
+  at once, because role checks read the database. A manager cannot change
+  their own access, so the platform always keeps at least one manager. Each
+  change is audited as `admin_access.changed` with the reason. To offboard
+  someone completely, remove their access, then ban the now-customer account.
 - There is deliberately no public role-edit endpoint.
 
 For a fresh demo database, the seeded `admin@example.com` account has both
@@ -58,6 +67,23 @@ roles. Production must not enable demo seeding.
 
 Do not retry ambiguous payment or refund provider operations without an
 idempotency key or verified provider state.
+
+### Recovery tools (Operations tab)
+
+- **Stuck reservations → Reconcile.** Runs the path the checkout's payment
+  state calls for: an expired unpaid checkout goes through expiry (provider
+  payment cancelled first; if the provider is already taking the money the
+  result is `waiting_for_payment` and the webhook decides), a paid or refunded
+  checkout commits leftover reservations, and a failed one releases them.
+  Repeating it is safe (`nothing_to_do`). Audited as `reservation.reconciled`
+  with the outcome. Prefer it to editing reservations by hand.
+- **Dead-lettered fanout events → Replay.** The fanout worker gives an event
+  10 deliveries with doubling backoff (capped at five minutes, about fifteen
+  minutes in all), then marks it `dead` instead of retrying forever; the
+  `notification_fanout_events_total{result="dead"}` counter goes up. Fix the
+  cause shown as the last error, then replay: attempts reset and recipients
+  already notified are skipped by their dedupe keys. Audited as
+  `outbox_event.replayed`.
 
 ## Deployment checks
 
