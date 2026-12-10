@@ -24,7 +24,11 @@ class PushRepositoryImpl implements PushRepository {
 
   @override
   Future<void> registerToken(String token) async {
-    await _dio.put<Object?>(_tokensPath, data: {'token': token, 'platform': platform});
+    // A Firebase Installation ID; older builds sent FCM tokens without kind.
+    await _dio.put<Object?>(
+      _tokensPath,
+      data: {'token': token, 'platform': platform, 'kind': 'fid'},
+    );
   }
 
   @override

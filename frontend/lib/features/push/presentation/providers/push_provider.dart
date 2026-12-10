@@ -147,13 +147,9 @@ class PushLifecycle extends _$PushLifecycle {
     try {
       final allowed = await gateway.requestPermission();
       if (!ref.mounted) return;
-      if (allowed) {
-        final token = await gateway.token();
-        if (!ref.mounted) return;
-        if (token != null && token.trim().isNotEmpty) {
-          await _registerToken(token);
-        }
-      }
+      // The installation ID arrives on gateway.registrations, which
+      // _ensureListeners already listens to.
+      if (allowed) await gateway.register();
       if (!ref.mounted) return;
       if (!_checkedInitialMessage) {
         _checkedInitialMessage = true;
@@ -169,7 +165,7 @@ class PushLifecycle extends _$PushLifecycle {
   }
 
   void _ensureListeners(PushGateway gateway) {
-    _tokenSub ??= gateway.tokenRefreshes.listen((token) {
+    _tokenSub ??= gateway.registrations.listen((token) {
       if (token.trim().isEmpty) return;
       unawaited(_registerToken(token));
     });
@@ -215,9 +211,9 @@ class PushLifecycle extends _$PushLifecycle {
       log('Push token server removal failed', name: 'push', error: error);
     }
     try {
-      await ref.read(pushGatewayProvider).deleteToken();
+      await ref.read(pushGatewayProvider).unregister();
     } on Exception catch (error) {
-      log('Push token local delete failed', name: 'push', error: error);
+      log('Push unregister failed', name: 'push', error: error);
     }
   }
 

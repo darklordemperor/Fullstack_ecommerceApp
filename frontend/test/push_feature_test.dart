@@ -29,7 +29,7 @@ class _FakePushGateway implements PushGateway {
   final openedController = StreamController<PushMessage>.broadcast();
 
   int permissionCalls = 0;
-  int deleteTokenCalls = 0;
+  int unregisterCalls = 0;
 
   @override
   bool get isAvailable => true;
@@ -40,11 +40,13 @@ class _FakePushGateway implements PushGateway {
     return true;
   }
 
+  /// Like the plugin, registering reports the installation ID on
+  /// [registrations] rather than returning it.
   @override
-  Future<String?> token() async => 'fcm:device:1';
+  Future<void> register() async => tokenController.add('fid:device:1');
 
   @override
-  Stream<String> get tokenRefreshes => tokenController.stream;
+  Stream<String> get registrations => tokenController.stream;
 
   @override
   Stream<PushMessage> get foregroundMessages => foregroundController.stream;
@@ -56,8 +58,8 @@ class _FakePushGateway implements PushGateway {
   Future<PushMessage?> initialMessage() async => launchMessage;
 
   @override
-  Future<void> deleteToken() async {
-    deleteTokenCalls++;
+  Future<void> unregister() async {
+    unregisterCalls++;
   }
 
   Future<void> dispose() async {
@@ -161,16 +163,19 @@ void main() {
     addTearDown(container.dispose);
 
     await container.read(pushLifecycleProvider.notifier).syncForSignedInUser();
+    // The installation ID arrives on the registrations stream.
+    await Future<void>.delayed(const Duration(milliseconds: 20));
 
     expect(gateway.permissionCalls, 1);
-    expect(repo.registeredTokens, ['fcm:device:1']);
-    expect(container.read(pushLifecycleProvider).registeredToken, 'fcm:device:1');
+    expect(repo.registeredTokens, ['fid:device:1']);
+    expect(container.read(pushLifecycleProvider).registeredToken, 'fid:device:1');
     expect(
       container.read(pushLifecycleProvider).pendingTarget,
       equals(const OrderPushTarget('ord-9')),
     );
 
-    gateway.tokenController.add('fcm:device:2');
+    // A reinstall or cleared data gives the app instance a new ID.
+    gateway.tokenController.add('fid:device:2');
     gateway.foregroundController.add(
       const PushMessage(
         title: 'Restocked',
@@ -187,16 +192,16 @@ void main() {
     );
     await Future<void>.delayed(const Duration(milliseconds: 20));
 
-    expect(repo.registeredTokens, ['fcm:device:1', 'fcm:device:2']);
+    expect(repo.registeredTokens, ['fid:device:1', 'fid:device:2']);
     final state = container.read(pushLifecycleProvider);
-    expect(state.registeredToken, 'fcm:device:2');
+    expect(state.registeredToken, 'fid:device:2');
     expect(state.foregroundSerial, 1);
     expect(state.lastForegroundMessage?.displayText, 'Restocked\nLamp is back');
     expect(state.pendingTarget, equals(const ProductPushTarget('p-2')));
 
     await container.read(pushLifecycleProvider.notifier).unregisterCurrentDevice();
-    expect(repo.deletedTokens, ['fcm:device:2']);
-    expect(gateway.deleteTokenCalls, 1);
+    expect(repo.deletedTokens, ['fid:device:2']);
+    expect(gateway.unregisterCalls, 1);
     expect(container.read(pushLifecycleProvider).registeredToken, isNull);
   });
 

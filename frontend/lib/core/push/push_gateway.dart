@@ -24,9 +24,10 @@ class PushMessage {
   String get displayText => [title, body].where((line) => line.trim().isNotEmpty).join('\n');
 }
 
-/// The device side of push notifications: permission, the device token and
-/// the messages the platform delivers. Faked in tests; a no-op unless this
-/// build turns push on (see [FirebaseConfig.pushActive]).
+/// The device side of push notifications: permission, the app instance's
+/// Firebase Installation ID (FID) and the messages the platform delivers.
+/// Faked in tests; a no-op unless this build turns push on (see
+/// [FirebaseConfig.pushActive]).
 abstract interface class PushGateway {
   /// Whether this build can receive pushes at all.
   bool get isAvailable;
@@ -35,12 +36,14 @@ abstract interface class PushGateway {
   /// when the user allowed them, or the platform needs no permission.
   Future<bool> requestPermission();
 
-  /// The device token to register with the server; null when the platform
-  /// has none (yet).
-  Future<String?> token();
+  /// Registers this app instance with FCM. The installation ID to send to
+  /// arrives on [registrations] once registration completes.
+  Future<void> register();
 
-  /// New tokens the platform issued for this device.
-  Stream<String> get tokenRefreshes;
+  /// Installation IDs FCM reports for this app instance: after registering,
+  /// and again when it changes (a reinstall or cleared app data). The server
+  /// sends to it as FCM HTTP v1 `message.fid`.
+  Stream<String> get registrations;
 
   /// Messages received while the app is in the foreground. The platform shows
   /// nothing for these, so the app does.
@@ -52,8 +55,8 @@ abstract interface class PushGateway {
   /// The notification whose tap launched the app, if any.
   Future<PushMessage?> initialMessage();
 
-  /// Invalidates this device's token, so nothing more is delivered to it.
-  Future<void> deleteToken();
+  /// Unregisters this app instance, so nothing more is delivered to it.
+  Future<void> unregister();
 }
 
 /// Push for builds without Firebase: nothing is requested or delivered.
@@ -67,10 +70,10 @@ class DisabledPushGateway implements PushGateway {
   Future<bool> requestPermission() async => false;
 
   @override
-  Future<String?> token() async => null;
+  Future<void> register() async {}
 
   @override
-  Stream<String> get tokenRefreshes => const Stream.empty();
+  Stream<String> get registrations => const Stream.empty();
 
   @override
   Stream<PushMessage> get foregroundMessages => const Stream.empty();
@@ -82,7 +85,7 @@ class DisabledPushGateway implements PushGateway {
   Future<PushMessage?> initialMessage() async => null;
 
   @override
-  Future<void> deleteToken() async {}
+  Future<void> unregister() async {}
 }
 
 /// Firebase Cloud Messaging. Needs the default Firebase app, which
@@ -106,16 +109,11 @@ class FirebasePushGateway implements PushGateway {
     };
   }
 
-  // firebase_messaging 17 deprecates the token API in favour of register(),
-  // which yields a Firebase Installation ID. The backend FCM v1 adapter sends
-  // to registration tokens, so this stays until both sides move together.
   @override
-  // ignore: deprecated_member_use
-  Future<String?> token() => _messaging.getToken();
+  Future<void> register() => _messaging.register();
 
   @override
-  // ignore: deprecated_member_use
-  Stream<String> get tokenRefreshes => _messaging.onTokenRefresh;
+  Stream<String> get registrations => _messaging.onRegistered;
 
   @override
   Stream<PushMessage> get foregroundMessages =>
@@ -133,8 +131,7 @@ class FirebasePushGateway implements PushGateway {
   }
 
   @override
-  // ignore: deprecated_member_use
-  Future<void> deleteToken() => _messaging.deleteToken();
+  Future<void> unregister() => _messaging.unregister();
 }
 
 /// Prepares Firebase for push before the app starts, the way telemetry does.

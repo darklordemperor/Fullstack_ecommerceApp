@@ -375,9 +375,12 @@ pins the same) with every package on its latest major, `material_ui` imports
 `dart analyze` is clean, 396 Flutter tests plus the journey pass, and native
 Android passed again (emulator on `-gpu host`; software rendering crashes it
 under Impeller). `flutter_skill_lints` stays commented out: it never loaded
-before Dart 3.13 and 0.16.0 reports about 5,700 findings. FCM keeps the
-deprecated token API because its replacement returns installation IDs the
-backend cannot send to. From the Claude desktop app, Gradle needs
+before Dart 3.13 and 0.16.0 reports about 5,700 findings. Push now
+registers the Firebase Installation ID (`register()`/`onRegistered`,
+Android meta-data `firebase_messaging_installation_id_enabled`) as
+`kind: fid`, which the FCM adapter sends as HTTP v1 `message.fid`; older
+apps' tokens (no kind) still go out as `message.token`. A real push on a
+device is unverified: no Firebase project is configured here. From the Claude desktop app, Gradle needs
 `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=<path outside AppData>`.
 
 ## Git state and authorization
