@@ -124,11 +124,8 @@ func (r *SellerProfileRepository) List(
 	query model.SellerProfileQuery,
 ) (*model.SellerProfilePage, error) {
 	query.Page, query.Limit = sellerPageBounds(query.Page, query.Limit)
-	filter := bson.M{"status": model.SellerProfileStatusActive}
-	search := strings.TrimSpace(query.Search)
-	if search != "" {
-		filter["$text"] = bson.M{"$search": search}
-	}
+	filter, textSearch := catalogSearchFilter(query.Search, "shop_name", "description", "location")
+	filter["status"] = model.SellerProfileStatusActive
 	total, err := r.profiles.CountDocuments(ctx, filter)
 	if err != nil {
 		return nil, err
@@ -140,7 +137,7 @@ func (r *SellerProfileRepository) List(
 	case "name":
 		sort = bson.D{{Key: "shop_name", Value: 1}, {Key: "_id", Value: 1}}
 	case "relevance":
-		if search != "" {
+		if textSearch {
 			sort = bson.D{{Key: "score", Value: bson.M{"$meta": "textScore"}}, {Key: "_id", Value: -1}}
 		}
 	}

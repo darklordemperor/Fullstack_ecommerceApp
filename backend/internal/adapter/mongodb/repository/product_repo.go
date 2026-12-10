@@ -38,15 +38,12 @@ func (r *ProductRepository) Create(ctx context.Context, product *model.Product) 
 }
 
 func (r *ProductRepository) FindPage(ctx context.Context, query model.ProductQuery) (*model.ProductPage, error) {
-	filter := bson.M{}
+	filter, textSearch := catalogSearchFilter(query.Search, "name", "description", "category")
 	if query.SellerID != nil {
 		filter["seller_id"] = *query.SellerID
 	}
 	if query.Category != "" && query.Category != "All" {
 		filter["category"] = query.Category
-	}
-	if query.Search != "" {
-		filter["$text"] = bson.M{"$search": query.Search}
 	}
 	price := bson.M{}
 	if query.MinPriceSatang != nil {
@@ -64,7 +61,7 @@ func (r *ProductRepository) FindPage(ctx context.Context, query model.ProductQue
 	if query.Limit < 1 || query.Limit > 50 {
 		query.Limit = 20
 	}
-	sort := productSort(query.Sort, query.Search != "")
+	sort := productSort(query.Sort, textSearch)
 	total, err := r.collection.CountDocuments(ctx, filter)
 	if err != nil {
 		return nil, err
