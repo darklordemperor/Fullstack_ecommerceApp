@@ -157,7 +157,17 @@
                 </button>
               }
               @if (user.role.includes('admin')) {
-                <span class="text-xs font-black text-muted"> Protected </span>
+                @if (canManageAdmins() && user.id !== admin().id) {
+                  <button
+                    type="button"
+                    (click)="store.openAdminAccess(user)"
+                    class="rounded-2xl border border-line px-3 py-2 text-xs font-black text-ink transition hover:bg-subtle"
+                  >
+                    Manage access
+                  </button>
+                } @else {
+                  <span class="text-xs font-black text-muted"> Protected </span>
+                }
               }
             </td>
           </tr>
@@ -192,3 +202,104 @@
     </div>
   </div>
 </section>
+
+@if (store.accessTarget(); as target) {
+  <div
+    class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="admin-access-title"
+    (keydown.escape)="store.closeAdminAccess()"
+  >
+    <article class="w-full max-w-lg rounded-t-[28px] bg-surface p-6 shadow-2xl sm:rounded-[28px]">
+      <p class="text-xs font-black uppercase tracking-[0.16em] text-brand">Admin access</p>
+      <h2 id="admin-access-title" class="mt-2 text-xl font-black text-ink">
+        {{ target.name }} {{ target.lastname }}
+      </h2>
+      <p class="mt-1 text-sm font-semibold text-muted">{{ target.email }}</p>
+
+      <fieldset class="mt-5 grid gap-2">
+        <legend class="mb-2 text-sm font-black text-ink">Access</legend>
+        @for (option of accessOptions; track option.value) {
+          <label
+            class="flex cursor-pointer gap-3 rounded-2xl border border-line p-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand/5"
+          >
+            <input
+              type="radio"
+              name="admin-access-level"
+              [value]="option.value"
+              [ngModel]="store.accessLevel()"
+              (ngModelChange)="store.accessLevel.set($event)"
+              class="mt-1"
+            />
+            <span>
+              <span class="block font-black text-ink">{{ option.label }}</span>
+              <span class="block text-xs font-semibold leading-5 text-muted">{{
+                option.help
+              }}</span>
+            </span>
+          </label>
+        }
+      </fieldset>
+
+      <label for="admin-access-reason" class="mt-4 block text-sm font-semibold text-ink"
+        >Reason (kept in the audit log)
+        <textarea
+          id="admin-access-reason"
+          rows="3"
+          maxlength="500"
+          [ngModel]="store.accessReason()"
+          (ngModelChange)="store.accessReason.set($event)"
+          placeholder="For example: left the support team"
+          class="mt-1 w-full rounded-2xl border border-line px-4 py-3 text-sm font-semibold outline-none focus:border-brand"
+        ></textarea>
+      </label>
+      <label for="admin-access-password" class="mt-3 block text-sm font-semibold text-ink"
+        >Your current password
+        <input
+          id="admin-access-password"
+          type="password"
+          autocomplete="current-password"
+          [ngModel]="store.accessPassword()"
+          (ngModelChange)="store.accessPassword.set($event)"
+          class="mt-1 min-h-12 w-full rounded-2xl border border-line px-4 text-sm font-semibold outline-none focus:border-brand"
+        />
+      </label>
+
+      @if (store.accessError()) {
+        <p role="alert" class="mt-3 rounded-2xl bg-red-50 px-4 py-3 text-sm font-bold text-red-700">
+          {{ store.accessError() }}
+        </p>
+      }
+
+      <div class="mt-5 flex justify-end gap-2">
+        <button
+          type="button"
+          (click)="store.closeAdminAccess()"
+          class="rounded-2xl border border-line px-4 py-2.5 text-sm font-black text-ink hover:bg-subtle"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          (click)="store.changeAdminAccess()"
+          [disabled]="store.actionLoading() === 'admin-access'"
+          [ngClass]="
+            store.accessLevel() === 'none'
+              ? 'bg-red-600 text-white'
+              : 'bg-accent-gradient text-white shadow-raised'
+          "
+          class="rounded-2xl px-4 py-2.5 text-sm font-black disabled:opacity-60"
+        >
+          {{
+            store.actionLoading() === 'admin-access'
+              ? 'Saving...'
+              : store.accessLevel() === 'none'
+                ? 'Remove admin access'
+                : 'Save access'
+          }}
+        </button>
+      </div>
+    </article>
+  </div>
+}

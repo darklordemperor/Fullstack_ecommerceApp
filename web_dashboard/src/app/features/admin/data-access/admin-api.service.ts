@@ -22,6 +22,8 @@ import type {
   CouponDraft,
   CouponModel,
   CouponRedemptionPage,
+  AdminAccessChangeModel,
+  AdminAccessDraft,
   CreateAdminAccountDraft,
   PageMeta,
   PagedData,
@@ -297,6 +299,15 @@ export class AdminApiService {
   createAdminAccount(draft: CreateAdminAccountDraft): Observable<UserModel> {
     return this.http
       .post<ApiEnvelope<UserModel>>(`${this.baseUrl}/admin/admin-accounts`, draft)
+      .pipe(map((response) => response.data));
+  }
+
+  changeAdminAccess(userId: string, draft: AdminAccessDraft): Observable<AdminAccessChangeModel> {
+    return this.http
+      .put<ApiEnvelope<AdminAccessChangeModel>>(
+        `${this.baseUrl}/admin/admin-accounts/${userId}/access`,
+        draft,
+      )
       .pipe(map((response) => response.data));
   }
 

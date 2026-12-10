@@ -238,6 +238,41 @@ describe('AdminDashboardStore', () => {
     expect(store.error()).toBe('');
   });
 
+  it('changes another admin access and updates the row', () => {
+    const admin: UserModel = { ...userFixture('admin-2'), role: ['admin'] };
+    responses = { ...responses, users: of({ items: [admin], meta: emptyMeta() }) };
+    const store = TestBed.inject(AdminDashboardStore);
+    store.loadDashboard();
+
+    store.openAdminAccess(admin);
+    expect(store.accessLevel()).toBe('admin');
+    store.accessLevel.set('none');
+    store.accessReason.set('short');
+    store.changeAdminAccess();
+    expect(store.accessError()).toContain('reason of 10-500');
+    expect(store.accessTarget()).not.toBeNull();
+
+    store.accessReason.set('Left the support team');
+    store.accessPassword.set('ManagerPassword123');
+    store.changeAdminAccess();
+    expect(store.accessTarget()).toBeNull();
+    expect(store.accessPassword()).toBe('');
+    expect(store.users()[0]?.role).toEqual(['customer']);
+  });
+
+  it('keeps the access dialog open with the API error', () => {
+    responses = { ...responses, actionFailure: true };
+    const store = TestBed.inject(AdminDashboardStore);
+    store.openAdminAccess({ ...userFixture('admin-2'), role: ['admin', 'admin_manager'] });
+    expect(store.accessLevel()).toBe('admin_manager');
+    store.accessReason.set('Quarterly access review');
+    store.accessPassword.set('wrong');
+    store.changeAdminAccess();
+    expect(store.accessError()).toBe('current password is incorrect');
+    expect(store.accessTarget()).not.toBeNull();
+    expect(store.actionLoading()).toBe('');
+  });
+
   it('validates action drafts before calling the API', () => {
     const store = TestBed.inject(AdminDashboardStore);
     store.createCoupon();
@@ -315,6 +350,22 @@ function dashboardApi(read: () => DashboardResponses): Partial<AdminApiService> 
         role: ['admin'],
         banned: false,
       }),
+    changeAdminAccess: (userId, draft) =>
+      read().actionFailure
+        ? throwError(
+            () =>
+              new HttpErrorResponse({
+                status: 400,
+                error: { error: 'current password is incorrect', code: 'validation_error' },
+              }),
+          )
+        : of({
+            user_id: userId,
+            access: draft.access,
+            previous_access: 'admin' as const,
+            role: draft.access === 'none' ? ['customer'] : ['admin'],
+            sessions_ended: draft.access === 'none',
+          }),
     replySupportTicket: () => of(null),
     updateSupportTicket: () => of(null),
     resolveRefund: () => of(null),

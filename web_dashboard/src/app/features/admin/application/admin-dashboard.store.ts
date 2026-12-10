@@ -20,6 +20,7 @@ import type {
   CouponDraft,
   CouponModel,
   CouponRedemptionModel,
+  AdminAccessLevel,
   CreateAdminAccountDraft,
   PageMeta,
   ProductModel,
@@ -111,6 +112,12 @@ export class AdminDashboardStore {
   readonly newAdminLastname = signal('');
   readonly newAdminEmail = signal('');
   readonly newAdminPassword = signal('');
+  /** The admin whose access is being changed; null closes the dialog. */
+  readonly accessTarget = signal<UserModel | null>(null);
+  readonly accessLevel = signal<AdminAccessLevel>('admin');
+  readonly accessReason = signal('');
+  readonly accessPassword = signal('');
+  readonly accessError = signal('');
 
   readonly activeUsers = computed(() => this.users().filter((user) => !user.banned).length);
   readonly bannedUsers = computed(() => this.users().filter((user) => user.banned).length);
@@ -560,6 +567,55 @@ export class AdminDashboardStore {
         },
         error: (error: HttpErrorResponse) => {
           this.error.set(apiErrorMessage(error, 'Unable to create admin account.'));
+          this.actionLoading.set('');
+        },
+      });
+  }
+
+  openAdminAccess(user: UserModel): void {
+    this.accessTarget.set(user);
+    this.accessLevel.set(user.role.includes('admin_manager') ? 'admin_manager' : 'admin');
+    this.accessReason.set('');
+    this.accessPassword.set('');
+    this.accessError.set('');
+  }
+
+  closeAdminAccess(): void {
+    this.accessTarget.set(null);
+    this.accessPassword.set('');
+  }
+
+  changeAdminAccess(): void {
+    const target = this.accessTarget();
+    if (!target) return;
+    const reason = this.accessReason().trim();
+    const password = this.accessPassword();
+    if ([...reason].length < 10 || [...reason].length > 500 || !password) {
+      this.accessError.set('Give a reason of 10-500 characters and your current password.');
+      return;
+    }
+    this.actionLoading.set('admin-access');
+    this.accessError.set('');
+    this.api
+      .changeAdminAccess(target.id, {
+        access: this.accessLevel(),
+        reason,
+        current_password: password,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (change) => {
+          this.users.update((users) =>
+            users.map((user) =>
+              user.id === change.user_id ? { ...user, role: change.role } : user,
+            ),
+          );
+          this.actionLoading.set('');
+          this.closeAdminAccess();
+          this.loadAuditLogs();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.accessError.set(apiErrorMessage(error, 'Unable to change admin access.'));
           this.actionLoading.set('');
         },
       });

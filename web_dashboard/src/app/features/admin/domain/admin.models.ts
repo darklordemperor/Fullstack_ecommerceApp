@@ -289,6 +289,23 @@ export interface CreateAdminAccountDraft {
   password: string;
 }
 
+/** Access an admin manager can give another admin; `none` leaves a customer account. */
+export type AdminAccessLevel = 'admin' | 'admin_manager' | 'none';
+
+export interface AdminAccessDraft {
+  access: AdminAccessLevel;
+  reason: string;
+  current_password: string;
+}
+
+export interface AdminAccessChangeModel {
+  user_id: string;
+  access: AdminAccessLevel;
+  previous_access: AdminAccessLevel;
+  role: string[];
+  sessions_ended: boolean;
+}
+
 /** A seller's payout balance; money is in satang. Only sellers with money available are listed. */
 export interface SellerPayoutBalanceModel {
   readonly seller_id: string;
