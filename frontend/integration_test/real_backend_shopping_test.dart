@@ -488,6 +488,20 @@ void main() {
     expect(bodies, [firstChat, followUp]);
     expect(((chatMessages['items'] as List<dynamic>).first as Map)['product_id'], productId);
     await ShoppingTest.dismissKeyboard(tester);
+
+    // While the chat is open, a shop reply arrives over the live event
+    // stream: well within the 5 s the old poll could take.
+    final liveReply = text('Warm white, yes.', 'ใช่ครับ แสงวอร์มไวท์');
+    final replySentAt = DateTime.now();
+    await api.post<Object?>(
+      '/conversations/$chatId/messages',
+      data: {'body': liveReply},
+      options: seller,
+    );
+    await ShoppingTest.waitFor(tester, find.text(liveReply));
+    final replyDelay = DateTime.now().difference(replySentAt);
+    expect(replyDelay, lessThan(const Duration(seconds: 4)), reason: 'live, not polled');
+    debugPrint('E2E: the shop reply appeared live after ${replyDelay.inMilliseconds} ms');
     await ShoppingTest.screenshot(tester, binding, 'shop-chat');
     await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
     await ShoppingTest.waitFor(tester, add);

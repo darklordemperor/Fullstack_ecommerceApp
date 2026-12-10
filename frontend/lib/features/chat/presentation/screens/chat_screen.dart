@@ -16,12 +16,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// How often an open chat checks for new messages; the app has no live
-/// connection, so this is the delay before a reply shows up.
-const chatPollInterval = Duration(seconds: 5);
-
 /// One conversation (`/chats/:id`), seen by the customer or, with [seller],
-/// by the shop.
+/// by the shop. Replies, blocks and removals arrive live: [ChatThread]
+/// follows the conversation's event stream while the screen is open.
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({
     super.key,
@@ -42,19 +39,9 @@ class ChatScreen extends ConsumerStatefulWidget {
 
 class _ChatScreenState extends ConsumerState<ChatScreen> {
   final _composer = TextEditingController();
-  Timer? _poll;
-
-  @override
-  void initState() {
-    super.initState();
-    _poll = Timer.periodic(chatPollInterval, (_) {
-      unawaited(ref.read(chatThreadProvider(widget.conversationId).notifier).poll());
-    });
-  }
 
   @override
   void dispose() {
-    _poll?.cancel();
     _composer.dispose();
     super.dispose();
   }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
@@ -74,5 +76,29 @@ class ChatRepositoryImpl implements ChatRepository {
   Future<ConversationModel> unblock(String conversationId) async {
     final response = await _dio.delete<Object?>('/conversations/$conversationId/block');
     return ConversationModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+  }
+
+  @override
+  Stream<ChatStreamEvent> changes(String conversationId) async* {
+    final response = await _dio.get<ResponseBody>(
+      '/conversations/$conversationId/events',
+      options: Options(
+        responseType: ResponseType.stream,
+        headers: {'Accept': 'text/event-stream'},
+        // The server sends a comment every 20 s; longer silence means the
+        // connection died, so the read fails and the caller reconnects.
+        receiveTimeout: const Duration(seconds: 45),
+      ),
+    );
+    final body = response.data;
+    if (body == null) return;
+    final lines = body.stream
+        .map((chunk) => chunk.toList())
+        .transform(utf8.decoder)
+        .transform(const LineSplitter());
+    await for (final line in lines) {
+      if (line == ': connected') yield ChatStreamEvent.connected;
+      if (line == 'event: changed') yield ChatStreamEvent.changed;
+    }
   }
 }

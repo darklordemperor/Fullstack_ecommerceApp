@@ -148,15 +148,22 @@ product and seller detail links.
   `chat_message` notification goes out when the recipient's unread count
   goes from zero (one per unread burst, `data.from` and `data.side` for the
   app), pushed under the `questions` preference. Writes share the per-user
-  action limit (own `chat` bucket). Flutter polls an open chat every 5
-  seconds; there is no WebSocket. The customer's chats are in the export
+  action limit (own `chat` bucket). An open chat follows
+  `GET /conversations/{id}/events` (Server-Sent Events, participants only):
+  a contentless `changed` event after each message, block or removal makes
+  the app re-read the newest page. Keep-alive comments every 20 s; the
+  server ends streams after 5 minutes and, through a worker, at the start of
+  shutdown (they would block draining); the app reconnects with 1-30 s
+  backoff and catches up. `CHAT_EVENTS_REDIS_URL` (default
+  `RATE_LIMIT_REDIS_URL`) shares events across instances over one pattern
+  subscription; without it events stay per instance. The customer's chats are in the export
   (format 9) and deleted, both sides, with the account. Migration v27.
   Either participant blocks a conversation (`PUT /conversations/{id}/block`):
   nobody writes in it, starting it again included (403 `chat_blocked`, also
   re-checked inside the write transaction), until the side that blocked
   unblocks it (`DELETE`; the other side gets 403 `chat_blocked`). The
-  messages page repeats `blocked_by`, so an open chat sees a block on its
-  next poll. The Account tab badges unread chat messages.
+  messages page repeats `blocked_by`, so an open chat sees a block as soon
+  as its event arrives. The Account tab badges unread chat messages.
 - Flash sales take a percentage off one product for a window with limited
   units and a per-customer limit. Shopper-facing reads go through
   `FlashSaleProducts` so catalog, cart, coupon quotes and checkout price the

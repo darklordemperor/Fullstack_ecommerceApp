@@ -24,4 +24,9 @@ abstract interface class ChatRepository {
 
   /// Lifts the user's own block; returns the conversation as it is now.
   Future<ConversationModel> unblock(String conversationId);
+
+  /// The conversation's live events. Ends when the server closes the
+  /// stream (every few minutes, or on shutdown) and errors when the
+  /// connection fails; callers reconnect.
+  Stream<ChatStreamEvent> changes(String conversationId);
 }

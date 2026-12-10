@@ -7,6 +7,10 @@ enum ChatSide {
   static ChatSide fromApi(String? value) => value == 'seller' ? seller : customer;
 }
 
+/// What an open chat's live event stream reports: the stream is up, or the
+/// conversation changed and should be read again.
+enum ChatStreamEvent { connected, changed }
+
 /// A private conversation between one customer and one shop.
 class ConversationModel {
   const ConversationModel({

@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list_notifier.dart';
@@ -133,14 +136,22 @@ List<ChatMessageModel> mergeChatMessages(
 
 @riverpod
 class ChatThread extends _$ChatThread {
+  StreamSubscription<ChatStreamEvent>? _changes;
+  Timer? _reconnect;
+  int _failures = 0;
+
   @override
   Future<ChatThreadState> build(String conversationId) async {
     ref
       ..watch(sessionEpochProvider)
-      ..watch(chatRepositoryProvider);
+      ..watch(chatRepositoryProvider)
+      ..onDispose(_stopListening);
     final page = await ref.read(chatRepositoryProvider).messages(conversationId);
     // Reading the newest page marked the conversation read on the server.
-    if (ref.mounted) ref.invalidate(chatUnreadProvider);
+    if (ref.mounted) {
+      ref.invalidate(chatUnreadProvider);
+      _listen();
+    }
     return ChatThreadState(
       messages: page.items,
       hasBefore: page.hasBefore,
@@ -148,8 +159,51 @@ class ChatThread extends _$ChatThread {
     );
   }
 
-  /// Fetches the newest messages and merges them in; the screen calls it
-  /// while open, since the app has no live connection.
+  /// Follows the conversation's live events while the chat is open: each
+  /// change reads the newest page again (which also marks it read).
+  void _listen() {
+    _changes = ref
+        .read(chatRepositoryProvider)
+        .changes(conversationId)
+        .listen(
+          (event) {
+            if (event == ChatStreamEvent.connected) {
+              _failures = 0;
+            } else {
+              unawaited(poll());
+            }
+          },
+          onError: (Object _) => _scheduleReconnect(),
+          onDone: _scheduleReconnect,
+          cancelOnError: true,
+        );
+  }
+
+  /// The server ends streams every few minutes and connections drop: wait
+  /// 1, 2, 4 ... up to 30 s after repeated failures, then catch up on what
+  /// changed meanwhile and listen again.
+  void _scheduleReconnect() {
+    _changes = null;
+    if (!ref.mounted) return;
+    final delay = Duration(seconds: min(30, 1 << min(_failures, 5)));
+    _failures++;
+    _reconnect?.cancel();
+    _reconnect = Timer(delay, () {
+      if (!ref.mounted) return;
+      unawaited(poll());
+      _listen();
+    });
+  }
+
+  void _stopListening() {
+    unawaited(_changes?.cancel());
+    _changes = null;
+    _reconnect?.cancel();
+    _reconnect = null;
+  }
+
+  /// Fetches the newest messages and merges them in, after a live event or
+  /// a reconnect.
   Future<void> poll() async {
     final current = state.value;
     if (current == null) return;

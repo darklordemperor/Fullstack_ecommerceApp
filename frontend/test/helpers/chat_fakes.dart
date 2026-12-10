@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
 import 'package:ecommerce_frontend/features/chat/domain/repositories/chat_repository.dart';
@@ -85,6 +87,7 @@ class FakeChatRepository implements ChatRepository {
   @override
   Future<ChatMessagePage> messages(String conversationId, {String? beforeId}) async {
     if (beforeId != null) return ChatMessagePage(older, hasBefore: false);
+    messagesReads++;
     unreadBySide[ChatSide.customer] = 0;
     return ChatMessagePage(newest, hasBefore: newestHasBefore, blockedBy: blockedBy);
   }
@@ -108,6 +111,20 @@ class FakeChatRepository implements ChatRepository {
 
   /// The side the fake answers block calls as (the server knows the caller).
   ChatSide caller = ChatSide.customer;
+
+  /// The live event stream; tests add events, errors or close it.
+  StreamController<ChatStreamEvent> changesController =
+      StreamController<ChatStreamEvent>.broadcast();
+  int changesListens = 0;
+  int messagesReads = 0;
+
+  @override
+  Stream<ChatStreamEvent> changes(String conversationId) {
+    changesListens++;
+    return changesController.stream;
+  }
+
+  Future<void> close() => changesController.close();
 
   @override
   Future<ConversationModel> block(String conversationId) async {

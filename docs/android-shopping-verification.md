@@ -686,3 +686,13 @@ target sizes, not reading order or announcements.
 
 **Result:** English auth and the Thai journey passed (exit 0) with no
 screen-reader findings; 422 Flutter tests plus the journey passed.
+
+## 2026-12-11: live chat
+
+An open chat now follows the conversation's Server-Sent Events stream
+instead of polling every 5 seconds. With the customer's chat open, the
+journey posts the shop's reply through the API and requires it on screen
+within 4 seconds: it appeared after 280 ms. The first attempt on the
+emulator left running since the previous day hung at app start (exit 124,
+no app output); a cold-booted emulator passed English auth and the Thai
+journey (exit 0) with no screen-reader findings.
