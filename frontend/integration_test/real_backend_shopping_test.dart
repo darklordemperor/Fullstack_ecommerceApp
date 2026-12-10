@@ -45,7 +45,8 @@ void main() {
       reason: 'Run only against the disposable ecommerce-e2e Compose fixture.',
     );
     const language = String.fromEnvironment('E2E_LANGUAGE', defaultValue: 'en');
-    const thai = language == 'th';
+    // A build flag: compared through a call, not as a constant expression.
+    final thai = language.startsWith('th');
     String text(String en, String th) => thai ? th : en;
     const storage = FlutterSecureStorage();
     final settings = AppSettingsLocalDatasource();

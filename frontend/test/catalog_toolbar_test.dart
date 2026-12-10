@@ -81,7 +81,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('low to high'), findsNothing);
     expect(find.textContaining('high to low'), findsNothing);
-    await tester.tapAt(Offset.zero);
+    // Choosing the current sort again closes the menu without a change.
+    await tester.tap(find.text('เกี่ยวข้องที่สุด').last);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('ทุกช่วงราคา'));

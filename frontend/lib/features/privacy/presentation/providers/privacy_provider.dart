@@ -49,7 +49,7 @@ class ConsentSettings extends _$ConsentSettings {
 @riverpod
 class PersonalDataExporter extends _$PersonalDataExporter {
   @override
-  FutureOr<void> build() {}
+  Future<void> build() async {}
 
   Future<void> exportAndShare(Rect origin, {DateTime? now}) async {
     state = const AsyncLoading();

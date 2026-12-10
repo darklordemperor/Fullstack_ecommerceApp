@@ -156,7 +156,7 @@ class UnpaidOrderActions extends _$UnpaidOrderActions {
 @riverpod
 class OrderReceiptDownloader extends _$OrderReceiptDownloader {
   @override
-  FutureOr<void> build(String orderId) {}
+  Future<void> build(String orderId) async {}
 
   /// [language] is `en` or `th`: the receipt's labels and dates follow it.
   Future<void> downloadAndShare(Rect origin, {required String language}) async {

@@ -5,9 +5,11 @@ import 'package:ecommerce_frontend/core/network/api_error_reference.dart';
 import 'package:ecommerce_frontend/core/network/trace_context.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+final _seeded = Random(42);
+
 void main() {
   test('client trace context follows the W3C traceparent contract', () {
-    final trace = TraceContext.create(Random(42));
+    final trace = TraceContext.create(_seeded);
 
     expect(trace.requestId, trace.traceId);
     expect(trace.traceId, matches(RegExp(r'^[0-9a-f]{32}$')));

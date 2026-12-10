@@ -33,9 +33,10 @@ class AdminDashboardScreen extends ConsumerStatefulWidget {
 
 class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   /// How long typing pauses before the lists are searched on the server.
-  static const searchDebounce = Duration(milliseconds: 350);
+  static const searchDebounce = Duration(milliseconds: 150);
 
   late final searchController = TextEditingController(text: ref.read(adminSearchProvider));
+  late bool hasQuery = searchController.text.isNotEmpty; // shows the clear button
   Timer? searchTimer;
 
   @override
@@ -46,7 +47,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   }
 
   void _searchChanged(String value) {
-    setState(() {}); // shows or hides the clear button
+    setState(() => hasQuery = value.isNotEmpty);
     searchTimer?.cancel();
     searchTimer = Timer(searchDebounce, () => ref.read(adminSearchProvider.notifier).apply(value));
   }
@@ -54,7 +55,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   void _clearSearch() {
     searchTimer?.cancel();
     searchController.clear();
-    setState(() {});
+    setState(() => hasQuery = false);
     ref.read(adminSearchProvider.notifier).apply('');
   }
 
@@ -197,7 +198,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                       decoration: InputDecoration(
                         hintText: l10n.search,
                         prefixIcon: const Icon(Icons.search_rounded),
-                        suffixIcon: searchController.text.isEmpty
+                        suffixIcon: !hasQuery
                             ? null
                             : IconButton(
                                 tooltip: l10n.cancel,

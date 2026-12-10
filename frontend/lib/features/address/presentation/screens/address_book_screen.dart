@@ -146,6 +146,7 @@ class _AddressCardState extends ConsumerState<AddressCard> {
     final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
+      routeSettings: const RouteSettings(name: 'address-delete-confirm'),
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.addressDeleteConfirmTitle),
         content: Text(l10n.addressDeleteConfirmMessage),

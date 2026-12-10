@@ -455,7 +455,7 @@ final class OrderReceiptDownloaderProvider
 }
 
 String _$orderReceiptDownloaderHash() =>
-    r'c4ced8343219a52c088f10a07ed2a83d7930092c';
+    r'c3d47b3a8f0a38db1b251a633966660d499de39a';
 
 /// Downloads an order's PDF receipt and hands it to the share sheet, where
 /// the customer saves or sends it. The state is loading while it runs and

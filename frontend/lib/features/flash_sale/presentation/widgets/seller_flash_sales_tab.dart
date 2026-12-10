@@ -239,7 +239,8 @@ class _FlashSaleFormDialogState extends ConsumerState<FlashSaleFormDialog> {
       routeSettings: const RouteSettings(name: 'flash-sale-start-time'),
       initialTime: TimeOfDay.fromDateTime(startsLater ?? now.add(const Duration(hours: 1))),
     );
-    if (time == null || !context.mounted) return;
+    if (!context.mounted) return;
+    if (time == null) return;
     setState(() => startsLater = DateTime(day.year, day.month, day.day, time.hour, time.minute));
   }
 

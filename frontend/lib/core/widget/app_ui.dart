@@ -571,6 +571,8 @@ class AppProductImage extends StatelessWidget {
             height: height,
             fit: BoxFit.cover,
             gaplessPlayback: true,
+            // Decorative like the network branch: the name beside it is the label.
+            excludeFromSemantics: true,
             cacheWidth: width == null ? null : (width! * 2).round(),
             errorBuilder: (_, _, _) => const AppImageFallback(),
           );

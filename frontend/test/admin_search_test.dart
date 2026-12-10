@@ -157,10 +157,10 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Tea');
     await tester.pump(const Duration(milliseconds: 100));
     await tester.enterText(find.byType(TextField), 'Teapot');
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 120));
     expect(repository.calls, isEmpty, reason: 'typing has not paused yet');
 
-    await tester.pump(const Duration(milliseconds: 60));
+    await tester.pump(const Duration(milliseconds: 40));
     await tester.pumpAndSettle();
     expect(repository.calls, contains('users:1:Teapot'));
     expect(repository.calls.where((call) => call.endsWith(':Tea')), isEmpty);

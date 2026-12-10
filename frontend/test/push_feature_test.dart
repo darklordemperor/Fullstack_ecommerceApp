@@ -118,7 +118,7 @@ void main() {
     expect(updated.orders, isTrue);
     expect(PushPreferences.fromJson(updated.toJson()), equals(updated));
     final noDeals = defaults.withCategory(PushCategory.wishlistDeals, enabled: false);
-    expect(noDeals.toJson()['wishlist_deals'], isFalse);
+    expect(noDeals.toJson()['wishlist_deals'], equals(false));
     expect(noDeals, isNot(equals(defaults)));
     // An API without the field (older backend) keeps the switch on.
     expect(

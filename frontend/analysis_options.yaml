@@ -4,10 +4,152 @@ plugins:
   # Keep Riverpod's analyzer plugin active directly; custom_lint indirection
   # hides provider-shape and lifecycle diagnostics from `dart analyze`.
   riverpod_lint: 3.2.0
-  # flutter_skill_lints is not enabled. It needs Dart 3.13+, so before the
-  # Flutter 3.50 upgrade the empty entry here was skipped and never ran; 0.16.0
-  # reports about 5,700 findings across the app. Adopting it is separate work.
-  # flutter_skill_lints: 0.16.0
+  flutter_skill_lints:
+    version: 0.16.0
+    # Adopted in stages on 2026-12-11. On adoption 157 rules failed with
+    # 6062 findings; each is off below with its count then, smallest first.
+    # This is a backlog, not an exemption: fix a rule, delete its line, keep
+    # dart analyze clean. Every rule not listed here is enforced now.
+    diagnostics:
+      avoid_complex_conditions: false # 1
+      avoid_constant_switches: false # 1
+      avoid_mutating_parameters: false # 1
+      avoid_nullable_async_or_collection_return_type: false # 1
+      avoid_parameter_aliases: false # 1 (a test snapshot of a counter: false positive)
+      avoid_run_zoned_guarded: false # 1
+      crash_init_before_run_app: false # 1
+      dialog_widget_subscribes_to_mutable_provider: false # 1
+      flutter_save_layer_filter: false # 1
+      nullable_collection_type: false # 1
+      riverpod_widget_ref_outside_widget: false # 1
+      router_container_navigation_escape: false # 1
+      router_direct_route_call: false # 1
+      router_gorouter_of: false # 1
+      router_impure_redirect: false # 1
+      service_static_side_effect: false # 1
+      avoid_top_level_members_in_tests: false # 2
+      avoid_unassigned_local_variable: false # 2
+      avoid_unnecessary_stateful_widgets: false # 2
+      avoid_wrapping_in_padding: false # 2
+      build_method_assigns_to_field: false # 2
+      collection_getter_allocates_each_access: false # 2
+      crash_custom_global_error_handler: false # 2
+      dialog_button_pop_then_state_mutation: false # 2
+      inline_num_clamp: false # 2
+      mixin_name_suffix: false # 2
+      notifier_async_init_stale_state_write: false # 2
+      prefer_async_await: false # 2
+      prefer_void_callback: false # 2
+      riverpod_consumer_state_derived_cache: false # 2
+      riverpod_read_init_state: false # 2
+      router_pop_then_push: false # 2
+      service_provider_watch_dependency: false # 2
+      widget_calls_notifier_teardown_after_await: false # 2
+      avoid_accessing_other_classes_private_members: false # 3
+      avoid_duplicate_test_assertions: false # 3
+      avoid_frame_deferral: false # 3
+      avoid_nested_try_statements: false # 3
+      crash_direct_firebase_call: false # 3
+      domain_custom_copy_with: false # 3
+      l10n_notifier_localized_copy: false # 3
+      prefer_abstract_final_static_class: false # 3
+      presentation_widget_controller_state: false # 3
+      records_map_return: false # 3
+      require_atomic_async_updates: false # 3
+      riverpod_keepalive_family: false # 3
+      avoid_continue: false # 4
+      avoid_enum_values_by_index: false # 4
+      avoid_global_state: false # 4
+      avoid_local_contract_key_constants: false # 4
+      avoid_ref_watch_outside_build: false # 4
+      fire_and_forget_missing_catch: false # 4
+      network_http_call_in_widget_or_notifier: false # 4
+      prefer_action_button_tooltip: false # 4
+      prefer_define_hero_tag: false # 4
+      prefer_spacing: false # 4
+      prefer_widget_private_members: false # 4
+      test_inline_value_key: false # 4
+      avoid_assigning_to_static_field: false # 5
+      avoid_incomplete_copy_with: false # 5
+      prefer_for_loop_in_children: false # 5
+      prefer_single_setstate: false # 5
+      use_freezed_instead_of_immutable: false # 5
+      build_calls_mutating_instance_method: false # 6
+      widget_awaits_notifier_result: false # 6
+      avoid_border_all: false # 7
+      avoid_long_files: false # 7
+      no_empty_block: false # 7
+      prefer_sized_box_square: false # 7
+      avoid_assigning_notifiers: false # 8
+      avoid_nullable_interpolation: false # 8
+      avoid_nullable_tostring: false # 8
+      avoid_passing_async_when_sync_expected: false # 8
+      dispose_fields: false # 8
+      prefer_async_callback: false # 8
+      avoid_nested_conditional_expressions: false # 9
+      match_lib_folder_structure: false # 9
+      typed_id_raw_id: false # 9
+      avoid_missing_interpolation: false # 10
+      avoid_undisposed_instances: false # 10
+      prefer_match_file_name: false # 10
+      widget_material_boundary: false # 10
+      arch_domain_import: false # 11
+      use_closest_build_context: false # 11
+      prefer_correct_edge_insets_constructor: false # 12
+      avoid_inline_error_codes: false # 13
+      l10n_string_concatenation: false # 13
+      notifier_ensure_deps: false # 13
+      avoid_returning_widgets: false # 14
+      avoid_unsafe_collection_methods: false # 14
+      perf_listview_children: false # 15
+      avoid_positional_record_field_access: false # 16
+      riverpod_auto_dispose_keepalive_dependencies: false # 16
+      avoid_long_records: false # 17
+      router_raw_route_definition: false # 17
+      datetime_now_requires_timezone_intent: false # 18
+      widget_top_level_function_boundary: false # 18
+      network_raw_http_failure_in_widget_or_notifier: false # 20
+      presentation_widget_navigation_forbidden: false # 20
+      widget_try_catch_boundary: false # 20
+      perf_build_work: false # 21
+      prefer_const_border_radius: false # 21
+      ad_hoc_intl_format: false # 26
+      test_first_match_finder: false # 29
+      test_uncontrolled_scope: false # 36
+      test_text_label_selector: false # 37
+      async_value_switch_over_when: false # 41
+      atomic_page_consumer_widget: false # 41
+      avoid_long_parameter_list: false # 41
+      prefer_extracting_callbacks: false # 41
+      test_provider_container: false # 41
+      avoid_positional_record_fields: false # 44
+      avoid_local_functions: false # 45
+      domain_empty_string_sentinel: false # 48
+      prefer_type_over_var: false # 50
+      avoid_long_functions: false # 53
+      avoid_non_empty_constructor_bodies: false # 61
+      style_raw_text_style: false # 61
+      prefer_class_destructuring: false # 62
+      avoid_dynamic_except_json_maps: false # 64
+      use_ref_mounted_after_await: false # 69
+      prefer_single_widget_per_file: false # 76
+      test_notifier_override: false # 77
+      avoid_hardcoded_strings: false # 78
+      riverpod_watch_no_select: false # 79
+      freezed_required_value_class: false # 82
+      arch_domain_serialization: false # 87
+      avoid_null_bang: false # 89
+      use_notifier_suffix: false # 90
+      presentation_widget_infrastructure_dependency: false # 119
+      avoid_throw: false # 147
+      test_pump_and_settle: false # 210
+      implicit_null_fallback: false # 287
+      style_raw_token: false # 290
+      ui_base_control_outside_library: false # 320
+      l10n_context_direct_access: false # 362
+      avoid_type_casts: false # 476
+      avoid_magic_literals: false # 497
+      prefer_dot_shorthands: false # 1142
 
 analyzer:
   exclude:
@@ -56,6 +198,8 @@ linter:
     - prefer_mixin
     - use_to_and_as_if_applicable
     - avoid_dynamic_calls
+    - no_dynamic_casts
+    - no_raw_types
     - avoid_print
     - avoid_void_async
     - cancel_subscriptions

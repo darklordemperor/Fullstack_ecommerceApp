@@ -125,40 +125,35 @@ class SellerDashboardScreen extends ConsumerWidget {
         body: NestedScrollView(
           headerSliverBuilder: (context, innerBoxIsScrolled) => [
             SliverToBoxAdapter(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  stats.when(
-                    loading: () => const LinearProgressIndicator(),
-                    error: (e, _) => Padding(
-                      padding: const EdgeInsets.all(AppSpace.md),
-                      child: AppErrorState(
-                        message: friendlyError(e),
-                        onRetry: () => ref.invalidate(sellerStatsProvider),
-                      ),
-                    ),
-                    data: (s) => Padding(
-                      padding: const EdgeInsets.all(AppSpace.md),
-                      child: Row(
-                        children: [
-                          SellerStatCard(
-                            label: context.l10n.products,
-                            value: '${s['total_products'] ?? 0}',
-                          ),
-                          SellerStatCard(
-                            label: context.l10n.orders,
-                            value: '${s['total_orders'] ?? 0}',
-                            accent: true,
-                          ),
-                          SellerStatCard(
-                            label: context.l10n.revenue,
-                            value: ((s['total_revenue'] ?? 0) as num).asCurrency(moneyLocale(ref)),
-                          ),
-                        ],
-                      ),
-                    ),
+              child: stats.when(
+                loading: () => const LinearProgressIndicator(),
+                error: (e, _) => Padding(
+                  padding: const EdgeInsets.all(AppSpace.md),
+                  child: AppErrorState(
+                    message: friendlyError(e),
+                    onRetry: () => ref.invalidate(sellerStatsProvider),
                   ),
-                ],
+                ),
+                data: (s) => Padding(
+                  padding: const EdgeInsets.all(AppSpace.md),
+                  child: Row(
+                    children: [
+                      SellerStatCard(
+                        label: context.l10n.products,
+                        value: '${s['total_products'] ?? 0}',
+                      ),
+                      SellerStatCard(
+                        label: context.l10n.orders,
+                        value: '${s['total_orders'] ?? 0}',
+                        accent: true,
+                      ),
+                      SellerStatCard(
+                        label: context.l10n.revenue,
+                        value: ((s['total_revenue'] ?? 0) as num).asCurrency(moneyLocale(ref)),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ],

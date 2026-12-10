@@ -126,6 +126,7 @@ class CheckoutAddressSection extends ConsumerWidget {
   Future<void> _openSheet(BuildContext context) {
     return showModalBottomSheet<void>(
       context: context,
+      routeSettings: const RouteSettings(name: 'checkout-address-picker'),
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,

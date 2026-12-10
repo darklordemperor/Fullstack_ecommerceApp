@@ -30,7 +30,7 @@ class FlashSaleCountdown extends StatefulWidget {
 
 class _FlashSaleCountdownState extends State<FlashSaleCountdown> {
   Timer? _timer;
-  late Duration _remaining;
+  Duration _remaining = Duration.zero;
 
   @override
   void initState() {

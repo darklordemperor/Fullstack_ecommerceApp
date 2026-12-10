@@ -236,7 +236,8 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
             freeShippingMinSatang: _satangOrNull(_freeShippingMin.text, maxSatang: 100000000) ?? 0,
           ),
         );
-    if (!context.mounted || !saved) return;
+    if (!context.mounted) return;
+    if (!saved) return;
     ref.read(appMessengerProvider).show(context, 'Storefront profile updated.');
   }
 }

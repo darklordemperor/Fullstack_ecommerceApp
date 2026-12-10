@@ -403,8 +403,12 @@ pins the same) with every package on its latest major, `material_ui` imports
 9.5.0, built-in Kotlin without the Kotlin Gradle plugin and compileSdk 37.
 `dart analyze` is clean, 396 Flutter tests plus the journey pass, and native
 Android passed again (emulator on `-gpu host`; software rendering crashes it
-under Impeller). `flutter_skill_lints` stays commented out: it never loaded
-before Dart 3.13 and 0.16.0 reports about 5,700 findings. Push now
+under Impeller). `flutter_skill_lints` 0.16.0 is adopted in stages (2026-12-11):
+the plugin runs, and the rules that still fail are switched off one by one
+under `diagnostics:` in `frontend/analysis_options.yaml` with their
+finding counts (139 rules, about 6,000 findings; 18 rules fixed so far).
+Treat that list as a backlog: fix a rule, delete its line, keep
+`dart analyze` clean; never add a rule to it to silence new code. Push now
 registers the Firebase Installation ID (`register()`/`onRegistered`,
 Android meta-data `firebase_messaging_installation_id_enabled`) as
 `kind: fid`, which the FCM adapter sends as HTTP v1 `message.fid`; older

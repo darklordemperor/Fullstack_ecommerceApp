@@ -1,3 +1,11 @@
+# json_serializable is not a dependency: models write fromJson/toJson by hand.
+# The option is set so any generated model nests objects through their own
+# toJson, as flutter_skill_lints (cfg_explicit_to_json) requires.
+global_options:
+  json_serializable:json_serializable:
+    options:
+      explicit_to_json: true
+
 targets:
   $default:
     builders:

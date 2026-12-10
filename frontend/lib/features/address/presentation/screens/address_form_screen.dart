@@ -224,7 +224,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
         textInputAction: last ? TextInputAction.done : TextInputAction.next,
         autofillHints: autofill == null ? null : [autofill],
         onChanged: (_) {
-          if (_serverErrors.remove(apiField)) setState(() {});
+          if (_serverErrors.contains(apiField)) setState(() => _serverErrors.remove(apiField));
         },
         forceErrorText: _serverErrors.contains(apiField) ? _serverMessage(apiField) : null,
         decoration: InputDecoration(labelText: label, hintText: hint, errorMaxLines: 3),

@@ -122,6 +122,7 @@ class _AdminTicketCardState extends State<AdminTicketCard> {
   }
 
   Future<void> send() async {
+    final context = this.context;
     if (reply.text.trim().isEmpty) {
       setState(() => replyError = context.l10n.adminReplyRequired);
       return;

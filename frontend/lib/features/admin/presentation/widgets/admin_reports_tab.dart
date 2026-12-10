@@ -87,7 +87,6 @@ class AdminReportCard extends ConsumerWidget {
     if (item == null) return const SizedBox.shrink();
     final open = ref.watch(adminReportStatusFilterProvider) == AdminReportFilter.open;
     final busy = ref.watch(adminModerationProvider.select((state) => state.isRunning));
-    final moderation = ref.read(adminModerationProvider.notifier);
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final review = item.target == ContentReportTarget.review;
@@ -140,8 +139,12 @@ class AdminReportCard extends ConsumerWidget {
         removeMessage,
         l10n.adminRemoveQuestion,
       );
+      if (!context.mounted) return;
       if (reason == null) return;
-      await moderation.removeReported((target: item.target, id: item.targetId), reason);
+      await ref.read(adminModerationProvider.notifier).removeReported((
+        target: item.target,
+        id: item.targetId,
+      ), reason);
     }
 
     Future<void> removePhoto(String url) async {
@@ -151,8 +154,11 @@ class AdminReportCard extends ConsumerWidget {
         l10n.adminRemovePhotoMessage,
         l10n.adminRemovePhoto,
       );
+      if (!context.mounted) return;
       if (reason == null) return;
-      await moderation.removeReviewPhoto(item.targetId, url, reason);
+      await ref
+          .read(adminModerationProvider.notifier)
+          .removeReviewPhoto(item.targetId, url, reason);
     }
 
     // Most reported first; display order breaks ties.
@@ -231,7 +237,9 @@ class AdminReportCard extends ConsumerWidget {
                     key: AppWidgetKeys.adminDismissReport(item.targetId),
                     onPressed: busy
                         ? null
-                        : () => moderation.dismissReports(item.target, item.targetId),
+                        : () => ref
+                              .read(adminModerationProvider.notifier)
+                              .dismissReports(item.target, item.targetId),
                     child: Text(l10n.adminDismissReports),
                   ),
                   if (!item.contentMissing)

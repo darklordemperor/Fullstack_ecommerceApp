@@ -249,9 +249,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   Future<void> _report(ContentReportTarget target, String id) async {
+    final context = this.context;
     if (!_isAuthenticated()) return;
     final draft = await ContentReportDialog.show(context, target);
-    if (draft == null || !context.mounted) return;
+    if (!context.mounted) return;
+    if (draft == null) return;
     await ref.read(contentReportMutationProvider.notifier).report(target, id, draft);
   }
 

@@ -178,8 +178,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       await ref.read(authProvider.notifier).changePassword(_current.text, _next.text);
       if (!context.mounted) return;
       ref.read(appMessengerProvider).show(context, context.l10n.passwordChanged);
-      // Opened from the profile screen, so there is always a page to return to;
-      // a direct deep link instead stays here with the form cleared.
+      // Opened from the profile screen, so there is always a page to return
+      // to. A direct deep link instead stays here with the form cleared.
       if (context.canPop()) {
         context.pop();
       } else {

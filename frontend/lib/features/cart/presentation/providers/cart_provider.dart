@@ -13,6 +13,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'cart_provider.g.dart';
 
+final _idempotencyRandom = Random.secure();
+
 @Riverpod(keepAlive: true)
 CartRepository cartRepository(Ref ref) => CartRepositoryImpl(ref.watch(dioProvider));
 
@@ -246,8 +248,7 @@ class Cart extends _$Cart {
   }
 
   String _newIdempotencyKey() {
-    final random = Random.secure();
-    final bytes = List<int>.generate(16, (_) => random.nextInt(256), growable: false);
+    final bytes = List<int>.generate(16, (_) => _idempotencyRandom.nextInt(256), growable: false);
     final randomHex = bytes.map((value) => value.toRadixString(16).padLeft(2, '0')).join();
     return '${DateTime.now().microsecondsSinceEpoch}-$randomHex';
   }

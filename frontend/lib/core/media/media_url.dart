@@ -9,10 +9,9 @@ final _storedImagePattern = RegExp(r'/images/(product|profile|review|legacy)/[0-
 /// resolved against the API origin this app is currently using, so the web
 /// app, desktop and the Android emulator (10.0.2.2) all reach the file.
 String resolveMediaUrl(String reference, {bool thumbnail = false}) {
-  var url = reference;
-  if (thumbnail && _storedImagePattern.hasMatch(url)) {
-    url = '${url.substring(0, url.length - 4)}-thumb.jpg';
-  }
+  final url = thumbnail && _storedImagePattern.hasMatch(reference)
+      ? '${reference.substring(0, reference.length - 4)}-thumb.jpg'
+      : reference;
   if (url.startsWith('/media/')) {
     return '${Uri.parse(ApiConstants.activeBaseUrl).origin}$url';
   }

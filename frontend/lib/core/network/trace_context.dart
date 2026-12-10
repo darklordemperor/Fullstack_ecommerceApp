@@ -1,5 +1,7 @@
 import 'dart:math';
 
+final _secureRandom = Random.secure();
+
 abstract final class TraceHeaders {
   static const requestId = 'X-Request-ID';
   static const traceParent = 'traceparent';
@@ -21,7 +23,7 @@ abstract final class TraceContext {
   static final _requestIdPattern = RegExp(r'^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$');
 
   static ClientTraceContext create([Random? random]) {
-    final source = random ?? Random.secure();
+    final source = random ?? _secureRandom;
     final traceId = _nonZeroHex(source, 16);
     return ClientTraceContext(requestId: traceId, traceId: traceId, spanId: _nonZeroHex(source, 8));
   }

@@ -312,7 +312,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       'gender': gender,
       'profile_image': profileImage,
     });
-    if (context.mounted) setState(() => editing = false);
+    if (!context.mounted) return;
+    setState(() => editing = false);
   }
 }
 
