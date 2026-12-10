@@ -73,6 +73,11 @@ const (
 	CodeInvalidChatMessage = "invalid_chat_message"
 	CodeOwnShopChat        = "own_shop_chat"
 	CodeChatBlocked        = "chat_blocked"
+	// Return refusals.
+	CodeInvalidReturn      = "invalid_return"
+	CodeReturnIneligible   = "return_ineligible"
+	CodeReturnExists       = "return_exists"
+	CodeReturnStateChanged = "return_state_changed"
 	// Admin access management refusals.
 	CodeInvalidAdminAccess = "invalid_admin_access"
 	CodeOwnAdminAccess     = "own_admin_access"

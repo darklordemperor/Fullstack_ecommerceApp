@@ -1388,6 +1388,27 @@ func (u *RefundUsecase) Create(
 		now.Sub(order.DeliveredAt.UTC()) > 30*24*time.Hour {
 		return nil, domain.ErrRefundIneligible
 	}
+	return u.open(ctx, order, reason)
+}
+
+// CreateForReturn opens the refund request that ends a refund return the
+// shop has received: the whole order, through the same checks, risk score
+// and admin review as a customer's own request.
+func (u *RefundUsecase) CreateForReturn(
+	ctx context.Context,
+	order *model.Order,
+	reason string,
+) (*model.RefundRequest, error) {
+	return u.open(ctx, order, reason)
+}
+
+func (u *RefundUsecase) open(
+	ctx context.Context,
+	order *model.Order,
+	reason string,
+) (*model.RefundRequest, error) {
+	orderID, customerID := order.ID, order.CustomerID
+	now := time.Now().UTC()
 	if order.PaymentStatus != model.PaymentStatusPaid ||
 		order.PaymentProvider == "" || order.PaymentReference == "" ||
 		order.TotalSatang < 1 {

@@ -27,7 +27,14 @@ type AccountDeletionUsecase struct {
 	erasure domain.AccountErasureRepository
 	tx      domain.TransactionManager
 	photos  ReviewPhotoCleaner
+	returns domain.ReturnRepository
 	now     func() time.Time
+}
+
+// WithReturns makes an open return block deletion, like an open refund.
+func (u *AccountDeletionUsecase) WithReturns(returns domain.ReturnRepository) *AccountDeletionUsecase {
+	u.returns = returns
+	return u
 }
 
 // ReviewPhotoCleaner deletes review photo files no review shows any more.
@@ -143,6 +150,17 @@ func (u *AccountDeletionUsecase) hasOpenActivity(ctx context.Context, userID mod
 	for _, refund := range refunds {
 		if refund.Status != model.RefundStatusRejected && refund.Status != model.RefundStatusCompleted {
 			return true, nil
+		}
+	}
+	if u.returns != nil {
+		returns, err := u.returns.FindByCustomer(ctx, userID)
+		if err != nil {
+			return false, err
+		}
+		for _, request := range returns {
+			if model.ReturnOpen(request.Status) {
+				return true, nil
+			}
 		}
 	}
 	return false, nil

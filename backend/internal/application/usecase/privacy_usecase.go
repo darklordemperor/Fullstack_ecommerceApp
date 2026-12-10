@@ -136,6 +136,7 @@ func (u *PrivacyUsecase) Export(ctx context.Context, userID model.ID) (*model.Pe
 		ContentReports:   nonNil(activity.ContentReports),
 		Conversations:    nonNil(activity.Conversations),
 		ChatMessages:     nonNil(activity.ChatMessages),
+		ReturnRequests:   nonNil(activity.ReturnRequests),
 		PushDevices:      nonNil(activity.PushDevices),
 		PushPreferences:  activity.PushPreferences,
 		PayoutAccount:    activity.PayoutAccount,

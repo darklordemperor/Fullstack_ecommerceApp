@@ -159,6 +159,10 @@ func (r *AccountErasureRepository) EraseAccount(
 			return fmt.Errorf("delete conversations: %w", err)
 		}
 	}
+	// Open returns block deletion, so only closed ones are left to remove.
+	if _, err := r.db.Collection("return_requests").DeleteMany(ctx, byCustomer); err != nil {
+		return fmt.Errorf("delete return requests: %w", err)
+	}
 	return nil
 }
 

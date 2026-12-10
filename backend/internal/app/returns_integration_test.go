@@ -1,0 +1,145 @@
+//go:build integration
+
+package app_test
+
+import (
+	"net/http"
+	"testing"
+
+	"ecommerce/backend/internal/domain/model"
+	"go.mongodb.org/mongo-driver/v2/bson"
+)
+
+// TestReturnsAndExchanges walks a refund return to its refund request and
+// an exchange to its replacement, with the refusals along the way.
+func TestReturnsAndExchanges(t *testing.T) {
+	server := newIntegrationServer(t)
+	seller := login(t, server, testSellerEmail, testPassword)
+	outsider := login(t, server, testCustomerEmail, testPassword)
+	const email = "returns.customer@example.com"
+	registerCustomer(t, server, email)
+	customer := login(t, server, email, testPassword)
+
+	refundOrder := deliveredOrder(t, server, seller, customer, "return-refund", 150)
+	exchangeOrder := deliveredOrder(t, server, seller, customer, "return-exchange", 90)
+	request := func(orderID model.ID, body map[string]any) apiResponse {
+		return server.request(t, http.MethodPost, "/api/v1/orders/"+orderID.Hex()+"/returns", customer.Token, "", body)
+	}
+	decode := func(response apiResponse) model.ReturnRequest {
+		t.Helper()
+		var out model.ReturnRequest
+		decodeJSON(t, response.Data, &out)
+		return out
+	}
+
+	// Refusals: bad body, someone else's order.
+	requireError(t, request(refundOrder, map[string]any{"kind": "swap", "reason": "damaged"}),
+		http.StatusBadRequest, "invalid_return")
+	requireError(t, request(refundOrder, map[string]any{"kind": "refund", "reason": "other", "note": "short"}),
+		http.StatusBadRequest, "invalid_return")
+	requireError(t, server.request(t, http.MethodPost, "/api/v1/orders/"+refundOrder.Hex()+"/returns",
+		outsider.Token, "", map[string]any{"kind": "refund", "reason": "damaged"}), http.StatusNotFound, "not_found")
+
+	created := request(refundOrder, map[string]any{"kind": "refund", "reason": "damaged", "note": "Cracked lid"})
+	requireSuccess(t, created, http.StatusCreated)
+	refundReturn := decode(created)
+	if refundReturn.Status != model.ReturnStatusRequested || refundReturn.ShopName == "" {
+		t.Fatalf("created return = %+v", refundReturn)
+	}
+	requireError(t, request(refundOrder, map[string]any{"kind": "exchange", "reason": "damaged"}),
+		http.StatusConflict, "return_exists")
+
+	path := func(scope string, id model.ID, action string) string {
+		return "/api/v1/" + scope + id.Hex() + "/" + action
+	}
+	sellerAct := func(id model.ID, action string, body map[string]any) apiResponse {
+		return server.request(t, http.MethodPost, path("seller/returns/", id, action), seller.Token, "", body)
+	}
+	customerAct := func(id model.ID, action string, body map[string]any) apiResponse {
+		return server.request(t, http.MethodPost, path("returns/", id, action), customer.Token, "", body)
+	}
+
+	// Steps out of order and other people's returns are refused.
+	requireError(t, customerAct(refundReturn.ID, "shipped", map[string]any{"carrier": "Kerry", "tracking": "K1"}),
+		http.StatusConflict, "return_state_changed")
+	requireError(t, sellerAct(refundReturn.ID, "received", nil), http.StatusConflict, "return_state_changed")
+	requireError(t, sellerAct(refundReturn.ID, "reject", map[string]any{"note": "no"}), http.StatusBadRequest, "invalid_return")
+	requireError(t, server.request(t, http.MethodPost, path("returns/", refundReturn.ID, "cancel"),
+		outsider.Token, "", nil), http.StatusNotFound, "not_found")
+
+	// The customer cannot delete the account while a return is open.
+	requireError(t, server.request(t, http.MethodDelete, "/api/v1/users/me", customer.Token, "",
+		map[string]any{"password": testPassword}), http.StatusConflict, "account_has_open_activity")
+
+	// Refund path: approve, ship back, receive -> a refund request for the order.
+	approved := sellerAct(refundReturn.ID, "approve", map[string]any{"note": "Send to 1 Shop Road, Bangkok"})
+	requireSuccess(t, approved, http.StatusOK)
+	if decode(approved).SellerNote != "Send to 1 Shop Road, Bangkok" {
+		t.Fatalf("approved return = %+v", decode(approved))
+	}
+	requireError(t, sellerAct(refundReturn.ID, "approve", nil), http.StatusConflict, "return_state_changed")
+	requireSuccess(t, customerAct(refundReturn.ID, "shipped", map[string]any{"carrier": "Kerry", "tracking": "KER-R1"}),
+		http.StatusOK)
+	received := sellerAct(refundReturn.ID, "received", nil)
+	requireSuccess(t, received, http.StatusOK)
+	done := decode(received)
+	if done.Status != model.ReturnStatusRefundRequested || done.RefundRequestID == nil {
+		t.Fatalf("received refund return = %+v", done)
+	}
+	var refund struct {
+		OrderID      model.ID `bson:"order_id"`
+		AmountSatang int64    `bson:"amount_satang"`
+	}
+	if err := server.database.Collection("refund_requests").FindOne(t.Context(),
+		bson.M{"_id": *done.RefundRequestID}).Decode(&refund); err != nil {
+		t.Fatalf("refund request: %v", err)
+	}
+	if refund.OrderID != refundOrder || refund.AmountSatang != done.OrderTotalSatang {
+		t.Fatalf("refund = %+v, want the whole order %d", refund, done.OrderTotalSatang)
+	}
+
+	// Exchange path: reject first is final, so use a second order.
+	exchange := decode(request(exchangeOrder, map[string]any{"kind": "exchange", "reason": "wrong_item"}))
+	requireSuccess(t, sellerAct(exchange.ID, "approve", nil), http.StatusOK)
+	requireSuccess(t, customerAct(exchange.ID, "shipped", map[string]any{"carrier": "Flash", "tracking": "FL-1"}),
+		http.StatusOK)
+	requireError(t, sellerAct(exchange.ID, "replacement", map[string]any{"carrier": "Flash", "tracking": "FL-2"}),
+		http.StatusConflict, "return_state_changed")
+	requireSuccess(t, sellerAct(exchange.ID, "received", nil), http.StatusOK)
+	shipped := sellerAct(exchange.ID, "replacement", map[string]any{"carrier": "Flash", "tracking": "FL-2"})
+	requireSuccess(t, shipped, http.StatusOK)
+	if got := decode(shipped); got.Status != model.ReturnStatusReplacementShipped || got.ReplacementTracking != "FL-2" {
+		t.Fatalf("replacement = %+v", got)
+	}
+
+	// Lists: the customer's newest first; the shop's open queue is empty now.
+	mine := server.request(t, http.MethodGet, "/api/v1/returns", customer.Token, "", nil)
+	requireSuccess(t, mine, http.StatusOK)
+	var listed []model.ReturnRequest
+	decodeJSON(t, mine.Data, &listed)
+	if len(listed) != 2 || listed[0].ID != exchange.ID {
+		t.Fatalf("customer returns = %+v", listed)
+	}
+	open := server.request(t, http.MethodGet, "/api/v1/seller/returns?status=open", seller.Token, "", nil)
+	requireSuccess(t, open, http.StatusOK)
+	decodeJSON(t, open.Data, &listed)
+	if len(listed) != 0 {
+		t.Fatalf("open shop returns after both finished = %+v", listed)
+	}
+
+	// Both sides were told at each step.
+	notices, err := server.database.Collection("notifications").CountDocuments(t.Context(),
+		bson.M{"user_id": customer.User.ID, "type": model.NotificationTypeReturn})
+	if err != nil || notices != 5 {
+		t.Fatalf("customer return notices = %d, %v; want 5", notices, err)
+	}
+
+	// Returns are the customer's personal data: they are in the export.
+	exported := server.request(t, http.MethodGet, "/api/v1/users/me/export", customer.Token, "", nil)
+	requireSuccess(t, exported, http.StatusOK)
+	var export model.PersonalDataExport
+	decodeJSON(t, exported.Data, &export)
+	if export.FormatVersion != 10 || len(export.ReturnRequests) != 2 {
+		t.Fatalf("export returns = %d (format %d)", len(export.ReturnRequests), export.FormatVersion)
+	}
+}

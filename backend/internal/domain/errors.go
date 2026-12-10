@@ -92,6 +92,12 @@ var (
 	// Receipts
 	ErrReceiptUnavailable = errors.New("a receipt is available once the order is paid")
 
+	// Returns
+	ErrInvalidReturn      = errors.New("a return needs kind refund or exchange, a reason, and a note of at most 500 characters (\"other\" needs at least 10)")
+	ErrReturnIneligible   = errors.New("only a paid order delivered in the last 14 days, without a refund request, can be returned")
+	ErrReturnExists       = errors.New("this order already has a return request")
+	ErrReturnStateChanged = errors.New("this return is not in a state that allows that; reload it")
+
 	// Chat
 	ErrInvalidChatMessage = errors.New("messages are 1-1000 characters")
 	ErrOwnShopChat        = errors.New("you cannot start a chat with your own shop")

@@ -142,6 +142,10 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		orderRepo,
 		notificationRepo,
 	).WithProvider(refundGateway).WithPayouts(payoutUsecase)
+	returnRepo := repository.NewReturnRepository(mongoDB.Database)
+	returnHandler := handler.NewReturnHandler(usecase.NewReturnUsecase(
+		returnRepo, orderRepo, refundRepo, refundUsecase, userRepo, notificationRepo,
+	))
 	stockReservationUsecase.WithPaymentCancellation(paymentGateway)
 	paymentUsecase := usecase.NewPaymentUsecase(
 		paymentGateway,
@@ -194,7 +198,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	))
 	accountDeletionHandler := handler.NewAccountDeletionHandler(usecase.NewAccountDeletionUsecase(
 		userRepo, orderRepo, refundRepo, repository.NewAccountErasureRepository(mongoDB.Database), txManager,
-	).WithReviewPhotoCleanup(imageUsecase))
+	).WithReviewPhotoCleanup(imageUsecase).WithReturns(returnRepo))
 	addressUsecase := usecase.NewAddressUsecase(userRepo, userRepo)
 	addressHandler := handler.NewAddressHandler(addressUsecase)
 	userHandler := handler.NewUserHandler(
@@ -402,6 +406,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		restockAlert:    restockAlertHandler,
 		productQuestion: productQuestionHandler,
 		chat:            chatHandler,
+		returns:         returnHandler,
 		receipt:         receiptHandler,
 		payout:          payoutHandler,
 		push:            pushHandler,
@@ -512,6 +517,7 @@ type routeHandlers struct {
 	restockAlert    *handler.RestockAlertHandler
 	productQuestion *handler.ProductQuestionHandler
 	chat            *handler.ChatHandler
+	returns         *handler.ReturnHandler
 	receipt         *handler.ReceiptHandler
 	payout          *handler.PayoutHandler
 	push            *handler.PushHandler
@@ -692,6 +698,11 @@ func registerRoutes(
 	orders.POST("/:id/refund-requests", h.refund.Create)
 	orders.POST("/:id/payment", h.payment.RetryOrderPayment)
 	orders.POST("/:id/cancel", h.payment.CancelOrder)
+	orders.POST("/:id/returns", h.returns.Request)
+	returns := api.Group("/returns", authenticated)
+	returns.GET("", h.returns.CustomerList)
+	returns.POST("/:id/cancel", h.returns.Cancel)
+	returns.POST("/:id/shipped", h.returns.ShipBack)
 
 	refunds := api.Group("/refund-requests", authenticated)
 	refunds.GET("", h.refund.CustomerRequests)
@@ -744,6 +755,11 @@ func registerRoutes(
 	seller.GET("/inventory-movements", h.seller.InventoryMovements)
 	seller.GET("/restock-demand", h.restockAlert.SellerDemand)
 	seller.GET("/questions", h.productQuestion.SellerInbox)
+	seller.GET("/returns", h.returns.SellerList)
+	seller.POST("/returns/:id/approve", h.returns.Approve)
+	seller.POST("/returns/:id/reject", h.returns.Reject)
+	seller.POST("/returns/:id/received", h.returns.Receive)
+	seller.POST("/returns/:id/replacement", h.returns.ShipReplacement)
 	seller.GET("/conversations", h.chat.SellerConversations)
 	seller.GET("/conversations/unread", h.chat.SellerUnread)
 	seller.GET("/flash-sales", h.flashSale.SellerList)

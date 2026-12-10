@@ -34,6 +34,7 @@ tags:
   - name: notifications
   - name: support
   - name: refunds
+  - name: returns
   - name: seller
   - name: admin
   - name: ops
@@ -1775,6 +1776,221 @@ paths:
             `payment_in_progress` when it expired while the provider is
             processing the payment (its webhook decides the order).
           content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+
+  /orders/{id}/returns:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [returns]
+      summary: Ask to return a delivered order for a refund or an exchange
+      description: >-
+        The whole order, paid and delivered in the last 14 days, without a
+        refund request; one return per order. The shop is notified.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReturnRequestCreate" }
+      responses:
+        "201":
+          description: The return request
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ReturnRequest" } }
+        "400": { description: "`invalid_return`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { description: "`return_ineligible or return_exists`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+
+  /returns:
+    get:
+      tags: [returns]
+      summary: The customer's returns, newest first
+      description: >-
+        Paged like other customer lists.
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
+      responses:
+        "200":
+          description: Returns
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/ReturnRequest" } }
+                      meta: { $ref: "#/components/schemas/PageMeta" }
+
+  /returns/{id}/cancel:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [returns]
+      summary: Withdraw a return the shop has not decided
+      description: >-
+        Only while requested.
+      responses:
+        "200":
+          description: The return after the step
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ReturnRequest" } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { description: "`return_state_changed`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+
+  /returns/{id}/shipped:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [returns]
+      summary: Record the return parcel
+      description: >-
+        After the shop approved; the shop is notified.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReturnTrackingUpdate" }
+      responses:
+        "200":
+          description: The return after the step
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ReturnRequest" } }
+        "400": { description: "`invalid_return`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { description: "`return_state_changed`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+
+  /seller/returns:
+    get:
+      tags: [returns]
+      summary: The shop's returns
+      description: >-
+        status=open lists the ones still waiting on someone, oldest first; otherwise every return, newest first.
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
+        - { name: status, in: query, schema: { type: string, enum: [open] } }
+      responses:
+        "200":
+          description: Returns
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/ReturnRequest" } }
+                      meta: { $ref: "#/components/schemas/PageMeta" }
+
+  /seller/returns/{id}/approve:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [returns]
+      summary: Approve a return request
+      description: >-
+        note holds the return instructions (optional, at most 500 characters).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReturnDecision" }
+      responses:
+        "200":
+          description: The return after the step
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ReturnRequest" } }
+        "400": { description: "`invalid_return`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { description: "`return_state_changed`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+
+  /seller/returns/{id}/reject:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [returns]
+      summary: Reject a return request
+      description: >-
+        note is the reason the customer sees (10-500 characters). Final.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReturnDecision" }
+      responses:
+        "200":
+          description: The return after the step
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ReturnRequest" } }
+        "400": { description: "`invalid_return`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { description: "`return_state_changed`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+
+  /seller/returns/{id}/received:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [returns]
+      summary: Confirm the returned order arrived
+      description: >-
+        A refund return then opens the order's refund request for the whole order (admins approve it as usual) and ends; an exchange waits for the replacement.
+      responses:
+        "200":
+          description: The return after the step
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ReturnRequest" } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { description: "`return_state_changed`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+
+  /seller/returns/{id}/replacement:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [returns]
+      summary: Record the replacement parcel
+      description: >-
+        Ends an exchange after the return arrived.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReturnTrackingUpdate" }
+      responses:
+        "200":
+          description: The return after the step
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ReturnRequest" } }
+        "400": { description: "`invalid_return`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { description: "`return_state_changed`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+
 
   /orders/{id}/cancel:
     post:
@@ -3800,6 +4016,45 @@ components:
         stock: { type: integer, minimum: 0, maximum: 1000000 }
         active: { type: boolean }
 
+    ReturnRequest:
+      type: object
+      properties:
+        id: { type: string }
+        order_id: { type: string }
+        seller_id: { type: string }
+        shop_name: { type: string }
+        customer_name: { type: string }
+        kind: { type: string, enum: [refund, exchange] }
+        reason: { type: string, enum: [damaged, wrong_item, not_as_described, changed_mind, other] }
+        note: { type: string }
+        status: { type: string, enum: [requested, approved, rejected, cancelled, shipped_back, received, refund_requested, replacement_shipped] }
+        seller_note: { type: string, description: Return instructions when approved, or why it was rejected }
+        return_carrier: { type: string }
+        return_tracking: { type: string }
+        replacement_carrier: { type: string }
+        replacement_tracking: { type: string }
+        refund_request_id: { type: string }
+        order_total_satang: { type: integer }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        resolved_at: { type: string, format: date-time }
+    ReturnRequestCreate:
+      type: object
+      required: [kind, reason]
+      properties:
+        kind: { type: string, enum: [refund, exchange] }
+        reason: { type: string, enum: [damaged, wrong_item, not_as_described, changed_mind, other] }
+        note: { type: string, maxLength: 500, description: Required (10+ characters) for reason other }
+    ReturnDecision:
+      type: object
+      properties:
+        note: { type: string, maxLength: 500 }
+    ReturnTrackingUpdate:
+      type: object
+      required: [carrier, tracking]
+      properties:
+        carrier: { type: string, minLength: 1, maxLength: 100 }
+        tracking: { type: string, minLength: 1, maxLength: 100 }
     PageMeta:
       type: object
       required: [page, limit, total, total_pages, has_next, has_previous]

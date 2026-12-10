@@ -105,7 +105,8 @@ func DefaultNotificationPreferences() NotificationPreferences {
 // push; empty means the type is never pushed.
 func PushCategory(notificationType string) string {
 	switch notificationType {
-	case NotificationTypePayment, NotificationTypeShipment, NotificationTypeRefund, NotificationTypeSupport:
+	case NotificationTypePayment, NotificationTypeShipment, NotificationTypeRefund, NotificationTypeSupport,
+		NotificationTypeReturn:
 		return PushCategoryOrders
 	case NotificationTypeBackInStock:
 		return PushCategoryStockAlerts

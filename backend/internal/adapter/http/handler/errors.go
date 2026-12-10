@@ -82,6 +82,14 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidChatMessage, err.Error())
 	case errors.Is(err, domain.ErrOwnShopChat):
 		httpx.Error(c, http.StatusForbidden, httpx.CodeOwnShopChat, err.Error())
+	case errors.Is(err, domain.ErrInvalidReturn):
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidReturn, err.Error())
+	case errors.Is(err, domain.ErrReturnIneligible):
+		httpx.Error(c, http.StatusConflict, httpx.CodeReturnIneligible, err.Error())
+	case errors.Is(err, domain.ErrReturnExists):
+		httpx.Error(c, http.StatusConflict, httpx.CodeReturnExists, err.Error())
+	case errors.Is(err, domain.ErrReturnStateChanged):
+		httpx.Error(c, http.StatusConflict, httpx.CodeReturnStateChanged, err.Error())
 	case errors.Is(err, domain.ErrChatBlocked):
 		httpx.Error(c, http.StatusForbidden, httpx.CodeChatBlocked, err.Error())
 	case errors.Is(err, domain.ErrInvalidAdminAccess):

@@ -130,7 +130,7 @@ func TestCustomerAndShopChat(t *testing.T) {
 	requireSuccess(t, exported, http.StatusOK)
 	var export model.PersonalDataExport
 	decodeJSON(t, exported.Data, &export)
-	if export.FormatVersion != 9 || len(export.Conversations) != 1 || len(export.ChatMessages) != 3 {
+	if export.FormatVersion != 10 || len(export.Conversations) != 1 || len(export.ChatMessages) != 3 {
 		t.Fatalf("export chats = %d conversations, %d messages (format %d)",
 			len(export.Conversations), len(export.ChatMessages), export.FormatVersion)
 	}

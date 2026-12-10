@@ -343,6 +343,19 @@ type FlashSaleRepository interface {
 	ReleaseCheckout(ctx context.Context, checkoutID model.ID) error
 }
 
+// ReturnRepository stores return and exchange requests, one per order.
+type ReturnRepository interface {
+	// Create reports false when the order already has a return.
+	Create(ctx context.Context, request *model.ReturnRequest) (bool, error)
+	FindByID(ctx context.Context, id model.ID) (*model.ReturnRequest, error)
+	// Transition moves a return from one status to another with the given
+	// field changes, only while it is still in from; false means it moved on.
+	Transition(ctx context.Context, id model.ID, from, to string, set map[string]any) (bool, error)
+	PageByCustomer(ctx context.Context, customerID model.ID, page model.PageRequest) ([]model.ReturnRequest, model.PageMeta, error)
+	PageBySeller(ctx context.Context, sellerID model.ID, open bool, page model.PageRequest) ([]model.ReturnRequest, model.PageMeta, error)
+	FindByCustomer(ctx context.Context, customerID model.ID) ([]model.ReturnRequest, error)
+}
+
 // ChatEvents tells open chats that a conversation changed (a new message, a
 // block or unblock, a removed message). Events carry nothing but the
 // conversation: subscribers re-read it, so access rules stay in one place.
