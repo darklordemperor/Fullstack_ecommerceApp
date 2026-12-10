@@ -23,6 +23,7 @@ List<RouteBase> get $appRoutes => [
   $registerRoute,
   $mainShellRoute,
   $adminRoute,
+  $returnsRoute,
   $chatsRoute,
   $supportRoute,
   $refundRequestsRoute,
@@ -683,6 +684,65 @@ mixin $AdminRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
+RouteBase get $returnsRoute => GoRouteData.$route(
+  path: '/returns',
+  hasOverriddenOnExit: false,
+  factory: $ReturnsRoute._fromState,
+);
+
+mixin $ReturnsRoute on GoRouteData {
+  static ReturnsRoute _fromState(GoRouterState state) => ReturnsRoute(
+    seller:
+        _$convertMapValue(
+          'seller',
+          state.uri.queryParameters,
+          _$boolConverter,
+        ) ??
+        false,
+  );
+
+  ReturnsRoute get _self => this as ReturnsRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/returns',
+    queryParams: {if (_self.seller != false) 'seller': _self.seller.toString()},
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+T? _$convertMapValue<T>(
+  String key,
+  Map<String, String> map,
+  T? Function(String) converter,
+) {
+  final value = map[key];
+  return value == null ? null : converter(value);
+}
+
+bool _$boolConverter(String value) {
+  switch (value) {
+    case 'true':
+      return true;
+    case 'false':
+      return false;
+    default:
+      throw UnsupportedError('Cannot convert "$value" into a bool.');
+  }
+}
+
 RouteBase get $chatsRoute => GoRouteData.$route(
   path: '/chats',
   hasOverriddenOnExit: false,
@@ -765,26 +825,6 @@ mixin $ChatRoute on GoRouteData {
 
   @override
   void replace(BuildContext context) => context.replace(location);
-}
-
-T? _$convertMapValue<T>(
-  String key,
-  Map<String, String> map,
-  T? Function(String) converter,
-) {
-  final value = map[key];
-  return value == null ? null : converter(value);
-}
-
-bool _$boolConverter(String value) {
-  switch (value) {
-    case 'true':
-      return true;
-    case 'false':
-      return false;
-    default:
-      throw UnsupportedError('Cannot convert "$value" into a bool.');
-  }
 }
 
 RouteBase get $supportRoute => GoRouteData.$route(

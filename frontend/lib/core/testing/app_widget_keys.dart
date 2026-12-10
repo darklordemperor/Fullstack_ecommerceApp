@@ -19,6 +19,19 @@ abstract final class AppWidgetKeys {
   static const accountSellerDashboardButton = ValueKey<String>('account-seller-dashboard-button');
   static const accountChatsButton = ValueKey<String>('account-chats-button');
   static const accountShopChatsButton = ValueKey<String>('account-shop-chats-button');
+  static const accountReturnsButton = ValueKey<String>('account-returns-button');
+  static const accountShopReturnsButton = ValueKey<String>('account-shop-returns-button');
+  static const orderReturnButton = ValueKey<String>('order-return-button');
+  static const returnReasonField = ValueKey<String>('return-reason-field');
+  static const returnNoteField = ValueKey<String>('return-note-field');
+  static const returnSubmit = ValueKey<String>('return-submit');
+  static const returnCarrierField = ValueKey<String>('return-carrier-field');
+  static const returnTrackingField = ValueKey<String>('return-tracking-field');
+  static const returnSellerNoteField = ValueKey<String>('return-seller-note-field');
+  static const returnDialogSubmit = ValueKey<String>('return-dialog-submit');
+  static ValueKey<String> returnCard(String returnId) => ValueKey<String>('return-card-$returnId');
+  static ValueKey<String> returnAction(String returnId, String action) =>
+      ValueKey<String>('return-$action-$returnId');
   static const profileLogoutButton = ValueKey<String>('profile-logout-button');
   static const profileEditButton = ValueKey<String>('profile-edit-button');
   static const profilePhotoButton = ValueKey<String>('profile-photo-button');

@@ -1,0 +1,226 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
+import 'package:ecommerce_frontend/features/returns/data/repositories/return_repository_impl.dart';
+import 'package:ecommerce_frontend/features/returns/domain/entities/return_models.dart';
+import 'package:ecommerce_frontend/features/returns/presentation/providers/return_provider.dart';
+import 'package:ecommerce_frontend/features/returns/presentation/screens/returns_screen.dart';
+import 'package:ecommerce_frontend/l10n/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers/responsive_fixtures.dart';
+import 'helpers/return_fakes.dart';
+
+class _RecordingAdapter implements HttpClientAdapter {
+  final requests = <RequestOptions>[];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requests.add(options);
+    final data = options.path.endsWith('/returns') && options.method == 'GET'
+        ? <Object?>[]
+        : <String, Object?>{'id': 'r1', 'status': 'requested'};
+    return ResponseBody.fromString(
+      jsonEncode({'data': data, 'meta': <String, Object?>{}}),
+      200,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+Future<void> _pump(WidgetTester tester, FakeReturns returns, {bool seller = false}) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final container = ProviderContainer.test(
+    overrides: [
+      appSettingsProvider.overrideWith(() => SettingsStub('en')),
+      returnRepositoryProvider.overrideWithValue(returns),
+    ],
+  );
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ReturnsScreen(seller: seller),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  test('models read the API and drafts follow its note rules', () {
+    final parsed = returnRequest('r1', status: ReturnStatus.shippedBack, kind: ReturnKind.exchange);
+    expect(parsed.status, ReturnStatus.shippedBack);
+    expect(parsed.status.isOpen, isTrue);
+    expect(parsed.kind, ReturnKind.exchange);
+    expect(ReturnStatus.refundRequested.isOpen, isFalse);
+    expect(ReturnStatus.fromApi('nonsense'), ReturnStatus.requested);
+
+    const damaged = ReturnDraft(kind: ReturnKind.refund, reason: ReturnReason.damaged);
+    expect(damaged.valid, isTrue);
+    expect(const ReturnDraft(kind: ReturnKind.refund, reason: ReturnReason.other).valid, isFalse);
+    expect(
+      const ReturnDraft(
+        kind: ReturnKind.refund,
+        reason: ReturnReason.other,
+        note: 'The colour is wrong',
+      ).valid,
+      isTrue,
+    );
+  });
+
+  test('the repository calls each endpoint', () async {
+    final adapter = _RecordingAdapter();
+    final dio = Dio(BaseOptions(baseUrl: 'http://api.test/api/v1'))..httpClientAdapter = adapter;
+    final returns = ReturnRepositoryImpl(dio);
+    const parcel = ReturnParcel(carrier: ' Kerry ', tracking: ' K1 ');
+
+    await returns.request(
+      'o1',
+      const ReturnDraft(kind: ReturnKind.exchange, reason: ReturnReason.wrongItem),
+    );
+    await returns.sellerReturns(openOnly: true);
+    await returns.shipBack('r1', parcel);
+    await returns.approve('r1', ' Send to the shop ');
+    await returns.receive('r1');
+    await returns.shipReplacement('r1', parcel);
+
+    expect(
+      [for (final request in adapter.requests) '${request.method} ${request.uri.path}'],
+      [
+        'POST /api/v1/orders/o1/returns',
+        'GET /api/v1/seller/returns',
+        'POST /api/v1/returns/r1/shipped',
+        'POST /api/v1/seller/returns/r1/approve',
+        'POST /api/v1/seller/returns/r1/received',
+        'POST /api/v1/seller/returns/r1/replacement',
+      ],
+    );
+    expect(adapter.requests[0].data, {'kind': 'exchange', 'reason': 'wrong_item', 'note': ''});
+    expect(adapter.requests[1].uri.queryParameters['status'], 'open');
+    expect(adapter.requests[2].data, {'carrier': 'Kerry', 'tracking': 'K1'});
+    expect(adapter.requests[3].data, {'note': 'Send to the shop'});
+  });
+
+  testWidgets('the customer cancels a waiting request and adds tracking to an approved one', (
+    tester,
+  ) async {
+    final returns = FakeReturns([
+      returnRequest('r1'),
+      returnRequest('r2', status: ReturnStatus.approved),
+      returnRequest('r3', status: ReturnStatus.refundRequested),
+    ]);
+    await _pump(tester, returns);
+
+    expect(find.text('Waiting for the shop'), findsOneWidget);
+    expect(find.text('Refund under review'), findsOneWidget);
+    expect(find.byKey(AppWidgetKeys.returnAction('r3', 'cancel')), findsNothing);
+
+    await tester.tap(find.byKey(AppWidgetKeys.returnAction('r1', 'cancel')));
+    await tester.pumpAndSettle();
+    expect(returns.calls, ['cancel r1']);
+
+    await tester.tap(find.byKey(AppWidgetKeys.returnAction('r2', 'ship-back')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppWidgetKeys.returnDialogSubmit));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter the carrier and tracking number.'), findsNWidgets(2));
+    await tester.enterText(find.byKey(AppWidgetKeys.returnCarrierField), 'Kerry');
+    await tester.enterText(find.byKey(AppWidgetKeys.returnTrackingField), 'KER-1');
+    await tester.tap(find.byKey(AppWidgetKeys.returnDialogSubmit));
+    await tester.pumpAndSettle();
+    expect(returns.calls, contains('ship r2 Kerry KER-1'));
+    expect(find.text('Return updated.'), findsOneWidget);
+  });
+
+  testWidgets('the shop approves, declines with a reason, receives and ships a replacement', (
+    tester,
+  ) async {
+    final returns = FakeReturns([
+      returnRequest('r1'),
+      returnRequest('r2', status: ReturnStatus.shippedBack),
+      returnRequest('r3', status: ReturnStatus.received, kind: ReturnKind.exchange),
+    ]);
+    await _pump(tester, returns, seller: true);
+    expect(returns.calls, ['list open=true']);
+    expect(find.text('From Ada Customer'), findsNWidgets(3));
+
+    await tester.tap(find.byKey(AppWidgetKeys.returnAction('r1', 'reject')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(AppWidgetKeys.returnSellerNoteField), 'No');
+    await tester.tap(find.byKey(AppWidgetKeys.returnDialogSubmit));
+    await tester.pumpAndSettle();
+    expect(find.text('Give a reason of at least 10 characters.'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(AppWidgetKeys.returnSellerNoteField),
+      'Used items cannot be returned',
+    );
+    await tester.tap(find.byKey(AppWidgetKeys.returnDialogSubmit));
+    await tester.pumpAndSettle();
+    expect(returns.calls, contains('reject r1 Used items cannot be returned'));
+
+    await tester.tap(find.byKey(AppWidgetKeys.returnAction('r1', 'approve')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(AppWidgetKeys.returnSellerNoteField), 'Send to 1 Shop Road');
+    await tester.tap(find.byKey(AppWidgetKeys.returnDialogSubmit));
+    await tester.pumpAndSettle();
+    expect(returns.calls, contains('approve r1 Send to 1 Shop Road'));
+
+    await tester.tap(find.byKey(AppWidgetKeys.returnAction('r2', 'receive')));
+    await tester.pumpAndSettle();
+    expect(returns.calls, contains('receive r2'));
+
+    // The last step's message covers the bottom card until it times out.
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    final replacement = find.byKey(AppWidgetKeys.returnAction('r3', 'replacement'));
+    await tester.ensureVisible(replacement);
+    await tester.pumpAndSettle();
+    await tester.tap(replacement);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(AppWidgetKeys.returnCarrierField), 'Flash');
+    await tester.enterText(find.byKey(AppWidgetKeys.returnTrackingField), 'FL-2');
+    await tester.tap(find.byKey(AppWidgetKeys.returnDialogSubmit));
+    await tester.pumpAndSettle();
+    expect(returns.calls, contains('replacement r3 Flash FL-2'));
+
+    await tester.tap(find.text('All'));
+    await tester.pumpAndSettle();
+    expect(returns.calls.last, 'list open=false');
+  });
+
+  test('return notices open the side that has to act', () {
+    AppNotificationModel notice(String event) => AppNotificationModel(
+      id: 'n-$event',
+      type: 'return_update',
+      title: '',
+      body: '',
+      data: {'event': event, 'return_id': 'r1'},
+      readAt: null,
+      createdAt: null,
+    );
+    expect(notice('requested').opensShopReturns, isTrue);
+    expect(notice('shipped_back').opensShopReturns, isTrue);
+    expect(notice('approved').opensShopReturns, isFalse);
+    expect(notice('replacement_shipped').opensShopReturns, isFalse);
+  });
+}

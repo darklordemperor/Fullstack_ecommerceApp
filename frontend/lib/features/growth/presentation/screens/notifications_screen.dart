@@ -134,6 +134,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                             seller: item.data['side'] == 'seller',
                           ).push<void>(context),
                         );
+                      } else if (item.opensShopReturns case final seller?) {
+                        unawaited(ReturnsRoute(seller: seller).push<void>(context));
                       }
                     },
                   );
@@ -182,6 +184,17 @@ class PushSettingsToggleHeader extends StatelessWidget {
 (String, String) notificationText(AppLocalizations l10n, AppNotificationModel item) {
   if (item.type == 'chat_message' && (item.data['from'] ?? '').isNotEmpty) {
     return (l10n.chatNotificationTitle(item.data['from']!), item.body);
+  }
+  if (item.type == 'return_update') {
+    final title = switch (item.data['event']) {
+      'requested' => l10n.returnNoticeRequested,
+      'approved' => l10n.returnNoticeApproved,
+      'rejected' => l10n.returnNoticeRejected,
+      'shipped_back' => l10n.returnNoticeShippedBack,
+      'replacement_shipped' => l10n.returnNoticeReplacementShipped,
+      _ => l10n.returnNoticeReceived,
+    };
+    return (title, item.body);
   }
   if (item.type != 'content_removed') return (item.title, item.body);
   final reason = ContentReportReason.fromApi(item.data['reason'] ?? '');
@@ -252,6 +265,7 @@ class NotificationTile extends StatelessWidget {
     'price_drop' => Icons.trending_down_rounded,
     'wishlist_flash_sale' => Icons.bolt_outlined,
     'content_removed' => Icons.outlined_flag_rounded,
+    'return_update' => Icons.assignment_return_outlined,
     'chat_message' => Icons.chat_bubble_outline_rounded,
     _ => Icons.notifications_outlined,
   };

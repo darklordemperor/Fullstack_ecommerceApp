@@ -4430,6 +4430,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing matches \"{query}\". Try fewer or different words.'**
   String searchNoResultsBody(String query);
+
+  /// No description provided for @returnsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns'**
+  String get returnsTitle;
+
+  /// No description provided for @shopReturnsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop returns'**
+  String get shopReturnsTitle;
+
+  /// No description provided for @returnOrExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Return or exchange'**
+  String get returnOrExchange;
+
+  /// No description provided for @returnRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Return or exchange this order'**
+  String get returnRequestTitle;
+
+  /// No description provided for @returnWholeOrderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole order is returned. The shop reviews your request first.'**
+  String get returnWholeOrderHint;
+
+  /// No description provided for @returnKindRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get returnKindRefund;
+
+  /// No description provided for @returnKindExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange'**
+  String get returnKindExchange;
+
+  /// No description provided for @returnReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get returnReasonLabel;
+
+  /// No description provided for @returnReasonDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived damaged'**
+  String get returnReasonDamaged;
+
+  /// No description provided for @returnReasonWrongItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong item'**
+  String get returnReasonWrongItem;
+
+  /// No description provided for @returnReasonNotAsDescribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not as described'**
+  String get returnReasonNotAsDescribed;
+
+  /// No description provided for @returnReasonChangedMind.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed my mind'**
+  String get returnReasonChangedMind;
+
+  /// No description provided for @returnReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get returnReasonOther;
+
+  /// No description provided for @returnNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Details (optional)'**
+  String get returnNoteLabel;
+
+  /// No description provided for @returnNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the problem in at least 10 characters.'**
+  String get returnNoteRequired;
+
+  /// No description provided for @returnSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get returnSubmit;
+
+  /// No description provided for @returnStatusRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the shop'**
+  String get returnStatusRequested;
+
+  /// No description provided for @returnStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved: send it back'**
+  String get returnStatusApproved;
+
+  /// No description provided for @returnStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get returnStatusRejected;
+
+  /// No description provided for @returnStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get returnStatusCancelled;
+
+  /// No description provided for @returnStatusShippedBack.
+  ///
+  /// In en, this message translates to:
+  /// **'On its way back'**
+  String get returnStatusShippedBack;
+
+  /// No description provided for @returnStatusReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received by the shop'**
+  String get returnStatusReceived;
+
+  /// No description provided for @returnStatusRefundRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund under review'**
+  String get returnStatusRefundRequested;
+
+  /// No description provided for @returnStatusReplacementShipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Replacement shipped'**
+  String get returnStatusReplacementShipped;
+
+  /// No description provided for @returnCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get returnCancel;
+
+  /// No description provided for @returnAddTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Add return tracking'**
+  String get returnAddTracking;
+
+  /// No description provided for @returnCarrierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Carrier'**
+  String get returnCarrierLabel;
+
+  /// No description provided for @returnTrackingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking number'**
+  String get returnTrackingLabel;
+
+  /// No description provided for @returnTrackingRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the carrier and tracking number.'**
+  String get returnTrackingRequired;
+
+  /// No description provided for @returnApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get returnApprove;
+
+  /// No description provided for @returnReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get returnReject;
+
+  /// No description provided for @returnApproveNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Return instructions (address, notes)'**
+  String get returnApproveNoteLabel;
+
+  /// No description provided for @returnRejectNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Why you decline (the customer sees this)'**
+  String get returnRejectNoteLabel;
+
+  /// No description provided for @returnRejectNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Give a reason of at least 10 characters.'**
+  String get returnRejectNoteRequired;
+
+  /// No description provided for @returnMarkReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark received'**
+  String get returnMarkReceived;
+
+  /// No description provided for @returnShipReplacement.
+  ///
+  /// In en, this message translates to:
+  /// **'Add replacement tracking'**
+  String get returnShipReplacement;
+
+  /// No description provided for @returnsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No returns'**
+  String get returnsEmptyTitle;
+
+  /// No description provided for @returnsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered orders can be returned or exchanged within 14 days from the order page.'**
+  String get returnsEmptyBody;
+
+  /// No description provided for @shopReturnsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Return requests from customers appear here.'**
+  String get shopReturnsEmptyBody;
+
+  /// No description provided for @returnShowWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get returnShowWaiting;
+
+  /// No description provided for @returnShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get returnShowAll;
+
+  /// No description provided for @returnRequestedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Return requested. The shop will review it.'**
+  String get returnRequestedMessage;
+
+  /// No description provided for @returnUpdatedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Return updated.'**
+  String get returnUpdatedMessage;
+
+  /// No description provided for @returnNoticeRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'New return request'**
+  String get returnNoticeRequested;
+
+  /// No description provided for @returnNoticeApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your return was approved'**
+  String get returnNoticeApproved;
+
+  /// No description provided for @returnNoticeRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your return was declined'**
+  String get returnNoticeRejected;
+
+  /// No description provided for @returnNoticeShippedBack.
+  ///
+  /// In en, this message translates to:
+  /// **'A return is on its way back'**
+  String get returnNoticeShippedBack;
+
+  /// No description provided for @returnNoticeReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Your return arrived'**
+  String get returnNoticeReceived;
+
+  /// No description provided for @returnNoticeReplacementShipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Your replacement is on its way'**
+  String get returnNoticeReplacementShipped;
+
+  /// No description provided for @returnShopNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop: {note}'**
+  String returnShopNote(String note);
+
+  /// No description provided for @returnFromCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String returnFromCustomer(String name);
+
+  /// No description provided for @returnOrderShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Order #{id}'**
+  String returnOrderShort(String id);
+
+  /// No description provided for @returnSaveParcel.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get returnSaveParcel;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

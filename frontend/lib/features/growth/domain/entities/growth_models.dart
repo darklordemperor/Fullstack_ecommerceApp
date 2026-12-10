@@ -267,6 +267,15 @@ class AppNotificationModel {
     _ => null,
   };
 
+  /// Whether a return notice opens the user's returns (false), their shop's
+  /// returns (true), or is not a return notice (null). The shop hears of new
+  /// requests and parcels on their way back; the customer of the rest.
+  bool? get opensShopReturns => switch ((type, data['event'])) {
+    ('return_update', 'requested' || 'shipped_back') => true,
+    ('return_update', _) => false,
+    _ => null,
+  };
+
   factory AppNotificationModel.fromJson(Map<String, dynamic> json) => AppNotificationModel(
     id: json['id'] as String? ?? '',
     type: json['type'] as String? ?? '',

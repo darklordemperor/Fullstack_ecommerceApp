@@ -2444,4 +2444,170 @@ class AppLocalizationsTh extends AppLocalizations {
   String searchNoResultsBody(String query) {
     return 'ไม่มีสินค้าที่ตรงกับ \"$query\" ลองใช้คำอื่นหรือคำที่น้อยลง';
   }
+
+  @override
+  String get returnsTitle => 'การคืนสินค้า';
+
+  @override
+  String get shopReturnsTitle => 'การคืนสินค้าของร้าน';
+
+  @override
+  String get returnOrExchange => 'คืนหรือเปลี่ยนสินค้า';
+
+  @override
+  String get returnRequestTitle => 'คืนหรือเปลี่ยนสินค้าในคำสั่งซื้อนี้';
+
+  @override
+  String get returnWholeOrderHint => 'คืนสินค้าทั้งคำสั่งซื้อ ร้านจะตรวจสอบคำขอก่อน';
+
+  @override
+  String get returnKindRefund => 'ขอคืนเงิน';
+
+  @override
+  String get returnKindExchange => 'เปลี่ยนสินค้า';
+
+  @override
+  String get returnReasonLabel => 'เหตุผล';
+
+  @override
+  String get returnReasonDamaged => 'สินค้าเสียหาย';
+
+  @override
+  String get returnReasonWrongItem => 'ได้รับสินค้าผิด';
+
+  @override
+  String get returnReasonNotAsDescribed => 'ไม่ตรงตามคำอธิบาย';
+
+  @override
+  String get returnReasonChangedMind => 'เปลี่ยนใจ';
+
+  @override
+  String get returnReasonOther => 'อื่น ๆ';
+
+  @override
+  String get returnNoteLabel => 'รายละเอียด (ไม่บังคับ)';
+
+  @override
+  String get returnNoteRequired => 'อธิบายปัญหาอย่างน้อย 10 ตัวอักษร';
+
+  @override
+  String get returnSubmit => 'ส่งคำขอ';
+
+  @override
+  String get returnStatusRequested => 'รอร้านตรวจสอบ';
+
+  @override
+  String get returnStatusApproved => 'อนุมัติแล้ว: ส่งสินค้าคืน';
+
+  @override
+  String get returnStatusRejected => 'ถูกปฏิเสธ';
+
+  @override
+  String get returnStatusCancelled => 'ยกเลิกแล้ว';
+
+  @override
+  String get returnStatusShippedBack => 'กำลังส่งคืน';
+
+  @override
+  String get returnStatusReceived => 'ร้านได้รับสินค้าแล้ว';
+
+  @override
+  String get returnStatusRefundRequested => 'กำลังตรวจสอบการคืนเงิน';
+
+  @override
+  String get returnStatusReplacementShipped => 'ส่งสินค้าทดแทนแล้ว';
+
+  @override
+  String get returnCancel => 'ยกเลิกคำขอ';
+
+  @override
+  String get returnAddTracking => 'เพิ่มเลขพัสดุส่งคืน';
+
+  @override
+  String get returnCarrierLabel => 'ขนส่ง';
+
+  @override
+  String get returnTrackingLabel => 'เลขพัสดุ';
+
+  @override
+  String get returnTrackingRequired => 'กรอกขนส่งและเลขพัสดุ';
+
+  @override
+  String get returnApprove => 'อนุมัติ';
+
+  @override
+  String get returnReject => 'ปฏิเสธ';
+
+  @override
+  String get returnApproveNoteLabel => 'วิธีส่งคืน (ที่อยู่ หมายเหตุ)';
+
+  @override
+  String get returnRejectNoteLabel => 'เหตุผลที่ปฏิเสธ (ลูกค้าจะเห็น)';
+
+  @override
+  String get returnRejectNoteRequired => 'ระบุเหตุผลอย่างน้อย 10 ตัวอักษร';
+
+  @override
+  String get returnMarkReceived => 'ได้รับสินค้าคืนแล้ว';
+
+  @override
+  String get returnShipReplacement => 'เพิ่มเลขพัสดุสินค้าทดแทน';
+
+  @override
+  String get returnsEmptyTitle => 'ยังไม่มีการคืนสินค้า';
+
+  @override
+  String get returnsEmptyBody =>
+      'คืนหรือเปลี่ยนสินค้าที่ได้รับแล้วได้ภายใน 14 วันจากหน้าคำสั่งซื้อ';
+
+  @override
+  String get shopReturnsEmptyBody => 'คำขอคืนสินค้าจากลูกค้าจะแสดงที่นี่';
+
+  @override
+  String get returnShowWaiting => 'รอดำเนินการ';
+
+  @override
+  String get returnShowAll => 'ทั้งหมด';
+
+  @override
+  String get returnRequestedMessage => 'ส่งคำขอคืนสินค้าแล้ว ร้านจะตรวจสอบ';
+
+  @override
+  String get returnUpdatedMessage => 'อัปเดตการคืนสินค้าแล้ว';
+
+  @override
+  String get returnNoticeRequested => 'มีคำขอคืนสินค้าใหม่';
+
+  @override
+  String get returnNoticeApproved => 'คำขอคืนสินค้าได้รับการอนุมัติ';
+
+  @override
+  String get returnNoticeRejected => 'คำขอคืนสินค้าถูกปฏิเสธ';
+
+  @override
+  String get returnNoticeShippedBack => 'มีสินค้ากำลังส่งคืน';
+
+  @override
+  String get returnNoticeReceived => 'ร้านได้รับสินค้าคืนแล้ว';
+
+  @override
+  String get returnNoticeReplacementShipped => 'สินค้าทดแทนกำลังจัดส่ง';
+
+  @override
+  String returnShopNote(String note) {
+    return 'ร้าน: $note';
+  }
+
+  @override
+  String returnFromCustomer(String name) {
+    return 'จาก $name';
+  }
+
+  @override
+  String returnOrderShort(String id) {
+    return 'คำสั่งซื้อ #$id';
+  }
+
+  @override
+  String get returnSaveParcel => 'บันทึก';
 }

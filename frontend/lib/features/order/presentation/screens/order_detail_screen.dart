@@ -14,6 +14,9 @@ import 'package:ecommerce_frontend/features/order/presentation/widgets/checkout_
 import 'package:ecommerce_frontend/features/order/presentation/widgets/order_receipt_button.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/order_timeline_card.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/unpaid_order_actions_card.dart';
+import 'package:ecommerce_frontend/features/returns/domain/entities/return_models.dart';
+import 'package:ecommerce_frontend/features/returns/presentation/providers/return_provider.dart';
+import 'package:ecommerce_frontend/features/returns/presentation/widgets/return_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -193,6 +196,18 @@ class OrderDetailScreen extends ConsumerWidget {
                     label: Text(context.l10n.requestRefund),
                   ),
                 ],
+                if (value.status == 'delivered' &&
+                    value.paymentStatus == 'paid' &&
+                    value.deliveredAt != null &&
+                    DateTime.now().difference(value.deliveredAt!) <= ReturnLimits.window) ...[
+                  AppSpace.gapSm,
+                  OutlinedButton.icon(
+                    key: AppWidgetKeys.orderReturnButton,
+                    onPressed: () => _requestReturn(context, ref, value.id),
+                    icon: const Icon(Icons.assignment_return_outlined),
+                    label: Text(context.l10n.returnOrExchange),
+                  ),
+                ],
               ],
             ),
           ),
@@ -211,6 +226,22 @@ class OrderDetailScreen extends ConsumerWidget {
     await ref.read(growthMutationProvider.notifier).createRefundRequest(orderId, reason);
     if (!context.mounted) return;
     ref.read(appMessengerProvider).show(context, context.l10n.refundRequestSubmitted);
+  }
+
+  /// Asks for a refund or an exchange of the whole order, then opens the
+  /// customer's returns where the next step shows.
+  Future<void> _requestReturn(BuildContext context, WidgetRef ref, String orderId) async {
+    final draft = await ReturnRequestDialog.show(context);
+    if (draft == null || !context.mounted) return;
+    final sent = await ref.read(returnActionsProvider.notifier).request(orderId, draft);
+    if (!context.mounted) return;
+    if (!sent) {
+      final error = ref.read(returnActionsProvider).error;
+      ref.read(appMessengerProvider).show(context, friendlyError(error ?? ''));
+      return;
+    }
+    ref.read(appMessengerProvider).show(context, context.l10n.returnRequestedMessage);
+    await const ReturnsRoute().push<void>(context);
   }
 }
 

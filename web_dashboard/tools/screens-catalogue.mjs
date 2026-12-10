@@ -101,6 +101,7 @@ export const SCREENS = [
   { id: 'f39b-chat', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Chat with a shop (product attached)', route: '/chats/:id',
     path: (ids) => `/chats/${ids.chat}?title=Demo+Seller+Shop` },
   { id: 'f39-refunds', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Refund requests', route: '/refund-requests', path: () => '/refund-requests' },
+  { id: 'f39c-returns', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Returns and exchanges', route: '/returns', path: () => '/returns' },
   { id: 'f40-profile', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Profile', route: '/profile', path: () => '/profile' },
   { id: 'f41-profile-2', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Profile — account actions', route: '/profile', actions: [{ scroll: 800 }] },
   { id: 'f42-addresses', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Address book', route: '/addresses', path: () => '/addresses' },
@@ -144,6 +145,8 @@ export const SCREENS = [
     actions: [{ scroll: 900 }] },
   { id: 'f86-seller-chats', app: 'flutter', as: 'seller', section: SELLER, title: 'Shop chats (unread from a customer)', route: '/chats',
     path: () => '/chats?seller=true' },
+  { id: 'f87-seller-returns', app: 'flutter', as: 'seller', section: SELLER, title: 'Shop returns (waiting)', route: '/returns',
+    path: () => '/returns?seller=true' },
 
   // Flutter, admin.
   ...['Users', 'Products', 'Orders', 'Support', 'Refunds', 'Questions', 'Flash sales', 'Reports'].map((tab, index) => ({

@@ -42,6 +42,13 @@ class AccountShoppingSection extends ConsumerWidget {
           onTap: () => const RefundRequestsRoute().push<void>(context),
         ),
         ListTile(
+          key: AppWidgetKeys.accountReturnsButton,
+          leading: const Icon(Icons.assignment_return_outlined),
+          title: Text(l10n.returnsTitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => const ReturnsRoute().push<void>(context),
+        ),
+        ListTile(
           key: AppWidgetKeys.accountChatsButton,
           leading: const Icon(Icons.chat_bubble_outline_rounded),
           title: Text(l10n.chatsTitle),
@@ -61,6 +68,14 @@ class AccountShoppingSection extends ConsumerWidget {
             title: Text(l10n.shopChatsTitle),
             trailing: UnreadChevron(count: unread(ChatSide.seller)),
             onTap: () => const ChatsRoute(seller: true).push<void>(context),
+          ),
+        if (approvedSeller)
+          ListTile(
+            key: AppWidgetKeys.accountShopReturnsButton,
+            leading: const Icon(Icons.assignment_return_rounded),
+            title: Text(l10n.shopReturnsTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => const ReturnsRoute(seller: true).push<void>(context),
           ),
         if (approvedSeller)
           ListTile(

@@ -27,6 +27,7 @@ import 'package:ecommerce_frontend/features/privacy/presentation/screens/privacy
 import 'package:ecommerce_frontend/features/product/presentation/screens/product_detail_screen.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/profile_screen.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/seller_apply_screen.dart';
+import 'package:ecommerce_frontend/features/returns/presentation/screens/returns_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/following_sellers_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_dashboard_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_product_form_screen.dart';
@@ -364,6 +365,17 @@ class AdminRoute extends GoRouteData with $AdminRoute {
 }
 
 const adminPath = '/admin';
+
+/// The customer's returns and exchanges, or with [seller] the shop's.
+@TypedGoRoute<ReturnsRoute>(path: '/returns')
+class ReturnsRoute extends GoRouteData with $ReturnsRoute {
+  const ReturnsRoute({this.seller = false});
+
+  final bool seller;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => ReturnsScreen(seller: seller);
+}
 
 /// The user's chats with shops, or with [seller] the shop's chats with its
 /// customers; one conversation is a child route.

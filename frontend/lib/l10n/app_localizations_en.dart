@@ -2540,4 +2540,171 @@ class AppLocalizationsEn extends AppLocalizations {
   String searchNoResultsBody(String query) {
     return 'Nothing matches \"$query\". Try fewer or different words.';
   }
+
+  @override
+  String get returnsTitle => 'Returns';
+
+  @override
+  String get shopReturnsTitle => 'Shop returns';
+
+  @override
+  String get returnOrExchange => 'Return or exchange';
+
+  @override
+  String get returnRequestTitle => 'Return or exchange this order';
+
+  @override
+  String get returnWholeOrderHint =>
+      'The whole order is returned. The shop reviews your request first.';
+
+  @override
+  String get returnKindRefund => 'Refund';
+
+  @override
+  String get returnKindExchange => 'Exchange';
+
+  @override
+  String get returnReasonLabel => 'Reason';
+
+  @override
+  String get returnReasonDamaged => 'Arrived damaged';
+
+  @override
+  String get returnReasonWrongItem => 'Wrong item';
+
+  @override
+  String get returnReasonNotAsDescribed => 'Not as described';
+
+  @override
+  String get returnReasonChangedMind => 'Changed my mind';
+
+  @override
+  String get returnReasonOther => 'Something else';
+
+  @override
+  String get returnNoteLabel => 'Details (optional)';
+
+  @override
+  String get returnNoteRequired => 'Describe the problem in at least 10 characters.';
+
+  @override
+  String get returnSubmit => 'Send request';
+
+  @override
+  String get returnStatusRequested => 'Waiting for the shop';
+
+  @override
+  String get returnStatusApproved => 'Approved: send it back';
+
+  @override
+  String get returnStatusRejected => 'Declined';
+
+  @override
+  String get returnStatusCancelled => 'Cancelled';
+
+  @override
+  String get returnStatusShippedBack => 'On its way back';
+
+  @override
+  String get returnStatusReceived => 'Received by the shop';
+
+  @override
+  String get returnStatusRefundRequested => 'Refund under review';
+
+  @override
+  String get returnStatusReplacementShipped => 'Replacement shipped';
+
+  @override
+  String get returnCancel => 'Cancel request';
+
+  @override
+  String get returnAddTracking => 'Add return tracking';
+
+  @override
+  String get returnCarrierLabel => 'Carrier';
+
+  @override
+  String get returnTrackingLabel => 'Tracking number';
+
+  @override
+  String get returnTrackingRequired => 'Enter the carrier and tracking number.';
+
+  @override
+  String get returnApprove => 'Approve';
+
+  @override
+  String get returnReject => 'Decline';
+
+  @override
+  String get returnApproveNoteLabel => 'Return instructions (address, notes)';
+
+  @override
+  String get returnRejectNoteLabel => 'Why you decline (the customer sees this)';
+
+  @override
+  String get returnRejectNoteRequired => 'Give a reason of at least 10 characters.';
+
+  @override
+  String get returnMarkReceived => 'Mark received';
+
+  @override
+  String get returnShipReplacement => 'Add replacement tracking';
+
+  @override
+  String get returnsEmptyTitle => 'No returns';
+
+  @override
+  String get returnsEmptyBody =>
+      'Delivered orders can be returned or exchanged within 14 days from the order page.';
+
+  @override
+  String get shopReturnsEmptyBody => 'Return requests from customers appear here.';
+
+  @override
+  String get returnShowWaiting => 'Waiting';
+
+  @override
+  String get returnShowAll => 'All';
+
+  @override
+  String get returnRequestedMessage => 'Return requested. The shop will review it.';
+
+  @override
+  String get returnUpdatedMessage => 'Return updated.';
+
+  @override
+  String get returnNoticeRequested => 'New return request';
+
+  @override
+  String get returnNoticeApproved => 'Your return was approved';
+
+  @override
+  String get returnNoticeRejected => 'Your return was declined';
+
+  @override
+  String get returnNoticeShippedBack => 'A return is on its way back';
+
+  @override
+  String get returnNoticeReceived => 'Your return arrived';
+
+  @override
+  String get returnNoticeReplacementShipped => 'Your replacement is on its way';
+
+  @override
+  String returnShopNote(String note) {
+    return 'Shop: $note';
+  }
+
+  @override
+  String returnFromCustomer(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String returnOrderShort(String id) {
+    return 'Order #$id';
+  }
+
+  @override
+  String get returnSaveParcel => 'Save';
 }

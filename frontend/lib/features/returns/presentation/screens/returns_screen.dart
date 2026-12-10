@@ -1,0 +1,227 @@
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
+import 'package:ecommerce_frontend/core/responsive.dart';
+import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/returns/domain/entities/return_models.dart';
+import 'package:ecommerce_frontend/features/returns/presentation/providers/return_provider.dart';
+import 'package:ecommerce_frontend/features/returns/presentation/widgets/return_widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Returns and exchanges (`/returns`): the customer's own, or with [seller]
+/// the shop's, each with the step the viewer can take next.
+class ReturnsScreen extends ConsumerStatefulWidget {
+  const ReturnsScreen({super.key, this.seller = false});
+
+  final bool seller;
+
+  @override
+  ConsumerState<ReturnsScreen> createState() => _ReturnsScreenState();
+}
+
+class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
+  ReturnQueue queue = ReturnQueue.open;
+
+  Future<void> _shipBack(String returnId) async {
+    final context = this.context;
+    final parcel = await ReturnParcelDialog.show(context, context.l10n.returnAddTracking);
+    if (parcel == null || !context.mounted) return;
+    await ref.read(returnActionsProvider.notifier).shipBack(returnId, parcel);
+  }
+
+  Future<void> _approve(String returnId) async {
+    final context = this.context;
+    final l10n = context.l10n;
+    final note = await ReturnNoteDialog.show(
+      context,
+      title: l10n.returnApprove,
+      label: l10n.returnApproveNoteLabel,
+      confirm: l10n.returnApprove,
+    );
+    if (note == null || !context.mounted) return;
+    await ref.read(returnActionsProvider.notifier).approve(returnId, note);
+  }
+
+  Future<void> _reject(String returnId) async {
+    final context = this.context;
+    final l10n = context.l10n;
+    final note = await ReturnNoteDialog.show(
+      context,
+      title: l10n.returnReject,
+      label: l10n.returnRejectNoteLabel,
+      confirm: l10n.returnReject,
+      minLength: ReturnLimits.otherNoteMinLength,
+    );
+    if (note == null || !context.mounted) return;
+    await ref.read(returnActionsProvider.notifier).reject(returnId, note);
+  }
+
+  Future<void> _shipReplacement(String returnId) async {
+    final context = this.context;
+    final parcel = await ReturnParcelDialog.show(context, context.l10n.returnShipReplacement);
+    if (parcel == null || !context.mounted) return;
+    await ref.read(returnActionsProvider.notifier).shipReplacement(returnId, parcel);
+  }
+
+  /// The step this viewer can take on [request], if any.
+  List<Widget> _actions(ReturnRequestModel request, bool busy) {
+    final l10n = context.l10n;
+    final actions = ref.read(returnActionsProvider.notifier);
+    Widget button(String action, String label, VoidCallback onPressed, {bool primary = false}) {
+      final key = AppWidgetKeys.returnAction(request.id, action);
+      final child = Text(label);
+      return primary
+          ? FilledButton(key: key, onPressed: busy ? null : onPressed, child: child)
+          : OutlinedButton(key: key, onPressed: busy ? null : onPressed, child: child);
+    }
+
+    if (!widget.seller) {
+      return switch (request.status) {
+        ReturnStatus.requested => [
+          button('cancel', l10n.returnCancel, () => actions.cancel(request.id)),
+        ],
+        ReturnStatus.approved => [
+          button('ship-back', l10n.returnAddTracking, () => _shipBack(request.id), primary: true),
+        ],
+        _ => const [],
+      };
+    }
+    return switch ((request.status, request.kind)) {
+      (ReturnStatus.requested, _) => [
+        button('approve', l10n.returnApprove, () => _approve(request.id), primary: true),
+        button('reject', l10n.returnReject, () => _reject(request.id)),
+      ],
+      (ReturnStatus.shippedBack, _) => [
+        button(
+          'receive',
+          l10n.returnMarkReceived,
+          () => actions.receive(request.id),
+          primary: true,
+        ),
+      ],
+      (ReturnStatus.received, ReturnKind.exchange) => [
+        button(
+          'replacement',
+          l10n.returnShipReplacement,
+          () => _shipReplacement(request.id),
+          primary: true,
+        ),
+      ],
+      _ => const [],
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final provider = widget.seller ? sellerReturnsProvider(queue) : null;
+    final page = provider == null ? ref.watch(customerReturnsProvider) : ref.watch(provider);
+    final busy = ref.watch(returnActionsProvider.select((state) => state.runningId != null));
+    final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '฿');
+    ref.listen(returnActionsProvider, (previous, next) {
+      final messenger = ref.read(appMessengerProvider);
+      if (next.errorSerial != (previous?.errorSerial ?? 0)) {
+        messenger.show(context, friendlyError(next.error ?? l10n.returnUpdatedMessage));
+      }
+      if (next.doneSerial != (previous?.doneSerial ?? 0)) {
+        messenger.show(context, l10n.returnUpdatedMessage);
+      }
+    });
+    void reload() => provider == null
+        ? ref.invalidate(customerReturnsProvider)
+        : ref.invalidate(sellerReturnsProvider);
+    Future<void> loadMore() => provider == null
+        ? ref.read(customerReturnsProvider.notifier).loadMore()
+        : ref.read(provider.notifier).loadMore();
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        title: Text(widget.seller ? l10n.shopReturnsTitle : l10n.returnsTitle),
+      ),
+      body: ResponsiveCenter(
+        child: Column(
+          children: [
+            if (widget.seller)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpace.md, AppSpace.sm, AppSpace.md, 0),
+                child: SegmentedButton<ReturnQueue>(
+                  segments: [
+                    ButtonSegment(value: ReturnQueue.open, label: Text(l10n.returnShowWaiting)),
+                    ButtonSegment(value: ReturnQueue.all, label: Text(l10n.returnShowAll)),
+                  ],
+                  selected: {queue},
+                  onSelectionChanged: (selection) => setState(() => queue = selection.first),
+                ),
+              ),
+            Expanded(
+              child: page.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, _) => AppErrorState(message: friendlyError(error), onRetry: reload),
+                data: (list) {
+                  if (list.items.isEmpty) {
+                    return AppEmptyState(
+                      icon: Icons.assignment_return_outlined,
+                      title: l10n.returnsEmptyTitle,
+                      message: widget.seller ? l10n.shopReturnsEmptyBody : l10n.returnsEmptyBody,
+                    );
+                  }
+                  return RefreshIndicator(
+                    onRefresh: () async => reload(),
+                    child: ListView.separated(
+                      padding: const EdgeInsets.all(AppSpace.md),
+                      itemCount: list.items.length + 1,
+                      separatorBuilder: (_, _) => AppSpace.gapSm,
+                      itemBuilder: (_, index) {
+                        if (index == list.items.length) {
+                          return AppLoadMoreFooter(
+                            hasMore: list.hasMore,
+                            loading: list.loadingMore,
+                            failed: list.loadMoreFailed,
+                            onLoadMore: loadMore,
+                          );
+                        }
+                        final request = list.items[index];
+                        final shortId = request.orderId.length > 8
+                            ? request.orderId.substring(request.orderId.length - 8)
+                            : request.orderId;
+                        return ReturnCard(
+                          key: AppWidgetKeys.returnCard(request.id),
+                          title:
+                              '${l10n.returnOrderShort(shortId)} · '
+                              '${money.format(request.orderTotalSatang / 100)}',
+                          subtitle:
+                              '${returnKindLabel(l10n, request.kind)} · '
+                              '${returnReasonLabel(l10n, request.reason)}',
+                          status: returnStatusLabel(l10n, request.status),
+                          open: request.status.isOpen,
+                          details: [
+                            widget.seller
+                                ? l10n.returnFromCustomer(request.customerName)
+                                : request.shopName,
+                            if (request.note.isNotEmpty) request.note,
+                            if (request.sellerNote.isNotEmpty)
+                              l10n.returnShopNote(request.sellerNote),
+                            if (request.returnTracking.isNotEmpty)
+                              '${request.returnCarrier} ${request.returnTracking}',
+                            if (request.replacementTracking.isNotEmpty)
+                              '${request.replacementCarrier} ${request.replacementTracking}',
+                          ],
+                          actions: _actions(request, busy),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

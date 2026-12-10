@@ -18,6 +18,9 @@ import 'package:ecommerce_frontend/features/product/domain/entities/product_mode
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_question_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/screens/product_detail_screen.dart';
+import 'package:ecommerce_frontend/features/returns/domain/entities/return_models.dart';
+import 'package:ecommerce_frontend/features/returns/presentation/providers/return_provider.dart';
+import 'package:ecommerce_frontend/features/returns/presentation/screens/returns_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
@@ -28,6 +31,7 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers/chat_fakes.dart';
 import 'helpers/product_question_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
+import 'helpers/return_fakes.dart';
 
 /// Screen-reader checks for the shopping and chat screens the older
 /// accessibility test does not cover: every tappable control has a label and
@@ -63,6 +67,8 @@ void main() {
       'notifications',
       'chats',
       'chat',
+      'returns',
+      'shop-returns',
     ]) {
       testWidgets('$screen is usable with a screen reader ($language)', (tester) async {
         tester.view.physicalSize = const Size(390, 844);
@@ -82,6 +88,13 @@ void main() {
             appSettingsProvider.overrideWith(() => SettingsStub(language)),
             cartProvider.overrideWith(CartStub.new),
             chatRepositoryProvider.overrideWithValue(chats),
+            returnRepositoryProvider.overrideWithValue(
+              FakeReturns([
+                returnRequest('r1'),
+                returnRequest('r2', status: ReturnStatus.approved),
+                returnRequest('r3', status: ReturnStatus.received, kind: ReturnKind.exchange),
+              ]),
+            ),
             productDetailProvider(product.id).overrideWith((ref) async => product),
             productQuestionRepositoryProvider.overrideWithValue(FakeProductQuestionRepository()),
             productsProvider.overrideWith(
@@ -110,6 +123,8 @@ void main() {
           'wishlist' => const WishlistScreen(),
           'notifications' => const NotificationsScreen(),
           'chats' => const ConversationsScreen(),
+          'returns' => const ReturnsScreen(),
+          'shop-returns' => const ReturnsScreen(seller: true),
           _ => const ChatScreen(conversationId: 'c1', title: 'Lamp Shop'),
         };
         await tester.pumpWidget(

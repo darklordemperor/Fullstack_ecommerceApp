@@ -182,6 +182,20 @@ product and seller detail links.
   (startup backfill is idempotent); a per-seller lock serializes payouts.
   Payout accounts are private: masked to the seller, full to admins (reads
   audited), in the seller's export (format 5), never on the storefront.
+- Returns (`POST /orders/{id}/returns`, `/returns`, shops at
+  `/seller/returns`) cover the whole order: paid, delivered in the last 14
+  days, no refund request, one return per order (409 `return_exists`,
+  `return_ineligible`). Kind refund or exchange; the shop approves (return
+  instructions) or rejects (reason, 10+ characters), the customer records
+  the return parcel or cancels while it waits, the shop confirms receipt.
+  A refund return then opens the order's normal refund request through
+  `RefundUsecase.CreateForReturn` (same checks, risk score and admin
+  approval; do not pay out from the return itself); an exchange ends with
+  the replacement parcel. Every step is a conditional status transition
+  (409 `return_state_changed`) and sends `return_update` (`data.event`,
+  pushed under orders). Open returns block account deletion; returns are in
+  the export (format 10) and erased with the account. Restocking is manual.
+  Migration v28.
 - Reports (`POST /reports`): any signed-in user reports a review or a
   question (which covers its seller answer), and a chat participant reports
   the other side's message (`chat_message`; anyone else 404), once (409 `already_reported`,
