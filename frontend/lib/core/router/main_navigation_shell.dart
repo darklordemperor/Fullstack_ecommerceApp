@@ -100,11 +100,7 @@ class MainNavigationShell extends ConsumerWidget {
                 destinations: [
                   for (final item in items)
                     NavigationRailDestination(
-                      icon: MainNavigationIcon(
-                        key: item.key,
-                        icon: item.icon,
-                        count: item.count,
-                      ),
+                      icon: MainNavigationIcon(key: item.key, icon: item.icon, count: item.count),
                       selectedIcon: MainNavigationIcon(
                         key: item.key,
                         icon: item.selectedIcon,
@@ -168,10 +164,6 @@ class MainNavigationIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Badge.count(
-      count: count,
-      isLabelVisible: count > 0,
-      child: Icon(icon),
-    );
+    return Badge.count(count: count, isLabelVisible: count > 0, child: Icon(icon));
   }
 }

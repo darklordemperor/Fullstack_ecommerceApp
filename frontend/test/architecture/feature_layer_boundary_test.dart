@@ -28,10 +28,11 @@ void main() {
   test('domain and data dependencies point inward', () {
     final violations = <String>[];
 
-    for (final file in featureRoot
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((file) => file.path.endsWith('.dart'))) {
+    for (final file
+        in featureRoot
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((file) => file.path.endsWith('.dart'))) {
       final normalizedPath = file.path.replaceAll('\\', '/');
       final imports = file.readAsLinesSync().where((line) => line.trimLeft().startsWith('import '));
 

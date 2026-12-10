@@ -27,15 +27,11 @@ class OrderDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final order = ref.watch(customerOrderProvider(id));
     final submitting = ref.watch(
-      growthMutationProvider.select(
-        (state) => state.isRunning(GrowthOperation.refund),
-      ),
+      growthMutationProvider.select((state) => state.isRunning(GrowthOperation.refund)),
     );
     final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
     ref.listen(
-      growthMutationProvider.select(
-        (state) => state.errorSerialFor(GrowthOperation.refund),
-      ),
+      growthMutationProvider.select((state) => state.errorSerialFor(GrowthOperation.refund)),
       (previous, next) {
         if (next <= (previous ?? 0)) return;
         final error = ref.read(growthMutationProvider).errorFor(GrowthOperation.refund);
@@ -91,7 +87,8 @@ class OrderDetailScreen extends ConsumerWidget {
                             onPressed: value.sellerId.isEmpty
                                 ? null
                                 : () =>
-                                    SellerProfileRoute(seller: value.sellerId).push<void>(context),
+                                      SellerProfileRoute(seller: value.sellerId)
+                                          .push<void>(context),
                             child: Text(value.sellerName),
                           ),
                       ],
@@ -179,10 +176,7 @@ class OrderDetailScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                if (value.hasReceipt) ...[
-                  AppSpace.gapSm,
-                  OrderReceiptButton(orderId: value.id),
-                ],
+                if (value.hasReceipt) ...[AppSpace.gapSm, OrderReceiptButton(orderId: value.id)],
                 if (value.trackingNumber?.isNotEmpty == true)
                   Card(
                     child: ListTile(
@@ -259,10 +253,7 @@ class _RefundReasonDialogState extends State<RefundReasonDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(context.l10n.cancel),
-        ),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
         FilledButton(
           onPressed: () {
             if (!(formKey.currentState?.validate() ?? false)) return;

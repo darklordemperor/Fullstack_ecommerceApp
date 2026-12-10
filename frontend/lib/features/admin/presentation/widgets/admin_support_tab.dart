@@ -58,9 +58,7 @@ class AdminSupportTab extends ConsumerWidget {
               category: ticket.category,
               status: ticket.status,
               priority: ticket.priority,
-              messages: [
-                for (final message in ticket.messages) (message.authorRole, message.body),
-              ],
+              messages: [for (final message in ticket.messages) (message.authorRole, message.body)],
               busy: runningId != null,
               onReply: (text) =>
                   ref.read(adminModerationProvider.notifier).replyTicket(ticket.id, text),

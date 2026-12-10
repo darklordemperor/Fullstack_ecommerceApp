@@ -42,10 +42,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     final email = ref.watch(authProvider.select((auth) => auth.user?.email ?? ''));
     final verified = ref.watch(authProvider.select((auth) => auth.user?.emailVerified ?? false));
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(l10n.verifyEmailTitle),
-      ),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(l10n.verifyEmailTitle)),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

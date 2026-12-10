@@ -45,11 +45,7 @@ class ProductDetailRoute extends GoRouteData with $ProductDetailRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    MarketplaceRouteTelemetry.record(
-      state.uri,
-      resource: 'product',
-      id: id,
-    );
+    MarketplaceRouteTelemetry.record(state.uri, resource: 'product', id: id);
     return ProductDetailScreen(id: id);
   }
 }
@@ -62,21 +58,13 @@ class SellerProfileRoute extends GoRouteData with $SellerProfileRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    MarketplaceRouteTelemetry.record(
-      state.uri,
-      resource: 'seller',
-      id: seller,
-    );
+    MarketplaceRouteTelemetry.record(state.uri, resource: 'seller', id: seller);
     return SellerStorefrontScreen(sellerKey: seller);
   }
 }
 
 abstract final class MarketplaceRouteTelemetry {
-  static Map<String, Object>? parameters(
-    Uri uri, {
-    required String resource,
-    required String id,
-  }) {
+  static Map<String, Object>? parameters(Uri uri, {required String resource, required String id}) {
     final source = uri.queryParameters['utm_source'];
     if (source == null || source.isEmpty) return null;
     return {
@@ -87,23 +75,10 @@ abstract final class MarketplaceRouteTelemetry {
     };
   }
 
-  static void record(
-    Uri uri, {
-    required String resource,
-    required String id,
-  }) {
-    final eventParameters = parameters(
-      uri,
-      resource: resource,
-      id: id,
-    );
+  static void record(Uri uri, {required String resource, required String id}) {
+    final eventParameters = parameters(uri, resource: resource, id: id);
     if (eventParameters == null) return;
-    unawaited(
-      AnalyticsLog.event(
-        'marketplace_deep_link_open',
-        parameters: eventParameters,
-      ),
-    );
+    unawaited(AnalyticsLog.event('marketplace_deep_link_open', parameters: eventParameters));
   }
 }
 
@@ -120,9 +95,7 @@ class FollowingSellersRoute extends GoRouteData with $FollowingSellersRoute {
 /// The customer's address book, with the create/edit form as a child route.
 @TypedGoRoute<AddressBookRoute>(
   path: '/addresses',
-  routes: [
-    TypedGoRoute<AddressFormRoute>(path: 'form'),
-  ],
+  routes: [TypedGoRoute<AddressFormRoute>(path: 'form')],
 )
 class AddressBookRoute extends GoRouteData with $AddressBookRoute {
   const AddressBookRoute();
@@ -222,9 +195,7 @@ class ChangePasswordRoute extends GoRouteData with $ChangePasswordRoute {
 
 @TypedGoRoute<OrdersRoute>(
   path: '/orders',
-  routes: [
-    TypedGoRoute<OrderDetailRoute>(path: ':id'),
-  ],
+  routes: [TypedGoRoute<OrderDetailRoute>(path: ':id')],
 )
 class OrdersRoute extends GoRouteData with $OrdersRoute {
   const OrdersRoute();
@@ -295,21 +266,15 @@ const registerPath = '/register';
 /// shell (and its navigator keys) on the root navigator.
 @TypedStatefulShellRoute<MainShellRoute>(
   branches: [
-    TypedStatefulShellBranch<HomeBranch>(
-      routes: [TypedGoRoute<HomeRoute>(path: homePath)],
-    ),
+    TypedStatefulShellBranch<HomeBranch>(routes: [TypedGoRoute<HomeRoute>(path: homePath)]),
     TypedStatefulShellBranch<WishlistBranch>(
       routes: [TypedGoRoute<WishlistRoute>(path: '/wishlist')],
     ),
-    TypedStatefulShellBranch<CartBranch>(
-      routes: [TypedGoRoute<CartRoute>(path: '/cart')],
-    ),
+    TypedStatefulShellBranch<CartBranch>(routes: [TypedGoRoute<CartRoute>(path: '/cart')]),
     TypedStatefulShellBranch<NotificationsBranch>(
       routes: [TypedGoRoute<NotificationsRoute>(path: '/notifications')],
     ),
-    TypedStatefulShellBranch<AccountBranch>(
-      routes: [TypedGoRoute<ProfileRoute>(path: '/profile')],
-    ),
+    TypedStatefulShellBranch<AccountBranch>(routes: [TypedGoRoute<ProfileRoute>(path: '/profile')]),
   ],
 )
 class MainShellRoute extends StatefulShellRouteData {
@@ -324,10 +289,8 @@ class MainShellRoute extends StatefulShellRouteData {
     return MainNavigationShell(
       currentIndex: navigationShell.currentIndex,
       // Tapping the open tab again returns it to its first page.
-      onSelected: (index) => navigationShell.goBranch(
-        index,
-        initialLocation: index == navigationShell.currentIndex,
-      ),
+      onSelected: (index) =>
+          navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
       child: navigationShell,
     );
   }
@@ -516,8 +479,6 @@ class AppSplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: CircularProgressIndicator()),
-    );
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }

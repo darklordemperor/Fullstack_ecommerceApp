@@ -114,15 +114,9 @@ class AppSkeletonRow extends StatelessWidget {
                 children: [
                   AppSkeletonBox(height: 14),
                   AppSpace.gapSm,
-                  FractionallySizedBox(
-                    widthFactor: .6,
-                    child: AppSkeletonBox(height: 12),
-                  ),
+                  FractionallySizedBox(widthFactor: .6, child: AppSkeletonBox(height: 12)),
                   AppSpace.gapSm,
-                  FractionallySizedBox(
-                    widthFactor: .35,
-                    child: AppSkeletonBox(height: 16),
-                  ),
+                  FractionallySizedBox(widthFactor: .35, child: AppSkeletonBox(height: 16)),
                 ],
               ),
             ),
@@ -177,15 +171,9 @@ class AppSkeletonProductCard extends StatelessWidget {
               children: [
                 AppSkeletonBox(height: 14),
                 AppSpace.gapSm,
-                FractionallySizedBox(
-                  widthFactor: .7,
-                  child: AppSkeletonBox(height: 14),
-                ),
+                FractionallySizedBox(widthFactor: .7, child: AppSkeletonBox(height: 14)),
                 AppSpace.gapMd,
-                FractionallySizedBox(
-                  widthFactor: .45,
-                  child: AppSkeletonBox(height: 18),
-                ),
+                FractionallySizedBox(widthFactor: .45, child: AppSkeletonBox(height: 18)),
               ],
             ),
           ),
@@ -206,7 +194,10 @@ class AppSkeletonDetail extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSpace.lg),
         children: const [
-          AspectRatio(aspectRatio: 4 / 3, child: AppSkeletonBox(height: double.infinity)),
+          AspectRatio(
+            aspectRatio: 4 / 3,
+            child: AppSkeletonBox(height: double.infinity),
+          ),
           AppSpace.gapLg,
           AppSkeletonBox(height: 22),
           AppSpace.gapSm,

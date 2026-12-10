@@ -166,7 +166,9 @@ class OrderReceiptDownloader extends _$OrderReceiptDownloader {
     try {
       final result = await AsyncValue.guard(() async {
         final bytes = await ref.read(orderRepositoryProvider).receipt(orderId, language: language);
-        await ref.read(fileShareGatewayProvider).shareFile(
+        await ref
+            .read(fileShareGatewayProvider)
+            .shareFile(
               fileName: receiptFileName(orderId),
               mimeType: 'application/pdf',
               bytes: bytes,

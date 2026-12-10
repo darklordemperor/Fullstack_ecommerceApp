@@ -16,14 +16,7 @@ import 'package:material_ui/material_ui.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
-  static const categories = [
-    'All',
-    'Electronics',
-    'Fashion',
-    'Food',
-    'Sports',
-    'Beauty',
-  ];
+  static const categories = ['All', 'Electronics', 'Fashion', 'Food', 'Sports', 'Beauty'];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,10 +36,8 @@ class HomeScreen extends ConsumerWidget {
           borderRadius: BorderRadius.zero,
           child: SizedBox.expand(),
         ),
-        titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: visuals.onBrand,
-              fontWeight: FontWeight.w900,
-            ),
+        titleTextStyle: Theme.of(context).textTheme.titleLarge
+            ?.copyWith(color: visuals.onBrand, fontWeight: FontWeight.w900),
         title: Text(context.l10n.appTitle),
       ),
       // Cart, notifications and account are tabs of the main shell (see
@@ -70,17 +61,14 @@ class HomeScreen extends ConsumerWidget {
                         children: [
                           AppGradientText(
                             context.l10n.discoverProducts,
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineMedium
+                            style: Theme.of(context).textTheme.headlineMedium
                                 ?.copyWith(fontWeight: FontWeight.w900),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             context.l10n.curatedPicksFromTrustedSellers,
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                ),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                           const SizedBox(height: 16),
                           TextField(
@@ -168,21 +156,16 @@ class HomeScreen extends ConsumerWidget {
                             salePrice: items[i].flashSale?.salePrice,
                             saleDiscountPercent: items[i].flashSale?.discountPercent,
                             sellerName: items[i].sellerName,
-                            onTap: () => ProductDetailRoute(
-                              id: items[i].id,
-                            ).push<void>(context),
-                            onSellerTap: () => SellerProfileRoute(
-                              seller: items[i].sellerId,
-                            ).push<void>(context),
+                            onTap: () => ProductDetailRoute(id: items[i].id).push<void>(context),
+                            onSellerTap: () =>
+                                SellerProfileRoute(seller: items[i].sellerId).push<void>(context),
                           ),
                           childCount: items.length,
                         ),
                       ),
                     );
                   },
-                  loading: () => const SliverFillRemaining(
-                    child: AppSkeletonProductGrid(),
-                  ),
+                  loading: () => const SliverFillRemaining(child: AppSkeletonProductGrid()),
                   error: (e, _) => SliverFillRemaining(
                     child: AppErrorState(
                       message: friendlyError(e),
@@ -240,19 +223,10 @@ class CatalogToolbar extends ConsumerWidget {
                 prefixIcon: const Icon(Icons.sort_rounded),
               ),
               items: [
-                DropdownMenuItem(
-                  value: 'relevance',
-                  child: Text(context.l10n.sortMostRelevant),
-                ),
+                DropdownMenuItem(value: 'relevance', child: Text(context.l10n.sortMostRelevant)),
                 DropdownMenuItem(value: 'newest', child: Text(context.l10n.sortNewest)),
-                DropdownMenuItem(
-                  value: 'price_asc',
-                  child: Text(context.l10n.sortPriceLowToHigh),
-                ),
-                DropdownMenuItem(
-                  value: 'price_desc',
-                  child: Text(context.l10n.sortPriceHighToLow),
-                ),
+                DropdownMenuItem(value: 'price_asc', child: Text(context.l10n.sortPriceLowToHigh)),
+                DropdownMenuItem(value: 'price_desc', child: Text(context.l10n.sortPriceHighToLow)),
                 DropdownMenuItem(value: 'rating', child: Text(context.l10n.sortTopRated)),
                 DropdownMenuItem(value: 'popular', child: Text(context.l10n.sortMostPopular)),
               ],
@@ -274,18 +248,9 @@ class CatalogToolbar extends ConsumerWidget {
               ),
               items: [
                 DropdownMenuItem(value: 'all', child: Text(context.l10n.anyPrice)),
-                DropdownMenuItem(
-                  value: 'under_1000',
-                  child: Text(context.l10n.priceUnder1000),
-                ),
-                const DropdownMenuItem(
-                  value: '1000_5000',
-                  child: Text('฿1,000–5,000'),
-                ),
-                DropdownMenuItem(
-                  value: 'over_5000',
-                  child: Text(context.l10n.priceOver5000),
-                ),
+                DropdownMenuItem(value: 'under_1000', child: Text(context.l10n.priceUnder1000)),
+                const DropdownMenuItem(value: '1000_5000', child: Text('฿1,000–5,000')),
+                DropdownMenuItem(value: 'over_5000', child: Text(context.l10n.priceOver5000)),
               ],
               onChanged: (value) {
                 final prices = switch (value) {
@@ -325,8 +290,8 @@ class RecentlyViewedSection extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
                   context.l10n.recentlyViewed,
-                  style:
-                      Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w900),
                 ),
               ),
               const SizedBox(height: 10),
@@ -348,12 +313,9 @@ class RecentlyViewedSection extends ConsumerWidget {
                       salePrice: items[index].flashSale?.salePrice,
                       saleDiscountPercent: items[index].flashSale?.discountPercent,
                       sellerName: items[index].sellerName,
-                      onTap: () => ProductDetailRoute(
-                        id: items[index].id,
-                      ).push<void>(context),
-                      onSellerTap: () => SellerProfileRoute(
-                        seller: items[index].sellerId,
-                      ).push<void>(context),
+                      onTap: () => ProductDetailRoute(id: items[index].id).push<void>(context),
+                      onSellerTap: () =>
+                          SellerProfileRoute(seller: items[index].sellerId).push<void>(context),
                     ),
                   ),
                 ),
@@ -393,8 +355,9 @@ class CatalogPagination extends ConsumerWidget {
         children: [
           IconButton.filledTonal(
             tooltip: context.l10n.previousPage,
-            onPressed:
-                hasPrevious ? () => ref.read(productPageProvider.notifier).set(page - 1) : null,
+            onPressed: hasPrevious
+                ? () => ref.read(productPageProvider.notifier).set(page - 1)
+                : null,
             icon: const Icon(Icons.chevron_left_rounded),
           ),
           Expanded(

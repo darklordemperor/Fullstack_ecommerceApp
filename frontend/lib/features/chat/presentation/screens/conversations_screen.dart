@@ -31,10 +31,8 @@ class ConversationsScreen extends ConsumerWidget {
       body: ResponsiveCenter(
         child: conversations.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => AppErrorState(
-            message: friendlyError(error),
-            onRetry: () => ref.invalidate(provider),
-          ),
+          error: (error, _) =>
+              AppErrorState(message: friendlyError(error), onRetry: () => ref.invalidate(provider)),
           data: (page) {
             if (page.items.isEmpty) {
               return RefreshIndicator(

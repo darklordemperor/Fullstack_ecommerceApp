@@ -11,17 +11,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 OrderModel _order(String status, [Map<String, Object?> extra = const {}]) => OrderModel.fromJson({
-      'id': 'order-1',
-      'status': status,
-      'payment_status': status == 'pending_payment' ? 'pending' : 'paid',
-      'total_satang': 1000,
-      'created_at': '2026-12-01T01:00:00Z',
-      'items': <Object>[],
-      ...extra,
-    });
+  'id': 'order-1',
+  'status': status,
+  'payment_status': status == 'pending_payment' ? 'pending' : 'paid',
+  'total_satang': 1000,
+  'created_at': '2026-12-01T01:00:00Z',
+  'items': <Object>[],
+  ...extra,
+});
 
-List<(OrderTimelineStage, bool)> _stages(OrderModel order) =>
-    [for (final step in orderTimeline(order)) (step.stage, step.reached)];
+List<(OrderTimelineStage, bool)> _stages(OrderModel order) => [
+  for (final step in orderTimeline(order)) (step.stage, step.reached),
+];
 
 void main() {
   test('an unpaid order has only been placed', () {
@@ -72,16 +73,19 @@ void main() {
 
   testWidgets('the timeline shows tracking and copies the number', (tester) async {
     final copied = <String>[];
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform,
-        (call) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+      call,
+    ) async {
       if (call.method == 'Clipboard.setData') {
         copied.add((call.arguments as Map)['text'] as String);
       }
       return null;
     });
     addTearDown(
-      () => tester.binding.defaultBinaryMessenger
-          .setMockMethodCallHandler(SystemChannels.platform, null),
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
     );
     final order = _order('shipped', {
       'paid_at': '2026-12-01T02:00:00Z',
@@ -97,7 +101,9 @@ void main() {
         child: const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: SingleChildScrollView(child: OrderTimelineCard(orderId: 'order-1'))),
+          home: Scaffold(
+            body: SingleChildScrollView(child: OrderTimelineCard(orderId: 'order-1')),
+          ),
         ),
       ),
     );
@@ -114,16 +120,19 @@ void main() {
 
   testWidgets('the seller sees and copies the delivery details', (tester) async {
     final copied = <String>[];
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform,
-        (call) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+      call,
+    ) async {
       if (call.method == 'Clipboard.setData') {
         copied.add((call.arguments as Map)['text'] as String);
       }
       return null;
     });
     addTearDown(
-      () => tester.binding.defaultBinaryMessenger
-          .setMockMethodCallHandler(SystemChannels.platform, null),
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
     );
     await tester.pumpWidget(
       const MaterialApp(

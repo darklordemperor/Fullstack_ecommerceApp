@@ -36,9 +36,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final selectedCount = value?.selectedCount(selectedIds) ?? 0;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.myCart),
-      ),
+      appBar: AppBar(title: Text(context.l10n.myCart)),
       bottomNavigationBar: value == null
           ? null
           : CartFooter(
@@ -49,9 +47,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 setState(() {
                   selectedLineIds
                     ..clear()
-                    ..addAll(
-                      checked ? value.items.map((item) => item.lineId) : const <String>[],
-                    );
+                    ..addAll(checked ? value.items.map((item) => item.lineId) : const <String>[]);
                 });
               },
               onCheckout: selectedCount == 0
@@ -65,10 +61,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       body: ResponsiveCenter(
         child: cart.when(
           loading: () => const AppSkeletonList(rows: 4),
-          error: (e, _) => AppErrorState(
-            message: friendlyError(e),
-            onRetry: () => ref.invalidate(cartProvider),
-          ),
+          error: (e, _) =>
+              AppErrorState(message: friendlyError(e), onRetry: () => ref.invalidate(cartProvider)),
           data: (value) {
             if (value.items.isEmpty) {
               return AppEmptyState(
@@ -85,7 +79,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 return CartShopSection(
                   sellerId: group.sellerId,
                   sellerName: group.sellerName,
-                  shopSelected: group.items.isNotEmpty &&
+                  shopSelected:
+                      group.items.isNotEmpty &&
                       group.items.every((item) => selectedIds.contains(item.lineId)),
                   onShopSelected: (checked) => setState(() {
                     if (checked) {
@@ -136,7 +131,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   Future<void> _updateQuantity(CartItemModel item, int quantity) async {
     final context = this.context;
     try {
-      await ref.read(cartProvider.notifier).updateQuantity(
+      await ref
+          .read(cartProvider.notifier)
+          .updateQuantity(
             item.productId,
             quantity,
             variantId: item.variantId.isEmpty ? null : item.variantId,
@@ -150,10 +147,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final context = this.context;
     selectedLineIds.remove(item.lineId);
     try {
-      await ref.read(cartProvider.notifier).remove(
-            item.productId,
-            variantId: item.variantId.isEmpty ? null : item.variantId,
-          );
+      await ref
+          .read(cartProvider.notifier)
+          .remove(item.productId, variantId: item.variantId.isEmpty ? null : item.variantId);
     } on DioException catch (error) {
       if (context.mounted) _showActionError(context, error);
     }
@@ -199,9 +195,7 @@ class CartShopSection extends StatelessWidget {
                 Checkbox(
                   value: shopSelected,
                   onChanged: (value) => onShopSelected(value ?? false),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(5),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -223,19 +217,14 @@ class CartShopSection extends StatelessWidget {
                   child: TextButton(
                     onPressed: sellerId.isEmpty
                         ? null
-                        : () => SellerProfileRoute(
-                              seller: sellerId,
-                            ).push<void>(context),
+                        : () => SellerProfileRoute(seller: sellerId).push<void>(context),
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
                         sellerName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                        ),
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
                       ),
                     ),
                   ),
@@ -321,14 +310,8 @@ class CartItemCard extends ConsumerWidget {
                 if (variantName.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(
-                    [
-                      variantName,
-                      if (variantSku.isNotEmpty) variantSku,
-                    ].join(' • '),
-                    style: TextStyle(
-                      color: colors.onSurfaceVariant,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    [variantName, if (variantSku.isNotEmpty) variantSku].join(' • '),
+                    style: TextStyle(color: colors.onSurfaceVariant, fontWeight: FontWeight.w700),
                   ),
                 ],
                 const SizedBox(height: 8),
@@ -464,15 +447,9 @@ class CartFooter extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Checkbox(
-                value: allSelected,
-                onChanged: (value) => onSelectAll(value ?? false),
-              ),
+              Checkbox(value: allSelected, onChanged: (value) => onSelectAll(value ?? false)),
               Expanded(
-                child: Text(
-                  context.l10n.all,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
+                child: Text(context.l10n.all, style: const TextStyle(fontWeight: FontWeight.w800)),
               ),
               Flexible(
                 child: Text(
@@ -494,10 +471,7 @@ class CartFooter extends ConsumerWidget {
           FilledButton(
             key: AppWidgetKeys.cartCheckoutButton,
             onPressed: onCheckout,
-            child: Text(
-              '${context.l10n.checkout} ($selectedCount)',
-              textAlign: TextAlign.center,
-            ),
+            child: Text('${context.l10n.checkout} ($selectedCount)', textAlign: TextAlign.center),
           ),
         ],
       ),

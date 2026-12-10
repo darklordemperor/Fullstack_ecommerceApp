@@ -55,9 +55,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     return Scaffold(
       // The account tab root: no back button, the bottom bar leaves it.
-      appBar: AppBar(
-        title: Text(context.l10n.profile),
-      ),
+      appBar: AppBar(title: Text(context.l10n.profile)),
       body: ListView(
         padding: const EdgeInsets.all(AppSpace.lg),
         children: [
@@ -72,17 +70,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     radius: 48,
                     child: ClipOval(
                       child: profileImage.isEmpty
-                          ? Center(
-                              child: Text(
-                                user.initials,
-                                style: const TextStyle(fontSize: 28),
-                              ),
-                            )
-                          : AppProductImage(
-                              image: profileImage,
-                              width: 96,
-                              height: 96,
-                            ),
+                          ? Center(child: Text(user.initials, style: const TextStyle(fontSize: 28)))
+                          : AppProductImage(image: profileImage, width: 96, height: 96),
                     ),
                   ),
                 ),
@@ -188,19 +177,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               decoration: InputDecoration(labelText: context.l10n.gender),
               items: const ['Female', 'Male', 'Other']
                   .map(
-                    (value) => DropdownMenuItem(
-                      value: value,
-                      child: Text(genderLabel(context, value)),
-                    ),
+                    (value) =>
+                        DropdownMenuItem(value: value, child: Text(genderLabel(context, value))),
                   )
                   .toList(),
               onChanged: (value) => setState(() => gender = value ?? gender),
             ),
             AppSpace.gapMd,
-            ElevatedButton(
-              onPressed: saveProfile,
-              child: Text(context.l10n.saveProfile),
-            ),
+            ElevatedButton(onPressed: saveProfile, child: Text(context.l10n.saveProfile)),
           ] else ...[
             AppSpace.gapMd,
             const AccountShoppingSection(),
@@ -248,13 +232,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               child: Text(context.l10n.applyAsSeller),
             ),
           if (user.sellerStatus == 'pending')
-            Center(
-              child: Chip(
-                label: Text(
-                  context.l10n.sellerApplicationPending,
-                ),
-              ),
-            ),
+            Center(child: Chip(label: Text(context.l10n.sellerApplicationPending))),
           AppSpace.gapXl,
           OutlinedButton.icon(
             key: AppWidgetKeys.profileChangePasswordButton,
@@ -340,12 +318,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
 @visibleForTesting
 class ProfileInfoTile extends StatelessWidget {
-  const ProfileInfoTile({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
+  const ProfileInfoTile({super.key, required this.icon, required this.label, required this.value});
 
   final IconData icon;
   final String label;
@@ -353,10 +326,6 @@ class ProfileInfoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(label),
-      subtitle: Text(value),
-    );
+    return ListTile(leading: Icon(icon), title: Text(label), subtitle: Text(value));
   }
 }

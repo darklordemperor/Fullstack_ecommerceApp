@@ -41,10 +41,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(l10n.deleteAccountTitle),
-      ),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(l10n.deleteAccountTitle)),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -72,10 +69,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                     l10n.deleteAccountErased,
                     l10n.deleteAccountKept,
                     l10n.deleteAccountBlockers,
-                  ]) ...[
-                    Text('• $line'),
-                    AppSpace.gapSm,
-                  ],
+                  ]) ...[Text('• $line'), AppSpace.gapSm],
                   if (_refusal != null) ...[
                     AppSpace.gapSm,
                     Text(_refusal!, style: TextStyle(color: theme.colorScheme.error)),

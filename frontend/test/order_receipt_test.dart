@@ -179,16 +179,16 @@ class _ReceiptOrders implements OrderRepository {
 
   @override
   Future<OrderModel> detail(String id) async => OrderModel.fromJson({
-        'id': id,
-        'seller_name': 'Receipt shop',
-        'delivery_address': '1 Test Road',
-        'total_satang': 19900,
-        'status': paymentStatus == 'paid' ? 'paid' : 'pending_payment',
-        'payment_status': paymentStatus,
-        'items': [
-          {'name': 'Desk lamp', 'quantity': 1, 'price_satang': 19900},
-        ],
-      });
+    'id': id,
+    'seller_name': 'Receipt shop',
+    'delivery_address': '1 Test Road',
+    'total_satang': 19900,
+    'status': paymentStatus == 'paid' ? 'paid' : 'pending_payment',
+    'payment_status': paymentStatus,
+    'items': [
+      {'name': 'Desk lamp', 'quantity': 1, 'price_satang': 19900},
+    ],
+  });
 
   @override
   Future<CheckoutInventoryStatus> checkoutStatus(String orderId) async =>

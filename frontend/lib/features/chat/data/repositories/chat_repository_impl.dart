@@ -27,11 +27,7 @@ class ChatRepositoryImpl implements ChatRepository {
   }) async {
     final response = await _dio.post<Object?>(
       '/conversations',
-      data: {
-        'seller_id': sellerId,
-        'body': body,
-        'product_id': ?productId,
-      },
+      data: {'seller_id': sellerId, 'body': body, 'product_id': ?productId},
     );
     final data = apiPayload<Map<String, dynamic>>(response);
     return StartedChat(

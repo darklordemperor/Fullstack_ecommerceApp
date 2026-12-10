@@ -21,13 +21,7 @@ abstract interface class SellerStorefrontRepository {
 
   Future<SellerFollowStatusModel> unfollow(String sellerKey);
 
-  Future<SellerFollowStatusModel> setNotifications(
-    String sellerKey, {
-    required bool enabled,
-  });
+  Future<SellerFollowStatusModel> setNotifications(String sellerKey, {required bool enabled});
 
-  Future<FollowedSellerPageModel> followedSellers({
-    int page = 1,
-    int limit = 50,
-  });
+  Future<FollowedSellerPageModel> followedSellers({int page = 1, int limit = 50});
 }

@@ -9,13 +9,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('cart total and checkout count follow checked products only',
-      (WidgetTester tester) async {
+  testWidgets('cart total and checkout count follow checked products only', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          cartRepositoryProvider.overrideWithValue(_CartRepository()),
-        ],
+        overrides: [cartRepositoryProvider.overrideWithValue(_CartRepository())],
         child: const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -61,11 +60,7 @@ class _CartRepository implements CartRepository {
       throw UnimplementedError();
 
   @override
-  Future<CartModel> update(
-    String productId,
-    int quantity, {
-    String? variantId,
-  }) =>
+  Future<CartModel> update(String productId, int quantity, {String? variantId}) =>
       throw UnimplementedError();
 
   @override
@@ -82,8 +77,7 @@ class _CartRepository implements CartRepository {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<CheckoutResult> buyNow(
@@ -95,8 +89,7 @@ class _CartRepository implements CartRepository {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<void> confirmMockPayment(String reference) => throw UnimplementedError();

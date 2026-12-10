@@ -58,12 +58,12 @@ class CheckoutScreen extends ConsumerWidget {
             ref.invalidate(customerOrderProvider(orderId));
           }
         }
-        ref.read(appMessengerProvider).show(
+        ref
+            .read(appMessengerProvider)
+            .show(
               context,
               next.orderIds.isEmpty
-                  ? friendlyError(
-                      next.error ?? StateError('Checkout failed'),
-                    )
+                  ? friendlyError(next.error ?? StateError('Checkout failed'))
                   : context.l10n.paymentDidNotFinishButYour,
               action: next.orderIds.isEmpty
                   ? null
@@ -102,35 +102,33 @@ class CheckoutScreen extends ConsumerWidget {
     final cart = ref.watch(cartProvider);
     final selectedCartItems = checkoutCartItems(cart.value, selectedLineIds);
     final directVariant = _variantById(directProduct?.value, variantId);
-    final directIsValid = directProduct?.value == null ||
+    final directIsValid =
+        directProduct?.value == null ||
         directProduct!.value!.variants.isEmpty ||
         directVariant != null;
     final subtotal = isBuyNow
         ? (directVariant?.price ?? directProduct?.value?.price ?? 0) * (quantity ?? 1)
-        : selectedCartItems.fold<double>(
-            0,
-            (sum, item) => sum + item.subtotal,
-          );
+        : selectedCartItems.fold<double>(0, (sum, item) => sum + item.subtotal);
     final subtotalSatang = (subtotal * 100).round();
     final couponLines = isBuyNow
         ? directProduct?.value == null
-            ? const <CouponQuoteLineModel>[]
-            : [
-                CouponQuoteLineModel(
-                  productId: productId!,
-                  variantId: variantId ?? '',
-                  quantity: quantity ?? 1,
-                ),
-              ]
+              ? const <CouponQuoteLineModel>[]
+              : [
+                  CouponQuoteLineModel(
+                    productId: productId!,
+                    variantId: variantId ?? '',
+                    quantity: quantity ?? 1,
+                  ),
+                ]
         : selectedCartItems
-            .map(
-              (item) => CouponQuoteLineModel(
-                productId: item.productId,
-                variantId: item.variantId,
-                quantity: item.quantity,
-              ),
-            )
-            .toList(growable: false);
+              .map(
+                (item) => CouponQuoteLineModel(
+                  productId: item.productId,
+                  variantId: item.variantId,
+                  quantity: item.quantity,
+                ),
+              )
+              .toList(growable: false);
     final couponStack = ref.watch(couponStackProvider);
     final quote = couponStack.value?.subtotalSatang == subtotalSatang ? couponStack.value : null;
     final sellerDiscount = (quote?.sellerDiscountSatang ?? 0) / 100;
@@ -150,10 +148,7 @@ class CheckoutScreen extends ConsumerWidget {
     final total = (quote?.totalBaht ?? subtotal) + shippingBaht;
 
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(context.l10n.checkout),
-      ),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(context.l10n.checkout)),
       bottomNavigationBar: CheckoutFooter(
         total: total,
         enabled: directIsValid && !shipping.isLoading,
@@ -229,18 +224,14 @@ class CheckoutScreen extends ConsumerWidget {
                   ListTile(
                     leading: const Icon(Icons.local_shipping_outlined),
                     title: Text(context.l10n.standardDelivery),
-                    subtitle: Text(
-                      context.l10n.domesticShipping,
-                    ),
+                    subtitle: Text(context.l10n.domesticShipping),
                     trailing: Text(context.l10n.free),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.payments_outlined),
                     title: Text(context.l10n.payment),
-                    subtitle: Text(
-                      context.l10n.secureCashlessPayment,
-                    ),
+                    subtitle: Text(context.l10n.secureCashlessPayment),
                     trailing: Icon(
                       Icons.check_circle,
                       color: Theme.of(context).colorScheme.primary,
@@ -288,7 +279,9 @@ class CheckoutScreen extends ConsumerWidget {
     final address = ref.read(checkoutAddressProvider);
     final hasLegacyAddress = ref.read(authProvider).user?.address?.trim().isNotEmpty == true;
     if (book != null && address == null && !hasLegacyAddress) {
-      ref.read(appMessengerProvider).show(
+      ref
+          .read(appMessengerProvider)
+          .show(
             context,
             context.l10n.checkoutAddressRequired,
             action: SnackBarAction(
@@ -303,7 +296,9 @@ class CheckoutScreen extends ConsumerWidget {
     final selection = quote?.selection;
     if (isBuyNow) {
       unawaited(
-        ref.read(checkoutFlowProvider.notifier).buyNow(
+        ref
+            .read(checkoutFlowProvider.notifier)
+            .buyNow(
               productId!,
               quantity ?? 1,
               variantId: variantId,
@@ -314,12 +309,15 @@ class CheckoutScreen extends ConsumerWidget {
       );
     } else {
       unawaited(
-        ref.read(checkoutFlowProvider.notifier).checkout(
+        ref
+            .read(checkoutFlowProvider.notifier)
+            .checkout(
               selectedLineIds.isEmpty
                   ? const <CartLineSelection>[]
-                  : checkoutCartItems(ref.read(cartProvider).value, selectedLineIds)
-                      .map((item) => item.selection)
-                      .toList(growable: false),
+                  : checkoutCartItems(
+                      ref.read(cartProvider).value,
+                      selectedLineIds,
+                    ).map((item) => item.selection).toList(growable: false),
               sellerCouponCode: selection?.sellerCode,
               platformCouponCode: selection?.platformCode,
               addressId: address?.id,
@@ -435,8 +433,9 @@ class _CheckoutCouponSectionState extends ConsumerState<CheckoutCouponSection> {
   @override
   Widget build(BuildContext context) {
     final couponStack = ref.watch(couponStackProvider);
-    final active =
-        couponStack.value?.subtotalSatang == widget.subtotalSatang ? couponStack.value : null;
+    final active = couponStack.value?.subtotalSatang == widget.subtotalSatang
+        ? couponStack.value
+        : null;
     return CheckoutSection(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -474,9 +473,7 @@ class _CheckoutCouponSectionState extends ConsumerState<CheckoutCouponSection> {
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   friendlyError(couponStack.error!),
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.error,
-                  ),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),
             const SizedBox(height: 10),
@@ -559,15 +556,10 @@ class CheckoutSummary extends ConsumerWidget {
     return CheckoutSection(
       child: Column(
         children: [
-          ListTile(
-            title: Text(context.l10n.subtotal),
-            trailing: Text(money.format(subtotal)),
-          ),
+          ListTile(title: Text(context.l10n.subtotal), trailing: Text(money.format(subtotal))),
           if (sellerDiscount > 0)
             ListTile(
-              title: Text(
-                context.l10n.shopVoucher,
-              ),
+              title: Text(context.l10n.shopVoucher),
               trailing: Text(
                 '-${money.format(sellerDiscount)}',
                 style: TextStyle(
@@ -578,9 +570,7 @@ class CheckoutSummary extends ConsumerWidget {
             ),
           if (platformDiscount > 0)
             ListTile(
-              title: Text(
-                context.l10n.platformVoucher,
-              ),
+              title: Text(context.l10n.platformVoucher),
               trailing: Text(
                 '-${money.format(platformDiscount)}',
                 style: TextStyle(
@@ -592,13 +582,11 @@ class CheckoutSummary extends ConsumerWidget {
           ListTile(
             key: AppWidgetKeys.checkoutShippingRow,
             title: Text(context.l10n.shippingLabel),
-            trailing: Text(
-              switch (shipping) {
-                null => context.l10n.shippingCalculating,
-                0 => context.l10n.shippingFree,
-                final amount => money.format(amount),
-              },
-            ),
+            trailing: Text(switch (shipping) {
+              null => context.l10n.shippingCalculating,
+              0 => context.l10n.shippingFree,
+              final amount => money.format(amount),
+            }),
           ),
           const Divider(height: 1),
           ListTile(
@@ -639,10 +627,7 @@ class CheckoutFooter extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppTotalRow(
-            label: context.l10n.total,
-            amount: total.asCurrency(moneyLocale(ref)),
-          ),
+          AppTotalRow(label: context.l10n.total, amount: total.asCurrency(moneyLocale(ref))),
           const SizedBox(height: 12),
           FilledButton(
             key: AppWidgetKeys.checkoutPlaceOrderButton,
@@ -652,10 +637,7 @@ class CheckoutFooter extends ConsumerWidget {
                     dimension: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(
-                    context.l10n.placeOrderPay,
-                    textAlign: TextAlign.center,
-                  ),
+                : Text(context.l10n.placeOrderPay, textAlign: TextAlign.center),
           ),
         ],
       ),

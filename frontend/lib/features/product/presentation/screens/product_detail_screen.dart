@@ -53,9 +53,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final product = ref.watch(productDetailProvider(widget.id));
-    final loggedIn = ref.watch(
-      authProvider.select((state) => state.isLoggedIn),
-    );
+    final loggedIn = ref.watch(authProvider.select((state) => state.isLoggedIn));
     final wishlist = loggedIn ? ref.watch(wishlistStatusProvider(widget.id)) : null;
     final cartCount = loggedIn ? ref.watch(cartProvider.select((cart) => cart.value?.count)) : null;
     final shareState = ref.watch(marketplaceShareControllerProvider);
@@ -132,11 +130,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             tooltip: 'Share product',
             onPressed: item == null || shareState.isLoading
                 ? null
-                : () => ref.read(marketplaceShareControllerProvider.notifier).shareProduct(
-                      productId: item.id,
-                      productName: item.name,
-                      origin: shareOriginForContext(context),
-                    ),
+                : () => ref
+                      .read(marketplaceShareControllerProvider.notifier)
+                      .shareProduct(
+                        productId: item.id,
+                        productName: item.name,
+                        origin: shareOriginForContext(context),
+                      ),
             icon: shareState.isLoading
                 ? const SizedBox.square(
                     dimension: 20,
@@ -151,11 +151,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             onPressed: !loggedIn
                 ? _goToLogin
                 : wishlist?.value == null
-                    ? null
-                    : () => ref.read(growthMutationProvider.notifier).toggleWishlist(
-                          widget.id,
-                          wishlisted: wishlist!.value!,
-                        ),
+                ? null
+                : () => ref
+                      .read(growthMutationProvider.notifier)
+                      .toggleWishlist(widget.id, wishlisted: wishlist!.value!),
             icon: Icon(
               wishlist?.value == true ? Icons.favorite_rounded : Icons.favorite_border_rounded,
             ),
@@ -219,11 +218,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     if (!_isAuthenticated()) return;
     final messenger = ref.read(appMessengerProvider).of(context);
     try {
-      await ref.read(cartProvider.notifier).add(
-            widget.id,
-            quantity,
-            variantId: variant?.id,
-          );
+      await ref.read(cartProvider.notifier).add(widget.id, quantity, variantId: variant?.id);
       if (!context.mounted) return;
       unawaited(HapticFeedback.lightImpact());
       messenger.show(context.l10n.addedToCart);
@@ -236,8 +231,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   void _buyNow(ProductVariantModel? variant) {
     if (!_isAuthenticated()) return;
     unawaited(
-      CheckoutRoute(productId: widget.id, quantity: quantity, variantId: variant?.id)
-          .push<void>(context),
+      CheckoutRoute(
+        productId: widget.id,
+        quantity: quantity,
+        variantId: variant?.id,
+      ).push<void>(context),
     );
   }
 
@@ -245,13 +243,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     if (!_isAuthenticated()) return;
     final draft = await ProductReviewDialog.open(context, productId);
     if (draft == null) return;
-    await ref.read(growthMutationProvider.notifier).submitReview(
-          productId,
-          draft.rating,
-          draft.title,
-          draft.body,
-          photos: draft.photos,
-        );
+    await ref
+        .read(growthMutationProvider.notifier)
+        .submitReview(productId, draft.rating, draft.title, draft.body, photos: draft.photos);
   }
 
   Future<void> _report(ContentReportTarget target, String id) async {
@@ -381,17 +375,13 @@ class ProductDetailBody extends ConsumerWidget {
                       children: [
                         Text(
                           item.name,
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
+                          style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(fontWeight: FontWeight.w900),
                         ),
                         const SizedBox(height: 8),
                         AppGradientText(
                           money.format(displayPrice),
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
+                          style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(fontWeight: FontWeight.w900),
                         ),
                         if (sale != null) ...[
@@ -401,9 +391,9 @@ class ProductDetailBody extends ConsumerWidget {
                             child: Text(
                               money.format(regularPrice),
                               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                    decoration: TextDecoration.lineThrough,
-                                  ),
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                decoration: TextDecoration.lineThrough,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -423,9 +413,8 @@ class ProductDetailBody extends ConsumerWidget {
                             ProductMetaChip(
                               icon: Icons.storefront_outlined,
                               label: item.sellerName,
-                              onTap: () => SellerProfileRoute(seller: item.sellerId).push<void>(
-                                context,
-                              ),
+                              onTap: () =>
+                                  SellerProfileRoute(seller: item.sellerId).push<void>(context),
                             ),
                             ProductMetaChip(
                               icon: Icons.inventory_2_outlined,
@@ -461,9 +450,7 @@ class ProductDetailBody extends ConsumerWidget {
                           const SizedBox(height: 22),
                           Text(
                             context.l10n.chooseAnOption,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
+                            style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(fontWeight: FontWeight.w900),
                           ),
                           const SizedBox(height: 10),
@@ -473,9 +460,7 @@ class ProductDetailBody extends ConsumerWidget {
                             children: [
                               for (final option in item.variants)
                                 ChoiceChip(
-                                  label: Text(
-                                    '${option.name} • ${money.format(option.price)}',
-                                  ),
+                                  label: Text('${option.name} • ${money.format(option.price)}'),
                                   selected: selectedVariantId == option.id,
                                   onSelected: option.isAvailable
                                       ? (_) => onVariantSelected(option.id)
@@ -533,10 +518,7 @@ class ProductDetailBody extends ConsumerWidget {
                             ),
                           ),
                         const SizedBox(height: 18),
-                        ProductSellerCard(
-                          productId: item.id,
-                          sellerKey: item.sellerId,
-                        ),
+                        ProductSellerCard(productId: item.id, sellerKey: item.sellerId),
                         const SizedBox(height: 18),
                         AppInfoPanel(
                           padding: const EdgeInsets.all(18),
@@ -545,9 +527,7 @@ class ProductDetailBody extends ConsumerWidget {
                             children: [
                               Text(
                                 context.l10n.description,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
+                                style: Theme.of(context).textTheme.titleMedium
                                     ?.copyWith(fontWeight: FontWeight.w900),
                               ),
                               const SizedBox(height: 12),
@@ -589,11 +569,7 @@ class ProductDetailBody extends ConsumerWidget {
 /// "Notify me" for a sold-out product: guests are sent to sign in, signed-in
 /// customers start or stop waiting for it to be back in stock.
 class RestockAlertControl extends ConsumerWidget {
-  const RestockAlertControl({
-    super.key,
-    required this.productId,
-    required this.onSignInRequired,
-  });
+  const RestockAlertControl({super.key, required this.productId, required this.onSignInRequired});
 
   final String productId;
   final VoidCallback onSignInRequired;
@@ -615,35 +591,35 @@ class RestockAlertControl extends ConsumerWidget {
       growthMutationProvider.select((state) => state.isRunning(GrowthOperation.restockAlert)),
     );
     void toggle({required bool subscribed}) => unawaited(
-          ref
-              .read(growthMutationProvider.notifier)
-              .toggleRestockAlert(productId, subscribed: subscribed),
-        );
+      ref
+          .read(growthMutationProvider.notifier)
+          .toggleRestockAlert(productId, subscribed: subscribed),
+    );
     return switch (status.value) {
       true => Row(
-          children: [
-            Icon(Icons.check_circle_rounded, color: Theme.of(context).colorScheme.primary),
-            AppSpace.gapMd,
-            Expanded(
-              child: Text(
-                l10n.restockAlertSubscribed,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
+        children: [
+          Icon(Icons.check_circle_rounded, color: Theme.of(context).colorScheme.primary),
+          AppSpace.gapMd,
+          Expanded(
+            child: Text(
+              l10n.restockAlertSubscribed,
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-            TextButton(
-              key: AppWidgetKeys.productRestockCancelButton,
-              onPressed: busy ? null : () => toggle(subscribed: true),
-              child: Text(l10n.restockAlertCancel),
-            ),
-          ],
-        ),
+          ),
+          TextButton(
+            key: AppWidgetKeys.productRestockCancelButton,
+            onPressed: busy ? null : () => toggle(subscribed: true),
+            child: Text(l10n.restockAlertCancel),
+          ),
+        ],
+      ),
       final subscribed => FilledButton.tonalIcon(
-          key: AppWidgetKeys.productRestockNotifyButton,
-          // Disabled until the status is known and while a change is saving.
-          onPressed: subscribed == null || busy ? null : () => toggle(subscribed: false),
-          icon: const Icon(Icons.notifications_active_outlined),
-          label: Text(l10n.restockAlertNotifyMe),
-        ),
+        key: AppWidgetKeys.productRestockNotifyButton,
+        // Disabled until the status is known and while a change is saving.
+        onPressed: subscribed == null || busy ? null : () => toggle(subscribed: false),
+        icon: const Icon(Icons.notifications_active_outlined),
+        label: Text(l10n.restockAlertNotifyMe),
+      ),
     };
   }
 }
@@ -685,8 +661,10 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
               itemCount: images.length,
               onPageChanged: (value) => setState(() => page = value),
               itemBuilder: (_, index) {
-                final image =
-                    AppProductImage(image: images[index], semanticLabel: widget.semanticLabel);
+                final image = AppProductImage(
+                  image: images[index],
+                  semanticLabel: widget.semanticLabel,
+                );
                 // The first photo continues the product card's image.
                 return index == 0 ? Hero(tag: widget.heroTag, child: image) : image;
               },
@@ -703,16 +681,13 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
                 borderRadius: AppRadius.brPill,
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpace.md,
-                  vertical: AppSpace.xs,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.xs),
                 child: Text(
                   context.l10n.outOfStock,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.onError,
-                        fontWeight: FontWeight.w900,
-                      ),
+                    color: Theme.of(context).colorScheme.onError,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
             ),
@@ -759,17 +734,9 @@ class ProductPurchaseBar extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
-          border: Border(
-            top: BorderSide(
-              color: Theme.of(context).colorScheme.outlineVariant,
-            ),
-          ),
+          border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
           boxShadow: const [
-            BoxShadow(
-              color: Color(0x14000000),
-              blurRadius: 22,
-              offset: Offset(0, -8),
-            ),
+            BoxShadow(color: Color(0x14000000), blurRadius: 22, offset: Offset(0, -8)),
           ],
         ),
         child: Column(
@@ -812,11 +779,7 @@ class ProductPurchaseBar extends ConsumerWidget {
 }
 
 class ProductSellerCard extends ConsumerWidget {
-  const ProductSellerCard({
-    super.key,
-    required this.productId,
-    required this.sellerKey,
-  });
+  const ProductSellerCard({super.key, required this.productId, required this.sellerKey});
 
   final String productId;
   final String sellerKey;
@@ -826,20 +789,15 @@ class ProductSellerCard extends ConsumerWidget {
     final provider = productSellerSummaryProvider(sellerKey);
     final summary = ref.watch(provider);
     final data = summary.value;
-    final loggedIn = ref.watch(
-      authProvider.select((state) => state.isLoggedIn),
-    );
+    final loggedIn = ref.watch(authProvider.select((state) => state.isLoggedIn));
     final currentUserId = ref.watch(authProvider.select((state) => state.user?.id));
 
-    ref.listen(
-      provider.select((value) => value.value?.actionErrorSerial ?? 0),
-      (previous, next) {
-        if (next <= (previous ?? 0)) return;
-        final error = ref.read(provider).value?.actionError;
-        if (error == null) return;
-        ref.read(appMessengerProvider).show(context, friendlyError(error));
-      },
-    );
+    ref.listen(provider.select((value) => value.value?.actionErrorSerial ?? 0), (previous, next) {
+      if (next <= (previous ?? 0)) return;
+      final error = ref.read(provider).value?.actionError;
+      if (error == null) return;
+      ref.read(appMessengerProvider).show(context, friendlyError(error));
+    });
 
     if (summary.hasError && data == null) {
       return AppInfoPanel(
@@ -880,10 +838,7 @@ class ProductSellerCard extends ConsumerWidget {
         padding: EdgeInsets.all(18),
         child: Row(
           children: [
-            SizedBox.square(
-              dimension: 22,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+            SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2)),
             SizedBox(width: 14),
             Expanded(child: Text('Loading seller profile...')),
           ],
@@ -917,9 +872,9 @@ class ProductSellerCard extends ConsumerWidget {
                               ? 'S'
                               : profile.shopName.characters.first.toUpperCase(),
                           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                color: colors.onPrimaryContainer,
-                                fontWeight: FontWeight.w900,
-                              ),
+                            color: colors.onPrimaryContainer,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
                       )
                     : AppProductImage(
@@ -939,19 +894,13 @@ class ProductSellerCard extends ConsumerWidget {
                             profile.shopName,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
+                            style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(fontWeight: FontWeight.w900),
                           ),
                         ),
                         if (profile.verified) ...[
                           const SizedBox(width: 6),
-                          Icon(
-                            Icons.verified_rounded,
-                            color: colors.primary,
-                            size: 20,
-                          ),
+                          Icon(Icons.verified_rounded, color: colors.primary, size: 20),
                         ],
                       ],
                     ),
@@ -961,19 +910,16 @@ class ProductSellerCard extends ConsumerWidget {
                         profile.location,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: colors.onSurfaceVariant),
                       ),
                     ],
                     const SizedBox(height: 6),
                     Text(
                       '${NumberFormat.compact().format(profile.followerCount)} followers  •  '
                       '${NumberFormat.compact().format(profile.productCount)} products',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: colors.onSurfaceVariant, fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),
@@ -982,20 +928,13 @@ class ProductSellerCard extends ConsumerWidget {
           ),
           if (profile.description.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Text(
-              profile.description,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
+            Text(profile.description, maxLines: 2, overflow: TextOverflow.ellipsis),
           ],
           if (data.followStatus?.rewardCouponCode.isNotEmpty == true) ...[
             const SizedBox(height: 10),
             Text(
               'Follower reward: ${data.followStatus!.rewardCouponCode}',
-              style: TextStyle(
-                color: colors.primary,
-                fontWeight: FontWeight.w900,
-              ),
+              style: TextStyle(color: colors.primary, fontWeight: FontWeight.w900),
             ),
           ],
           const SizedBox(height: 16),
@@ -1017,9 +956,7 @@ class ProductSellerCard extends ConsumerWidget {
                           dimension: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : Icon(
-                          following ? Icons.check_rounded : Icons.add_rounded,
-                        ),
+                      : Icon(following ? Icons.check_rounded : Icons.add_rounded),
                   label: Text(following ? 'Following' : 'Follow'),
                 ),
               ),
@@ -1069,9 +1006,7 @@ class ProductReviewsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final reviews = ref.watch(reviewsProvider(productId));
-    final loggedIn = ref.watch(
-      authProvider.select((state) => state.isLoggedIn),
-    );
+    final loggedIn = ref.watch(authProvider.select((state) => state.isLoggedIn));
     final eligibility = loggedIn ? ref.watch(reviewEligibilityProvider(productId)) : null;
     final access = reviewAccessOf(
       loggedIn: loggedIn,
@@ -1100,9 +1035,8 @@ class ProductReviewsSection extends ConsumerWidget {
           const SizedBox(height: 8),
           Text(
             reviewAccessMessage(context.l10n, access),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 12),
           reviews.when(
@@ -1144,9 +1078,9 @@ class ProductReviewsSection extends ConsumerWidget {
   VoidCallback? _reviewAction(BuildContext context, WidgetRef ref, ReviewAccess access) {
     return switch (access) {
       ReviewAccess.signedOut => () {
-          final next = ProductDetailRoute(id: productId).location;
-          LoginRoute(next: next).go(context);
-        },
+        final next = ProductDetailRoute(id: productId).location;
+        LoginRoute(next: next).go(context);
+      },
       ReviewAccess.checking || ReviewAccess.locked => null,
       ReviewAccess.failed => () => ref.invalidate(reviewEligibilityProvider(productId)),
       ReviewAccess.eligible => onWriteReview,
@@ -1170,27 +1104,27 @@ ReviewAccess reviewAccessOf({
 }
 
 IconData reviewAccessIcon(ReviewAccess access) => switch (access) {
-      ReviewAccess.signedOut => Icons.login_rounded,
-      ReviewAccess.failed => Icons.refresh_rounded,
-      ReviewAccess.checking || ReviewAccess.locked => Icons.lock_outline_rounded,
-      ReviewAccess.eligible => Icons.rate_review_outlined,
-    };
+  ReviewAccess.signedOut => Icons.login_rounded,
+  ReviewAccess.failed => Icons.refresh_rounded,
+  ReviewAccess.checking || ReviewAccess.locked => Icons.lock_outline_rounded,
+  ReviewAccess.eligible => Icons.rate_review_outlined,
+};
 
 String reviewAccessLabel(AppLocalizations l10n, ReviewAccess access) => switch (access) {
-      ReviewAccess.signedOut => l10n.reviewSignInToReview,
-      ReviewAccess.checking => l10n.reviewCheckingPurchase,
-      ReviewAccess.failed => l10n.reviewCheckAgain,
-      ReviewAccess.locked => l10n.reviewDeliveredOrdersOnly,
-      ReviewAccess.eligible => l10n.reviewWriteReview,
-    };
+  ReviewAccess.signedOut => l10n.reviewSignInToReview,
+  ReviewAccess.checking => l10n.reviewCheckingPurchase,
+  ReviewAccess.failed => l10n.reviewCheckAgain,
+  ReviewAccess.locked => l10n.reviewDeliveredOrdersOnly,
+  ReviewAccess.eligible => l10n.reviewWriteReview,
+};
 
 String reviewAccessMessage(AppLocalizations l10n, ReviewAccess access) => switch (access) {
-      ReviewAccess.signedOut => l10n.reviewAccessSignedOut,
-      ReviewAccess.checking => l10n.reviewAccessChecking,
-      ReviewAccess.failed => l10n.reviewAccessFailed,
-      ReviewAccess.eligible => l10n.reviewAccessEligible,
-      ReviewAccess.locked => l10n.reviewAccessLocked,
-    };
+  ReviewAccess.signedOut => l10n.reviewAccessSignedOut,
+  ReviewAccess.checking => l10n.reviewAccessChecking,
+  ReviewAccess.failed => l10n.reviewAccessFailed,
+  ReviewAccess.eligible => l10n.reviewAccessEligible,
+  ReviewAccess.locked => l10n.reviewAccessLocked,
+};
 
 @visibleForTesting
 class ProductReviewTile extends StatelessWidget {
@@ -1229,10 +1163,7 @@ class ProductReviewTile extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  customerName,
-                  style: const TextStyle(fontWeight: FontWeight.w900),
-                ),
+                child: Text(customerName, style: const TextStyle(fontWeight: FontWeight.w900)),
               ),
               if (verifiedPurchase)
                 Chip(
@@ -1255,15 +1186,9 @@ class ProductReviewTile extends StatelessWidget {
           ),
           if (title.isNotEmpty) ...[
             const SizedBox(height: 5),
-            Text(
-              title,
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
           ],
-          if (body.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(body),
-          ],
+          if (body.isNotEmpty) ...[const SizedBox(height: 4), Text(body)],
           if (thumbnailUrls.isNotEmpty) ...[
             const SizedBox(height: 10),
             ReviewPhotoStrip(photoUrls: photoUrls, thumbnailUrls: thumbnailUrls),
@@ -1312,11 +1237,7 @@ class ProductMetaChip extends StatelessWidget {
               label,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: foreground,
-                fontWeight: FontWeight.w800,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: foreground, fontWeight: FontWeight.w800, fontSize: 12),
             ),
           ),
         ],
@@ -1327,11 +1248,7 @@ class ProductMetaChip extends StatelessWidget {
       button: true,
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(999),
-          child: chip,
-        ),
+        child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(999), child: chip),
       ),
     );
   }

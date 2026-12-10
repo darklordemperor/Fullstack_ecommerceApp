@@ -40,8 +40,10 @@ void main() {
       await tester.pump();
       expect(repository.resetRequests, ['ada@example.com']);
       expect(
-        find.text('If an account uses ada@example.com, a code is on its way. '
-            'It expires in 10 minutes.'),
+        find.text(
+          'If an account uses ada@example.com, a code is on its way. '
+          'It expires in 10 minutes.',
+        ),
         findsOneWidget,
       );
       expect(find.text('Resend in 60s'), findsOneWidget, reason: 'resend waits for the cooldown');
@@ -180,15 +182,15 @@ void main() {
 }
 
 UserModel _user({required bool verified}) => UserModel(
-      id: 'u1',
-      name: 'Ada',
-      lastname: 'Lovelace',
-      age: 30,
-      gender: 'Other',
-      email: 'ada@example.com',
-      role: const ['customer'],
-      emailVerified: verified,
-    );
+  id: 'u1',
+  name: 'Ada',
+  lastname: 'Lovelace',
+  age: 30,
+  gender: 'Other',
+  email: 'ada@example.com',
+  role: const ['customer'],
+  emailVerified: verified,
+);
 
 Future<void> _pump(
   WidgetTester tester,
@@ -352,8 +354,7 @@ class _AccountRepository implements AuthRepository {
   Future<({String token, String refreshToken, UserModel user})> changePassword(
     String currentPassword,
     String newPassword,
-  ) =>
-      throw UnimplementedError();
+  ) => throw UnimplementedError();
 
   @override
   Future<void> deleteAccount(String password) => throw UnimplementedError();

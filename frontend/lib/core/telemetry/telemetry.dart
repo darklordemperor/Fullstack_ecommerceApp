@@ -45,22 +45,12 @@ abstract final class Crash {
       );
     };
     PlatformDispatcher.instance.onError = (exception, stack) {
-      unawaited(
-        error(
-          exception,
-          stack,
-          fatal: true,
-          reason: 'platform_dispatcher',
-        ),
-      );
+      unawaited(error(exception, stack, fatal: true, reason: 'platform_dispatcher'));
       return true;
     };
 
     unawaited(
-      AnalyticsLog.event(
-        'app_started',
-        parameters: {'environment': EnvConfig.current.name},
-      ),
+      AnalyticsLog.event('app_started', parameters: {'environment': EnvConfig.current.name}),
     );
   }
 
@@ -99,16 +89,10 @@ abstract final class Crash {
 }
 
 abstract final class AnalyticsLog {
-  static Future<void> event(
-    String name, {
-    Map<String, Object>? parameters,
-  }) async {
+  static Future<void> event(String name, {Map<String, Object>? parameters}) async {
     if (!Crash._firebaseReady) return;
     try {
-      await FirebaseAnalytics.instance.logEvent(
-        name: name,
-        parameters: parameters,
-      );
+      await FirebaseAnalytics.instance.logEvent(name: name, parameters: parameters);
     } catch (error, stack) {
       await Crash.error(
         error,
@@ -183,10 +167,7 @@ final class TelemetryNavigatorObserver extends NavigatorObserver {
   }
 
   @override
-  void didReplace({
-    Route<Object?>? newRoute,
-    Route<Object?>? oldRoute,
-  }) {
+  void didReplace({Route<Object?>? newRoute, Route<Object?>? oldRoute}) {
     super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
     _record(newRoute);
   }

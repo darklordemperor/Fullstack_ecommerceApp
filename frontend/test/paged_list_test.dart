@@ -22,9 +22,9 @@ import 'helpers/responsive_fixtures.dart';
 void main() {
   group('apiPagedList', () {
     Response<Object?> response(Map<String, Object?> body) => Response<Object?>(
-          requestOptions: RequestOptions(path: '/orders'),
-          data: body,
-        );
+      requestOptions: RequestOptions(path: '/orders'),
+      data: body,
+    );
 
     test('reads items and meta', () {
       final page = apiPagedList(

@@ -68,7 +68,8 @@ void main() {
           onRequest: (options, handler) {
             sent = options;
             handler.resolve(
-                Response(requestOptions: options, statusCode: 201, data: <String, Object?>{}),);
+              Response(requestOptions: options, statusCode: 201, data: <String, Object?>{}),
+            );
           },
         ),
       );
@@ -160,8 +161,9 @@ void main() {
     expect(result?.note, 'Copied from another shop');
   });
 
-  testWidgets('questions and reviews show a report button only when reporting is offered',
-      (tester) async {
+  testWidgets('questions and reviews show a report button only when reporting is offered', (
+    tester,
+  ) async {
     final reported = <String>[];
     final question = ProductQuestionModel.fromJson({
       'id': 'q1',
@@ -246,7 +248,7 @@ void main() {
     expect(en, (
       'A photo was removed from your review',
       'Removed for: Personal information. Tap to open the product.',
-    ),);
+    ));
     final th = notificationText(lookupAppLocalizations(const Locale('th')), removed);
     expect(th.$1, 'รูปในรีวิวของคุณถูกลบ');
     expect(th.$2, contains('ข้อมูลส่วนตัว'));
@@ -260,9 +262,6 @@ void main() {
       readAt: null,
       createdAt: null,
     );
-    expect(
-      notificationText(lookupAppLocalizations(const Locale('th')), other),
-      ('Paid', 'Thanks'),
-    );
+    expect(notificationText(lookupAppLocalizations(const Locale('th')), other), ('Paid', 'Thanks'));
   });
 }

@@ -74,21 +74,15 @@ class ProductQuestionMutation extends _$ProductQuestionMutation {
     return const ProductQuestionMutationState();
   }
 
-  Future<void> ask(String productId, String question) => _run(
-        () async {
-          await ref.read(productQuestionRepositoryProvider).ask(productId, question);
-          ref.invalidate(productQuestionsProvider(productId));
-        },
-        asked: true,
-      );
+  Future<void> ask(String productId, String question) => _run(() async {
+    await ref.read(productQuestionRepositoryProvider).ask(productId, question);
+    ref.invalidate(productQuestionsProvider(productId));
+  }, asked: true);
 
-  Future<void> answer(String questionId, String answer) => _run(
-        () async {
-          await ref.read(productQuestionRepositoryProvider).answer(questionId, answer);
-          ref.invalidate(sellerQuestionsProvider);
-        },
-        asked: false,
-      );
+  Future<void> answer(String questionId, String answer) => _run(() async {
+    await ref.read(productQuestionRepositoryProvider).answer(questionId, answer);
+    ref.invalidate(sellerQuestionsProvider);
+  }, asked: false);
 
   Future<void> _run(Future<void> Function() action, {required bool asked}) async {
     if (state.running) return;

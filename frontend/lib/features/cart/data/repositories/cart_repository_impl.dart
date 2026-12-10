@@ -17,11 +17,7 @@ class CartRepositoryImpl implements CartRepository {
   }
 
   @override
-  Future<CartModel> add(
-    String productId,
-    int quantity, {
-    String? variantId,
-  }) async {
+  Future<CartModel> add(String productId, int quantity, {String? variantId}) async {
     final response = await _dio.post<Object?>(
       '/cart/add',
       data: {
@@ -34,11 +30,7 @@ class CartRepositoryImpl implements CartRepository {
   }
 
   @override
-  Future<CartModel> update(
-    String productId,
-    int quantity, {
-    String? variantId,
-  }) async {
+  Future<CartModel> update(String productId, int quantity, {String? variantId}) async {
     final response = await _dio.put<Object?>(
       '/cart/update',
       data: {
@@ -54,9 +46,7 @@ class CartRepositoryImpl implements CartRepository {
   Future<CartModel> remove(String productId, {String? variantId}) async {
     final response = await _dio.delete<Object?>(
       '/cart/remove/$productId',
-      queryParameters: {
-        if (variantId != null && variantId.isNotEmpty) 'variant_id': variantId,
-      },
+      queryParameters: {if (variantId != null && variantId.isNotEmpty) 'variant_id': variantId},
     );
     return CartModel.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
@@ -123,9 +113,6 @@ class CartRepositoryImpl implements CartRepository {
 
   @override
   Future<void> confirmMockPayment(String reference) async {
-    await _dio.post<Object?>(
-      '/payments/mock/confirm',
-      data: {'reference': reference},
-    );
+    await _dio.post<Object?>('/payments/mock/confirm', data: {'reference': reference});
   }
 }

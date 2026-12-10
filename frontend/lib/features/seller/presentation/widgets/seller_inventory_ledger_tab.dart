@@ -74,8 +74,8 @@ class InventoryMovementCard extends StatelessWidget {
             delta > 0
                 ? Icons.add_rounded
                 : delta < 0
-                    ? Icons.remove_rounded
-                    : Icons.check_rounded,
+                ? Icons.remove_rounded
+                : Icons.check_rounded,
           ),
         ),
         title: Text(productName),
@@ -83,9 +83,9 @@ class InventoryMovementCard extends StatelessWidget {
           [
             l10n.inventoryMovementType(type),
             if (localTime != null)
-              DateFormat.yMMMd(
-                Localizations.localeOf(context).toLanguageTag(),
-              ).add_jm().format(localTime),
+              DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag())
+                  .add_jm()
+                  .format(localTime),
           ].join(' • '),
         ),
         trailing: Semantics(
@@ -93,13 +93,13 @@ class InventoryMovementCard extends StatelessWidget {
           child: Text(
             deltaText,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  color: delta > 0
-                      ? Colors.green
-                      : delta < 0
-                          ? Theme.of(context).colorScheme.error
-                          : Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+              fontWeight: FontWeight.w900,
+              color: delta > 0
+                  ? Colors.green
+                  : delta < 0
+                  ? Theme.of(context).colorScheme.error
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ),

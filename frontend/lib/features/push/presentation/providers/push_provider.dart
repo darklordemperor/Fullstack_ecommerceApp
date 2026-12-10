@@ -38,13 +38,12 @@ class PushPreferencesSaveState {
     int? errorSerial,
     Object? lastError,
     bool clearError = false,
-  }) =>
-      PushPreferencesSaveState(
-        saving: saving ?? this.saving,
-        savedSerial: savedSerial ?? this.savedSerial,
-        errorSerial: errorSerial ?? this.errorSerial,
-        lastError: clearError ? null : (lastError ?? this.lastError),
-      );
+  }) => PushPreferencesSaveState(
+    saving: saving ?? this.saving,
+    savedSerial: savedSerial ?? this.savedSerial,
+    errorSerial: errorSerial ?? this.errorSerial,
+    lastError: clearError ? null : (lastError ?? this.lastError),
+  );
 }
 
 /// The signed-in user's per-category push notification switches.
@@ -81,11 +80,7 @@ class PushPreferencesSaver extends _$PushPreferencesSaver {
       state = state.copyWith(saving: false, savedSerial: state.savedSerial + 1);
     } on Exception catch (error) {
       if (!ref.mounted) return;
-      state = state.copyWith(
-        saving: false,
-        errorSerial: state.errorSerial + 1,
-        lastError: error,
-      );
+      state = state.copyWith(saving: false, errorSerial: state.errorSerial + 1, lastError: error);
     }
   }
 }
@@ -115,14 +110,13 @@ class PushLifecycleState {
     PushMessage? lastForegroundMessage,
     int? targetSerial,
     PushTarget? pendingTarget,
-  }) =>
-      PushLifecycleState(
-        registeredToken: clearRegisteredToken ? null : (registeredToken ?? this.registeredToken),
-        foregroundSerial: foregroundSerial ?? this.foregroundSerial,
-        lastForegroundMessage: lastForegroundMessage ?? this.lastForegroundMessage,
-        targetSerial: targetSerial ?? this.targetSerial,
-        pendingTarget: pendingTarget ?? this.pendingTarget,
-      );
+  }) => PushLifecycleState(
+    registeredToken: clearRegisteredToken ? null : (registeredToken ?? this.registeredToken),
+    foregroundSerial: foregroundSerial ?? this.foregroundSerial,
+    lastForegroundMessage: lastForegroundMessage ?? this.lastForegroundMessage,
+    targetSerial: targetSerial ?? this.targetSerial,
+    pendingTarget: pendingTarget ?? this.pendingTarget,
+  );
 }
 
 /// Coordinates FCM permission, device-token registration/refresh/removal, and
@@ -203,10 +197,7 @@ class PushLifecycle extends _$PushLifecycle {
 
   void _emitTarget(PushTarget target) {
     if (!ref.mounted) return;
-    state = state.copyWith(
-      targetSerial: state.targetSerial + 1,
-      pendingTarget: target,
-    );
+    state = state.copyWith(targetSerial: state.targetSerial + 1, pendingTarget: target);
   }
 
   /// Removes this device's push token from the API and invalidates it locally.

@@ -26,42 +26,44 @@ void main() {
     expect(listPageQuery(1, search: ' teapot ')['search'], 'teapot');
   });
 
-  test('the admin lists ask the server for the search, from page 1, and keep it for load more',
-      () async {
-    final repository = _RecordingAdminRepository();
-    final container = ProviderContainer(
-      overrides: [adminRepositoryProvider.overrideWithValue(repository)],
-    );
-    addTearDown(container.dispose);
-    container
-      ..listen(adminUsersProvider, (previous, next) {})
-      ..listen(adminProductsProvider, (previous, next) {})
-      ..listen(adminOrdersProvider, (previous, next) {});
+  test(
+    'the admin lists ask the server for the search, from page 1, and keep it for load more',
+    () async {
+      final repository = _RecordingAdminRepository();
+      final container = ProviderContainer(
+        overrides: [adminRepositoryProvider.overrideWithValue(repository)],
+      );
+      addTearDown(container.dispose);
+      container
+        ..listen(adminUsersProvider, (previous, next) {})
+        ..listen(adminProductsProvider, (previous, next) {})
+        ..listen(adminOrdersProvider, (previous, next) {});
 
-    await container.read(adminUsersProvider.future);
-    await container.read(adminProductsProvider.future);
-    await container.read(adminOrdersProvider.future);
-    expect(repository.calls, unorderedEquals(['users:1:', 'products:1:', 'orders:1:']));
+      await container.read(adminUsersProvider.future);
+      await container.read(adminProductsProvider.future);
+      await container.read(adminOrdersProvider.future);
+      expect(repository.calls, unorderedEquals(['users:1:', 'products:1:', 'orders:1:']));
 
-    repository.calls.clear();
-    container.read(adminSearchProvider.notifier).apply('  teapot  ');
-    await container.read(adminUsersProvider.future);
-    await container.read(adminProductsProvider.future);
-    await container.read(adminOrdersProvider.future);
-    expect(
-      repository.calls,
-      unorderedEquals(['users:1:teapot', 'products:1:teapot', 'orders:1:teapot']),
-    );
+      repository.calls.clear();
+      container.read(adminSearchProvider.notifier).apply('  teapot  ');
+      await container.read(adminUsersProvider.future);
+      await container.read(adminProductsProvider.future);
+      await container.read(adminOrdersProvider.future);
+      expect(
+        repository.calls,
+        unorderedEquals(['users:1:teapot', 'products:1:teapot', 'orders:1:teapot']),
+      );
 
-    repository.calls.clear();
-    await container.read(adminProductsProvider.notifier).loadMore();
-    expect(repository.calls, ['products:2:teapot']);
+      repository.calls.clear();
+      await container.read(adminProductsProvider.notifier).loadMore();
+      expect(repository.calls, ['products:2:teapot']);
 
-    repository.calls.clear();
-    container.read(adminSearchProvider.notifier).apply('teapot ');
-    await container.read(adminUsersProvider.future);
-    expect(repository.calls, isEmpty, reason: 'an unchanged search must not reload');
-  });
+      repository.calls.clear();
+      container.read(adminSearchProvider.notifier).apply('teapot ');
+      await container.read(adminUsersProvider.future);
+      expect(repository.calls, isEmpty, reason: 'an unchanged search must not reload');
+    },
+  );
 
   test('the users request sends status only when it narrows the list', () async {
     final queries = <Map<String, dynamic>>[];
@@ -131,8 +133,9 @@ void main() {
     expect(tester.widget<ChoiceChip>(banned).selected, isTrue);
   });
 
-  testWidgets('typing searches on the server after a pause, and clearing lists all',
-      (tester) async {
+  testWidgets('typing searches on the server after a pause, and clearing lists all', (
+    tester,
+  ) async {
     final repository = _RecordingAdminRepository();
     await tester.pumpWidget(
       ProviderScope(
@@ -185,19 +188,16 @@ class _RecordingAdminRepository with EmptyAdminModeration implements AdminReposi
   }) async {
     calls.add('users:$page:$search');
     statuses.add(status);
-    return PagedList(
-      [
-        if (search.isNotEmpty)
-          UserModel.fromJson(const {
-            'id': 'user-1',
-            'name': 'Matched',
-            'lastname': 'user',
-            'email': 'matched@example.com',
-            'role': ['customer'],
-          }),
-      ],
-      hasMore: true,
-    );
+    return PagedList([
+      if (search.isNotEmpty)
+        UserModel.fromJson(const {
+          'id': 'user-1',
+          'name': 'Matched',
+          'lastname': 'user',
+          'email': 'matched@example.com',
+          'role': ['customer'],
+        }),
+    ], hasMore: true);
   }
 
   @override

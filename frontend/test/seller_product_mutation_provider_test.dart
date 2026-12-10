@@ -6,6 +6,7 @@ import 'package:ecommerce_frontend/features/seller/presentation/providers/seller
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'helpers/paged_fakes.dart';
 
 void main() {
@@ -15,9 +16,7 @@ void main() {
       overrides: [
         productRepositoryProvider.overrideWithValue(repository),
         sellerStatsProvider.overrideWith((ref) async => const {}),
-        sellerAnalyticsProvider.overrideWith(
-          (ref) async => _emptyAnalytics,
-        ),
+        sellerAnalyticsProvider.overrideWith((ref) async => _emptyAnalytics),
         sellerProductsProvider.overrideWith(() => FixedSellerProducts(const [])),
       ],
     );
@@ -29,14 +28,12 @@ void main() {
     );
     addTearDown(subscription.close);
 
-    final createSucceeded = await container.read(sellerProductMutationProvider.notifier).save(
-      productId: null,
-      body: const {'name': 'New product'},
-    );
-    final updateSucceeded = await container.read(sellerProductMutationProvider.notifier).save(
-      productId: 'product-1',
-      body: const {'name': 'Updated product'},
-    );
+    final createSucceeded = await container
+        .read(sellerProductMutationProvider.notifier)
+        .save(productId: null, body: const {'name': 'New product'});
+    final updateSucceeded = await container
+        .read(sellerProductMutationProvider.notifier)
+        .save(productId: 'product-1', body: const {'name': 'Updated product'});
 
     expect(createSucceeded, isTrue);
     expect(updateSucceeded, isTrue);
@@ -52,9 +49,7 @@ void main() {
       overrides: [
         productRepositoryProvider.overrideWithValue(repository),
         sellerStatsProvider.overrideWith((ref) async => const {}),
-        sellerAnalyticsProvider.overrideWith(
-          (ref) async => _emptyAnalytics,
-        ),
+        sellerAnalyticsProvider.overrideWith((ref) async => _emptyAnalytics),
         sellerProductsProvider.overrideWith(() => FixedSellerProducts(const [])),
       ],
     );
@@ -66,8 +61,9 @@ void main() {
     );
     addTearDown(subscription.close);
 
-    final succeeded =
-        await container.read(sellerProductMutationProvider.notifier).delete('product-1');
+    final succeeded = await container
+        .read(sellerProductMutationProvider.notifier)
+        .delete('product-1');
 
     final state = container.read(sellerProductMutationProvider);
     expect(succeeded, isFalse);
@@ -134,17 +130,11 @@ class _FakeProductRepository implements ProductRepository {
     int? page,
     int? limit,
   }) async {
-    return const ProductPageModel(
-      items: [product],
-      meta: PageMetaModel.empty,
-    );
+    return const ProductPageModel(items: [product], meta: PageMetaModel.empty);
   }
 
   @override
-  Future<ProductModel> update(
-    String id,
-    Map<String, dynamic> body,
-  ) async {
+  Future<ProductModel> update(String id, Map<String, dynamic> body) async {
     updatedId = id;
     updatedName = body['name'] as String?;
     return product;

@@ -23,23 +23,23 @@ class PushPreferencesCard extends ConsumerWidget {
     final saving = ref.watch(pushPreferencesSaverProvider.select((state) => state.saving));
 
     ref
-      ..listen<int>(
-        pushPreferencesSaverProvider.select((state) => state.savedSerial),
-        (previous, next) {
-          if (next <= (previous ?? 0)) return;
-          ref.read(appMessengerProvider).show(context, l10n.pushSettingsSaved);
-        },
-      )
-      ..listen<int>(
-        pushPreferencesSaverProvider.select((state) => state.errorSerial),
-        (previous, next) {
-          if (next <= (previous ?? 0)) return;
-          final error = ref.read(pushPreferencesSaverProvider).lastError;
-          ref
-              .read(appMessengerProvider)
-              .show(context, friendlyError(error ?? StateError('Save failed')));
-        },
-      );
+      ..listen<int>(pushPreferencesSaverProvider.select((state) => state.savedSerial), (
+        previous,
+        next,
+      ) {
+        if (next <= (previous ?? 0)) return;
+        ref.read(appMessengerProvider).show(context, l10n.pushSettingsSaved);
+      })
+      ..listen<int>(pushPreferencesSaverProvider.select((state) => state.errorSerial), (
+        previous,
+        next,
+      ) {
+        if (next <= (previous ?? 0)) return;
+        final error = ref.read(pushPreferencesSaverProvider).lastError;
+        ref
+            .read(appMessengerProvider)
+            .show(context, friendlyError(error ?? StateError('Save failed')));
+      });
 
     void toggle(PushCategory category, {required bool enabled}) {
       unawaited(
@@ -58,79 +58,77 @@ class PushPreferencesCard extends ConsumerWidget {
           AppSpace.gapSm,
           switch (prefsAsync) {
             AsyncData(:final value) => Material(
-                type: MaterialType.transparency,
-                child: Column(
-                  children: [
-                    SwitchListTile(
-                      key: AppWidgetKeys.pushPrefOrdersSwitch,
-                      contentPadding: EdgeInsets.zero,
-                      value: value.orders,
-                      onChanged: saving
-                          ? null
-                          : (enabled) => toggle(PushCategory.orders, enabled: enabled),
-                      title: Text(l10n.pushCategoryOrdersTitle),
-                      subtitle: Text(l10n.pushCategoryOrdersBody),
-                    ),
-                    SwitchListTile(
-                      key: AppWidgetKeys.pushPrefStockAlertsSwitch,
-                      contentPadding: EdgeInsets.zero,
-                      value: value.stockAlerts,
-                      onChanged: saving
-                          ? null
-                          : (enabled) => toggle(PushCategory.stockAlerts, enabled: enabled),
-                      title: Text(l10n.pushCategoryStockAlertsTitle),
-                      subtitle: Text(l10n.pushCategoryStockAlertsBody),
-                    ),
-                    SwitchListTile(
-                      key: AppWidgetKeys.pushPrefQuestionsSwitch,
-                      contentPadding: EdgeInsets.zero,
-                      value: value.questions,
-                      onChanged: saving
-                          ? null
-                          : (enabled) => toggle(PushCategory.questions, enabled: enabled),
-                      title: Text(l10n.pushCategoryQuestionsTitle),
-                      subtitle: Text(l10n.pushCategoryQuestionsBody),
-                    ),
-                    SwitchListTile(
-                      key: AppWidgetKeys.pushPrefShopsSwitch,
-                      contentPadding: EdgeInsets.zero,
-                      value: value.shops,
-                      onChanged:
-                          saving ? null : (enabled) => toggle(PushCategory.shops, enabled: enabled),
-                      title: Text(l10n.pushCategoryShopsTitle),
-                      subtitle: Text(l10n.pushCategoryShopsBody),
-                    ),
-                    SwitchListTile(
-                      key: AppWidgetKeys.pushPrefWishlistDealsSwitch,
-                      contentPadding: EdgeInsets.zero,
-                      value: value.wishlistDeals,
-                      onChanged: saving
-                          ? null
-                          : (enabled) => toggle(PushCategory.wishlistDeals, enabled: enabled),
-                      title: Text(l10n.pushCategoryWishlistDealsTitle),
-                      subtitle: Text(l10n.pushCategoryWishlistDealsBody),
-                    ),
-                  ],
-                ),
-              ),
-            AsyncError() => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              type: MaterialType.transparency,
+              child: Column(
                 children: [
-                  Text(
-                    l10n.pushSettingsLoadFailed,
-                    style: TextStyle(color: theme.colorScheme.error),
+                  SwitchListTile(
+                    key: AppWidgetKeys.pushPrefOrdersSwitch,
+                    contentPadding: EdgeInsets.zero,
+                    value: value.orders,
+                    onChanged: saving
+                        ? null
+                        : (enabled) => toggle(PushCategory.orders, enabled: enabled),
+                    title: Text(l10n.pushCategoryOrdersTitle),
+                    subtitle: Text(l10n.pushCategoryOrdersBody),
                   ),
-                  AppSpace.gapSm,
-                  OutlinedButton(
-                    onPressed: () => ref.invalidate(pushPreferencesControllerProvider),
-                    child: Text(l10n.retry),
+                  SwitchListTile(
+                    key: AppWidgetKeys.pushPrefStockAlertsSwitch,
+                    contentPadding: EdgeInsets.zero,
+                    value: value.stockAlerts,
+                    onChanged: saving
+                        ? null
+                        : (enabled) => toggle(PushCategory.stockAlerts, enabled: enabled),
+                    title: Text(l10n.pushCategoryStockAlertsTitle),
+                    subtitle: Text(l10n.pushCategoryStockAlertsBody),
+                  ),
+                  SwitchListTile(
+                    key: AppWidgetKeys.pushPrefQuestionsSwitch,
+                    contentPadding: EdgeInsets.zero,
+                    value: value.questions,
+                    onChanged: saving
+                        ? null
+                        : (enabled) => toggle(PushCategory.questions, enabled: enabled),
+                    title: Text(l10n.pushCategoryQuestionsTitle),
+                    subtitle: Text(l10n.pushCategoryQuestionsBody),
+                  ),
+                  SwitchListTile(
+                    key: AppWidgetKeys.pushPrefShopsSwitch,
+                    contentPadding: EdgeInsets.zero,
+                    value: value.shops,
+                    onChanged: saving
+                        ? null
+                        : (enabled) => toggle(PushCategory.shops, enabled: enabled),
+                    title: Text(l10n.pushCategoryShopsTitle),
+                    subtitle: Text(l10n.pushCategoryShopsBody),
+                  ),
+                  SwitchListTile(
+                    key: AppWidgetKeys.pushPrefWishlistDealsSwitch,
+                    contentPadding: EdgeInsets.zero,
+                    value: value.wishlistDeals,
+                    onChanged: saving
+                        ? null
+                        : (enabled) => toggle(PushCategory.wishlistDeals, enabled: enabled),
+                    title: Text(l10n.pushCategoryWishlistDealsTitle),
+                    subtitle: Text(l10n.pushCategoryWishlistDealsBody),
                   ),
                 ],
               ),
+            ),
+            AsyncError() => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.pushSettingsLoadFailed, style: TextStyle(color: theme.colorScheme.error)),
+                AppSpace.gapSm,
+                OutlinedButton(
+                  onPressed: () => ref.invalidate(pushPreferencesControllerProvider),
+                  child: Text(l10n.retry),
+                ),
+              ],
+            ),
             _ => const Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpace.md),
-                child: Center(child: CircularProgressIndicator()),
-              ),
+              padding: EdgeInsets.symmetric(vertical: AppSpace.md),
+              child: Center(child: CircularProgressIndicator()),
+            ),
           },
         ],
       ),

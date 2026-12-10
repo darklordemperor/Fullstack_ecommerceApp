@@ -125,13 +125,7 @@ class AppHeroPanel extends StatelessWidget {
 /// [accent]) instead of one flat tone. Semantics and finders still see the
 /// plain [text].
 class AppGradientText extends StatelessWidget {
-  const AppGradientText(
-    this.text, {
-    super.key,
-    this.style,
-    this.accent = false,
-    this.maxLines,
-  });
+  const AppGradientText(this.text, {super.key, this.style, this.accent = false, this.maxLines});
 
   final String text;
   final TextStyle? style;
@@ -172,10 +166,8 @@ class AppGradientPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.xs),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: context.visuals.onBrand,
-              fontWeight: FontWeight.w800,
-            ),
+        style: Theme.of(context).textTheme.labelMedium
+            ?.copyWith(color: context.visuals.onBrand, fontWeight: FontWeight.w800),
       ),
     );
   }
@@ -256,7 +248,10 @@ class AppActionBar extends StatelessWidget {
             ),
         ],
       ),
-      child: SafeArea(top: false, child: Padding(padding: padding, child: child)),
+      child: SafeArea(
+        top: false,
+        child: Padding(padding: padding, child: child),
+      ),
     );
   }
 }
@@ -300,13 +295,11 @@ class AppEmptyState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style:
-                  theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-            if (action != null) ...[
-              const SizedBox(height: 16),
-              action!,
-            ],
+            if (action != null) ...[const SizedBox(height: 16), action!],
           ],
         ),
       ),
@@ -315,11 +308,7 @@ class AppEmptyState extends StatelessWidget {
 }
 
 class AppErrorState extends StatelessWidget {
-  const AppErrorState({
-    super.key,
-    required this.message,
-    this.onRetry,
-  });
+  const AppErrorState({super.key, required this.message, this.onRetry});
 
   final String message;
   final VoidCallback? onRetry;
@@ -442,11 +431,7 @@ class AppSegmentedTabBar extends StatelessWidget implements PreferredSizeWidget 
 }
 
 class AppInfoPanel extends StatelessWidget {
-  const AppInfoPanel({
-    super.key,
-    required this.child,
-    this.padding = const EdgeInsets.all(16),
-  });
+  const AppInfoPanel({super.key, required this.child, this.padding = const EdgeInsets.all(16)});
 
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -461,11 +446,7 @@ class AppInfoPanel extends StatelessWidget {
         borderRadius: AppRadius.brXl,
         border: Border.all(color: colors.outlineVariant),
         boxShadow: const [
-          BoxShadow(
-            color: Color(0x0F111827),
-            blurRadius: 18,
-            offset: Offset(0, 10),
-          ),
+          BoxShadow(color: Color(0x0F111827), blurRadius: 18, offset: Offset(0, 10)),
         ],
       ),
       child: child,
@@ -573,11 +554,7 @@ class AppProductImage extends StatelessWidget {
     final resolvedImage = _resolveImage();
     final child = width == null && height == null
         ? resolvedImage
-        : SizedBox(
-            width: width,
-            height: height,
-            child: resolvedImage,
-          );
+        : SizedBox(width: width, height: height, child: resolvedImage);
     if (semanticLabel == null || semanticLabel!.isEmpty) return child;
     return Semantics(label: semanticLabel, image: true, child: child);
   }
@@ -640,10 +617,7 @@ class AppImageFallback extends StatelessWidget {
   }
 }
 
-Future<bool> ensureImagePermission(
-  BuildContext context,
-  ImageSource source,
-) async {
+Future<bool> ensureImagePermission(BuildContext context, ImageSource source) async {
   try {
     final permission = source == ImageSource.camera ? Permission.camera : Permission.photos;
     var status = await permission.status;
@@ -661,10 +635,7 @@ Future<bool> ensureImagePermission(
         source == ImageSource.camera
             ? context.l10n.cameraPermissionRequired
             : context.l10n.photoPermissionRequired,
-        action: SnackBarAction(
-          label: context.l10n.settings,
-          onPressed: openAppSettings,
-        ),
+        action: SnackBarAction(label: context.l10n.settings, onPressed: openAppSettings),
       );
     }
     return allowed;

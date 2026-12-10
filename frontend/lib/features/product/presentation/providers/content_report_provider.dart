@@ -35,11 +35,7 @@ class ContentReportMutation extends _$ContentReportMutation {
     return const ContentReportState();
   }
 
-  Future<void> report(
-    ContentReportTarget target,
-    String targetId,
-    ContentReportDraft draft,
-  ) async {
+  Future<void> report(ContentReportTarget target, String targetId, ContentReportDraft draft) async {
     if (state.running) return;
     state = ContentReportState(
       running: true,

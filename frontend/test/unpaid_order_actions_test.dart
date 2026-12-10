@@ -42,8 +42,9 @@ void main() {
     expect(isPaymentSheetCancelled(StateError('x')), isFalse);
   });
 
-  testWidgets('paying again with the mock provider confirms and refreshes the order',
-      (tester) async {
+  testWidgets('paying again with the mock provider confirms and refreshes the order', (
+    tester,
+  ) async {
     final orders = _OrderRepositoryFake();
     final presenter = _PaymentPresenterFake();
     final cart = _CartRepositoryFake()..orders = orders;
@@ -67,9 +68,7 @@ void main() {
   testWidgets('closing the payment sheet keeps the order payable', (tester) async {
     final orders = _OrderRepositoryFake();
     final presenter = _PaymentPresenterFake()
-      ..error = const StripeException(
-        error: LocalizedErrorMessage(code: FailureCode.Canceled),
-      );
+      ..error = const StripeException(error: LocalizedErrorMessage(code: FailureCode.Canceled));
     final cart = _CartRepositoryFake();
     await _pump(tester, orders: orders, presenter: presenter, cart: cart, mock: false);
 
@@ -131,10 +130,7 @@ void main() {
     await tester.tap(find.byKey(AppWidgetKeys.orderCancelConfirmButton));
     await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining('Your payment is already being processed'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Your payment is already being processed'), findsOneWidget);
     expect(find.byKey(AppWidgetKeys.orderCancelButton), findsOneWidget);
     await _unmount(tester);
   });
@@ -371,8 +367,7 @@ class _CartRepositoryFake implements CartRepository {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
-  }) =>
-      throw UnsupportedError('not used');
+  }) => throw UnsupportedError('not used');
   @override
   Future<CheckoutResult> buyNow(
     String productId,
@@ -383,6 +378,5 @@ class _CartRepositoryFake implements CartRepository {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
-  }) =>
-      throw UnsupportedError('not used');
+  }) => throw UnsupportedError('not used');
 }

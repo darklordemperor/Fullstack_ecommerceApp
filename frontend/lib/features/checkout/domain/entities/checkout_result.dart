@@ -34,10 +34,7 @@ class CheckoutResult {
 
 /// A checkout exists on the server, but its client-side payment did not finish.
 class CheckoutAttemptException implements Exception {
-  const CheckoutAttemptException({
-    required this.cause,
-    required this.result,
-  });
+  const CheckoutAttemptException({required this.cause, required this.result});
 
   final Object cause;
   final CheckoutResult result;

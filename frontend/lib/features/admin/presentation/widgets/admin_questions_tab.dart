@@ -60,9 +60,8 @@ class AdminQuestionsTab extends ConsumerWidget {
                     if (question.productName case final name?)
                       Text(
                         name,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
+                        style: Theme.of(context).textTheme.labelLarge
+                            ?.copyWith(color: Theme.of(context).colorScheme.primary),
                       ),
                     ProductQuestionTile(
                       question: question.question,

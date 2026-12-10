@@ -24,10 +24,7 @@ class AddressBookScreen extends ConsumerWidget {
     final book = ref.watch(addressBookProvider);
     final full = (book.value?.length ?? 0) >= maxAddresses;
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(l10n.addressBookTitle),
-      ),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(l10n.addressBookTitle)),
       floatingActionButton: book.hasValue
           ? FloatingActionButton.extended(
               key: AppWidgetKeys.addressAddButton,

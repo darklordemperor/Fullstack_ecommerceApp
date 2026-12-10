@@ -132,15 +132,15 @@ class SellerProfileDraft {
   final int freeShippingMinSatang;
 
   Map<String, dynamic> toJson() => {
-        'description': description.trim(),
-        'logo_url': logoUrl.trim(),
-        'banner_url': bannerUrl.trim(),
-        'location': location.trim(),
-        'shipping_policy': shippingPolicy.trim(),
-        'return_policy': returnPolicy.trim(),
-        'shipping_fee_satang': shippingFeeSatang,
-        'free_shipping_min_satang': freeShippingMinSatang,
-      };
+    'description': description.trim(),
+    'logo_url': logoUrl.trim(),
+    'banner_url': bannerUrl.trim(),
+    'location': location.trim(),
+    'shipping_policy': shippingPolicy.trim(),
+    'return_policy': returnPolicy.trim(),
+    'shipping_fee_satang': shippingFeeSatang,
+    'free_shipping_min_satang': freeShippingMinSatang,
+  };
 }
 
 class SellerPublicMetricsModel {
@@ -234,10 +234,7 @@ class ShopVoucherModel {
 }
 
 class FollowedSellerModel {
-  const FollowedSellerModel({
-    required this.profile,
-    required this.notificationsEnabled,
-  });
+  const FollowedSellerModel({required this.profile, required this.notificationsEnabled});
 
   final SellerProfileModel profile;
   final bool notificationsEnabled;
@@ -258,11 +255,7 @@ class FollowedSellerPageModel {
   factory FollowedSellerPageModel.fromJson(Map<String, dynamic> json) {
     return FollowedSellerPageModel(
       items: (json['items'] as List<dynamic>? ?? const [])
-          .map(
-            (item) => FollowedSellerModel.fromJson(
-              Map<String, dynamic>.from(item as Map),
-            ),
-          )
+          .map((item) => FollowedSellerModel.fromJson(Map<String, dynamic>.from(item as Map)))
           .toList(growable: false),
     );
   }

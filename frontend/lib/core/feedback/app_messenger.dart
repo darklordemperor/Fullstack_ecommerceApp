@@ -14,12 +14,7 @@ class AppMessenger {
   AppMessages of(BuildContext context) => AppMessages(ScaffoldMessenger.maybeOf(context));
 
   /// Shows [message] in the nearest messenger of [context].
-  void show(
-    BuildContext context,
-    String message, {
-    SnackBarAction? action,
-    Duration? duration,
-  }) =>
+  void show(BuildContext context, String message, {SnackBarAction? action, Duration? duration}) =>
       of(context).show(message, action: action, duration: duration);
 }
 

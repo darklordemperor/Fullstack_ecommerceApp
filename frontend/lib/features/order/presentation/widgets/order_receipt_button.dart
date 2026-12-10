@@ -31,13 +31,10 @@ class OrderReceiptButton extends ConsumerWidget {
         onPressed: downloading
             ? null
             : () => ref
-                .read(provider.notifier)
-                .downloadAndShare(shareOriginForContext(buttonContext), language: language),
+                  .read(provider.notifier)
+                  .downloadAndShare(shareOriginForContext(buttonContext), language: language),
         icon: downloading
-            ? const SizedBox.square(
-                dimension: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
+            ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
             : const Icon(Icons.receipt_long_outlined),
         label: Text(context.l10n.downloadReceipt),
       ),

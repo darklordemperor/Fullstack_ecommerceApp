@@ -14,84 +14,67 @@ import 'package:integration_test/integration_test.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets(
-    'customer authenticates against the real backend and logs out',
-    (tester) async {
-      const storage = FlutterSecureStorage();
-      await storage.deleteAll();
-      addTearDown(storage.deleteAll);
+  testWidgets('customer authenticates against the real backend and logs out', (tester) async {
+    const storage = FlutterSecureStorage();
+    await storage.deleteAll();
+    addTearDown(storage.deleteAll);
 
-      await tester.pumpWidget(const ProviderScope(child: ShopApp()));
-      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
+    await tester.pumpWidget(const ProviderScope(child: ShopApp()));
+    await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
 
-      await tester.enterText(
-        find.byKey(AppWidgetKeys.loginEmailField),
-        'test@example.com',
-      );
-      await tester.enterText(
-        find.byKey(AppWidgetKeys.loginPasswordField),
-        'abc12345',
-      );
-      await tester.tap(find.byKey(AppWidgetKeys.loginSubmitButton));
-      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.homeScreen));
+    await tester.enterText(find.byKey(AppWidgetKeys.loginEmailField), 'test@example.com');
+    await tester.enterText(find.byKey(AppWidgetKeys.loginPasswordField), 'abc12345');
+    await tester.tap(find.byKey(AppWidgetKeys.loginSubmitButton));
+    await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.homeScreen));
 
-      final token = await storage.read(key: StorageKeys.token);
-      expect(token, isNotNull);
-      expect(token, isNotEmpty);
+    final token = await storage.read(key: StorageKeys.token);
+    expect(token, isNotNull);
+    expect(token, isNotEmpty);
 
-      final verificationClient = Dio(
-        BaseOptions(
-          baseUrl: ApiConstants.baseUrl,
-          headers: {'Authorization': 'Bearer $token'},
-        ),
-      );
-      addTearDown(verificationClient.close);
-      final meResponse = await verificationClient.get<Object?>('/users/me');
-      final me = apiPayload<Map<String, dynamic>>(meResponse);
-      expect(me['email'], 'test@example.com');
-      expect((me['role'] as List<dynamic>).cast<String>(), contains('customer'));
+    final verificationClient = Dio(
+      BaseOptions(baseUrl: ApiConstants.baseUrl, headers: {'Authorization': 'Bearer $token'}),
+    );
+    addTearDown(verificationClient.close);
+    final meResponse = await verificationClient.get<Object?>('/users/me');
+    final me = apiPayload<Map<String, dynamic>>(meResponse);
+    expect(me['email'], 'test@example.com');
+    expect((me['role'] as List<dynamic>).cast<String>(), contains('customer'));
 
-      await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
-      // Seeded accounts carry the consents registration records, so the
-      // profile does not ask them to review the current policy.
-      await _pumpUntilFound(tester, find.byType(ProfileScreen));
-      // The account hub lists shopping, chats and preferences first, so the
-      // lazy list builds the edit button only once it is scrolled near.
-      final profileScrollable = find
+    await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
+    // Seeded accounts carry the consents registration records, so the
+    // profile does not ask them to review the current policy.
+    await _pumpUntilFound(tester, find.byType(ProfileScreen));
+    // The account hub lists shopping, chats and preferences first, so the
+    // lazy list builds the edit button only once it is scrolled near.
+    final profileScrollable = find
+        .descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable))
+        .first;
+    await _pumpUntilFound(tester, profileScrollable);
+    await tester.scrollUntilVisible(
+      find.byKey(AppWidgetKeys.profileEditButton),
+      200,
+      scrollable: profileScrollable,
+    );
+    expect(find.byKey(AppWidgetKeys.profilePrivacyBanner), findsNothing);
+    // Logout sits below the account actions; the lazy list builds it only
+    // once it is scrolled near.
+    final logout = find.byKey(AppWidgetKeys.profileLogoutButton);
+    await tester.scrollUntilVisible(
+      logout,
+      200,
+      scrollable: find
           .descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable))
-          .first;
-      await _pumpUntilFound(tester, profileScrollable);
-      await tester.scrollUntilVisible(
-        find.byKey(AppWidgetKeys.profileEditButton),
-        200,
-        scrollable: profileScrollable,
-      );
-      expect(find.byKey(AppWidgetKeys.profilePrivacyBanner), findsNothing);
-      // Logout sits below the account actions; the lazy list builds it only
-      // once it is scrolled near.
-      final logout = find.byKey(AppWidgetKeys.profileLogoutButton);
-      await tester.scrollUntilVisible(
-        logout,
-        200,
-        scrollable: find
-            .descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable))
-            .first,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(logout);
-      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
-      expect(await storage.read(key: StorageKeys.token), isNull);
-      expect(await storage.read(key: StorageKeys.refreshToken), isNull);
-    },
-    tags: ['integration', 'real-backend'],
-  );
+          .first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(logout);
+    await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
+    expect(await storage.read(key: StorageKeys.token), isNull);
+    expect(await storage.read(key: StorageKeys.refreshToken), isNull);
+  }, tags: ['integration', 'real-backend']);
 }
 
-Future<void> _pumpUntilFound(
-  WidgetTester tester,
-  Finder finder, {
-  int maxPumps = 160,
-}) async {
+Future<void> _pumpUntilFound(WidgetTester tester, Finder finder, {int maxPumps = 160}) async {
   for (var pump = 0; pump < maxPumps; pump++) {
     await tester.pump(const Duration(milliseconds: 100));
     if (finder.evaluate().isNotEmpty) {

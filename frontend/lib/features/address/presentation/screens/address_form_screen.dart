@@ -291,7 +291,8 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
     } on DioException catch (error) {
       if (!context.mounted) return;
       if (!_applyServerErrors(error)) {
-        final full = error.response?.statusCode == 409 &&
+        final full =
+            error.response?.statusCode == 409 &&
             '${error.response?.data}'.contains('address book is full');
         ref
             .read(appMessengerProvider)

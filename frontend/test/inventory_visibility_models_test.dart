@@ -43,12 +43,7 @@ void main() {
           'created_at': '2026-11-06T07:55:00Z',
         },
       ],
-      'meta': {
-        'page': 1,
-        'limit': 50,
-        'total': 1,
-        'total_pages': 1,
-      },
+      'meta': {'page': 1, 'limit': 50, 'total': 1, 'total_pages': 1},
     });
 
     expect(page.items.single.delta, -2);

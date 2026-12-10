@@ -38,12 +38,12 @@ class PushPreferences {
   });
 
   factory PushPreferences.fromJson(Map<String, dynamic> json) => PushPreferences(
-        orders: json[PushCategory.orders.wireName] as bool? ?? true,
-        stockAlerts: json[PushCategory.stockAlerts.wireName] as bool? ?? true,
-        questions: json[PushCategory.questions.wireName] as bool? ?? true,
-        shops: json[PushCategory.shops.wireName] as bool? ?? true,
-        wishlistDeals: json[PushCategory.wishlistDeals.wireName] as bool? ?? true,
-      );
+    orders: json[PushCategory.orders.wireName] as bool? ?? true,
+    stockAlerts: json[PushCategory.stockAlerts.wireName] as bool? ?? true,
+    questions: json[PushCategory.questions.wireName] as bool? ?? true,
+    shops: json[PushCategory.shops.wireName] as bool? ?? true,
+    wishlistDeals: json[PushCategory.wishlistDeals.wireName] as bool? ?? true,
+  );
 
   final bool orders;
   final bool stockAlerts;
@@ -52,25 +52,25 @@ class PushPreferences {
   final bool wishlistDeals;
 
   bool allows(PushCategory category) => switch (category) {
-        PushCategory.orders => orders,
-        PushCategory.stockAlerts => stockAlerts,
-        PushCategory.questions => questions,
-        PushCategory.shops => shops,
-        PushCategory.wishlistDeals => wishlistDeals,
-      };
+    PushCategory.orders => orders,
+    PushCategory.stockAlerts => stockAlerts,
+    PushCategory.questions => questions,
+    PushCategory.shops => shops,
+    PushCategory.wishlistDeals => wishlistDeals,
+  };
 
   /// These preferences with [category] turned on or off.
   PushPreferences withCategory(PushCategory category, {required bool enabled}) => PushPreferences(
-        orders: category == PushCategory.orders ? enabled : orders,
-        stockAlerts: category == PushCategory.stockAlerts ? enabled : stockAlerts,
-        questions: category == PushCategory.questions ? enabled : questions,
-        shops: category == PushCategory.shops ? enabled : shops,
-        wishlistDeals: category == PushCategory.wishlistDeals ? enabled : wishlistDeals,
-      );
+    orders: category == PushCategory.orders ? enabled : orders,
+    stockAlerts: category == PushCategory.stockAlerts ? enabled : stockAlerts,
+    questions: category == PushCategory.questions ? enabled : questions,
+    shops: category == PushCategory.shops ? enabled : shops,
+    wishlistDeals: category == PushCategory.wishlistDeals ? enabled : wishlistDeals,
+  );
 
   Map<String, Object> toJson() => {
-        for (final category in PushCategory.values) category.wireName: allows(category),
-      };
+    for (final category in PushCategory.values) category.wireName: allows(category),
+  };
 
   @override
   bool operator ==(Object other) =>

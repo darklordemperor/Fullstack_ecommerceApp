@@ -252,14 +252,14 @@ void main() {
 }
 
 FlashSaleOffer _offer({required int discountPercent}) => FlashSaleOffer(
-      id: 's',
-      discountPercent: discountPercent,
-      salePrice: 0,
-      remainingUnits: 1,
-      quantityLimit: 1,
-      perCustomerLimit: 1,
-      endsAt: DateTime.utc(2026),
-    );
+  id: 's',
+  discountPercent: discountPercent,
+  salePrice: 0,
+  remainingUnits: 1,
+  quantityLimit: 1,
+  perCustomerLimit: 1,
+  endsAt: DateTime.utc(2026),
+);
 
 Widget _app(Widget child, {bool scoped = true}) {
   final app = MaterialApp(
@@ -276,17 +276,17 @@ class _FlashSaleRepositoryFake implements FlashSaleRepository {
   final cancelled = <String>[];
 
   FlashSaleModel _sale(String status) => FlashSaleModel(
-        id: 's1',
-        productId: product.id,
-        productName: product.name,
-        discountPercent: 20,
-        quantityLimit: 10,
-        remainingUnits: 7,
-        perCustomerLimit: 2,
-        startsAt: DateTime.utc(2026, 12, 6, 10),
-        endsAt: DateTime.utc(2026, 12, 7, 10),
-        status: status,
-      );
+    id: 's1',
+    productId: product.id,
+    productName: product.name,
+    discountPercent: 20,
+    quantityLimit: 10,
+    remainingUnits: 7,
+    perCustomerLimit: 2,
+    startsAt: DateTime.utc(2026, 12, 6, 10),
+    endsAt: DateTime.utc(2026, 12, 7, 10),
+    status: status,
+  );
 
   @override
   Future<List<ProductModel>> activeProducts({int limit = 20}) async => const [];

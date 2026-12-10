@@ -13,10 +13,7 @@ void main() {
     expect(trace.traceId, matches(RegExp(r'^[0-9a-f]{32}$')));
     expect(trace.spanId, matches(RegExp(r'^[0-9a-f]{16}$')));
     expect(TraceContext.isValidTraceParent(trace.traceParent), isTrue);
-    expect(
-      TraceContext.traceIdFromTraceParent(trace.traceParent),
-      trace.traceId,
-    );
+    expect(TraceContext.traceIdFromTraceParent(trace.traceParent), trace.traceId);
   });
 
   test('API error reference prefers the server trace id', () {
@@ -39,10 +36,7 @@ void main() {
       response: response,
     );
 
-    expect(
-      apiErrorReference(error),
-      '0af7651916cd43dd8448eb211c80319c',
-    );
+    expect(apiErrorReference(error), '0af7651916cd43dd8448eb211c80319c');
   });
 
   test('connection failures retain the client request reference', () {
@@ -50,10 +44,7 @@ void main() {
       path: '/products',
       headers: {TraceHeaders.requestId: 'client-request-id'},
     );
-    final error = DioException.connectionError(
-      requestOptions: options,
-      reason: 'offline',
-    );
+    final error = DioException.connectionError(requestOptions: options, reason: 'offline');
 
     expect(
       withApiErrorReference('Cannot connect.', error),

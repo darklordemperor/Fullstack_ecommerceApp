@@ -46,10 +46,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(l10n.changePasswordTitle),
-      ),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(l10n.changePasswordTitle)),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -60,10 +57,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 child: ListView(
                   padding: const EdgeInsets.all(AppSpace.lg),
                   children: [
-                    Text(
-                      l10n.changePasswordIntro,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
+                    Text(l10n.changePasswordIntro, style: Theme.of(context).textTheme.bodyMedium),
                     AppSpace.gapLg,
                     TextFormField(
                       key: AppWidgetKeys.changePasswordCurrentField,
@@ -221,8 +215,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             : _ServerFieldError.currentRequired;
       }
       if (next != null) {
-        _nextError =
-            next.contains('different') ? _ServerFieldError.unchanged : _ServerFieldError.policy;
+        _nextError = next.contains('different')
+            ? _ServerFieldError.unchanged
+            : _ServerFieldError.policy;
       }
     });
     return true;
@@ -235,11 +230,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
 
 /// Show/hide control for a password field, with a localized tooltip.
 class PasswordVisibilityToggle extends StatelessWidget {
-  const PasswordVisibilityToggle({
-    super.key,
-    required this.obscured,
-    required this.onPressed,
-  });
+  const PasswordVisibilityToggle({super.key, required this.obscured, required this.onPressed});
 
   final bool obscured;
   final VoidCallback onPressed;

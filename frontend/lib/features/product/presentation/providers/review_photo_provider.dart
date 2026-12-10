@@ -36,7 +36,7 @@ class GalleryReviewPhotoPicker implements ReviewPhotoPicker {
     if (picked == null) return null;
     return (
       bytes: await picked.readAsBytes(),
-      name: picked.name.isEmpty ? 'review.jpg' : picked.name
+      name: picked.name.isEmpty ? 'review.jpg' : picked.name,
     );
   }
 }
@@ -67,13 +67,12 @@ class ReviewPhotoDraftState {
     bool? uploading,
     Object? error,
     int? errorSerial,
-  }) =>
-      ReviewPhotoDraftState(
-        photos: photos ?? this.photos,
-        uploading: uploading ?? this.uploading,
-        error: error ?? this.error,
-        errorSerial: errorSerial ?? this.errorSerial,
-      );
+  }) => ReviewPhotoDraftState(
+    photos: photos ?? this.photos,
+    uploading: uploading ?? this.uploading,
+    error: error ?? this.error,
+    errorSerial: errorSerial ?? this.errorSerial,
+  );
 }
 
 /// Uploads review photos for one product while its review dialog is open.

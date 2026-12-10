@@ -28,11 +28,8 @@ void main() {
           appSettingsProvider.overrideWith(() => SettingsStub(language)),
           cartProvider.overrideWith(CartStub.new),
           notificationsProvider.overrideWith(
-            (ref) async => const NotificationPageModel(
-              items: [],
-              meta: PageMetaModel.empty,
-              unreadCount: 3,
-            ),
+            (ref) async =>
+                const NotificationPageModel(items: [], meta: PageMetaModel.empty, unreadCount: 3),
           ),
         ],
         child: MaterialApp(
@@ -59,10 +56,7 @@ void main() {
     for (final label in ['Home', 'Wishlist', 'Cart', 'Alerts', 'Account']) {
       expect(find.text(label), findsOneWidget);
     }
-    expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      2,
-    );
+    expect(tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, 2);
     // One product in the cart, three unread notifications.
     expect(find.text('1'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);

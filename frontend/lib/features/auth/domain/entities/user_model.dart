@@ -48,25 +48,25 @@ class UserModel {
   bool get isAdmin => role.contains('admin');
 
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
-        id: json['id'] as String? ?? '',
-        name: json['name'] as String? ?? '',
-        lastname: json['lastname'] as String? ?? '',
-        age: (json['age'] as num? ?? 0).toInt(),
-        gender: json['gender'] as String? ?? '',
-        email: json['email'] as String? ?? '',
-        role: (json['role'] as List<dynamic>? ?? const ['customer'])
-            .map((role) => role.toString())
-            .toList(),
-        banned: json['banned'] as bool? ?? false,
-        address: json['address'] as String?,
-        profileImage: json['profile_image'] as String?,
-        shopName: json['shop_name'] as String?,
-        shopLocation: json['shop_location'] as String?,
-        taxPayerNumber: json['tax_payer_number'] as String?,
-        sellerStatus: json['seller_status'] as String?,
-        emailVerified: json['email_verified'] as bool? ?? false,
-        acceptedPrivacyPolicyVersion: _acceptedPolicyVersion(json['consents']),
-      );
+    id: json['id'] as String? ?? '',
+    name: json['name'] as String? ?? '',
+    lastname: json['lastname'] as String? ?? '',
+    age: (json['age'] as num? ?? 0).toInt(),
+    gender: json['gender'] as String? ?? '',
+    email: json['email'] as String? ?? '',
+    role: (json['role'] as List<dynamic>? ?? const ['customer'])
+        .map((role) => role.toString())
+        .toList(),
+    banned: json['banned'] as bool? ?? false,
+    address: json['address'] as String?,
+    profileImage: json['profile_image'] as String?,
+    shopName: json['shop_name'] as String?,
+    shopLocation: json['shop_location'] as String?,
+    taxPayerNumber: json['tax_payer_number'] as String?,
+    sellerStatus: json['seller_status'] as String?,
+    emailVerified: json['email_verified'] as bool? ?? false,
+    acceptedPrivacyPolicyVersion: _acceptedPolicyVersion(json['consents']),
+  );
 
   static String? _acceptedPolicyVersion(Object? consents) {
     if (consents is! List<Object?>) return null;

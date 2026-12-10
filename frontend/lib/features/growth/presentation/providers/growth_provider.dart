@@ -44,10 +44,7 @@ Future<ReviewPageModel> reviews(Ref ref, String productId) =>
     ref.watch(growthRepositoryProvider).reviews(productId);
 
 @riverpod
-Future<ReviewEligibilityModel> reviewEligibility(
-  Ref ref,
-  String productId,
-) {
+Future<ReviewEligibilityModel> reviewEligibility(Ref ref, String productId) {
   ref.watch(sessionEpochProvider);
   return ref.read(growthRepositoryProvider).reviewEligibility(productId);
 }
@@ -146,10 +143,7 @@ class GrowthMutation extends _$GrowthMutation {
     return const GrowthMutationState();
   }
 
-  Future<void> toggleWishlist(
-    String productId, {
-    required bool wishlisted,
-  }) async {
+  Future<void> toggleWishlist(String productId, {required bool wishlisted}) async {
     await _run(GrowthOperation.wishlist, () async {
       if (wishlisted) {
         await ref.read(growthRepositoryProvider).removeWishlist(productId);
@@ -162,10 +156,7 @@ class GrowthMutation extends _$GrowthMutation {
   }
 
   /// Starts or stops waiting for a sold-out product to be back in stock.
-  Future<void> toggleRestockAlert(
-    String productId, {
-    required bool subscribed,
-  }) async {
+  Future<void> toggleRestockAlert(String productId, {required bool subscribed}) async {
     await _run(GrowthOperation.restockAlert, () async {
       if (subscribed) {
         await ref.read(growthRepositoryProvider).unsubscribeRestockAlert(productId);
@@ -214,11 +205,7 @@ class GrowthMutation extends _$GrowthMutation {
     });
   }
 
-  Future<void> createSupportTicket(
-    String subject,
-    String category,
-    String message,
-  ) async {
+  Future<void> createSupportTicket(String subject, String category, String message) async {
     await _run(GrowthOperation.support, () async {
       await ref.read(growthRepositoryProvider).createSupportTicket(subject, category, message);
       ref.invalidate(supportTicketsProvider);
@@ -239,10 +226,7 @@ class GrowthMutation extends _$GrowthMutation {
     });
   }
 
-  Future<void> _run(
-    GrowthOperation operation,
-    Future<void> Function() action,
-  ) async {
+  Future<void> _run(GrowthOperation operation, Future<void> Function() action) async {
     if (state.isRunning(operation)) return;
     state = GrowthMutationState(
       running: {...state.running, operation},
@@ -267,10 +251,7 @@ class GrowthMutation extends _$GrowthMutation {
       state = GrowthMutationState(
         running: {...latest.running}..remove(operation),
         successSerials: latest.successSerials,
-        errorSerials: {
-          ...latest.errorSerials,
-          operation: latest.errorSerialFor(operation) + 1,
-        },
+        errorSerials: {...latest.errorSerials, operation: latest.errorSerialFor(operation) + 1},
         errors: {...latest.errors, operation: error},
       );
     }
@@ -293,10 +274,7 @@ class Coupon extends _$Coupon {
     return const CouponState();
   }
 
-  Future<void> apply(
-    String code,
-    List<CouponQuoteLineModel> lines,
-  ) async {
+  Future<void> apply(String code, List<CouponQuoteLineModel> lines) async {
     if (state.isApplying) return;
     state = const CouponState(isApplying: true);
     try {

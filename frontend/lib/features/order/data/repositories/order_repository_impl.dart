@@ -16,27 +16,20 @@ class OrderRepositoryImpl implements OrderRepository {
 
   @override
   Future<PagedList<OrderModel>> list({int page = 1}) async {
-    final response = await _dio.get<Object?>(
-      '/orders',
-      queryParameters: listPageQuery(page),
-    );
+    final response = await _dio.get<Object?>('/orders', queryParameters: listPageQuery(page));
     return apiPagedList(response, OrderModel.fromJson);
   }
 
   @override
   Future<OrderModel> detail(String id) async {
     final response = await _dio.get<Object?>('/orders/$id');
-    return OrderModel.fromJson(
-      apiPayload<Map<String, dynamic>>(response),
-    );
+    return OrderModel.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<CheckoutInventoryStatus> checkoutStatus(String orderId) async {
     final response = await _dio.get<Object?>('/orders/$orderId/checkout-status');
-    return CheckoutInventoryStatus.fromJson(
-      apiPayload<Map<String, dynamic>>(response),
-    );
+    return CheckoutInventoryStatus.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override

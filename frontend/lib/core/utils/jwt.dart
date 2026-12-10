@@ -8,9 +8,7 @@ bool isJwtExpired(String token) {
   try {
     final parts = token.split('.');
     if (parts.length != 3) return true;
-    final decoded = jsonDecode(
-      utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
-    );
+    final decoded = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
     if (decoded is! Map<String, dynamic>) return true;
     final exp = decoded['exp'];
     if (exp is! num) return true;

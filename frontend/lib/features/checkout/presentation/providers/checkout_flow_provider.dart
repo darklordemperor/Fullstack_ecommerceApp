@@ -60,13 +60,11 @@ class CheckoutFlow extends _$CheckoutFlow {
     String? addressId,
   }) async {
     if (state.isSubmitting) return;
-    state = state.copyWith(
-      isSubmitting: true,
-      clearError: true,
-      clearCompletion: true,
-    );
+    state = state.copyWith(isSubmitting: true, clearError: true, clearCompletion: true);
     try {
-      final result = await ref.read(cartProvider.notifier).checkout(
+      final result = await ref
+          .read(cartProvider.notifier)
+          .checkout(
             lines,
             couponCode: couponCode,
             sellerCouponCode: sellerCouponCode,
@@ -105,13 +103,11 @@ class CheckoutFlow extends _$CheckoutFlow {
     String? addressId,
   }) async {
     if (state.isSubmitting) return;
-    state = state.copyWith(
-      isSubmitting: true,
-      clearError: true,
-      clearCompletion: true,
-    );
+    state = state.copyWith(isSubmitting: true, clearError: true, clearCompletion: true);
     try {
-      final result = await ref.read(cartProvider.notifier).buyNow(
+      final result = await ref
+          .read(cartProvider.notifier)
+          .buyNow(
             productId,
             quantity,
             variantId: variantId,

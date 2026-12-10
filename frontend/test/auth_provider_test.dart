@@ -86,10 +86,10 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      await container.read(authProvider.notifier).register(
-        {'email': 'photo@example.com', 'password': 'abc12345'},
-        profilePhoto: Uint8List.fromList([1, 2, 3]),
-      );
+      await container.read(authProvider.notifier).register({
+        'email': 'photo@example.com',
+        'password': 'abc12345',
+      }, profilePhoto: Uint8List.fromList([1, 2, 3]));
 
       expect(uploads.profileUploads, [
         [1, 2, 3],
@@ -106,10 +106,10 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      await container.read(authProvider.notifier).register(
-        {'email': 'photo@example.com', 'password': 'abc12345'},
-        profilePhoto: Uint8List.fromList([1]),
-      );
+      await container.read(authProvider.notifier).register({
+        'email': 'photo@example.com',
+        'password': 'abc12345',
+      }, profilePhoto: Uint8List.fromList([1]));
 
       final state = container.read(authProvider);
       expect(state, isA<Authenticated>());
@@ -280,8 +280,7 @@ class _FakeAuthRepository implements AuthRepository {
   Future<({String token, String refreshToken, UserModel user})> login(
     String email,
     String password,
-  ) =>
-      throw UnimplementedError();
+  ) => throw UnimplementedError();
 
   @override
   Future<UserModel> register(Map<String, dynamic> body) => throw UnimplementedError();
@@ -293,19 +292,14 @@ class _FakeAuthRepository implements AuthRepository {
   Future<UserModel> updateProfile(Map<String, dynamic> body) => throw UnimplementedError();
 
   @override
-  Future<void> applySeller(
-    String shopName,
-    String shopLocation,
-    String taxPayerNumber,
-  ) =>
+  Future<void> applySeller(String shopName, String shopLocation, String taxPayerNumber) =>
       throw UnimplementedError();
 
   @override
   Future<({String token, String refreshToken, UserModel user})> changePassword(
     String currentPassword,
     String newPassword,
-  ) =>
-      throw UnimplementedError();
+  ) => throw UnimplementedError();
 
   @override
   Future<void> requestPasswordReset(String email) => throw UnimplementedError();
@@ -385,11 +379,11 @@ class _RegisterThenLoginAuthRepository extends _FakeAuthRepository {
 class _RegisterWithPhotoRepository extends _RegisterThenLoginAuthRepository {
   @override
   Future<UserModel> me() async => UserModel.fromJson({
-        'id': 'u1',
-        'email': loginEmail,
-        'role': ['customer'],
-        'profile_image': '/media/images/profile/a.jpg',
-      });
+    'id': 'u1',
+    'email': loginEmail,
+    'role': ['customer'],
+    'profile_image': '/media/images/profile/a.jpg',
+  });
 }
 
 class _ImageUploadFake implements ImageUploadRepository {

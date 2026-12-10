@@ -150,7 +150,10 @@ class PayoutTotals extends StatelessWidget {
           spacing: AppSpace.sm,
           runSpacing: AppSpace.sm,
           children: [
-            SizedBox(width: 160, child: AppStatTile(label: l10n.payoutPending, value: pending)),
+            SizedBox(
+              width: 160,
+              child: AppStatTile(label: l10n.payoutPending, value: pending),
+            ),
             SizedBox(
               width: 160,
               child: AppStatTile(
@@ -160,7 +163,10 @@ class PayoutTotals extends StatelessWidget {
                 accent: true,
               ),
             ),
-            SizedBox(width: 160, child: AppStatTile(label: l10n.payoutPaidOut, value: paidOut)),
+            SizedBox(
+              width: 160,
+              child: AppStatTile(label: l10n.payoutPaidOut, value: paidOut),
+            ),
           ],
         ),
         AppSpace.gapSm,
@@ -307,12 +313,11 @@ class PayoutAccountDialog extends ConsumerStatefulWidget {
     BuildContext context, {
     required String bankName,
     required String accountName,
-  }) =>
-      showDialog<void>(
-        context: context,
-        routeSettings: const RouteSettings(name: 'seller-payout-account'),
-        builder: (_) => PayoutAccountDialog(bankName: bankName, accountName: accountName),
-      );
+  }) => showDialog<void>(
+    context: context,
+    routeSettings: const RouteSettings(name: 'seller-payout-account'),
+    builder: (_) => PayoutAccountDialog(bankName: bankName, accountName: accountName),
+  );
 
   @override
   ConsumerState<PayoutAccountDialog> createState() => _PayoutAccountDialogState();
@@ -346,7 +351,9 @@ class _PayoutAccountDialogState extends ConsumerState<PayoutAccountDialog> {
     final context = this.context;
     if (!(formKey.currentState?.validate() ?? false)) return;
     final before = ref.read(payoutAccountEditorProvider).savedSerial;
-    await ref.read(payoutAccountEditorProvider.notifier).save(
+    await ref
+        .read(payoutAccountEditorProvider.notifier)
+        .save(
           PayoutAccountDraft(
             bankName: bank.text,
             accountName: holder.text,

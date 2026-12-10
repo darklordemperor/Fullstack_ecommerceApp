@@ -29,7 +29,7 @@ class AuthRepositoryImpl implements AuthRepository {
     return (
       token: data['token'] as String,
       refreshToken: data['refresh_token'] as String? ?? '',
-      user: UserModel.fromJson(data['user'] as Map<String, dynamic>)
+      user: UserModel.fromJson(data['user'] as Map<String, dynamic>),
     );
   }
 
@@ -46,11 +46,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> applySeller(
-    String shopName,
-    String shopLocation,
-    String taxPayerNumber,
-  ) async {
+  Future<void> applySeller(String shopName, String shopLocation, String taxPayerNumber) async {
     await _dio.post<Object?>(
       '/users/seller-apply',
       data: {
@@ -74,7 +70,7 @@ class AuthRepositoryImpl implements AuthRepository {
     return (
       token: data['token'] as String,
       refreshToken: data['refresh_token'] as String? ?? '',
-      user: UserModel.fromJson(data['user'] as Map<String, dynamic>)
+      user: UserModel.fromJson(data['user'] as Map<String, dynamic>),
     );
   }
 

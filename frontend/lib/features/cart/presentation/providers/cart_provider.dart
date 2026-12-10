@@ -39,9 +39,7 @@ class Cart extends _$Cart {
   }
 
   Future<void> add(String productId, int quantity, {String? variantId}) async {
-    state = AsyncData(
-      await _repository.add(productId, quantity, variantId: variantId),
-    );
+    state = AsyncData(await _repository.add(productId, quantity, variantId: variantId));
     unawaited(
       AnalyticsLog.event(
         'add_to_cart',
@@ -54,11 +52,7 @@ class Cart extends _$Cart {
     );
   }
 
-  Future<void> updateQuantity(
-    String productId,
-    int quantity, {
-    String? variantId,
-  }) async {
+  Future<void> updateQuantity(String productId, int quantity, {String? variantId}) async {
     await _applyOptimistically(
       (cart) => CartModel(
         id: cart.id,
@@ -79,9 +73,7 @@ class Cart extends _$Cart {
       (cart) => CartModel(
         id: cart.id,
         items: cart.items
-            .where(
-              (item) => item.productId != productId || item.variantId != (variantId ?? ''),
-            )
+            .where((item) => item.productId != productId || item.variantId != (variantId ?? ''))
             .toList(),
       ),
       () => _repository.remove(productId, variantId: variantId),
@@ -97,9 +89,8 @@ class Cart extends _$Cart {
   }) async {
     if (_checkoutInFlight) return null;
     _checkoutInFlight = true;
-    final fingerprint = 'cart:${[
-      ...lines.map((line) => line.lineId),
-    ]..sort()}:coupon:${couponCode ?? ''}'
+    final fingerprint =
+        'cart:${[...lines.map((line) => line.lineId)]..sort()}:coupon:${couponCode ?? ''}'
         ':seller-coupon:${sellerCouponCode ?? ''}'
         ':platform-coupon:${platformCouponCode ?? ''}'
         // A different address is a different checkout, so it needs a new
@@ -180,7 +171,8 @@ class Cart extends _$Cart {
   }) async {
     if (_checkoutInFlight) return null;
     _checkoutInFlight = true;
-    final fingerprint = 'buy-now:$productId:${variantId ?? ''}:$quantity'
+    final fingerprint =
+        'buy-now:$productId:${variantId ?? ''}:$quantity'
         ':coupon:${couponCode ?? ''}'
         ':seller-coupon:${sellerCouponCode ?? ''}'
         ':platform-coupon:${platformCouponCode ?? ''}'
@@ -188,9 +180,7 @@ class Cart extends _$Cart {
     final key = _pendingCheckoutKeys.putIfAbsent(fingerprint, _newIdempotencyKey);
     final previous = state;
     final matchedItem = previous.value?.items
-        .where(
-          (item) => item.productId == productId && item.variantId == (variantId ?? ''),
-        )
+        .where((item) => item.productId == productId && item.variantId == (variantId ?? ''))
         .firstOrNull;
     final value = (matchedItem?.price ?? 0) * quantity;
     unawaited(

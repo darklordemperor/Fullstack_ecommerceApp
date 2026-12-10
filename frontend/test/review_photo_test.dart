@@ -280,14 +280,14 @@ class _UploadFake implements ImageUploadRepository {
 class _SignedIn extends Auth {
   @override
   AuthState build() => const Authenticated(
-        UserModel(
-          id: 'customer-1',
-          name: 'Test',
-          lastname: 'Customer',
-          age: 25,
-          gender: 'Other',
-          email: 'test@example.com',
-          role: ['customer'],
-        ),
-      );
+    UserModel(
+      id: 'customer-1',
+      name: 'Test',
+      lastname: 'Customer',
+      age: 25,
+      gender: 'Other',
+      email: 'test@example.com',
+      role: ['customer'],
+    ),
+  );
 }

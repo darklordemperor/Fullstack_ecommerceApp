@@ -22,8 +22,8 @@ class ConsentState {
   final bool marketing;
 
   factory ConsentState.fromJson(Map<String, dynamic> json) => ConsentState(
-        policyVersion: json['privacy_policy_version'] as String? ?? '',
-        policyAccepted: json['privacy_policy_accepted'] as bool? ?? false,
-        marketing: json['marketing'] as bool? ?? false,
-      );
+    policyVersion: json['privacy_policy_version'] as String? ?? '',
+    policyAccepted: json['privacy_policy_accepted'] as bool? ?? false,
+    marketing: json['marketing'] as bool? ?? false,
+  );
 }

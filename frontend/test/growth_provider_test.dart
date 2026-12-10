@@ -51,18 +51,13 @@ void main() {
   test('coupon quote is stored only after repository validation', () async {
     final repository = _GrowthRepository();
     final container = ProviderContainer(
-      overrides: [
-        growthRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [growthRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
 
-    await container.read(couponProvider.notifier).apply(
-      'SAVE10',
-      const [
-        CouponQuoteLineModel(productId: 'p1', quantity: 2),
-      ],
-    );
+    await container.read(couponProvider.notifier).apply('SAVE10', const [
+      CouponQuoteLineModel(productId: 'p1', quantity: 2),
+    ]);
 
     final state = container.read(couponProvider);
     expect(state.quote?.code, 'SAVE10');
@@ -77,25 +72,17 @@ void main() {
   test('coupon stack keeps seller first and platform funding separate', () async {
     final repository = _GrowthRepository();
     final container = ProviderContainer(
-      overrides: [
-        growthRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [growthRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
 
     await container.read(couponStackProvider.notifier).apply(
-      const CouponSelectionModel(
-        sellerCode: 'SHOP10',
-        platformCode: 'SAVE10',
-      ),
+      const CouponSelectionModel(sellerCode: 'SHOP10', platformCode: 'SAVE10'),
       const [CouponQuoteLineModel(productId: 'p1', quantity: 1)],
     );
 
     final quote = container.read(couponStackProvider).requireValue!;
-    expect(
-      quote.applications.map((application) => application.ownerType),
-      ['seller', 'platform'],
-    );
+    expect(quote.applications.map((application) => application.ownerType), ['seller', 'platform']);
     expect(quote.sellerDiscountSatang, 1000);
     expect(quote.platformDiscountSatang, 900);
     expect(quote.totalSatang, 8100);
@@ -106,9 +93,7 @@ void main() {
   test('review mutation preserves verified-purchase repository boundary', () async {
     final repository = _GrowthRepository();
     final container = ProviderContainer(
-      overrides: [
-        growthRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [growthRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
 
@@ -125,9 +110,7 @@ void main() {
   test('review eligibility provider exposes delivered-purchase gate', () async {
     final repository = _GrowthRepository();
     final container = ProviderContainer(
-      overrides: [
-        growthRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [growthRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
 
@@ -143,9 +126,7 @@ void main() {
     final supportGate = Completer<void>();
     repository.supportGate = supportGate;
     final container = ProviderContainer(
-      overrides: [
-        growthRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [growthRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
 
@@ -153,10 +134,7 @@ void main() {
         .read(growthMutationProvider.notifier)
         .createSupportTicket('Order help', 'order', 'Please check my order');
     await Future<void>.delayed(Duration.zero);
-    expect(
-      container.read(growthMutationProvider).isRunning(GrowthOperation.support),
-      isTrue,
-    );
+    expect(container.read(growthMutationProvider).isRunning(GrowthOperation.support), isTrue);
 
     await container
         .read(growthMutationProvider.notifier)
@@ -168,10 +146,7 @@ void main() {
 
     supportGate.complete();
     await support;
-    expect(
-      container.read(growthMutationProvider).successSerialFor(GrowthOperation.support),
-      1,
-    );
+    expect(container.read(growthMutationProvider).successSerialFor(GrowthOperation.support), 1);
   });
 
   test('notification and refund payloads parse risk and unread state', () {
@@ -239,11 +214,7 @@ class _GrowthRepository implements GrowthRepository {
   Future<void> createRefundRequest(String orderId, String reason) async {}
 
   @override
-  Future<void> createSupportTicket(
-    String subject,
-    String category,
-    String message,
-  ) async {
+  Future<void> createSupportTicket(String subject, String category, String message) async {
     await supportGate?.future;
   }
 
@@ -268,17 +239,11 @@ class _GrowthRepository implements GrowthRepository {
   Future<void> markNotificationRead(String id) async {}
 
   @override
-  Future<NotificationPageModel> notifications() async => const NotificationPageModel(
-        items: [],
-        meta: PageMetaModel.empty,
-        unreadCount: 0,
-      );
+  Future<NotificationPageModel> notifications() async =>
+      const NotificationPageModel(items: [], meta: PageMetaModel.empty, unreadCount: 0);
 
   @override
-  Future<CouponQuoteModel> quoteCoupon(
-    String code,
-    List<CouponQuoteLineModel> lines,
-  ) async {
+  Future<CouponQuoteModel> quoteCoupon(String code, List<CouponQuoteLineModel> lines) async {
     quotedLines = lines;
     const subtotalSatang = 10000;
     return CouponQuoteModel(
@@ -338,10 +303,7 @@ class _GrowthRepository implements GrowthRepository {
   @override
   Future<ReviewEligibilityModel> reviewEligibility(String productId) async {
     eligibilityProductId = productId;
-    return const ReviewEligibilityModel(
-      eligible: false,
-      reason: 'delivered_purchase_required',
-    );
+    return const ReviewEligibilityModel(eligible: false, reason: 'delivered_purchase_required');
   }
 
   @override
@@ -354,12 +316,8 @@ class _GrowthRepository implements GrowthRepository {
   Future<void> replySupportTicket(String id, String message) async {}
 
   @override
-  Future<ReviewPageModel> reviews(String productId, {int page = 1}) async => const ReviewPageModel(
-        items: [],
-        meta: PageMetaModel.empty,
-        average: 0,
-        count: 0,
-      );
+  Future<ReviewPageModel> reviews(String productId, {int page = 1}) async =>
+      const ReviewPageModel(items: [], meta: PageMetaModel.empty, average: 0, count: 0);
 
   @override
   Future<void> submitReview(

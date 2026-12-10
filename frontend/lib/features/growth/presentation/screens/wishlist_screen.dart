@@ -30,9 +30,7 @@ class WishlistScreen extends StatelessWidget {
             ],
           ),
         ),
-        body: const TabBarView(
-          children: [WishlistProductGrid(), FollowingSellersList()],
-        ),
+        body: const TabBarView(children: [WishlistProductGrid(), FollowingSellersList()]),
       ),
     );
   }
@@ -85,12 +83,9 @@ class WishlistProductGrid extends ConsumerWidget {
                 salePrice: items[index].flashSale?.salePrice,
                 saleDiscountPercent: items[index].flashSale?.discountPercent,
                 sellerName: items[index].sellerName,
-                onTap: () => ProductDetailRoute(
-                  id: items[index].id,
-                ).push<void>(context),
-                onSellerTap: () => SellerProfileRoute(
-                  seller: items[index].sellerId,
-                ).push<void>(context),
+                onTap: () => ProductDetailRoute(id: items[index].id).push<void>(context),
+                onSellerTap: () =>
+                    SellerProfileRoute(seller: items[index].sellerId).push<void>(context),
               ),
             );
           },

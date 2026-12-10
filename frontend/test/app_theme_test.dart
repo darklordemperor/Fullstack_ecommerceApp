@@ -15,9 +15,7 @@ void main() {
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
             themeMode: themeMode,
-            home: const Scaffold(
-              body: Center(child: Text('Theme transition')),
-            ),
+            home: const Scaffold(body: Center(child: Text('Theme transition'))),
           );
         },
       ),

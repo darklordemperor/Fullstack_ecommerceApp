@@ -27,19 +27,19 @@ class ProductQuestionModel {
   bool get isAnswered => answer != null;
 
   factory ProductQuestionModel.fromJson(Map<String, dynamic> json) => ProductQuestionModel(
-        id: json['id'] as String? ?? '',
-        productId: json['product_id'] as String? ?? '',
-        productName: switch (json['product_name']) {
-          final String name when name.isNotEmpty => name,
-          _ => null,
-        },
-        customerName: json['customer_name'] as String? ?? '',
-        question: json['question'] as String? ?? '',
-        answer: switch (json['answer']) {
-          final String answer when answer.trim().isNotEmpty => answer,
-          _ => null,
-        },
-        answeredAt: DateTime.tryParse(json['answered_at'] as String? ?? ''),
-        createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
-      );
+    id: json['id'] as String? ?? '',
+    productId: json['product_id'] as String? ?? '',
+    productName: switch (json['product_name']) {
+      final String name when name.isNotEmpty => name,
+      _ => null,
+    },
+    customerName: json['customer_name'] as String? ?? '',
+    question: json['question'] as String? ?? '',
+    answer: switch (json['answer']) {
+      final String answer when answer.trim().isNotEmpty => answer,
+      _ => null,
+    },
+    answeredAt: DateTime.tryParse(json['answered_at'] as String? ?? ''),
+    createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
+  );
 }

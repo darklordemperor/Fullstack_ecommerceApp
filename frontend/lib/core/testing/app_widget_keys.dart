@@ -87,8 +87,9 @@ abstract final class AppWidgetKeys {
   static const payoutAccountNumberField = ValueKey<String>('payout-account-number-field');
   static const payoutAccountSaveButton = ValueKey<String>('payout-account-save');
   static ValueKey<String> payoutLedgerEntry(String id) => ValueKey<String>('payout-ledger-$id');
-  static const notificationsPushSettingsButton =
-      ValueKey<String>('notifications-push-settings-button');
+  static const notificationsPushSettingsButton = ValueKey<String>(
+    'notifications-push-settings-button',
+  );
   static const pushPreferencesCard = ValueKey<String>('push-preferences-card');
   static const pushPrefOrdersSwitch = ValueKey<String>('push-pref-orders-switch');
   static const pushPrefStockAlertsSwitch = ValueKey<String>('push-pref-stock-alerts-switch');

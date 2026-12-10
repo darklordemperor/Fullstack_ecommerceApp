@@ -51,10 +51,11 @@ class OrderTimelineCard extends ConsumerWidget {
                       color: !step.reached
                           ? theme.colorScheme.outlineVariant
                           : index == lastReached
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.outline,
-                      semanticLabel:
-                          step.reached ? l10n.orderTimelineDone : l10n.orderTimelineWaiting,
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.outline,
+                      semanticLabel: step.reached
+                          ? l10n.orderTimelineDone
+                          : l10n.orderTimelineWaiting,
                     ),
                     AppSpace.gapSm,
                     Expanded(
@@ -104,19 +105,21 @@ class OrderTimelineCard extends ConsumerWidget {
   }
 
   Future<void> _copy(BuildContext context, String text, String message) async {
-    final messenger =
-        ProviderScope.containerOf(context, listen: false).read(appMessengerProvider).of(context);
+    final messenger = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(appMessengerProvider).of(context);
     await Clipboard.setData(ClipboardData(text: text));
     messenger.show(message);
   }
 }
 
 String _stageLabel(AppLocalizations l10n, OrderTimelineStage stage) => switch (stage) {
-      OrderTimelineStage.placed => l10n.orderTimelinePlaced,
-      OrderTimelineStage.paid => l10n.orderTimelinePaid,
-      OrderTimelineStage.processing => l10n.orderTimelineProcessing,
-      OrderTimelineStage.shipped => l10n.orderTimelineShipped,
-      OrderTimelineStage.delivered => l10n.orderTimelineDelivered,
-      OrderTimelineStage.cancelled => l10n.orderTimelineCancelled,
-      OrderTimelineStage.refunded => l10n.orderTimelineRefunded,
-    };
+  OrderTimelineStage.placed => l10n.orderTimelinePlaced,
+  OrderTimelineStage.paid => l10n.orderTimelinePaid,
+  OrderTimelineStage.processing => l10n.orderTimelineProcessing,
+  OrderTimelineStage.shipped => l10n.orderTimelineShipped,
+  OrderTimelineStage.delivered => l10n.orderTimelineDelivered,
+  OrderTimelineStage.cancelled => l10n.orderTimelineCancelled,
+  OrderTimelineStage.refunded => l10n.orderTimelineRefunded,
+};

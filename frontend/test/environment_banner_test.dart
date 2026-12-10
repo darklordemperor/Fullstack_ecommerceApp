@@ -10,12 +10,7 @@ void main() {
         builder: (context, child) => EnvironmentBanner(label: 'DEV', child: child!),
         home: Scaffold(
           appBar: AppBar(
-            actions: [
-              IconButton(
-                onPressed: () {},
-                icon: const Icon(Icons.shopping_cart_outlined),
-              ),
-            ],
+            actions: [IconButton(onPressed: () {}, icon: const Icon(Icons.shopping_cart_outlined))],
           ),
         ),
       ),

@@ -14,9 +14,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'seller_storefront_provider.g.dart';
 
 @riverpod
-SellerStorefrontRepository sellerStorefrontRepository(
-  Ref ref,
-) {
+SellerStorefrontRepository sellerStorefrontRepository(Ref ref) {
   return SellerStorefrontRepositoryImpl(ref.watch(dioProvider));
 }
 
@@ -61,9 +59,7 @@ class ProductSellerSummary extends _$ProductSellerSummary {
   Future<SellerSummaryData> build(String sellerKey) async {
     ref.onDispose(() => _disposed = true);
     ref.watch(sessionEpochProvider);
-    final loggedIn = ref.watch(
-      authProvider.select((state) => state.isLoggedIn),
-    );
+    final loggedIn = ref.watch(authProvider.select((state) => state.isLoggedIn));
     final repository = ref.read(sellerStorefrontRepositoryProvider);
     if (!loggedIn) {
       return SellerSummaryData(profile: await repository.profile(sellerKey));
@@ -84,12 +80,7 @@ class ProductSellerSummary extends _$ProductSellerSummary {
     }
     final current = state.value;
     if (current == null || current.followInProgress) return;
-    state = AsyncData(
-      current.copyWith(
-        followInProgress: true,
-        clearActionError: true,
-      ),
-    );
+    state = AsyncData(current.copyWith(followInProgress: true, clearActionError: true));
     try {
       final repository = ref.read(sellerStorefrontRepositoryProvider);
       final status = current.followStatus?.following == true
@@ -139,9 +130,7 @@ class SellerStorefront extends _$SellerStorefront {
     });
     ref.watch(sessionEpochProvider);
     final repository = ref.read(sellerStorefrontRepositoryProvider);
-    final loggedIn = ref.watch(
-      authProvider.select((state) => state.isLoggedIn),
-    );
+    final loggedIn = ref.watch(authProvider.select((state) => state.isLoggedIn));
     final results = await Future.wait<Object>([
       repository.profile(sellerKey),
       repository.products(sellerKey, limit: 8, sort: 'bestseller'),
@@ -216,24 +205,13 @@ class SellerStorefront extends _$SellerStorefront {
         current.notificationInProgress) {
       return;
     }
-    state = AsyncData(
-      current.copyWith(
-        notificationInProgress: true,
-        clearActionError: true,
-      ),
-    );
+    state = AsyncData(current.copyWith(notificationInProgress: true, clearActionError: true));
     try {
-      final status = await ref.read(sellerStorefrontRepositoryProvider).setNotifications(
-            sellerKey,
-            enabled: !current.followStatus!.notificationsEnabled,
-          );
+      final status = await ref
+          .read(sellerStorefrontRepositoryProvider)
+          .setNotifications(sellerKey, enabled: !current.followStatus!.notificationsEnabled);
       if (_disposed) return;
-      state = AsyncData(
-        current.copyWith(
-          followStatus: status,
-          notificationInProgress: false,
-        ),
-      );
+      state = AsyncData(current.copyWith(followStatus: status, notificationInProgress: false));
     } catch (error) {
       if (_disposed) return;
       state = AsyncData(
@@ -265,12 +243,7 @@ class SellerStorefront extends _$SellerStorefront {
     unawaited(_loadProducts(page: page));
   }
 
-  Future<void> _loadProducts({
-    String? search,
-    String? category,
-    String? sort,
-    int? page,
-  }) async {
+  Future<void> _loadProducts({String? search, String? category, String? sort, int? page}) async {
     final current = state.value;
     if (current == null) return;
     final nextSearch = search ?? current.searchQuery;
@@ -288,7 +261,9 @@ class SellerStorefront extends _$SellerStorefront {
       ),
     );
     try {
-      final products = await ref.read(sellerStorefrontRepositoryProvider).products(
+      final products = await ref
+          .read(sellerStorefrontRepositoryProvider)
+          .products(
             sellerKey,
             page: nextPage,
             search: nextSearch,
@@ -332,17 +307,13 @@ class FollowingSellers extends _$FollowingSellers {
     return ref.read(sellerStorefrontRepositoryProvider).followedSellers();
   }
 
-  Future<void> setNotifications(
-    String sellerKey, {
-    required bool enabled,
-  }) async {
+  Future<void> setNotifications(String sellerKey, {required bool enabled}) async {
     final current = state.value;
     if (current == null) return;
     try {
-      await ref.read(sellerStorefrontRepositoryProvider).setNotifications(
-            sellerKey,
-            enabled: enabled,
-          );
+      await ref
+          .read(sellerStorefrontRepositoryProvider)
+          .setNotifications(sellerKey, enabled: enabled);
       if (_disposed) return;
       ref.invalidate(sellerStorefrontProvider);
       ref.invalidate(productSellerSummaryProvider);
@@ -351,10 +322,7 @@ class FollowingSellers extends _$FollowingSellers {
           items: [
             for (final item in current.items)
               if (item.profile.sellerId == sellerKey || item.profile.slug == sellerKey)
-                FollowedSellerModel(
-                  profile: item.profile,
-                  notificationsEnabled: enabled,
-                )
+                FollowedSellerModel(profile: item.profile, notificationsEnabled: enabled)
               else
                 item,
           ],

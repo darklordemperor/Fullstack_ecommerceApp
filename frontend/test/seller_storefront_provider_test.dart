@@ -23,9 +23,7 @@ void main() {
   test('loads public storefront without requesting authenticated follow status', () async {
     final repository = FakeSellerStorefrontRepository();
     final container = ProviderContainer(
-      overrides: [
-        sellerStorefrontRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [sellerStorefrontRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
 
@@ -46,9 +44,7 @@ void main() {
   test('product seller summary does not load catalog or vouchers', () async {
     final repository = FakeSellerStorefrontRepository();
     final container = ProviderContainer(
-      overrides: [
-        sellerStorefrontRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [sellerStorefrontRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
 
@@ -88,9 +84,7 @@ void main() {
   test('following page updates notification preference per shop', () async {
     final repository = FakeSellerStorefrontRepository();
     final container = ProviderContainer(
-      overrides: [
-        sellerStorefrontRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [sellerStorefrontRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
 
@@ -127,10 +121,7 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     await container.read(provider.notifier).toggleFollow();
     expect(repository.followCalls, 1);
-    expect(
-      container.read(provider).requireValue.followStatus?.following,
-      isTrue,
-    );
+    expect(container.read(provider).requireValue.followStatus?.following, isTrue);
     repository.productGate!.complete();
     while (container.read(provider).requireValue.productsLoading) {
       await Future<void>.delayed(Duration.zero);
@@ -143,52 +134,53 @@ void main() {
 
   for (final width in [320.0, 412.0]) {
     testWidgets(
-        'storefront header keeps the shop name readable at ${width.toInt()} px while following',
-        (tester) async {
-      tester.view.physicalSize = Size(width, 915);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final container = ProviderContainer(
-        overrides: [
-          authProvider.overrideWith(_AuthenticatedAuthNotifier.new),
-          sellerStorefrontRepositoryProvider.overrideWithValue(FakeSellerStorefrontRepository()),
-        ],
-      );
-      addTearDown(container.dispose);
-      final provider = sellerStorefrontProvider('seller-1');
-      final subscription = container.listen(provider, (_, _) {});
-      addTearDown(subscription.close);
-      await container.read(provider.future);
-      await container.read(provider.notifier).toggleFollow();
+      'storefront header keeps the shop name readable at ${width.toInt()} px while following',
+      (tester) async {
+        tester.view.physicalSize = Size(width, 915);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final container = ProviderContainer(
+          overrides: [
+            authProvider.overrideWith(_AuthenticatedAuthNotifier.new),
+            sellerStorefrontRepositoryProvider.overrideWithValue(FakeSellerStorefrontRepository()),
+          ],
+        );
+        addTearDown(container.dispose);
+        final provider = sellerStorefrontProvider('seller-1');
+        final subscription = container.listen(provider, (_, _) {});
+        addTearDown(subscription.close);
+        await container.read(provider.future);
+        await container.read(provider.notifier).toggleFollow();
 
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp(
-            theme: AppTheme.light(),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: SellerProfileHeader(
-                  sellerKey: 'seller-1',
-                  onFollow: () {},
-                  onNotifications: () {},
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: AppTheme.light(),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: SellerProfileHeader(
+                    sellerKey: 'seller-1',
+                    onFollow: () {},
+                    onNotifications: () {},
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Following shows both the follow button and the alerts bell, which
-      // previously squeezed the name column until the name broke mid-word.
-      expect(find.byIcon(Icons.notifications_off_outlined), findsOneWidget);
-      final name = tester.renderObject<RenderParagraph>(find.text('Demo Store'));
-      expect(name.didExceedMaxLines, isFalse);
-      expect(tester.takeException(), isNull);
-    });
+        // Following shows both the follow button and the alerts bell, which
+        // previously squeezed the name column until the name broke mid-word.
+        expect(find.byIcon(Icons.notifications_off_outlined), findsOneWidget);
+        final name = tester.renderObject<RenderParagraph>(find.text('Demo Store'));
+        expect(name.didExceedMaxLines, isFalse);
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 
   test('seller profile parser keeps only public storefront projection', () {
@@ -330,10 +322,7 @@ class FakeSellerStorefrontRepository implements SellerStorefrontRepository {
   }
 
   @override
-  Future<SellerFollowStatusModel> setNotifications(
-    String sellerKey, {
-    required bool enabled,
-  }) {
+  Future<SellerFollowStatusModel> setNotifications(String sellerKey, {required bool enabled}) {
     notificationPreference = enabled;
     return Future.value(
       SellerFollowStatusModel(
@@ -346,17 +335,9 @@ class FakeSellerStorefrontRepository implements SellerStorefrontRepository {
   }
 
   @override
-  Future<FollowedSellerPageModel> followedSellers({
-    int page = 1,
-    int limit = 50,
-  }) async {
+  Future<FollowedSellerPageModel> followedSellers({int page = 1, int limit = 50}) async {
     return FollowedSellerPageModel(
-      items: [
-        FollowedSellerModel(
-          profile: await profile('seller-1'),
-          notificationsEnabled: false,
-        ),
-      ],
+      items: [FollowedSellerModel(profile: await profile('seller-1'), notificationsEnabled: false)],
     );
   }
 }
@@ -364,14 +345,14 @@ class FakeSellerStorefrontRepository implements SellerStorefrontRepository {
 class _AuthenticatedAuthNotifier extends Auth {
   @override
   AuthState build() => const Authenticated(
-        UserModel(
-          id: 'customer-1',
-          name: 'Test',
-          lastname: 'Customer',
-          age: 25,
-          gender: 'Other',
-          email: 'test@example.com',
-          role: ['customer'],
-        ),
-      );
+    UserModel(
+      id: 'customer-1',
+      name: 'Test',
+      lastname: 'Customer',
+      age: 25,
+      gender: 'Other',
+      email: 'test@example.com',
+      role: ['customer'],
+    ),
+  );
 }

@@ -7,12 +7,7 @@ void main() {
       'id': '507f1f77bcf86cd799439011',
       'customer_name': 'Ada Lovelace',
       'items': [
-        {
-          'name': 'Keyboard',
-          'quantity': 2,
-          'price_satang': 125050,
-          'image': '',
-        },
+        {'name': 'Keyboard', 'quantity': 2, 'price_satang': 125050, 'image': ''},
       ],
       'total_satang': 250100,
       'status': 'shipped',

@@ -25,7 +25,8 @@ GoRouter appRouter(Ref ref) {
       final splashRoute = state.matchedLocation == splashPath;
       // Public pages open with or without a session: shared marketplace
       // links and the privacy policy (linked from registration).
-      final publicMarketplace = isPublicMarketplaceLocation(state.matchedLocation) ||
+      final publicMarketplace =
+          isPublicMarketplaceLocation(state.matchedLocation) ||
           isPublicDocumentLocation(state.matchedLocation);
       final authRoute = isSignedOutLocation(state.matchedLocation);
       final adminRoute = state.matchedLocation == adminPath;

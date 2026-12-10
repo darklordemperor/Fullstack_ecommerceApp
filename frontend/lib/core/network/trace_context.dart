@@ -7,11 +7,7 @@ abstract final class TraceHeaders {
 }
 
 final class ClientTraceContext {
-  const ClientTraceContext({
-    required this.requestId,
-    required this.traceId,
-    required this.spanId,
-  });
+  const ClientTraceContext({required this.requestId, required this.traceId, required this.spanId});
 
   final String requestId;
   final String traceId;
@@ -21,21 +17,13 @@ final class ClientTraceContext {
 }
 
 abstract final class TraceContext {
-  static final _traceParentPattern = RegExp(
-    r'^00-([0-9a-f]{32})-([0-9a-f]{16})-(0[01])$',
-  );
-  static final _requestIdPattern = RegExp(
-    r'^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$',
-  );
+  static final _traceParentPattern = RegExp(r'^00-([0-9a-f]{32})-([0-9a-f]{16})-(0[01])$');
+  static final _requestIdPattern = RegExp(r'^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$');
 
   static ClientTraceContext create([Random? random]) {
     final source = random ?? Random.secure();
     final traceId = _nonZeroHex(source, 16);
-    return ClientTraceContext(
-      requestId: traceId,
-      traceId: traceId,
-      spanId: _nonZeroHex(source, 8),
-    );
+    return ClientTraceContext(requestId: traceId, traceId: traceId, spanId: _nonZeroHex(source, 8));
   }
 
   static bool isValidTraceParent(Object? value) =>

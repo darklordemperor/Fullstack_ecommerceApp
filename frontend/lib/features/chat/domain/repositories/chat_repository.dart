@@ -8,11 +8,7 @@ abstract interface class ChatRepository {
   Future<PagedList<ConversationModel>> conversations(ChatSide side, {int page = 1});
 
   /// Writes to a shop, opening the conversation when there is none.
-  Future<StartedChat> start({
-    required String sellerId,
-    required String body,
-    String? productId,
-  });
+  Future<StartedChat> start({required String sellerId, required String body, String? productId});
 
   /// The newest messages, or the ones before [beforeId]. Reading the newest
   /// page marks the conversation read.

@@ -13,8 +13,7 @@ class LoginUseCase {
   Future<({String token, String refreshToken, UserModel user})> call(
     String email,
     String password,
-  ) =>
-      _repository.login(email, password);
+  ) => _repository.login(email, password);
 }
 
 /// Creates a new customer account.
@@ -41,8 +40,7 @@ class ChangePasswordUseCase {
   Future<({String token, String refreshToken, UserModel user})> call(
     String currentPassword,
     String newPassword,
-  ) =>
-      _repository.changePassword(currentPassword, newPassword);
+  ) => _repository.changePassword(currentPassword, newPassword);
 }
 
 /// Signed-out password recovery with an emailed code.

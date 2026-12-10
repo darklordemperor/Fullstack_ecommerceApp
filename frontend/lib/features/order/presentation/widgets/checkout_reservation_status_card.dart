@@ -37,9 +37,8 @@ class CheckoutReservationStatusCard extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         l10n.stockReservation,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w800),
                       ),
                     ),
                   ],
@@ -50,9 +49,7 @@ class CheckoutReservationStatusCard extends ConsumerWidget {
                   AppSpace.gapSm,
                   Text(
                     l10n.reservationExpiresAt(
-                      expiresAt.reservationExpiry(
-                        Localizations.localeOf(context).toLanguageTag(),
-                      ),
+                      expiresAt.reservationExpiry(Localizations.localeOf(context).toLanguageTag()),
                     ),
                   ),
                   ReservationCountdownText(expiresAt: expiresAt),
@@ -101,12 +98,7 @@ class ReservationLineTile extends StatelessWidget {
         children: [
           Text(productName),
           if (variantId.isNotEmpty) Text(variantId),
-          Text(
-            l10n.reservationLineStatus(
-              quantity,
-              l10n.reservationStatus(status),
-            ),
-          ),
+          Text(l10n.reservationLineStatus(quantity, l10n.reservationStatus(status))),
         ],
       ),
     );

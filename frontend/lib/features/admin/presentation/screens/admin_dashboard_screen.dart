@@ -48,10 +48,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   void _searchChanged(String value) {
     setState(() {}); // shows or hides the clear button
     searchTimer?.cancel();
-    searchTimer = Timer(
-      searchDebounce,
-      () => ref.read(adminSearchProvider.notifier).apply(value),
-    );
+    searchTimer = Timer(searchDebounce, () => ref.read(adminSearchProvider.notifier).apply(value));
   }
 
   void _clearSearch() {
@@ -115,22 +112,13 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           bottom: AppSegmentedTabBar(
             tabs: [
               Tab(
-                child: AdminTabLabel(
-                  icon: Icons.group_outlined,
-                  label: l10n.users,
-                ),
+                child: AdminTabLabel(icon: Icons.group_outlined, label: l10n.users),
               ),
               Tab(
-                child: AdminTabLabel(
-                  icon: Icons.inventory_2_outlined,
-                  label: l10n.products,
-                ),
+                child: AdminTabLabel(icon: Icons.inventory_2_outlined, label: l10n.products),
               ),
               Tab(
-                child: AdminTabLabel(
-                  icon: Icons.receipt_long_outlined,
-                  label: l10n.orders,
-                ),
+                child: AdminTabLabel(icon: Icons.receipt_long_outlined, label: l10n.orders),
               ),
               Tab(
                 child: AdminTabLabel(
@@ -157,10 +145,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 ),
               ),
               Tab(
-                child: AdminTabLabel(
-                  icon: Icons.bolt_outlined,
-                  label: l10n.sellerFlashSalesTab,
-                ),
+                child: AdminTabLabel(icon: Icons.bolt_outlined, label: l10n.sellerFlashSalesTab),
               ),
             ],
           ),
@@ -183,23 +168,18 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          AdminStat(
-                            label: l10n.users,
-                            value: '${value['total_users'] ?? 0}',
-                          ),
+                          AdminStat(label: l10n.users, value: '${value['total_users'] ?? 0}'),
                           AdminStat(
                             label: l10n.products,
                             value: '${value['total_products'] ?? 0}',
                             accent: true,
                           ),
-                          AdminStat(
-                            label: l10n.orders,
-                            value: '${value['total_orders'] ?? 0}',
-                          ),
+                          AdminStat(label: l10n.orders, value: '${value['total_orders'] ?? 0}'),
                           AdminStat(
                             label: context.l10n.revenue,
-                            value:
-                                ((value['total_revenue'] ?? 0) as num).asCurrency(moneyLocale(ref)),
+                            value: ((value['total_revenue'] ?? 0) as num).asCurrency(
+                              moneyLocale(ref),
+                            ),
                             accent: true,
                           ),
                         ],
@@ -211,9 +191,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                     child: TextField(
                       controller: searchController,
                       onChanged: _searchChanged,
-                      inputFormatters: [
-                        LengthLimitingTextInputFormatter(adminSearchMaxLength),
-                      ],
+                      inputFormatters: [LengthLimitingTextInputFormatter(adminSearchMaxLength)],
                       textInputAction: TextInputAction.search,
                       decoration: InputDecoration(
                         hintText: l10n.search,
@@ -330,19 +308,11 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               leading: CircleAvatar(
                 child: ClipOval(
                   child: user.profileImage?.isNotEmpty == true
-                      ? AppProductImage(
-                          image: user.profileImage!,
-                          width: 40,
-                          height: 40,
-                        )
+                      ? AppProductImage(image: user.profileImage!, width: 40, height: 40)
                       : Text(user.initials),
                 ),
               ),
-              title: Text(
-                user.fullName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              title: Text(user.fullName, maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: Text(
                 '${user.email}\n'
                 '${user.role.map((role) => roleLabel(context, role)).join(', ')}',
@@ -356,8 +326,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                       tooltip: user.sellerStatus == 'pending'
                           ? context.l10n.approveSeller
                           : user.banned
-                              ? context.l10n.unbanUser
-                              : context.l10n.banUser,
+                          ? context.l10n.unbanUser
+                          : context.l10n.banUser,
                       onPressed: mutation.isRunning
                           ? null
                           : () async {
@@ -373,8 +343,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                         user.sellerStatus == 'pending'
                             ? Icons.verified_outlined
                             : user.banned
-                                ? Icons.lock_open
-                                : Icons.block,
+                            ? Icons.lock_open
+                            : Icons.block,
                       ),
                     ),
             ),
@@ -411,17 +381,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             child: ListTile(
               leading: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: AppProductImage(
-                  image: product.mainImage,
-                  width: 56,
-                  height: 56,
-                ),
+                child: AppProductImage(image: product.mainImage, width: 56, height: 56),
               ),
-              title: Text(
-                product.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              title: Text(product.name, maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: Text(
                 '${product.sellerName} - '
                 '${product.price.asCurrency(moneyLocale(ref))}',
@@ -430,8 +392,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               ),
               trailing: IconButton(
                 tooltip: l10n.delete,
-                onPressed:
-                    mutation.isRunning ? null : () => _confirmDeleteProduct(context, product.id),
+                onPressed: mutation.isRunning
+                    ? null
+                    : () => _confirmDeleteProduct(context, product.id),
                 icon: const Icon(Icons.delete_outline),
               ),
             ),
@@ -493,10 +456,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           if (header != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-              child: header,
-            ),
+            Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 0), child: header),
           SizedBox(
             height: 360,
             child: AppEmptyState(
@@ -528,9 +488,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             // Banning is destructive; restoring access is not.
             style: user.banned ? null : context.visuals.dangerButtonStyle,
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(
-              user.banned ? context.l10n.unban : context.l10n.ban,
-            ),
+            child: Text(user.banned ? context.l10n.unban : context.l10n.ban),
           ),
         ],
       ),
@@ -539,10 +497,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     await ref.read(adminMutationProvider.notifier).setBanned(user.id, banned: !user.banned);
   }
 
-  Future<void> _confirmDeleteProduct(
-    BuildContext context,
-    String productId,
-  ) async {
+  Future<void> _confirmDeleteProduct(BuildContext context, String productId) async {
     final l10n = AppLocalizations.of(context);
     final shouldDelete = await showDialog<bool>(
       context: context,
@@ -583,9 +538,7 @@ class AdminTabLabel extends StatelessWidget {
       children: [
         Icon(icon, size: 18),
         AppSpace.gapSm,
-        Flexible(
-          child: Text(label, overflow: TextOverflow.ellipsis),
-        ),
+        Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
       ],
     );
   }
@@ -626,14 +579,12 @@ class AdminUserStatusFilterBar extends ConsumerWidget {
           for (final status in AdminUserStatus.values)
             ChoiceChip(
               key: AppWidgetKeys.adminUserStatus(status.apiValue),
-              label: Text(
-                switch (status) {
-                  AdminUserStatus.all => l10n.userStatusAll,
-                  AdminUserStatus.active => l10n.userStatusActive,
-                  AdminUserStatus.banned => l10n.userStatusBanned,
-                  AdminUserStatus.admin => l10n.userStatusAdmins,
-                },
-              ),
+              label: Text(switch (status) {
+                AdminUserStatus.all => l10n.userStatusAll,
+                AdminUserStatus.active => l10n.userStatusActive,
+                AdminUserStatus.banned => l10n.userStatusBanned,
+                AdminUserStatus.admin => l10n.userStatusAdmins,
+              }),
               selected: status == selected,
               onSelected: (_) => ref.read(adminUserStatusFilterProvider.notifier).select(status),
             ),

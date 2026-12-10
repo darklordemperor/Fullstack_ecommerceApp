@@ -25,9 +25,7 @@ class SellerRepositoryImpl implements SellerRepository {
   @override
   Future<SellerAnalyticsModel> analytics() async {
     final response = await _dio.get<Object?>('/seller/analytics');
-    return SellerAnalyticsModel.fromJson(
-      apiPayload<Map<String, dynamic>>(response),
-    );
+    return SellerAnalyticsModel.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -54,26 +52,17 @@ class SellerRepositoryImpl implements SellerRepository {
     final data = apiPayload<Map<String, dynamic>>(response);
     final items = data['items'] as List<dynamic>? ?? const <dynamic>[];
     return items
-        .map(
-          (item) => SellerCouponModel.fromJson(
-            Map<String, dynamic>.from(item as Map),
-          ),
-        )
+        .map((item) => SellerCouponModel.fromJson(Map<String, dynamic>.from(item as Map)))
         .toList(growable: false);
   }
 
   @override
-  Future<InventoryMovementPage> inventoryMovements({
-    int page = 1,
-    int limit = 50,
-  }) async {
+  Future<InventoryMovementPage> inventoryMovements({int page = 1, int limit = 50}) async {
     final response = await _dio.get<Object?>(
       '/seller/inventory-movements',
       queryParameters: {'page': page, 'limit': limit},
     );
-    return InventoryMovementPage.fromJson(
-      apiPayload<Map<String, dynamic>>(response),
-    );
+    return InventoryMovementPage.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -88,45 +77,28 @@ class SellerRepositoryImpl implements SellerRepository {
   @override
   Future<SellerProfileModel> profile() async {
     final response = await _dio.get<Object?>('/seller/profile');
-    return SellerProfileModel.fromJson(
-      apiPayload<Map<String, dynamic>>(response),
-    );
+    return SellerProfileModel.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<SellerProfileModel> updateProfile(SellerProfileDraft draft) async {
-    final response = await _dio.put<Object?>(
-      '/seller/profile',
-      data: draft.toJson(),
-    );
-    return SellerProfileModel.fromJson(
-      apiPayload<Map<String, dynamic>>(response),
-    );
+    final response = await _dio.put<Object?>('/seller/profile', data: draft.toJson());
+    return SellerProfileModel.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<SellerCouponModel> createCoupon(SellerCouponDraft draft) async {
-    final response = await _dio.post<Object?>(
-      '/seller/coupons',
-      data: draft.toJson(),
-    );
-    return SellerCouponModel.fromJson(
-      apiPayload<Map<String, dynamic>>(response),
-    );
+    final response = await _dio.post<Object?>('/seller/coupons', data: draft.toJson());
+    return SellerCouponModel.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
-  Future<SellerCouponModel> updateCouponStatus(
-    String couponId,
-    String status,
-  ) async {
+  Future<SellerCouponModel> updateCouponStatus(String couponId, String status) async {
     final response = await _dio.patch<Object?>(
       '/seller/coupons/$couponId/status',
       data: {'status': status},
     );
-    return SellerCouponModel.fromJson(
-      apiPayload<Map<String, dynamic>>(response),
-    );
+    return SellerCouponModel.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override

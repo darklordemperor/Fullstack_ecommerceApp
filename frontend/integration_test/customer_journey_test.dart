@@ -43,88 +43,72 @@ void main() {
 }
 
 void registerCustomerJourneyTests() {
-  testWidgets(
-    'customer signs in, adds a product, checks out, and views the order',
-    (tester) async {
-      FlutterSecureStorage.setMockInitialValues({});
-      tester.view.physicalSize = const Size(1920, 1080);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets('customer signs in, adds a product, checks out, and views the order', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
-      final cartRepository = _JourneyCartRepository();
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authRepositoryProvider.overrideWithValue(const _JourneyAuthRepository()),
-            productRepositoryProvider.overrideWithValue(const _JourneyProductRepository()),
-            cartRepositoryProvider.overrideWithValue(cartRepository),
-            paymentPresenterProvider.overrideWithValue(const _NoopPaymentPresenter()),
-            shippingRepositoryProvider.overrideWithValue(const _JourneyShippingRepository()),
-            orderRepositoryProvider.overrideWithValue(const _JourneyOrderRepository()),
-            addressRepositoryProvider.overrideWithValue(const _JourneyAddressRepository()),
-            growthRepositoryProvider.overrideWithValue(const _JourneyGrowthRepository()),
-            sellerStorefrontRepositoryProvider.overrideWithValue(
-              const _JourneySellerRepository(),
-            ),
-          ],
-          child: const ShopApp(),
-        ),
-      );
+    final cartRepository = _JourneyCartRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(const _JourneyAuthRepository()),
+          productRepositoryProvider.overrideWithValue(const _JourneyProductRepository()),
+          cartRepositoryProvider.overrideWithValue(cartRepository),
+          paymentPresenterProvider.overrideWithValue(const _NoopPaymentPresenter()),
+          shippingRepositoryProvider.overrideWithValue(const _JourneyShippingRepository()),
+          orderRepositoryProvider.overrideWithValue(const _JourneyOrderRepository()),
+          addressRepositoryProvider.overrideWithValue(const _JourneyAddressRepository()),
+          growthRepositoryProvider.overrideWithValue(const _JourneyGrowthRepository()),
+          sellerStorefrontRepositoryProvider.overrideWithValue(const _JourneySellerRepository()),
+        ],
+        child: const ShopApp(),
+      ),
+    );
 
-      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
-      await tester.enterText(
-        find.byKey(AppWidgetKeys.loginEmailField),
-        'customer@example.com',
-      );
-      await tester.enterText(
-        find.byKey(AppWidgetKeys.loginPasswordField),
-        'abc12345',
-      );
-      await tester.tap(find.byKey(AppWidgetKeys.loginSubmitButton));
+    await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
+    await tester.enterText(find.byKey(AppWidgetKeys.loginEmailField), 'customer@example.com');
+    await tester.enterText(find.byKey(AppWidgetKeys.loginPasswordField), 'abc12345');
+    await tester.tap(find.byKey(AppWidgetKeys.loginSubmitButton));
 
-      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.productCard(_product.id)));
-      await tester.tap(find.byKey(AppWidgetKeys.productCard(_product.id)));
-      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.productAddToCartButton));
-      await tester.tap(find.byKey(AppWidgetKeys.productAddToCartButton));
-      await _pumpUntilFound(tester, find.text('Added to cart'));
+    await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.productCard(_product.id)));
+    await tester.tap(find.byKey(AppWidgetKeys.productCard(_product.id)));
+    await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.productAddToCartButton));
+    await tester.tap(find.byKey(AppWidgetKeys.productAddToCartButton));
+    await _pumpUntilFound(tester, find.text('Added to cart'));
 
-      await tester.pump(const Duration(seconds: 4));
-      await tester.pageBack();
-      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.navCartTab));
-      await tester.tap(find.byKey(AppWidgetKeys.navCartTab));
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pageBack();
+    await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.navCartTab));
+    await tester.tap(find.byKey(AppWidgetKeys.navCartTab));
 
-      final lineId = '${_product.id}:';
-      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.cartLineCheckbox(lineId)));
-      await tester.tap(find.byKey(AppWidgetKeys.cartLineCheckbox(lineId)));
-      await tester.pump();
-      await tester.ensureVisible(find.byKey(AppWidgetKeys.cartCheckoutButton));
-      await tester.pump();
-      await tester.tap(find.byKey(AppWidgetKeys.cartCheckoutButton));
+    final lineId = '${_product.id}:';
+    await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.cartLineCheckbox(lineId)));
+    await tester.tap(find.byKey(AppWidgetKeys.cartLineCheckbox(lineId)));
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(AppWidgetKeys.cartCheckoutButton));
+    await tester.pump();
+    await tester.tap(find.byKey(AppWidgetKeys.cartCheckoutButton));
 
-      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.checkoutPlaceOrderButton));
-      // Placing the order waits for the shipping quote.
-      await _pumpUntilFound(tester, find.text('Free'));
-      await tester.tap(find.byKey(AppWidgetKeys.checkoutPlaceOrderButton));
+    await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.checkoutPlaceOrderButton));
+    // Placing the order waits for the shipping quote.
+    await _pumpUntilFound(tester, find.text('Free'));
+    await tester.tap(find.byKey(AppWidgetKeys.checkoutPlaceOrderButton));
 
-      await _pumpUntilFound(tester, find.text('Order Details'));
-      expect(find.text('Mechanical Keyboard'), findsOneWidget);
-      expect(cartRepository.confirmedPaymentReferences, ['mock-payment-e2e']);
-      expect(
-        cartRepository.checkoutAddressId,
-        'address-e2e-1',
-        reason: 'checkout should deliver to the default book entry',
-      );
-    },
-    tags: 'integration',
-  );
+    await _pumpUntilFound(tester, find.text('Order Details'));
+    expect(find.text('Mechanical Keyboard'), findsOneWidget);
+    expect(cartRepository.confirmedPaymentReferences, ['mock-payment-e2e']);
+    expect(
+      cartRepository.checkoutAddressId,
+      'address-e2e-1',
+      reason: 'checkout should deliver to the default book entry',
+    );
+  }, tags: 'integration');
 }
 
-Future<void> _pumpUntilFound(
-  WidgetTester tester,
-  Finder finder, {
-  int maxPumps = 120,
-}) async {
+Future<void> _pumpUntilFound(WidgetTester tester, Finder finder, {int maxPumps = 120}) async {
   for (var pump = 0; pump < maxPumps; pump++) {
     await tester.pump(const Duration(milliseconds: 50));
     if (finder.evaluate().isNotEmpty) {
@@ -164,12 +148,7 @@ final _order = OrderModel(
   sellerId: _product.sellerId,
   sellerName: _product.sellerName,
   items: const [
-    OrderItemModel(
-      name: 'Mechanical Keyboard',
-      quantity: 1,
-      priceSatang: 129000,
-      image: '',
-    ),
+    OrderItemModel(name: 'Mechanical Keyboard', quantity: 1, priceSatang: 129000, image: ''),
   ],
   totalSatang: 129000,
   subtotalSatang: 129000,
@@ -187,8 +166,7 @@ class _JourneyAuthRepository implements AuthRepository {
   Future<({String refreshToken, String token, UserModel user})> login(
     String email,
     String password,
-  ) async =>
-      (token: 'test-token', refreshToken: 'test-refresh-token', user: _customer);
+  ) async => (token: 'test-token', refreshToken: 'test-refresh-token', user: _customer);
 
   @override
   Future<UserModel> me() async => _customer;
@@ -218,18 +196,13 @@ class _JourneyAuthRepository implements AuthRepository {
   Future<UserModel> updateProfile(Map<String, dynamic> body) async => _customer;
 
   @override
-  Future<void> applySeller(
-    String shopName,
-    String shopLocation,
-    String taxPayerNumber,
-  ) async {}
+  Future<void> applySeller(String shopName, String shopLocation, String taxPayerNumber) async {}
 
   @override
   Future<({String refreshToken, String token, UserModel user})> changePassword(
     String currentPassword,
     String newPassword,
-  ) async =>
-      (token: 'test-token', refreshToken: 'test-refresh-token', user: _customer);
+  ) async => (token: 'test-token', refreshToken: 'test-refresh-token', user: _customer);
 }
 
 class _JourneyProductRepository implements ProductRepository {
@@ -244,8 +217,7 @@ class _JourneyProductRepository implements ProductRepository {
     double? maxPrice,
     int? page,
     int? limit,
-  }) async =>
-      const ProductPageModel(items: [_product], meta: PageMetaModel.empty);
+  }) async => const ProductPageModel(items: [_product], meta: PageMetaModel.empty);
 
   @override
   Future<ProductModel> detail(String id) async => _product;
@@ -340,8 +312,7 @@ class _JourneyCartRepository implements CartRepository {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 }
 
 class _NoopPaymentPresenter implements PaymentPresenter {
@@ -399,11 +370,8 @@ class _JourneyGrowthRepository implements GrowthRepository {
   const _JourneyGrowthRepository();
 
   @override
-  Future<NotificationPageModel> notifications() async => const NotificationPageModel(
-        items: [],
-        meta: PageMetaModel.empty,
-        unreadCount: 0,
-      );
+  Future<NotificationPageModel> notifications() async =>
+      const NotificationPageModel(items: [], meta: PageMetaModel.empty, unreadCount: 0);
 
   @override
   Future<List<ProductModel>> recentlyViewed() async => const [];
@@ -415,12 +383,8 @@ class _JourneyGrowthRepository implements GrowthRepository {
   Future<bool> isWishlisted(String productId) async => false;
 
   @override
-  Future<ReviewPageModel> reviews(String productId, {int page = 1}) async => const ReviewPageModel(
-        items: [],
-        meta: PageMetaModel.empty,
-        average: 0,
-        count: 0,
-      );
+  Future<ReviewPageModel> reviews(String productId, {int page = 1}) async =>
+      const ReviewPageModel(items: [], meta: PageMetaModel.empty, average: 0, count: 0);
 
   @override
   Future<ReviewEligibilityModel> reviewEligibility(String productId) async =>
@@ -451,8 +415,7 @@ class _JourneyGrowthRepository implements GrowthRepository {
     String title,
     String body, {
     List<String> photos = const [],
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<CouponQuoteModel> quoteCoupon(String code, List<CouponQuoteLineModel> lines) =>
@@ -462,8 +425,7 @@ class _JourneyGrowthRepository implements GrowthRepository {
   Future<CouponStackQuoteModel> quoteCouponStack(
     CouponSelectionModel selection,
     List<CouponQuoteLineModel> lines,
-  ) =>
-      throw UnimplementedError();
+  ) => throw UnimplementedError();
 
   @override
   Future<void> markNotificationRead(String id) => throw UnimplementedError();
@@ -493,17 +455,17 @@ class _JourneySellerRepository implements SellerStorefrontRepository {
 
   @override
   Future<SellerProfileModel> profile(String sellerKey) async => const SellerProfileModel(
-        id: 'seller-profile-e2e-1',
-        sellerId: 'seller-e2e-1',
-        slug: 'keyboard-shop',
-        shopName: 'Keyboard Shop',
-        status: 'approved',
-        verified: true,
-        preferred: false,
-        followerCount: 0,
-        productCount: 1,
-        joinedAt: null,
-      );
+    id: 'seller-profile-e2e-1',
+    sellerId: 'seller-e2e-1',
+    slug: 'keyboard-shop',
+    shopName: 'Keyboard Shop',
+    status: 'approved',
+    verified: true,
+    preferred: false,
+    followerCount: 0,
+    productCount: 1,
+    joinedAt: null,
+  );
 
   @override
   Future<SellerFollowStatusModel> followStatus(String sellerKey) async =>
@@ -522,8 +484,7 @@ class _JourneySellerRepository implements SellerStorefrontRepository {
     String search = '',
     String category = '',
     String sort = 'newest',
-  }) async =>
-      const ProductPageModel(items: [_product], meta: PageMetaModel.empty);
+  }) async => const ProductPageModel(items: [_product], meta: PageMetaModel.empty);
 
   @override
   Future<List<ShopVoucherModel>> vouchers(String sellerKey) async => const [];
@@ -535,10 +496,7 @@ class _JourneySellerRepository implements SellerStorefrontRepository {
   Future<SellerFollowStatusModel> unfollow(String sellerKey) => throw UnimplementedError();
 
   @override
-  Future<SellerFollowStatusModel> setNotifications(
-    String sellerKey, {
-    required bool enabled,
-  }) =>
+  Future<SellerFollowStatusModel> setNotifications(String sellerKey, {required bool enabled}) =>
       throw UnimplementedError();
 
   @override

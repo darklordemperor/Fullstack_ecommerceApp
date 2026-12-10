@@ -25,14 +25,7 @@ Future<void> main() async {
       runApp(const ProviderScope(child: ShopApp()));
     },
     (error, stack) {
-      unawaited(
-        Crash.error(
-          error,
-          stack,
-          fatal: true,
-          reason: 'uncaught_async',
-        ),
-      );
+      unawaited(Crash.error(error, stack, fatal: true, reason: 'uncaught_async'));
     },
   );
 }

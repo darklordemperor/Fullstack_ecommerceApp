@@ -67,8 +67,9 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
                 side: BorderSide(color: Theme.of(context).colorScheme.error),
               ),
               onPressed: running == null ? () => _cancel(context, ref, orderCount) : null,
-              icon:
-                  running == UnpaidOrderAction.cancel ? spinner : const Icon(Icons.cancel_outlined),
+              icon: running == UnpaidOrderAction.cancel
+                  ? spinner
+                  : const Icon(Icons.cancel_outlined),
               label: Text(l10n.cancelOrderButton),
             ),
           ],

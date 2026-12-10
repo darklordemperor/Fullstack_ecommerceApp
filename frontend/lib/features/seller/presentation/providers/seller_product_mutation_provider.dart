@@ -31,39 +31,24 @@ class SellerProductMutation extends _$SellerProductMutation {
     return const SellerProductMutationState();
   }
 
-  Future<bool> save({
-    required String? productId,
-    required Map<String, dynamic> body,
-  }) {
-    return _run(
-      'save:${productId ?? 'new'}',
-      () async {
-        final repository = ref.read(productRepositoryProvider);
-        if (productId == null) {
-          await repository.create(body);
-        } else {
-          await repository.update(productId, body);
-        }
-      },
-      productId: productId,
-    );
+  Future<bool> save({required String? productId, required Map<String, dynamic> body}) {
+    return _run('save:${productId ?? 'new'}', () async {
+      final repository = ref.read(productRepositoryProvider);
+      if (productId == null) {
+        await repository.create(body);
+      } else {
+        await repository.update(productId, body);
+      }
+    }, productId: productId);
   }
 
   Future<bool> delete(String productId) {
-    return _run(
-      'delete:$productId',
-      () async {
-        await ref.read(productRepositoryProvider).delete(productId);
-      },
-      productId: productId,
-    );
+    return _run('delete:$productId', () async {
+      await ref.read(productRepositoryProvider).delete(productId);
+    }, productId: productId);
   }
 
-  Future<bool> _run(
-    String operation,
-    Future<void> Function() action, {
-    String? productId,
-  }) async {
+  Future<bool> _run(String operation, Future<void> Function() action, {String? productId}) async {
     if (state.operation != null) return false;
     final sessionEpoch = ref.read(sessionEpochProvider);
     state = SellerProductMutationState(

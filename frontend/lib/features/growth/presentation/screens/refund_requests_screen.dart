@@ -15,10 +15,7 @@ class RefundRequestsScreen extends ConsumerWidget {
     final requests = ref.watch(refundRequestsProvider);
     final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(context.l10n.refundRequests),
-      ),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(context.l10n.refundRequests)),
       body: ResponsiveCenter(
         child: RefreshIndicator(
           onRefresh: () => ref.refresh(refundRequestsProvider.future),
@@ -73,9 +70,10 @@ class RefundRequestsScreen extends ConsumerWidget {
                     'approved_pending_provider' => context.l10n.thePaymentProviderIsProcessingYour,
                     'completed' => context.l10n.theProviderConfirmedYourRefund,
                     'provider_failed' => context.l10n.theProviderCouldNotCompleteThis,
-                    'rejected' => request.resolution.isEmpty
-                        ? context.l10n.theRequestDidNotMeetThe
-                        : request.resolution,
+                    'rejected' =>
+                      request.resolution.isEmpty
+                          ? context.l10n.theRequestDidNotMeetThe
+                          : request.resolution,
                     _ => context.l10n.weWillNotifyYouWhenThe,
                   };
                   return Card(
@@ -106,9 +104,8 @@ class RefundRequestsScreen extends ConsumerWidget {
                                     const SizedBox(height: 4),
                                     Text(
                                       money.format(request.amountSatang / 100),
-                                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                            fontWeight: FontWeight.w900,
-                                          ),
+                                      style: Theme.of(context).textTheme.titleMedium
+                                          ?.copyWith(fontWeight: FontWeight.w900),
                                     ),
                                   ],
                                 ),
@@ -123,10 +120,7 @@ class RefundRequestsScreen extends ConsumerWidget {
                           const SizedBox(height: 12),
                           Text(statusMessage),
                           const SizedBox(height: 8),
-                          Text(
-                            request.reason,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
+                          Text(request.reason, style: Theme.of(context).textTheme.bodySmall),
                           if (request.isProcessing) ...[
                             const SizedBox(height: 14),
                             const LinearProgressIndicator(),

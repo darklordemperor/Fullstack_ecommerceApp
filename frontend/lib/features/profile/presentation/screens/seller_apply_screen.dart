@@ -70,21 +70,15 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
           TextField(
             controller: location,
             textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              labelText: context.l10n.shopLocation,
-            ),
+            decoration: InputDecoration(labelText: context.l10n.shopLocation),
           ),
           AppSpace.gapMd,
           TextField(
             controller: tax,
-            decoration: InputDecoration(
-              labelText: context.l10n.taxPayerNumber,
-            ),
+            decoration: InputDecoration(labelText: context.l10n.taxPayerNumber),
           ),
           AppSpace.gapMd,
-          Text(
-            context.l10n.yourApplicationWillBeReviewedThis,
-          ),
+          Text(context.l10n.yourApplicationWillBeReviewedThis),
           AppSpace.gapLg,
           ElevatedButton(
             onPressed: !verified || _submitting ? null : _submit,

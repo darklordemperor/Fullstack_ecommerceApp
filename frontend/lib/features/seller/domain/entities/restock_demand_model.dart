@@ -11,8 +11,8 @@ class RestockDemandModel {
   final int waiting;
 
   factory RestockDemandModel.fromJson(Map<String, dynamic> json) => RestockDemandModel(
-        productId: json['product_id'] as String? ?? '',
-        productName: json['product_name'] as String? ?? '',
-        waiting: (json['waiting'] as num? ?? 0).toInt(),
-      );
+    productId: json['product_id'] as String? ?? '',
+    productName: json['product_name'] as String? ?? '',
+    waiting: (json['waiting'] as num? ?? 0).toInt(),
+  );
 }

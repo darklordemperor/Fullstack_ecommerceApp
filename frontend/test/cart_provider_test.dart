@@ -58,15 +58,13 @@ void main() {
     await container.read(cartProvider.future);
 
     await expectLater(
-      container.read(cartProvider.notifier).checkout(
-        const [CartLineSelection(productId: 'p1')],
-      ),
+      container.read(cartProvider.notifier).checkout(const [CartLineSelection(productId: 'p1')]),
       throwsA(isA<DioException>()),
     );
     repository.failMutations = false;
-    final result = await container.read(cartProvider.notifier).checkout(
-      const [CartLineSelection(productId: 'p1')],
-    );
+    final result = await container.read(cartProvider.notifier).checkout(const [
+      CartLineSelection(productId: 'p1'),
+    ]);
 
     expect(repository.checkoutKeys, hasLength(2));
     expect(repository.checkoutKeys[0], repository.checkoutKeys[1]);
@@ -81,11 +79,13 @@ void main() {
     final container = containerWith(repository);
     await container.read(cartProvider.future);
 
-    await container.read(cartProvider.notifier).checkout(
-      const [CartLineSelection(productId: 'p1')],
-      sellerCouponCode: 'SHOP10',
-      platformCouponCode: 'SAVE10',
-    );
+    await container
+        .read(cartProvider.notifier)
+        .checkout(
+          const [CartLineSelection(productId: 'p1')],
+          sellerCouponCode: 'SHOP10',
+          platformCouponCode: 'SAVE10',
+        );
 
     expect(repository.sellerCouponCode, 'SHOP10');
     expect(repository.platformCouponCode, 'SAVE10');
@@ -120,9 +120,9 @@ void main() {
     final container = containerWith(_FakeCartRepository());
     await container.read(cartProvider.future);
 
-    await container.read(checkoutFlowProvider.notifier).checkout(
-      const [CartLineSelection(productId: 'p1')],
-    );
+    await container.read(checkoutFlowProvider.notifier).checkout(const [
+      CartLineSelection(productId: 'p1'),
+    ]);
 
     final flow = container.read(checkoutFlowProvider);
     expect(flow.successSerial, 1);
@@ -135,17 +135,15 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         cartRepositoryProvider.overrideWithValue(repository),
-        paymentPresenterProvider.overrideWithValue(
-          const _FailingPaymentPresenter(),
-        ),
+        paymentPresenterProvider.overrideWithValue(const _FailingPaymentPresenter()),
       ],
     );
     addTearDown(container.dispose);
     await container.read(cartProvider.future);
 
-    await container.read(checkoutFlowProvider.notifier).checkout(
-      const [CartLineSelection(productId: 'p1')],
-    );
+    await container.read(checkoutFlowProvider.notifier).checkout(const [
+      CartLineSelection(productId: 'p1'),
+    ]);
 
     final flow = container.read(checkoutFlowProvider);
     expect(flow.successSerial, 0);
@@ -191,10 +189,7 @@ void main() {
     final selected = cart.selectedItems({'p1:large'});
     expect(selected, hasLength(1));
     expect(selected.single.variantId, 'large');
-    expect(selected.single.selection.toJson(), {
-      'product_id': 'p1',
-      'variant_id': 'large',
-    });
+    expect(selected.single.selection.toJson(), {'product_id': 'p1', 'variant_id': 'large'});
   });
 }
 
@@ -228,11 +223,7 @@ class _FakeCartRepository implements CartRepository {
   }
 
   @override
-  Future<CartModel> update(
-    String productId,
-    int quantity, {
-    String? variantId,
-  }) async {
+  Future<CartModel> update(String productId, int quantity, {String? variantId}) async {
     _maybeFail('/cart/update');
     cart = CartModel(
       id: cart.id,
@@ -301,8 +292,7 @@ class _FakeCartRepository implements CartRepository {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<void> confirmMockPayment(String reference) async {

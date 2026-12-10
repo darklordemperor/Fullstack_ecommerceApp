@@ -48,17 +48,17 @@ class AppVisuals extends ThemeExtension<AppVisuals> {
   /// button in the brand gradient, which a plain red background colour
   /// cannot override. Disabled buttons keep the theme's look.
   ButtonStyle get dangerButtonStyle => ButtonStyle(
-        foregroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.disabled) ? null : onDanger,
-        ),
-        shadowColor: WidgetStatePropertyAll(dangerGradient.colors.last),
-        backgroundBuilder: (context, states, child) => DecoratedBox(
-          decoration: states.contains(WidgetState.disabled)
-              ? const BoxDecoration()
-              : BoxDecoration(gradient: dangerGradient, borderRadius: AppRadius.brMd),
-          child: child,
-        ),
-      );
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.disabled) ? null : onDanger,
+    ),
+    shadowColor: WidgetStatePropertyAll(dangerGradient.colors.last),
+    backgroundBuilder: (context, states, child) => DecoratedBox(
+      decoration: states.contains(WidgetState.disabled)
+          ? const BoxDecoration()
+          : BoxDecoration(gradient: dangerGradient, borderRadius: AppRadius.brMd),
+      child: child,
+    ),
+  );
 
   static const light = AppVisuals(
     brandGradient: LinearGradient(
@@ -81,9 +81,7 @@ class AppVisuals extends ThemeExtension<AppVisuals> {
       BoxShadow(color: Color(0x1A9C1F4F), blurRadius: 24, offset: Offset(0, 10)),
       BoxShadow(color: Color(0x0D000000), blurRadius: 6, offset: Offset(0, 2)),
     ],
-    raisedShadow: [
-      BoxShadow(color: Color(0x40B9382D), blurRadius: 18, offset: Offset(0, 8)),
-    ],
+    raisedShadow: [BoxShadow(color: Color(0x40B9382D), blurRadius: 18, offset: Offset(0, 8))],
     dangerGradient: LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
@@ -109,12 +107,8 @@ class AppVisuals extends ThemeExtension<AppVisuals> {
       colors: [Color(0xFF2A1A1E), Color(0xFF1A1F2A), Color(0xFF13262A)],
     ),
     onBrand: Color(0xFF3B0A10),
-    cardShadow: [
-      BoxShadow(color: Color(0x66000000), blurRadius: 20, offset: Offset(0, 8)),
-    ],
-    raisedShadow: [
-      BoxShadow(color: Color(0x4DFF9EB8), blurRadius: 18, offset: Offset(0, 8)),
-    ],
+    cardShadow: [BoxShadow(color: Color(0x66000000), blurRadius: 20, offset: Offset(0, 8))],
+    raisedShadow: [BoxShadow(color: Color(0x4DFF9EB8), blurRadius: 18, offset: Offset(0, 8))],
     dangerGradient: LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,

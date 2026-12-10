@@ -104,8 +104,8 @@ class _PrivacySettingsScreenState extends ConsumerState<PrivacySettingsScreen> {
                     onPressed: exporting
                         ? null
                         : () => ref
-                            .read(personalDataExporterProvider.notifier)
-                            .exportAndShare(shareOriginForContext(buttonContext)),
+                              .read(personalDataExporterProvider.notifier)
+                              .exportAndShare(shareOriginForContext(buttonContext)),
                     icon: exporting
                         ? const SizedBox.square(
                             dimension: 18,

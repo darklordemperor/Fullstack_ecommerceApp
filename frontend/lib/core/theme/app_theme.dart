@@ -16,11 +16,7 @@ class AppTheme {
   /// Paints [gradient] behind enabled filled/elevated buttons and lifts them
   /// with a tinted shadow. The solid background stays underneath as the
   /// disabled look and as the colour contrast is checked against.
-  static ButtonStyle gradientButton(
-    ButtonStyle base,
-    LinearGradient gradient,
-    Color shadowColor,
-  ) {
+  static ButtonStyle gradientButton(ButtonStyle base, LinearGradient gradient, Color shadowColor) {
     return base.copyWith(
       elevation: WidgetStateProperty.resolveWith(
         (states) => switch (states) {
@@ -48,10 +44,7 @@ class AppTheme {
       onSurface: text,
       onSurfaceVariant: subtext,
     );
-    final baseTextTheme = ThemeData(
-      useMaterial3: true,
-      colorScheme: scheme,
-    ).textTheme;
+    final baseTextTheme = ThemeData(useMaterial3: true, colorScheme: scheme).textTheme;
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
@@ -72,18 +65,11 @@ class AppTheme {
               fontWeight: FontWeight.w800,
               height: 1.12,
             ),
-            titleLarge: baseTextTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
-            titleMedium: baseTextTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            titleLarge: baseTextTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            titleMedium: baseTextTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             bodyMedium: baseTextTheme.bodyMedium?.copyWith(height: 1.35),
           )
-          .apply(
-            bodyColor: text,
-            displayColor: text,
-          ),
+          .apply(bodyColor: text, displayColor: text),
       appBarTheme: const AppBarTheme(
         backgroundColor: background,
         foregroundColor: text,
@@ -92,11 +78,7 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 3,
         shadowColor: shadow,
-        titleTextStyle: TextStyle(
-          color: text,
-          fontSize: 20,
-          fontWeight: FontWeight.w800,
-        ),
+        titleTextStyle: TextStyle(color: text, fontSize: 20, fontWeight: FontWeight.w800),
       ),
       cardTheme: const CardThemeData(
         color: card,
@@ -134,16 +116,10 @@ class AppTheme {
         shadowColor: shadow,
         selectedShadowColor: shadow,
         side: WidgetStateBorderSide.resolveWith(
-          (states) => BorderSide(
-            color: states.contains(WidgetState.selected) ? primary : line,
-          ),
+          (states) => BorderSide(color: states.contains(WidgetState.selected) ? primary : line),
         ),
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.brLg),
-        labelStyle: const TextStyle(
-          color: subtext,
-          fontWeight: FontWeight.w700,
-          fontSize: 13,
-        ),
+        labelStyle: const TextStyle(color: subtext, fontWeight: FontWeight.w700, fontSize: 13),
         secondaryLabelStyle: const TextStyle(
           color: primaryDark,
           fontWeight: FontWeight.w800,

@@ -72,11 +72,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Icon(
-                          Icons.shopping_bag_rounded,
-                          color: colors.primary,
-                          size: 42,
-                        ),
+                        Icon(Icons.shopping_bag_rounded, color: colors.primary, size: 42),
                         AppSpace.gapMd,
                         Text(
                           context.l10n.welcomeBack,
@@ -87,8 +83,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         Text(
                           context.l10n.signInToContinueShopping,
                           textAlign: TextAlign.center,
-                          style:
-                              theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
                         ),
                         AppSpace.gapXl,
                         TextFormField(
@@ -101,10 +98,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             labelText: context.l10n.email,
                             prefixIcon: const Icon(Icons.mail_outline_rounded),
                           ),
-                          validator: (value) => requiredField(
-                            value,
-                            context.l10n.required,
-                          ),
+                          validator: (value) => requiredField(value, context.l10n.required),
                         ),
                         AppSpace.gapMd,
                         TextFormField(
@@ -126,15 +120,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     ? Icons.visibility_outlined
                                     : Icons.visibility_off_outlined,
                               ),
-                              onPressed: () => setState(
-                                () => _obscurePassword = !_obscurePassword,
-                              ),
+                              onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                             ),
                           ),
-                          validator: (value) => requiredField(
-                            value,
-                            context.l10n.required,
-                          ),
+                          validator: (value) => requiredField(value, context.l10n.required),
                         ),
                         Align(
                           alignment: AlignmentDirectional.centerEnd,
@@ -150,18 +139,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ElevatedButton(
                           key: AppWidgetKeys.loginSubmitButton,
                           onPressed: loading ? null : submit,
-                          child: Text(
-                            loading ? context.l10n.signingIn : context.l10n.login,
-                          ),
+                          child: Text(loading ? context.l10n.signingIn : context.l10n.login),
                         ),
                         TextButton(
                           onPressed: () {
                             final next = GoRouterState.of(context).uri.queryParameters['next'];
                             RegisterRoute(next: carriedNext(next)).go(context);
                           },
-                          child: Text(
-                            context.l10n.donTHaveAnAccountRegister,
-                          ),
+                          child: Text(context.l10n.donTHaveAnAccountRegister),
                         ),
                       ],
                     ),
@@ -188,10 +173,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (context.mounted) {
         showError(
           context,
-          loginErrorMessage(
-            e,
-            thai: ref.read(appSettingsProvider).languageCode == 'th',
-          ),
+          loginErrorMessage(e, thai: ref.read(appSettingsProvider).languageCode == 'th'),
         );
       }
     }
@@ -221,7 +203,7 @@ String _loginErrorMessage(DioException error, {bool thai = false}) {
 
 String? requiredField(String? value, [String message = 'Required']) =>
     value == null || value.trim().isEmpty ? message : null;
-void showError(BuildContext context, String message) =>
-    ProviderScope.containerOf(context, listen: false)
-        .read(appMessengerProvider)
-        .show(context, message);
+void showError(BuildContext context, String message) => ProviderScope.containerOf(
+  context,
+  listen: false,
+).read(appMessengerProvider).show(context, message);

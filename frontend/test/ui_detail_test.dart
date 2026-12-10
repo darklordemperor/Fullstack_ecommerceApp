@@ -28,11 +28,11 @@ import 'helpers/responsive_fixtures.dart';
 
 void main() {
   Widget app(Widget home, {String language = 'en'}) => MaterialApp(
-        locale: Locale(language),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: home),
-      );
+    locale: Locale(language),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(body: home),
+  );
 
   test('counts use plural copy in both languages', () {
     final en = lookupAppLocalizations(const Locale('en'));
@@ -84,8 +84,9 @@ void main() {
   });
 
   testWidgets('the count badge hides at zero and caps at 99+', (tester) async {
-    await tester
-        .pumpWidget(app(const AppCountBadge(count: 0, child: SizedBox.square(dimension: 48))));
+    await tester.pumpWidget(
+      app(const AppCountBadge(count: 0, child: SizedBox.square(dimension: 48))),
+    );
     expect(find.byType(CircleAvatar), findsNothing);
     await tester.pumpWidget(
       app(const AppCountBadge(count: 120, child: SizedBox.square(dimension: 48))),
@@ -229,8 +230,9 @@ void main() {
         sellerOrdersProvider.overrideWith(() => FixedSellerOrders(const [])),
         sellerAnalyticsProvider.overrideWith((ref) async => SellerAnalyticsModel.fromJson({})),
         sellerCouponsProvider.overrideWith((ref) async => []),
-        sellerInventoryMovementsProvider
-            .overrideWith((ref) async => InventoryMovementPage.fromJson({})),
+        sellerInventoryMovementsProvider.overrideWith(
+          (ref) async => InventoryMovementPage.fromJson({}),
+        ),
         sellerRestockWaitingProvider.overrideWith((ref) async => {product.id: 2}),
         productQuestionRepositoryProvider.overrideWithValue(FakeProductQuestionRepository()),
       ],
@@ -247,11 +249,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     AnimatedScale scale() => tester.widget<AnimatedScale>(
-          find.ancestor(
-            of: find.byType(FloatingActionButton),
-            matching: find.byType(AnimatedScale),
-          ),
-        );
+      find.ancestor(of: find.byType(FloatingActionButton), matching: find.byType(AnimatedScale)),
+    );
     expect(scale().scale, 1);
     expect(
       find.text('2 customers waiting'),

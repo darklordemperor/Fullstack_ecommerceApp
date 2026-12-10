@@ -44,9 +44,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final l10n = context.l10n;
     final notifications = ref.watch(notificationsProvider);
     final submitting = ref.watch(
-      growthMutationProvider.select(
-        (state) => state.isRunning(GrowthOperation.notification),
-      ),
+      growthMutationProvider.select((state) => state.isRunning(GrowthOperation.notification)),
     );
     _listenForMutationErrors(context, ref);
     return Scaffold(
@@ -151,11 +149,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
 @visibleForTesting
 class PushSettingsToggleHeader extends StatelessWidget {
-  const PushSettingsToggleHeader({
-    super.key,
-    required this.expanded,
-    required this.onToggle,
-  });
+  const PushSettingsToggleHeader({super.key, required this.expanded, required this.onToggle});
 
   final bool expanded;
   final VoidCallback onToggle;
@@ -177,10 +171,7 @@ class PushSettingsToggleHeader extends StatelessWidget {
             ],
           ),
         ),
-        if (expanded) ...[
-          const SizedBox(height: 12),
-          const PushPreferencesCard(),
-        ],
+        if (expanded) ...[const SizedBox(height: 12), const PushPreferencesCard()],
       ],
     );
   }
@@ -235,22 +226,14 @@ class NotificationTile extends StatelessWidget {
         ),
         title: Text(
           title,
-          style: TextStyle(
-            fontWeight: unread ? FontWeight.w900 : FontWeight.w700,
-          ),
+          style: TextStyle(fontWeight: unread ? FontWeight.w900 : FontWeight.w700),
         ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 5),
-          child: Text(body),
-        ),
+        subtitle: Padding(padding: const EdgeInsets.only(top: 5), child: Text(body)),
         trailing: unread
             ? Container(
                 width: 9,
                 height: 9,
-                decoration: BoxDecoration(
-                  color: colors.primary,
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: colors.primary, shape: BoxShape.circle),
               )
             : null,
       ),
@@ -258,21 +241,19 @@ class NotificationTile extends StatelessWidget {
   }
 
   IconData _iconFor(String type) => switch (type) {
-        'payment' => Icons.payments_outlined,
-        'shipment' => Icons.local_shipping_outlined,
-        'price_drop' => Icons.trending_down_rounded,
-        'wishlist_flash_sale' => Icons.bolt_outlined,
-        'content_removed' => Icons.outlined_flag_rounded,
-        'chat_message' => Icons.chat_bubble_outline_rounded,
-        _ => Icons.notifications_outlined,
-      };
+    'payment' => Icons.payments_outlined,
+    'shipment' => Icons.local_shipping_outlined,
+    'price_drop' => Icons.trending_down_rounded,
+    'wishlist_flash_sale' => Icons.bolt_outlined,
+    'content_removed' => Icons.outlined_flag_rounded,
+    'chat_message' => Icons.chat_bubble_outline_rounded,
+    _ => Icons.notifications_outlined,
+  };
 }
 
 void _listenForMutationErrors(BuildContext context, WidgetRef ref) {
   ref.listen(
-    growthMutationProvider.select(
-      (state) => state.errorSerialFor(GrowthOperation.notification),
-    ),
+    growthMutationProvider.select((state) => state.errorSerialFor(GrowthOperation.notification)),
     (previous, next) {
       if (next <= (previous ?? 0)) return;
       final error = ref.read(growthMutationProvider).errorFor(GrowthOperation.notification);

@@ -14,17 +14,11 @@ class CouponStack extends _$CouponStack {
     return const AsyncData(null);
   }
 
-  Future<void> apply(
-    CouponSelectionModel selection,
-    List<CouponQuoteLineModel> lines,
-  ) async {
+  Future<void> apply(CouponSelectionModel selection, List<CouponQuoteLineModel> lines) async {
     if (!selection.hasCoupons || lines.isEmpty || state.isLoading) return;
     state = const AsyncLoading();
     final next = await AsyncValue.guard(
-      () => ref.read(growthRepositoryProvider).quoteCouponStack(
-            selection,
-            lines,
-          ),
+      () => ref.read(growthRepositoryProvider).quoteCouponStack(selection, lines),
     );
     if (_disposed) return;
     state = next;

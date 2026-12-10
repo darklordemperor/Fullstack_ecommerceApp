@@ -14,11 +14,7 @@ abstract interface class AuthRepository {
   );
   Future<UserModel> me();
   Future<UserModel> updateProfile(Map<String, dynamic> body);
-  Future<void> applySeller(
-    String shopName,
-    String shopLocation,
-    String taxPayerNumber,
-  );
+  Future<void> applySeller(String shopName, String shopLocation, String taxPayerNumber);
 
   /// Changes the signed-in user's password. The server ends every other
   /// session and returns a fresh token pair for this device.

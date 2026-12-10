@@ -125,7 +125,9 @@ class SellerFulfillment extends _$SellerFulfillment {
       errorSerial: state.errorSerial,
     );
     try {
-      await ref.read(sellerRepositoryProvider).updateFulfillment(
+      await ref
+          .read(sellerRepositoryProvider)
+          .updateFulfillment(
             orderId,
             status,
             trackingCarrier: trackingCarrier,
@@ -182,10 +184,7 @@ class SellerCouponMutation extends _$SellerCouponMutation {
     });
   }
 
-  Future<void> _run(
-    String couponId,
-    Future<SellerCouponModel> Function() action,
-  ) async {
+  Future<void> _run(String couponId, Future<SellerCouponModel> Function() action) async {
     if (state.updatingCouponId != null) return;
     state = SellerCouponMutationState(
       updatingCouponId: couponId,

@@ -31,9 +31,7 @@ class ProductRepositoryImpl implements ProductRepository {
         'limit': limit ?? 20,
       },
     );
-    return ProductPageModel.fromJson(
-      apiPayload<Map<String, dynamic>>(response),
-    );
+    return ProductPageModel.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override

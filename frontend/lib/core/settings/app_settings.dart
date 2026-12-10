@@ -45,9 +45,7 @@ class AppSettings extends _$AppSettings {
 
   Future<void> toggleLanguage() async {
     _revision++;
-    state = state.copyWith(
-      languageCode: state.languageCode == 'en' ? 'th' : 'en',
-    );
+    state = state.copyWith(languageCode: state.languageCode == 'en' ? 'th' : 'en');
     AppLanguage.currentCode = state.languageCode;
     await _persist();
   }

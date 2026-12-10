@@ -8,15 +8,10 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   test('restores persisted theme and language', () async {
     final repository = _FakeAppSettingsRepository(
-      initial: const AppSettingsState(
-        themeMode: ThemeMode.dark,
-        languageCode: 'th',
-      ),
+      initial: const AppSettingsState(themeMode: ThemeMode.dark, languageCode: 'th'),
     );
     final container = ProviderContainer(
-      overrides: [
-        appSettingsRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [appSettingsRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
 
@@ -30,9 +25,7 @@ void main() {
   test('persists theme and language changes', () async {
     final repository = _FakeAppSettingsRepository();
     final container = ProviderContainer(
-      overrides: [
-        appSettingsRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [appSettingsRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
 
@@ -49,19 +42,13 @@ void main() {
     final load = Completer<AppSettingsState>();
     final repository = _FakeAppSettingsRepository(load: load.future);
     final container = ProviderContainer(
-      overrides: [
-        appSettingsRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [appSettingsRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
 
     container.read(appSettingsProvider);
     await container.read(appSettingsProvider.notifier).toggleTheme();
-    load.complete(
-      const AppSettingsState(
-        languageCode: 'th',
-      ),
-    );
+    load.complete(const AppSettingsState(languageCode: 'th'));
     await pumpEventQueue();
 
     expect(container.read(appSettingsProvider).themeMode, ThemeMode.dark);

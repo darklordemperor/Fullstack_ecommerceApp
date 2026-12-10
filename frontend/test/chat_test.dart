@@ -15,13 +15,13 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers/chat_fakes.dart';
 
 Widget _app(ProviderContainer container, Widget child) => UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: child,
-      ),
-    );
+  container: container,
+  child: MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: child,
+  ),
+);
 
 void main() {
   test('conversation and message JSON map to the models', () {
@@ -77,7 +77,10 @@ void main() {
 
   test('a thread sends, polls new replies and pages back', () async {
     final repository = FakeChatRepository(
-      newest: [chatMessage('m2'), chatMessage('m3', side: ChatSide.seller)],
+      newest: [
+        chatMessage('m2'),
+        chatMessage('m3', side: ChatSide.seller),
+      ],
       older: [chatMessage('m1')],
       newestHasBefore: true,
     );
@@ -132,14 +135,14 @@ void main() {
 
     repository.failWith = Exception('banned shop');
     expect(
-        await container.read(chatStartProvider.notifier).start(sellerId: 's1', body: 'Hi'), isNull,);
+      await container.read(chatStartProvider.notifier).start(sellerId: 's1', body: 'Hi'),
+      isNull,
+    );
     expect(container.read(chatStartProvider).errorSerial, 1);
   });
 
   testWidgets('the shop inbox shows the customer, the preview and unread count', (tester) async {
-    final repository = FakeChatRepository(
-      conversations: [conversation(sellerUnread: 3)],
-    );
+    final repository = FakeChatRepository(conversations: [conversation(sellerUnread: 3)]);
     final container = ProviderContainer.test(
       overrides: [chatRepositoryProvider.overrideWithValue(repository)],
     );
@@ -158,8 +161,9 @@ void main() {
   testWidgets("the customer's own last message is prefixed", (tester) async {
     final container = ProviderContainer.test(
       overrides: [
-        chatRepositoryProvider
-            .overrideWithValue(FakeChatRepository(conversations: [conversation()])),
+        chatRepositoryProvider.overrideWithValue(
+          FakeChatRepository(conversations: [conversation()]),
+        ),
       ],
     );
     await tester.pumpWidget(_app(container, const ConversationsScreen()));
@@ -196,16 +200,10 @@ void main() {
     expect(find.text('Lamp Shop'), findsOneWidget);
     expect(find.text('About a product'), findsOneWidget);
     final mine = tester.widget<ChatBubble>(
-      find.ancestor(
-        of: find.text('Is it white?'),
-        matching: find.byType(ChatBubble),
-      ),
+      find.ancestor(of: find.text('Is it white?'), matching: find.byType(ChatBubble)),
     );
     final theirs = tester.widget<ChatBubble>(
-      find.ancestor(
-        of: find.text('Yes, white and black.'),
-        matching: find.byType(ChatBubble),
-      ),
+      find.ancestor(of: find.text('Yes, white and black.'), matching: find.byType(ChatBubble)),
     );
     expect(mine.mine, isTrue);
     expect(theirs.mine, isFalse);
@@ -232,15 +230,14 @@ void main() {
     expect(item.conversationIdToOpen, 'c1');
     expect(item.productIdToOpen, isNull);
     expect(notificationText(AppLocalizationsTh(), item).$1, 'ข้อความใหม่จาก Ada Customer');
-    expect(notificationText(AppLocalizationsEn(), item),
-        ('New message from Ada Customer', 'Is it in stock?'),);
+    expect(notificationText(AppLocalizationsEn(), item), (
+      'New message from Ada Customer',
+      'Is it in stock?',
+    ));
   });
 
   test('chat routes carry the side and the title in the location', () {
     expect(const ChatsRoute(seller: true).location, '/chats?seller=true');
-    expect(
-      const ChatRoute(id: 'c1', title: 'Lamp Shop').location,
-      '/chats/c1?title=Lamp+Shop',
-    );
+    expect(const ChatRoute(id: 'c1', title: 'Lamp Shop').location, '/chats/c1?title=Lamp+Shop');
   });
 }

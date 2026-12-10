@@ -190,16 +190,16 @@ DioException _error(int status, String code) {
 class _SignedIn extends Auth {
   @override
   AuthState build() => const Authenticated(
-        UserModel(
-          id: 'u1',
-          name: 'Ada',
-          lastname: 'Lovelace',
-          age: 30,
-          gender: 'Other',
-          email: 'ada@example.com',
-          role: ['customer'],
-        ),
-      );
+    UserModel(
+      id: 'u1',
+      name: 'Ada',
+      lastname: 'Lovelace',
+      age: 30,
+      gender: 'Other',
+      email: 'ada@example.com',
+      role: ['customer'],
+    ),
+  );
 }
 
 class _DeletionRepository implements AuthRepository {
@@ -233,8 +233,7 @@ class _DeletionRepository implements AuthRepository {
   Future<({String token, String refreshToken, UserModel user})> changePassword(
     String currentPassword,
     String newPassword,
-  ) =>
-      throw UnimplementedError();
+  ) => throw UnimplementedError();
 
   @override
   Future<void> requestPasswordReset(String email) => throw UnimplementedError();

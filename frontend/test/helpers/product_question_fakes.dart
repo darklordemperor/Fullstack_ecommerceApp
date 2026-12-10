@@ -29,7 +29,8 @@ class FakeProductQuestionRepository implements ProductQuestionRepository {
   }
 
   @override
-  Future<PagedList<ProductQuestionModel>> sellerQuestions({int page = 1}) async => PagedList([...items]);
+  Future<PagedList<ProductQuestionModel>> sellerQuestions({int page = 1}) async =>
+      PagedList([...items]);
 
   @override
   Future<ProductQuestionModel> answer(String questionId, String answer) async {

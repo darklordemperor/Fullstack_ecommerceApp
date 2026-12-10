@@ -19,8 +19,8 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v4
-      # The runner's default JDK (25) is newer than Gradle 8.12 supports;
-      # pin the JDK the Android build is verified with locally.
+      # Pin the JDK the Android build (Gradle 9.5, AGP 9.3) is verified with
+      # locally rather than the runner's default.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -31,6 +31,12 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Dart format
+        # Hand-written code only: *.g.dart and gen-l10n output keep their
+        # generators' layout. Batches keep the command line short.
+        run: >-
+          git ls-files -z '*.dart' ':!:*.g.dart' ':!:lib/l10n/app_localizations*.dart'
+          | xargs -0 -n 60 dart format --output=none --set-exit-if-changed
       - run: dart analyze
       - name: Android journey runner contracts
         run: bash scripts/test-real-backend-android.test.sh

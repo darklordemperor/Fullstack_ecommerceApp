@@ -161,10 +161,8 @@ class AppCountBadge extends StatelessWidget {
                       backgroundColor: context.visuals.onBrand,
                       child: Text(
                         count > 99 ? '99+' : '$count',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: colors.primary,
-                              fontWeight: FontWeight.w900,
-                            ),
+                        style: Theme.of(context).textTheme.labelSmall
+                            ?.copyWith(color: colors.primary, fontWeight: FontWeight.w900),
                       ),
                     ),
             ),

@@ -67,16 +67,11 @@ void main() {
       ),
     );
     final container = ProviderContainer(
-      overrides: [
-        productRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [productRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
 
-    expect(
-      (await container.read(productDetailProvider('p1').future)).name,
-      'Old name',
-    );
+    expect((await container.read(productDetailProvider('p1').future)).name, 'Old name');
 
     repository.product = const ProductModel(
       id: 'p1',
@@ -122,8 +117,7 @@ class _FakeProductRepository implements ProductRepository {
     double? maxPrice,
     int? page,
     int? limit,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<ProductModel> create(Map<String, dynamic> body) => throw UnimplementedError();

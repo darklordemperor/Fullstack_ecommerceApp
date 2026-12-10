@@ -91,8 +91,10 @@ class AdminRepositoryImpl implements AdminRepository {
 
   @override
   Future<void> replyTicket(String ticketId, String message) async {
-    await _dio
-        .post<Object?>('/admin/support/tickets/$ticketId/messages', data: {'message': message});
+    await _dio.post<Object?>(
+      '/admin/support/tickets/$ticketId/messages',
+      data: {'message': message},
+    );
   }
 
   @override

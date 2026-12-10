@@ -33,37 +33,36 @@ class PushBootstrap extends ConsumerWidget {
       }
     });
 
-    ref.listen<int>(
-      pushLifecycleProvider.select((state) => state.foregroundSerial),
-      (previous, next) {
-        if (next <= (previous ?? 0)) return;
-        final message = ref.read(pushLifecycleProvider).lastForegroundMessage;
-        if (message == null) return;
-        ref.invalidate(notificationsProvider);
-        final text = message.displayText;
-        if (text.isEmpty) return;
-        final l10n = context.l10n;
-        final target = PushTarget.fromData(message.data);
-        ref.read(appMessengerProvider).show(
-              context,
-              text,
-              action: SnackBarAction(
-                label: l10n.pushOpenAction,
-                onPressed: () => _openTarget(target),
-              ),
-            );
-      },
-    );
+    ref.listen<int>(pushLifecycleProvider.select((state) => state.foregroundSerial), (
+      previous,
+      next,
+    ) {
+      if (next <= (previous ?? 0)) return;
+      final message = ref.read(pushLifecycleProvider).lastForegroundMessage;
+      if (message == null) return;
+      ref.invalidate(notificationsProvider);
+      final text = message.displayText;
+      if (text.isEmpty) return;
+      final l10n = context.l10n;
+      final target = PushTarget.fromData(message.data);
+      ref
+          .read(appMessengerProvider)
+          .show(
+            context,
+            text,
+            action: SnackBarAction(
+              label: l10n.pushOpenAction,
+              onPressed: () => _openTarget(target),
+            ),
+          );
+    });
 
-    ref.listen<int>(
-      pushLifecycleProvider.select((state) => state.targetSerial),
-      (previous, next) {
-        if (next <= (previous ?? 0)) return;
-        final target = ref.read(pushLifecycleProvider).pendingTarget;
-        if (target == null) return;
-        _openTarget(target);
-      },
-    );
+    ref.listen<int>(pushLifecycleProvider.select((state) => state.targetSerial), (previous, next) {
+      if (next <= (previous ?? 0)) return;
+      final target = ref.read(pushLifecycleProvider).pendingTarget;
+      if (target == null) return;
+      _openTarget(target);
+    });
 
     return child;
   }
@@ -75,9 +74,7 @@ class PushBootstrap extends ConsumerWidget {
     final navigatorContext = rootNavigatorKey.currentContext;
     if (navigatorContext == null) {
       if (retry) {
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => _openTarget(target, retry: false),
-        );
+        WidgetsBinding.instance.addPostFrameCallback((_) => _openTarget(target, retry: false));
       }
       return;
     }

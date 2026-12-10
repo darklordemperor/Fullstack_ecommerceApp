@@ -4,17 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('login redirect keeps the requested product deep link', () {
-    expect(
-      loginLocationFor('/products/p1'),
-      '/login?next=%2Fproducts%2Fp1',
-    );
+    expect(loginLocationFor('/products/p1'), '/login?next=%2Fproducts%2Fp1');
   });
 
   test('register redirect keeps the requested product deep link', () {
-    expect(
-      registerLocationFor('/products/p1'),
-      '/register?next=%2Fproducts%2Fp1',
-    );
+    expect(registerLocationFor('/products/p1'), '/register?next=%2Fproducts%2Fp1');
   });
 
   test('post login target only accepts internal app paths', () {
@@ -26,12 +20,7 @@ void main() {
 
   test('product and seller detail paths are public marketplace links', () {
     expect(isPublicMarketplaceLocation('/products/p1'), isTrue);
-    expect(
-      isPublicMarketplaceLocation(
-        '/sellers/shop-name-a1b2c3d4?utm_source=share',
-      ),
-      isTrue,
-    );
+    expect(isPublicMarketplaceLocation('/sellers/shop-name-a1b2c3d4?utm_source=share'), isTrue);
     expect(isPublicMarketplaceLocation('/products'), isFalse);
     expect(isPublicMarketplaceLocation('/seller'), isFalse);
     expect(isPublicMarketplaceLocation('/orders/o1'), isFalse);
@@ -72,10 +61,7 @@ void main() {
       const CheckoutRoute(productId: 'p1', variantId: 'v1', quantity: 2).location,
       '/checkout?productId=p1&variantId=v1&quantity=2',
     );
-    expect(
-      const CheckoutRoute(cartLineIds: 'a,b').location,
-      '/checkout?cartLineIds=a%2Cb',
-    );
+    expect(const CheckoutRoute(cartLineIds: 'a,b').location, '/checkout?cartLineIds=a%2Cb');
   });
 
   test('sign-in pages carry only a safe next target', () {

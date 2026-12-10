@@ -51,9 +51,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
     final response = await _dio.get<Object?>(path);
     final data = apiPayload<List<dynamic>?>(response) ?? const <dynamic>[];
     return data
-        .map(
-          (item) => ProductModel.fromJson(Map<String, dynamic>.from(item as Map)),
-        )
+        .map((item) => ProductModel.fromJson(Map<String, dynamic>.from(item as Map)))
         .toList(growable: false);
   }
 
@@ -68,12 +66,8 @@ class GrowthRepositoryImpl implements GrowthRepository {
 
   @override
   Future<ReviewEligibilityModel> reviewEligibility(String productId) async {
-    final response = await _dio.get<Object?>(
-      '/products/$productId/review-eligibility',
-    );
-    return ReviewEligibilityModel.fromJson(
-      apiPayload<Map<String, dynamic>>(response),
-    );
+    final response = await _dio.get<Object?>('/products/$productId/review-eligibility');
+    return ReviewEligibilityModel.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -83,27 +77,18 @@ class GrowthRepositoryImpl implements GrowthRepository {
     String title,
     String body, {
     List<String> photos = const [],
-  }) =>
-      _dio.put<Object?>(
-        '/products/$productId/reviews',
-        data: {'rating': rating, 'title': title, 'body': body, 'photos': photos},
-      );
+  }) => _dio.put<Object?>(
+    '/products/$productId/reviews',
+    data: {'rating': rating, 'title': title, 'body': body, 'photos': photos},
+  );
 
   @override
-  Future<CouponQuoteModel> quoteCoupon(
-    String code,
-    List<CouponQuoteLineModel> lines,
-  ) async {
+  Future<CouponQuoteModel> quoteCoupon(String code, List<CouponQuoteLineModel> lines) async {
     final response = await _dio.post<Object?>(
       '/promotions/quote',
-      data: {
-        'code': code,
-        'lines': lines.map((line) => line.toJson()).toList(growable: false),
-      },
+      data: {'code': code, 'lines': lines.map((line) => line.toJson()).toList(growable: false)},
     );
-    return CouponQuoteModel.fromJson(
-      apiPayload<Map<String, dynamic>>(response),
-    );
+    return CouponQuoteModel.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -118,17 +103,13 @@ class GrowthRepositoryImpl implements GrowthRepository {
         'lines': lines.map((line) => line.toJson()).toList(growable: false),
       },
     );
-    return CouponStackQuoteModel.fromJson(
-      apiPayload<Map<String, dynamic>>(response),
-    );
+    return CouponStackQuoteModel.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<NotificationPageModel> notifications() async {
     final response = await _dio.get<Object?>('/notifications');
-    return NotificationPageModel.fromJson(
-      apiPayload<Map<String, dynamic>>(response),
-    );
+    return NotificationPageModel.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -147,25 +128,15 @@ class GrowthRepositoryImpl implements GrowthRepository {
   }
 
   @override
-  Future<void> createSupportTicket(
-    String subject,
-    String category,
-    String message,
-  ) =>
+  Future<void> createSupportTicket(String subject, String category, String message) =>
       _dio.post<Object?>(
         '/support/tickets',
-        data: {
-          'subject': subject,
-          'category': category,
-          'message': message,
-        },
+        data: {'subject': subject, 'category': category, 'message': message},
       );
 
   @override
-  Future<void> replySupportTicket(String id, String message) => _dio.post<Object?>(
-        '/support/tickets/$id/messages',
-        data: {'message': message},
-      );
+  Future<void> replySupportTicket(String id, String message) =>
+      _dio.post<Object?>('/support/tickets/$id/messages', data: {'message': message});
 
   @override
   Future<PagedList<RefundRequestModel>> refundRequests({int page = 1}) async {
@@ -177,8 +148,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
   }
 
   @override
-  Future<void> createRefundRequest(String orderId, String reason) => _dio.post<Object?>(
-        '/orders/$orderId/refund-requests',
-        data: {'reason': reason},
-      );
+  Future<void> createRefundRequest(String orderId, String reason) =>
+      _dio.post<Object?>('/orders/$orderId/refund-requests', data: {'reason': reason});
 }

@@ -15,6 +15,7 @@ import 'package:ecommerce_frontend/features/seller/presentation/providers/seller
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'helpers/admin_moderation_fakes.dart';
 
 void main() {
@@ -35,18 +36,13 @@ void main() {
   test('seller fulfilment sends tracking and exposes success', () async {
     final repository = _FakeSellerRepository();
     final container = ProviderContainer(
-      overrides: [
-        sellerRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [sellerRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
 
-    await container.read(sellerFulfillmentProvider.notifier).update(
-          'order-1',
-          'shipped',
-          trackingCarrier: 'Thailand Post',
-          trackingNumber: 'TH123',
-        );
+    await container
+        .read(sellerFulfillmentProvider.notifier)
+        .update('order-1', 'shipped', trackingCarrier: 'Thailand Post', trackingNumber: 'TH123');
 
     expect(repository.updatedOrderId, 'order-1');
     expect(repository.updatedStatus, 'shipped');
@@ -57,14 +53,14 @@ void main() {
   test('seller can create and pause only owned coupons through repository', () async {
     final repository = _FakeSellerRepository();
     final container = ProviderContainer(
-      overrides: [
-        sellerRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [sellerRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
     final now = DateTime.utc(2026, 7, 23);
 
-    await container.read(sellerCouponMutationProvider.notifier).create(
+    await container
+        .read(sellerCouponMutationProvider.notifier)
+        .create(
           SellerCouponDraft(
             code: 'shop10',
             description: 'Follower launch offer',
@@ -87,9 +83,7 @@ void main() {
   test('admin seller approval refresh action exposes success', () async {
     final repository = _FakeAdminRepository();
     final container = ProviderContainer(
-      overrides: [
-        adminRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [adminRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
 
@@ -102,14 +96,14 @@ void main() {
   test('seller profile editor sends public storefront policy fields', () async {
     final repository = _FakeSellerRepository();
     final container = ProviderContainer(
-      overrides: [
-        sellerRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [sellerRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
     await container.read(sellerProfileEditorProvider.future);
 
-    final saved = await container.read(sellerProfileEditorProvider.notifier).save(
+    final saved = await container
+        .read(sellerProfileEditorProvider.notifier)
+        .save(
           const SellerProfileDraft(
             description: 'Local shop',
             logoUrl: 'https://cdn.example/logo.png',
@@ -137,17 +131,17 @@ class _FakeSellerRepository implements SellerRepository {
 
   @override
   Future<SellerAnalyticsModel> analytics() async => const SellerAnalyticsModel(
-        from: null,
-        to: null,
-        totalProducts: 0,
-        lowStockProducts: 0,
-        paidOrders: 0,
-        unitsSold: 0,
-        revenueSatang: 0,
-        averageOrderSatang: 0,
-        daily: [],
-        topProducts: [],
-      );
+    from: null,
+    to: null,
+    totalProducts: 0,
+    lowStockProducts: 0,
+    paidOrders: 0,
+    unitsSold: 0,
+    revenueSatang: 0,
+    averageOrderSatang: 0,
+    daily: [],
+    topProducts: [],
+  );
 
   @override
   Future<PagedList<OrderModel>> orders({int page = 1}) async => const PagedList([]);
@@ -161,10 +155,7 @@ class _FakeSellerRepository implements SellerRepository {
   Future<List<SellerCouponModel>> coupons() async => const [];
 
   @override
-  Future<InventoryMovementPage> inventoryMovements({
-    int page = 1,
-    int limit = 50,
-  }) async {
+  Future<InventoryMovementPage> inventoryMovements({int page = 1, int limit = 50}) async {
     return InventoryMovementPage(
       items: const [],
       page: page,
@@ -196,10 +187,7 @@ class _FakeSellerRepository implements SellerRepository {
   Future<Map<String, dynamic>> stats() async => const {};
 
   @override
-  Future<SellerCouponModel> updateCouponStatus(
-    String couponId,
-    String status,
-  ) async {
+  Future<SellerCouponModel> updateCouponStatus(String couponId, String status) async {
     updatedCouponId = couponId;
     updatedCouponStatus = status;
     return _coupon;
@@ -274,6 +262,5 @@ class _FakeAdminRepository with EmptyAdminModeration implements AdminRepository 
     int page = 1,
     String search = '',
     AdminUserStatus status = AdminUserStatus.all,
-  }) async =>
-      const PagedList([]);
+  }) async => const PagedList([]);
 }

@@ -54,11 +54,7 @@ final class CheckoutInventoryStatus {
       expiresAt: DateTime.tryParse(json['expires_at'] as String? ?? ''),
       updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? ''),
       reservations: reservations
-          .map(
-            (item) => CheckoutReservationLine.fromJson(
-              Map<String, dynamic>.from(item as Map),
-            ),
-          )
+          .map((item) => CheckoutReservationLine.fromJson(Map<String, dynamic>.from(item as Map)))
           .toList(growable: false),
     );
   }

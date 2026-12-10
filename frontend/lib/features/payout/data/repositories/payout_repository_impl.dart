@@ -28,8 +28,9 @@ class PayoutRepositoryImpl implements PayoutRepository {
   Future<PayoutAccountModel?> account() async {
     final response = await _dio.get<Object?>('/seller/payout-account');
     return switch (apiPayload<Object?>(response)) {
-      final Map<dynamic, dynamic> json =>
-        PayoutAccountModel.fromJson(Map<String, dynamic>.from(json)),
+      final Map<dynamic, dynamic> json => PayoutAccountModel.fromJson(
+        Map<String, dynamic>.from(json),
+      ),
       _ => null,
     };
   }

@@ -30,13 +30,13 @@ class PagedList<T> {
   final bool loadMoreFailed;
 
   PagedList<T> copyWith({bool? loadingMore, bool? loadMoreFailed}) => PagedList(
-        items,
-        page: page,
-        hasMore: hasMore,
-        total: total,
-        loadingMore: loadingMore ?? this.loadingMore,
-        loadMoreFailed: loadMoreFailed ?? this.loadMoreFailed,
-      );
+    items,
+    page: page,
+    hasMore: hasMore,
+    total: total,
+    loadingMore: loadingMore ?? this.loadingMore,
+    loadMoreFailed: loadMoreFailed ?? this.loadMoreFailed,
+  );
 
   /// Adds the [next] page. Lists are newest first, so a record created since
   /// the previous page shifts older ones forward; [keyOf] drops those repeats.

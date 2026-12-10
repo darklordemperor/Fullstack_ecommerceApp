@@ -17,10 +17,10 @@ T apiPayload<T>(Response<Object?> response) => (response.data as Map<String, dyn
 /// Query parameters asking a paged list endpoint for one page, filtered by
 /// [search] on endpoints that accept one (a blank search is not sent).
 Map<String, Object> listPageQuery(int page, {String search = ''}) => {
-      'page': page,
-      'limit': ApiConstants.listPageSize,
-      if (search.trim().isNotEmpty) 'search': search.trim(),
-    };
+  'page': page,
+  'limit': ApiConstants.listPageSize,
+  if (search.trim().isNotEmpty) 'search': search.trim(),
+};
 
 /// Reads a paged list response: the page's items in `data` and `meta`
 /// beside it. A response without `meta` (an older API) is one complete page.
@@ -99,10 +99,7 @@ class ObservabilityInterceptor extends Interceptor {
   );
 
   @override
-  void onRequest(
-    RequestOptions options,
-    RequestInterceptorHandler handler,
-  ) {
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final existingParent = options.headers[TraceHeaders.traceParent];
     final trace = TraceContext.create();
     if (!TraceContext.isValidTraceParent(existingParent)) {
@@ -112,38 +109,20 @@ class ObservabilityInterceptor extends Interceptor {
     if (!TraceContext.isValidRequestId(existingRequestId)) {
       options.headers[TraceHeaders.requestId] = trace.requestId;
     }
-    options.extra.putIfAbsent(
-      _startedAtKey,
-      () => DateTime.now().microsecondsSinceEpoch,
-    );
+    options.extra.putIfAbsent(_startedAtKey, () => DateTime.now().microsecondsSinceEpoch);
     handler.next(options);
   }
 
   @override
-  void onResponse(
-    Response<Object?> response,
-    ResponseInterceptorHandler handler,
-  ) {
-    _record(
-      response.requestOptions,
-      statusCode: response.statusCode ?? 0,
-      response: response,
-    );
+  void onResponse(Response<Object?> response, ResponseInterceptorHandler handler) {
+    _record(response.requestOptions, statusCode: response.statusCode ?? 0, response: response);
     handler.next(response);
   }
 
   @override
-  void onError(
-    DioException err,
-    ErrorInterceptorHandler handler,
-  ) {
+  void onError(DioException err, ErrorInterceptorHandler handler) {
     final statusCode = err.response?.statusCode ?? 0;
-    _record(
-      err.requestOptions,
-      statusCode: statusCode,
-      response: err.response,
-      error: err,
-    );
+    _record(err.requestOptions, statusCode: statusCode, response: err.response, error: err);
     handler.next(err);
   }
 
@@ -169,12 +148,12 @@ class ObservabilityInterceptor extends Interceptor {
 
     if (statusCode != 0 && statusCode < 500) return;
 
-    final requestId = response?.headers.value(TraceHeaders.requestId) ??
+    final requestId =
+        response?.headers.value(TraceHeaders.requestId) ??
         options.headers[TraceHeaders.requestId]?.toString();
-    final traceId = response?.headers.value(TraceHeaders.traceId) ??
-        TraceContext.traceIdFromTraceParent(
-          options.headers[TraceHeaders.traceParent],
-        );
+    final traceId =
+        response?.headers.value(TraceHeaders.traceId) ??
+        TraceContext.traceIdFromTraceParent(options.headers[TraceHeaders.traceParent]);
     final information = <String, Object?>{
       'method': options.method,
       'route': route,
@@ -185,11 +164,7 @@ class ObservabilityInterceptor extends Interceptor {
     unawaited(
       AnalyticsLog.event(
         'api_request_failed',
-        parameters: {
-          'method': options.method,
-          'route': route,
-          'status_code': statusCode,
-        },
+        parameters: {'method': options.method, 'route': route, 'status_code': statusCode},
       ),
     );
     unawaited(
@@ -203,8 +178,9 @@ class ObservabilityInterceptor extends Interceptor {
   }
 
   String _normalizedRoute(Uri uri) {
-    final segments =
-        uri.pathSegments.map((segment) => _idLikeSegment.hasMatch(segment) ? ':id' : segment);
+    final segments = uri.pathSegments.map(
+      (segment) => _idLikeSegment.hasMatch(segment) ? ':id' : segment,
+    );
     return '/${segments.join('/')}';
   }
 }
@@ -218,11 +194,7 @@ class ObservabilityInterceptor extends Interceptor {
 /// layer is notified so the router redirects to login — navigation stays out of
 /// here on purpose.
 class AuthTokenInterceptor extends Interceptor {
-  AuthTokenInterceptor({
-    required this.tokens,
-    required this.onUnauthorized,
-    required this._dio,
-  });
+  AuthTokenInterceptor({required this.tokens, required this.onUnauthorized, required this._dio});
 
   final SessionTokenDatasource tokens;
   final void Function() onUnauthorized;
@@ -233,10 +205,7 @@ class AuthTokenInterceptor extends Interceptor {
   Future<bool>? _refreshing;
 
   @override
-  Future<void> onRequest(
-    RequestOptions options,
-    RequestInterceptorHandler handler,
-  ) async {
+  Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
     final token = await tokens.readToken();
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
@@ -245,10 +214,7 @@ class AuthTokenInterceptor extends Interceptor {
   }
 
   @override
-  Future<void> onError(
-    DioException err,
-    ErrorInterceptorHandler handler,
-  ) async {
+  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
     final isUnauthorized = err.response?.statusCode == 401;
     final isAuthCall = err.requestOptions.path.contains('/auth/');
     final alreadyRetried = err.requestOptions.extra[_retriedFlag] == true;
@@ -322,10 +288,7 @@ class BaseUrlFailoverInterceptor extends Interceptor {
   int _activeIndex = 0;
 
   @override
-  Future<void> onError(
-    DioException err,
-    ErrorInterceptorHandler handler,
-  ) async {
+  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
     // Requests issued by this interceptor must not fan out recursively.
     if (!_isConnectivityError(err) || err.requestOptions.extra[_retriedFlag] == true) {
       handler.next(err);
@@ -359,11 +322,10 @@ class BaseUrlFailoverInterceptor extends Interceptor {
   }
 
   bool _isConnectivityError(DioException error) => switch (error.type) {
-        DioExceptionType.connectionTimeout ||
-        DioExceptionType.sendTimeout ||
-        DioExceptionType.receiveTimeout ||
-        DioExceptionType.connectionError =>
-          true,
-        _ => false,
-      };
+    DioExceptionType.connectionTimeout ||
+    DioExceptionType.sendTimeout ||
+    DioExceptionType.receiveTimeout ||
+    DioExceptionType.connectionError => true,
+    _ => false,
+  };
 }

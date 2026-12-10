@@ -31,15 +31,12 @@ class SellerStorefrontScreen extends ConsumerWidget {
       if (!next.hasError || previous?.error == next.error) return;
       ref.read(appMessengerProvider).show(context, friendlyError(next.error!));
     });
-    ref.listen(
-      provider.select((value) => value.value?.actionErrorSerial ?? 0),
-      (previous, next) {
-        if (next <= (previous ?? 0)) return;
-        final error = ref.read(provider).value?.actionError;
-        if (error == null) return;
-        ref.read(appMessengerProvider).show(context, friendlyError(error));
-      },
-    );
+    ref.listen(provider.select((value) => value.value?.actionErrorSerial ?? 0), (previous, next) {
+      if (next <= (previous ?? 0)) return;
+      final error = ref.read(provider).value?.actionError;
+      if (error == null) return;
+      ref.read(appMessengerProvider).show(context, friendlyError(error));
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -50,12 +47,15 @@ class SellerStorefrontScreen extends ConsumerWidget {
             tooltip: 'Share seller',
             onPressed: data == null || shareState.isLoading
                 ? null
-                : () => ref.read(marketplaceShareControllerProvider.notifier).shareSeller(
-                      sellerKey:
-                          data.profile.slug.isEmpty ? data.profile.sellerId : data.profile.slug,
-                      shopName: data.profile.shopName,
-                      origin: shareOriginForContext(context),
-                    ),
+                : () => ref
+                      .read(marketplaceShareControllerProvider.notifier)
+                      .shareSeller(
+                        sellerKey: data.profile.slug.isEmpty
+                            ? data.profile.sellerId
+                            : data.profile.slug,
+                        shopName: data.profile.shopName,
+                        origin: shareOriginForContext(context),
+                      ),
             icon: shareState.isLoading
                 ? const SizedBox.square(
                     dimension: AppIconSize.md,
@@ -80,10 +80,8 @@ class SellerStorefrontScreen extends ConsumerWidget {
                   onSort: ref.read(provider.notifier).setSort,
                   onPage: ref.read(provider.notifier).setPage,
                 ),
-          error: (error, stackTrace) => AppErrorState(
-            message: friendlyError(error),
-            onRetry: () => ref.invalidate(provider),
-          ),
+          error: (error, stackTrace) =>
+              AppErrorState(message: friendlyError(error), onRetry: () => ref.invalidate(provider)),
           data: (value) => SellerStorefrontContent(
             sellerKey: sellerKey,
             productsLoading: value.productsLoading,
@@ -106,9 +104,7 @@ class SellerStorefrontScreen extends ConsumerWidget {
       LoginRoute(next: next).go(context);
       return;
     }
-    unawaited(
-      ref.read(sellerStorefrontProvider(sellerKey).notifier).toggleFollow(),
-    );
+    unawaited(ref.read(sellerStorefrontProvider(sellerKey).notifier).toggleFollow());
   }
 }
 
@@ -237,12 +233,7 @@ class SellerStorefrontContent extends ConsumerWidget {
           )
         else
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpace.lg,
-              AppSpace.sm,
-              AppSpace.lg,
-              AppSpace.lg,
-            ),
+            padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.sm, AppSpace.lg, AppSpace.lg),
             sliver: SliverGrid(
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 220,
@@ -250,25 +241,22 @@ class SellerStorefrontContent extends ConsumerWidget {
                 mainAxisSpacing: AppSpace.md,
                 childAspectRatio: .67,
               ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final product = products.items[index];
-                  return ProductCard(
-                    key: ValueKey(product.id),
-                    heroImage: true,
-                    productId: product.id,
-                    name: product.name,
-                    image: product.mainImage,
-                    category: product.category,
-                    price: product.price,
-                    salePrice: product.flashSale?.salePrice,
-                    saleDiscountPercent: product.flashSale?.discountPercent,
-                    sellerName: product.sellerName,
-                    onTap: () => onProductTap(product.id),
-                  );
-                },
-                childCount: products.items.length,
-              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final product = products.items[index];
+                return ProductCard(
+                  key: ValueKey(product.id),
+                  heroImage: true,
+                  productId: product.id,
+                  name: product.name,
+                  image: product.mainImage,
+                  category: product.category,
+                  price: product.price,
+                  salePrice: product.flashSale?.salePrice,
+                  saleDiscountPercent: product.flashSale?.discountPercent,
+                  sellerName: product.sellerName,
+                  onTap: () => onProductTap(product.id),
+                );
+              }, childCount: products.items.length),
             ),
           ),
         if (products.meta.totalPages > 1)
@@ -318,12 +306,7 @@ class SellerCatalogToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpace.lg,
-        AppSpace.xl,
-        AppSpace.lg,
-        AppSpace.sm,
-      ),
+      padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.xl, AppSpace.lg, AppSpace.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -332,8 +315,8 @@ class SellerCatalogToolbar extends StatelessWidget {
               Expanded(
                 child: Text(
                   'All products',
-                  style:
-                      Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w900),
                 ),
               ),
               Text('$total items'),
@@ -370,19 +353,10 @@ class SellerCatalogToolbar extends StatelessWidget {
                 },
                 items: [
                   DropdownMenuItem(value: 'newest', child: Text(context.l10n.sortNewest)),
-                  DropdownMenuItem(
-                    value: 'bestseller',
-                    child: Text(context.l10n.sortBestselling),
-                  ),
+                  DropdownMenuItem(value: 'bestseller', child: Text(context.l10n.sortBestselling)),
                   DropdownMenuItem(value: 'rating', child: Text(context.l10n.sortTopRated)),
-                  const DropdownMenuItem(
-                    value: 'price_asc',
-                    child: Text('Price: low to high'),
-                  ),
-                  const DropdownMenuItem(
-                    value: 'price_desc',
-                    child: Text('Price: high to low'),
-                  ),
+                  const DropdownMenuItem(value: 'price_asc', child: Text('Price: low to high')),
+                  const DropdownMenuItem(value: 'price_desc', child: Text('Price: high to low')),
                 ],
               ),
             ],
@@ -422,8 +396,8 @@ class SellerProductRail extends StatelessWidget {
                 AppSpace.gapSm,
                 Text(
                   title,
-                  style:
-                      Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w900),
                 ),
               ],
             ),
@@ -553,10 +527,7 @@ class SellerProfileHeader extends ConsumerWidget {
                 DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [
-                        colors.primaryContainer,
-                        colors.secondaryContainer,
-                      ],
+                      colors: [colors.primaryContainer, colors.secondaryContainer],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -565,10 +536,7 @@ class SellerProfileHeader extends ConsumerWidget {
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: .58),
-                    ],
+                    colors: [Colors.transparent, Colors.black.withValues(alpha: .58)],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
@@ -600,9 +568,7 @@ class SellerProfileHeader extends ConsumerWidget {
                                     profile.shopName,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleLarge
+                                    style: Theme.of(context).textTheme.titleLarge
                                         ?.copyWith(fontWeight: FontWeight.w900),
                                   ),
                                 ),
@@ -619,9 +585,7 @@ class SellerProfileHeader extends ConsumerWidget {
                             if (profile.location.isNotEmpty)
                               Text(
                                 profile.location,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
+                                style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(color: colors.onSurfaceVariant),
                               ),
                           ],
@@ -642,9 +606,7 @@ class SellerProfileHeader extends ConsumerWidget {
                                   dimension: AppIconSize.sm,
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
-                              : Icon(
-                                  following ? Icons.check_rounded : Icons.add_rounded,
-                                ),
+                              : Icon(following ? Icons.check_rounded : Icons.add_rounded),
                           label: Text(following ? 'Following' : 'Follow'),
                         ),
                       ),
@@ -666,10 +628,7 @@ class SellerProfileHeader extends ConsumerWidget {
                   ),
                   if (profile.description.isNotEmpty) ...[
                     AppSpace.gapLg,
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(profile.description),
-                    ),
+                    Align(alignment: Alignment.centerLeft, child: Text(profile.description)),
                   ],
                   AppSpace.gapLg,
                   Divider(color: colors.outlineVariant),
@@ -717,10 +676,7 @@ class SellerProfileHeader extends ConsumerWidget {
                     AppSpace.gapMd,
                     Text(
                       'Follower reward: ${data.followStatus!.rewardCouponCode}',
-                      style: TextStyle(
-                        color: colors.primary,
-                        fontWeight: FontWeight.w900,
-                      ),
+                      style: TextStyle(color: colors.primary, fontWeight: FontWeight.w900),
                     ),
                   ],
                 ],
@@ -752,17 +708,12 @@ class SellerLogo extends StatelessWidget {
         border: Border.all(color: colors.surface, width: 3),
       ),
       child: logoUrl != null
-          ? AppProductImage(
-              image: logoUrl!,
-              semanticLabel: '$shopName logo',
-            )
+          ? AppProductImage(image: logoUrl!, semanticLabel: '$shopName logo')
           : Center(
               child: Text(
                 shopName.isEmpty ? 'S' : shopName.characters.first.toUpperCase(),
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: colors.onPrimaryContainer,
-                      fontWeight: FontWeight.w900,
-                    ),
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(color: colors.onPrimaryContainer, fontWeight: FontWeight.w900),
               ),
             ),
     );
@@ -790,9 +741,8 @@ class SellerStat extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -814,12 +764,7 @@ class SellerPolicies extends StatelessWidget {
         child: ExpansionTile(
           leading: const Icon(Icons.policy_outlined),
           title: Text(context.l10n.shopPolicies),
-          childrenPadding: const EdgeInsets.fromLTRB(
-            AppSpace.lg,
-            0,
-            AppSpace.lg,
-            AppSpace.lg,
-          ),
+          childrenPadding: const EdgeInsets.fromLTRB(AppSpace.lg, 0, AppSpace.lg, AppSpace.lg),
           children: [
             if (shippingPolicy.isNotEmpty)
               ListTile(

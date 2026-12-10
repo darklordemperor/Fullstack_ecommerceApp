@@ -18,10 +18,7 @@ class OrdersScreen extends ConsumerWidget {
     final orders = ref.watch(customerOrdersProvider);
     final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(context.l10n.myOrders),
-      ),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(context.l10n.myOrders)),
       body: orders.when(
         loading: () => const AppSkeletonList(),
         error: (error, _) => AppErrorState(
@@ -42,9 +39,7 @@ class OrdersScreen extends ConsumerWidget {
                 ? ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     children: [
-                      SizedBox(
-                        height: MediaQuery.sizeOf(context).height * .2,
-                      ),
+                      SizedBox(height: MediaQuery.sizeOf(context).height * .2),
                       AppEmptyState(
                         icon: Icons.receipt_long_outlined,
                         title: context.l10n.noOrdersYet,
@@ -81,32 +76,26 @@ class OrdersScreen extends ConsumerWidget {
                                     AppOrderStatusBadge(status: order.status),
                                   ],
                                 ),
-                                Text(
-                                  context.l10n.itemCount(order.items.length),
-                                ),
+                                Text(context.l10n.itemCount(order.items.length)),
                                 if (order.sellerName.isNotEmpty)
                                   TextButton.icon(
                                     onPressed: order.sellerId.isEmpty
                                         ? null
-                                        : () => SellerProfileRoute(
-                                              seller: order.sellerId,
-                                            ).push<void>(context),
+                                        : () =>
+                                              SellerProfileRoute(seller: order.sellerId)
+                                                  .push<void>(context),
                                     icon: const Icon(Icons.storefront_outlined),
                                     label: Text(order.sellerName),
                                   ),
                                 AppSpace.gapXs,
                                 AppGradientText(
                                   money.format(order.totalBaht),
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium
+                                  style: Theme.of(context).textTheme.titleMedium
                                       ?.copyWith(fontWeight: FontWeight.w900),
                                 ),
                                 if (order.trackingNumber?.isNotEmpty == true) ...[
                                   AppSpace.gapSm,
-                                  Text(
-                                    '${order.trackingCarrier}: ${order.trackingNumber}',
-                                  ),
+                                  Text('${order.trackingCarrier}: ${order.trackingNumber}'),
                                 ],
                               ],
                             ),

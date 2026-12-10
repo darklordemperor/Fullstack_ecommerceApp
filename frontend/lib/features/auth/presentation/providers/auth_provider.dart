@@ -122,9 +122,7 @@ class Auth extends _$Auth {
       await tokens.clearTokens();
       if (!ref.mounted) return;
       _finishBootstrap(
-        const Unauthenticated(
-          message: 'Your session expired. Please sign in again.',
-        ),
+        const Unauthenticated(message: 'Your session expired. Please sign in again.'),
       );
       return;
     }
@@ -138,9 +136,7 @@ class Auth extends _$Auth {
       await tokens.clearTokens();
       if (!ref.mounted) return;
       _finishBootstrap(
-        const Unauthenticated(
-          message: 'We could not restore your session. Please sign in again.',
-        ),
+        const Unauthenticated(message: 'We could not restore your session. Please sign in again.'),
       );
     }
   }
@@ -163,12 +159,7 @@ class Auth extends _$Auth {
       await _persistTokens(result.token, result.refreshToken);
       state = Authenticated(result.user);
       ref.read(sessionEpochProvider.notifier).advance();
-      unawaited(
-        AnalyticsLog.event(
-          'login',
-          parameters: {'method': 'password'},
-        ),
-      );
+      unawaited(AnalyticsLog.event('login', parameters: {'method': 'password'}));
     } catch (_) {
       state = previous;
       rethrow;
@@ -183,10 +174,7 @@ class Auth extends _$Auth {
     state = const Authenticating();
     try {
       await _register(body);
-      final result = await _login(
-        body['email'].toString().trim(),
-        body['password'].toString(),
-      );
+      final result = await _login(body['email'].toString().trim(), body['password'].toString());
       await _persistTokens(result.token, result.refreshToken);
       var user = result.user;
       if (profilePhoto != null) {
@@ -201,12 +189,7 @@ class Auth extends _$Auth {
       }
       state = Authenticated(user);
       ref.read(sessionEpochProvider.notifier).advance();
-      unawaited(
-        AnalyticsLog.event(
-          'sign_up',
-          parameters: {'method': 'password'},
-        ),
-      );
+      unawaited(AnalyticsLog.event('sign_up', parameters: {'method': 'password'}));
     } catch (_) {
       state = previous;
       rethrow;
@@ -286,9 +269,7 @@ class Auth extends _$Auth {
   void handleUnauthorized() {
     if (state is! Authenticated) return;
     unawaited(_clearTokens());
-    state = const Unauthenticated(
-      message: 'Your session expired. Please sign in again.',
-    );
+    state = const Unauthenticated(message: 'Your session expired. Please sign in again.');
     ref.read(sessionEpochProvider.notifier).advance();
   }
 }

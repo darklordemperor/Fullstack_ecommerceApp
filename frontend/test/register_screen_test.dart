@@ -15,8 +15,9 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers/scroll_helpers.dart';
 
 void main() {
-  testWidgets('register screen offers gallery and camera profile photo upload',
-      (WidgetTester tester) async {
+  testWidgets('register screen offers gallery and camera profile photo upload', (
+    WidgetTester tester,
+  ) async {
     FlutterSecureStorage.setMockInitialValues({});
 
     await tester.pumpWidget(
@@ -69,8 +70,9 @@ void main() {
 
     expect(find.widgetWithText(TextFormField, '123'), findsOneWidget);
   });
-  testWidgets('registration requires the privacy policy and sends the consent choices',
-      (WidgetTester tester) async {
+  testWidgets('registration requires the privacy policy and sends the consent choices', (
+    WidgetTester tester,
+  ) async {
     FlutterSecureStorage.setMockInitialValues({});
     final repository = _RegisterRepository();
     await tester.pumpWidget(
@@ -165,8 +167,7 @@ class _RegisterRepository implements AuthRepository {
   Future<({String token, String refreshToken, UserModel user})> changePassword(
     String currentPassword,
     String newPassword,
-  ) =>
-      throw UnimplementedError();
+  ) => throw UnimplementedError();
 
   @override
   Future<void> requestPasswordReset(String email) => throw UnimplementedError();

@@ -56,19 +56,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(l10n.forgotPasswordTitle),
-      ),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(l10n.forgotPasswordTitle)),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: ListView(
               padding: const EdgeInsets.all(AppSpace.lg),
-              children: [
-                if (!_codeSent) ..._emailStep(context) else ..._resetStep(context),
-              ],
+              children: [if (!_codeSent) ..._emailStep(context) else ..._resetStep(context)],
             ),
           ),
         ),

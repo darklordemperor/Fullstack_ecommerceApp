@@ -9,9 +9,7 @@ void main() {
   // action (email verification) lost its state and never popped. Only what
   // the redirect reads may refresh it.
   test('the router refreshes for sign-in changes, not for user detail updates', () async {
-    final container = ProviderContainer(
-      overrides: [authProvider.overrideWith(_AuthDriver.new)],
-    );
+    final container = ProviderContainer(overrides: [authProvider.overrideWith(_AuthDriver.new)]);
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
     addTearDown(router.dispose);
@@ -45,12 +43,12 @@ class _AuthDriver extends Auth {
 }
 
 UserModel _user({required bool verified, String name = 'Ada', bool admin = false}) => UserModel(
-      id: 'u1',
-      name: name,
-      lastname: 'Lovelace',
-      age: 30,
-      gender: 'Other',
-      email: 'ada@example.com',
-      role: admin ? const ['admin'] : const ['customer'],
-      emailVerified: verified,
-    );
+  id: 'u1',
+  name: name,
+  lastname: 'Lovelace',
+  age: 30,
+  gender: 'Other',
+  email: 'ada@example.com',
+  role: admin ? const ['admin'] : const ['customer'],
+  emailVerified: verified,
+);

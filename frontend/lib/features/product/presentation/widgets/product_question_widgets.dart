@@ -41,8 +41,8 @@ class ProductQuestionsSection extends ConsumerWidget {
             children: [
               Text(
                 l10n.productQuestionsTitle,
-                style:
-                    Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w900),
               ),
               TextButton.icon(
                 key: AppWidgetKeys.productAskQuestionButton,
@@ -54,42 +54,42 @@ class ProductQuestionsSection extends ConsumerWidget {
           ),
           switch (questions) {
             AsyncData(:final value) when value.items.isEmpty => Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(l10n.noProductQuestionsYet),
-              ),
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(l10n.noProductQuestionsYet),
+            ),
             AsyncData(:final value) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final question in value.items)
-                    ProductQuestionTile(
-                      question: question.question,
-                      askedBy: question.customerName,
-                      answer: question.answer,
-                      trailing: switch (onReport) {
-                        final report? => ContentReportButton(
-                            key: AppWidgetKeys.questionReport(question.id),
-                            onPressed: () => report(question.id),
-                          ),
-                        null => null,
-                      },
-                    ),
-                  AppLoadMoreFooter(
-                    hasMore: value.hasMore,
-                    loading: value.loadingMore,
-                    failed: value.loadMoreFailed,
-                    onLoadMore: () =>
-                        ref.read(productQuestionsProvider(productId).notifier).loadMore(),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final question in value.items)
+                  ProductQuestionTile(
+                    question: question.question,
+                    askedBy: question.customerName,
+                    answer: question.answer,
+                    trailing: switch (onReport) {
+                      final report? => ContentReportButton(
+                        key: AppWidgetKeys.questionReport(question.id),
+                        onPressed: () => report(question.id),
+                      ),
+                      null => null,
+                    },
                   ),
-                ],
-              ),
+                AppLoadMoreFooter(
+                  hasMore: value.hasMore,
+                  loading: value.loadingMore,
+                  failed: value.loadMoreFailed,
+                  onLoadMore: () =>
+                      ref.read(productQuestionsProvider(productId).notifier).loadMore(),
+                ),
+              ],
+            ),
             AsyncError(:final error) => AppErrorState(
-                message: friendlyError(error),
-                onRetry: () => ref.invalidate(productQuestionsProvider(productId)),
-              ),
+              message: friendlyError(error),
+              onRetry: () => ref.invalidate(productQuestionsProvider(productId)),
+            ),
             _ => const Padding(
-                padding: EdgeInsets.all(12),
-                child: Center(child: CircularProgressIndicator()),
-              ),
+              padding: EdgeInsets.all(12),
+              child: Center(child: CircularProgressIndicator()),
+            ),
           },
         ],
       ),
@@ -138,27 +138,27 @@ class ProductQuestionTile extends StatelessWidget {
             padding: const EdgeInsets.only(left: 28, top: 2),
             child: Text(
               l10n.questionAskedBy(askedBy),
-              style:
-                  Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colors.onSurfaceVariant),
             ),
           ),
           Padding(
             padding: const EdgeInsets.only(left: 28, top: 6),
             child: switch (answer) {
               final text? => Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.sellerAnswerLabel,
-                      style: TextStyle(fontWeight: FontWeight.w800, color: colors.primary),
-                    ),
-                    Text(text),
-                  ],
-                ),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.sellerAnswerLabel,
+                    style: TextStyle(fontWeight: FontWeight.w800, color: colors.primary),
+                  ),
+                  Text(text),
+                ],
+              ),
               null => Text(
-                  l10n.questionAwaitingAnswer,
-                  style: TextStyle(fontStyle: FontStyle.italic, color: colors.onSurfaceVariant),
-                ),
+                l10n.questionAwaitingAnswer,
+                style: TextStyle(fontStyle: FontStyle.italic, color: colors.onSurfaceVariant),
+              ),
             },
           ),
           const Divider(height: 24),

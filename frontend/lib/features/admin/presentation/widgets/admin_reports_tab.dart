@@ -61,10 +61,10 @@ class AdminReportsTab extends ConsumerWidget {
   }
 
   static String _statusLabel(AppLocalizations l10n, AdminReportFilter filter) => switch (filter) {
-        AdminReportFilter.open => l10n.adminReportStatusOpen,
-        AdminReportFilter.dismissed => l10n.adminReportStatusDismissed,
-        AdminReportFilter.actioned => l10n.adminReportStatusActioned,
-      };
+    AdminReportFilter.open => l10n.adminReportStatusOpen,
+    AdminReportFilter.dismissed => l10n.adminReportStatusDismissed,
+    AdminReportFilter.actioned => l10n.adminReportStatusActioned,
+  };
 }
 
 /// One reported item of the loaded queue page, found by its API type and
@@ -93,15 +93,18 @@ class AdminReportCard extends ConsumerWidget {
     final review = item.target == ContentReportTarget.review;
 
     Future<ContentReportReason?> chooseReason(
-            String route, String title, String message, String confirm,) =>
-        AdminRemovalDialog.show(
-          context,
-          routeName: route,
-          title: title,
-          message: message,
-          confirmLabel: confirm,
-          initialReason: item.topReason.apiValue,
-        );
+      String route,
+      String title,
+      String message,
+      String confirm,
+    ) => AdminRemovalDialog.show(
+      context,
+      routeName: route,
+      title: title,
+      message: message,
+      confirmLabel: confirm,
+      initialReason: item.topReason.apiValue,
+    );
 
     Future<void> remove() async {
       final reason = await chooseReason(
@@ -126,12 +129,13 @@ class AdminReportCard extends ConsumerWidget {
     }
 
     // Most reported first; display order breaks ties.
-    final reasons = ([
-      for (final reason in ContentReportReason.values)
-        if ((item.reasons[reason] ?? 0) > 0) reason,
-    ]..sort((a, b) => (item.reasons[b] ?? 0).compareTo(item.reasons[a] ?? 0)))
-        .map((reason) => '${item.reasons[reason]} × ${contentReportReasonLabel(l10n, reason)}')
-        .join(' · ');
+    final reasons =
+        ([
+              for (final reason in ContentReportReason.values)
+                if ((item.reasons[reason] ?? 0) > 0) reason,
+            ]..sort((a, b) => (item.reasons[b] ?? 0).compareTo(item.reasons[a] ?? 0)))
+            .map((reason) => '${item.reasons[reason]} × ${contentReportReasonLabel(l10n, reason)}')
+            .join(' · ');
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
@@ -199,8 +203,9 @@ class AdminReportCard extends ConsumerWidget {
                 children: [
                   TextButton(
                     key: AppWidgetKeys.adminDismissReport(item.targetId),
-                    onPressed:
-                        busy ? null : () => moderation.dismissReports(item.target, item.targetId),
+                    onPressed: busy
+                        ? null
+                        : () => moderation.dismissReports(item.target, item.targetId),
                     child: Text(l10n.adminDismissReports),
                   ),
                   if (!item.contentMissing)

@@ -58,15 +58,14 @@ class ChatThreadState {
     bool? sending,
     int? sendErrorSerial,
     Object? sendError,
-  }) =>
-      ChatThreadState(
-        messages: messages ?? this.messages,
-        hasBefore: hasBefore ?? this.hasBefore,
-        loadingOlder: loadingOlder ?? this.loadingOlder,
-        sending: sending ?? this.sending,
-        sendErrorSerial: sendErrorSerial ?? this.sendErrorSerial,
-        sendError: sendError ?? this.sendError,
-      );
+  }) => ChatThreadState(
+    messages: messages ?? this.messages,
+    hasBefore: hasBefore ?? this.hasBefore,
+    loadingOlder: loadingOlder ?? this.loadingOlder,
+    sending: sending ?? this.sending,
+    sendErrorSerial: sendErrorSerial ?? this.sendErrorSerial,
+    sendError: sendError ?? this.sendError,
+  );
 }
 
 /// Merges two message lists by id, oldest first. Ids are MongoDB ObjectIds,

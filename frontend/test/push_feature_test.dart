@@ -114,10 +114,7 @@ void main() {
     final updated = defaults.withCategory(PushCategory.stockAlerts, enabled: false);
     expect(updated.stockAlerts, isFalse);
     expect(updated.orders, isTrue);
-    expect(
-      PushPreferences.fromJson(updated.toJson()),
-      equals(updated),
-    );
+    expect(PushPreferences.fromJson(updated.toJson()), equals(updated));
     final noDeals = defaults.withCategory(PushCategory.wishlistDeals, enabled: false);
     expect(noDeals.toJson()['wishlist_deals'], isFalse);
     expect(noDeals, isNot(equals(defaults)));
@@ -137,10 +134,7 @@ void main() {
       PushTarget.fromData(const {'type': 'shipment', 'order_id': 'ord-7'}),
       equals(const OrderPushTarget('ord-7')),
     );
-    expect(
-      PushTarget.fromData(const {'type': 'payment'}),
-      isA<OrdersPushTarget>(),
-    );
+    expect(PushTarget.fromData(const {'type': 'payment'}), isA<OrdersPushTarget>());
     expect(
       PushTarget.fromData(const {'type': 'support', 'ticket_id': 't-1'}),
       isA<NotificationsPushTarget>(),
@@ -221,8 +215,9 @@ void main() {
     expect(container.read(pushLifecycleProvider).registeredToken, isNull);
   });
 
-  testWidgets('NotificationsScreen toggles push preferences and saves category changes',
-      (tester) async {
+  testWidgets('NotificationsScreen toggles push preferences and saves category changes', (
+    tester,
+  ) async {
     final repo = _FakePushRepository(shouldFailLoad: true);
 
     await tester.pumpWidget(
@@ -232,11 +227,8 @@ void main() {
           appSettingsProvider.overrideWith(() => SettingsStub('en')),
           pushRepositoryProvider.overrideWithValue(repo),
           notificationsProvider.overrideWith(
-            (ref) async => const NotificationPageModel(
-              items: [],
-              meta: PageMetaModel.empty,
-              unreadCount: 0,
-            ),
+            (ref) async =>
+                const NotificationPageModel(items: [], meta: PageMetaModel.empty, unreadCount: 0),
           ),
         ],
         child: const MaterialApp(
@@ -278,8 +270,9 @@ void main() {
     expect(repo.savedPreferences.last.stockAlerts, isFalse);
   });
 
-  testWidgets('PushPreferencesCard fits at 320px Thai 200% text scale without overflow',
-      (tester) async {
+  testWidgets('PushPreferencesCard fits at 320px Thai 200% text scale without overflow', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 700);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -291,11 +284,8 @@ void main() {
           appSettingsProvider.overrideWith(() => SettingsStub('th')),
           pushRepositoryProvider.overrideWithValue(repo),
           notificationsProvider.overrideWith(
-            (ref) async => const NotificationPageModel(
-              items: [],
-              meta: PageMetaModel.empty,
-              unreadCount: 0,
-            ),
+            (ref) async =>
+                const NotificationPageModel(items: [], meta: PageMetaModel.empty, unreadCount: 0),
           ),
         ],
         child: MaterialApp(
@@ -304,10 +294,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const MediaQuery(
-            data: MediaQueryData(
-              size: Size(320, 700),
-              textScaler: TextScaler.linear(2.0),
-            ),
+            data: MediaQueryData(size: Size(320, 700), textScaler: TextScaler.linear(2.0)),
             child: NotificationsScreen(),
           ),
         ),

@@ -32,17 +32,17 @@ class FlashSaleModel {
   bool get canCancel => status == 'scheduled' || status == 'active' || status == 'sold_out';
 
   factory FlashSaleModel.fromJson(Map<String, dynamic> json) => FlashSaleModel(
-        id: json['id'] as String? ?? '',
-        productId: json['product_id'] as String? ?? '',
-        productName: json['product_name'] as String? ?? '',
-        discountPercent: (json['discount_percent'] as num? ?? 0).toInt(),
-        quantityLimit: (json['quantity_limit'] as num? ?? 0).toInt(),
-        remainingUnits: (json['remaining_units'] as num? ?? 0).toInt(),
-        perCustomerLimit: (json['per_customer_limit'] as num? ?? 0).toInt(),
-        startsAt: DateTime.parse(json['starts_at'] as String),
-        endsAt: DateTime.parse(json['ends_at'] as String),
-        status: json['status'] as String? ?? 'scheduled',
-      );
+    id: json['id'] as String? ?? '',
+    productId: json['product_id'] as String? ?? '',
+    productName: json['product_name'] as String? ?? '',
+    discountPercent: (json['discount_percent'] as num? ?? 0).toInt(),
+    quantityLimit: (json['quantity_limit'] as num? ?? 0).toInt(),
+    remainingUnits: (json['remaining_units'] as num? ?? 0).toInt(),
+    perCustomerLimit: (json['per_customer_limit'] as num? ?? 0).toInt(),
+    startsAt: DateTime.parse(json['starts_at'] as String),
+    endsAt: DateTime.parse(json['ends_at'] as String),
+    status: json['status'] as String? ?? 'scheduled',
+  );
 }
 
 /// What a seller fills in to schedule a sale.
@@ -64,11 +64,11 @@ class FlashSaleDraft {
   final Duration duration;
 
   Map<String, dynamic> toJson() => {
-        'product_id': productId,
-        'discount_percent': discountPercent,
-        'quantity_limit': quantityLimit,
-        'per_customer_limit': perCustomerLimit,
-        'starts_at': startsAt.toUtc().toIso8601String(),
-        'ends_at': startsAt.add(duration).toUtc().toIso8601String(),
-      };
+    'product_id': productId,
+    'discount_percent': discountPercent,
+    'quantity_limit': quantityLimit,
+    'per_customer_limit': perCustomerLimit,
+    'starts_at': startsAt.toUtc().toIso8601String(),
+    'ends_at': startsAt.add(duration).toUtc().toIso8601String(),
+  };
 }

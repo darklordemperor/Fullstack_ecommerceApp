@@ -236,7 +236,11 @@ From `backend/`: `go test ./...`, `go vet ./...`, `go build ./...`;
 `./scripts/test-integration.ps1` runs the disposable MongoDB suite.
 
 From `frontend/`: `dart analyze`, `flutter test --exclude-tags integration`,
-`flutter test --tags integration --exclude-tags real-backend`.
+`flutter test --tags integration --exclude-tags real-backend`. CI also fails on
+unformatted hand-written Dart (`dart format`, tall style, page width 100;
+`*.g.dart` and gen-l10n output are skipped). Format with the workflow's
+`git ls-files … | xargs dart format` command, not `dart format lib`, so
+generated files keep their generators' layout.
 
 From `web_dashboard/`: `npm run check:architecture`, `npm run check:types`,
 `npm run test:coverage`, `npm run build`, `npm run e2e:ci`.
@@ -341,7 +345,7 @@ product Q&A and receipt download and passed natively (API 36, font scale
 2.0); it found that new notifications needed a pull to refresh, now fixed
 by reloading the list when the screen opens.
 
-On 2026-12-10 (uncommitted at the time of writing) abuse limits, Thai
+On 2026-12-10 (committed locally per section, not pushed) abuse limits, Thai
 search, admin access management, outbox dead letters and reservation
 reconcile, the k6 load test, the signed release workflow and customer-shop
 chat passed `go vet`/`go test`, golangci-lint (0 issues), the full
@@ -355,7 +359,7 @@ profile button the longer account hub no longer builds unscrolled, and an
 "Added to cart" message covered the Cart tab's checkout button (the shell now
 clears messages when switching tabs).
 
-Later on 2026-12-10 (uncommitted) Flutter moved to 3.50.2 / Dart 3.14.2 (CI
+Later on 2026-12-10 (committed locally, not pushed) Flutter moved to 3.50.2 / Dart 3.14.2 (CI
 pins the same) with every package on its latest major, `material_ui` imports
 (Flutter 3.47 deprecated `package:flutter/material.dart`), AGP 9.3.1, Gradle
 9.5.0, built-in Kotlin without the Kotlin Gradle plugin and compileSdk 37.

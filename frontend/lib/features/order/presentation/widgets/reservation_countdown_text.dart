@@ -64,10 +64,6 @@ class _ReservationCountdownTextState extends State<ReservationCountdownText> {
     final label = _remaining == Duration.zero
         ? l10n.reservationExpiredRefreshing
         : l10n.reservationTimeRemaining(_remaining.clock);
-    return Semantics(
-      liveRegion: true,
-      label: label,
-      child: Text(label),
-    );
+    return Semantics(liveRegion: true, label: label, child: Text(label));
   }
 }

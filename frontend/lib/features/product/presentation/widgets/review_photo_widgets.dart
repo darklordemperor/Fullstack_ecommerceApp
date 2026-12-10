@@ -138,10 +138,7 @@ class _ProductReviewDialogState extends ConsumerState<ProductReviewDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
-        ),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
         FilledButton(
           key: AppWidgetKeys.reviewSubmitButton,
           onPressed: draft.uploading ? null : () => submit(urls),
@@ -243,11 +240,7 @@ class ReviewPhotoPickerRow extends StatelessWidget {
 
 /// A review's photos as a row of thumbnails; tapping one opens the viewer.
 class ReviewPhotoStrip extends StatelessWidget {
-  const ReviewPhotoStrip({
-    super.key,
-    required this.photoUrls,
-    required this.thumbnailUrls,
-  });
+  const ReviewPhotoStrip({super.key, required this.photoUrls, required this.thumbnailUrls});
 
   final List<String> photoUrls;
   final List<String> thumbnailUrls;

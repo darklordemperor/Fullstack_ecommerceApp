@@ -19,12 +19,8 @@ void main() {
         overrides: [
           authProvider.overrideWith(_AuthenticatedAuthNotifier.new),
           reviewsProvider('product-1').overrideWith(
-            (ref) async => const ReviewPageModel(
-              items: [],
-              meta: PageMetaModel.empty,
-              average: 0,
-              count: 0,
-            ),
+            (ref) async =>
+                const ReviewPageModel(items: [], meta: PageMetaModel.empty, average: 0, count: 0),
           ),
           reviewEligibilityProvider('product-1').overrideWith(
             (ref) async => const ReviewEligibilityModel(
@@ -49,10 +45,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Delivered orders only'), findsOneWidget);
-    expect(
-      find.textContaining('after an order containing it is marked delivered'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('after an order containing it is marked delivered'), findsOneWidget);
     expect(find.text('Write review'), findsNothing);
 
     await tester.tap(find.text('Delivered orders only'));
@@ -63,14 +56,14 @@ void main() {
 class _AuthenticatedAuthNotifier extends Auth {
   @override
   AuthState build() => const Authenticated(
-        UserModel(
-          id: 'customer-1',
-          name: 'Test',
-          lastname: 'Customer',
-          age: 25,
-          gender: 'Other',
-          email: 'test@example.com',
-          role: ['customer'],
-        ),
-      );
+    UserModel(
+      id: 'customer-1',
+      name: 'Test',
+      lastname: 'Customer',
+      age: 25,
+      gender: 'Other',
+      email: 'test@example.com',
+      role: ['customer'],
+    ),
+  );
 }

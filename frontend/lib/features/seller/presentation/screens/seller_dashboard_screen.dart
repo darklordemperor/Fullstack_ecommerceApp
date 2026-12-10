@@ -86,10 +86,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                 ),
               ),
               Tab(
-                child: SellerTabLabel(
-                  icon: Icons.insights_outlined,
-                  label: context.l10n.analytics,
-                ),
+                child: SellerTabLabel(icon: Icons.insights_outlined, label: context.l10n.analytics),
               ),
               Tab(
                 child: SellerTabLabel(
@@ -189,9 +186,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                       action: FilledButton.icon(
                         onPressed: () => const SellerProductFormRoute().push<void>(context),
                         icon: const Icon(Icons.add),
-                        label: Text(
-                          context.l10n.createProduct,
-                        ),
+                        label: Text(context.l10n.createProduct),
                       ),
                     );
                   }
@@ -241,17 +236,11 @@ class SellerDashboardScreen extends ConsumerWidget {
                                     icon: productMutation.isDeleting(items[i].id)
                                         ? const SizedBox.square(
                                             dimension: 20,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                            ),
+                                            child: CircularProgressIndicator(strokeWidth: 2),
                                           )
                                         : const Icon(Icons.delete_outline),
                                     onPressed: productMutation.operation == null
-                                        ? () => _confirmDelete(
-                                              context,
-                                              ref,
-                                              items[i].id,
-                                            )
+                                        ? () => _confirmDelete(context, ref, items[i].id)
                                         : null,
                                   ),
                                 ],
@@ -304,9 +293,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                                     children: [
                                       Text(
                                         '#${order.shortId}',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleSmall
+                                        style: Theme.of(context).textTheme.titleSmall
                                             ?.copyWith(fontWeight: FontWeight.w900),
                                       ),
                                       AppOrderStatusBadge(status: order.status),
@@ -329,10 +316,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                                 address: order.deliveryAddress,
                               ),
                               const SizedBox(height: AppSpace.sm),
-                              SellerFulfillmentAction(
-                                orderId: order.id,
-                                status: order.status,
-                              ),
+                              SellerFulfillmentAction(orderId: order.id, status: order.status),
                             ],
                           ),
                         ),
@@ -360,9 +344,7 @@ class SellerDashboardScreen extends ConsumerWidget {
       routeSettings: const RouteSettings(name: 'delete-seller-product'),
       builder: (_) => AlertDialog(
         title: Text(context.l10n.deleteProduct),
-        content: Text(
-          context.l10n.thisProductWillBeRemovedFrom,
-        ),
+        content: Text(context.l10n.thisProductWillBeRemovedFrom),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -417,15 +399,11 @@ class SellerCouponsTab extends ConsumerWidget {
                         children: [
                           Text(
                             context.l10n.shopVouchers,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
+                            style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(fontWeight: FontWeight.w900),
                           ),
                           const SizedBox(height: 4),
-                          Text(
-                            context.l10n.createSellerFundedOffersAndControl,
-                          ),
+                          Text(context.l10n.createSellerFundedOffersAndControl),
                         ],
                       ),
                     ),
@@ -457,17 +435,13 @@ class SellerCouponsTab extends ConsumerWidget {
                       children: [
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const CircleAvatar(
-                            child: Icon(Icons.local_offer_outlined),
-                          ),
+                          leading: const CircleAvatar(child: Icon(Icons.local_offer_outlined)),
                           title: Text(
                             coupon.code,
                             style: const TextStyle(fontWeight: FontWeight.w900),
                           ),
                           subtitle: Text(coupon.description),
-                          trailing: Chip(
-                            label: Text(coupon.status.toUpperCase()),
-                          ),
+                          trailing: Chip(label: Text(coupon.status.toUpperCase())),
                         ),
                         Wrap(
                           spacing: 8,
@@ -494,19 +468,15 @@ class SellerCouponsTab extends ConsumerWidget {
                               onPressed: mutation.updatingCouponId == coupon.id
                                   ? null
                                   : () => ref
-                                      .read(
-                                        sellerCouponMutationProvider.notifier,
-                                      )
-                                      .updateStatus(
-                                        coupon.id,
-                                        coupon.canPause ? 'paused' : 'active',
-                                      ),
+                                        .read(sellerCouponMutationProvider.notifier)
+                                        .updateStatus(
+                                          coupon.id,
+                                          coupon.canPause ? 'paused' : 'active',
+                                        ),
                               icon: mutation.updatingCouponId == coupon.id
                                   ? const SizedBox.square(
                                       dimension: 16,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
+                                      child: CircularProgressIndicator(strokeWidth: 2),
                                     )
                                   : Icon(
                                       coupon.canPause
@@ -538,16 +508,11 @@ class SellerCouponsTab extends ConsumerWidget {
   Future<void> _createCoupon(BuildContext context, WidgetRef ref) async {
     final draft = await _showCouponDialog(context, ref);
     if (draft == null || !context.mounted) return;
-    unawaited(
-      ref.read(sellerCouponMutationProvider.notifier).create(draft),
-    );
+    unawaited(ref.read(sellerCouponMutationProvider.notifier).create(draft));
   }
 }
 
-Future<SellerCouponDraft?> _showCouponDialog(
-  BuildContext context,
-  WidgetRef ref,
-) async {
+Future<SellerCouponDraft?> _showCouponDialog(BuildContext context, WidgetRef ref) async {
   final code = TextEditingController();
   final description = TextEditingController();
   final discountValue = TextEditingController(text: '10');
@@ -569,33 +534,20 @@ Future<SellerCouponDraft?> _showCouponDialog(
               TextField(
                 controller: code,
                 textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(
-                  labelText: context.l10n.couponCode,
-                  hintText: 'SHOP10',
-                ),
+                decoration: InputDecoration(labelText: context.l10n.couponCode, hintText: 'SHOP10'),
               ),
               AppSpace.gapSm,
               TextField(
                 controller: description,
-                decoration: InputDecoration(
-                  labelText: context.l10n.description,
-                ),
+                decoration: InputDecoration(labelText: context.l10n.description),
               ),
               AppSpace.gapSm,
               DropdownButtonFormField<String>(
                 initialValue: discountType,
-                decoration: InputDecoration(
-                  labelText: context.l10n.discountType,
-                ),
+                decoration: InputDecoration(labelText: context.l10n.discountType),
                 items: [
-                  DropdownMenuItem(
-                    value: 'percent',
-                    child: Text(context.l10n.percent),
-                  ),
-                  DropdownMenuItem(
-                    value: 'fixed',
-                    child: Text(context.l10n.fixedAmount),
-                  ),
+                  DropdownMenuItem(value: 'percent', child: Text(context.l10n.percent)),
+                  DropdownMenuItem(value: 'fixed', child: Text(context.l10n.fixedAmount)),
                 ],
                 onChanged: (value) {
                   if (value != null) {
@@ -606,9 +558,7 @@ Future<SellerCouponDraft?> _showCouponDialog(
               AppSpace.gapSm,
               DropdownButtonFormField<String>(
                 initialValue: visibility,
-                decoration: const InputDecoration(
-                  labelText: 'Voucher audience',
-                ),
+                decoration: const InputDecoration(labelText: 'Voucher audience'),
                 items: [
                   DropdownMenuItem(
                     value: 'public',
@@ -643,17 +593,13 @@ Future<SellerCouponDraft?> _showCouponDialog(
               TextField(
                 controller: minSpend,
                 keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: context.l10n.minimumSpendThb,
-                ),
+                decoration: InputDecoration(labelText: context.l10n.minimumSpendThb),
               ),
               AppSpace.gapSm,
               TextField(
                 controller: maxUses,
                 keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: context.l10n.usageLimit,
-                ),
+                decoration: InputDecoration(labelText: context.l10n.usageLimit),
               ),
             ],
           ),
@@ -775,11 +721,7 @@ class SellerAnalyticsTab extends ConsumerWidget {
                   children: [
                     for (final product in value.topProducts)
                       ListTile(
-                        title: Text(
-                          product.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        title: Text(product.name, maxLines: 1, overflow: TextOverflow.ellipsis),
                         subtitle: Text(l10n.unitsSoldCount(product.unitsSold)),
                         trailing: Text(money.format(product.salesSatang / 100)),
                       ),
@@ -842,8 +784,8 @@ class SellerAnalyticsMetric extends StatelessWidget {
                 value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style:
-                    Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w900),
               ),
               const SizedBox(height: 4),
               Text(label),
@@ -857,11 +799,7 @@ class SellerAnalyticsMetric extends StatelessWidget {
 
 @visibleForTesting
 class SellerFulfillmentAction extends ConsumerWidget {
-  const SellerFulfillmentAction({
-    super.key,
-    required this.orderId,
-    required this.status,
-  });
+  const SellerFulfillmentAction({super.key, required this.orderId, required this.status});
 
   final String orderId;
   final String status;
@@ -896,10 +834,7 @@ class SellerFulfillmentAction extends ConsumerWidget {
                 }
               },
         icon: updating
-            ? const SizedBox.square(
-                dimension: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
+            ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
             : const Icon(Icons.arrow_forward_rounded),
         label: Text(label),
       ),
@@ -919,16 +854,12 @@ class SellerFulfillmentAction extends ConsumerWidget {
           children: [
             TextField(
               controller: carrier,
-              decoration: InputDecoration(
-                labelText: context.l10n.carrier,
-              ),
+              decoration: InputDecoration(labelText: context.l10n.carrier),
             ),
             AppSpace.gapSm,
             TextField(
               controller: tracking,
-              decoration: InputDecoration(
-                labelText: context.l10n.trackingNumber,
-              ),
+              decoration: InputDecoration(labelText: context.l10n.trackingNumber),
             ),
           ],
         ),
@@ -953,12 +884,9 @@ class SellerFulfillmentAction extends ConsumerWidget {
     tracking.dispose();
     if (!context.mounted || result == null) return;
     unawaited(
-      ref.read(sellerFulfillmentProvider.notifier).update(
-            orderId,
-            'shipped',
-            trackingCarrier: result.$1,
-            trackingNumber: result.$2,
-          ),
+      ref
+          .read(sellerFulfillmentProvider.notifier)
+          .update(orderId, 'shipped', trackingCarrier: result.$1, trackingNumber: result.$2),
     );
   }
 }
@@ -978,12 +906,7 @@ class SellerTabLabel extends StatelessWidget {
       children: [
         Icon(icon, size: 18),
         AppSpace.gapSm,
-        Flexible(
-          child: Text(
-            label,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
+        Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
       ],
     );
   }
@@ -991,12 +914,7 @@ class SellerTabLabel extends StatelessWidget {
 
 @visibleForTesting
 class SellerStatCard extends StatelessWidget {
-  const SellerStatCard({
-    super.key,
-    required this.label,
-    required this.value,
-    this.accent = false,
-  });
+  const SellerStatCard({super.key, required this.label, required this.value, this.accent = false});
 
   final String label;
   final String value;
@@ -1028,8 +946,9 @@ class SellerAddProductButton extends StatelessWidget {
         scale: tabs.index == 0 ? 1 : 0,
         duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 120),
         child: FloatingActionButton.extended(
-          onPressed:
-              tabs.index == 0 ? () => const SellerProductFormRoute().push<void>(context) : null,
+          onPressed: tabs.index == 0
+              ? () => const SellerProductFormRoute().push<void>(context)
+              : null,
           icon: const Icon(Icons.add),
           label: Text(context.l10n.product),
         ),
@@ -1121,9 +1040,8 @@ class SellerQuestionsTab extends ConsumerWidget {
                       if (question.productName case final name?)
                         Text(
                           name,
-                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(color: Theme.of(context).colorScheme.primary),
                         ),
                       ProductQuestionTile(
                         question: question.question,
@@ -1134,11 +1052,11 @@ class SellerQuestionsTab extends ConsumerWidget {
                           onPressed: busy
                               ? null
                               : () => SellerQuestionAnswerFlow.open(
-                                    context,
-                                    ref,
-                                    questionId: question.id,
-                                    currentAnswer: question.answer,
-                                  ),
+                                  context,
+                                  ref,
+                                  questionId: question.id,
+                                  currentAnswer: question.answer,
+                                ),
                           child: Text(question.isAnswered ? l10n.editAnswer : l10n.answerQuestion),
                         ),
                       ),

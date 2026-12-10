@@ -43,27 +43,24 @@ class _SignedIn extends Auth {
 
   @override
   AuthState build() => Authenticated(
-        UserModel(
-          id: 'u1',
-          name: 'Test',
-          lastname: 'User',
-          age: 28,
-          gender: 'Other',
-          email: 'test@example.com',
-          role: const ['customer'],
-          emailVerified: verified,
-        ),
-      );
+    UserModel(
+      id: 'u1',
+      name: 'Test',
+      lastname: 'User',
+      age: 28,
+      gender: 'Other',
+      email: 'test@example.com',
+      role: const ['customer'],
+      emailVerified: verified,
+    ),
+  );
 }
 
 Future<void> _pumpSellerApply(WidgetTester tester, {required bool verified}) async {
   final router = GoRouter(
     initialLocation: const SellerApplyRoute().location,
     routes: [
-      GoRoute(
-        path: '/seller-apply',
-        builder: (_, _) => const SellerApplyScreen(),
-      ),
+      GoRoute(path: '/seller-apply', builder: (_, _) => const SellerApplyScreen()),
       GoRoute(
         path: '/home',
         builder: (_, _) => const Scaffold(body: Text('Home Screen')),
@@ -93,11 +90,7 @@ Future<void> _pumpSellerApply(WidgetTester tester, {required bool verified}) asy
 
 class _SellerApplyRepository implements AuthRepository {
   @override
-  Future<void> applySeller(
-    String shopName,
-    String shopLocation,
-    String taxPayerNumber,
-  ) async {}
+  Future<void> applySeller(String shopName, String shopLocation, String taxPayerNumber) async {}
 
   @override
   Future<UserModel> me() async {
@@ -117,8 +110,7 @@ class _SellerApplyRepository implements AuthRepository {
   Future<({String token, String refreshToken, UserModel user})> login(
     String email,
     String password,
-  ) =>
-      throw UnimplementedError();
+  ) => throw UnimplementedError();
 
   @override
   Future<UserModel> register(Map<String, dynamic> body) => throw UnimplementedError();
@@ -130,8 +122,7 @@ class _SellerApplyRepository implements AuthRepository {
   Future<({String token, String refreshToken, UserModel user})> changePassword(
     String currentPassword,
     String newPassword,
-  ) =>
-      throw UnimplementedError();
+  ) => throw UnimplementedError();
 
   @override
   Future<void> requestPasswordReset(String email) => throw UnimplementedError();

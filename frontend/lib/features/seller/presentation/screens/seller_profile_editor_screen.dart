@@ -78,17 +78,15 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                 children: [
                   Text(
                     profile.shopName,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                    style: Theme.of(context).textTheme.headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   AppSpace.gapSm,
                   Text(
                     'Keep the public information customers use to trust your '
                     'shop accurate and easy to understand.',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                   AppSpace.gapXl,
                   TextFormField(
@@ -191,9 +189,7 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                     AppSpace.gapMd,
                     Text(
                       friendlyError(state.error!),
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
+                      style: TextStyle(color: Theme.of(context).colorScheme.error),
                     ),
                   ],
                   AppSpace.gapLg,
@@ -226,7 +222,9 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
   Future<void> _save() async {
     final context = this.context;
     if (!_formKey.currentState!.validate()) return;
-    final saved = await ref.read(sellerProfileEditorProvider.notifier).save(
+    final saved = await ref
+        .read(sellerProfileEditorProvider.notifier)
+        .save(
           SellerProfileDraft(
             description: _description.text,
             logoUrl: _logoUrl.text,

@@ -16,10 +16,7 @@ class FollowingSellersScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(l10n.following),
-      ),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(l10n.following)),
       body: const FollowingSellersList(),
     );
   }
@@ -60,14 +57,10 @@ class FollowingSellersList extends ConsumerWidget {
                 final followers = l10n.followingFollowerCount(profile.followerCount);
                 return Card(
                   child: ListTile(
-                    onTap: () => SellerProfileRoute(seller: sellerKey).push<void>(
-                      context,
-                    ),
+                    onTap: () => SellerProfileRoute(seller: sellerKey).push<void>(context),
                     leading: CircleAvatar(
                       child: profile.logoUrl == null
-                          ? Text(
-                              profile.shopName.isEmpty ? 'S' : profile.shopName.characters.first,
-                            )
+                          ? Text(profile.shopName.isEmpty ? 'S' : profile.shopName.characters.first)
                           : ClipOval(
                               child: AppProductImage(
                                 image: profile.logoUrl!,

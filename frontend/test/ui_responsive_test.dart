@@ -76,8 +76,8 @@ void main() {
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               builder: (context, child) => MediaQuery(
-                data:
-                    MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scenario.scale)),
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(scenario.scale)),
                 child: child!,
               ),
               home: home,
@@ -91,10 +91,7 @@ void main() {
             find.byTooltip(scenario.language == 'th' ? 'หน้าถัดไป' : 'Next page'),
             250,
             scrollable: find
-                .descendant(
-                  of: find.byType(CustomScrollView),
-                  matching: find.byType(Scrollable),
-                )
+                .descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable))
                 .first,
           );
           await tester.pumpAndSettle();

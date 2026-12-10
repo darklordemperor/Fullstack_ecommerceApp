@@ -84,8 +84,9 @@ void main() {
   });
 
   group('AddressBookScreen', () {
-    testWidgets('lists the default first, flags entries needing review, and changes the default',
-        (tester) async {
+    testWidgets('lists the default first, flags entries needing review, and changes the default', (
+      tester,
+    ) async {
       final repository = _AddressRepository([_home, _legacy]);
       await _pumpRoute(tester, repository, const AddressBookRoute().location);
 
@@ -226,15 +227,17 @@ void main() {
       await tester.tap(find.byKey(AppWidgetKeys.checkoutAddressOption('legacy')));
       await tester.pumpAndSettle();
 
-      final container =
-          ProviderScope.containerOf(tester.element(find.byType(CheckoutAddressSection)));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(CheckoutAddressSection)),
+      );
       expect(container.read(checkoutAddressSelectionProvider), 'legacy');
       expect(find.text('Old free-text address'), findsOneWidget);
       expect(find.text('Add a phone number and full address details'), findsOneWidget);
     });
 
-    testWidgets('asks for an address when there is neither a book nor a legacy address',
-        (tester) async {
+    testWidgets('asks for an address when there is neither a book nor a legacy address', (
+      tester,
+    ) async {
       await _pumpSection(tester, _AddressRepository([]), legacyAddress: '');
       expect(find.text('Add a delivery address before placing your order.'), findsOneWidget);
       expect(find.text('Add address'), findsOneWidget);
@@ -375,17 +378,17 @@ class _SignedIn extends Auth {
 
   @override
   AuthState build() => Authenticated(
-        UserModel(
-          id: 'u1',
-          name: 'Ada',
-          lastname: 'Lovelace',
-          age: 30,
-          gender: 'Other',
-          email: 'ada@example.com',
-          role: const ['customer'],
-          address: legacyAddress,
-        ),
-      );
+    UserModel(
+      id: 'u1',
+      name: 'Ada',
+      lastname: 'Lovelace',
+      age: 30,
+      gender: 'Other',
+      email: 'ada@example.com',
+      role: const ['customer'],
+      address: legacyAddress,
+    ),
+  );
 }
 
 /// In-memory address book that mimics the API's default-first ordering.
@@ -400,9 +403,9 @@ class _AddressRepository implements AddressRepository {
   final List<String> deletedIds = [];
 
   List<AddressModel> get _ordered => [
-        ..._book.where((address) => address.isDefault),
-        ..._book.where((address) => !address.isDefault),
-      ];
+    ..._book.where((address) => address.isDefault),
+    ..._book.where((address) => !address.isDefault),
+  ];
 
   @override
   Future<List<AddressModel>> list() async => _ordered;

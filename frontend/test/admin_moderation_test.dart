@@ -87,10 +87,10 @@ void main() {
       );
       expect(adapter.requests[4].uri.queryParameters, {'reason': 'other'});
       expect(adapter.requests[7].uri.queryParameters, {'reason': 'personal_info'});
-      expect(
-        adapter.requests[8].uri.queryParameters,
-        {'url': 'https://cdn/a.jpg', 'reason': 'spam'},
-      );
+      expect(adapter.requests[8].uri.queryParameters, {
+        'url': 'https://cdn/a.jpg',
+        'reason': 'spam',
+      });
       expect(adapter.requests[9].uri.queryParameters, {'reason': 'offensive'});
       expect(adapter.requests[0].data, {'message': 'On its way'});
       expect(adapter.requests[1].data, {'status': 'resolved', 'priority': 'high'});
@@ -215,8 +215,9 @@ void main() {
     expect(find.text('Flash sale cancelled.'), findsOneWidget);
   });
 
-  testWidgets('admins work the report queue: dismiss, remove a photo, remove a review',
-      (tester) async {
+  testWidgets('admins work the report queue: dismiss, remove a photo, remove a review', (
+    tester,
+  ) async {
     final repository = _ModerationRepository();
     await _pump(tester, repository);
     await _openTab(tester, 'Reports');
@@ -225,7 +226,9 @@ void main() {
     expect(find.text('★ Call me'), findsOneWidget);
     expect(find.text('By Ada'), findsOneWidget);
     expect(
-        find.text('3 reports: 2 × Personal information · 1 × Spam or advertising'), findsOneWidget,);
+      find.text('3 reports: 2 × Personal information · 1 × Spam or advertising'),
+      findsOneWidget,
+    );
     expect(find.text('“A phone number in the review”'), findsOneWidget);
     expect(find.text('Question · Desk Lamp'), findsOneWidget);
     expect(find.text('Already removed.'), findsNothing);
@@ -378,8 +381,7 @@ class _ModerationRepository implements AdminRepository {
     int page = 1,
     String search = '',
     AdminUserStatus status = AdminUserStatus.all,
-  }) async =>
-      const PagedList([]);
+  }) async => const PagedList([]);
 
   @override
   Future<PagedList<ProductModel>> products({int page = 1, String search = ''}) async =>
@@ -429,28 +431,27 @@ class _ModerationRepository implements AdminRepository {
   Future<PagedList<RefundRequestModel>> refundRequests({
     int page = 1,
     AdminRefundFilter filter = AdminRefundFilter.all,
-  }) async =>
-      PagedList([
-        RefundRequestModel.fromJson({
-          'id': 'r1',
-          'order_id': 'o1',
-          'reason': 'Arrived broken',
-          'status': 'manual_review',
-          'risk_score': 72,
-          'risk_signals': ['new_account'],
-          'amount_satang': 12500,
-        }),
-        RefundRequestModel.fromJson({
-          'id': 'r2',
-          'order_id': 'o2',
-          'reason': 'Wrong size',
-          'status': 'approved_pending_provider',
-          'risk_score': 10,
-          'amount_satang': 39000,
-          'provider_refund_id': 're_123',
-          'provider_status': 'pending',
-        }),
-      ]);
+  }) async => PagedList([
+    RefundRequestModel.fromJson({
+      'id': 'r1',
+      'order_id': 'o1',
+      'reason': 'Arrived broken',
+      'status': 'manual_review',
+      'risk_score': 72,
+      'risk_signals': ['new_account'],
+      'amount_satang': 12500,
+    }),
+    RefundRequestModel.fromJson({
+      'id': 'r2',
+      'order_id': 'o2',
+      'reason': 'Wrong size',
+      'status': 'approved_pending_provider',
+      'risk_score': 10,
+      'amount_satang': 39000,
+      'provider_refund_id': 're_123',
+      'provider_status': 'pending',
+    }),
+  ]);
 
   @override
   Future<void> resolveRefund(String refundId, AdminRefundDecision decision, String note) =>
@@ -478,8 +479,7 @@ class _ModerationRepository implements AdminRepository {
   Future<void> removeQuestion(
     String questionId, {
     ContentReportReason reason = ContentReportReason.other,
-  }) =>
-      _record('remove $questionId ${reason.apiValue}');
+  }) => _record('remove $questionId ${reason.apiValue}');
 
   @override
   Future<PagedList<ReportedContentModel>> reports({

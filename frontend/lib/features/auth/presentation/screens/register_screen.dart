@@ -84,9 +84,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       decoration: BoxDecoration(
                         color: colors.primary.withValues(alpha: .10),
                         borderRadius: AppRadius.brXl,
-                        border: Border.all(
-                          color: colors.primary.withValues(alpha: .16),
-                        ),
+                        border: Border.all(color: colors.primary.withValues(alpha: .16)),
                       ),
                       child: Row(
                         children: [
@@ -97,10 +95,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               color: colors.surface,
                               borderRadius: AppRadius.brLg,
                             ),
-                            child: Icon(
-                              Icons.person_add_alt_1_rounded,
-                              color: colors.primary,
-                            ),
+                            child: Icon(Icons.person_add_alt_1_rounded, color: colors.primary),
                           ),
                           AppSpace.gapMd,
                           Expanded(
@@ -170,21 +165,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                       runSpacing: AppSpace.sm,
                                       children: [
                                         OutlinedButton.icon(
-                                          onPressed: () => pickProfileImage(
-                                            ImageSource.gallery,
-                                          ),
+                                          onPressed: () => pickProfileImage(ImageSource.gallery),
                                           icon: const Icon(Icons.photo_outlined),
-                                          label: Text(
-                                            context.l10n.gallery,
-                                          ),
+                                          label: Text(context.l10n.gallery),
                                         ),
                                         OutlinedButton.icon(
-                                          onPressed: () => pickProfileImage(
-                                            ImageSource.camera,
-                                          ),
-                                          icon: const Icon(
-                                            Icons.photo_camera_outlined,
-                                          ),
+                                          onPressed: () => pickProfileImage(ImageSource.camera),
+                                          icon: const Icon(Icons.photo_camera_outlined),
                                           label: Text(context.l10n.camera),
                                         ),
                                       ],
@@ -204,10 +191,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               labelText: context.l10n.name,
                               prefixIcon: const Icon(Icons.person_outline_rounded),
                             ),
-                            validator: (value) => _requiredField(
-                              value,
-                              context.l10n.required,
-                            ),
+                            validator: (value) => _requiredField(value, context.l10n.required),
                           ),
                           AppSpace.gapMd,
                           TextFormField(
@@ -219,10 +203,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               labelText: context.l10n.lastname,
                               prefixIcon: const Icon(Icons.person_search_outlined),
                             ),
-                            validator: (value) => _requiredField(
-                              value,
-                              context.l10n.required,
-                            ),
+                            validator: (value) => _requiredField(value, context.l10n.required),
                           ),
                           AppSpace.gapMd,
                           Column(
@@ -275,17 +256,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             controller: address,
                             minLines: 2,
                             maxLines: 3,
-                            autofillHints: const [
-                              AutofillHints.fullStreetAddress,
-                            ],
+                            autofillHints: const [AutofillHints.fullStreetAddress],
                             decoration: InputDecoration(
                               labelText: context.l10n.deliveryAddress,
                               prefixIcon: const Icon(Icons.location_on_outlined),
                             ),
-                            validator: (value) => _requiredField(
-                              value,
-                              context.l10n.required,
-                            ),
+                            validator: (value) => _requiredField(value, context.l10n.required),
                           ),
                         ],
                       ),
@@ -326,9 +302,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               prefixIcon: const Icon(Icons.password_rounded),
                               suffixIcon: RegisterObscureToggle(
                                 obscured: _obscurePassword,
-                                onPressed: () => setState(
-                                  () => _obscurePassword = !_obscurePassword,
-                                ),
+                                onPressed: () =>
+                                    setState(() => _obscurePassword = !_obscurePassword),
                               ),
                             ),
                             validator: (v) => PasswordPolicy.isValid(v ?? '')
@@ -345,9 +320,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               prefixIcon: const Icon(Icons.verified_user_outlined),
                               suffixIcon: RegisterObscureToggle(
                                 obscured: _obscureConfirm,
-                                onPressed: () => setState(
-                                  () => _obscureConfirm = !_obscureConfirm,
-                                ),
+                                onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
                               ),
                             ),
                             validator: (v) =>
@@ -378,10 +351,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             title: Text(context.l10n.registerAcceptPrivacy),
                             subtitle: field.errorText == null
                                 ? null
-                                : Text(
-                                    field.errorText!,
-                                    style: TextStyle(color: colors.error),
-                                  ),
+                                : Text(field.errorText!, style: TextStyle(color: colors.error)),
                           ),
                           TextButton(
                             key: AppWidgetKeys.registerPrivacyPolicyLink,
@@ -416,9 +386,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     AppSpace.gapSm,
                     TextButton(
                       onPressed: () => const LoginRoute().go(context),
-                      child: Text(
-                        context.l10n.alreadyHaveAnAccountLogin,
-                      ),
+                      child: Text(context.l10n.alreadyHaveAnAccountLogin),
                     ),
                   ],
                 ),
@@ -434,22 +402,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final context = this.context;
     if (!formKey.currentState!.validate()) return;
     try {
-      await ref.read(authProvider.notifier).register(
-        {
-          'name': name.text.trim(),
-          'lastname': lastname.text.trim(),
-          'age': int.parse(age.text),
-          'gender': gender,
-          'address': address.text.trim(),
-          'email': email.text.trim(),
-          'password': password.text,
-          'confirm_password': confirm.text,
-          'accept_privacy_policy': _acceptedPrivacy,
-          'privacy_policy_version': privacyPolicyVersion,
-          'marketing_opt_in': _marketingOptIn,
-        },
-        profilePhoto: profilePhoto,
-      );
+      await ref.read(authProvider.notifier).register({
+        'name': name.text.trim(),
+        'lastname': lastname.text.trim(),
+        'age': int.parse(age.text),
+        'gender': gender,
+        'address': address.text.trim(),
+        'email': email.text.trim(),
+        'password': password.text,
+        'confirm_password': confirm.text,
+        'accept_privacy_policy': _acceptedPrivacy,
+        'privacy_policy_version': privacyPolicyVersion,
+        'marketing_opt_in': _marketingOptIn,
+      }, profilePhoto: profilePhoto);
       if (context.mounted) {
         ref.read(appMessengerProvider).show(context, context.l10n.accountCreatedYouAreSignedIn);
         final next = GoRouterState.of(context).uri.queryParameters['next'];
@@ -458,8 +423,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     } on DioException catch (e) {
       if (context.mounted) {
         final responseData = e.response?.data;
-        final responseError =
-            responseData is Map<String, dynamic> ? responseData['error'] as Object? : null;
+        final responseError = responseData is Map<String, dynamic>
+            ? responseData['error'] as Object?
+            : null;
         // The server requires a newer policy than this build shows.
         final policyOutdated =
             responseError is Map && responseError.containsKey('privacy_policy_version');
@@ -496,9 +462,7 @@ class RegisterObscureToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       tooltip: obscured ? 'Show password' : 'Hide password',
-      icon: Icon(
-        obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-      ),
+      icon: Icon(obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined),
       onPressed: onPressed,
     );
   }
@@ -542,7 +506,8 @@ String? _requiredField(String? value, [String message = 'Required']) {
 }
 
 void _showError(BuildContext context, String message) {
-  ProviderScope.containerOf(context, listen: false)
-      .read(appMessengerProvider)
-      .show(context, message);
+  ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(appMessengerProvider).show(context, message);
 }

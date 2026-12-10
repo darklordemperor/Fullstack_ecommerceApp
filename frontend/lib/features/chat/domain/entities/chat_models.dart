@@ -39,19 +39,19 @@ class ConversationModel {
   int unreadFor(ChatSide side) => side == ChatSide.seller ? sellerUnread : customerUnread;
 
   factory ConversationModel.fromJson(Map<String, dynamic> json) => ConversationModel(
-        id: json['id'] as String? ?? '',
-        customerName: json['customer_name'] as String? ?? '',
-        sellerId: json['seller_id'] as String? ?? '',
-        shopName: json['shop_name'] as String? ?? '',
-        lastMessage: json['last_message'] as String? ?? '',
-        lastSenderSide: switch (json['last_sender_side']) {
-          final String side when side.isNotEmpty => ChatSide.fromApi(side),
-          _ => null,
-        },
-        lastMessageAt: DateTime.tryParse(json['last_message_at'] as String? ?? '')?.toLocal(),
-        customerUnread: (json['customer_unread'] as num?)?.toInt() ?? 0,
-        sellerUnread: (json['seller_unread'] as num?)?.toInt() ?? 0,
-      );
+    id: json['id'] as String? ?? '',
+    customerName: json['customer_name'] as String? ?? '',
+    sellerId: json['seller_id'] as String? ?? '',
+    shopName: json['shop_name'] as String? ?? '',
+    lastMessage: json['last_message'] as String? ?? '',
+    lastSenderSide: switch (json['last_sender_side']) {
+      final String side when side.isNotEmpty => ChatSide.fromApi(side),
+      _ => null,
+    },
+    lastMessageAt: DateTime.tryParse(json['last_message_at'] as String? ?? '')?.toLocal(),
+    customerUnread: (json['customer_unread'] as num?)?.toInt() ?? 0,
+    sellerUnread: (json['seller_unread'] as num?)?.toInt() ?? 0,
+  );
 }
 
 /// One chat message. [productId] points at the shop's product the customer
@@ -74,16 +74,16 @@ class ChatMessageModel {
   final DateTime? createdAt;
 
   factory ChatMessageModel.fromJson(Map<String, dynamic> json) => ChatMessageModel(
-        id: json['id'] as String? ?? '',
-        conversationId: json['conversation_id'] as String? ?? '',
-        senderSide: ChatSide.fromApi(json['sender_side'] as String?),
-        body: json['body'] as String? ?? '',
-        productId: switch (json['product_id']) {
-          final String id when id.isNotEmpty => id,
-          _ => null,
-        },
-        createdAt: DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal(),
-      );
+    id: json['id'] as String? ?? '',
+    conversationId: json['conversation_id'] as String? ?? '',
+    senderSide: ChatSide.fromApi(json['sender_side'] as String?),
+    body: json['body'] as String? ?? '',
+    productId: switch (json['product_id']) {
+      final String id when id.isNotEmpty => id,
+      _ => null,
+    },
+    createdAt: DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal(),
+  );
 }
 
 /// A page of messages, oldest first, and whether older ones exist.
@@ -94,11 +94,11 @@ class ChatMessagePage {
   final bool hasBefore;
 
   factory ChatMessagePage.fromJson(Map<String, dynamic> json) => ChatMessagePage(
-        (json['items'] as List<dynamic>? ?? const <dynamic>[])
-            .map((item) => ChatMessageModel.fromJson(Map<String, dynamic>.from(item as Map)))
-            .toList(growable: false),
-        hasBefore: json['has_before'] == true,
-      );
+    (json['items'] as List<dynamic>? ?? const <dynamic>[])
+        .map((item) => ChatMessageModel.fromJson(Map<String, dynamic>.from(item as Map)))
+        .toList(growable: false),
+    hasBefore: json['has_before'] == true,
+  );
 }
 
 /// What starting a chat returns: the conversation to open.

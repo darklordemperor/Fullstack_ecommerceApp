@@ -182,10 +182,7 @@ void main() {
         'price': 799.0,
         'stock': 8,
         'category': 'Fashion',
-        'images': [
-          'https://example.com/main.png',
-          'https://example.com/alt.png',
-        ],
+        'images': ['https://example.com/main.png', 'https://example.com/alt.png'],
       });
 
       expect(product.mainImage, 'https://example.com/main.png');

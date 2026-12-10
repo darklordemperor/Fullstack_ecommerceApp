@@ -10,10 +10,10 @@ class SellerDailyMetricModel {
   final int revenueSatang;
 
   factory SellerDailyMetricModel.fromJson(Map<String, dynamic> json) => SellerDailyMetricModel(
-        date: json['date'] as String? ?? '',
-        orders: (json['orders'] as num? ?? 0).toInt(),
-        revenueSatang: (json['revenue_satang'] as num? ?? 0).toInt(),
-      );
+    date: json['date'] as String? ?? '',
+    orders: (json['orders'] as num? ?? 0).toInt(),
+    revenueSatang: (json['revenue_satang'] as num? ?? 0).toInt(),
+  );
 }
 
 class SellerProductMetricModel {
@@ -30,11 +30,11 @@ class SellerProductMetricModel {
   final int salesSatang;
 
   factory SellerProductMetricModel.fromJson(Map<String, dynamic> json) => SellerProductMetricModel(
-        productId: json['product_id'] as String? ?? '',
-        name: json['name'] as String? ?? '',
-        unitsSold: (json['units_sold'] as num? ?? 0).toInt(),
-        salesSatang: (json['sales_satang'] as num? ?? 0).toInt(),
-      );
+    productId: json['product_id'] as String? ?? '',
+    name: json['name'] as String? ?? '',
+    unitsSold: (json['units_sold'] as num? ?? 0).toInt(),
+    salesSatang: (json['sales_satang'] as num? ?? 0).toInt(),
+  );
 }
 
 class SellerAnalyticsModel {
@@ -63,27 +63,19 @@ class SellerAnalyticsModel {
   final List<SellerProductMetricModel> topProducts;
 
   factory SellerAnalyticsModel.fromJson(Map<String, dynamic> json) => SellerAnalyticsModel(
-        from: DateTime.tryParse(json['from'] as String? ?? ''),
-        to: DateTime.tryParse(json['to'] as String? ?? ''),
-        totalProducts: (json['total_products'] as num? ?? 0).toInt(),
-        lowStockProducts: (json['low_stock_products'] as num? ?? 0).toInt(),
-        paidOrders: (json['paid_orders'] as num? ?? 0).toInt(),
-        unitsSold: (json['units_sold'] as num? ?? 0).toInt(),
-        revenueSatang: (json['revenue_satang'] as num? ?? 0).toInt(),
-        averageOrderSatang: (json['average_order_satang'] as num? ?? 0).toInt(),
-        daily: (json['daily'] as List<dynamic>? ?? const <dynamic>[])
-            .map(
-              (item) => SellerDailyMetricModel.fromJson(
-                Map<String, dynamic>.from(item as Map),
-              ),
-            )
-            .toList(growable: false),
-        topProducts: (json['top_products'] as List<dynamic>? ?? const <dynamic>[])
-            .map(
-              (item) => SellerProductMetricModel.fromJson(
-                Map<String, dynamic>.from(item as Map),
-              ),
-            )
-            .toList(growable: false),
-      );
+    from: DateTime.tryParse(json['from'] as String? ?? ''),
+    to: DateTime.tryParse(json['to'] as String? ?? ''),
+    totalProducts: (json['total_products'] as num? ?? 0).toInt(),
+    lowStockProducts: (json['low_stock_products'] as num? ?? 0).toInt(),
+    paidOrders: (json['paid_orders'] as num? ?? 0).toInt(),
+    unitsSold: (json['units_sold'] as num? ?? 0).toInt(),
+    revenueSatang: (json['revenue_satang'] as num? ?? 0).toInt(),
+    averageOrderSatang: (json['average_order_satang'] as num? ?? 0).toInt(),
+    daily: (json['daily'] as List<dynamic>? ?? const <dynamic>[])
+        .map((item) => SellerDailyMetricModel.fromJson(Map<String, dynamic>.from(item as Map)))
+        .toList(growable: false),
+    topProducts: (json['top_products'] as List<dynamic>? ?? const <dynamic>[])
+        .map((item) => SellerProductMetricModel.fromJson(Map<String, dynamic>.from(item as Map)))
+        .toList(growable: false),
+  );
 }

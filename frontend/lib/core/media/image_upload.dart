@@ -17,11 +17,11 @@ final class UploadedImage {
   });
 
   factory UploadedImage.fromJson(Map<String, dynamic> json) => UploadedImage(
-        url: json['url'] as String? ?? '',
-        thumbnailUrl: json['thumbnail_url'] as String? ?? '',
-        width: (json['width'] as num?)?.toInt() ?? 0,
-        height: (json['height'] as num?)?.toInt() ?? 0,
-      );
+    url: json['url'] as String? ?? '',
+    thumbnailUrl: json['thumbnail_url'] as String? ?? '',
+    width: (json['width'] as num?)?.toInt() ?? 0,
+    height: (json['height'] as num?)?.toInt() ?? 0,
+  );
 
   final String url;
   final String thumbnailUrl;

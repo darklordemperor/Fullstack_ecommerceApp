@@ -11,10 +11,10 @@ class PushMessage {
   const PushMessage({required this.title, required this.body, this.data = const {}});
 
   factory PushMessage.fromRemote(RemoteMessage message) => PushMessage(
-        title: message.notification?.title ?? '',
-        body: message.notification?.body ?? '',
-        data: message.data.map((key, value) => MapEntry(key, '$value')),
-      );
+    title: message.notification?.title ?? '',
+    body: message.notification?.body ?? '',
+    data: message.data.map((key, value) => MapEntry(key, '$value')),
+  );
 
   final String title;
   final String body;
@@ -102,8 +102,7 @@ class FirebasePushGateway implements PushGateway {
       AuthorizationStatus.authorized || AuthorizationStatus.provisional => true,
       AuthorizationStatus.denied ||
       AuthorizationStatus.notDetermined ||
-      AuthorizationStatus.deniedPermanently =>
-        false,
+      AuthorizationStatus.deniedPermanently => false,
     };
   }
 
@@ -119,7 +118,8 @@ class FirebasePushGateway implements PushGateway {
   Stream<String> get tokenRefreshes => _messaging.onTokenRefresh;
 
   @override
-  Stream<PushMessage> get foregroundMessages => FirebaseMessaging.onMessage.map(PushMessage.fromRemote);
+  Stream<PushMessage> get foregroundMessages =>
+      FirebaseMessaging.onMessage.map(PushMessage.fromRemote);
 
   @override
   Stream<PushMessage> get openedMessages =>
@@ -149,9 +149,7 @@ abstract final class PushSetup {
       return;
     }
     if (!FirebaseConfig.isConfigured) {
-      throw StateError(
-        'PUSH_ENABLED=true requires Firebase identifiers for the current platform.',
-      );
+      throw StateError('PUSH_ENABLED=true requires Firebase identifiers for the current platform.');
     }
     await FirebaseConfig.ensureApp();
   }

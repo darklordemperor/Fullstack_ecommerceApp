@@ -22,8 +22,9 @@ import 'package:share_plus/share_plus.dart';
 import 'helpers/scroll_helpers.dart';
 
 void main() {
-  testWidgets('a legacy account accepts the current policy and the user is reloaded',
-      (tester) async {
+  testWidgets('a legacy account accepts the current policy and the user is reloaded', (
+    tester,
+  ) async {
     final repository = _PrivacyRepositoryFake(policyAccepted: false);
     final refreshes = <DateTime>[];
     await _pump(tester, repository, refreshes: refreshes);
@@ -106,8 +107,9 @@ void main() {
     expect(find.byKey(AppWidgetKeys.privacyMarketingSwitch), findsOneWidget);
   });
 
-  testWidgets('an app showing an older policy asks for an update instead of accepting',
-      (tester) async {
+  testWidgets('an app showing an older policy asks for an update instead of accepting', (
+    tester,
+  ) async {
     final repository = _PrivacyRepositoryFake(policyAccepted: false, policyVersion: '2099-01-01');
     await _pump(tester, repository);
 
@@ -274,17 +276,17 @@ class _SignedIn extends Auth {
 
   @override
   AuthState build() => Authenticated(
-        UserModel(
-          id: 'u1',
-          name: 'Ada',
-          lastname: 'Lovelace',
-          age: 30,
-          gender: 'Other',
-          email: 'ada@example.com',
-          role: ['customer'],
-          acceptedPrivacyPolicyVersion: _acceptedVersion,
-        ),
-      );
+    UserModel(
+      id: 'u1',
+      name: 'Ada',
+      lastname: 'Lovelace',
+      age: 30,
+      gender: 'Other',
+      email: 'ada@example.com',
+      role: ['customer'],
+      acceptedPrivacyPolicyVersion: _acceptedVersion,
+    ),
+  );
 
   @override
   Future<void> refreshMe() async => _refreshes.add(DateTime.now());
@@ -292,11 +294,11 @@ class _SignedIn extends Auth {
 
 class _PrivacyRepositoryFake implements PrivacyRepository {
   _PrivacyRepositoryFake({bool policyAccepted = true, String policyVersion = privacyPolicyVersion})
-      : _state = ConsentState(
-          policyVersion: policyVersion,
-          policyAccepted: policyAccepted,
-          marketing: false,
-        );
+    : _state = ConsentState(
+        policyVersion: policyVersion,
+        policyAccepted: policyAccepted,
+        marketing: false,
+      );
 
   ConsentState _state;
   final List<({String? accept, bool? marketing})> updates = [];

@@ -48,25 +48,25 @@ class AddressModel {
 
   /// One-line location without recipient or phone, as the API formats it.
   String get formatted => formatAddressLocation(
-        line1: line1,
-        line2: line2,
-        subdistrict: subdistrict,
-        district: district,
-        province: province,
-        postalCode: postalCode,
-      );
+    line1: line1,
+    line2: line2,
+    subdistrict: subdistrict,
+    district: district,
+    province: province,
+    postalCode: postalCode,
+  );
 
   AddressDraft toDraft() => AddressDraft(
-        recipientName: recipientName,
-        phone: phone,
-        line1: line1,
-        line2: line2,
-        subdistrict: subdistrict,
-        district: district,
-        province: province,
-        postalCode: postalCode,
-        isDefault: isDefault,
-      );
+    recipientName: recipientName,
+    phone: phone,
+    line1: line1,
+    line2: line2,
+    subdistrict: subdistrict,
+    district: district,
+    province: province,
+    postalCode: postalCode,
+    isDefault: isDefault,
+  );
 }
 
 /// Create/update body for an address-book entry.
@@ -94,16 +94,16 @@ class AddressDraft {
   final bool isDefault;
 
   Map<String, Object> toJson() => {
-        'recipient_name': recipientName.trim(),
-        'phone': AddressRules.normalizePhone(phone),
-        'line1': line1.trim(),
-        'line2': line2.trim(),
-        'subdistrict': subdistrict.trim(),
-        'district': district.trim(),
-        'province': province.trim(),
-        'postal_code': postalCode.trim(),
-        'is_default': isDefault,
-      };
+    'recipient_name': recipientName.trim(),
+    'phone': AddressRules.normalizePhone(phone),
+    'line1': line1.trim(),
+    'line2': line2.trim(),
+    'subdistrict': subdistrict.trim(),
+    'district': district.trim(),
+    'province': province.trim(),
+    'postal_code': postalCode.trim(),
+    'is_default': isDefault,
+  };
 }
 
 /// Field rules mirroring the backend's `NormalizeAddressRequest`, so the form
@@ -132,10 +132,12 @@ String formatAddressLocation({
   String province = '',
   String postalCode = '',
 }) {
-  final parts = [line1, line2, subdistrict, district]
-      .map((part) => part.trim())
-      .where((part) => part.isNotEmpty)
-      .toList();
+  final parts = [
+    line1,
+    line2,
+    subdistrict,
+    district,
+  ].map((part) => part.trim()).where((part) => part.isNotEmpty).toList();
   final last = '${province.trim()} ${postalCode.trim()}'.trim();
   if (last.isNotEmpty) parts.add(last);
   return parts.join(', ');

@@ -16,10 +16,7 @@ void main() {
         response: Response<dynamic>(
           requestOptions: options,
           statusCode: 400,
-          data: {
-            'error': 'quantity is greater than available stock',
-            'trace_id': 'stock-request',
-          },
+          data: {'error': 'quantity is greater than available stock', 'trace_id': 'stock-request'},
         ),
       );
       expect(

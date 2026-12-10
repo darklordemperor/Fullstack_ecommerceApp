@@ -44,32 +44,32 @@ class SettingsStub extends AppSettings {
 class CartStub extends Cart {
   @override
   Future<CartModel> build() async => CartModel.fromJson({
-        'id': 'responsive-cart',
-        'items': [
-          {
-            'product_id': product.id,
-            'seller_id': product.sellerId,
-            'seller_name': product.sellerName,
-            'name': product.name,
-            'price': product.price,
-            'image': '',
-            'quantity': 1,
-          }
-        ],
-      });
+    'id': 'responsive-cart',
+    'items': [
+      {
+        'product_id': product.id,
+        'seller_id': product.sellerId,
+        'seller_name': product.sellerName,
+        'name': product.name,
+        'price': product.price,
+        'image': '',
+        'quantity': 1,
+      },
+    ],
+  });
 }
 
 class SellerSummaryStub extends ProductSellerSummary {
   @override
   Future<SellerSummaryData> build(String sellerKey) async => SellerSummaryData(
-        profile: SellerProfileModel.fromJson({
-          'id': sellerKey,
-          'seller_id': sellerKey,
-          'slug': 'test-shop',
-          'shop_name': product.sellerName,
-          'product_count': 1,
-        }),
-      );
+    profile: SellerProfileModel.fromJson({
+      'id': sellerKey,
+      'seller_id': sellerKey,
+      'slug': 'test-shop',
+      'shop_name': product.sellerName,
+      'product_count': 1,
+    }),
+  );
 }
 
 const responsiveUser = UserModel(
@@ -93,13 +93,13 @@ class SignedInAuthStub extends Auth {
 class StorefrontEditorStub extends SellerProfileEditor {
   @override
   Future<SellerProfileModel> build() async => SellerProfileModel.fromJson({
-        'id': product.sellerId,
-        'seller_id': product.sellerId,
-        'slug': 'responsive-shop',
-        'shop_name': product.sellerName,
-        'location': 'A long shop location for responsive verification',
-        'shipping_policy': 'Shipping policy with sufficiently long descriptive text.',
-      });
+    'id': product.sellerId,
+    'seller_id': product.sellerId,
+    'slug': 'responsive-shop',
+    'shop_name': product.sellerName,
+    'location': 'A long shop location for responsive verification',
+    'shipping_policy': 'Shipping policy with sufficiently long descriptive text.',
+  });
 }
 
 class OrderRepositoryStub implements OrderRepository {

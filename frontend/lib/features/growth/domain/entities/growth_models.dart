@@ -5,9 +5,9 @@ class ReviewPhotoModel {
   const ReviewPhotoModel({required this.url, required this.thumbnailUrl});
 
   factory ReviewPhotoModel.fromJson(Map<String, dynamic> json) => ReviewPhotoModel(
-        url: json['url'] as String? ?? '',
-        thumbnailUrl: json['thumbnail_url'] as String? ?? '',
-      );
+    url: json['url'] as String? ?? '',
+    thumbnailUrl: json['thumbnail_url'] as String? ?? '',
+  );
 
   final String url;
   final String thumbnailUrl;
@@ -37,18 +37,18 @@ class ReviewModel {
   final List<ReviewPhotoModel> photos;
 
   factory ReviewModel.fromJson(Map<String, dynamic> json) => ReviewModel(
-        id: json['id'] as String? ?? '',
-        customerName: json['customer_name'] as String? ?? '',
-        rating: (json['rating'] as num? ?? 0).toInt(),
-        title: json['title'] as String? ?? '',
-        body: json['body'] as String? ?? '',
-        verifiedPurchase: json['verified_purchase'] as bool? ?? false,
-        createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
-        photos: (json['photos'] as List<dynamic>? ?? const <dynamic>[])
-            .map((photo) => ReviewPhotoModel.fromJson(Map<String, dynamic>.from(photo as Map)))
-            .where((photo) => photo.url.isNotEmpty)
-            .toList(growable: false),
-      );
+    id: json['id'] as String? ?? '',
+    customerName: json['customer_name'] as String? ?? '',
+    rating: (json['rating'] as num? ?? 0).toInt(),
+    title: json['title'] as String? ?? '',
+    body: json['body'] as String? ?? '',
+    verifiedPurchase: json['verified_purchase'] as bool? ?? false,
+    createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
+    photos: (json['photos'] as List<dynamic>? ?? const <dynamic>[])
+        .map((photo) => ReviewPhotoModel.fromJson(Map<String, dynamic>.from(photo as Map)))
+        .where((photo) => photo.url.isNotEmpty)
+        .toList(growable: false),
+  );
 }
 
 class ReviewPageModel {
@@ -65,19 +65,13 @@ class ReviewPageModel {
   final int count;
 
   factory ReviewPageModel.fromJson(Map<String, dynamic> json) {
-    final summary = Map<String, dynamic>.from(
-      json['summary'] as Map? ?? const <String, Object?>{},
-    );
+    final summary = Map<String, dynamic>.from(json['summary'] as Map? ?? const <String, Object?>{});
     return ReviewPageModel(
       items: (json['items'] as List<dynamic>? ?? const <dynamic>[])
-          .map(
-            (item) => ReviewModel.fromJson(Map<String, dynamic>.from(item as Map)),
-          )
+          .map((item) => ReviewModel.fromJson(Map<String, dynamic>.from(item as Map)))
           .toList(growable: false),
       meta: PageMetaModel.fromJson(
-        Map<String, dynamic>.from(
-          json['meta'] as Map? ?? const <String, Object?>{},
-        ),
+        Map<String, dynamic>.from(json['meta'] as Map? ?? const <String, Object?>{}),
       ),
       average: (summary['average'] as num? ?? 0).toDouble(),
       count: (summary['count'] as num? ?? 0).toInt(),
@@ -86,10 +80,7 @@ class ReviewPageModel {
 }
 
 class ReviewEligibilityModel {
-  const ReviewEligibilityModel({
-    required this.eligible,
-    required this.reason,
-  });
+  const ReviewEligibilityModel({required this.eligible, required this.reason});
 
   final bool eligible;
   final String reason;
@@ -127,22 +118,19 @@ class CouponQuoteModel {
   double get totalBaht => totalSatang / 100;
 
   factory CouponQuoteModel.fromJson(Map<String, dynamic> json) => CouponQuoteModel(
-        code: json['code'] as String? ?? '',
-        ownerType: json['owner_type'] as String? ?? '',
-        fundedBy: json['funded_by'] as String? ?? '',
-        stackingGroup: json['stacking_group'] as String? ?? '',
-        subtotalSatang: (json['subtotal_satang'] as num? ?? 0).toInt(),
-        eligibleSubtotalSatang: (json['eligible_subtotal_satang'] as num? ?? 0).toInt(),
-        discountSatang: (json['discount_satang'] as num? ?? 0).toInt(),
-        totalSatang: (json['total_satang'] as num? ?? 0).toInt(),
-      );
+    code: json['code'] as String? ?? '',
+    ownerType: json['owner_type'] as String? ?? '',
+    fundedBy: json['funded_by'] as String? ?? '',
+    stackingGroup: json['stacking_group'] as String? ?? '',
+    subtotalSatang: (json['subtotal_satang'] as num? ?? 0).toInt(),
+    eligibleSubtotalSatang: (json['eligible_subtotal_satang'] as num? ?? 0).toInt(),
+    discountSatang: (json['discount_satang'] as num? ?? 0).toInt(),
+    totalSatang: (json['total_satang'] as num? ?? 0).toInt(),
+  );
 }
 
 class CouponSelectionModel {
-  const CouponSelectionModel({
-    this.sellerCode,
-    this.platformCode,
-  });
+  const CouponSelectionModel({this.sellerCode, this.platformCode});
 
   final String? sellerCode;
   final String? platformCode;
@@ -150,9 +138,9 @@ class CouponSelectionModel {
   bool get hasCoupons => sellerCode != null || platformCode != null;
 
   Map<String, dynamic> toJson() => {
-        'seller_coupon_code': ?sellerCode,
-        'platform_coupon_code': ?platformCode,
-      };
+    'seller_coupon_code': ?sellerCode,
+    'platform_coupon_code': ?platformCode,
+  };
 
   factory CouponSelectionModel.fromInputs({
     required String sellerCode,
@@ -196,21 +184,14 @@ class CouponStackQuoteModel {
         platformCode = application.code;
       }
     }
-    return CouponSelectionModel(
-      sellerCode: sellerCode,
-      platformCode: platformCode,
-    );
+    return CouponSelectionModel(sellerCode: sellerCode, platformCode: platformCode);
   }
 
   factory CouponStackQuoteModel.fromJson(Map<String, dynamic> json) {
     final rawApplications = json['applications'] as List<dynamic>? ?? const <dynamic>[];
     return CouponStackQuoteModel(
       applications: rawApplications
-          .map(
-            (item) => CouponQuoteModel.fromJson(
-              item as Map<String, dynamic>,
-            ),
-          )
+          .map((item) => CouponQuoteModel.fromJson(item as Map<String, dynamic>))
           .toList(growable: false),
       subtotalSatang: (json['subtotal_satang'] as num? ?? 0).toInt(),
       sellerDiscountSatang: (json['seller_discount_satang'] as num? ?? 0).toInt(),
@@ -233,10 +214,10 @@ class CouponQuoteLineModel {
   final int quantity;
 
   Map<String, dynamic> toJson() => {
-        'product_id': productId,
-        if (variantId.isNotEmpty) 'variant_id': variantId,
-        'quantity': quantity,
-      };
+    'product_id': productId,
+    if (variantId.isNotEmpty) 'variant_id': variantId,
+    'quantity': quantity,
+  };
 }
 
 class AppNotificationModel {
@@ -264,65 +245,56 @@ class AppNotificationModel {
   /// wishlist price drop or flash sale, a question answered, removed
   /// content, or (for sellers) a new question. Null otherwise.
   String? get productIdToOpen => switch ((type, data['product_id'])) {
-        (
-          'back_in_stock' ||
-              'price_drop' ||
-              'wishlist_flash_sale' ||
-              'question_answered' ||
-              'product_question' ||
-              'content_removed',
-          final String id
-        )
-            when id.isNotEmpty =>
-          id,
-        _ => null,
-      };
+    (
+      'back_in_stock' ||
+          'price_drop' ||
+          'wishlist_flash_sale' ||
+          'question_answered' ||
+          'product_question' ||
+          'content_removed',
+      final String id,
+    )
+        when id.isNotEmpty =>
+      id,
+    _ => null,
+  };
 
   /// The conversation a new chat message notification opens; `side` in
   /// [data] says whether it is the user's own chat or their shop's.
   String? get conversationIdToOpen => switch ((type, data['conversation_id'])) {
-        ('chat_message', final String id) when id.isNotEmpty => id,
-        _ => null,
-      };
+    ('chat_message', final String id) when id.isNotEmpty => id,
+    _ => null,
+  };
 
   factory AppNotificationModel.fromJson(Map<String, dynamic> json) => AppNotificationModel(
-        id: json['id'] as String? ?? '',
-        type: json['type'] as String? ?? '',
-        title: json['title'] as String? ?? '',
-        body: json['body'] as String? ?? '',
-        data: (json['data'] as Map<String, dynamic>? ?? const <String, Object?>{})
-            .map((key, value) => MapEntry(key, value.toString())),
-        readAt: DateTime.tryParse(json['read_at'] as String? ?? ''),
-        createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
-      );
+    id: json['id'] as String? ?? '',
+    type: json['type'] as String? ?? '',
+    title: json['title'] as String? ?? '',
+    body: json['body'] as String? ?? '',
+    data: (json['data'] as Map<String, dynamic>? ?? const <String, Object?>{}).map(
+      (key, value) => MapEntry(key, value.toString()),
+    ),
+    readAt: DateTime.tryParse(json['read_at'] as String? ?? ''),
+    createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
+  );
 }
 
 class NotificationPageModel {
-  const NotificationPageModel({
-    required this.items,
-    required this.meta,
-    required this.unreadCount,
-  });
+  const NotificationPageModel({required this.items, required this.meta, required this.unreadCount});
 
   final List<AppNotificationModel> items;
   final PageMetaModel meta;
   final int unreadCount;
 
   factory NotificationPageModel.fromJson(Map<String, dynamic> json) => NotificationPageModel(
-        items: (json['items'] as List<dynamic>? ?? const <dynamic>[])
-            .map(
-              (item) => AppNotificationModel.fromJson(
-                Map<String, dynamic>.from(item as Map),
-              ),
-            )
-            .toList(growable: false),
-        meta: PageMetaModel.fromJson(
-          Map<String, dynamic>.from(
-            json['meta'] as Map? ?? const <String, Object?>{},
-          ),
-        ),
-        unreadCount: (json['unread_count'] as num? ?? 0).toInt(),
-      );
+    items: (json['items'] as List<dynamic>? ?? const <dynamic>[])
+        .map((item) => AppNotificationModel.fromJson(Map<String, dynamic>.from(item as Map)))
+        .toList(growable: false),
+    meta: PageMetaModel.fromJson(
+      Map<String, dynamic>.from(json['meta'] as Map? ?? const <String, Object?>{}),
+    ),
+    unreadCount: (json['unread_count'] as num? ?? 0).toInt(),
+  );
 }
 
 class SupportMessageModel {
@@ -339,11 +311,11 @@ class SupportMessageModel {
   final DateTime? createdAt;
 
   factory SupportMessageModel.fromJson(Map<String, dynamic> json) => SupportMessageModel(
-        id: json['id'] as String? ?? '',
-        authorRole: json['author_role'] as String? ?? '',
-        body: json['body'] as String? ?? '',
-        createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
-      );
+    id: json['id'] as String? ?? '',
+    authorRole: json['author_role'] as String? ?? '',
+    body: json['body'] as String? ?? '',
+    createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
+  );
 }
 
 class SupportTicketModel {
@@ -366,20 +338,16 @@ class SupportTicketModel {
   final DateTime? updatedAt;
 
   factory SupportTicketModel.fromJson(Map<String, dynamic> json) => SupportTicketModel(
-        id: json['id'] as String? ?? '',
-        subject: json['subject'] as String? ?? '',
-        category: json['category'] as String? ?? '',
-        status: json['status'] as String? ?? '',
-        priority: json['priority'] as String? ?? '',
-        messages: (json['messages'] as List<dynamic>? ?? const <dynamic>[])
-            .map(
-              (message) => SupportMessageModel.fromJson(
-                Map<String, dynamic>.from(message as Map),
-              ),
-            )
-            .toList(growable: false),
-        updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? ''),
-      );
+    id: json['id'] as String? ?? '',
+    subject: json['subject'] as String? ?? '',
+    category: json['category'] as String? ?? '',
+    status: json['status'] as String? ?? '',
+    priority: json['priority'] as String? ?? '',
+    messages: (json['messages'] as List<dynamic>? ?? const <dynamic>[])
+        .map((message) => SupportMessageModel.fromJson(Map<String, dynamic>.from(message as Map)))
+        .toList(growable: false),
+    updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? ''),
+  );
 }
 
 class RefundRequestModel {
@@ -428,26 +396,26 @@ class RefundRequestModel {
   bool get isProcessing => status == 'approved_pending_provider';
 
   factory RefundRequestModel.fromJson(Map<String, dynamic> json) => RefundRequestModel(
-        id: json['id'] as String? ?? '',
-        orderId: json['order_id'] as String? ?? '',
-        reason: json['reason'] as String? ?? '',
-        status: json['status'] as String? ?? '',
-        riskScore: (json['risk_score'] as num? ?? 0).toInt(),
-        riskSignals: (json['risk_signals'] as List<dynamic>? ?? const <dynamic>[])
-            .map((signal) => signal.toString())
-            .toList(growable: false),
-        resolution: json['resolution'] as String? ?? '',
-        amountSatang: (json['amount_satang'] as num? ?? 0).toInt(),
-        currency: json['currency'] as String? ?? 'thb',
-        paymentProvider: json['payment_provider'] as String? ?? '',
-        paymentReference: json['payment_reference'] as String? ?? '',
-        providerRefundId: json['provider_refund_id'] as String?,
-        providerStatus: json['provider_status'] as String?,
-        providerFailureReason: json['provider_failure_reason'] as String?,
-        providerRequestedAt: DateTime.tryParse(json['provider_requested_at'] as String? ?? ''),
-        nextReconcileAt: DateTime.tryParse(json['next_reconcile_at'] as String? ?? ''),
-        completedAt: DateTime.tryParse(json['completed_at'] as String? ?? ''),
-        createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
-        updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? ''),
-      );
+    id: json['id'] as String? ?? '',
+    orderId: json['order_id'] as String? ?? '',
+    reason: json['reason'] as String? ?? '',
+    status: json['status'] as String? ?? '',
+    riskScore: (json['risk_score'] as num? ?? 0).toInt(),
+    riskSignals: (json['risk_signals'] as List<dynamic>? ?? const <dynamic>[])
+        .map((signal) => signal.toString())
+        .toList(growable: false),
+    resolution: json['resolution'] as String? ?? '',
+    amountSatang: (json['amount_satang'] as num? ?? 0).toInt(),
+    currency: json['currency'] as String? ?? 'thb',
+    paymentProvider: json['payment_provider'] as String? ?? '',
+    paymentReference: json['payment_reference'] as String? ?? '',
+    providerRefundId: json['provider_refund_id'] as String?,
+    providerStatus: json['provider_status'] as String?,
+    providerFailureReason: json['provider_failure_reason'] as String?,
+    providerRequestedAt: DateTime.tryParse(json['provider_requested_at'] as String? ?? ''),
+    nextReconcileAt: DateTime.tryParse(json['next_reconcile_at'] as String? ?? ''),
+    completedAt: DateTime.tryParse(json['completed_at'] as String? ?? ''),
+    createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
+    updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? ''),
+  );
 }

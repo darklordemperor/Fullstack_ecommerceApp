@@ -26,10 +26,7 @@ abstract interface class GrowthRepository {
     String body, {
     List<String> photos = const [],
   });
-  Future<CouponQuoteModel> quoteCoupon(
-    String code,
-    List<CouponQuoteLineModel> lines,
-  );
+  Future<CouponQuoteModel> quoteCoupon(String code, List<CouponQuoteLineModel> lines);
   Future<CouponStackQuoteModel> quoteCouponStack(
     CouponSelectionModel selection,
     List<CouponQuoteLineModel> lines,
@@ -40,11 +37,7 @@ abstract interface class GrowthRepository {
 
   /// One page (1-based) of the customer's tickets, newest first.
   Future<PagedList<SupportTicketModel>> supportTickets({int page = 1});
-  Future<void> createSupportTicket(
-    String subject,
-    String category,
-    String message,
-  );
+  Future<void> createSupportTicket(String subject, String category, String message);
   Future<void> replySupportTicket(String id, String message);
 
   /// One page (1-based) of the customer's refund requests, newest first.

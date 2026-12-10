@@ -7,15 +7,14 @@ ChatMessageModel chatMessage(
   String body = 'Hello',
   ChatSide side = ChatSide.customer,
   String? productId,
-}) =>
-    ChatMessageModel(
-      id: id,
-      conversationId: 'c1',
-      senderSide: side,
-      body: body,
-      productId: productId,
-      createdAt: DateTime(2026, 12, 10, 9, 30),
-    );
+}) => ChatMessageModel(
+  id: id,
+  conversationId: 'c1',
+  senderSide: side,
+  body: body,
+  productId: productId,
+  createdAt: DateTime(2026, 12, 10, 9, 30),
+);
 
 ConversationModel conversation({
   String id = 'c1',
@@ -23,18 +22,17 @@ ConversationModel conversation({
   int customerUnread = 0,
   ChatSide? lastSenderSide = ChatSide.customer,
   String lastMessage = 'Is it in stock?',
-}) =>
-    ConversationModel(
-      id: id,
-      customerName: 'Ada Customer',
-      sellerId: 's1',
-      shopName: 'Lamp Shop',
-      lastMessage: lastMessage,
-      lastSenderSide: lastSenderSide,
-      lastMessageAt: DateTime(2026, 12, 10),
-      customerUnread: customerUnread,
-      sellerUnread: sellerUnread,
-    );
+}) => ConversationModel(
+  id: id,
+  customerName: 'Ada Customer',
+  sellerId: 's1',
+  shopName: 'Lamp Shop',
+  lastMessage: lastMessage,
+  lastSenderSide: lastSenderSide,
+  lastMessageAt: DateTime(2026, 12, 10),
+  customerUnread: customerUnread,
+  sellerUnread: sellerUnread,
+);
 
 /// In-memory [ChatRepository]: [newest] is what the newest page returns,
 /// [older] what a page before the first message returns.
@@ -44,8 +42,8 @@ class FakeChatRepository implements ChatRepository {
     List<ChatMessageModel>? newest,
     this.older = const [],
     this.newestHasBefore = false,
-  })  : conversationList = conversations ?? [],
-        newest = newest ?? [];
+  }) : conversationList = conversations ?? [],
+       newest = newest ?? [];
 
   final List<ConversationModel> conversationList;
   List<ChatMessageModel> newest;
@@ -71,7 +69,10 @@ class FakeChatRepository implements ChatRepository {
   }) async {
     if (failWith case final error?) throw error;
     started.add((sellerId: sellerId, body: body, productId: productId));
-    return StartedChat(conversation: conversation(), message: chatMessage('m-start', body: body));
+    return StartedChat(
+      conversation: conversation(),
+      message: chatMessage('m-start', body: body),
+    );
   }
 
   @override

@@ -24,21 +24,17 @@ class ContentReportButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        tooltip: context.l10n.reportContent,
-        visualDensity: VisualDensity.compact,
-        onPressed: onPressed,
-        icon: const Icon(Icons.outlined_flag_rounded, size: 20),
-      );
+    tooltip: context.l10n.reportContent,
+    visualDensity: VisualDensity.compact,
+    onPressed: onPressed,
+    icon: const Icon(Icons.outlined_flag_rounded, size: 20),
+  );
 }
 
 /// The reasons as radio buttons, in the API's order. [selected] and
 /// [onChanged] use the API values (`spam`, `off_topic`, ...).
 class ContentReportReasonPicker extends StatelessWidget {
-  const ContentReportReasonPicker({
-    super.key,
-    required this.selected,
-    required this.onChanged,
-  });
+  const ContentReportReasonPicker({super.key, required this.selected, required this.onChanged});
 
   final String? selected;
   final ValueChanged<String> onChanged;
@@ -131,8 +127,8 @@ class _ContentReportDialogState extends State<ContentReportDialog> {
                 decoration: InputDecoration(labelText: l10n.reportNoteLabel),
                 validator: (value) =>
                     chosen == null || ContentReportLimits.noteValid(chosen, value ?? '')
-                        ? null
-                        : l10n.reportNoteRequired,
+                    ? null
+                    : l10n.reportNoteRequired,
               ),
             ],
           ),
@@ -146,9 +142,8 @@ class _ContentReportDialogState extends State<ContentReportDialog> {
               ? null
               : () {
                   if (formKey.currentState?.validate() != true) return;
-                  Navigator.of(context).pop(
-                    ContentReportDraft(reason: chosen, note: note.text.trim()),
-                  );
+                  Navigator.of(context)
+                      .pop(ContentReportDraft(reason: chosen, note: note.text.trim()));
                 },
           child: Text(l10n.reportSubmit),
         ),

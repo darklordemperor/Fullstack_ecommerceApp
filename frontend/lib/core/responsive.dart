@@ -31,10 +31,10 @@ extension Responsive on BuildContext {
   /// edge to edge nor fans a grid into too many tiny columns. Compact panes are
   /// effectively uncapped (any phone/narrow pane is already below 600).
   double get contentMaxWidth => switch (windowClass) {
-        WindowClass.compact => 600,
-        WindowClass.medium => 840,
-        WindowClass.expanded => 1100,
-      };
+    WindowClass.compact => 600,
+    WindowClass.medium => 840,
+    WindowClass.expanded => 1100,
+  };
 }
 
 /// Top-aligns, centers, and width-caps [child] at [Responsive.contentMaxWidth],

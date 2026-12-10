@@ -63,10 +63,7 @@ class AdminRefundsTab extends ConsumerWidget {
         ),
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.sm),
-          child: Text(
-            l10n.adminRecheckNote,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          child: Text(l10n.adminRecheckNote, style: Theme.of(context).textTheme.bodySmall),
         ),
       ],
     );
@@ -101,7 +98,8 @@ class AdminRefundsTab extends ConsumerWidget {
               resolution: refund.resolution,
               busy: busy,
               canDecide: refund.status == 'pending' || refund.status == 'manual_review',
-              canRecheck: refund.status == 'approved_pending_provider' &&
+              canRecheck:
+                  refund.status == 'approved_pending_provider' &&
                   (refund.providerRefundId?.isNotEmpty ?? false),
               onDecide: (decision, note) => decide(
                 context,

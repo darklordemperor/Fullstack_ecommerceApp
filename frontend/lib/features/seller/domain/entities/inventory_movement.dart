@@ -53,11 +53,7 @@ final class InventoryMovementPage {
     final meta = json['meta'] as Map<String, dynamic>? ?? const {};
     return InventoryMovementPage(
       items: items
-          .map(
-            (item) => InventoryMovement.fromJson(
-              Map<String, dynamic>.from(item as Map),
-            ),
-          )
+          .map((item) => InventoryMovement.fromJson(Map<String, dynamic>.from(item as Map)))
           .toList(growable: false),
       page: (meta['page'] as num?)?.toInt() ?? 1,
       limit: (meta['limit'] as num?)?.toInt() ?? 50,

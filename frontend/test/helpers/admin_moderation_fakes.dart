@@ -14,8 +14,7 @@ mixin EmptyAdminModeration implements AdminRepository {
   Future<PagedList<SupportTicketModel>> supportTickets({
     int page = 1,
     AdminTicketFilter filter = AdminTicketFilter.all,
-  }) async =>
-      const PagedList([]);
+  }) async => const PagedList([]);
 
   @override
   Future<void> replyTicket(String ticketId, String message) async {}
@@ -31,8 +30,7 @@ mixin EmptyAdminModeration implements AdminRepository {
   Future<PagedList<RefundRequestModel>> refundRequests({
     int page = 1,
     AdminRefundFilter filter = AdminRefundFilter.all,
-  }) async =>
-      const PagedList([]);
+  }) async => const PagedList([]);
 
   @override
   Future<void> resolveRefund(String refundId, AdminRefundDecision decision, String note) async {}
@@ -54,8 +52,7 @@ mixin EmptyAdminModeration implements AdminRepository {
   Future<PagedList<ReportedContentModel>> reports({
     int page = 1,
     AdminReportFilter filter = AdminReportFilter.open,
-  }) async =>
-      const PagedList([]);
+  }) async => const PagedList([]);
 
   @override
   Future<void> dismissReports(ContentReportTarget target, String targetId) async {}
@@ -70,8 +67,7 @@ mixin EmptyAdminModeration implements AdminRepository {
   Future<PagedList<FlashSaleModel>> flashSales({
     int page = 1,
     AdminFlashSaleFilter filter = AdminFlashSaleFilter.all,
-  }) async =>
-      const PagedList([]);
+  }) async => const PagedList([]);
 
   @override
   Future<void> cancelFlashSale(String saleId) async {}

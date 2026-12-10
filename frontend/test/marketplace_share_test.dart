@@ -49,9 +49,7 @@ void main() {
 
   test('rejects a base URL containing a deployment path', () {
     expect(
-      () => MarketplaceLinkBuilder(
-        Uri.parse('https://shop.example.test/store'),
-      ),
+      () => MarketplaceLinkBuilder(Uri.parse('https://shop.example.test/store')),
       throwsArgumentError,
     );
   });

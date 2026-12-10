@@ -23,10 +23,7 @@ class PrivacyRepositoryImpl implements PrivacyRepository {
     assert(acceptPolicyVersion != null || marketing != null, 'nothing to update');
     final response = await _dio.put<Object?>(
       _consentsPath,
-      data: {
-        'accept_privacy_policy_version': ?acceptPolicyVersion,
-        'marketing': ?marketing,
-      },
+      data: {'accept_privacy_policy_version': ?acceptPolicyVersion, 'marketing': ?marketing},
     );
     return ConsentState.fromJson(apiPayload<Map<String, dynamic>>(response));
   }

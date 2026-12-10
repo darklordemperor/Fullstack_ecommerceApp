@@ -114,17 +114,16 @@ class AdminRemovalDialog extends StatefulWidget {
     required String message,
     required String confirmLabel,
     String initialReason = 'other',
-  }) =>
-      showDialog<ContentReportReason>(
-        context: context,
-        routeSettings: RouteSettings(name: routeName),
-        builder: (_) => AdminRemovalDialog(
-          title: title,
-          message: message,
-          confirmLabel: confirmLabel,
-          initialReason: initialReason,
-        ),
-      );
+  }) => showDialog<ContentReportReason>(
+    context: context,
+    routeSettings: RouteSettings(name: routeName),
+    builder: (_) => AdminRemovalDialog(
+      title: title,
+      message: message,
+      confirmLabel: confirmLabel,
+      initialReason: initialReason,
+    ),
+  );
 
   @override
   State<AdminRemovalDialog> createState() => _AdminRemovalDialogState();
@@ -156,10 +155,7 @@ class _AdminRemovalDialogState extends State<AdminRemovalDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.adminKeepIt),
-        ),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.adminKeepIt)),
         FilledButton(
           key: AppWidgetKeys.adminRemovalConfirm,
           style: context.visuals.dangerButtonStyle,
@@ -207,27 +203,27 @@ abstract final class AdminConfirmDialog {
 /// Labels for the API's ticket and refund values.
 abstract final class AdminModerationLabels {
   static String ticketStatus(AppLocalizations l10n, String status) => switch (status) {
-        'open' => l10n.ticketStatusOpen,
-        'in_progress' => l10n.ticketStatusInProgress,
-        'resolved' => l10n.ticketStatusResolved,
-        'closed' => l10n.ticketStatusClosed,
-        _ => status,
-      };
+    'open' => l10n.ticketStatusOpen,
+    'in_progress' => l10n.ticketStatusInProgress,
+    'resolved' => l10n.ticketStatusResolved,
+    'closed' => l10n.ticketStatusClosed,
+    _ => status,
+  };
 
   static String ticketPriority(AppLocalizations l10n, String priority) => switch (priority) {
-        'low' => l10n.ticketPriorityLow,
-        'normal' => l10n.ticketPriorityNormal,
-        'high' => l10n.ticketPriorityHigh,
-        'urgent' => l10n.ticketPriorityUrgent,
-        _ => priority,
-      };
+    'low' => l10n.ticketPriorityLow,
+    'normal' => l10n.ticketPriorityNormal,
+    'high' => l10n.ticketPriorityHigh,
+    'urgent' => l10n.ticketPriorityUrgent,
+    _ => priority,
+  };
 
   static String refundStatus(AppLocalizations l10n, String status) => switch (status) {
-        'approved_pending_provider' => l10n.refundProcessing,
-        'completed' => l10n.refundCompleted,
-        'provider_failed' => l10n.refundNeedsAttention,
-        'rejected' => l10n.requestRejected,
-        'manual_review' => l10n.underManualReview,
-        _ => l10n.requestReceived,
-      };
+    'approved_pending_provider' => l10n.refundProcessing,
+    'completed' => l10n.refundCompleted,
+    'provider_failed' => l10n.refundNeedsAttention,
+    'rejected' => l10n.requestRejected,
+    'manual_review' => l10n.underManualReview,
+    _ => l10n.requestReceived,
+  };
 }

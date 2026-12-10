@@ -12,9 +12,6 @@ void main() {
 
   test('dev builds fall back to local candidate backend URLs', () {
     expect(ApiConstants.candidateBaseUrls, isNotEmpty);
-    expect(
-      ApiConstants.baseUrl,
-      anyOf(contains('localhost'), contains('10.0.2.2')),
-    );
+    expect(ApiConstants.baseUrl, anyOf(contains('localhost'), contains('10.0.2.2')));
   });
 }

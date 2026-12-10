@@ -25,34 +25,34 @@ void main() {
       final adapter = _Adapter((options) {
         return switch ((options.method, options.uri.path)) {
           ('GET', '/api/v1/seller/payouts/summary') => {
-              'data': {
-                'pending_satang': 19000,
-                'available_satang': -95000,
-                'paid_out_satang': 190000,
-                'commission_bps': 500,
-                'hold_days': 7,
-              },
+            'data': {
+              'pending_satang': 19000,
+              'available_satang': -95000,
+              'paid_out_satang': 190000,
+              'commission_bps': 500,
+              'hold_days': 7,
             },
+          },
           ('GET', '/api/v1/seller/payouts/ledger') => {
-              'data': [
-                {
-                  'id': 'e1',
-                  'kind': 'payout',
-                  'reference': 'BANK-1',
-                  'net_satang': -95000,
-                  'available_at': '2026-12-08T00:00:00Z',
-                },
-              ],
-              'meta': {'page': 1, 'total': 1, 'has_next': false},
-            },
+            'data': [
+              {
+                'id': 'e1',
+                'kind': 'payout',
+                'reference': 'BANK-1',
+                'net_satang': -95000,
+                'available_at': '2026-12-08T00:00:00Z',
+              },
+            ],
+            'meta': {'page': 1, 'total': 1, 'has_next': false},
+          },
           ('GET', '/api/v1/seller/payout-account') => {'data': null},
           _ => {
-              'data': {
-                'bank_name': 'SCB',
-                'account_name': 'Shop',
-                'account_number_masked': '••••7890',
-              },
+            'data': {
+              'bank_name': 'SCB',
+              'account_name': 'Shop',
+              'account_number_masked': '••••7890',
             },
+          },
         };
       });
       final repository = PayoutRepositoryImpl(
@@ -176,38 +176,38 @@ class _PayoutRepositoryFake implements PayoutRepository {
 
   @override
   Future<PayoutSummaryModel> summary() async => PayoutSummaryModel(
-        pendingSatang: 19000,
-        availableSatang: available,
-        paidOutSatang: 95000,
-        commissionBps: 500,
-        holdDays: 7,
-      );
+    pendingSatang: 19000,
+    availableSatang: available,
+    paidOutSatang: 95000,
+    commissionBps: 500,
+    holdDays: 7,
+  );
 
   @override
   Future<PagedList<LedgerEntryModel>> ledger({int page = 1}) async => PagedList([
-        LedgerEntryModel(
-          id: 'e2',
-          kind: 'payout',
-          orderId: null,
-          reference: 'BANK-42',
-          itemsSatang: 0,
-          commissionSatang: 0,
-          shippingSatang: 0,
-          netSatang: -95000,
-          availableAt: DateTime.utc(2026, 12, 8),
-        ),
-        LedgerEntryModel(
-          id: 'e1',
-          kind: 'sale',
-          orderId: '6b1500000000000000000001',
-          reference: null,
-          itemsSatang: 100000,
-          commissionSatang: 5000,
-          shippingSatang: 0,
-          netSatang: 95000,
-          availableAt: DateTime.utc(2026, 12, 8),
-        ),
-      ]);
+    LedgerEntryModel(
+      id: 'e2',
+      kind: 'payout',
+      orderId: null,
+      reference: 'BANK-42',
+      itemsSatang: 0,
+      commissionSatang: 0,
+      shippingSatang: 0,
+      netSatang: -95000,
+      availableAt: DateTime.utc(2026, 12, 8),
+    ),
+    LedgerEntryModel(
+      id: 'e1',
+      kind: 'sale',
+      orderId: '6b1500000000000000000001',
+      reference: null,
+      itemsSatang: 100000,
+      commissionSatang: 5000,
+      shippingSatang: 0,
+      netSatang: 95000,
+      availableAt: DateTime.utc(2026, 12, 8),
+    ),
+  ]);
 
   @override
   Future<PayoutAccountModel?> account() async => stored;

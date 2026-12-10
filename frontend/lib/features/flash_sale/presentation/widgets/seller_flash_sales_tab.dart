@@ -180,10 +180,10 @@ class FlashSaleFormDialog extends ConsumerStatefulWidget {
   const FlashSaleFormDialog({super.key});
 
   static Future<void> open(BuildContext context) => showDialog<void>(
-        context: context,
-        routeSettings: const RouteSettings(name: 'seller-new-flash-sale'),
-        builder: (_) => const FlashSaleFormDialog(),
-      );
+    context: context,
+    routeSettings: const RouteSettings(name: 'seller-new-flash-sale'),
+    builder: (_) => const FlashSaleFormDialog(),
+  );
 
   /// The lengths a seller can pick, within the 15 minute to 7 day range.
   static const durations = [
@@ -331,12 +331,10 @@ class _FlashSaleFormDialogState extends ConsumerState<FlashSaleFormDialog> {
                     onSelected: (_) => setState(() => startsLater = null),
                   ),
                   ChoiceChip(
-                    label: Text(
-                      switch (startsLater) {
-                        final start? => l10n.flashSaleStartsAt(dates.format(start)),
-                        null => l10n.flashSaleStartLater,
-                      },
-                    ),
+                    label: Text(switch (startsLater) {
+                      final start? => l10n.flashSaleStartsAt(dates.format(start)),
+                      null => l10n.flashSaleStartLater,
+                    }),
                     selected: startsLater != null,
                     onSelected: (_) => pickStart(),
                   ),

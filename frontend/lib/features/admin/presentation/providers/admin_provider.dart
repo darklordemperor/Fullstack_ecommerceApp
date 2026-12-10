@@ -76,7 +76,9 @@ class AdminUsers extends _$AdminUsers with PagedListNotifier<UserModel> {
   }
 
   @override
-  Future<PagedList<UserModel>> fetchPage(int page) => ref.read(adminRepositoryProvider).users(
+  Future<PagedList<UserModel>> fetchPage(int page) => ref
+      .read(adminRepositoryProvider)
+      .users(
         page: page,
         search: ref.read(adminSearchProvider),
         status: ref.read(adminUserStatusFilterProvider),
@@ -148,9 +150,8 @@ class AdminMutation extends _$AdminMutation {
     return const AdminMutationState();
   }
 
-  Future<void> setBanned(String userId, {required bool banned}) => _run(
-        () => ref.read(adminRepositoryProvider).setBanned(userId, banned: banned),
-      );
+  Future<void> setBanned(String userId, {required bool banned}) =>
+      _run(() => ref.read(adminRepositoryProvider).setBanned(userId, banned: banned));
 
   Future<void> approveSeller(String userId) =>
       _run(() => ref.read(adminRepositoryProvider).approveSeller(userId));
@@ -395,11 +396,11 @@ class AdminModeration extends _$AdminModeration {
   AdminRepository get _repository => ref.read(adminRepositoryProvider);
 
   Future<void> replyTicket(String ticketId, String message) => _run(
-        ticketId,
-        AdminModerationAction.ticketReplied,
-        () => _repository.replyTicket(ticketId, message.trim()),
-        () => ref.invalidate(adminSupportTicketsProvider),
-      );
+    ticketId,
+    AdminModerationAction.ticketReplied,
+    () => _repository.replyTicket(ticketId, message.trim()),
+    () => ref.invalidate(adminSupportTicketsProvider),
+  );
 
   Future<void> updateTicket(String ticketId, {required String status, required String priority}) =>
       _run(
@@ -410,66 +411,65 @@ class AdminModeration extends _$AdminModeration {
       );
 
   Future<void> resolveRefund(String refundId, AdminRefundDecision decision, String note) => _run(
-        refundId,
-        decision == AdminRefundDecision.approve
-            ? AdminModerationAction.refundApproved
-            : AdminModerationAction.refundRejected,
-        () => _repository.resolveRefund(refundId, decision, note),
-        () => ref.invalidate(adminRefundsProvider),
-      );
+    refundId,
+    decision == AdminRefundDecision.approve
+        ? AdminModerationAction.refundApproved
+        : AdminModerationAction.refundRejected,
+    () => _repository.resolveRefund(refundId, decision, note),
+    () => ref.invalidate(adminRefundsProvider),
+  );
 
   Future<void> recheckRefund(String refundId) => _run(
-        refundId,
-        AdminModerationAction.refundRechecked,
-        () => _repository.recheckRefund(refundId),
-        () => ref.invalidate(adminRefundsProvider),
-      );
+    refundId,
+    AdminModerationAction.refundRechecked,
+    () => _repository.recheckRefund(refundId),
+    () => ref.invalidate(adminRefundsProvider),
+  );
 
   Future<void> removeQuestion(
     String questionId, {
     ContentReportReason reason = ContentReportReason.other,
-  }) =>
-      _run(
-        questionId,
-        AdminModerationAction.questionRemoved,
-        () => _repository.removeQuestion(questionId, reason: reason),
-        () => ref
-          ..invalidate(adminQuestionsProvider)
-          ..invalidate(adminReportsProvider),
-      );
+  }) => _run(
+    questionId,
+    AdminModerationAction.questionRemoved,
+    () => _repository.removeQuestion(questionId, reason: reason),
+    () => ref
+      ..invalidate(adminQuestionsProvider)
+      ..invalidate(adminReportsProvider),
+  );
 
   Future<void> dismissReports(ContentReportTarget target, String targetId) => _run(
-        targetId,
-        AdminModerationAction.reportsDismissed,
-        () => _repository.dismissReports(target, targetId),
-        () => ref.invalidate(adminReportsProvider),
-      );
+    targetId,
+    AdminModerationAction.reportsDismissed,
+    () => _repository.dismissReports(target, targetId),
+    () => ref.invalidate(adminReportsProvider),
+  );
 
   /// Removes a reported review or question.
   Future<void> removeReported(ReportedContentTarget item, ContentReportReason reason) =>
       switch (item.target) {
         ContentReportTarget.question => removeQuestion(item.id, reason: reason),
         ContentReportTarget.review => _run(
-            item.id,
-            AdminModerationAction.reviewRemoved,
-            () => _repository.removeReview(item.id, reason),
-            () => ref.invalidate(adminReportsProvider),
-          ),
+          item.id,
+          AdminModerationAction.reviewRemoved,
+          () => _repository.removeReview(item.id, reason),
+          () => ref.invalidate(adminReportsProvider),
+        ),
       };
 
   Future<void> removeReviewPhoto(String reviewId, String url, ContentReportReason reason) => _run(
-        reviewId,
-        AdminModerationAction.reviewPhotoRemoved,
-        () => _repository.removeReviewPhoto(reviewId, url, reason),
-        () => ref.invalidate(adminReportsProvider),
-      );
+    reviewId,
+    AdminModerationAction.reviewPhotoRemoved,
+    () => _repository.removeReviewPhoto(reviewId, url, reason),
+    () => ref.invalidate(adminReportsProvider),
+  );
 
   Future<void> cancelFlashSale(String saleId) => _run(
-        saleId,
-        AdminModerationAction.flashSaleCancelled,
-        () => _repository.cancelFlashSale(saleId),
-        () => ref.invalidate(adminFlashSalesProvider),
-      );
+    saleId,
+    AdminModerationAction.flashSaleCancelled,
+    () => _repository.cancelFlashSale(saleId),
+    () => ref.invalidate(adminFlashSalesProvider),
+  );
 
   Future<void> _run(
     String id,
