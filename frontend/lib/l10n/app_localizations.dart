@@ -4394,6 +4394,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed for: {reason}. Tap to open the chat.'**
   String contentRemovedChatBody(String reason);
+
+  /// Screen-reader label of a cart checkbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Select everything from {shop}'**
+  String cartSelectShop(String shop);
+
+  /// Screen-reader label of a cart checkbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Select {name} for checkout'**
+  String cartSelectItem(String name);
+
+  /// No description provided for @cartSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all items for checkout'**
+  String get cartSelectAll;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

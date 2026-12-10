@@ -210,9 +210,8 @@ void main() {
     );
     await binding.convertFlutterSurfaceToImage();
     await tester.pump();
-    await ShoppingTest.screenshot(binding, 'registration-keyboard');
-    FocusManager.instance.primaryFocus?.unfocus();
-    await ShoppingTest.settle(tester);
+    await ShoppingTest.screenshot(tester, binding, 'registration-keyboard');
+    await ShoppingTest.dismissKeyboard(tester);
     // Registration requires accepting the current privacy policy.
     final privacy = find.descendant(
       of: find.byKey(AppWidgetKeys.registerPrivacyCheckbox),
@@ -275,8 +274,7 @@ void main() {
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.verifyEmailCodeField));
     final verificationCode = await ShoppingTest.mailedCode(tester, email, 'Verify your email');
     await ShoppingTest.fillKey(tester, AppWidgetKeys.verifyEmailCodeField, verificationCode);
-    FocusManager.instance.primaryFocus?.unfocus();
-    await ShoppingTest.settle(tester);
+    await ShoppingTest.dismissKeyboard(tester);
     final submitCode = find.byKey(AppWidgetKeys.verifyEmailSubmitButton);
     await ShoppingTest.reveal(tester, submitCode);
     await tester.tap(submitCode);
@@ -288,7 +286,7 @@ void main() {
     );
     final verified = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/users/me'));
     expect(verified['email_verified'], isTrue);
-    await ShoppingTest.screenshot(binding, 'email-verified');
+    await ShoppingTest.screenshot(tester, binding, 'email-verified');
 
     // Upload a profile photo from a PNG file on the device. Photo access
     // is real (granted by the runner); only the system picker, native UI
@@ -330,7 +328,7 @@ void main() {
       tester,
       find.descendant(of: find.byType(ProfileScreen), matching: find.byType(AppProductImage)),
     );
-    await ShoppingTest.screenshot(binding, 'profile-photo');
+    await ShoppingTest.screenshot(tester, binding, 'profile-photo');
     debugPrint('E2E: profile photo uploaded from a device file, stored and served');
     // The profile is a tab root: leave it through the bottom bar.
     await tester.tap(find.byKey(AppWidgetKeys.navHomeTab));
@@ -365,7 +363,7 @@ void main() {
     final saleLine = Map<String, dynamic>.from((saleCart['items'] as List<dynamic>).single as Map);
     expect((saleLine['price_satang'], saleLine['regular_price_satang']), (96750, 129000));
     expect(saleLine['flash_sale_id'], saleId);
-    await ShoppingTest.screenshot(binding, 'flash-sale-cart');
+    await ShoppingTest.screenshot(tester, binding, 'flash-sale-cart');
     // Leave the cart empty for the checkout below.
     await tester.tap(find.byTooltip(text('Remove', 'ลบ')));
     await ShoppingTest.waitApi(tester, () async {
@@ -409,7 +407,7 @@ void main() {
     await tester.tap(lampNote.first);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.productAddToCartButton));
     expect(find.byKey(AppWidgetKeys.productRestockNotifyButton), findsNothing);
-    await ShoppingTest.screenshot(binding, 'back-in-stock');
+    await ShoppingTest.screenshot(tester, binding, 'back-in-stock');
     await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
     await ShoppingTest.settle(tester);
     await tester.tap(find.byKey(AppWidgetKeys.navHomeTab));
@@ -439,8 +437,7 @@ void main() {
       find.byKey(AppWidgetKeys.productTextEntryField),
       'question keyboard',
     );
-    FocusManager.instance.primaryFocus?.unfocus();
-    await ShoppingTest.settle(tester);
+    await ShoppingTest.dismissKeyboard(tester);
     await tester.ensureVisible(find.byKey(AppWidgetKeys.productTextEntrySubmit));
     await ShoppingTest.settle(tester);
     await tester.tap(find.byKey(AppWidgetKeys.productTextEntrySubmit));
@@ -450,7 +447,7 @@ void main() {
     );
     expect(asked.map((entry) => (entry as Map)['question']), contains(question));
     await ShoppingTest.reveal(tester, find.text(question));
-    await ShoppingTest.screenshot(binding, 'product-question');
+    await ShoppingTest.screenshot(tester, binding, 'product-question');
     debugPrint('E2E: product question asked with the native keyboard and stored');
 
     // Chat with the shop from the product page, then reply from the chat.
@@ -464,8 +461,7 @@ void main() {
       'สวัสดีครับ โคมไฟเป็นแสงวอร์มไวท์ไหมครับ',
     );
     await ShoppingTest.fillKey(tester, AppWidgetKeys.productTextEntryField, firstChat);
-    FocusManager.instance.primaryFocus?.unfocus();
-    await ShoppingTest.settle(tester);
+    await ShoppingTest.dismissKeyboard(tester);
     await tester.ensureVisible(find.byKey(AppWidgetKeys.productTextEntrySubmit));
     await ShoppingTest.settle(tester);
     await tester.tap(find.byKey(AppWidgetKeys.productTextEntrySubmit));
@@ -491,9 +487,8 @@ void main() {
         .toList();
     expect(bodies, [firstChat, followUp]);
     expect(((chatMessages['items'] as List<dynamic>).first as Map)['product_id'], productId);
-    FocusManager.instance.primaryFocus?.unfocus();
-    await ShoppingTest.settle(tester);
-    await ShoppingTest.screenshot(binding, 'shop-chat');
+    await ShoppingTest.dismissKeyboard(tester);
+    await ShoppingTest.screenshot(tester, binding, 'shop-chat');
     await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
     await ShoppingTest.waitFor(tester, add);
     debugPrint('E2E: chat started from the product page and a reply sent from the composer');
@@ -552,9 +547,8 @@ void main() {
       find.byKey(AppWidgetKeys.addressPostalCodeField),
       'address form keyboard',
     );
-    await ShoppingTest.screenshot(binding, 'address-form-keyboard');
-    FocusManager.instance.primaryFocus?.unfocus();
-    await ShoppingTest.settle(tester);
+    await ShoppingTest.screenshot(tester, binding, 'address-form-keyboard');
+    await ShoppingTest.dismissKeyboard(tester);
     final saveAddress = find.byKey(AppWidgetKeys.addressSaveButton);
     await ShoppingTest.reveal(tester, saveAddress);
     await tester.tap(saveAddress);
@@ -597,7 +591,7 @@ void main() {
       tester,
       find.descendant(of: shippingRow, matching: find.textContaining('40')),
     );
-    await ShoppingTest.screenshot(binding, 'checkout-address-shipping');
+    await ShoppingTest.screenshot(tester, binding, 'checkout-address-shipping');
     debugPrint('E2E: address added from checkout and chosen; shipping fee quoted');
 
     await ShoppingTest.fill(tester, text('Shop voucher', 'โค้ดร้านค้า'), 'INVALID');
@@ -606,10 +600,9 @@ void main() {
       ShoppingTest.labelled(text('Shop voucher', 'โค้ดร้านค้า')),
       'checkout keyboard',
     );
-    await ShoppingTest.screenshot(binding, 'checkout-keyboard');
+    await ShoppingTest.screenshot(tester, binding, 'checkout-keyboard');
     await ShoppingTest.fill(tester, text('Shop voucher', 'โค้ดร้านค้า'), '');
-    FocusManager.instance.primaryFocus?.unfocus();
-    await ShoppingTest.settle(tester);
+    await ShoppingTest.dismissKeyboard(tester);
 
     // Simulate stock changing after the customer opened the cart.
     await api.put<Object?>('/products/$productId', data: productBody(1), options: seller);
@@ -675,7 +668,7 @@ void main() {
     expect(finalProduct['stock'], 1);
     final cart = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/cart'));
     expect(cart['items'], anyOf(isNull, isEmpty));
-    await ShoppingTest.screenshot(binding, 'paid-order');
+    await ShoppingTest.screenshot(tester, binding, 'paid-order');
 
     // The PDF receipt downloads over the device's network stack; only the
     // native share sheet is replaced by the recording gateway.
@@ -704,7 +697,7 @@ void main() {
     await ShoppingTest.waitFor(tester, find.text(text('My Orders', 'คำสั่งซื้อของฉัน')));
     final shortId = '#${orderId.substring(orderId.length - 8)}';
     await ShoppingTest.waitFor(tester, find.text(shortId));
-    await ShoppingTest.screenshot(binding, 'order-history');
+    await ShoppingTest.screenshot(tester, binding, 'order-history');
     await tester.tap(find.text(shortId));
     await ShoppingTest.waitFor(tester, find.byType(RefreshIndicator));
     await ShoppingTest.reveal(tester, find.byKey(AppWidgetKeys.orderLine(orderId, 0)));
@@ -743,9 +736,8 @@ void main() {
     );
     await tester.tap(find.byKey(AppWidgetKeys.chatSendButton));
     await ShoppingTest.waitForSent(tester, AppWidgetKeys.chatComposerField, shopReply);
-    FocusManager.instance.primaryFocus?.unfocus();
-    await ShoppingTest.settle(tester);
-    await ShoppingTest.screenshot(binding, 'shop-chat-seller');
+    await ShoppingTest.dismissKeyboard(tester);
+    await ShoppingTest.screenshot(tester, binding, 'shop-chat-seller');
     final sellerUnread = apiPayload<Map<String, dynamic>>(
       await api.get<Object?>('/seller/conversations/unread', options: seller),
     );
@@ -771,8 +763,7 @@ void main() {
     await tester.tap(forgot);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.forgotEmailField));
     await ShoppingTest.fillKey(tester, AppWidgetKeys.forgotEmailField, email);
-    FocusManager.instance.primaryFocus?.unfocus();
-    await ShoppingTest.settle(tester);
+    await ShoppingTest.dismissKeyboard(tester);
     final sendReset = find.byKey(AppWidgetKeys.forgotSendCodeButton);
     await ShoppingTest.reveal(tester, sendReset);
     await tester.tap(sendReset);
@@ -781,8 +772,7 @@ void main() {
     await ShoppingTest.fillKey(tester, AppWidgetKeys.forgotCodeField, resetCode);
     await ShoppingTest.fillKey(tester, AppWidgetKeys.forgotNewPasswordField, newPassword);
     await ShoppingTest.fillKey(tester, AppWidgetKeys.forgotConfirmPasswordField, newPassword);
-    FocusManager.instance.primaryFocus?.unfocus();
-    await ShoppingTest.settle(tester);
+    await ShoppingTest.dismissKeyboard(tester);
     final resetPassword = find.byKey(AppWidgetKeys.forgotResetButton);
     await ShoppingTest.reveal(tester, resetPassword);
     await tester.tap(resetPassword);
@@ -845,7 +835,7 @@ void main() {
       options: seller.copyWith(validateStatus: (_) => true),
     );
     expect(refusedSend.statusCode, 403, reason: 'a blocked chat refuses the shop');
-    await ShoppingTest.screenshot(binding, 'chat-blocked');
+    await ShoppingTest.screenshot(tester, binding, 'chat-blocked');
     // The report's message sits over the bottom of the screen until it times
     // out; the Unblock button is below it.
     await ShoppingTest.waitUntil(
@@ -917,7 +907,7 @@ void main() {
     final payAgain = find.byKey(AppWidgetKeys.orderPayAgainButton);
     await ShoppingTest.waitFor(tester, payAgain);
     await ShoppingTest.reveal(tester, payAgain);
-    await ShoppingTest.screenshot(binding, 'unpaid-order');
+    await ShoppingTest.screenshot(tester, binding, 'unpaid-order');
     await tester.tap(payAgain);
     await ShoppingTest.waitOrder(
       tester,
@@ -949,7 +939,7 @@ void main() {
     );
     await ShoppingTest.waitUntil(tester, () => cancelOrder.evaluate().isEmpty, 'cancelled order');
     expect(await stock(), reservedStock + 1, reason: 'cancelling releases the reserved unit');
-    await ShoppingTest.screenshot(binding, 'cancelled-order');
+    await ShoppingTest.screenshot(tester, binding, 'cancelled-order');
     await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
     await ShoppingTest.waitFor(tester, find.text(text('My Orders', 'คำสั่งซื้อของฉัน')));
     debugPrint('E2E: cancel released the unpaid order stock through the app');
@@ -970,7 +960,7 @@ void main() {
     final loadMore = find.byKey(AppWidgetKeys.loadMoreButton);
     await tester.scrollUntilVisible(loadMore, 240, scrollable: ordersList, maxScrolls: 150);
     await ShoppingTest.settle(tester);
-    await ShoppingTest.screenshot(binding, 'orders-load-more');
+    await ShoppingTest.screenshot(tester, binding, 'orders-load-more');
     await tester.tap(loadMore);
     // Page 2 is the last: the button goes once it is appended below, where
     // the lazy list builds it only when scrolled to.
@@ -1006,7 +996,7 @@ void main() {
       ),
     );
     expect((await api.get<Object?>('/users/me')).statusCode, 200);
-    await ShoppingTest.screenshot(binding, 'delete-account-refused');
+    await ShoppingTest.screenshot(tester, binding, 'delete-account-refused');
     await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
     await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
     debugPrint('E2E: account deletion refused while orders are open');
@@ -1049,7 +1039,7 @@ void main() {
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
     final deleted = find.text(text('Your account was deleted.', 'ลบบัญชีของคุณแล้ว'));
     await ShoppingTest.waitFor(tester, deleted);
-    await ShoppingTest.screenshot(binding, 'account-deleted');
+    await ShoppingTest.screenshot(tester, binding, 'account-deleted');
     expect(await storage.read(key: StorageKeys.token), isNull);
     final oldToken = await public.get<Object?>(
       '/users/me',
@@ -1067,6 +1057,12 @@ void main() {
     expect(oldLogin.statusCode, 401, reason: 'a deleted account cannot sign in');
     expect(tester.takeException(), isNull);
     debugPrint('E2E: account deleted from the app; its token and password are refused');
+    expect(
+      ShoppingTest.screenReaderFindings,
+      isEmpty,
+      reason: ShoppingTest.screenReaderFindings.join('\n'),
+    );
+    debugPrint('E2E: screen reader audit passed on every captured screen');
   }, tags: ['integration', 'real-backend']);
 }
 
@@ -1194,8 +1190,7 @@ abstract final class ShoppingTest {
     await tester.tap(open);
     await waitFor(tester, find.byKey(AppWidgetKeys.deleteAccountPasswordField));
     await fillKey(tester, AppWidgetKeys.deleteAccountPasswordField, password);
-    FocusManager.instance.primaryFocus?.unfocus();
-    await ShoppingTest.settle(tester);
+    await ShoppingTest.dismissKeyboard(tester);
     final confirm = find.byKey(AppWidgetKeys.deleteAccountConfirmCheckbox);
     await reveal(tester, confirm);
     await tester.tap(confirm);
@@ -1276,6 +1271,14 @@ abstract final class ShoppingTest {
   /// IME can miss the first request (seen once on CI at registration), so
   /// after each 15 s without it the field is tapped to ask again; three
   /// requests fail the test. Retries are logged so a slow IME is visible.
+  /// Unfocuses and waits until the keyboard has closed. Scrolling to a button
+  /// while it was still closing let the list re-lay out afterwards and drop
+  /// the button before the tap (seen on the password reset at 200% text).
+  static Future<void> dismissKeyboard(WidgetTester tester) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    await waitUntil(tester, () => tester.view.viewInsets.bottom == 0, 'the keyboard to close');
+  }
+
   static Future<void> waitForKeyboard(WidgetTester tester, Finder field, String description) async {
     const requests = 3;
     for (var request = 1; request <= requests; request++) {
@@ -1351,9 +1354,33 @@ abstract final class ShoppingTest {
     fail('Cart did not persist quantity $expected');
   }
 
-  static Future<void> screenshot(IntegrationTestWidgetsFlutterBinding binding, String name) async {
+  /// Captures the screen, then audits it the way a screen reader sees it:
+  /// every tappable control has a label and at least a 48 dp target.
+  /// Android's TalkBack reads this same semantics tree, here at the run's
+  /// language and text size.
+  static Future<void> screenshot(
+    WidgetTester tester,
+    IntegrationTestWidgetsFlutterBinding binding,
+    String name,
+  ) async {
     await binding.takeScreenshot(name);
+    final semantics = tester.ensureSemantics();
+    try {
+      for (final guideline in [labeledTapTargetGuideline, androidTapTargetGuideline]) {
+        final result = await guideline.evaluate(tester);
+        if (!result.passed) {
+          screenReaderFindings.add('$name: ${result.reason}');
+          debugPrint('E2E screen reader finding on $name: ${result.reason}');
+        }
+      }
+    } finally {
+      semantics.dispose();
+    }
   }
+
+  /// Screen-reader findings from every screenshot; the journey fails at its
+  /// end when there are any, so one run lists them all.
+  static final screenReaderFindings = <String>[];
 }
 
 /// Stands in for the system photo picker (native UI the test cannot tap) and

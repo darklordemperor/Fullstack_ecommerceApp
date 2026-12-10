@@ -65,10 +65,12 @@ class HomeScreen extends ConsumerWidget {
                                 ?.copyWith(fontWeight: FontWeight.w900),
                           ),
                           const SizedBox(height: 6),
+                          // onSurfaceVariant measured 4.37-4.46:1 on the tinted
+                          // hero panel, under WCAG's 4.5:1 for body text.
                           Text(
                             context.l10n.curatedPicksFromTrustedSellers,
                             style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
                           ),
                           const SizedBox(height: 16),
                           TextField(

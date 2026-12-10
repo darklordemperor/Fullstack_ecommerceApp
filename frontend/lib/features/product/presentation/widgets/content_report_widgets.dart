@@ -23,9 +23,10 @@ class ContentReportButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
+  // No compact density: Android's TalkBack guideline asks for a 48 dp
+  // target, and the native audit found the compact 40 dp one.
   Widget build(BuildContext context) => IconButton(
     tooltip: context.l10n.reportContent,
-    visualDensity: VisualDensity.compact,
     onPressed: onPressed,
     icon: const Icon(Icons.outlined_flag_rounded, size: 20),
   );

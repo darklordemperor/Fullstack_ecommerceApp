@@ -717,5 +717,8 @@
   "adminRemoveChatMessageTitle": "ลบข้อความแชทนี้ไหม",
   "adminRemoveChatMessageMessage": "ข้อความจะแสดงว่าถูกลบในแชทส่วนตัว ผู้เขียนจะได้รับแจ้งเหตุผล และการลบถูกบันทึกในบันทึกการตรวจสอบ",
   "adminChatMessageRemoved": "ลบข้อความแชทแล้ว",
-  "contentRemovedChatBody": "เหตุผล: {reason} แตะเพื่อเปิดแชท"
+  "contentRemovedChatBody": "เหตุผล: {reason} แตะเพื่อเปิดแชท",
+  "cartSelectShop": "เลือกสินค้าทั้งหมดจาก {shop}",
+  "cartSelectItem": "เลือก {name} เพื่อชำระเงิน",
+  "cartSelectAll": "เลือกสินค้าทั้งหมดเพื่อชำระเงิน"
 }

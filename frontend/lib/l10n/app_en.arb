@@ -922,5 +922,10 @@
   "adminRemoveChatMessageMessage": "It shows as removed in the private chat. The author is told the reason; the removal is recorded in the audit log.",
   "adminChatMessageRemoved": "Chat message removed.",
   "contentRemovedChatBody": "Removed for: {reason}. Tap to open the chat.",
-  "@contentRemovedChatBody": {"description":"Body of the notification an author gets when an admin removes their chat message.","placeholders":{"reason":{"type":"String"}}}
+  "@contentRemovedChatBody": {"description":"Body of the notification an author gets when an admin removes their chat message.","placeholders":{"reason":{"type":"String"}}},
+  "cartSelectShop": "Select everything from {shop}",
+  "@cartSelectShop": {"description":"Screen-reader label of a cart checkbox.","placeholders":{"shop":{"type":"String"}}},
+  "cartSelectItem": "Select {name} for checkout",
+  "@cartSelectItem": {"description":"Screen-reader label of a cart checkbox.","placeholders":{"name":{"type":"String"}}},
+  "cartSelectAll": "Select all items for checkout"
 }

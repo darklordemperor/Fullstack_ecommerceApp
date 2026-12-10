@@ -194,6 +194,7 @@ class CartShopSection extends StatelessWidget {
               children: [
                 Checkbox(
                   value: shopSelected,
+                  semanticLabel: context.l10n.cartSelectShop(sellerName),
                   onChanged: (value) => onShopSelected(value ?? false),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                 ),
@@ -289,6 +290,7 @@ class CartItemCard extends ConsumerWidget {
           Checkbox(
             key: AppWidgetKeys.cartLineCheckbox(lineId),
             value: selected,
+            semanticLabel: l10n.cartSelectItem(name),
             onChanged: (value) => onSelected(value ?? false),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
           ),
@@ -447,7 +449,11 @@ class CartFooter extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Checkbox(value: allSelected, onChanged: (value) => onSelectAll(value ?? false)),
+              Checkbox(
+                value: allSelected,
+                semanticLabel: context.l10n.cartSelectAll,
+                onChanged: (value) => onSelectAll(value ?? false),
+              ),
               Expanded(
                 child: Text(context.l10n.all, style: const TextStyle(fontWeight: FontWeight.w800)),
               ),

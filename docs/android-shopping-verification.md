@@ -660,3 +660,29 @@ banner is the feedback.
 
 **Result:** English auth and the Thai journey passed end to end (exit 0) on
 the `-gpu host` emulator against a fixture rebuilt with the new API.
+
+## 2026-12-10: screen-reader audit
+
+Every journey screenshot (19 screens, Thai at font scale 2.0) now also runs
+Flutter's `labeledTapTargetGuideline` and `androidTapTargetGuideline` on the
+device's semantics tree, the tree Android hands to TalkBack. Findings are
+collected and the journey fails at its end if there are any, so one run lists
+them all. TalkBack itself was not driven: these checks cover labels and
+target sizes, not reading order or announcements.
+
+**Found and fixed.**
+
+- The report flag on questions and reviews was 40 dp (compact density); it
+  is now 48 dp (`content_report_test.dart` checks it).
+- Widget-level, in the new `screen_reader_test.dart` (catalog, product,
+  cart, wishlist, notifications, chats, chat; English and Thai): the cart's
+  shop, line and select-all checkboxes had no label ("Select {name} for
+  checkout" now), and the home subtitle measured 4.37-4.46:1 contrast on the
+  hero panel, under 4.5:1.
+- The harness scrolled to a button while the keyboard was still closing; the
+  list re-laid out and dropped the password-reset button before the tap.
+  `ShoppingTest.dismissKeyboard` now waits for the keyboard inset to reach 0
+  (11 call sites).
+
+**Result:** English auth and the Thai journey passed (exit 0) with no
+screen-reader findings; 422 Flutter tests plus the journey passed.

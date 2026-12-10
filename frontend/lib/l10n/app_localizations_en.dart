@@ -2514,4 +2514,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String contentRemovedChatBody(String reason) {
     return 'Removed for: $reason. Tap to open the chat.';
   }
+
+  @override
+  String cartSelectShop(String shop) {
+    return 'Select everything from $shop';
+  }
+
+  @override
+  String cartSelectItem(String name) {
+    return 'Select $name for checkout';
+  }
+
+  @override
+  String get cartSelectAll => 'Select all items for checkout';
 }

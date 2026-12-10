@@ -211,6 +211,10 @@ void main() {
     await tester.tap(find.byKey(AppWidgetKeys.reviewReport('r1')));
     expect(reported, ['q1', 'r1']);
     expect(find.byTooltip('Report'), findsNWidgets(2));
+    // The native screen-reader audit found these at 40 dp.
+    final semantics = tester.ensureSemantics();
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    semantics.dispose();
   });
 
   test('the admin queue row reads counts and picks the top reason', () {

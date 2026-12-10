@@ -2418,4 +2418,17 @@ class AppLocalizationsTh extends AppLocalizations {
   String contentRemovedChatBody(String reason) {
     return 'เหตุผล: $reason แตะเพื่อเปิดแชท';
   }
+
+  @override
+  String cartSelectShop(String shop) {
+    return 'เลือกสินค้าทั้งหมดจาก $shop';
+  }
+
+  @override
+  String cartSelectItem(String name) {
+    return 'เลือก $name เพื่อชำระเงิน';
+  }
+
+  @override
+  String get cartSelectAll => 'เลือกสินค้าทั้งหมดเพื่อชำระเงิน';
 }
