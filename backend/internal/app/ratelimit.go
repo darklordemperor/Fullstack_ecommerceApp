@@ -5,8 +5,10 @@ import (
 	"log/slog"
 	"time"
 
+	"ecommerce/backend/internal/adapter/chatevents"
 	"ecommerce/backend/internal/adapter/http/middleware"
 	"ecommerce/backend/internal/adapter/redisratelimit"
+	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/platform/config"
 )
 
@@ -41,4 +43,29 @@ func newSharedRateLimits(cfg config.Config) (middleware.SharedBuckets, func(), e
 		}
 	}
 	return redisratelimit.New(client, rateLimitKeyPrefix), closeClient, nil
+}
+
+// chatEventsKeyPrefix namespaces the chat event channels in Redis.
+const chatEventsKeyPrefix = "chat-events:"
+
+// newChatEvents shares chat events through Redis when a URL is configured,
+// else keeps them within this instance. run must be started as a worker:
+// it closes open event streams when shutdown begins.
+func newChatEvents(cfg config.Config) (domain.ChatEvents, func(context.Context), func(), error) {
+	if cfg.ChatEventsRedisURL == "" {
+		slog.Info("chat events stay within this instance; set CHAT_EVENTS_REDIS_URL to share them")
+		hub := chatevents.NewHub()
+		return hub, hub.Run, func() {}, nil
+	}
+	client, err := redisratelimit.Connect(cfg.ChatEventsRedisURL)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	events := chatevents.NewRedis(client, chatEventsKeyPrefix)
+	closeClient := func() {
+		if err := client.Close(); err != nil {
+			slog.Error("chat events Redis close failed", "error", err)
+		}
+	}
+	return events, events.Run, closeClient, nil
 }

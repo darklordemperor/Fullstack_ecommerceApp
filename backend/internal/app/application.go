@@ -256,7 +256,12 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	)
 	productQuestionHandler := handler.NewProductQuestionHandler(productQuestionUsecase)
 	chatRepo := repository.NewChatRepository(mongoDB.Database)
-	chatUsecase := usecase.NewChatUsecase(chatRepo, userRepo, productRepo, notificationRepo, txManager)
+	chatEvents, runChatEvents, closeChatEvents, err := newChatEvents(cfg)
+	if err != nil {
+		return nil, err
+	}
+	chatUsecase := usecase.NewChatUsecase(chatRepo, userRepo, productRepo, notificationRepo, txManager).
+		WithEvents(chatEvents)
 	chatHandler := handler.NewChatHandler(chatUsecase)
 	contentReportRepo := repository.NewContentReportRepository(mongoDB.Database)
 	adminUsecase := usecase.NewAdminUsecase(userRepo, productRepo, orderRepo).
@@ -270,6 +275,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		WithContentModeration(usecase.ContentModeration{
 			Reports:       contentReportRepo,
 			Chats:         chatRepo,
+			ChatEvents:    chatEvents,
 			Reviews:       engagementRepo,
 			Notifications: notificationRepo,
 			PhotoUsage:    repository.NewAccountErasureRepository(mongoDB.Database),
@@ -432,8 +438,12 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 
 	return &Application{
 		Handler: router,
-		Close:   closeSharedLimits,
+		Close: func() {
+			closeSharedLimits()
+			closeChatEvents()
+		},
 		Workers: append([]func(context.Context){
+			runChatEvents,
 			fanoutWorker.Run,
 			reservationWorker.Run,
 			restockAlertWorker.Run,
@@ -708,6 +718,7 @@ func registerRoutes(
 	conversations.GET("/unread", h.chat.CustomerUnread)
 	conversations.POST("", chatLimit, h.chat.Start)
 	conversations.GET("/:id/messages", h.chat.Messages)
+	conversations.GET("/:id/events", h.chat.Events)
 	conversations.POST("/:id/messages", chatLimit, h.chat.Send)
 	conversations.PUT("/:id/block", h.chat.Block)
 	conversations.DELETE("/:id/block", h.chat.Unblock)

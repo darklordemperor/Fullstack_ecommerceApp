@@ -31,7 +31,36 @@ type ChatUsecase struct {
 	products      chatProducts
 	notifications domain.NotificationRepository
 	tx            domain.TransactionManager
+	events        domain.ChatEvents
 	now           func() time.Time
+}
+
+// WithEvents lets open chats hear about changes as they happen.
+func (u *ChatUsecase) WithEvents(events domain.ChatEvents) *ChatUsecase {
+	u.events = events
+	return u
+}
+
+func (u *ChatUsecase) publish(ctx context.Context, conversationID model.ID) {
+	if u.events != nil {
+		u.events.Publish(ctx, conversationID)
+	}
+}
+
+// Watch subscribes a participant to the conversation's change events;
+// anyone else gets ErrNotFound, as for reading it.
+func (u *ChatUsecase) Watch(
+	ctx context.Context,
+	userID, conversationID model.ID,
+) (<-chan struct{}, func(), error) {
+	if _, _, err := u.participant(ctx, userID, conversationID); err != nil {
+		return nil, nil, err
+	}
+	if u.events == nil {
+		return nil, nil, domain.ErrNotFound
+	}
+	events, stop := u.events.Subscribe(ctx, conversationID)
+	return events, stop, nil
 }
 
 func NewChatUsecase(
@@ -184,6 +213,7 @@ func (u *ChatUsecase) Block(ctx context.Context, userID, conversationID model.ID
 		if _, err := u.chats.Block(ctx, conversationID, side); err != nil {
 			return nil, err
 		}
+		u.publish(ctx, conversationID)
 	}
 	return u.reload(ctx, conversationID)
 }
@@ -202,6 +232,7 @@ func (u *ChatUsecase) Unblock(ctx context.Context, userID, conversationID model.
 		if _, err := u.chats.Unblock(ctx, conversationID, side); err != nil {
 			return nil, err
 		}
+		u.publish(ctx, conversationID)
 	default:
 		return nil, domain.ErrChatBlocked
 	}
@@ -285,6 +316,7 @@ func (u *ChatUsecase) post(
 	if err != nil {
 		return nil, err
 	}
+	u.publish(ctx, conversation.ID)
 	if unread == 1 {
 		u.notifyRecipient(ctx, conversation, side, body)
 	}

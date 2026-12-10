@@ -1,8 +1,10 @@
 package handler
 
 import (
+	"io"
 	"net/http"
 	"strings"
+	"time"
 
 	"ecommerce/backend/internal/adapter/http/httpx"
 	"ecommerce/backend/internal/application/usecase"
@@ -15,10 +17,76 @@ import (
 // which check that the caller takes part.
 type ChatHandler struct {
 	chats *usecase.ChatUsecase
+	// keepAlive is how often an idle event stream sends a comment, so proxies
+	// and clients see it alive; maxStream ends a stream so clients reconnect
+	// and access is checked again.
+	keepAlive time.Duration
+	maxStream time.Duration
 }
 
 func NewChatHandler(chats *usecase.ChatUsecase) *ChatHandler {
-	return &ChatHandler{chats: chats}
+	return &ChatHandler{chats: chats, keepAlive: 20 * time.Second, maxStream: 5 * time.Minute}
+}
+
+// WithStreamTiming changes the event stream's keep-alive and length (tests).
+func (h *ChatHandler) WithStreamTiming(keepAlive, maxStream time.Duration) *ChatHandler {
+	h.keepAlive, h.maxStream = keepAlive, maxStream
+	return h
+}
+
+// Events answers GET /conversations/{id}/events with Server-Sent Events: a
+// "changed" event whenever the conversation changes (a new message, a block,
+// a removed message). The app then re-reads the newest page, which also
+// marks it read. Only participants may listen.
+func (h *ChatHandler) Events(c *gin.Context) {
+	conversationID, ok := pathObjectID(c, "id")
+	if !ok {
+		return
+	}
+	ctx := c.Request.Context()
+	events, stop, err := h.chats.Watch(ctx, c.MustGet("user_id").(model.ID), conversationID)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	defer stop()
+	header := c.Writer.Header()
+	header.Set("Content-Type", "text/event-stream")
+	header.Set("Cache-Control", "no-cache")
+	header.Set("Connection", "keep-alive")
+	header.Set("X-Accel-Buffering", "no")
+	c.Status(http.StatusOK)
+	send := func(text string) bool {
+		if _, err := io.WriteString(c.Writer, text); err != nil {
+			return false
+		}
+		c.Writer.Flush()
+		return true
+	}
+	if !send(": connected\n\n") {
+		return
+	}
+	keepAlive := time.NewTicker(h.keepAlive)
+	defer keepAlive.Stop()
+	limit := time.NewTimer(h.maxStream)
+	defer limit.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-limit.C:
+			return
+		case _, open := <-events:
+			// Closed on server shutdown: end the stream so the server drains.
+			if !open || !send("event: changed\ndata: {}\n\n") {
+				return
+			}
+		case <-keepAlive.C:
+			if !send(": keepalive\n\n") {
+				return
+			}
+		}
+	}
 }
 
 func (h *ChatHandler) Start(c *gin.Context) {

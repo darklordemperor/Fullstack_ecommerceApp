@@ -32,7 +32,11 @@ type Config struct {
 	UserActionRateBurst   int
 	// Redis URL that makes the IP and per-account limits shared by every API
 	// instance; empty keeps them per instance.
-	RateLimitRedisURL        string
+	RateLimitRedisURL string
+	// Redis URL that shares chat events between API instances, so a reply
+	// reaches a chat open on another instance; empty uses RateLimitRedisURL,
+	// and with neither, events stay within one instance.
+	ChatEventsRedisURL       string
 	AccessTokenTTL           time.Duration
 	RefreshTokenTTL          time.Duration
 	CheckoutReservationTTL   time.Duration
@@ -122,6 +126,7 @@ func Load() Config {
 		UserActionRatePerHour:  getEnvInt("USER_ACTION_RATE_LIMIT_PER_HOUR", 120),
 		UserActionRateBurst:    getEnvInt("USER_ACTION_RATE_LIMIT_BURST", 20),
 		RateLimitRedisURL:      getEnv("RATE_LIMIT_REDIS_URL", ""),
+		ChatEventsRedisURL:     getEnv("CHAT_EVENTS_REDIS_URL", getEnv("RATE_LIMIT_REDIS_URL", "")),
 		// Short-lived access token: the client silently refreshes it on 401
 		// using the long-lived refresh token, so a leaked access token is only
 		// useful for ~15 minutes.

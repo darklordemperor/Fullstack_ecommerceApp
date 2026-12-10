@@ -343,6 +343,18 @@ type FlashSaleRepository interface {
 	ReleaseCheckout(ctx context.Context, checkoutID model.ID) error
 }
 
+// ChatEvents tells open chats that a conversation changed (a new message, a
+// block or unblock, a removed message). Events carry nothing but the
+// conversation: subscribers re-read it, so access rules stay in one place.
+type ChatEvents interface {
+	// Publish is best effort; a lost event only delays the next read.
+	Publish(ctx context.Context, conversationID model.ID)
+	// Subscribe returns a channel that receives after each change (several
+	// changes may arrive as one) and closes when the server shuts down, and
+	// a func that unsubscribes.
+	Subscribe(ctx context.Context, conversationID model.ID) (<-chan struct{}, func())
+}
+
 // PushTokenRepository stores the devices registered for push. Save upserts
 // by token, moving it to the account that registered it last.
 type PushTokenRepository interface {

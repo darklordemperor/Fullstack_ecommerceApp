@@ -22,6 +22,7 @@ type ContentModeration struct {
 	Reports       domain.ContentReportRepository
 	Reviews       domain.EngagementRepository
 	Chats         domain.ChatRepository
+	ChatEvents    domain.ChatEvents
 	Notifications domain.NotificationRepository
 	PhotoUsage    ReviewPhotoUsage
 	PhotoFiles    ReviewPhotoCleaner
@@ -175,7 +176,7 @@ func (u *AdminUsecase) RemoveChatMessageAs(
 	if conversation == nil {
 		return domain.ErrNotFound
 	}
-	return u.auditMutation(
+	err = u.auditMutation(
 		ctx, actor, "chat_message.removed", model.ReportTargetChatMessage, messageID,
 		map[string]string{
 			"conversation_id": conversation.ID.Hex(), "sender_side": message.SenderSide, "reason": reason,
@@ -197,6 +198,11 @@ func (u *AdminUsecase) RemoveChatMessageAs(
 			return u.notifyChatMessageRemoved(writeCtx, message, conversation, reason)
 		},
 	)
+	if err == nil && u.moderation.ChatEvents != nil {
+		// Open chats replace the message with the removed placeholder.
+		u.moderation.ChatEvents.Publish(ctx, conversation.ID)
+	}
+	return err
 }
 
 func (u *AdminUsecase) notifyChatMessageRemoved(

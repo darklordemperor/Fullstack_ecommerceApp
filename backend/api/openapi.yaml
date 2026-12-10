@@ -2159,6 +2159,28 @@ paths:
         "403": { description: "`chat_blocked`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
         "404": { $ref: "#/components/responses/Error" }
 
+  /conversations/{id}/events:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [chat]
+      summary: Live changes to a conversation (Server-Sent Events)
+      description: >-
+        A text/event-stream that sends `event: changed` whenever the
+        conversation changes: a new message, a block or unblock, or a message
+        an admin removed. Events carry no content; the app re-reads the
+        newest page (which also marks it read). Comments keep the stream alive
+        every 20 seconds, and the server ends it after 5 minutes or on
+        shutdown, so clients reconnect. Only the two participants may listen
+        (others 404). CHAT_EVENTS_REDIS_URL shares events across instances.
+      responses:
+        "200":
+          description: The event stream
+          content:
+            text/event-stream:
+              schema: { type: string }
+        "404": { $ref: "#/components/responses/Error" }
+
   /conversations/{id}/messages:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string } }
