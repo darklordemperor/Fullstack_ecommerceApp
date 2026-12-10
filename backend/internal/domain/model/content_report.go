@@ -6,10 +6,12 @@ import (
 	"unicode/utf8"
 )
 
-// What can be reported. Reporting a question covers its seller answer too.
+// What can be reported. Reporting a question covers its seller answer too;
+// a chat message can be reported only by the other participant.
 const (
-	ReportTargetReview   = "review"
-	ReportTargetQuestion = "question"
+	ReportTargetReview      = "review"
+	ReportTargetQuestion    = "question"
+	ReportTargetChatMessage = "chat_message"
 )
 
 // Why something was reported.
@@ -47,6 +49,7 @@ const (
 	RemovedReview      = "review"
 	RemovedReviewPhoto = "review_photo"
 	RemovedQuestion    = "question"
+	RemovedChatMessage = "chat_message"
 )
 
 // RemovedTitle is the English notification title for what was removed;
@@ -57,6 +60,8 @@ func RemovedTitle(removed string) string {
 		return "A photo was removed from your review"
 	case RemovedQuestion:
 		return "Your question was removed"
+	case RemovedChatMessage:
+		return "A chat message of yours was removed"
 	default:
 		return "Your review was removed"
 	}
@@ -80,7 +85,11 @@ func ValidReportReason(reason string) bool {
 
 // ValidReportTarget reports whether targetType can be reported.
 func ValidReportTarget(targetType string) bool {
-	return targetType == ReportTargetReview || targetType == ReportTargetQuestion
+	switch targetType {
+	case ReportTargetReview, ReportTargetQuestion, ReportTargetChatMessage:
+		return true
+	}
+	return false
 }
 
 // ContentReport is one user's report of a review or question. A user
@@ -156,8 +165,10 @@ type ReportedContent struct {
 	// Title and Rating are set for reviews.
 	Title  string `json:"title,omitempty"`
 	Rating int    `json:"rating,omitempty"`
-	// Text is the review body or the question.
+	// Text is the review body, the question or the chat message.
 	Text string `json:"text"`
+	// ConversationID is set for chat messages.
+	ConversationID ID `json:"conversation_id,omitempty"`
 	// Answer is the seller's answer to a question.
 	Answer          string           `json:"answer,omitempty"`
 	Photos          []ReviewPhoto    `json:"photos"`

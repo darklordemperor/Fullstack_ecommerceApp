@@ -95,6 +95,7 @@ var (
 	// Chat
 	ErrInvalidChatMessage = errors.New("messages are 1-1000 characters")
 	ErrOwnShopChat        = errors.New("you cannot start a chat with your own shop")
+	ErrChatBlocked        = errors.New("this chat is blocked; nobody can write in it")
 
 	// Admin access management
 	ErrInvalidAdminAccess = errors.New("admin access changes need access admin, admin_manager or none, a reason of 10-500 characters and your current password")

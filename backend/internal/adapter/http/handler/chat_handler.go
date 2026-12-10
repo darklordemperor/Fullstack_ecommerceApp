@@ -112,3 +112,33 @@ func (h *ChatHandler) Send(c *gin.Context) {
 	}
 	c.JSON(http.StatusCreated, gin.H{"data": message, "message": "message sent"})
 }
+
+// Block answers PUT /conversations/{id}/block: either participant stops
+// both sides writing until they unblock.
+func (h *ChatHandler) Block(c *gin.Context) {
+	h.setBlocked(c, true)
+}
+
+// Unblock answers DELETE /conversations/{id}/block; only the side that
+// blocked can unblock (403 chat_blocked otherwise).
+func (h *ChatHandler) Unblock(c *gin.Context) {
+	h.setBlocked(c, false)
+}
+
+func (h *ChatHandler) setBlocked(c *gin.Context, blocked bool) {
+	conversationID, ok := pathObjectID(c, "id")
+	if !ok {
+		return
+	}
+	userID := c.MustGet("user_id").(model.ID)
+	change, message := h.chats.Unblock, "chat unblocked"
+	if blocked {
+		change, message = h.chats.Block, "chat blocked"
+	}
+	conversation, err := change(c.Request.Context(), userID, conversationID)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": conversation, "message": message})
+}

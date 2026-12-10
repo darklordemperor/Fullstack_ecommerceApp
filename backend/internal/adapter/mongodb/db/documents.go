@@ -274,6 +274,7 @@ type conversationDocument struct {
 	LastMessageAt  time.Time `bson:"last_message_at"`
 	CustomerUnread int       `bson:"customer_unread"`
 	SellerUnread   int       `bson:"seller_unread"`
+	BlockedBy      string    `bson:"blocked_by,omitempty"`
 	CreatedAt      time.Time `bson:"created_at"`
 	UpdatedAt      time.Time `bson:"updated_at"`
 }
@@ -285,6 +286,7 @@ type chatMessageDocument struct {
 	SenderSide     string    `bson:"sender_side"`
 	Body           string    `bson:"body"`
 	ProductID      *model.ID `bson:"product_id,omitempty"`
+	Removed        bool      `bson:"removed,omitempty"`
 	CreatedAt      time.Time `bson:"created_at"`
 }
 

@@ -34,20 +34,26 @@ type Conversation struct {
 	LastMessageAt  time.Time `json:"last_message_at"`
 	CustomerUnread int       `json:"customer_unread"`
 	SellerUnread   int       `json:"seller_unread"`
-	CreatedAt      time.Time `json:"created_at"`
-	UpdatedAt      time.Time `json:"updated_at"`
+	// BlockedBy is the side (customer or seller) that blocked the
+	// conversation; while set, neither side can write in it.
+	BlockedBy string    `json:"blocked_by,omitempty"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 // ChatMessage is one message. ProductID optionally points at the product the
 // customer was looking at when they wrote it.
 type ChatMessage struct {
-	ID             ID        `json:"id"`
-	ConversationID ID        `json:"conversation_id"`
-	SenderID       ID        `json:"sender_id"`
-	SenderSide     string    `json:"sender_side"`
-	Body           string    `json:"body"`
-	ProductID      *ID       `json:"product_id,omitempty"`
-	CreatedAt      time.Time `json:"created_at"`
+	ID             ID     `json:"id"`
+	ConversationID ID     `json:"conversation_id"`
+	SenderID       ID     `json:"sender_id"`
+	SenderSide     string `json:"sender_side"`
+	Body           string `json:"body"`
+	ProductID      *ID    `json:"product_id,omitempty"`
+	// Removed is true when an admin removed the message after a report; its
+	// body is then empty.
+	Removed   bool      `json:"removed,omitempty"`
+	CreatedAt time.Time `json:"created_at"`
 }
 
 // StartConversationRequest is POST /conversations: the shop to write to, the
@@ -69,6 +75,9 @@ type ChatMessageRequest struct {
 type ChatMessagePage struct {
 	Items     []ChatMessage `json:"items"`
 	HasBefore bool          `json:"has_before"`
+	// BlockedBy repeats the conversation's block, so an open chat learns of
+	// one on its next poll.
+	BlockedBy string `json:"blocked_by,omitempty"`
 }
 
 // ConversationPage is a page of conversations, most recent activity first.

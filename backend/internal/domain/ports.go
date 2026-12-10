@@ -44,7 +44,8 @@ type ChatRepository interface {
 	FindConversation(ctx context.Context, id model.ID) (*model.Conversation, error)
 	// AddMessage stores the message, makes it the conversation's last one
 	// and counts it unread for the other side, returning that side's unread
-	// count after the message. Callers run it in a transaction.
+	// count after the message. Callers run it in a transaction. A blocked
+	// conversation is ErrChatBlocked.
 	AddMessage(ctx context.Context, message *model.ChatMessage, preview string) (int, error)
 	// MarkRead clears one side's unread count.
 	MarkRead(ctx context.Context, conversationID model.ID, side string) error
@@ -56,6 +57,14 @@ type ChatRepository interface {
 	PageMessages(ctx context.Context, conversationID model.ID, before *model.ID, limit int) ([]model.ChatMessage, bool, error)
 	// UnreadTotal sums one side's unread counts across its conversations.
 	UnreadTotal(ctx context.Context, side string, userID model.ID) (int, error)
+	FindMessage(ctx context.Context, id model.ID) (*model.ChatMessage, error)
+	// Block marks an unblocked conversation blocked by side; Unblock lifts a
+	// block that side placed. False means the state was different.
+	Block(ctx context.Context, conversationID model.ID, side string) (bool, error)
+	Unblock(ctx context.Context, conversationID model.ID, side string) (bool, error)
+	// RemoveMessage empties a reported message for an admin; false means it
+	// was missing or already removed.
+	RemoveMessage(ctx context.Context, id model.ID) (bool, error)
 }
 
 // AccountCodeRepository stores emailed one-time codes, one per user and

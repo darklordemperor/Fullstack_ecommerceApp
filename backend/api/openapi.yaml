@@ -2105,7 +2105,7 @@ paths:
                           conversation: { $ref: "#/components/schemas/Conversation" }
                           message: { $ref: "#/components/schemas/ChatMessage" }
         "400": { description: "`invalid_chat_message`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
-        "403": { description: "`own_shop_chat`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "403": { description: "`own_shop_chat`, or `chat_blocked` when the conversation is blocked", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
         "404": { description: Unknown, unapproved or banned shop, or a product not in that shop, content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
         "429": { $ref: "#/components/responses/UserActionRateLimited" }
 
@@ -2122,6 +2122,42 @@ paths:
                 allOf:
                   - $ref: "#/components/schemas/Envelope"
                   - properties: { data: { $ref: "#/components/schemas/ChatUnread" } }
+
+  /conversations/{id}/block:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    put:
+      tags: [chat]
+      summary: Block a conversation
+      description: >-
+        Either participant blocks; while blocked neither side can write
+        (403 chat_blocked on sends and on starting the chat again). Blocking
+        a blocked conversation changes nothing.
+      responses:
+        "200":
+          description: The conversation with blocked_by set
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/Conversation" } }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [chat]
+      summary: Unblock a conversation
+      description: Only the side that blocked can unblock (403 chat_blocked for the other side).
+      responses:
+        "200":
+          description: The conversation without blocked_by
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/Conversation" } }
+        "403": { description: "`chat_blocked`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "404": { $ref: "#/components/responses/Error" }
 
   /conversations/{id}/messages:
     parameters:
@@ -2170,6 +2206,7 @@ paths:
                   - $ref: "#/components/schemas/Envelope"
                   - properties: { data: { $ref: "#/components/schemas/ChatMessage" } }
         "400": { description: "`invalid_chat_message`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "403": { description: "`chat_blocked`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
         "404": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/UserActionRateLimited" }
 
@@ -2566,11 +2603,12 @@ paths:
     post:
       operationId: reportContent
       tags: [engagement]
-      summary: Report a review or a product question to the admins
+      summary: Report a review, a product question or a chat message to the admins
       description: >-
         Any signed-in user can report a review or a question (which covers
-        its seller answer), once per item and never their own: 403
-        own_content, 409 already_reported, 404 for an unknown item and 400
+        its seller answer), and a participant can report the other side's
+        chat message (anyone else gets 404), once per item and never their
+        own: 403 own_content, 409 already_reported, 404 for an unknown item and 400
         invalid_report for a bad type, reason or note (at most 500
         characters; reason other needs at least 10). Content stays visible
         until an admin removes it; reporters are not told the outcome.
@@ -3022,11 +3060,32 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /admin/chat-messages/{id}:
+    delete:
+      operationId: adminRemoveChatMessage
+      tags: [admin]
+      summary: Remove a reported chat message; recorded in the admin audit log
+      description: >-
+        The message stays in the conversation as removed with an empty body.
+        Closes its open reports as actioned and sends the author an in-app
+        content_removed notification. An unknown reason is 400 invalid_report.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - name: reason
+          in: query
+          description: Why it was removed (default other); named in the author's notification.
+          schema: { type: string, enum: [spam, offensive, off_topic, personal_info, other] }
+      responses:
+        "200": { description: Removed }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /admin/reports:
     get:
       operationId: adminListReports
       tags: [admin]
-      summary: Reported reviews and questions, one row per item
+      summary: Reported reviews, questions and chat messages, one row per item
       description: >-
         Groups reports with the given status per item, most reported first,
         then most recently reported. Each row shows the item as it is now
@@ -3035,7 +3094,7 @@ paths:
         content stays visible to shoppers until an admin removes it.
       parameters:
         - { name: status, in: query, schema: { type: string, enum: [open, dismissed, actioned], default: open } }
-        - { name: type, in: query, schema: { type: string, enum: [review, question] } }
+        - { name: type, in: query, schema: { type: string, enum: [review, question, chat_message] } }
         - { name: page, in: query, schema: { type: integer, default: 1, minimum: 1 } }
         - { name: limit, in: query, schema: { type: integer, default: 100, minimum: 1, maximum: 100 } }
       responses:
@@ -3058,7 +3117,7 @@ paths:
       tags: [admin]
       summary: Close an item's open reports and keep the item (audited)
       parameters:
-        - { name: type, in: path, required: true, schema: { type: string, enum: [review, question] } }
+        - { name: type, in: path, required: true, schema: { type: string, enum: [review, question, chat_message] } }
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
         "200": { description: Dismissed }
@@ -3463,6 +3522,7 @@ components:
         last_message_at: { type: string, format: date-time }
         customer_unread: { type: integer }
         seller_unread: { type: integer }
+        blocked_by: { type: string, enum: [customer, seller], description: The side that blocked the conversation; absent when nobody did }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
     ChatMessage:
@@ -3474,12 +3534,14 @@ components:
         sender_side: { type: string, enum: [customer, seller] }
         body: { type: string }
         product_id: { type: string, description: A product of the shop the message is about }
+        removed: { type: boolean, description: An admin removed the message after a report; body is then empty }
         created_at: { type: string, format: date-time }
     ChatMessagePage:
       type: object
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/ChatMessage" } }
         has_before: { type: boolean }
+        blocked_by: { type: string, enum: [customer, seller], description: The side that blocked the conversation; absent when nobody did }
     ChatUnread:
       type: object
       properties:
@@ -4031,7 +4093,7 @@ components:
       type: object
       required: [target_type, target_id, reason]
       properties:
-        target_type: { type: string, enum: [review, question] }
+        target_type: { type: string, enum: [review, question, chat_message] }
         target_id: { type: string }
         reason: { type: string, enum: [spam, offensive, off_topic, personal_info, other] }
         note: { type: string, maxLength: 500, description: Optional; at least 10 characters when reason is other }
@@ -4041,7 +4103,7 @@ components:
       required: [id, target_type, target_id, product_id, reason, status, created_at]
       properties:
         id: { type: string }
-        target_type: { type: string, enum: [review, question] }
+        target_type: { type: string, enum: [review, question, chat_message] }
         target_id: { type: string }
         product_id: { type: string }
         reason: { type: string, enum: [spam, offensive, off_topic, personal_info, other] }
@@ -4055,7 +4117,7 @@ components:
       required: [target_type, target_id, product_id, product_name, content_missing, author_name, text,
         photos, status, report_count, reasons, notes, first_reported_at, last_reported_at]
       properties:
-        target_type: { type: string, enum: [review, question] }
+        target_type: { type: string, enum: [review, question, chat_message] }
         target_id: { type: string }
         product_id: { type: string }
         product_name: { type: string }
@@ -4063,7 +4125,8 @@ components:
         author_name: { type: string }
         title: { type: string, description: Review title }
         rating: { type: integer, minimum: 1, maximum: 5, description: Review rating }
-        text: { type: string, description: Review body or question }
+        text: { type: string, description: Review body, question or chat message }
+        conversation_id: { type: string, description: For chat messages; the rest of the conversation is not shown }
         answer: { type: string, description: The seller answer to a question }
         photos: { type: array, items: { $ref: "#/components/schemas/ReviewPhoto" } }
         status: { type: string, enum: [open, dismissed, actioned] }
@@ -4887,7 +4950,9 @@ components:
             content_removed (an admin removed the user's review, review photo
             or question; in-app only, never pushed) carries data.product_id,
             data.reason, data.target_type and data.removed (review,
-            review_photo or question).
+            review_photo, question or chat_message; a removed chat message
+            carries data.conversation_id and data.side, the author's side,
+            instead of data.product_id).
         title: { type: string }
         body: { type: string }
         data:

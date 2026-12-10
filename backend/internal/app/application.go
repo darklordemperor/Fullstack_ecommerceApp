@@ -255,9 +255,8 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		productQuestionRepo, productRepo, userRepo, notificationRepo,
 	)
 	productQuestionHandler := handler.NewProductQuestionHandler(productQuestionUsecase)
-	chatUsecase := usecase.NewChatUsecase(
-		repository.NewChatRepository(mongoDB.Database), userRepo, productRepo, notificationRepo, txManager,
-	)
+	chatRepo := repository.NewChatRepository(mongoDB.Database)
+	chatUsecase := usecase.NewChatUsecase(chatRepo, userRepo, productRepo, notificationRepo, txManager)
 	chatHandler := handler.NewChatHandler(chatUsecase)
 	contentReportRepo := repository.NewContentReportRepository(mongoDB.Database)
 	adminUsecase := usecase.NewAdminUsecase(userRepo, productRepo, orderRepo).
@@ -270,13 +269,15 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		WithRecovery(notificationOutboxRepo, stockReservationUsecase).
 		WithContentModeration(usecase.ContentModeration{
 			Reports:       contentReportRepo,
+			Chats:         chatRepo,
 			Reviews:       engagementRepo,
 			Notifications: notificationRepo,
 			PhotoUsage:    repository.NewAccountErasureRepository(mongoDB.Database),
 			PhotoFiles:    imageUsecase,
 		})
 	adminHandler := handler.NewAdminHandler(adminUsecase)
-	contentReportUsecase := usecase.NewContentReportUsecase(contentReportRepo, engagementRepo, productQuestionRepo)
+	contentReportUsecase := usecase.NewContentReportUsecase(contentReportRepo, engagementRepo, productQuestionRepo).
+		WithChats(chatRepo)
 	contentReportHandler := handler.NewContentReportHandler(contentReportUsecase)
 	adminSalesHandler := handler.NewAdminSalesHandler(
 		usecase.NewAdminSalesUsecase(repository.NewSalesReportRepository(mongoDB.Database)),
@@ -708,6 +709,8 @@ func registerRoutes(
 	conversations.POST("", chatLimit, h.chat.Start)
 	conversations.GET("/:id/messages", h.chat.Messages)
 	conversations.POST("/:id/messages", chatLimit, h.chat.Send)
+	conversations.PUT("/:id/block", h.chat.Block)
+	conversations.DELETE("/:id/block", h.chat.Unblock)
 
 	notifications := api.Group("/notifications", authenticated)
 	notifications.GET("", h.notification.List)
@@ -795,6 +798,7 @@ func registerRoutes(
 	admin.GET("/sellers/:id/payout-account", h.payout.AdminAccount)
 	admin.POST("/flash-sales/:id/cancel", h.admin.CancelFlashSale)
 	admin.DELETE("/questions/:id", h.admin.DeleteQuestion)
+	admin.DELETE("/chat-messages/:id", h.admin.DeleteChatMessage)
 	admin.GET("/coupons", h.coupon.List)
 	admin.POST("/coupons", h.coupon.Create)
 	admin.PATCH("/coupons/:id/status", h.coupon.UpdateStatus)

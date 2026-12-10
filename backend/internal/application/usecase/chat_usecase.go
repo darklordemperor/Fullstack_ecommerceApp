@@ -95,6 +95,9 @@ func (u *ChatUsecase) Start(
 	if err != nil {
 		return nil, nil, err
 	}
+	if conversation.BlockedBy != "" {
+		return nil, nil, domain.ErrChatBlocked
+	}
 	message, err := u.post(ctx, conversation, customerID, model.ChatSideCustomer, body, productID)
 	if err != nil {
 		return nil, nil, err
@@ -117,6 +120,9 @@ func (u *ChatUsecase) Send(
 	if err != nil {
 		return nil, err
 	}
+	if conversation.BlockedBy != "" {
+		return nil, domain.ErrChatBlocked
+	}
 	productID, err := u.productFor(ctx, req.ProductID, conversation.SellerID)
 	if err != nil {
 		return nil, err
@@ -132,7 +138,7 @@ func (u *ChatUsecase) Messages(
 	before *model.ID,
 	limit int,
 ) (*model.ChatMessagePage, error) {
-	_, side, err := u.participant(ctx, userID, conversationID)
+	conversation, side, err := u.participant(ctx, userID, conversationID)
 	if err != nil {
 		return nil, err
 	}
@@ -148,7 +154,7 @@ func (u *ChatUsecase) Messages(
 			return nil, err
 		}
 	}
-	return &model.ChatMessagePage{Items: messages, HasBefore: hasBefore}, nil
+	return &model.ChatMessagePage{Items: messages, HasBefore: hasBefore, BlockedBy: conversation.BlockedBy}, nil
 }
 
 // Conversations lists the user's conversations as a customer, or as a shop
@@ -164,6 +170,53 @@ func (u *ChatUsecase) Conversations(
 		return nil, err
 	}
 	return &model.ConversationPage{Items: items, Meta: meta}, nil
+}
+
+// Block stops both sides writing in a conversation the user takes part in,
+// until the same side unblocks it. Blocking a blocked conversation changes
+// nothing.
+func (u *ChatUsecase) Block(ctx context.Context, userID, conversationID model.ID) (*model.Conversation, error) {
+	conversation, side, err := u.participant(ctx, userID, conversationID)
+	if err != nil {
+		return nil, err
+	}
+	if conversation.BlockedBy == "" {
+		if _, err := u.chats.Block(ctx, conversationID, side); err != nil {
+			return nil, err
+		}
+	}
+	return u.reload(ctx, conversationID)
+}
+
+// Unblock lifts the user's side's block. A block the other side placed
+// stays (ErrChatBlocked); an unblocked conversation is unchanged.
+func (u *ChatUsecase) Unblock(ctx context.Context, userID, conversationID model.ID) (*model.Conversation, error) {
+	conversation, side, err := u.participant(ctx, userID, conversationID)
+	if err != nil {
+		return nil, err
+	}
+	switch conversation.BlockedBy {
+	case "":
+		return conversation, nil
+	case side:
+		if _, err := u.chats.Unblock(ctx, conversationID, side); err != nil {
+			return nil, err
+		}
+	default:
+		return nil, domain.ErrChatBlocked
+	}
+	return u.reload(ctx, conversationID)
+}
+
+func (u *ChatUsecase) reload(ctx context.Context, conversationID model.ID) (*model.Conversation, error) {
+	conversation, err := u.chats.FindConversation(ctx, conversationID)
+	if err != nil {
+		return nil, err
+	}
+	if conversation == nil {
+		return nil, domain.ErrNotFound
+	}
+	return conversation, nil
 }
 
 // Unread counts unread messages for a customer or a shop.

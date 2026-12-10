@@ -101,7 +101,9 @@ func (r *ChatRepository) AddMessage(
 	var conversation model.Conversation
 	err := r.conversations.FindOneAndUpdate(
 		ctx,
-		bson.M{"_id": message.ConversationID},
+		// A conversation blocked since the caller checked takes no message;
+		// the caller's transaction then drops the inserted one.
+		bson.M{"_id": message.ConversationID, "blocked_by": bson.M{"$in": bson.A{nil, ""}}},
 		bson.M{
 			"$set": bson.M{
 				"last_message": preview, "last_sender_side": message.SenderSide,
@@ -112,6 +114,11 @@ func (r *ChatRepository) AddMessage(
 		options.FindOneAndUpdate().SetReturnDocument(options.After),
 	).Decode(&conversation)
 	if errors.Is(err, mongo.ErrNoDocuments) {
+		if existing, findErr := r.FindConversation(ctx, message.ConversationID); findErr != nil {
+			return 0, findErr
+		} else if existing != nil {
+			return 0, domain.ErrChatBlocked
+		}
 		return 0, domain.ErrNotFound
 	}
 	if err != nil {
@@ -121,6 +128,75 @@ func (r *ChatRepository) AddMessage(
 		return conversation.SellerUnread, nil
 	}
 	return conversation.CustomerUnread, nil
+}
+
+// FindMessage returns one message, or nil when there is none.
+func (r *ChatRepository) FindMessage(ctx context.Context, id model.ID) (*model.ChatMessage, error) {
+	var message model.ChatMessage
+	err := r.messages.FindOne(ctx, bson.M{"_id": id}).Decode(&message)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &message, nil
+}
+
+// Block marks a conversation nobody blocked as blocked by side. False means
+// it was already blocked (by either side).
+func (r *ChatRepository) Block(ctx context.Context, conversationID model.ID, side string) (bool, error) {
+	result, err := r.conversations.UpdateOne(ctx,
+		bson.M{"_id": conversationID, "blocked_by": bson.M{"$in": bson.A{nil, ""}}},
+		bson.M{"$set": bson.M{"blocked_by": side}})
+	if err != nil {
+		return false, err
+	}
+	return result.ModifiedCount == 1, nil
+}
+
+// Unblock lifts a block side placed. False means side had not blocked it.
+func (r *ChatRepository) Unblock(ctx context.Context, conversationID model.ID, side string) (bool, error) {
+	result, err := r.conversations.UpdateOne(ctx,
+		bson.M{"_id": conversationID, "blocked_by": side},
+		bson.M{"$unset": bson.M{"blocked_by": ""}})
+	if err != nil {
+		return false, err
+	}
+	return result.ModifiedCount == 1, nil
+}
+
+// RemoveMessage empties a message an admin removed and marks it removed;
+// when it is the conversation's newest message the list preview is cleared
+// too. False means there was no such message or it was already removed.
+func (r *ChatRepository) RemoveMessage(ctx context.Context, id model.ID) (bool, error) {
+	var message model.ChatMessage
+	err := r.messages.FindOneAndUpdate(ctx,
+		bson.M{"_id": id, "removed": bson.M{"$ne": true}},
+		bson.M{"$set": bson.M{"removed": true, "body": ""}},
+	).Decode(&message)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	var newest model.ChatMessage
+	err = r.messages.FindOne(ctx,
+		bson.M{"conversation_id": message.ConversationID},
+		options.FindOne().SetSort(bson.D{{Key: "_id", Value: -1}}),
+	).Decode(&newest)
+	if err != nil {
+		return false, err
+	}
+	if newest.ID == id {
+		if _, err := r.conversations.UpdateOne(ctx,
+			bson.M{"_id": message.ConversationID},
+			bson.M{"$set": bson.M{"last_message": ""}}); err != nil {
+			return false, err
+		}
+	}
+	return true, nil
 }
 
 func (r *ChatRepository) MarkRead(ctx context.Context, conversationID model.ID, side string) error {

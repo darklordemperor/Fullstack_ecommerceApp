@@ -17,10 +17,11 @@ type ReviewPhotoUsage interface {
 }
 
 // ContentModeration is what admins need to work the report queue and remove
-// reviews, review photos and questions.
+// reviews, review photos, questions and chat messages.
 type ContentModeration struct {
 	Reports       domain.ContentReportRepository
 	Reviews       domain.EngagementRepository
+	Chats         domain.ChatRepository
 	Notifications domain.NotificationRepository
 	PhotoUsage    ReviewPhotoUsage
 	PhotoFiles    ReviewPhotoCleaner
@@ -84,6 +85,9 @@ func (u *AdminUsecase) ReportQueue(
 }
 
 func (u *AdminUsecase) fillReportedContent(ctx context.Context, row *model.ReportedContent) error {
+	if row.TargetType == model.ReportTargetChatMessage {
+		return u.fillReportedChatMessage(ctx, row)
+	}
 	if row.TargetType == model.ReportTargetReview {
 		review, err := u.moderation.Reviews.FindReview(ctx, row.TargetID)
 		if err != nil {
@@ -109,6 +113,122 @@ func (u *AdminUsecase) fillReportedContent(ctx context.Context, row *model.Repor
 	}
 	row.AuthorName, row.Text, row.Answer = question.CustomerName, question.Question, question.Answer
 	return nil
+}
+
+// fillReportedChatMessage shows the reported message only, never the rest
+// of the private conversation.
+func (u *AdminUsecase) fillReportedChatMessage(ctx context.Context, row *model.ReportedContent) error {
+	if u.moderation.Chats == nil {
+		row.ContentMissing = true
+		return nil
+	}
+	message, err := u.moderation.Chats.FindMessage(ctx, row.TargetID)
+	if err != nil {
+		return err
+	}
+	if message == nil || message.Removed {
+		row.ContentMissing = true
+		return nil
+	}
+	conversation, err := u.moderation.Chats.FindConversation(ctx, message.ConversationID)
+	if err != nil {
+		return err
+	}
+	if conversation == nil {
+		row.ContentMissing = true
+		return nil
+	}
+	row.ConversationID, row.Text = conversation.ID, message.Body
+	row.AuthorName = conversation.CustomerName
+	if message.SenderSide == model.ChatSideSeller {
+		row.AuthorName = conversation.ShopName
+	}
+	return nil
+}
+
+// RemoveChatMessageAs empties a reported chat message, closes its reports as
+// actioned and tells the author, in one audited transaction.
+func (u *AdminUsecase) RemoveChatMessageAs(
+	ctx context.Context,
+	actor model.AdminActor,
+	messageID model.ID,
+	reason string,
+) error {
+	reason, err := removalReason(reason)
+	if err != nil {
+		return err
+	}
+	if u.moderation.Chats == nil {
+		return domain.ErrNotFound
+	}
+	message, err := u.moderation.Chats.FindMessage(ctx, messageID)
+	if err != nil {
+		return err
+	}
+	if message == nil || message.Removed {
+		return domain.ErrNotFound
+	}
+	conversation, err := u.moderation.Chats.FindConversation(ctx, message.ConversationID)
+	if err != nil {
+		return err
+	}
+	if conversation == nil {
+		return domain.ErrNotFound
+	}
+	return u.auditMutation(
+		ctx, actor, "chat_message.removed", model.ReportTargetChatMessage, messageID,
+		map[string]string{
+			"conversation_id": conversation.ID.Hex(), "sender_side": message.SenderSide, "reason": reason,
+		},
+		func(writeCtx context.Context) error {
+			removed, err := u.moderation.Chats.RemoveMessage(writeCtx, messageID)
+			if err != nil {
+				return err
+			}
+			if !removed {
+				return domain.ErrNotFound
+			}
+			if u.moderation.Reports != nil {
+				if _, err := u.moderation.Reports.Resolve(writeCtx, model.ReportTargetChatMessage, messageID,
+					model.ReportStatusActioned, actor.ID, time.Now().UTC()); err != nil {
+					return err
+				}
+			}
+			return u.notifyChatMessageRemoved(writeCtx, message, conversation, reason)
+		},
+	)
+}
+
+func (u *AdminUsecase) notifyChatMessageRemoved(
+	ctx context.Context,
+	message *model.ChatMessage,
+	conversation *model.Conversation,
+	reason string,
+) error {
+	if u.moderation.Notifications == nil {
+		return nil
+	}
+	author, err := u.users.FindByID(ctx, message.SenderID)
+	if err != nil {
+		return err
+	}
+	if author == nil || author.DeletedAt != nil {
+		return nil
+	}
+	with := conversation.ShopName
+	if message.SenderSide == model.ChatSideSeller {
+		with = conversation.CustomerName
+	}
+	return u.moderation.Notifications.CreateMany(ctx, []model.AppNotification{{
+		UserID: message.SenderID,
+		Type:   model.NotificationTypeContentRemoved,
+		Title:  model.RemovedTitle(model.RemovedChatMessage),
+		Body:   fmt.Sprintf("In your chat with %s, removed for %s.", with, model.ReportReasonLabel(reason)),
+		Data: map[string]string{
+			"conversation_id": conversation.ID.Hex(), "side": message.SenderSide, "reason": reason,
+			"target_type": model.ReportTargetChatMessage, "removed": model.RemovedChatMessage,
+		},
+	}})
 }
 
 // DismissReportsAs closes an item's open reports without changing the item

@@ -313,6 +313,20 @@ func (h *AdminHandler) DeleteQuestion(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "question deleted"})
 }
 
+// DeleteChatMessage answers DELETE /admin/chat-messages/{id}?reason=: the
+// reported message is emptied and marked removed, and its author told.
+func (h *AdminHandler) DeleteChatMessage(c *gin.Context) {
+	id, ok := pathObjectID(c, "id")
+	if !ok {
+		return
+	}
+	if err := h.admin.RemoveChatMessageAs(c.Request.Context(), adminActor(c), id, c.Query("reason")); err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "chat message removed"})
+}
+
 func (h *AdminHandler) CancelFlashSale(c *gin.Context) {
 	id, ok := pathObjectID(c, "id")
 	if !ok {
@@ -326,7 +340,7 @@ func (h *AdminHandler) CancelFlashSale(c *gin.Context) {
 }
 
 // Reports answers GET /admin/reports (status open, dismissed or actioned;
-// type review or question): one row per reported item.
+// type review, question or chat_message): one row per reported item.
 func (h *AdminHandler) Reports(c *gin.Context) {
 	rows, meta, err := h.admin.ReportQueue(c.Request.Context(), model.ReportQueueFilter{
 		Status: c.Query("status"), TargetType: c.Query("type"),
