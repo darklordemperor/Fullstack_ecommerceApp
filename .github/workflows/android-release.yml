@@ -1,0 +1,147 @@
+name: android-release
+
+# Builds a signed Android App Bundle for Play upload. It runs only when
+# started by hand or for a v* tag, never on ordinary pushes, and needs:
+#
+# Repository secrets
+#   ANDROID_UPLOAD_KEYSTORE_BASE64  base64 of the upload keystore (.jks)
+#   ANDROID_UPLOAD_STORE_PASSWORD   keystore password
+#   ANDROID_UPLOAD_KEY_ALIAS        key alias
+#   ANDROID_UPLOAD_KEY_PASSWORD     key password
+# Repository variables
+#   ANDROID_APP_ID          production application id (not com.example.*)
+#   MARKETPLACE_LINK_HOST   App Links host, for example shop.example.co.th
+#   RELEASE_API_BASE_URL    https://.../api/v1
+#   RELEASE_SHARE_BASE_URL  https://... used in shared product/shop links
+#
+# Firebase values stay empty unless the FIREBASE_* variables are set, which
+# leaves telemetry and push off in the build.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  appbundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: android-release
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      ANDROID_APP_ID: ${{ vars.ANDROID_APP_ID }}
+      MARKETPLACE_LINK_HOST: ${{ vars.MARKETPLACE_LINK_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check release configuration
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+          API_BASE_URL: ${{ vars.RELEASE_API_BASE_URL }}
+          SHARE_BASE_URL: ${{ vars.RELEASE_SHARE_BASE_URL }}
+        run: |
+          missing=()
+          for name in KEYSTORE STORE_PASSWORD KEY_ALIAS KEY_PASSWORD ANDROID_APP_ID \
+            MARKETPLACE_LINK_HOST API_BASE_URL SHARE_BASE_URL; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Release configuration is missing: ${missing[*]} (see the header of android-release.yml)"
+            exit 1
+          fi
+          case "$API_BASE_URL$SHARE_BASE_URL" in
+            *example.com*|*localhost*|http://*)
+              echo "::error::Release URLs must be real https addresses"
+              exit 1;;
+          esac
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+
+      - name: Write signing files
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: |
+          keystore="$RUNNER_TEMP/upload-keystore.jks"
+          echo "$KEYSTORE" | base64 --decode > "$keystore"
+          umask 077
+          {
+            echo "storeFile=$keystore"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+
+      - name: Write release dart-defines
+        env:
+          API_BASE_URL: ${{ vars.RELEASE_API_BASE_URL }}
+          SHARE_BASE_URL: ${{ vars.RELEASE_SHARE_BASE_URL }}
+          FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ vars.FIREBASE_MESSAGING_SENDER_ID }}
+          FIREBASE_ANDROID_APP_ID: ${{ vars.FIREBASE_ANDROID_APP_ID }}
+          FIREBASE_STORAGE_BUCKET: ${{ vars.FIREBASE_STORAGE_BUCKET }}
+        run: |
+          telemetry=false
+          [ -n "$FIREBASE_PROJECT_ID" ] && telemetry=true
+          jq \
+            --arg api "$API_BASE_URL" --arg share "$SHARE_BASE_URL" --arg telemetry "$telemetry" \
+            --arg key "$FIREBASE_API_KEY" --arg project "$FIREBASE_PROJECT_ID" \
+            --arg sender "$FIREBASE_MESSAGING_SENDER_ID" --arg app "$FIREBASE_ANDROID_APP_ID" \
+            --arg bucket "$FIREBASE_STORAGE_BUCKET" \
+            '.API_BASE_URL = $api | .APP_SHARE_BASE_URL = $share | .TELEMETRY_ENABLED = $telemetry
+             | .FIREBASE_API_KEY = $key | .FIREBASE_PROJECT_ID = $project
+             | .FIREBASE_MESSAGING_SENDER_ID = $sender | .FIREBASE_ANDROID_APP_ID = $app
+             | .FIREBASE_STORAGE_BUCKET = $bucket' \
+            env/prod.json > "$RUNNER_TEMP/release.json"
+
+      - run: flutter pub get
+      - name: Build signed app bundle
+        run: |
+          flutter build appbundle --release \
+            --dart-define-from-file="$RUNNER_TEMP/release.json" \
+            --build-number=${{ github.run_number }} \
+            --obfuscate --split-debug-info=build/debug-info
+
+      - name: Verify the bundle signature
+        run: |
+          bundle=build/app/outputs/bundle/release/app-release.aab
+          jarsigner -verify "$bundle" | tee "$RUNNER_TEMP/verify.txt"
+          grep -q "jar verified" "$RUNNER_TEMP/verify.txt"
+          echo "Upload certificate SHA-256 (add the Play app-signing key's too in assetlinks):"
+          keytool -printcert -jarfile "$bundle" | grep -m1 "SHA256:"
+
+      - name: Remove signing files
+        if: always()
+        run: rm -f android/key.properties "$RUNNER_TEMP/upload-keystore.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release-${{ github.run_number }}
+          path: |
+            frontend/build/app/outputs/bundle/release/app-release.aab
+            frontend/build/debug-info/
+          retention-days: 30
+          if-no-files-found: error
