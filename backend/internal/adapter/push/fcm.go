@@ -62,7 +62,10 @@ type fcmRequest struct {
 }
 
 type fcmMessage struct {
-	Token        string            `json:"token"`
+	// Exactly one of Token and FID is set: FCM HTTP v1 deprecates token in
+	// favour of fid (installation IDs) but still accepts both.
+	Token        string            `json:"token,omitempty"`
+	FID          string            `json:"fid,omitempty"`
 	Notification fcmNotification   `json:"notification"`
 	Data         map[string]string `json:"data,omitempty"`
 	Android      fcmAndroid        `json:"android"`
@@ -88,9 +91,14 @@ type fcmError struct {
 	} `json:"error"`
 }
 
-func (s *FCMSender) Send(ctx context.Context, token string, message model.PushMessage) error {
+func (s *FCMSender) Send(ctx context.Context, device model.PushToken, message model.PushMessage) error {
+	target := fcmMessage{Token: device.Token}
+	if device.Kind == model.PushKindFID {
+		target = fcmMessage{FID: device.Token}
+	}
 	body, err := json.Marshal(fcmRequest{Message: fcmMessage{
-		Token:        token,
+		Token:        target.Token,
+		FID:          target.FID,
 		Notification: fcmNotification{Title: message.Title, Body: message.Body},
 		Data:         message.Data,
 		Android:      fcmAndroid{Priority: "HIGH"},

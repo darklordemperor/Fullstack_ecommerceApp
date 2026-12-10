@@ -13,6 +13,14 @@ const (
 	PushTokenMaxLength  = 4096
 )
 
+// What a registered push identifier is: an FCM registration token (apps
+// before firebase_messaging 17) or a Firebase Installation ID, which newer
+// apps register and FCM HTTP v1 targets with "fid".
+const (
+	PushKindToken = "token"
+	PushKindFID   = "fid"
+)
+
 // Push delivery states of a notification. A notification stored before
 // push delivery existed has no state and is never pushed.
 const (
@@ -35,10 +43,13 @@ const (
 // PushToken is one device registered for push notifications. A token
 // belongs to the account that registered it last.
 type PushToken struct {
-	ID        ID        `json:"-"`
-	UserID    ID        `json:"-"`
-	Token     string    `json:"-"`
-	Platform  string    `json:"platform"`
+	ID       ID     `json:"-"`
+	UserID   ID     `json:"-"`
+	Token    string `json:"-"`
+	Platform string `json:"platform"`
+	// Kind is PushKindToken or PushKindFID; stored tokens from before it
+	// existed are registration tokens.
+	Kind      string    `json:"kind"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
@@ -47,6 +58,16 @@ type PushToken struct {
 type PushTokenRequest struct {
 	Token    string `json:"token"`
 	Platform string `json:"platform"`
+	// Kind is "token" (the default, for older apps) or "fid".
+	Kind string `json:"kind"`
+}
+
+// NormalizedKind is the request's kind, a registration token when omitted.
+func (r PushTokenRequest) NormalizedKind() string {
+	if r.Kind == "" {
+		return PushKindToken
+	}
+	return r.Kind
 }
 
 // Valid reports a non-empty token of reasonable length from a known platform.
@@ -54,6 +75,11 @@ func (r PushTokenRequest) Valid() bool {
 	token := strings.TrimSpace(r.Token)
 	switch r.Platform {
 	case PushPlatformAndroid, PushPlatformIOS, PushPlatformWeb:
+	default:
+		return false
+	}
+	switch r.NormalizedKind() {
+	case PushKindToken, PushKindFID:
 	default:
 		return false
 	}

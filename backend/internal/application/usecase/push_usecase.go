@@ -33,7 +33,9 @@ func (u *PushSettingsUsecase) RegisterDevice(ctx context.Context, userID model.I
 	if !req.Valid() {
 		return domain.ErrInvalidPushToken
 	}
-	return u.tokens.Save(ctx, &model.PushToken{UserID: userID, Token: req.Token, Platform: req.Platform})
+	return u.tokens.Save(ctx, &model.PushToken{
+		UserID: userID, Token: req.Token, Platform: req.Platform, Kind: req.NormalizedKind(),
+	})
 }
 
 // RemoveDevice forgets the device token, as the app does on logout. Removing
@@ -148,7 +150,7 @@ func (d *PushDelivery) deliver(ctx context.Context, notification *model.AppNotif
 	message := pushMessage(notification)
 	sent, transient := 0, 0
 	for _, device := range devices {
-		err := d.sender.Send(ctx, device.Token, message)
+		err := d.sender.Send(ctx, device, message)
 		switch {
 		case err == nil:
 			sent++

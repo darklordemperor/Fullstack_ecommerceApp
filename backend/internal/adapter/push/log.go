@@ -14,11 +14,11 @@ type LogSender struct{}
 
 var _ domain.PushSender = LogSender{}
 
-func (LogSender) Send(_ context.Context, token string, message model.PushMessage) error {
-	suffix := token
+func (LogSender) Send(_ context.Context, device model.PushToken, message model.PushMessage) error {
+	suffix := device.Token
 	if len(suffix) > 6 {
 		suffix = suffix[len(suffix)-6:]
 	}
-	slog.Info("push (log provider)", "device", "…"+suffix, "type", message.Data["type"], "title", message.Title)
+	slog.Info("push (log provider)", "device", "…"+suffix, "kind", device.Kind, "type", message.Data["type"], "title", message.Title)
 	return nil
 }

@@ -32,7 +32,9 @@ func (r *PushTokenRepository) Save(ctx context.Context, token *model.PushToken) 
 	now := time.Now().UTC()
 	_, err := r.tokens.UpdateOne(ctx, bson.M{"token": token.Token},
 		bson.M{
-			"$set":         bson.M{"user_id": token.UserID, "platform": token.Platform, "updated_at": now},
+			"$set": bson.M{
+				"user_id": token.UserID, "platform": token.Platform, "kind": token.Kind, "updated_at": now,
+			},
 			"$setOnInsert": bson.M{"_id": model.NewID(), "created_at": now},
 		},
 		options.UpdateOne().SetUpsert(true),

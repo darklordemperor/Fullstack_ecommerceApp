@@ -3377,8 +3377,15 @@ components:
       type: object
       required: [token, platform]
       properties:
-        token: { type: string, minLength: 1, maxLength: 4096 }
+        token: { type: string, minLength: 1, maxLength: 4096, description: An FCM registration token, or a Firebase Installation ID when kind is fid }
         platform: { type: string, enum: [android, ios, web] }
+        kind:
+          type: string
+          enum: [token, fid]
+          default: token
+          description: >-
+            fid for apps that register through firebase_messaging 17 (sent as
+            FCM HTTP v1 message.fid); omitted by older apps (message.token).
 
     PushDevice:
       type: object
@@ -3386,6 +3393,7 @@ components:
       required: [platform, created_at, updated_at]
       properties:
         platform: { type: string, enum: [android, ios, web] }
+        kind: { type: string, enum: [token, fid] }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
 

@@ -367,10 +367,11 @@ type PushQueue interface {
 	RetryPush(ctx context.Context, notificationID model.ID, availableAt time.Time) error
 }
 
-// PushSender delivers one message to one device. It returns
-// ErrPushTokenRejected when the provider no longer knows the token.
+// PushSender delivers one message to one device, by registration token or
+// installation ID (device.Kind). It returns ErrPushTokenRejected when the
+// provider no longer knows the device.
 type PushSender interface {
-	Send(ctx context.Context, token string, message model.PushMessage) error
+	Send(ctx context.Context, device model.PushToken, message model.PushMessage) error
 }
 
 // SellerLedgerRepository stores what the marketplace owes each seller. A

@@ -46,6 +46,7 @@ func TestRegisterDeviceValidates(t *testing.T) {
 		{Token: "   ", Platform: model.PushPlatformAndroid},
 		{Token: "abc", Platform: "windows"},
 		{Token: string(make([]byte, model.PushTokenMaxLength+1)), Platform: model.PushPlatformIOS},
+		{Token: "abc", Platform: model.PushPlatformAndroid, Kind: "apns"},
 	} {
 		if err := uc.RegisterDevice(context.Background(), user, bad); !errors.Is(err, domain.ErrInvalidPushToken) {
 			t.Errorf("RegisterDevice(%q, %q) err = %v", bad.Token, bad.Platform, err)
@@ -257,8 +258,8 @@ type pushSenderFake struct {
 	sent []model.PushMessage
 }
 
-func (f *pushSenderFake) Send(_ context.Context, token string, message model.PushMessage) error {
-	if err := f.errs[token]; err != nil {
+func (f *pushSenderFake) Send(_ context.Context, device model.PushToken, message model.PushMessage) error {
+	if err := f.errs[device.Token]; err != nil {
 		return err
 	}
 	f.sent = append(f.sent, message)

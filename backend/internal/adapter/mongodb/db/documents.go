@@ -444,6 +444,7 @@ type pushTokenDocument struct {
 	UserID    model.ID  `bson:"user_id"`
 	Token     string    `bson:"token"`
 	Platform  string    `bson:"platform"`
+	Kind      string    `bson:"kind,omitempty"`
 	CreatedAt time.Time `bson:"created_at"`
 	UpdatedAt time.Time `bson:"updated_at"`
 }

@@ -65,6 +65,29 @@ func TestPushTokensPreferencesWorkerExportAndErasure(t *testing.T) {
 		t.Fatalf("second user tokens after transfer = %d, %v", secondCount, err)
 	}
 
+	// Newer apps register a Firebase Installation ID; older apps omit the kind
+	// and are stored as registration tokens.
+	requireSuccess(t, server.request(t, http.MethodPut, "/api/v1/users/me/push-tokens", first.Token, "", map[string]any{
+		"token": "fid-installation-1", "platform": "android", "kind": "fid",
+	}), http.StatusOK)
+	requireError(t, server.request(t, http.MethodPut, "/api/v1/users/me/push-tokens", first.Token, "", map[string]any{
+		"token": "x", "platform": "android", "kind": "apns",
+	}), http.StatusBadRequest, "invalid_push_token")
+	for token, kind := range map[string]string{"fid-installation-1": model.PushKindFID, sharedToken: model.PushKindToken} {
+		var stored struct {
+			Kind string `bson:"kind"`
+		}
+		if err := server.database.Collection("push_tokens").FindOne(t.Context(), bson.M{"token": token}).Decode(&stored); err != nil {
+			t.Fatalf("find %s: %v", token, err)
+		}
+		if stored.Kind != kind {
+			t.Fatalf("%s kind = %q, want %q", token, stored.Kind, kind)
+		}
+	}
+	if _, err := server.database.Collection("push_tokens").DeleteOne(t.Context(), bson.M{"token": "fid-installation-1"}); err != nil {
+		t.Fatal(err)
+	}
+
 	// Register a separate token for first, and turn off stock_alerts for second.
 	requireSuccess(t, server.request(t, http.MethodPut, "/api/v1/users/me/push-tokens", first.Token, "", map[string]any{
 		"token": "fcm:first-only:999", "platform": "android",

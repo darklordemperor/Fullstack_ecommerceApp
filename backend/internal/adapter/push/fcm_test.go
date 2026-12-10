@@ -121,7 +121,7 @@ func TestFCMSenderSendOutcomes(t *testing.T) {
 				t.Fatalf("NewFCMSender: %v", err)
 			}
 
-			err = sender.Send(context.Background(), "dev:token-1", model.PushMessage{
+			err = sender.Send(context.Background(), model.PushToken{Token: "dev:token-1", Kind: model.PushKindToken}, model.PushMessage{
 				Title: "Order shipped",
 				Body:  "Parcel is on the way",
 				Data:  map[string]string{"type": "shipment", "order_id": "ord-1"},
@@ -151,14 +151,48 @@ func TestFCMSenderSendOutcomes(t *testing.T) {
 }
 
 func TestLogSenderSucceeds(t *testing.T) {
-	if err := (LogSender{}).Send(context.Background(), "short", model.PushMessage{
+	if err := (LogSender{}).Send(context.Background(), model.PushToken{Token: "short"}, model.PushMessage{
 		Title: "Hello", Body: "World", Data: map[string]string{"type": "payment"},
 	}); err != nil {
 		t.Fatalf("LogSender.Send short: %v", err)
 	}
-	if err := (LogSender{}).Send(context.Background(), "long-device-token-123456", model.PushMessage{
+	if err := (LogSender{}).Send(context.Background(), model.PushToken{Token: "long-device-token-123456", Kind: model.PushKindFID}, model.PushMessage{
 		Title: "Hello", Body: "World", Data: map[string]string{"type": "payment"},
 	}); err != nil {
 		t.Fatalf("LogSender.Send long: %v", err)
+	}
+}
+
+// TestFCMSenderTargetsInstallationIDs checks an installation ID goes out as
+// message.fid, never as the deprecated message.token.
+func TestFCMSenderTargetsInstallationIDs(t *testing.T) {
+	var raw map[string]map[string]any
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/token" {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"access_token":"fake-token","token_type":"Bearer","expires_in":3600}`))
+			return
+		}
+		if err := json.NewDecoder(r.Body).Decode(&raw); err != nil {
+			t.Errorf("decode request body: %v", err)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"name":"projects/shop-proj/messages/1"}`))
+	}))
+	defer server.Close()
+	sender, err := NewFCMSender(context.Background(), "shop-proj", testServiceAccountJSON(t, server.URL+"/token"), WithFCMBaseURL(server.URL))
+	if err != nil {
+		t.Fatalf("NewFCMSender: %v", err)
+	}
+	if err := sender.Send(context.Background(), model.PushToken{Token: "fid-123", Kind: model.PushKindFID},
+		model.PushMessage{Title: "Order shipped", Body: "Parcel is on the way"}); err != nil {
+		t.Fatalf("Send: %v", err)
+	}
+	message := raw["message"]
+	if message["fid"] != "fid-123" {
+		t.Fatalf("fid = %v, want fid-123 (message %v)", message["fid"], message)
+	}
+	if _, ok := message["token"]; ok {
+		t.Fatalf("an installation ID must not be sent as token: %v", message)
 	}
 }
