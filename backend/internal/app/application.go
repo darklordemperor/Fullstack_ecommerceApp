@@ -255,6 +255,10 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		productQuestionRepo, productRepo, userRepo, notificationRepo,
 	)
 	productQuestionHandler := handler.NewProductQuestionHandler(productQuestionUsecase)
+	chatUsecase := usecase.NewChatUsecase(
+		repository.NewChatRepository(mongoDB.Database), userRepo, productRepo, notificationRepo, txManager,
+	)
+	chatHandler := handler.NewChatHandler(chatUsecase)
 	contentReportRepo := repository.NewContentReportRepository(mongoDB.Database)
 	adminUsecase := usecase.NewAdminUsecase(userRepo, productRepo, orderRepo).
 		WithOperations(adminOperationsRepo, txManager).
@@ -323,6 +327,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			questions:     productQuestionUsecase,
 			flashSales:    flashSaleUsecase,
 			reports:       contentReportUsecase,
+			chats:         chatUsecase,
 		}.seed(seedCtx)
 		cancelSeed()
 		if err != nil {
@@ -389,6 +394,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		refund:          refundHandler,
 		restockAlert:    restockAlertHandler,
 		productQuestion: productQuestionHandler,
+		chat:            chatHandler,
 		receipt:         receiptHandler,
 		payout:          payoutHandler,
 		push:            pushHandler,
@@ -494,6 +500,7 @@ type routeHandlers struct {
 	refund          *handler.RefundHandler
 	restockAlert    *handler.RestockAlertHandler
 	productQuestion *handler.ProductQuestionHandler
+	chat            *handler.ChatHandler
 	receipt         *handler.ReceiptHandler
 	payout          *handler.PayoutHandler
 	push            *handler.PushHandler
@@ -692,6 +699,16 @@ func registerRoutes(
 	promotions.POST("/quote", h.coupon.Quote)
 	promotions.POST("/stack-quote", h.coupon.StackQuote)
 
+	// Chat messages share the per-user action limit (their own bucket), so
+	// one account cannot flood a shop from many addresses.
+	chatLimit := userActionLimit(cfg, sharedLimits, "chat")
+	conversations := api.Group("/conversations", authenticated)
+	conversations.GET("", h.chat.CustomerConversations)
+	conversations.GET("/unread", h.chat.CustomerUnread)
+	conversations.POST("", chatLimit, h.chat.Start)
+	conversations.GET("/:id/messages", h.chat.Messages)
+	conversations.POST("/:id/messages", chatLimit, h.chat.Send)
+
 	notifications := api.Group("/notifications", authenticated)
 	notifications.GET("", h.notification.List)
 	notifications.PUT("/read-all", h.notification.MarkAllRead)
@@ -713,6 +730,8 @@ func registerRoutes(
 	seller.GET("/inventory-movements", h.seller.InventoryMovements)
 	seller.GET("/restock-demand", h.restockAlert.SellerDemand)
 	seller.GET("/questions", h.productQuestion.SellerInbox)
+	seller.GET("/conversations", h.chat.SellerConversations)
+	seller.GET("/conversations/unread", h.chat.SellerUnread)
 	seller.GET("/flash-sales", h.flashSale.SellerList)
 	seller.GET("/payouts/summary", h.payout.SellerSummary)
 	seller.GET("/payouts/ledger", h.payout.SellerLedger)

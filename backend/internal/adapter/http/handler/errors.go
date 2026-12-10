@@ -78,6 +78,10 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusConflict, httpx.CodeFlashSaleLimit, err.Error())
 	case errors.Is(err, domain.ErrFlashSaleFinished):
 		httpx.Error(c, http.StatusConflict, httpx.CodeFlashSaleFinished, err.Error())
+	case errors.Is(err, domain.ErrInvalidChatMessage):
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidChatMessage, err.Error())
+	case errors.Is(err, domain.ErrOwnShopChat):
+		httpx.Error(c, http.StatusForbidden, httpx.CodeOwnShopChat, err.Error())
 	case errors.Is(err, domain.ErrInvalidAdminAccess):
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidAdminAccess, err.Error())
 	case errors.Is(err, domain.ErrOwnAdminAccess):

@@ -50,6 +50,18 @@ func (r *PersonalDataRepository) PersonalActivity(ctx context.Context, userID mo
 	if err := findAllOldestFirst(ctx, r.db.Collection("content_reports"), bson.M{"reporter_id": userID}, &activity.ContentReports); err != nil {
 		return nil, err
 	}
+	if err := findAllOldestFirst(ctx, r.db.Collection("conversations"), bson.M{"customer_id": userID}, &activity.Conversations); err != nil {
+		return nil, err
+	}
+	if len(activity.Conversations) > 0 {
+		ids := make(bson.A, 0, len(activity.Conversations))
+		for _, conversation := range activity.Conversations {
+			ids = append(ids, conversation.ID)
+		}
+		if err := findAllOldestFirst(ctx, r.db.Collection("chat_messages"), bson.M{"conversation_id": bson.M{"$in": ids}}, &activity.ChatMessages); err != nil {
+			return nil, err
+		}
+	}
 	if err := findAllOldestFirst(ctx, r.db.Collection("push_tokens"), byUser, &activity.PushDevices); err != nil {
 		return nil, err
 	}

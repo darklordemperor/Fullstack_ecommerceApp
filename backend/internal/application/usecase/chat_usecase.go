@@ -1,0 +1,276 @@
+package usecase
+
+import (
+	"context"
+	"strings"
+	"time"
+	"unicode/utf8"
+
+	"ecommerce/backend/internal/domain"
+	"ecommerce/backend/internal/domain/model"
+)
+
+// chatUsers reads the customer and the shop's seller account.
+type chatUsers interface {
+	FindByID(ctx context.Context, id model.ID) (*model.User, error)
+}
+
+// chatProducts checks a product a message points at.
+type chatProducts interface {
+	FindByID(ctx context.Context, id model.ID) (*model.Product, error)
+}
+
+// ChatUsecase is private messaging between a customer and a shop. Only the
+// customer can start a conversation (from a product or the shop page); both
+// sides can then write. A notification goes to the other side when their
+// unread count goes from zero, so a busy chat is one notification, not one
+// per message.
+type ChatUsecase struct {
+	chats         domain.ChatRepository
+	users         chatUsers
+	products      chatProducts
+	notifications domain.NotificationRepository
+	tx            domain.TransactionManager
+	now           func() time.Time
+}
+
+func NewChatUsecase(
+	chats domain.ChatRepository,
+	users chatUsers,
+	products chatProducts,
+	notifications domain.NotificationRepository,
+	tx domain.TransactionManager,
+) *ChatUsecase {
+	return &ChatUsecase{
+		chats: chats, users: users, products: products,
+		notifications: notifications, tx: tx,
+		now: func() time.Time { return time.Now().UTC() },
+	}
+}
+
+// Start opens (or reuses) the customer's conversation with a shop and posts
+// the first message. The shop must be an approved, active seller.
+func (u *ChatUsecase) Start(
+	ctx context.Context,
+	customerID model.ID,
+	req model.StartConversationRequest,
+) (*model.Conversation, *model.ChatMessage, error) {
+	body, err := chatBody(req.Body)
+	if err != nil {
+		return nil, nil, err
+	}
+	sellerID, err := model.IDFromHex(strings.TrimSpace(req.SellerID))
+	if err != nil {
+		return nil, nil, domain.ErrNotFound
+	}
+	if sellerID == customerID {
+		return nil, nil, domain.ErrOwnShopChat
+	}
+	productID, err := u.productFor(ctx, req.ProductID, sellerID)
+	if err != nil {
+		return nil, nil, err
+	}
+	seller, err := u.users.FindByID(ctx, sellerID)
+	if err != nil {
+		return nil, nil, err
+	}
+	if seller == nil || seller.Banned || seller.SellerStatus != "approved" {
+		return nil, nil, domain.ErrNotFound
+	}
+	customer, err := u.users.FindByID(ctx, customerID)
+	if err != nil {
+		return nil, nil, err
+	}
+	if customer == nil {
+		return nil, nil, domain.ErrNotFound
+	}
+	shopName := strings.TrimSpace(seller.ShopName)
+	if shopName == "" {
+		shopName = strings.TrimSpace(seller.Name + " " + seller.Lastname)
+	}
+	conversation, err := u.chats.OpenConversation(ctx, &model.Conversation{
+		CustomerID: customerID, CustomerName: strings.TrimSpace(customer.Name + " " + customer.Lastname),
+		SellerID: sellerID, ShopName: shopName,
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	message, err := u.post(ctx, conversation, customerID, model.ChatSideCustomer, body, productID)
+	if err != nil {
+		return nil, nil, err
+	}
+	return conversation, message, nil
+}
+
+// Send posts a message to a conversation the user takes part in. Another
+// user's conversation is reported as not found.
+func (u *ChatUsecase) Send(
+	ctx context.Context,
+	userID, conversationID model.ID,
+	req model.ChatMessageRequest,
+) (*model.ChatMessage, error) {
+	body, err := chatBody(req.Body)
+	if err != nil {
+		return nil, err
+	}
+	conversation, side, err := u.participant(ctx, userID, conversationID)
+	if err != nil {
+		return nil, err
+	}
+	productID, err := u.productFor(ctx, req.ProductID, conversation.SellerID)
+	if err != nil {
+		return nil, err
+	}
+	return u.post(ctx, conversation, userID, side, body, productID)
+}
+
+// Messages returns a page of the conversation's messages, oldest first, and
+// marks the conversation read for the user.
+func (u *ChatUsecase) Messages(
+	ctx context.Context,
+	userID, conversationID model.ID,
+	before *model.ID,
+	limit int,
+) (*model.ChatMessagePage, error) {
+	_, side, err := u.participant(ctx, userID, conversationID)
+	if err != nil {
+		return nil, err
+	}
+	if limit < 1 || limit > 100 {
+		limit = 50
+	}
+	messages, hasBefore, err := u.chats.PageMessages(ctx, conversationID, before, limit)
+	if err != nil {
+		return nil, err
+	}
+	if before == nil {
+		if err := u.chats.MarkRead(ctx, conversationID, side); err != nil {
+			return nil, err
+		}
+	}
+	return &model.ChatMessagePage{Items: messages, HasBefore: hasBefore}, nil
+}
+
+// Conversations lists the user's conversations as a customer, or as a shop
+// when side is seller.
+func (u *ChatUsecase) Conversations(
+	ctx context.Context,
+	userID model.ID,
+	side string,
+	page model.PageRequest,
+) (*model.ConversationPage, error) {
+	items, meta, err := u.chats.PageConversations(ctx, side, userID, page)
+	if err != nil {
+		return nil, err
+	}
+	return &model.ConversationPage{Items: items, Meta: meta}, nil
+}
+
+// Unread counts unread messages for a customer or a shop.
+func (u *ChatUsecase) Unread(ctx context.Context, userID model.ID, side string) (int, error) {
+	return u.chats.UnreadTotal(ctx, side, userID)
+}
+
+func (u *ChatUsecase) participant(
+	ctx context.Context,
+	userID, conversationID model.ID,
+) (*model.Conversation, string, error) {
+	conversation, err := u.chats.FindConversation(ctx, conversationID)
+	if err != nil {
+		return nil, "", err
+	}
+	switch {
+	case conversation == nil:
+		return nil, "", domain.ErrNotFound
+	case conversation.CustomerID == userID:
+		return conversation, model.ChatSideCustomer, nil
+	case conversation.SellerID == userID:
+		return conversation, model.ChatSideSeller, nil
+	default:
+		return nil, "", domain.ErrNotFound
+	}
+}
+
+// productFor checks an optional product reference: it must be one of the
+// shop's products.
+func (u *ChatUsecase) productFor(ctx context.Context, raw string, sellerID model.ID) (*model.ID, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return nil, nil
+	}
+	id, err := model.IDFromHex(raw)
+	if err != nil {
+		return nil, domain.ErrNotFound
+	}
+	product, err := u.products.FindByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if product == nil || product.SellerID != sellerID {
+		return nil, domain.ErrNotFound
+	}
+	return &id, nil
+}
+
+func (u *ChatUsecase) post(
+	ctx context.Context,
+	conversation *model.Conversation,
+	senderID model.ID,
+	side, body string,
+	productID *model.ID,
+) (*model.ChatMessage, error) {
+	message := &model.ChatMessage{
+		ConversationID: conversation.ID, SenderID: senderID, SenderSide: side,
+		Body: body, ProductID: productID, CreatedAt: u.now(),
+	}
+	var unread int
+	err := u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
+		var err error
+		unread, err = u.chats.AddMessage(txCtx, message, chatPreview(body))
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	if unread == 1 {
+		u.notifyRecipient(ctx, conversation, side, body)
+	}
+	return message, nil
+}
+
+// notifyRecipient is best effort: the message is stored either way.
+func (u *ChatUsecase) notifyRecipient(ctx context.Context, conversation *model.Conversation, senderSide, body string) {
+	// "side" tells the app which inbox opens the conversation for the
+	// recipient: their shop inbox or their own chats.
+	recipient, recipientSide, from := conversation.SellerID, model.ChatSideSeller, conversation.CustomerName
+	if senderSide == model.ChatSideSeller {
+		recipient, recipientSide, from = conversation.CustomerID, model.ChatSideCustomer, conversation.ShopName
+	}
+	_ = u.notifications.CreateMany(ctx, []model.AppNotification{{
+		UserID: recipient,
+		Type:   model.NotificationTypeChatMessage,
+		Title:  "New message from " + from,
+		Body:   chatPreview(body),
+		Data: map[string]string{
+			"conversation_id": conversation.ID.Hex(),
+			"side":            recipientSide,
+			// The app words the title in the user's language from this.
+			"from": from,
+		},
+	}})
+}
+
+func chatBody(raw string) (string, error) {
+	body := strings.TrimSpace(raw)
+	if body == "" || utf8.RuneCountInString(body) > model.ChatMessageMaxLength {
+		return "", domain.ErrInvalidChatMessage
+	}
+	return body, nil
+}
+
+func chatPreview(body string) string {
+	if utf8.RuneCountInString(body) <= model.ChatPreviewLength {
+		return body
+	}
+	return string([]rune(body)[:model.ChatPreviewLength-1]) + "…"
+}

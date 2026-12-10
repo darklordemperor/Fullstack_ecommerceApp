@@ -92,6 +92,7 @@ type demoCatalogSeeder struct {
 	questions     *usecase.ProductQuestionUsecase
 	flashSales    *usecase.FlashSaleUsecase
 	reports       *usecase.ContentReportUsecase
+	chats         *usecase.ChatUsecase
 }
 
 // seed builds the demo store once. It does nothing when the demo seller
@@ -196,6 +197,29 @@ func (s demoCatalogSeeder) seed(ctx context.Context) error {
 		model.ProductQuestionRequest{Question: "Can I use them on a plane with the included cable?"})
 	if err != nil {
 		return fmt.Errorf("demo catalog: open question: %w", err)
+	}
+	// A short chat about the headphones; the customer's reply is unread, so
+	// both inboxes show their states.
+	chat, _, err := s.chats.Start(ctx, customer.ID, model.StartConversationRequest{
+		SellerID: seller.ID.Hex(), ProductID: headphones.Hex(),
+		Body: "Hi! Do the headphones come with a carrying case?",
+	})
+	if err != nil {
+		return fmt.Errorf("demo catalog: chat: %w", err)
+	}
+	if _, err := s.chats.Messages(ctx, seller.ID, chat.ID, nil, 50); err != nil {
+		return fmt.Errorf("demo catalog: chat read: %w", err)
+	}
+	for _, reply := range []struct {
+		from model.ID
+		body string
+	}{
+		{seller.ID, "Yes, a hard-shell case and a flight adapter are in the box."},
+		{customer.ID, "Great, thank you! I'll order them today."},
+	} {
+		if _, err := s.chats.Send(ctx, reply.from, chat.ID, model.ChatMessageRequest{Body: reply.body}); err != nil {
+			return fmt.Errorf("demo catalog: chat reply: %w", err)
+		}
 	}
 	// The customer waits for the sold-out serum, so the seller sees demand.
 	if _, err := s.restockAlerts.Subscribe(ctx, customer.ID, products["Vitamin C Brightening Serum"].ID); err != nil {

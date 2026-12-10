@@ -69,6 +69,9 @@ const (
 	CodeInvalidSalesRange = "invalid_sales_range"
 	// CodeReceiptUnavailable refuses a receipt for an unpaid order.
 	CodeReceiptUnavailable = "receipt_unavailable"
+	// Chat refusals.
+	CodeInvalidChatMessage = "invalid_chat_message"
+	CodeOwnShopChat        = "own_shop_chat"
 	// Admin access management refusals.
 	CodeInvalidAdminAccess = "invalid_admin_access"
 	CodeOwnAdminAccess     = "own_admin_access"

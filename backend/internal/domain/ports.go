@@ -36,6 +36,28 @@ type AdminAccessRepository interface {
 	ReplaceRoles(ctx context.Context, id model.ID, from, to []string) (bool, error)
 }
 
+// ChatRepository stores customer-shop conversations and their messages.
+type ChatRepository interface {
+	// OpenConversation returns the conversation between the customer and the
+	// shop, creating it from draft when there is none.
+	OpenConversation(ctx context.Context, draft *model.Conversation) (*model.Conversation, error)
+	FindConversation(ctx context.Context, id model.ID) (*model.Conversation, error)
+	// AddMessage stores the message, makes it the conversation's last one
+	// and counts it unread for the other side, returning that side's unread
+	// count after the message. Callers run it in a transaction.
+	AddMessage(ctx context.Context, message *model.ChatMessage, preview string) (int, error)
+	// MarkRead clears one side's unread count.
+	MarkRead(ctx context.Context, conversationID model.ID, side string) error
+	// PageConversations lists a customer's (side customer) or a shop's (side
+	// seller) conversations, most recent activity first.
+	PageConversations(ctx context.Context, side string, userID model.ID, page model.PageRequest) ([]model.Conversation, model.PageMeta, error)
+	// PageMessages returns up to limit messages before the given message
+	// (newest when nil), oldest first, and whether older ones exist.
+	PageMessages(ctx context.Context, conversationID model.ID, before *model.ID, limit int) ([]model.ChatMessage, bool, error)
+	// UnreadTotal sums one side's unread counts across its conversations.
+	UnreadTotal(ctx context.Context, side string, userID model.ID) (int, error)
+}
+
 // AccountCodeRepository stores emailed one-time codes, one per user and
 // purpose. Guesses are bounded by ClaimAttempt, which counts an attempt
 // atomically before the code is compared, so concurrent guesses cannot

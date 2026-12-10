@@ -144,6 +144,21 @@ func (r *AccountErasureRepository) EraseAccount(
 	}); err != nil {
 		return fmt.Errorf("anonymize product questions: %w", err)
 	}
+	// Chats are private correspondence, so they go entirely, the shop's
+	// side included.
+	conversationIDs, err := distinctIDs(ctx, r.db.Collection("conversations"), "_id", byCustomer)
+	if err != nil {
+		return err
+	}
+	if len(conversationIDs) > 0 {
+		if _, err := r.db.Collection("chat_messages").DeleteMany(ctx,
+			bson.M{"conversation_id": bson.M{"$in": conversationIDs}}); err != nil {
+			return fmt.Errorf("delete chat messages: %w", err)
+		}
+		if _, err := r.db.Collection("conversations").DeleteMany(ctx, byCustomer); err != nil {
+			return fmt.Errorf("delete conversations: %w", err)
+		}
+	}
 	return nil
 }
 

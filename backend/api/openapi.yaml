@@ -1330,6 +1330,41 @@ paths:
         "200": { description: OK }
         "403": { $ref: "#/components/responses/Error" }
 
+  /seller/conversations:
+    get:
+      tags: [chat]
+      summary: The shop's chats with customers, most recent activity first
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
+      responses:
+        "200":
+          description: Paged conversations (read and reply through /conversations/{id}/messages)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/Conversation" } }
+                      meta: { $ref: "#/components/schemas/PageMeta" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /seller/conversations/unread:
+    get:
+      tags: [chat]
+      summary: Unread customer messages across the shop's chats
+      responses:
+        "200":
+          description: Count
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ChatUnread" } }
+        "403": { $ref: "#/components/responses/Error" }
+
   /seller/questions:
     get:
       operationId: listSellerQuestions
@@ -2014,6 +2049,128 @@ paths:
                   - properties: { data: { $ref: "#/components/schemas/CouponStackQuote" } }
         "400": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/UserActionRateLimited" }
+
+  /conversations:
+    get:
+      tags: [chat]
+      summary: The customer's chats with shops, most recent activity first
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
+      responses:
+        "200":
+          description: Paged conversations; `data` is the array and `meta` sits beside it
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/Conversation" } }
+                      meta: { $ref: "#/components/schemas/PageMeta" }
+        "401": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [chat]
+      summary: Write to a shop, opening the conversation if needed
+      description: |
+        There is one conversation per customer and shop; writing again reuses
+        it. `product_id`, when sent, must be one of the shop's products and is
+        kept on the message. The shop gets a `chat_message` notification when
+        its unread count goes from zero (pushed under the `questions`
+        preference). Limited per user like other abuse-prone actions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [seller_id, body]
+              properties:
+                seller_id: { type: string }
+                product_id: { type: string }
+                body: { type: string, minLength: 1, maxLength: 1000 }
+      responses:
+        "201":
+          description: The conversation and the message
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          conversation: { $ref: "#/components/schemas/Conversation" }
+                          message: { $ref: "#/components/schemas/ChatMessage" }
+        "400": { description: "`invalid_chat_message`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "403": { description: "`own_shop_chat`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "404": { description: Unknown, unapproved or banned shop, or a product not in that shop, content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "429": { $ref: "#/components/responses/UserActionRateLimited" }
+
+  /conversations/unread:
+    get:
+      tags: [chat]
+      summary: Unread messages across the customer's chats
+      responses:
+        "200":
+          description: Count
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ChatUnread" } }
+
+  /conversations/{id}/messages:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [chat]
+      summary: A page of messages, oldest first
+      description: |
+        Without `before`, returns the newest page and marks the conversation
+        read for the caller's side. `before` (a message id) pages back;
+        `has_before` says whether older messages exist. Only the customer and
+        the shop can read; anyone else gets 404.
+      parameters:
+        - { name: before, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 50, minimum: 1, maximum: 100 } }
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ChatMessagePage" } }
+        "404": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [chat]
+      summary: Write in a conversation (customer or shop)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { type: string, minLength: 1, maxLength: 1000 }
+                product_id: { type: string }
+      responses:
+        "201":
+          description: The stored message
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ChatMessage" } }
+        "400": { description: "`invalid_chat_message`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "404": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/UserActionRateLimited" }
 
   /notifications:
@@ -3293,6 +3450,40 @@ components:
           minLength: 12
           maxLength: 72
           description: Must include a lowercase letter, uppercase letter, and digit. Never logged or returned.
+    Conversation:
+      type: object
+      properties:
+        id: { type: string }
+        customer_id: { type: string }
+        customer_name: { type: string }
+        seller_id: { type: string }
+        shop_name: { type: string }
+        last_message: { type: string, description: The last message, cut to 120 characters }
+        last_sender_side: { type: string, enum: [customer, seller] }
+        last_message_at: { type: string, format: date-time }
+        customer_unread: { type: integer }
+        seller_unread: { type: integer }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    ChatMessage:
+      type: object
+      properties:
+        id: { type: string }
+        conversation_id: { type: string }
+        sender_id: { type: string }
+        sender_side: { type: string, enum: [customer, seller] }
+        body: { type: string }
+        product_id: { type: string, description: A product of the shop the message is about }
+        created_at: { type: string, format: date-time }
+    ChatMessagePage:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ChatMessage" } }
+        has_before: { type: boolean }
+    ChatUnread:
+      type: object
+      properties:
+        unread: { type: integer }
     AdminOutboxEvent:
       type: object
       properties:

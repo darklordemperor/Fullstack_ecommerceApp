@@ -92,6 +92,16 @@ func TestDemoCatalogSeedBuildsTheStoreOnce(t *testing.T) {
 		t.Fatalf("seeded restock demand = %+v", demand)
 	}
 
+	// One chat: read by the shop up to its reply, the customer's thanks unread.
+	shopChats := server.request(t, http.MethodGet, "/api/v1/seller/conversations", seller.Token, "", nil)
+	requireSuccess(t, shopChats, http.StatusOK)
+	var chats []model.Conversation
+	decodeJSON(t, shopChats.Data, &chats)
+	if len(chats) != 1 || chats[0].SellerUnread != 1 || chats[0].CustomerUnread != 1 ||
+		chats[0].LastSenderSide != model.ChatSideCustomer {
+		t.Fatalf("seeded chats = %+v", chats)
+	}
+
 	questionsResponse := server.request(t, http.MethodGet,
 		"/api/v1/products/"+byName["Wireless Noise-Cancelling Headphones"].ID.Hex()+"/questions", "", "", nil)
 	requireSuccess(t, questionsResponse, http.StatusOK)

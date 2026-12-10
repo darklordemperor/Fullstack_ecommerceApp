@@ -263,6 +263,31 @@ type productQuestionDocument struct {
 	UpdatedAt    time.Time  `bson:"updated_at"`
 }
 
+type conversationDocument struct {
+	ID             model.ID  `bson:"_id,omitempty"`
+	CustomerID     model.ID  `bson:"customer_id"`
+	CustomerName   string    `bson:"customer_name"`
+	SellerID       model.ID  `bson:"seller_id"`
+	ShopName       string    `bson:"shop_name"`
+	LastMessage    string    `bson:"last_message"`
+	LastSenderSide string    `bson:"last_sender_side,omitempty"`
+	LastMessageAt  time.Time `bson:"last_message_at"`
+	CustomerUnread int       `bson:"customer_unread"`
+	SellerUnread   int       `bson:"seller_unread"`
+	CreatedAt      time.Time `bson:"created_at"`
+	UpdatedAt      time.Time `bson:"updated_at"`
+}
+
+type chatMessageDocument struct {
+	ID             model.ID  `bson:"_id,omitempty"`
+	ConversationID model.ID  `bson:"conversation_id"`
+	SenderID       model.ID  `bson:"sender_id"`
+	SenderSide     string    `bson:"sender_side"`
+	Body           string    `bson:"body"`
+	ProductID      *model.ID `bson:"product_id,omitempty"`
+	CreatedAt      time.Time `bson:"created_at"`
+}
+
 type contentReportDocument struct {
 	ID         model.ID   `bson:"_id,omitempty"`
 	TargetType string     `bson:"target_type"`
@@ -626,6 +651,8 @@ func registerDocumentCodecs(registry *bson.Registry) {
 	registerDocumentCodec(registry, func(value model.WishlistEntry) wishlistEntryDocument { return wishlistEntryDocument(value) }, func(value wishlistEntryDocument) model.WishlistEntry { return model.WishlistEntry(value) })
 	registerDocumentCodec(registry, func(value model.ContentReport) contentReportDocument { return contentReportDocument(value) }, func(value contentReportDocument) model.ContentReport { return model.ContentReport(value) })
 	registerDocumentCodec(registry, func(value model.ProductQuestion) productQuestionDocument { return productQuestionDocument(value) }, func(value productQuestionDocument) model.ProductQuestion { return model.ProductQuestion(value) })
+	registerDocumentCodec(registry, func(value model.Conversation) conversationDocument { return conversationDocument(value) }, func(value conversationDocument) model.Conversation { return model.Conversation(value) })
+	registerDocumentCodec(registry, func(value model.ChatMessage) chatMessageDocument { return chatMessageDocument(value) }, func(value chatMessageDocument) model.ChatMessage { return model.ChatMessage(value) })
 	registerDocumentCodec(registry, func(value model.FlashSale) flashSaleDocument { return flashSaleDocument(value) }, func(value flashSaleDocument) model.FlashSale { return model.FlashSale(value) })
 	registerDocumentCodec(registry, func(value model.FlashSaleClaim) flashSaleClaimDocument {
 		return flashSaleClaimDocument(value)

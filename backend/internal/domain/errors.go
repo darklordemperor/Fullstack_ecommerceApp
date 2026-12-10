@@ -92,6 +92,10 @@ var (
 	// Receipts
 	ErrReceiptUnavailable = errors.New("a receipt is available once the order is paid")
 
+	// Chat
+	ErrInvalidChatMessage = errors.New("messages are 1-1000 characters")
+	ErrOwnShopChat        = errors.New("you cannot start a chat with your own shop")
+
 	// Admin access management
 	ErrInvalidAdminAccess = errors.New("admin access changes need access admin, admin_manager or none, a reason of 10-500 characters and your current password")
 	ErrOwnAdminAccess     = errors.New("another admin manager must change your own admin access")

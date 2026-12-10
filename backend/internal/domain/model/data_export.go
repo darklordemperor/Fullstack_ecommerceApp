@@ -7,8 +7,9 @@ import "time"
 // 3 added product_questions, 4 added push_devices and push_preferences,
 // 5 added payout_account (sellers only; null for everyone else),
 // 6 added photos to each review, 7 added wishlist_deals to push_preferences,
-// 8 added content_reports (reviews and questions the user reported).
-const DataExportFormatVersion = 8
+// 8 added content_reports (reviews and questions the user reported),
+// 9 added conversations and chat_messages (the user's chats with shops).
+const DataExportFormatVersion = 9
 
 // PersonalDataExport is everything the marketplace stores about a user that
 // the user can take with them (GET /users/me/export). Lists are never null.
@@ -28,6 +29,10 @@ type PersonalDataExport struct {
 	RestockAlerts    []RestockAlert        `json:"restock_alerts"`
 	ProductQuestions []ProductQuestion     `json:"product_questions"`
 	ContentReports   []ContentReport       `json:"content_reports"`
+	// Conversations are the user's chats with shops as a customer, with
+	// every message in them.
+	Conversations []Conversation `json:"conversations"`
+	ChatMessages  []ChatMessage  `json:"chat_messages"`
 	// PushDevices lists registered devices by platform and date; the device
 	// tokens themselves are never exported.
 	PushDevices     []PushToken             `json:"push_devices"`
@@ -45,6 +50,8 @@ type PersonalActivity struct {
 	RestockAlerts    []RestockAlert
 	ProductQuestions []ProductQuestion
 	ContentReports   []ContentReport
+	Conversations    []Conversation
+	ChatMessages     []ChatMessage
 	PushDevices      []PushToken
 	PushPreferences  NotificationPreferences
 	PayoutAccount    *PayoutAccount

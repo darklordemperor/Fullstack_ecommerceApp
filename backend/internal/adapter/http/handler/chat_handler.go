@@ -1,0 +1,114 @@
+package handler
+
+import (
+	"net/http"
+	"strings"
+
+	"ecommerce/backend/internal/adapter/http/httpx"
+	"ecommerce/backend/internal/application/usecase"
+	"ecommerce/backend/internal/domain/model"
+	"github.com/gin-gonic/gin"
+)
+
+// ChatHandler serves customer-shop conversations. Customers use /conversations;
+// shops list theirs at /seller/conversations and share the message routes,
+// which check that the caller takes part.
+type ChatHandler struct {
+	chats *usecase.ChatUsecase
+}
+
+func NewChatHandler(chats *usecase.ChatUsecase) *ChatHandler {
+	return &ChatHandler{chats: chats}
+}
+
+func (h *ChatHandler) Start(c *gin.Context) {
+	var req model.StartConversationRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
+		return
+	}
+	conversation, message, err := h.chats.Start(c.Request.Context(), c.MustGet("user_id").(model.ID), req)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusCreated, gin.H{
+		"data":    gin.H{"conversation": conversation, "message": message},
+		"message": "message sent",
+	})
+}
+
+func (h *ChatHandler) CustomerConversations(c *gin.Context) {
+	h.list(c, model.ChatSideCustomer)
+}
+
+func (h *ChatHandler) SellerConversations(c *gin.Context) {
+	h.list(c, model.ChatSideSeller)
+}
+
+func (h *ChatHandler) list(c *gin.Context, side string) {
+	page, err := h.chats.Conversations(c.Request.Context(), c.MustGet("user_id").(model.ID), side, listPage(c))
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": page.Items, "meta": page.Meta, "message": "conversations loaded"})
+}
+
+func (h *ChatHandler) CustomerUnread(c *gin.Context) {
+	h.unread(c, model.ChatSideCustomer)
+}
+
+func (h *ChatHandler) SellerUnread(c *gin.Context) {
+	h.unread(c, model.ChatSideSeller)
+}
+
+func (h *ChatHandler) unread(c *gin.Context, side string) {
+	count, err := h.chats.Unread(c.Request.Context(), c.MustGet("user_id").(model.ID), side)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": gin.H{"unread": count}, "message": "unread messages counted"})
+}
+
+func (h *ChatHandler) Messages(c *gin.Context) {
+	conversationID, ok := pathObjectID(c, "id")
+	if !ok {
+		return
+	}
+	var before *model.ID
+	if raw := strings.TrimSpace(c.Query("before")); raw != "" {
+		id, err := model.IDFromHex(raw)
+		if err != nil {
+			httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid before message id")
+			return
+		}
+		before = &id
+	}
+	page, err := h.chats.Messages(c.Request.Context(), c.MustGet("user_id").(model.ID),
+		conversationID, before, queryInt(c, "limit", 50))
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": page, "message": "messages loaded"})
+}
+
+func (h *ChatHandler) Send(c *gin.Context) {
+	conversationID, ok := pathObjectID(c, "id")
+	if !ok {
+		return
+	}
+	var req model.ChatMessageRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
+		return
+	}
+	message, err := h.chats.Send(c.Request.Context(), c.MustGet("user_id").(model.ID), conversationID, req)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusCreated, gin.H{"data": message, "message": "message sent"})
+}
