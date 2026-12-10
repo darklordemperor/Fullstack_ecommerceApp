@@ -179,6 +179,25 @@ func (h *AdminHandler) CreateAdminAccount(c *gin.Context) {
 	})
 }
 
+func (h *AdminHandler) ChangeAdminAccess(c *gin.Context) {
+	id, err := model.IDFromHex(c.Param("id"))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid user id")
+		return
+	}
+	var req model.AdminAccessRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
+		return
+	}
+	change, err := h.admin.ChangeAdminAccessAs(c.Request.Context(), adminActor(c), id, req)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": change, "message": "admin access updated"})
+}
+
 func (h *AdminHandler) ApproveSeller(c *gin.Context) {
 	id, err := model.IDFromHex(c.Param("id"))
 	if err != nil {

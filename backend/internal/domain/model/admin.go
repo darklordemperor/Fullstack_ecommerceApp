@@ -128,6 +128,31 @@ type CreateAdminAccountRequest struct {
 	Password string `json:"password"`
 }
 
+// Admin access levels an admin manager can give another admin. None removes
+// admin access and leaves an ordinary customer account.
+const (
+	AdminAccessAdmin   = "admin"
+	AdminAccessManager = "admin_manager"
+	AdminAccessNone    = "none"
+)
+
+// AdminAccessRequest changes another admin's access. The manager confirms it
+// with their own current password and records a reason in the audit log.
+type AdminAccessRequest struct {
+	Access          string `json:"access"`
+	Reason          string `json:"reason"`
+	CurrentPassword string `json:"current_password"`
+}
+
+// AdminAccessChange is the outcome of an access change.
+type AdminAccessChange struct {
+	UserID         ID       `json:"user_id"`
+	Access         string   `json:"access"`
+	Role           []string `json:"role"`
+	SessionsEnded  bool     `json:"sessions_ended"`
+	PreviousAccess string   `json:"previous_access"`
+}
+
 type AdminActor struct {
 	ID        ID
 	RequestID string

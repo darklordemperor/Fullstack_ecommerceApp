@@ -34,6 +34,8 @@ type AdminUsecase struct {
 	payouts      *SellerPayoutUsecase
 	moderation   ContentModeration
 	tx           domain.TransactionManager
+	access       domain.AdminAccessRepository
+	sessions     domain.RefreshTokenRepository
 }
 
 func (u *AdminUsecase) WithReservationMonitoring(

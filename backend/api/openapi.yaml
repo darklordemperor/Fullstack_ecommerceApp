@@ -2572,6 +2572,54 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
 
+  /admin/admin-accounts/{id}/access:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: adminChangeAccess
+      tags: [admin]
+      summary: Change another admin's access
+      description: |
+        Requires the admin_manager role and the manager's current password.
+        `admin` leaves plain admin access, `admin_manager` adds account
+        management, and `none` removes admin access: the account keeps its
+        other roles (or becomes a customer), all its refresh tokens are
+        deleted, and admin routes refuse its remaining access token at once.
+        A manager cannot change their own access, so at least one manager
+        always remains. Changes are audited as `admin_access.changed` with the
+        reason; an unchanged access is a no-op. Password guesses count toward
+        the per-account sign-in limit.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminAccessRequest" }
+      responses:
+        "200":
+          description: Access after the change
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/AdminAccessChange" } }
+        "400":
+          description: >-
+            `invalid_admin_access` (unknown access, reason not 10-500
+            characters, or no password) or `validation_error` (wrong current
+            password).
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+        "403":
+          description: Not an admin manager (`forbidden`) or the manager's own account (`own_admin_access`).
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409":
+          description: >-
+            The account is not an admin (`not_an_admin`), or its access changed
+            at the same time (`admin_access_changed`).
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+        "429": { $ref: "#/components/responses/AccountRateLimited" }
+
   /admin/flash-sales:
     get:
       operationId: adminListFlashSales
@@ -3171,6 +3219,22 @@ components:
           minLength: 12
           maxLength: 72
           description: Must include a lowercase letter, uppercase letter, and digit. Never logged or returned.
+    AdminAccessRequest:
+      type: object
+      required: [access, reason, current_password]
+      properties:
+        access: { type: string, enum: [admin, admin_manager, none] }
+        reason: { type: string, minLength: 10, maxLength: 500, description: Recorded in the audit log }
+        current_password: { type: string, format: password, description: The manager's own password. Never logged or returned. }
+    AdminAccessChange:
+      type: object
+      required: [user_id, access, previous_access, role, sessions_ended]
+      properties:
+        user_id: { type: string }
+        access: { type: string, enum: [admin, admin_manager, none] }
+        previous_access: { type: string, enum: [admin, admin_manager, none] }
+        role: { type: array, items: { type: string } }
+        sessions_ended: { type: boolean }
 
     Product:
       type: object

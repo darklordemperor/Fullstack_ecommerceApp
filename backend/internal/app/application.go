@@ -262,6 +262,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		WithQuestions(productQuestionRepo).
 		WithFlashSales(flashSaleRepo).
 		WithPayouts(payoutUsecase).
+		WithAdminAccess(userRepo, refreshTokenRepo).
 		WithContentModeration(usecase.ContentModeration{
 			Reports:       contentReportRepo,
 			Reviews:       engagementRepo,
@@ -751,6 +752,14 @@ func registerRoutes(
 		"/admin-accounts",
 		middleware.RequireRole("admin_manager", userRepo),
 		h.admin.CreateAdminAccount,
+	)
+	// The manager re-enters their password, so password guesses share the
+	// per-account limit of the sign-in endpoints.
+	admin.PUT(
+		"/admin-accounts/:id/access",
+		middleware.RequireRole("admin_manager", userRepo),
+		perAccount,
+		h.admin.ChangeAdminAccess,
 	)
 	admin.PUT("/seller-applications/:id/approve", h.admin.ApproveSeller)
 	admin.PUT("/users/:id/ban", h.admin.SetUserBanned)

@@ -69,6 +69,11 @@ const (
 	CodeInvalidSalesRange = "invalid_sales_range"
 	// CodeReceiptUnavailable refuses a receipt for an unpaid order.
 	CodeReceiptUnavailable = "receipt_unavailable"
+	// Admin access management refusals.
+	CodeInvalidAdminAccess = "invalid_admin_access"
+	CodeOwnAdminAccess     = "own_admin_access"
+	CodeNotAnAdmin         = "not_an_admin"
+	CodeAdminAccessChanged = "admin_access_changed"
 )
 
 // Error writes a consistent single-message error response.

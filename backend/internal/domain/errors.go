@@ -92,6 +92,12 @@ var (
 	// Receipts
 	ErrReceiptUnavailable = errors.New("a receipt is available once the order is paid")
 
+	// Admin access management
+	ErrInvalidAdminAccess = errors.New("admin access changes need access admin, admin_manager or none, a reason of 10-500 characters and your current password")
+	ErrOwnAdminAccess     = errors.New("another admin manager must change your own admin access")
+	ErrNotAnAdmin         = errors.New("this account is not an admin; create admin accounts instead")
+	ErrAdminAccessChanged = errors.New("this admin's access changed at the same time; reload and try again")
+
 	// Cart / checkout
 	ErrCartEmpty               = errors.New("cart is empty")
 	ErrCartItemNotFound        = errors.New("cart item not found")

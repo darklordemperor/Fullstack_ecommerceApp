@@ -28,6 +28,14 @@ type UserRepository interface {
 	MarkEmailVerified(ctx context.Context, id model.ID, verifiedAt time.Time) error
 }
 
+// AdminAccessRepository changes a user's roles for admin access management.
+type AdminAccessRepository interface {
+	// ReplaceRoles sets the user's roles to `to` only while they are still
+	// exactly `from`, so two managers changing the same admin cannot both
+	// apply a decision based on what they read. False means they changed.
+	ReplaceRoles(ctx context.Context, id model.ID, from, to []string) (bool, error)
+}
+
 // AccountCodeRepository stores emailed one-time codes, one per user and
 // purpose. Guesses are bounded by ClaimAttempt, which counts an attempt
 // atomically before the code is compared, so concurrent guesses cannot

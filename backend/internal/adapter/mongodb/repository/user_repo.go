@@ -165,6 +165,21 @@ func (r *UserRepository) MarkEmailVerified(ctx context.Context, id model.ID, ver
 	return nil
 }
 
+func (r *UserRepository) ReplaceRoles(ctx context.Context, id model.ID, from, to []string) (bool, error) {
+	if from == nil {
+		from = []string{}
+	}
+	result, err := r.collection.UpdateOne(
+		ctx,
+		bson.M{"_id": id, "role": from},
+		bson.M{"$set": bson.M{"role": to, "updated_at": time.Now().UTC()}},
+	)
+	if err != nil {
+		return false, err
+	}
+	return result.MatchedCount == 1, nil
+}
+
 func (r *UserRepository) SaveAddresses(
 	ctx context.Context,
 	userID model.ID,
