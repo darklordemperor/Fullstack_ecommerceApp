@@ -15,7 +15,7 @@ import type {
 import { reportReasonLabel, topReason } from '../domain/content-reports';
 
 /**
- * The queue of reported reviews and questions. Reported content stays
+ * The queue of reported reviews, questions and chat messages. Reported content stays
  * public until an admin removes it; dismissing keeps it. Removals are
  * audited and the author is told the chosen reason.
  */
@@ -83,10 +83,14 @@ export class AdminReportsStore {
     );
   }
 
-  /** Removes the review or question after confirmation. */
+  /** Removes the review, question or chat message after confirmation. */
   remove(row: ReportedContentModel): void {
     const reason = this.reasonFor(row);
-    const what = row.target_type === 'review' ? 'review' : 'question and its answer';
+    const what = {
+      review: 'review',
+      question: 'question and its answer',
+      chat_message: 'chat message',
+    }[row.target_type];
     if (
       !window.confirm(
         `Remove this ${what}? The author is told it broke the rules (${reportReasonLabel(reason)}).`,
@@ -94,11 +98,12 @@ export class AdminReportsStore {
     ) {
       return;
     }
-    const request =
-      row.target_type === 'review'
-        ? this.api.deleteReview(row.target_id, reason)
-        : this.api.deleteQuestion(row.target_id, reason);
-    this.run(row, request, `The ${row.target_type} was removed and its author notified.`);
+    const request = {
+      review: () => this.api.deleteReview(row.target_id, reason),
+      question: () => this.api.deleteQuestion(row.target_id, reason),
+      chat_message: () => this.api.deleteChatMessage(row.target_id, reason),
+    }[row.target_type]();
+    this.run(row, request, `The ${what} was removed and its author notified.`);
   }
 
   /** Removes one photo from a review after confirmation. */

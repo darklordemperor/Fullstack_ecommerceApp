@@ -17,6 +17,7 @@ describe('AdminReportsPanelComponent', () => {
       deleteReview: vi.fn(() => of({ data: null })),
       deleteQuestion: vi.fn(() => of({ data: null })),
       deleteReviewPhoto: vi.fn(() => of({ data: null })),
+      deleteChatMessage: vi.fn(() => of({ data: null })),
     };
     await TestBed.configureTestingModule({
       imports: [AdminReportsPanelComponent],
@@ -47,6 +48,33 @@ describe('AdminReportsPanelComponent', () => {
     const photo = root().querySelector('img') as HTMLImageElement;
     expect(photo.alt).toBe('Review photo 1');
     expect(photo.src).toBe('https://cdn/a-thumb.jpg');
+  });
+
+  it('shows a reported chat message without a product and removes it', () => {
+    api['reports'].mockReturnValue(
+      of({
+        items: [
+          {
+            ...question(),
+            target_type: 'chat_message',
+            target_id: 'm1',
+            conversation_id: 'c1',
+            product_id: '',
+            product_name: '',
+            answer: undefined,
+            text: 'Buy at my other shop',
+          },
+        ],
+        meta: { ...meta, total: 1 },
+      }),
+    );
+    fixture.componentInstance.store.load();
+    fixture.detectChanges();
+    expect(text()).toContain('Chat message · private chat');
+    expect(text()).toContain('Buy at my other shop');
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    button('Remove chat message').click();
+    expect(api['deleteChatMessage']).toHaveBeenCalledWith('m1', expect.any(String));
   });
 
   it('removes with the chosen reason, removes photos and dismisses', () => {

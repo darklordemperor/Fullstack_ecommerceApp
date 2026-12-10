@@ -181,7 +181,17 @@ export class AdminApiService {
     });
   }
 
-  /** One page of reported reviews and questions with the given status. */
+  /**
+   * Removes a reported chat message: it stays in the chat as removed, its
+   * reports close and the author is told the reason.
+   */
+  deleteChatMessage(messageId: string, reason: ContentReportReason = 'other'): Observable<unknown> {
+    return this.http.delete(`${this.baseUrl}/admin/chat-messages/${messageId}`, {
+      params: new HttpParams().set('reason', reason),
+    });
+  }
+
+  /** One page of reported reviews, questions and chat messages with the given status. */
   reports(
     page = 1,
     status: ContentReportStatus = 'open',

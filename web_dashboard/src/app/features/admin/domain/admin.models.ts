@@ -429,8 +429,11 @@ export interface AdminSalesReportModel {
   };
 }
 
-/** What users can report. Reporting a question covers its seller answer. */
-export type ContentReportTarget = 'review' | 'question';
+/**
+ * What users can report. Reporting a question covers its seller answer; a
+ * chat message is reported by the other participant of a private chat.
+ */
+export type ContentReportTarget = 'review' | 'question' | 'chat_message';
 
 /** Why something was reported, and why an admin removed it. */
 export type ContentReportReason = 'spam' | 'offensive' | 'off_topic' | 'personal_info' | 'other';
@@ -444,7 +447,7 @@ export interface ReviewPhotoModel {
   readonly thumbnail_url: string;
 }
 
-/** One reported review or question with what reporters said about it. */
+/** One reported review, question or chat message with what reporters said about it. */
 export interface ReportedContentModel {
   readonly target_type: ContentReportTarget;
   readonly target_id: string;
@@ -456,8 +459,10 @@ export interface ReportedContentModel {
   /** Review title and rating. */
   readonly title?: string;
   readonly rating?: number;
-  /** Review body or question. */
+  /** Review body, question or chat message. */
   readonly text: string;
+  /** For chat messages: the conversation (the rest of it is never shown). */
+  readonly conversation_id?: string;
   /** The seller's answer to a question. */
   readonly answer?: string;
   readonly photos: readonly ReviewPhotoModel[];

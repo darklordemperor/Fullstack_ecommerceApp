@@ -1,4 +1,8 @@
-import type { ContentReportReason, ReportedContentModel } from './admin.models';
+import type {
+  ContentReportReason,
+  ContentReportTarget,
+  ReportedContentModel,
+} from './admin.models';
 
 /** Reasons in display order, with their admin wording. */
 export const REPORT_REASONS: readonly {
@@ -11,6 +15,24 @@ export const REPORT_REASONS: readonly {
   { value: 'personal_info', label: 'Personal information' },
   { value: 'other', label: 'Other' },
 ];
+
+/** How the admin UI names a reported item's type, in lower case. */
+export function reportTargetLabel(target: ContentReportTarget): string {
+  switch (target) {
+    case 'review':
+      return 'review';
+    case 'question':
+      return 'question';
+    case 'chat_message':
+      return 'chat message';
+  }
+}
+
+/** The type as a row heading: 'Review', 'Question' or 'Chat message'. */
+export function reportTargetTitle(target: ContentReportTarget): string {
+  const label = reportTargetLabel(target);
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
 
 export function reportReasonLabel(reason: string): string {
   return REPORT_REASONS.find((item) => item.value === reason)?.label ?? reason;

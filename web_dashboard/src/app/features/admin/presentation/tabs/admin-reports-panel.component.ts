@@ -9,10 +9,15 @@ import type {
   ContentReportStatus,
   ContentReportTarget,
 } from '../../domain/admin.models';
-import { REPORT_REASONS, reasonSummary } from '../../domain/content-reports';
+import {
+  REPORT_REASONS,
+  reasonSummary,
+  reportTargetLabel,
+  reportTargetTitle,
+} from '../../domain/content-reports';
 
 /**
- * Reported reviews and questions: what reporters said, the content as it is
+ * Reported reviews, questions and chat messages: what reporters said, the content as it is
  * now, and dismiss, remove or remove-photo actions.
  */
 @Component({
@@ -27,6 +32,8 @@ export class AdminReportsPanelComponent {
   private readonly apiBaseUrl = inject(API_BASE_URL);
   readonly reasons = REPORT_REASONS;
   readonly reasonSummary = reasonSummary;
+  readonly targetLabel = reportTargetLabel;
+  readonly targetTitle = reportTargetTitle;
   readonly statuses: readonly { value: ContentReportStatus; label: string }[] = [
     { value: 'open', label: 'Open' },
     { value: 'dismissed', label: 'Dismissed' },

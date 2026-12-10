@@ -7,8 +7,9 @@
       <p class="text-sm font-black uppercase tracking-[0.16em] text-brand">Moderation</p>
       <h2 id="reports-title" class="mt-2 text-xl font-black text-ink">Reported content</h2>
       <p class="mt-1 max-w-3xl text-sm font-semibold text-muted">
-        Reviews and questions users reported. They stay public until you remove them; the author is
-        told the reason you pick. Every action is audited.
+        Reviews, questions and private chat messages users reported. They stay until you remove
+        them; the author is told the reason you pick. A chat report shows the reported message only.
+        Every action is audited.
       </p>
     </div>
     <div class="flex flex-wrap items-end gap-2">
@@ -31,9 +32,12 @@
           (change)="store.setType(asType(selected($event)))"
           class="h-10 rounded-xl border border-line bg-subtle px-3 text-sm font-semibold text-ink"
         >
-          <option value="" [selected]="store.type() === ''">Reviews and questions</option>
+          <option value="" [selected]="store.type() === ''">All types</option>
           <option value="review" [selected]="store.type() === 'review'">Reviews</option>
           <option value="question" [selected]="store.type() === 'question'">Questions</option>
+          <option value="chat_message" [selected]="store.type() === 'chat_message'">
+            Chat messages
+          </option>
         </select>
       </label>
       <button
@@ -79,8 +83,12 @@
           <div class="flex flex-wrap items-start justify-between gap-4">
             <div class="min-w-0 flex-1">
               <p class="text-xs font-black uppercase tracking-wide text-brand">
-                {{ row.target_type === 'review' ? 'Review' : 'Question' }} ·
-                {{ row.product_name || row.product_id }}
+                {{ targetTitle(row.target_type) }} ·
+                @if (row.target_type === 'chat_message') {
+                  private chat{{ row.product_name ? ' about ' + row.product_name : '' }}
+                } @else {
+                  {{ row.product_name || row.product_id }}
+                }
               </p>
               @if (row.content_missing) {
                 <p class="mt-1 font-semibold italic text-muted">Already removed.</p>
@@ -148,7 +156,7 @@
                   [disabled]="store.busy() === row.target_id"
                   class="h-10 rounded-2xl bg-danger-gradient shadow-danger px-4 text-xs font-black text-white disabled:opacity-60"
                 >
-                  Remove {{ row.target_type }}
+                  Remove {{ targetLabel(row.target_type) }}
                 </button>
               </div>
             } @else if (store.status() === 'open') {

@@ -18,6 +18,7 @@ describe('AdminReportsStore', () => {
       deleteReview: vi.fn(() => of({ data: null })),
       deleteQuestion: vi.fn(() => of({ data: null })),
       deleteReviewPhoto: vi.fn(() => of({ data: null })),
+      deleteChatMessage: vi.fn(() => of({ data: null })),
     };
     TestBed.configureTestingModule({
       providers: [AdminReportsStore, { provide: AdminApiService, useValue: api }],
@@ -71,6 +72,19 @@ describe('AdminReportsStore', () => {
     expect(store.notice()).toContain('dismissed');
     expect(api['reports']).toHaveBeenCalledTimes(4);
     expect(store.busy()).toBe('');
+  });
+
+  it('removes a reported chat message through its own endpoint', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    store.remove({
+      ...reportedReview(),
+      target_type: 'chat_message',
+      target_id: 'm1',
+      conversation_id: 'c1',
+    });
+    expect(api['deleteChatMessage']).toHaveBeenCalledWith('m1', 'personal_info');
+    expect(api['deleteReview']).not.toHaveBeenCalled();
+    expect(store.notice()).toBe('The chat message was removed and its author notified.');
   });
 
   it('shows API errors', () => {
