@@ -2,6 +2,7 @@ import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
+import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +12,9 @@ import 'package:material_ui/material_ui.dart';
 /// Branch order matches `MainShellRoute`: home, wishlist, cart,
 /// notifications, account.
 class MainNavigationShell extends ConsumerWidget {
+  /// Index of the Account branch, whose badge counts unread chat messages.
+  static const accountTabIndex = 4;
+
   const MainNavigationShell({
     super.key,
     required this.currentIndex,
@@ -45,6 +49,7 @@ class MainNavigationShell extends ConsumerWidget {
         },
       ),
     );
+    final unreadChats = ref.watch(chatUnreadTotalProvider);
     final items = [
       MainNavigationItem(
         key: AppWidgetKeys.navHomeTab,
@@ -77,6 +82,7 @@ class MainNavigationShell extends ConsumerWidget {
         icon: Icons.person_outline_rounded,
         selectedIcon: Icons.person_rounded,
         label: l10n.navAccountTab,
+        count: unreadChats,
       ),
     ];
 
@@ -84,6 +90,8 @@ class MainNavigationShell extends ConsumerWidget {
     // float over the next tab's bottom actions, such as the cart's checkout.
     void select(int index) {
       ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
+      // No live connection: opening Account fetches the unread chat count.
+      if (index == accountTabIndex) ref.invalidate(chatUnreadProvider);
       onSelected(index);
     }
 
@@ -138,7 +146,7 @@ class MainNavigationShell extends ConsumerWidget {
 }
 
 /// One destination of [MainNavigationShell]; [count] shows as a badge when
-/// above zero (cart lines, unread notifications).
+/// above zero (cart lines, unread notifications, unread chat messages).
 class MainNavigationItem {
   const MainNavigationItem({
     required this.key,

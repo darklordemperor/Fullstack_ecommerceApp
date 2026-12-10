@@ -144,6 +144,8 @@ abstract final class AppWidgetKeys {
   static const productChatWithShopButton = ValueKey<String>('product-chat-with-shop-button');
   static const chatComposerField = ValueKey<String>('chat-composer-field');
   static const chatSendButton = ValueKey<String>('chat-send-button');
+  static ValueKey<String> conversationTile(String conversationId) =>
+      ValueKey<String>('conversation-tile-$conversationId');
   static const productTextEntryField = ValueKey<String>('product-text-entry-field');
   static const productTextEntrySubmit = ValueKey<String>('product-text-entry-submit');
   static const sellerAnswerQuestionButton = ValueKey<String>('seller-answer-question-button');

@@ -617,3 +617,31 @@ deletion. Font scale was restored to 1.0 and the fixture volumes removed.
 A signed release APK built with a throwaway key (deleted afterwards) passed
 `apksigner verify` (v2 scheme); its `libapp.so` has no debug sections. CI's
 Skia emulator run on Flutter 3.50.2 is not yet verified.
+
+## 2026-12-10: unread chat badges and the shop's side of chat
+
+The Account tab and its Chats and Shop chats rows show unread chat messages
+(`GET /conversations/unread`, `/seller/conversations/unread`), refreshed when
+the Account tab opens and after a chat is read. The Thai journey (font scale
+2.0, `-gpu host`) now signs the fixture seller in at the existing sign-out:
+the Account tab shows the customer's two messages as unread, Shop chats opens
+the conversation, the shop answers with the native keyboard, and the API
+reports the shop's unread count as 0. After the customer signs in again, the
+Account tab and the Chats row show one unread message, the reply opens, and
+both badges clear.
+
+**Found and fixed.**
+
+- The conversation row's date and unread badge sat in a `ListTile` trailing
+  column, capped at 56 px, and overflowed by 14 px at 200% text on the
+  shop's list. The date now sits beside the name and the badge beside the
+  preview (`chat_test.dart` covers Thai at 200% text; it fails on the old
+  layout).
+- The harness's "question shown" and "message sent" waits could pass while
+  the request was still in flight: `find.text` also matches the text still
+  in the input. `ShoppingTest.waitForSent` now waits until the text has left
+  the input (the dialog closed or the composer cleared, which happen only
+  after the server accepted it).
+
+**Result:** English auth and the Thai journey passed end to end (exit 0);
+`dart analyze` clean and 401 Flutter tests plus the journey passed.

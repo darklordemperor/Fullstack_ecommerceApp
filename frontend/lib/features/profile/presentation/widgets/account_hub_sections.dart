@@ -4,6 +4,8 @@ import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
+import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +20,10 @@ class AccountShoppingSection extends ConsumerWidget {
     final approvedSeller = ref.watch(
       authProvider.select((auth) => auth.user?.isApprovedSeller == true),
     );
+    int unread(ChatSide side) => switch (ref.watch(chatUnreadProvider(side)).value) {
+      final value? => value,
+      null => 0,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -39,7 +45,7 @@ class AccountShoppingSection extends ConsumerWidget {
           key: AppWidgetKeys.accountChatsButton,
           leading: const Icon(Icons.chat_bubble_outline_rounded),
           title: Text(l10n.chatsTitle),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: UnreadChevron(count: unread(ChatSide.customer)),
           onTap: () => const ChatsRoute().push<void>(context),
         ),
         ListTile(
@@ -53,7 +59,7 @@ class AccountShoppingSection extends ConsumerWidget {
             key: AppWidgetKeys.accountShopChatsButton,
             leading: const Icon(Icons.forum_outlined),
             title: Text(l10n.shopChatsTitle),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: UnreadChevron(count: unread(ChatSide.seller)),
             onTap: () => const ChatsRoute(seller: true).push<void>(context),
           ),
         if (approvedSeller)
@@ -64,6 +70,25 @@ class AccountShoppingSection extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => const SellerDashboardRoute().push<void>(context),
           ),
+      ],
+    );
+  }
+}
+
+/// A chat row's trailing: the unread message count, when there is one, and
+/// the chevron.
+class UnreadChevron extends StatelessWidget {
+  const UnreadChevron({super.key, required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (count > 0) ...[Badge.count(count: count), const SizedBox(width: 8)],
+        const Icon(Icons.chevron_right),
       ],
     );
   }

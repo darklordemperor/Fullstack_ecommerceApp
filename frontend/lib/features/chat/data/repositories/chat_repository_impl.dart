@@ -55,4 +55,12 @@ class ChatRepositoryImpl implements ChatRepository {
     );
     return ChatMessageModel.fromJson(apiPayload<Map<String, dynamic>>(response));
   }
+
+  @override
+  Future<int> unread(ChatSide side) async {
+    final response = await _dio.get<Object?>(
+      side == ChatSide.seller ? '/seller/conversations/unread' : '/conversations/unread',
+    );
+    return (apiPayload<Map<String, dynamic>>(response)['unread'] as num).toInt();
+  }
 }

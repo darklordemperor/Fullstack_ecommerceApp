@@ -15,4 +15,7 @@ abstract interface class ChatRepository {
   Future<ChatMessagePage> messages(String conversationId, {String? beforeId});
 
   Future<ChatMessageModel> send(String conversationId, String body);
+
+  /// Unread messages across the user's conversations as [side].
+  Future<int> unread(ChatSide side);
 }

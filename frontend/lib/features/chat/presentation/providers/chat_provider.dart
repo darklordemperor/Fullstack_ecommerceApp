@@ -2,9 +2,11 @@ import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list_notifier.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/chat/data/repositories/chat_repository_impl.dart';
 import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
 import 'package:ecommerce_frontend/features/chat/domain/repositories/chat_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'chat_provider.g.dart';
@@ -29,6 +31,31 @@ class Conversations extends _$Conversations with PagedListNotifier<ConversationM
 
   @override
   Object keyOf(ConversationModel item) => item.id;
+}
+
+/// Unread messages in the user's conversations as [side]: the badge on the
+/// Account tab and on its chat rows. There is no live connection, so it is
+/// refreshed when the Account tab opens and after a chat is read.
+@riverpod
+Future<int> chatUnread(Ref ref, ChatSide side) {
+  ref
+    ..watch(sessionEpochProvider)
+    ..watch(chatRepositoryProvider);
+  return ref.read(chatRepositoryProvider).unread(side);
+}
+
+/// Unread chat messages for the Account tab: the customer's chats plus, for
+/// an approved seller, the shop's.
+@riverpod
+int chatUnreadTotal(Ref ref) {
+  int count(ChatSide side) => switch (ref.watch(chatUnreadProvider(side)).value) {
+    final value? => value,
+    null => 0,
+  };
+  final approvedSeller = ref.watch(
+    authProvider.select((auth) => auth.user?.isApprovedSeller == true),
+  );
+  return count(ChatSide.customer) + (approvedSeller ? count(ChatSide.seller) : 0);
 }
 
 /// The messages of one open conversation, oldest first.
@@ -89,6 +116,8 @@ class ChatThread extends _$ChatThread {
       ..watch(sessionEpochProvider)
       ..watch(chatRepositoryProvider);
     final page = await ref.read(chatRepositoryProvider).messages(conversationId);
+    // Reading the newest page marked the conversation read on the server.
+    if (ref.mounted) ref.invalidate(chatUnreadProvider);
     return ChatThreadState(messages: page.items, hasBefore: page.hasBefore);
   }
 
@@ -101,7 +130,10 @@ class ChatThread extends _$ChatThread {
       final page = await ref.read(chatRepositoryProvider).messages(conversationId);
       if (!ref.mounted) return;
       final latest = state.value ?? current;
-      state = AsyncData(latest.copyWith(messages: mergeChatMessages(latest.messages, page.items)));
+      final merged = mergeChatMessages(latest.messages, page.items);
+      state = AsyncData(latest.copyWith(messages: merged));
+      // New replies arrived and were marked read by this poll.
+      if (merged.length > latest.messages.length) ref.invalidate(chatUnreadProvider);
     } catch (_) {
       // A failed poll keeps what is shown; the next one tries again.
     }

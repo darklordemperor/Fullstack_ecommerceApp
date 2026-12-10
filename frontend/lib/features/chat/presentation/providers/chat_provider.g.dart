@@ -159,6 +159,142 @@ abstract class _$Conversations
   }
 }
 
+/// Unread messages in the user's conversations as [side]: the badge on the
+/// Account tab and on its chat rows. There is no live connection, so it is
+/// refreshed when the Account tab opens and after a chat is read.
+
+@ProviderFor(chatUnread)
+final chatUnreadProvider = ChatUnreadFamily._();
+
+/// Unread messages in the user's conversations as [side]: the badge on the
+/// Account tab and on its chat rows. There is no live connection, so it is
+/// refreshed when the Account tab opens and after a chat is read.
+
+final class ChatUnreadProvider
+    extends $FunctionalProvider<AsyncValue<int>, int, FutureOr<int>>
+    with $FutureModifier<int>, $FutureProvider<int> {
+  /// Unread messages in the user's conversations as [side]: the badge on the
+  /// Account tab and on its chat rows. There is no live connection, so it is
+  /// refreshed when the Account tab opens and after a chat is read.
+  ChatUnreadProvider._({
+    required ChatUnreadFamily super.from,
+    required ChatSide super.argument,
+  }) : super(
+         retry: null,
+         name: r'chatUnreadProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$chatUnreadHash();
+
+  @override
+  String toString() {
+    return r'chatUnreadProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<int> create(Ref ref) {
+    final argument = this.argument as ChatSide;
+    return chatUnread(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ChatUnreadProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$chatUnreadHash() => r'fa9c9a690e7cb342430d3a2ce9e05ea92924e308';
+
+/// Unread messages in the user's conversations as [side]: the badge on the
+/// Account tab and on its chat rows. There is no live connection, so it is
+/// refreshed when the Account tab opens and after a chat is read.
+
+final class ChatUnreadFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<int>, ChatSide> {
+  ChatUnreadFamily._()
+    : super(
+        retry: null,
+        name: r'chatUnreadProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Unread messages in the user's conversations as [side]: the badge on the
+  /// Account tab and on its chat rows. There is no live connection, so it is
+  /// refreshed when the Account tab opens and after a chat is read.
+
+  ChatUnreadProvider call(ChatSide side) =>
+      ChatUnreadProvider._(argument: side, from: this);
+
+  @override
+  String toString() => r'chatUnreadProvider';
+}
+
+/// Unread chat messages for the Account tab: the customer's chats plus, for
+/// an approved seller, the shop's.
+
+@ProviderFor(chatUnreadTotal)
+final chatUnreadTotalProvider = ChatUnreadTotalProvider._();
+
+/// Unread chat messages for the Account tab: the customer's chats plus, for
+/// an approved seller, the shop's.
+
+final class ChatUnreadTotalProvider extends $FunctionalProvider<int, int, int>
+    with $Provider<int> {
+  /// Unread chat messages for the Account tab: the customer's chats plus, for
+  /// an approved seller, the shop's.
+  ChatUnreadTotalProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'chatUnreadTotalProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$chatUnreadTotalHash();
+
+  @$internal
+  @override
+  $ProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  int create(Ref ref) {
+    return chatUnreadTotal(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$chatUnreadTotalHash() => r'6ea1eb6d3806d3b6615db8770ca130fd9361c5ac';
+
 @ProviderFor(ChatThread)
 final chatThreadProvider = ChatThreadFamily._();
 
@@ -200,7 +336,7 @@ final class ChatThreadProvider
   }
 }
 
-String _$chatThreadHash() => r'c364f501b28d3eb02d4915cd9607384001521b2a';
+String _$chatThreadHash() => r'920005db135a9f0a487fa8f8d7147a4db4672cca';
 
 final class ChatThreadFamily extends $Family
     with

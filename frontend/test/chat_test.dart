@@ -1,10 +1,14 @@
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/screens/chat_screen.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/screens/conversations_screen.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/screens/notifications_screen.dart';
+import 'package:ecommerce_frontend/features/profile/presentation/widgets/account_hub_sections.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations_en.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations_th.dart';
@@ -13,6 +17,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/chat_fakes.dart';
+import 'helpers/responsive_fixtures.dart';
+
+const _customerOnly = UserModel(
+  id: 'customer-only',
+  name: 'Ada',
+  lastname: 'Customer',
+  age: 30,
+  gender: 'Other',
+  email: 'ada@example.com',
+  role: ['customer'],
+);
+
+class _SignedInAs extends Auth {
+  _SignedInAs(this.user);
+
+  final UserModel user;
+
+  @override
+  AuthState build() => Authenticated(user);
+}
 
 Widget _app(ProviderContainer container, Widget child) => UncontrolledProviderScope(
   container: container,
@@ -105,6 +129,72 @@ void main() {
     expect(state.hasBefore, isFalse);
   });
 
+  test('reading a thread refreshes the unread count', () async {
+    final repository = FakeChatRepository(newest: [chatMessage('m1', side: ChatSide.seller)])
+      ..unreadBySide[ChatSide.customer] = 2;
+    final container = ProviderContainer.test(
+      overrides: [chatRepositoryProvider.overrideWithValue(repository)],
+    );
+    final unread = chatUnreadProvider(ChatSide.customer);
+    container.listen(unread, (_, _) {});
+    expect(await container.read(unread.future), 2);
+
+    // Reading the newest page marks the conversation read on the server.
+    container.listen(chatThreadProvider('c1'), (_, _) {});
+    await container.read(chatThreadProvider('c1').future);
+    expect(await container.read(unread.future), 0);
+    expect(repository.unreadCalls, 2);
+  });
+
+  test('the Account total adds shop chats only for approved sellers', () async {
+    final repository = FakeChatRepository()
+      ..unreadBySide[ChatSide.customer] = 2
+      ..unreadBySide[ChatSide.seller] = 3;
+    Future<int> totalFor(UserModel user) async {
+      final container = ProviderContainer.test(
+        overrides: [
+          chatRepositoryProvider.overrideWithValue(repository),
+          authProvider.overrideWith(() => _SignedInAs(user)),
+        ],
+      );
+      container.listen(chatUnreadTotalProvider, (_, _) {});
+      await container.read(chatUnreadProvider(ChatSide.customer).future);
+      await container.read(chatUnreadProvider(ChatSide.seller).future);
+      return container.read(chatUnreadTotalProvider);
+    }
+
+    expect(await totalFor(responsiveUser), 5);
+    expect(await totalFor(_customerOnly), 2);
+  });
+
+  testWidgets('the Account chat rows show their unread counts', (tester) async {
+    final repository = FakeChatRepository()
+      ..unreadBySide[ChatSide.customer] = 2
+      ..unreadBySide[ChatSide.seller] = 7;
+    final container = ProviderContainer.test(
+      overrides: [
+        chatRepositoryProvider.overrideWithValue(repository),
+        authProvider.overrideWith(() => _SignedInAs(responsiveUser)),
+      ],
+    );
+    await tester.pumpWidget(
+      _app(container, const Scaffold(body: SingleChildScrollView(child: AccountShoppingSection()))),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(of: find.byKey(AppWidgetKeys.accountChatsButton), matching: find.text('2')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(AppWidgetKeys.accountShopChatsButton),
+        matching: find.text('7'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   test('a failed send keeps the text unsent and reports the error once', () async {
     final repository = FakeChatRepository(newest: [chatMessage('m1')])
       ..failWith = Exception('offline');
@@ -156,6 +246,37 @@ void main() {
     expect(find.text('3'), findsOneWidget);
     // ListTile merges its children's semantics into one label.
     expect(find.bySemanticsLabel(RegExp('3 unread messages')), findsOneWidget);
+  });
+
+  testWidgets('conversation rows fit at 200% text in Thai on a phone', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = FakeChatRepository(
+      conversations: [conversation(sellerUnread: 12, lastMessage: 'สินค้ามีสีขาวไหมครับ ' * 6)],
+    );
+    final container = ProviderContainer.test(
+      overrides: [chatRepositoryProvider.overrideWithValue(repository)],
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          locale: const Locale('th'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: const ConversationsScreen(seller: true),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('12'), findsOneWidget);
   });
 
   testWidgets("the customer's own last message is prefixed", (tester) async {

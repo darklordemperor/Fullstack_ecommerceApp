@@ -9,6 +9,7 @@ import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_pro
 import 'package:ecommerce_frontend/features/auth/presentation/screens/login_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/register_screen.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
+import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/shipping_quote.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/repositories/shipping_repository.dart';
 import 'package:ecommerce_frontend/features/checkout/presentation/providers/shipping_quote_provider.dart';
@@ -33,6 +34,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers/chat_fakes.dart';
 import 'helpers/paged_fakes.dart';
 import 'helpers/product_question_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
@@ -84,6 +86,7 @@ void main() {
       final container = ProviderContainer.test(
         overrides: [
           authProvider.overrideWith(SignedInAuthStub.new),
+          chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
           appSettingsProvider.overrideWith(() => SettingsStub('en')),
           cartProvider.overrideWith(CartStub.new),
           adminStatsProvider.overrideWith(

@@ -1,7 +1,10 @@
 import 'package:ecommerce_frontend/core/router/main_navigation_shell.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
+import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
+import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
@@ -10,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers/chat_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
 
 void main() {
@@ -17,6 +21,7 @@ void main() {
     WidgetTester tester, {
     required String language,
     Size size = const Size(390, 844),
+    FakeChatRepository? chats,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -27,6 +32,8 @@ void main() {
         overrides: [
           appSettingsProvider.overrideWith(() => SettingsStub(language)),
           cartProvider.overrideWith(CartStub.new),
+          authProvider.overrideWith(SignedInAuthStub.new),
+          chatRepositoryProvider.overrideWithValue(chats ?? FakeChatRepository()),
           notificationsProvider.overrideWith(
             (ref) async =>
                 const NotificationPageModel(items: [], meta: PageMetaModel.empty, unreadCount: 3),
@@ -64,6 +71,29 @@ void main() {
     await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
     await tester.tap(find.byKey(AppWidgetKeys.navHomeTab));
     expect(selected, [4, 0]);
+  });
+
+  testWidgets('the Account tab counts unread chats and refreshes them when opened', (tester) async {
+    // The signed-in user is an approved seller: their shop's chats count too.
+    final chats = FakeChatRepository()
+      ..unreadBySide[ChatSide.customer] = 2
+      ..unreadBySide[ChatSide.seller] = 5;
+    await pumpShell(tester, language: 'en', chats: chats);
+    final accountBadge = find.descendant(
+      of: find.byKey(AppWidgetKeys.navAccountTab),
+      matching: find.text('7'),
+    );
+    expect(accountBadge, findsOneWidget);
+    final callsBefore = chats.unreadCalls;
+
+    chats.unreadBySide[ChatSide.seller] = 0;
+    await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
+    await tester.pumpAndSettle();
+    expect(chats.unreadCalls, greaterThan(callsBefore));
+    expect(
+      find.descendant(of: find.byKey(AppWidgetKeys.navAccountTab), matching: find.text('2')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('switching tabs clears the message from the tab left behind', (tester) async {

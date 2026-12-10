@@ -55,6 +55,11 @@ class FakeChatRepository implements ChatRepository {
   ChatSide? listedSide;
   int sendSerial = 0;
 
+  /// Unread messages per side; reading the newest page clears [ChatSide.customer]'s,
+  /// as the server does for the reader.
+  final unreadBySide = <ChatSide, int>{};
+  int unreadCalls = 0;
+
   @override
   Future<PagedList<ConversationModel>> conversations(ChatSide side, {int page = 1}) async {
     listedSide = side;
@@ -78,6 +83,7 @@ class FakeChatRepository implements ChatRepository {
   @override
   Future<ChatMessagePage> messages(String conversationId, {String? beforeId}) async {
     if (beforeId != null) return ChatMessagePage(older, hasBefore: false);
+    unreadBySide[ChatSide.customer] = 0;
     return ChatMessagePage(newest, hasBefore: newestHasBefore);
   }
 
@@ -87,5 +93,11 @@ class FakeChatRepository implements ChatRepository {
     sent.add(body);
     sendSerial++;
     return chatMessage('m9$sendSerial', body: body);
+  }
+
+  @override
+  Future<int> unread(ChatSide side) async {
+    unreadCalls++;
+    return unreadBySide[side] ?? 0;
   }
 }

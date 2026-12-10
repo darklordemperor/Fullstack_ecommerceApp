@@ -444,7 +444,7 @@ void main() {
     await tester.ensureVisible(find.byKey(AppWidgetKeys.productTextEntrySubmit));
     await ShoppingTest.settle(tester);
     await tester.tap(find.byKey(AppWidgetKeys.productTextEntrySubmit));
-    await ShoppingTest.waitFor(tester, find.text(question));
+    await ShoppingTest.waitForSent(tester, AppWidgetKeys.productTextEntryField, question);
     final asked = apiPayload<List<dynamic>>(
       await api.get<Object?>('/products/$productId/questions'),
     );
@@ -479,7 +479,7 @@ void main() {
       'chat keyboard',
     );
     await tester.tap(find.byKey(AppWidgetKeys.chatSendButton));
-    await ShoppingTest.waitFor(tester, find.text(followUp));
+    await ShoppingTest.waitForSent(tester, AppWidgetKeys.chatComposerField, followUp);
     final chats = apiPayload<List<dynamic>>(await api.get<Object?>('/conversations'));
     expect(chats, hasLength(1));
     final chatId = (chats.single as Map)['id'] as String;
@@ -717,6 +717,52 @@ void main() {
     await ShoppingTest.tapProfileLogout(tester);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
 
+    // The shop's side of the chat: the seller signs in, sees the customer's
+    // two messages as unread on the Account tab, and answers from Shop chats.
+    await tester.enterText(find.byKey(AppWidgetKeys.loginEmailField), 'seller@example.com');
+    await tester.enterText(find.byKey(AppWidgetKeys.loginPasswordField), 'abc12345');
+    await tester.tap(find.byKey(AppWidgetKeys.loginSubmitButton));
+    await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
+    await ShoppingTest.waitFor(tester, ShoppingTest.accountBadge('2'));
+    await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
+    await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
+    await ShoppingTest.tapProfileRow(tester, AppWidgetKeys.accountShopChatsButton);
+    final shopTile = find.byKey(AppWidgetKeys.conversationTile(chatId));
+    await ShoppingTest.waitFor(tester, shopTile);
+    await tester.tap(shopTile);
+    await ShoppingTest.waitFor(tester, find.text(followUp));
+    final shopReply = text(
+      'Yes, warm white, and a 2 m cable fits.',
+      'ใช่ครับ แสงวอร์มไวท์ ใช้สาย 2 เมตรได้ครับ',
+    );
+    await ShoppingTest.fillKey(tester, AppWidgetKeys.chatComposerField, shopReply);
+    await ShoppingTest.waitForKeyboard(
+      tester,
+      find.byKey(AppWidgetKeys.chatComposerField),
+      'shop chat keyboard',
+    );
+    await tester.tap(find.byKey(AppWidgetKeys.chatSendButton));
+    await ShoppingTest.waitForSent(tester, AppWidgetKeys.chatComposerField, shopReply);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await ShoppingTest.settle(tester);
+    await ShoppingTest.screenshot(binding, 'shop-chat-seller');
+    final sellerUnread = apiPayload<Map<String, dynamic>>(
+      await api.get<Object?>('/seller/conversations/unread', options: seller),
+    );
+    expect(sellerUnread['unread'], 0, reason: 'opening the chat marked it read for the shop');
+    await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+    await ShoppingTest.waitFor(tester, shopTile);
+    await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+    await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
+    await ShoppingTest.waitUntil(
+      tester,
+      () => ShoppingTest.accountBadge('2').evaluate().isEmpty,
+      'the shop badge to clear',
+    );
+    await ShoppingTest.tapProfileLogout(tester);
+    await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
+    debugPrint('E2E: the shop read the unread chat from Shop chats and answered it');
+
     // Reset the password with the mailed code, then sign in with the new
     // one; the old password no longer works.
     const newPassword = 'reset2468x';
@@ -753,6 +799,35 @@ void main() {
     await tester.enterText(find.byKey(AppWidgetKeys.loginPasswordField), newPassword);
     await tester.tap(find.byKey(AppWidgetKeys.loginSubmitButton));
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
+
+    // The shop's answer waits as one unread message on the Account tab and
+    // its Chats row; reading it clears both.
+    await ShoppingTest.waitFor(tester, ShoppingTest.accountBadge('1'));
+    await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
+    await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
+    await ShoppingTest.waitFor(
+      tester,
+      find.descendant(of: find.byKey(AppWidgetKeys.accountChatsButton), matching: find.text('1')),
+    );
+    await ShoppingTest.tapProfileRow(tester, AppWidgetKeys.accountChatsButton);
+    final customerTile = find.byKey(AppWidgetKeys.conversationTile(chatId));
+    await ShoppingTest.waitFor(tester, customerTile);
+    await tester.tap(customerTile);
+    await ShoppingTest.waitFor(tester, find.text(shopReply));
+    await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+    await ShoppingTest.waitFor(tester, customerTile);
+    await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+    await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
+    await ShoppingTest.waitUntil(
+      tester,
+      () => ShoppingTest.accountBadge('1').evaluate().isEmpty,
+      'the chat badge to clear',
+    );
+    await tester.tap(find.byKey(AppWidgetKeys.navHomeTab));
+    await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
+    debugPrint(
+      'E2E: the customer saw the unread reply badge, read the reply and the badge cleared',
+    );
 
     // Two unpaid buy-now orders whose mock payment is never confirmed: the
     // app pays one again and cancels the other.
@@ -993,6 +1068,18 @@ abstract final class ShoppingTest {
   static Future<void> waitFor(WidgetTester tester, Finder finder) =>
       waitUntil(tester, () => finder.evaluate().isNotEmpty, finder);
 
+  /// Waits until [value] has left the input with [fieldKey] (the dialog
+  /// closed or the composer was cleared, which happen only once the server
+  /// took it) and shows elsewhere. find.text also matches the input itself,
+  /// so waiting for the text alone could pass while the request was in flight.
+  static Future<void> waitForSent(WidgetTester tester, Key fieldKey, String value) => waitUntil(
+    tester,
+    () =>
+        find.descendant(of: find.byKey(fieldKey), matching: find.text(value)).evaluate().isEmpty &&
+        find.text(value).evaluate().isNotEmpty,
+    'sent text "$value"',
+  );
+
   /// Logout sits below the account actions on the profile; its lazy list
   /// builds the button only once it is scrolled near.
   static Future<void> tapProfileLogout(WidgetTester tester) async {
@@ -1014,6 +1101,25 @@ abstract final class ShoppingTest {
     await tester.ensureVisible(logout);
     await ShoppingTest.settle(tester);
     await tester.tap(logout);
+  }
+
+  /// The unread badge on the Account tab showing [count].
+  static Finder accountBadge(String count) =>
+      find.descendant(of: find.byKey(AppWidgetKeys.navAccountTab), matching: find.text(count));
+
+  /// Scrolls the profile's lazy list to the row with [key] and opens it.
+  static Future<void> tapProfileRow(WidgetTester tester, Key key) async {
+    final row = find.byKey(key);
+    await tester.scrollUntilVisible(
+      row,
+      160,
+      scrollable: find
+          .descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable))
+          .first,
+    );
+    await tester.ensureVisible(row);
+    await ShoppingTest.settle(tester);
+    await tester.tap(row);
   }
 
   static Future<void> reveal(WidgetTester tester, Finder finder) async {

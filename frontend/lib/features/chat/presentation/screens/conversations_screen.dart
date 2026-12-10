@@ -1,6 +1,7 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
@@ -112,6 +113,7 @@ class ConversationTile extends ConsumerWidget {
     final colors = Theme.of(context).colorScheme;
     final when = lastMessageAt;
     return Card(
+      key: AppWidgetKeys.conversationTile(conversationId),
       child: ListTile(
         onTap: () async {
           await ChatRoute(id: conversationId, title: name, seller: seller).push<void>(context);
@@ -121,22 +123,31 @@ class ConversationTile extends ConsumerWidget {
         leading: CircleAvatar(
           child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase()),
         ),
-        title: Text(
-          name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontWeight: unread > 0 ? FontWeight.w900 : FontWeight.w700),
-        ),
-        subtitle: Text(preview, maxLines: 2, overflow: TextOverflow.ellipsis),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
+        // The date sits beside the name and the badge beside the preview, so
+        // both grow with the text size (a trailing column is capped at 56 px
+        // and overflowed at 200% text).
+        title: Row(
           children: [
-            if (when != null)
+            Expanded(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontWeight: unread > 0 ? FontWeight.w900 : FontWeight.w700),
+              ),
+            ),
+            if (when != null) ...[
+              AppSpace.gapXs,
               Text(
                 DateFormat.MMMd(Localizations.localeOf(context).toLanguageTag()).format(when),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+            ],
+          ],
+        ),
+        subtitle: Row(
+          children: [
+            Expanded(child: Text(preview, maxLines: 2, overflow: TextOverflow.ellipsis)),
             if (unread > 0) ...[
               AppSpace.gapXs,
               Semantics(
