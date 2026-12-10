@@ -225,8 +225,8 @@ not attempted.
 
 | Item | Observed version or declaration |
 | --- | --- |
-| Go module / selected toolchain | `1.26.0` / `go1.26.11` |
-| Gin / MongoDB driver / Stripe Go module | `v1.10.1` / `v2.4.2` / `v85.2.0` |
+| Go module / selected toolchain | `1.26.10` / `go1.26.11` |
+| Gin / MongoDB driver / Stripe Go module | `v1.12.0` / `v2.10.2` / `v85.2.0` |
 | Locally exercised Flutter / Dart | `3.50.2` / `3.14.2` |
 | Flutter Riverpod / annotations / generator, locked | `3.5.0` / `4.0.8` / `4.0.10` |
 | GoRouter / builder, locked | `18.2.0` / `4.5.4` |

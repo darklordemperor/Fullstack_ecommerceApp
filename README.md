@@ -85,7 +85,7 @@ Contributor guidance: [AGENTS.md](AGENTS.md) (Claude Code loads it through [CLAU
 
 ## Run locally
 
-The checked-in manifests select Go **1.26.0** with toolchain **go1.26.11**.
+The checked-in manifests select Go **1.26.10** with toolchain **go1.26.11**.
 This machine validated Flutter **3.50.2** / Dart **3.14.2** (CI pins the same).
 Angular dependencies declare **^22.2.4**; CI uses Node **24**.
 Use the lockfiles for resolved dependency versions.
