@@ -36,11 +36,26 @@ class AccountShoppingSection extends ConsumerWidget {
           onTap: () => const RefundRequestsRoute().push<void>(context),
         ),
         ListTile(
+          key: AppWidgetKeys.accountChatsButton,
+          leading: const Icon(Icons.chat_bubble_outline_rounded),
+          title: Text(l10n.chatsTitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => const ChatsRoute().push<void>(context),
+        ),
+        ListTile(
           leading: const Icon(Icons.support_agent_rounded),
           title: Text(l10n.customerSupportMenu),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => const SupportRoute().push<void>(context),
         ),
+        if (approvedSeller)
+          ListTile(
+            key: AppWidgetKeys.accountShopChatsButton,
+            leading: const Icon(Icons.forum_outlined),
+            title: Text(l10n.shopChatsTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => const ChatsRoute(seller: true).push<void>(context),
+          ),
         if (approvedSeller)
           ListTile(
             key: AppWidgetKeys.accountSellerDashboardButton,

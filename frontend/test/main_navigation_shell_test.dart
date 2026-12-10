@@ -72,6 +72,20 @@ void main() {
     expect(selected, [4, 0]);
   });
 
+  testWidgets('switching tabs clears the message from the tab left behind', (tester) async {
+    await pumpShell(tester, language: 'en');
+    // An "Added to cart" message would otherwise cover the cart's checkout
+    // button after the shopper opens the Cart tab.
+    ScaffoldMessenger.of(tester.element(find.byType(NavigationBar)))
+        .showSnackBar(const SnackBar(content: Text('Added to cart')));
+    await tester.pumpAndSettle();
+    expect(find.text('Added to cart'), findsOneWidget);
+
+    await tester.tap(find.byKey(AppWidgetKeys.navCartTab));
+    await tester.pumpAndSettle();
+    expect(find.text('Added to cart'), findsNothing);
+  });
+
   testWidgets('Thai tab labels fit at 200% text', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

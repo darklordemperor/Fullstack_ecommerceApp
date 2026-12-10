@@ -97,6 +97,9 @@ export const SCREENS = [
   { id: 'f37a-push-preferences', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Notifications — push preferences with wishlist deals', route: '/notifications',
     path: () => '/notifications', actions: [{ tap: 'Push notification preferences' }, { scroll: 600 }] },
   { id: 'f38-support', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Support tickets', route: '/support', path: () => '/support' },
+  { id: 'f39a-chats', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Chats with shops', route: '/chats', path: () => '/chats' },
+  { id: 'f39b-chat', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Chat with a shop (product attached)', route: '/chats/:id',
+    path: (ids) => `/chats/${ids.chat}?title=Demo+Seller+Shop` },
   { id: 'f39-refunds', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Refund requests', route: '/refund-requests', path: () => '/refund-requests' },
   { id: 'f40-profile', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Profile', route: '/profile', path: () => '/profile' },
   { id: 'f41-profile-2', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Profile — account actions', route: '/profile', actions: [{ scroll: 800 }] },
@@ -139,6 +142,8 @@ export const SCREENS = [
   { id: 'f84-seller-profile-editor', app: 'flutter', as: 'seller', section: SELLER, title: 'Storefront profile editor', route: '/seller/profile', path: () => '/seller/profile' },
   { id: 'f85-seller-profile-editor-2', app: 'flutter', as: 'seller', section: SELLER, title: 'Storefront profile — shipping fee and policies', route: '/seller/profile',
     actions: [{ scroll: 900 }] },
+  { id: 'f86-seller-chats', app: 'flutter', as: 'seller', section: SELLER, title: 'Shop chats (unread from a customer)', route: '/chats',
+    path: () => '/chats?seller=true' },
 
   // Flutter, admin.
   ...['Users', 'Products', 'Orders', 'Support', 'Refunds', 'Questions', 'Flash sales', 'Reports'].map((tab, index) => ({

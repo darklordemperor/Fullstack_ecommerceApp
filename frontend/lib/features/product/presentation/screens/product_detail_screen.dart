@@ -13,6 +13,7 @@ import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
+import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/flash_sale_widgets.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
@@ -828,6 +829,7 @@ class ProductSellerCard extends ConsumerWidget {
     final loggedIn = ref.watch(
       authProvider.select((state) => state.isLoggedIn),
     );
+    final currentUserId = ref.watch(authProvider.select((state) => state.user?.id));
 
     ref.listen(
       provider.select((value) => value.value?.actionErrorSerial ?? 0),
@@ -1023,6 +1025,14 @@ class ProductSellerCard extends ConsumerWidget {
               ),
             ],
           ),
+          if (profile.sellerId != currentUserId) ...[
+            const SizedBox(height: 10),
+            ProductChatButton(
+              productId: productId,
+              sellerId: profile.sellerId,
+              shopName: profile.shopName,
+            ),
+          ],
         ],
       ),
     );
@@ -1371,5 +1381,71 @@ class ProductQuantityStepper extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// "Chat with shop": asks for the first message, writes it with this
+/// product attached and opens the conversation. Signed-out shoppers go to
+/// sign-in first.
+class ProductChatButton extends ConsumerStatefulWidget {
+  const ProductChatButton({
+    super.key,
+    required this.productId,
+    required this.sellerId,
+    required this.shopName,
+  });
+
+  final String productId;
+  final String sellerId;
+  final String shopName;
+
+  @override
+  ConsumerState<ProductChatButton> createState() => _ProductChatButtonState();
+}
+
+class _ProductChatButtonState extends ConsumerState<ProductChatButton> {
+  @override
+  Widget build(BuildContext context) {
+    final starting = ref.watch(chatStartProvider.select((state) => state.running));
+    return SizedBox(
+      width: double.infinity,
+      child: TextButton.icon(
+        key: AppWidgetKeys.productChatWithShopButton,
+        onPressed: starting ? null : () => unawaited(_start()),
+        icon: const Icon(Icons.chat_bubble_outline_rounded),
+        label: Text(context.l10n.chatWithShop),
+      ),
+    );
+  }
+
+  Future<void> _start() async {
+    final context = this.context;
+    if (!ref.read(authProvider).isLoggedIn) {
+      LoginRoute(next: ProductDetailRoute(id: widget.productId).location).go(context);
+      return;
+    }
+    final l10n = context.l10n;
+    final body = await showDialog<String>(
+      context: context,
+      routeSettings: const RouteSettings(name: 'start-shop-chat'),
+      builder: (_) => ProductTextEntryDialog(
+        title: l10n.chatMessageShop(widget.shopName),
+        label: l10n.chatMessageLabel,
+        hint: l10n.chatMessageHint,
+        minLength: 1,
+        maxLength: 1000,
+      ),
+    );
+    if (body == null || !context.mounted) return;
+    final conversation = await ref
+        .read(chatStartProvider.notifier)
+        .start(sellerId: widget.sellerId, body: body, productId: widget.productId);
+    if (!context.mounted) return;
+    if (conversation == null) {
+      final error = ref.read(chatStartProvider).error;
+      if (error != null) ref.read(appMessengerProvider).show(context, friendlyError(error));
+      return;
+    }
+    unawaited(ChatRoute(id: conversation.id, title: widget.shopName).push<void>(context));
   }
 }

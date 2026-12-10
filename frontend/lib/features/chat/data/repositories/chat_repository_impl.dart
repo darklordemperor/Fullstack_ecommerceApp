@@ -1,0 +1,62 @@
+import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
+import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
+import 'package:ecommerce_frontend/features/chat/domain/repositories/chat_repository.dart';
+
+/// Dio-backed implementation of [ChatRepository].
+class ChatRepositoryImpl implements ChatRepository {
+  ChatRepositoryImpl(this._dio);
+
+  final Dio _dio;
+
+  @override
+  Future<PagedList<ConversationModel>> conversations(ChatSide side, {int page = 1}) async {
+    final response = await _dio.get<Object?>(
+      side == ChatSide.seller ? '/seller/conversations' : '/conversations',
+      queryParameters: listPageQuery(page),
+    );
+    return apiPagedList(response, ConversationModel.fromJson);
+  }
+
+  @override
+  Future<StartedChat> start({
+    required String sellerId,
+    required String body,
+    String? productId,
+  }) async {
+    final response = await _dio.post<Object?>(
+      '/conversations',
+      data: {
+        'seller_id': sellerId,
+        'body': body,
+        'product_id': ?productId,
+      },
+    );
+    final data = apiPayload<Map<String, dynamic>>(response);
+    return StartedChat(
+      conversation: ConversationModel.fromJson(
+        Map<String, dynamic>.from(data['conversation'] as Map),
+      ),
+      message: ChatMessageModel.fromJson(Map<String, dynamic>.from(data['message'] as Map)),
+    );
+  }
+
+  @override
+  Future<ChatMessagePage> messages(String conversationId, {String? beforeId}) async {
+    final response = await _dio.get<Object?>(
+      '/conversations/$conversationId/messages',
+      queryParameters: {'before': ?beforeId},
+    );
+    return ChatMessagePage.fromJson(apiPayload<Map<String, dynamic>>(response));
+  }
+
+  @override
+  Future<ChatMessageModel> send(String conversationId, String body) async {
+    final response = await _dio.post<Object?>(
+      '/conversations/$conversationId/messages',
+      data: {'body': body},
+    );
+    return ChatMessageModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+  }
+}

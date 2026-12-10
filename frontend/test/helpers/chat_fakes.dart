@@ -1,0 +1,90 @@
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
+import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
+import 'package:ecommerce_frontend/features/chat/domain/repositories/chat_repository.dart';
+
+ChatMessageModel chatMessage(
+  String id, {
+  String body = 'Hello',
+  ChatSide side = ChatSide.customer,
+  String? productId,
+}) =>
+    ChatMessageModel(
+      id: id,
+      conversationId: 'c1',
+      senderSide: side,
+      body: body,
+      productId: productId,
+      createdAt: DateTime(2026, 12, 10, 9, 30),
+    );
+
+ConversationModel conversation({
+  String id = 'c1',
+  int sellerUnread = 0,
+  int customerUnread = 0,
+  ChatSide? lastSenderSide = ChatSide.customer,
+  String lastMessage = 'Is it in stock?',
+}) =>
+    ConversationModel(
+      id: id,
+      customerName: 'Ada Customer',
+      sellerId: 's1',
+      shopName: 'Lamp Shop',
+      lastMessage: lastMessage,
+      lastSenderSide: lastSenderSide,
+      lastMessageAt: DateTime(2026, 12, 10),
+      customerUnread: customerUnread,
+      sellerUnread: sellerUnread,
+    );
+
+/// In-memory [ChatRepository]: [newest] is what the newest page returns,
+/// [older] what a page before the first message returns.
+class FakeChatRepository implements ChatRepository {
+  FakeChatRepository({
+    List<ConversationModel>? conversations,
+    List<ChatMessageModel>? newest,
+    this.older = const [],
+    this.newestHasBefore = false,
+  })  : conversationList = conversations ?? [],
+        newest = newest ?? [];
+
+  final List<ConversationModel> conversationList;
+  List<ChatMessageModel> newest;
+  final List<ChatMessageModel> older;
+  final bool newestHasBefore;
+  final sent = <String>[];
+  final started = <({String sellerId, String body, String? productId})>[];
+  Exception? failWith;
+  ChatSide? listedSide;
+  int sendSerial = 0;
+
+  @override
+  Future<PagedList<ConversationModel>> conversations(ChatSide side, {int page = 1}) async {
+    listedSide = side;
+    return PagedList(conversationList, total: conversationList.length);
+  }
+
+  @override
+  Future<StartedChat> start({
+    required String sellerId,
+    required String body,
+    String? productId,
+  }) async {
+    if (failWith case final error?) throw error;
+    started.add((sellerId: sellerId, body: body, productId: productId));
+    return StartedChat(conversation: conversation(), message: chatMessage('m-start', body: body));
+  }
+
+  @override
+  Future<ChatMessagePage> messages(String conversationId, {String? beforeId}) async {
+    if (beforeId != null) return ChatMessagePage(older, hasBefore: false);
+    return ChatMessagePage(newest, hasBefore: newestHasBefore);
+  }
+
+  @override
+  Future<ChatMessageModel> send(String conversationId, String body) async {
+    if (failWith case final error?) throw error;
+    sent.add(body);
+    sendSerial++;
+    return chatMessage('m9$sendSerial', body: body);
+  }
+}

@@ -1,0 +1,22 @@
+import 'package:ecommerce_frontend/core/paging/paged_list.dart';
+import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
+
+/// Domain contract for customer-shop chats.
+abstract interface class ChatRepository {
+  /// One page (1-based) of the user's conversations as [side], most recent
+  /// activity first.
+  Future<PagedList<ConversationModel>> conversations(ChatSide side, {int page = 1});
+
+  /// Writes to a shop, opening the conversation when there is none.
+  Future<StartedChat> start({
+    required String sellerId,
+    required String body,
+    String? productId,
+  });
+
+  /// The newest messages, or the ones before [beforeId]. Reading the newest
+  /// page marks the conversation read.
+  Future<ChatMessagePage> messages(String conversationId, {String? beforeId});
+
+  Future<ChatMessageModel> send(String conversationId, String body);
+}

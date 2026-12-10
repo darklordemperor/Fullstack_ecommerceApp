@@ -454,6 +454,48 @@ void main() {
       await ShoppingTest.reveal(tester, find.text(question));
       await ShoppingTest.screenshot(binding, 'product-question');
       debugPrint('E2E: product question asked with the native keyboard and stored');
+
+      // Chat with the shop from the product page, then reply from the chat.
+      final chatButton = find.byKey(AppWidgetKeys.productChatWithShopButton);
+      await ShoppingTest.waitFor(tester, chatButton);
+      await ShoppingTest.reveal(tester, chatButton);
+      await tester.tap(chatButton);
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.productTextEntryField));
+      final firstChat = text('Hi! Is the lamp warm white?', 'สวัสดีครับ โคมไฟเป็นแสงวอร์มไวท์ไหมครับ');
+      await ShoppingTest.fillKey(tester, AppWidgetKeys.productTextEntryField, firstChat);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await ShoppingTest.settle(tester);
+      await tester.ensureVisible(find.byKey(AppWidgetKeys.productTextEntrySubmit));
+      await ShoppingTest.settle(tester);
+      await tester.tap(find.byKey(AppWidgetKeys.productTextEntrySubmit));
+      await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.chatComposerField));
+      await ShoppingTest.waitFor(tester, find.text(firstChat));
+      final followUp = text('And does it fit a 2 m cable?', 'ใช้กับสายยาว 2 เมตรได้ไหมครับ');
+      await ShoppingTest.fillKey(tester, AppWidgetKeys.chatComposerField, followUp);
+      await ShoppingTest.waitForKeyboard(
+        tester,
+        find.byKey(AppWidgetKeys.chatComposerField),
+        'chat keyboard',
+      );
+      await tester.tap(find.byKey(AppWidgetKeys.chatSendButton));
+      await ShoppingTest.waitFor(tester, find.text(followUp));
+      final chats = apiPayload<List<dynamic>>(await api.get<Object?>('/conversations'));
+      expect(chats, hasLength(1));
+      final chatId = (chats.single as Map)['id'] as String;
+      final chatMessages = apiPayload<Map<String, dynamic>>(
+        await api.get<Object?>('/conversations/$chatId/messages'),
+      );
+      final bodies = (chatMessages['items'] as List<dynamic>)
+          .map((message) => (message as Map)['body'])
+          .toList();
+      expect(bodies, [firstChat, followUp]);
+      expect(((chatMessages['items'] as List<dynamic>).first as Map)['product_id'], productId);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await ShoppingTest.settle(tester);
+      await ShoppingTest.screenshot(binding, 'shop-chat');
+      await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+      await ShoppingTest.waitFor(tester, add);
+      debugPrint('E2E: chat started from the product page and a reply sent from the composer');
       await ShoppingTest.reveal(tester, add);
       await tester.tap(add);
       await ShoppingTest.waitFor(tester, find.text(text('Added to cart', 'เพิ่มลงตะกร้าแล้ว')));

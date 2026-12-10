@@ -128,6 +128,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                       }
                       if (item.productIdToOpen case final productId?) {
                         unawaited(ProductDetailRoute(id: productId).push<void>(context));
+                      } else if (item.conversationIdToOpen case final conversationId?) {
+                        unawaited(
+                          ChatRoute(
+                            id: conversationId,
+                            title: item.data['from'] ?? '',
+                            seller: item.data['side'] == 'seller',
+                          ).push<void>(context),
+                        );
                       }
                     },
                   );
@@ -181,6 +189,9 @@ class PushSettingsToggleHeader extends StatelessWidget {
 /// The title and body to show: the app words content removals in the
 /// user's language; other notifications keep the server's text.
 (String, String) notificationText(AppLocalizations l10n, AppNotificationModel item) {
+  if (item.type == 'chat_message' && (item.data['from'] ?? '').isNotEmpty) {
+    return (l10n.chatNotificationTitle(item.data['from']!), item.body);
+  }
   if (item.type != 'content_removed') return (item.title, item.body);
   final title = switch (item.data['removed']) {
     'review_photo' => l10n.contentRemovedPhotoTitle,
@@ -252,6 +263,7 @@ class NotificationTile extends StatelessWidget {
         'price_drop' => Icons.trending_down_rounded,
         'wishlist_flash_sale' => Icons.bolt_outlined,
         'content_removed' => Icons.outlined_flag_rounded,
+        'chat_message' => Icons.chat_bubble_outline_rounded,
         _ => Icons.notifications_outlined,
       };
 }

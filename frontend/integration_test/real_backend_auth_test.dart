@@ -54,7 +54,18 @@ void main() {
       await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
       // Seeded accounts carry the consents registration records, so the
       // profile does not ask them to review the current policy.
-      await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.profileEditButton));
+      await _pumpUntilFound(tester, find.byType(ProfileScreen));
+      // The account hub lists shopping, chats and preferences first, so the
+      // lazy list builds the edit button only once it is scrolled near.
+      final profileScrollable = find
+          .descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable))
+          .first;
+      await _pumpUntilFound(tester, profileScrollable);
+      await tester.scrollUntilVisible(
+        find.byKey(AppWidgetKeys.profileEditButton),
+        200,
+        scrollable: profileScrollable,
+      );
       expect(find.byKey(AppWidgetKeys.profilePrivacyBanner), findsNothing);
       // Logout sits below the account actions; the lazy list builds it only
       // once it is scrolled near.

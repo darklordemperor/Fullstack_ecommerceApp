@@ -12,6 +12,8 @@ import 'package:ecommerce_frontend/features/auth/presentation/screens/login_scre
 import 'package:ecommerce_frontend/features/auth/presentation/screens/register_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/verify_email_screen.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/screens/cart_screen.dart';
+import 'package:ecommerce_frontend/features/chat/presentation/screens/chat_screen.dart';
+import 'package:ecommerce_frontend/features/chat/presentation/screens/conversations_screen.dart';
 import 'package:ecommerce_frontend/features/checkout/presentation/screens/checkout_screen.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/screens/notifications_screen.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/screens/refund_requests_screen.dart';
@@ -399,6 +401,35 @@ class AdminRoute extends GoRouteData with $AdminRoute {
 }
 
 const adminPath = '/admin';
+
+/// The user's chats with shops, or with [seller] the shop's chats with its
+/// customers; one conversation is a child route.
+@TypedGoRoute<ChatsRoute>(
+  path: '/chats',
+  routes: [TypedGoRoute<ChatRoute>(path: ':id')],
+)
+class ChatsRoute extends GoRouteData with $ChatsRoute {
+  const ChatsRoute({this.seller = false});
+
+  final bool seller;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => ConversationsScreen(seller: seller);
+}
+
+class ChatRoute extends GoRouteData with $ChatRoute {
+  const ChatRoute({required this.id, this.title = '', this.seller = false});
+
+  final String id;
+
+  /// The other party's name for the app bar.
+  final String title;
+  final bool seller;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      ChatScreen(conversationId: id, title: title, seller: seller);
+}
 
 @TypedGoRoute<SupportRoute>(path: '/support')
 class SupportRoute extends GoRouteData with $SupportRoute {

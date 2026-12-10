@@ -16,6 +16,8 @@ abstract final class AppWidgetKeys {
   static const savedFollowingTab = ValueKey<String>('saved-following-tab');
   static const accountOrdersButton = ValueKey<String>('account-orders-button');
   static const accountSellerDashboardButton = ValueKey<String>('account-seller-dashboard-button');
+  static const accountChatsButton = ValueKey<String>('account-chats-button');
+  static const accountShopChatsButton = ValueKey<String>('account-shop-chats-button');
   static const profileLogoutButton = ValueKey<String>('profile-logout-button');
   static const profileEditButton = ValueKey<String>('profile-edit-button');
   static const profilePhotoButton = ValueKey<String>('profile-photo-button');
@@ -138,6 +140,9 @@ abstract final class AppWidgetKeys {
   static const productRestockCancelButton = ValueKey<String>('product-restock-cancel-button');
   static const productQuestionsSection = ValueKey<String>('product-questions-section');
   static const productAskQuestionButton = ValueKey<String>('product-ask-question-button');
+  static const productChatWithShopButton = ValueKey<String>('product-chat-with-shop-button');
+  static const chatComposerField = ValueKey<String>('chat-composer-field');
+  static const chatSendButton = ValueKey<String>('chat-send-button');
   static const productTextEntryField = ValueKey<String>('product-text-entry-field');
   static const productTextEntrySubmit = ValueKey<String>('product-text-entry-submit');
   static const sellerAnswerQuestionButton = ValueKey<String>('seller-answer-question-button');

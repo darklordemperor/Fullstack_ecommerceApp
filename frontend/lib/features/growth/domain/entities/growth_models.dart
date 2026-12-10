@@ -278,6 +278,13 @@ class AppNotificationModel {
         _ => null,
       };
 
+  /// The conversation a new chat message notification opens; `side` in
+  /// [data] says whether it is the user's own chat or their shop's.
+  String? get conversationIdToOpen => switch ((type, data['conversation_id'])) {
+        ('chat_message', final String id) when id.isNotEmpty => id,
+        _ => null,
+      };
+
   factory AppNotificationModel.fromJson(Map<String, dynamic> json) => AppNotificationModel(
         id: json['id'] as String? ?? '',
         type: json['type'] as String? ?? '',

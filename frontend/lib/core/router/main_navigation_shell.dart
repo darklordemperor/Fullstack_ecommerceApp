@@ -80,6 +80,13 @@ class MainNavigationShell extends ConsumerWidget {
       ),
     ];
 
+    // A message from the tab being left ("Added to cart") would otherwise
+    // float over the next tab's bottom actions, such as the cart's checkout.
+    void select(int index) {
+      ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
+      onSelected(index);
+    }
+
     if (context.isExpanded) {
       return Scaffold(
         body: Row(
@@ -88,7 +95,7 @@ class MainNavigationShell extends ConsumerWidget {
               right: false,
               child: NavigationRail(
                 selectedIndex: currentIndex,
-                onDestinationSelected: onSelected,
+                onDestinationSelected: select,
                 labelType: NavigationRailLabelType.all,
                 destinations: [
                   for (final item in items)
@@ -119,7 +126,7 @@ class MainNavigationShell extends ConsumerWidget {
       body: child,
       bottomNavigationBar: NavigationBar(
         selectedIndex: currentIndex,
-        onDestinationSelected: onSelected,
+        onDestinationSelected: select,
         destinations: [
           for (final item in items)
             NavigationDestination(
