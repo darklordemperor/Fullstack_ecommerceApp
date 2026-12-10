@@ -4412,6 +4412,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select all items for checkout'**
   String get cartSelectAll;
+
+  /// No description provided for @searchShowingResultsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'No results as typed. Showing results for \"{query}\".'**
+  String searchShowingResultsFor(String query);
+
+  /// No description provided for @searchNoResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching products'**
+  String get searchNoResultsTitle;
+
+  /// No description provided for @searchNoResultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches \"{query}\". Try fewer or different words.'**
+  String searchNoResultsBody(String query);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

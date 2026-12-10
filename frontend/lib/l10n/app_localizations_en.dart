@@ -2527,4 +2527,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cartSelectAll => 'Select all items for checkout';
+
+  @override
+  String searchShowingResultsFor(String query) {
+    return 'No results as typed. Showing results for \"$query\".';
+  }
+
+  @override
+  String get searchNoResultsTitle => 'No matching products';
+
+  @override
+  String searchNoResultsBody(String query) {
+    return 'Nothing matches \"$query\". Try fewer or different words.';
+  }
 }

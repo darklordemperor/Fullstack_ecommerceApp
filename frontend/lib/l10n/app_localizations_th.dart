@@ -2431,4 +2431,17 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get cartSelectAll => 'เลือกสินค้าทั้งหมดเพื่อชำระเงิน';
+
+  @override
+  String searchShowingResultsFor(String query) {
+    return 'ไม่พบผลลัพธ์ตามที่พิมพ์ แสดงผลลัพธ์สำหรับ \"$query\"';
+  }
+
+  @override
+  String get searchNoResultsTitle => 'ไม่พบสินค้าที่ตรงกัน';
+
+  @override
+  String searchNoResultsBody(String query) {
+    return 'ไม่มีสินค้าที่ตรงกับ \"$query\" ลองใช้คำอื่นหรือคำที่น้อยลง';
+  }
 }

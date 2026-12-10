@@ -28,10 +28,12 @@ class Search extends _$Search {
   void set(String value) => state = value;
 }
 
+/// The catalog sort. "relevance" ranks a search by where its words appear;
+/// with no search the server lists the newest first.
 @riverpod
 class ProductSort extends _$ProductSort {
   @override
-  String build() => 'newest';
+  String build() => 'relevance';
 
   void set(String value) => state = value;
 }

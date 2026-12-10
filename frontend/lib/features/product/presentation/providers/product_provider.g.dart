@@ -158,10 +158,17 @@ abstract class _$Search extends $Notifier<String> {
   }
 }
 
+/// The catalog sort. "relevance" ranks a search by where its words appear;
+/// with no search the server lists the newest first.
+
 @ProviderFor(ProductSort)
 final productSortProvider = ProductSortProvider._();
 
+/// The catalog sort. "relevance" ranks a search by where its words appear;
+/// with no search the server lists the newest first.
 final class ProductSortProvider extends $NotifierProvider<ProductSort, String> {
+  /// The catalog sort. "relevance" ranks a search by where its words appear;
+  /// with no search the server lists the newest first.
   ProductSortProvider._()
     : super(
         from: null,
@@ -189,7 +196,10 @@ final class ProductSortProvider extends $NotifierProvider<ProductSort, String> {
   }
 }
 
-String _$productSortHash() => r'363453dbd27ab2a70eda1028b24fd6c88ca54528';
+String _$productSortHash() => r'4b071614fbf06c9f2a80cd459c641f545458f906';
+
+/// The catalog sort. "relevance" ranks a search by where its words appear;
+/// with no search the server lists the newest first.
 
 abstract class _$ProductSort extends $Notifier<String> {
   String build();

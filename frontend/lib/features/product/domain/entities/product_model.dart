@@ -170,10 +170,14 @@ class PageMetaModel {
 }
 
 class ProductPageModel {
-  const ProductPageModel({required this.items, required this.meta});
+  const ProductPageModel({required this.items, required this.meta, this.correctedQuery});
 
   final List<ProductModel> items;
   final PageMetaModel meta;
+
+  /// Set when the search found nothing as typed and these are the results
+  /// for the server's spelling correction.
+  final String? correctedQuery;
 
   factory ProductPageModel.fromJson(Map<String, dynamic> json) => ProductPageModel(
     items: (json['items'] as List<dynamic>? ?? const <dynamic>[])
@@ -182,5 +186,9 @@ class ProductPageModel {
     meta: PageMetaModel.fromJson(
       Map<String, dynamic>.from(json['meta'] as Map? ?? const <String, Object?>{}),
     ),
+    correctedQuery: switch (json['corrected_query']) {
+      final String query when query.isNotEmpty => query,
+      _ => null,
+    },
   );
 }

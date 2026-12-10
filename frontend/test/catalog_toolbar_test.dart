@@ -29,7 +29,8 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Newest'), findsOneWidget);
+    // Relevance is the default sort; without a search it lists newest first.
+    expect(find.text('Most relevant'), findsOneWidget);
     expect(find.text('Any price'), findsOneWidget);
   });
 
@@ -76,7 +77,7 @@ void main() {
     expect(find.textContaining('Page 1 of 2'), findsNothing);
     expect(find.text('หน้า 1 จาก 2 • สินค้า 30 รายการ'), findsOneWidget);
 
-    await tester.tap(find.text('ใหม่ล่าสุด'));
+    await tester.tap(find.text('เกี่ยวข้องที่สุด'));
     await tester.pumpAndSettle();
     expect(find.textContaining('low to high'), findsNothing);
     expect(find.textContaining('high to low'), findsNothing);

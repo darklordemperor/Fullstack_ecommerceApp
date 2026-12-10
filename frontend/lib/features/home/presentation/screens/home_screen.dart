@@ -120,12 +120,19 @@ class HomeScreen extends ConsumerWidget {
                 products.when(
                   data: (page) {
                     final items = page.items;
+                    final search = ref.watch(searchProvider);
                     if (items.isEmpty) {
                       return SliverFillRemaining(
                         child: AppEmptyState(
-                          icon: Icons.inventory_2_outlined,
-                          title: context.l10n.noProductsYet,
-                          message: context.l10n.productsWillAppearHereAfterSellers,
+                          icon: search.isEmpty
+                              ? Icons.inventory_2_outlined
+                              : Icons.search_off_rounded,
+                          title: search.isEmpty
+                              ? context.l10n.noProductsYet
+                              : context.l10n.searchNoResultsTitle,
+                          message: search.isEmpty
+                              ? context.l10n.productsWillAppearHereAfterSellers
+                              : context.l10n.searchNoResultsBody(search),
                           action: OutlinedButton.icon(
                             onPressed: () => ref.invalidate(productsProvider),
                             icon: const Icon(Icons.refresh),
@@ -134,7 +141,7 @@ class HomeScreen extends ConsumerWidget {
                         ),
                       );
                     }
-                    return SliverPadding(
+                    final grid = SliverPadding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
                       sliver: SliverGrid(
                         // Columns derived from the available width, so the grid
@@ -166,6 +173,14 @@ class HomeScreen extends ConsumerWidget {
                         ),
                       ),
                     );
+                    final corrected = page.correctedQuery;
+                    if (corrected == null) return grid;
+                    return SliverMainAxisGroup(
+                      slivers: [
+                        SliverToBoxAdapter(child: SearchCorrectionNote(query: corrected)),
+                        grid,
+                      ],
+                    );
                   },
                   loading: () => const SliverFillRemaining(child: AppSkeletonProductGrid()),
                   error: (e, _) => SliverFillRemaining(
@@ -193,6 +208,30 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Says the results are for the server's spelling correction of a search
+/// that found nothing as typed.
+class SearchCorrectionNote extends StatelessWidget {
+  const SearchCorrectionNote({super.key, required this.query});
+
+  final String query;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      key: AppWidgetKeys.searchCorrectionNote,
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: Row(
+        children: [
+          Icon(Icons.spellcheck_rounded, color: colors.primary),
+          const SizedBox(width: 8),
+          Expanded(child: Text(context.l10n.searchShowingResultsFor(query))),
+        ],
       ),
     );
   }

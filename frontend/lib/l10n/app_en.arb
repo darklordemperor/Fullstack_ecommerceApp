@@ -927,5 +927,10 @@
   "@cartSelectShop": {"description":"Screen-reader label of a cart checkbox.","placeholders":{"shop":{"type":"String"}}},
   "cartSelectItem": "Select {name} for checkout",
   "@cartSelectItem": {"description":"Screen-reader label of a cart checkbox.","placeholders":{"name":{"type":"String"}}},
-  "cartSelectAll": "Select all items for checkout"
+  "cartSelectAll": "Select all items for checkout",
+  "searchShowingResultsFor": "No results as typed. Showing results for \"{query}\".",
+  "@searchShowingResultsFor": {"placeholders":{"query":{"type":"String"}}},
+  "searchNoResultsTitle": "No matching products",
+  "searchNoResultsBody": "Nothing matches \"{query}\". Try fewer or different words.",
+  "@searchNoResultsBody": {"placeholders":{"query":{"type":"String"}}}
 }

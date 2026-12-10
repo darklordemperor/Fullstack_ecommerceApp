@@ -720,5 +720,8 @@
   "contentRemovedChatBody": "เหตุผล: {reason} แตะเพื่อเปิดแชท",
   "cartSelectShop": "เลือกสินค้าทั้งหมดจาก {shop}",
   "cartSelectItem": "เลือก {name} เพื่อชำระเงิน",
-  "cartSelectAll": "เลือกสินค้าทั้งหมดเพื่อชำระเงิน"
+  "cartSelectAll": "เลือกสินค้าทั้งหมดเพื่อชำระเงิน",
+  "searchShowingResultsFor": "ไม่พบผลลัพธ์ตามที่พิมพ์ แสดงผลลัพธ์สำหรับ \"{query}\"",
+  "searchNoResultsTitle": "ไม่พบสินค้าที่ตรงกัน",
+  "searchNoResultsBody": "ไม่มีสินค้าที่ตรงกับ \"{query}\" ลองใช้คำอื่นหรือคำที่น้อยลง"
 }

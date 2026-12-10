@@ -6,6 +6,7 @@ abstract final class AppWidgetKeys {
   static const loginPasswordField = ValueKey<String>('login-password-field');
   static const loginSubmitButton = ValueKey<String>('login-submit-button');
   static const homeScreen = ValueKey<String>('home-screen');
+  static const searchCorrectionNote = ValueKey<String>('search-correction-note');
   static const loadMoreButton = ValueKey<String>('load-more-button');
   // Destinations of the main shell's bottom bar (a rail on wide windows).
   static const navHomeTab = ValueKey<String>('nav-home-tab');
