@@ -5,3 +5,6 @@
 /build/
 /$cover
 /coverage
+
+# k6 load-test output (backend/scripts/load-test.ps1).
+/loadtest/results/
