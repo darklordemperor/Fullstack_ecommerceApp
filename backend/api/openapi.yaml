@@ -1127,6 +1127,7 @@ paths:
                   - properties: { data: { $ref: "#/components/schemas/SellerFollowStatus" } }
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/UserActionRateLimited" }
     delete:
       tags: [seller]
       summary: Unfollow a seller idempotently
@@ -1140,6 +1141,7 @@ paths:
                   - $ref: "#/components/schemas/Envelope"
                   - properties: { data: { $ref: "#/components/schemas/SellerFollowStatus" } }
         "404": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/UserActionRateLimited" }
 
   /sellers/{seller}/follow/notifications:
     parameters:
@@ -1167,6 +1169,7 @@ paths:
                   - $ref: "#/components/schemas/Envelope"
                   - properties: { data: { $ref: "#/components/schemas/SellerFollowStatus" } }
         "404": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/UserActionRateLimited" }
 
   /users/me/followed-sellers:
     get:
@@ -1983,6 +1986,7 @@ paths:
                   - properties: { data: { $ref: "#/components/schemas/CouponQuote" } }
         "400": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/UserActionRateLimited" }
 
   /promotions/stack-quote:
     post:
@@ -2010,6 +2014,7 @@ paths:
                   - properties: { data: { $ref: "#/components/schemas/CouponStackQuote" } }
         "400": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/UserActionRateLimited" }
 
   /notifications:
     get:
@@ -2881,6 +2886,17 @@ components:
         exists. Defaults: 10 at once, then 20 per hour.
       headers:
         Retry-After: { schema: { type: integer }, description: Seconds until another attempt is allowed }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    UserActionRateLimited:
+      description: >-
+        Too many requests of this kind from the signed-in account, from any
+        address; code `rate_limited` with a Retry-After header. Follow toggles
+        and coupon quotes have separate allowances. Defaults: 20 at once, then
+        120 per hour (USER_ACTION_RATE_LIMIT_*).
+      headers:
+        Retry-After: { schema: { type: integer }, description: Seconds until another request is allowed }
       content:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorResponse" }

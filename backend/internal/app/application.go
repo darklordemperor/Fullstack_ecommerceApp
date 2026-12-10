@@ -519,8 +519,15 @@ func registerRoutes(
 		h.marketplaceLink.AppleAssociation,
 	)
 	router.GET("/apple-app-site-association", h.marketplaceLink.AppleAssociation)
-	router.GET("/products/:id", h.marketplaceLink.ProductPage)
-	router.GET("/sellers/:seller", h.marketplaceLink.SellerPage)
+	// Public share pages read the database for anyone with a link, so they
+	// get the API's per-IP limit in a bucket of their own: crawlers following
+	// shared links neither hit MongoDB unthrottled nor use up the API budget.
+	sharePageLimit := middleware.NewRateLimiter(
+		float64(cfg.RateLimitRPS),
+		float64(cfg.RateLimitBurst),
+	).WithShared(sharedLimits, "share-page").Middleware()
+	router.GET("/products/:id", sharePageLimit, h.marketplaceLink.ProductPage)
+	router.GET("/sellers/:seller", sharePageLimit, h.marketplaceLink.SellerPage)
 	if h.mediaDir != "" {
 		registerLocalMedia(router, h.mediaDir)
 	}
@@ -532,6 +539,8 @@ func registerRoutes(
 	api := router.Group("/api/v1", rateLimiter.Middleware())
 	authenticated := middleware.Authenticated(cfg.JWTSecret, userRepo)
 	perAccount := perAccountLimit(cfg, sharedLimits)
+	followLimit := userActionLimit(cfg, sharedLimits, "follow")
+	couponQuoteLimit := userActionLimit(cfg, sharedLimits, "coupon-quote")
 	auth := api.Group("/auth")
 	auth.POST("/register", perAccount, h.auth.Register)
 	auth.POST("/login", perAccount, h.auth.Login)
@@ -629,16 +638,19 @@ func registerRoutes(
 	sellers.PUT(
 		"/:seller/follow",
 		authenticated,
+		followLimit,
 		h.sellerProfile.Follow,
 	)
 	sellers.DELETE(
 		"/:seller/follow",
 		authenticated,
+		followLimit,
 		h.sellerProfile.Unfollow,
 	)
 	sellers.PATCH(
 		"/:seller/follow/notifications",
 		authenticated,
+		followLimit,
 		h.sellerProfile.SetNotifications,
 	)
 
@@ -674,7 +686,7 @@ func registerRoutes(
 	recent.GET("", h.engagement.RecentlyViewed)
 	recent.PUT("/:product_id", h.engagement.RecordView)
 
-	promotions := api.Group("/promotions", authenticated)
+	promotions := api.Group("/promotions", authenticated, couponQuoteLimit)
 	promotions.POST("/quote", h.coupon.Quote)
 	promotions.POST("/stack-quote", h.coupon.StackQuote)
 
@@ -786,4 +798,17 @@ func perAccountLimit(cfg config.Config, shared middleware.SharedBuckets) gin.Han
 	return middleware.NewRateLimiter(float64(cfg.AuthAccountRatePerHour)/3600, float64(burst)).
 		WithShared(shared, "account").
 		PerAccountLimit()
+}
+
+// userActionLimit limits one group of signed-in actions per account across
+// all client IPs; name keeps each group's buckets apart. It is a no-op when
+// USER_ACTION_RATE_LIMIT_PER_HOUR is 0.
+func userActionLimit(cfg config.Config, shared middleware.SharedBuckets, name string) gin.HandlerFunc {
+	if cfg.UserActionRatePerHour <= 0 {
+		return func(c *gin.Context) { c.Next() }
+	}
+	burst := max(cfg.UserActionRateBurst, 1)
+	return middleware.NewRateLimiter(float64(cfg.UserActionRatePerHour)/3600, float64(burst)).
+		WithShared(shared, "user-action:"+name).
+		PerUserLimit()
 }

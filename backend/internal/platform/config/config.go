@@ -26,6 +26,10 @@ type Config struct {
 	// registration, password reset, email verification). 0 disables it.
 	AuthAccountRatePerHour int
 	AuthAccountRateBurst   int
+	// Per-account limit on abuse-prone signed-in actions (follow toggles,
+	// coupon quotes); each action group has its own bucket. 0 disables it.
+	UserActionRatePerHour int
+	UserActionRateBurst   int
 	// Redis URL that makes the IP and per-account limits shared by every API
 	// instance; empty keeps them per instance.
 	RateLimitRedisURL        string
@@ -115,6 +119,8 @@ func Load() Config {
 		RateLimitBurst:         getEnvInt("RATE_LIMIT_BURST", 40),
 		AuthAccountRatePerHour: getEnvInt("AUTH_ACCOUNT_RATE_LIMIT_PER_HOUR", 20),
 		AuthAccountRateBurst:   getEnvInt("AUTH_ACCOUNT_RATE_LIMIT_BURST", 10),
+		UserActionRatePerHour:  getEnvInt("USER_ACTION_RATE_LIMIT_PER_HOUR", 120),
+		UserActionRateBurst:    getEnvInt("USER_ACTION_RATE_LIMIT_BURST", 20),
 		RateLimitRedisURL:      getEnv("RATE_LIMIT_REDIS_URL", ""),
 		// Short-lived access token: the client silently refreshes it on 401
 		// using the long-lived refresh token, so a leaked access token is only

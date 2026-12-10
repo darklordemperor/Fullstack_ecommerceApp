@@ -93,3 +93,60 @@ func TestAuthRequestsAreLimitedPerAccount(t *testing.T) {
 	// Another account is unaffected.
 	login(t, server, testCustomerEmail, testPassword)
 }
+
+func TestFollowAndCouponQuotesAreLimitedPerUser(t *testing.T) {
+	server := newIntegrationServerWithConfig(t, func(cfg *config.Config) {
+		cfg.UserActionRatePerHour = 1
+		cfg.UserActionRateBurst = 2
+	})
+	seller := login(t, server, testSellerEmail, testPassword)
+	customer := login(t, server, testCustomerEmail, testPassword)
+	followPath := "/api/v1/sellers/" + seller.User.ID.Hex() + "/follow"
+
+	requireSuccess(t, server.request(t, http.MethodPut, followPath, customer.Token, "", nil), http.StatusOK)
+	requireSuccess(t, server.request(t, http.MethodDelete, followPath, customer.Token, "", nil), http.StatusOK)
+	limited := server.request(t, http.MethodPut, followPath, customer.Token, "", nil)
+	requireError(t, limited, http.StatusTooManyRequests, "rate_limited")
+	if limited.header.Get("Retry-After") != "3600" {
+		t.Fatalf("Retry-After = %q, want 3600", limited.header.Get("Retry-After"))
+	}
+
+	// Coupon quotes have their own bucket, so follow toggles do not use it up.
+	quote := map[string]any{"coupon_code": "NOPE", "items": []any{}}
+	for i := range 2 {
+		if response := server.request(t, http.MethodPost, "/api/v1/promotions/quote", customer.Token, "", quote); response.status == http.StatusTooManyRequests {
+			t.Fatalf("quote %d was limited by the follow bucket", i)
+		}
+	}
+	requireError(t, server.request(t, http.MethodPost, "/api/v1/promotions/quote", customer.Token, "", quote),
+		http.StatusTooManyRequests, "rate_limited")
+
+	// The seller's own account still has its full follow allowance.
+	other := server.request(t, http.MethodGet, "/api/v1/sellers/"+seller.User.ID.Hex()+"/follow-status", seller.Token, "", nil)
+	requireSuccess(t, other, http.StatusOK)
+}
+
+func TestSharePagesHaveTheirOwnIPLimit(t *testing.T) {
+	server := newIntegrationServerWithConfig(t, func(cfg *config.Config) {
+		cfg.RateLimitRPS = 1
+		cfg.RateLimitBurst = 1
+	})
+	// Share pages answer HTML, so they are fetched without the JSON helper.
+	pageStatus := func() int {
+		t.Helper()
+		response, err := server.client.Get(server.url + "/products/" + model.NewID().Hex())
+		if err != nil {
+			t.Fatal(err)
+		}
+		response.Body.Close()
+		return response.StatusCode
+	}
+	if status := pageStatus(); status == http.StatusTooManyRequests {
+		t.Fatal("the first share-page request must not be limited")
+	}
+	if status := pageStatus(); status != http.StatusTooManyRequests {
+		t.Fatalf("second share-page request: status %d, want 429", status)
+	}
+	// The API's per-IP bucket is separate, so crawled links do not spend it.
+	requireSuccess(t, server.request(t, http.MethodGet, "/api/v1/products", "", "", nil), http.StatusOK)
+}
