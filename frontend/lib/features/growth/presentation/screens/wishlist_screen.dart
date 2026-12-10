@@ -7,8 +7,8 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/following_sellers_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class WishlistScreen extends StatelessWidget {
   const WishlistScreen({super.key});

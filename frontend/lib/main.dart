@@ -9,9 +9,9 @@ import 'package:ecommerce_frontend/core/theme/app_theme.dart';
 import 'package:ecommerce_frontend/core/widget/environment_banner.dart';
 import 'package:ecommerce_frontend/features/push/presentation/widgets/push_bootstrap.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   await runZonedGuarded<Future<void>>(

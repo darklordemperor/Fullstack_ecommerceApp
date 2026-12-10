@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/duration_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const reservationCountdownTick = Duration(seconds: 1);
 

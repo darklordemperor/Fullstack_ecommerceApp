@@ -7,8 +7,8 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/address/presentation/providers/address_provider.dart';
 import 'package:ecommerce_frontend/features/address/presentation/widgets/address_summary.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Lists the customer's saved addresses (default first) with add, edit,
 /// set-default and delete actions.
@@ -57,7 +57,7 @@ class AddressBookScreen extends ConsumerWidget {
                 // Leave room so the floating button never covers the last card.
                 padding: const EdgeInsets.fromLTRB(AppSpace.md, AppSpace.md, AppSpace.md, 96),
                 itemCount: addresses.length + (full ? 1 : 0),
-                separatorBuilder: (_, __) => AppSpace.gapSm,
+                separatorBuilder: (_, _) => AppSpace.gapSm,
                 itemBuilder: (context, index) {
                   if (index == addresses.length) {
                     return Text(l10n.addressBookFull, textAlign: TextAlign.center);

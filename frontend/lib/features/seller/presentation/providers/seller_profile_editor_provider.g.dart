@@ -15,15 +15,15 @@ final sellerProfileEditorProvider = SellerProfileEditorProvider._();
 final class SellerProfileEditorProvider
     extends $AsyncNotifierProvider<SellerProfileEditor, SellerProfileModel> {
   SellerProfileEditorProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'sellerProfileEditorProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sellerProfileEditorProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$sellerProfileEditorHash();
@@ -44,11 +44,14 @@ abstract class _$SellerProfileEditor
   WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<SellerProfileModel>, SellerProfileModel>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<SellerProfileModel>, SellerProfileModel>,
-        AsyncValue<SellerProfileModel>,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<SellerProfileModel>, SellerProfileModel>,
+              AsyncValue<SellerProfileModel>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }

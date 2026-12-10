@@ -12,20 +12,24 @@ part of 'image_upload.dart';
 @ProviderFor(imageUploadRepository)
 final imageUploadRepositoryProvider = ImageUploadRepositoryProvider._();
 
-final class ImageUploadRepositoryProvider extends $FunctionalProvider<
-    ImageUploadRepository,
-    ImageUploadRepository,
-    ImageUploadRepository> with $Provider<ImageUploadRepository> {
+final class ImageUploadRepositoryProvider
+    extends
+        $FunctionalProvider<
+          ImageUploadRepository,
+          ImageUploadRepository,
+          ImageUploadRepository
+        >
+    with $Provider<ImageUploadRepository> {
   ImageUploadRepositoryProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'imageUploadRepositoryProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'imageUploadRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$imageUploadRepositoryHash();
@@ -33,8 +37,8 @@ final class ImageUploadRepositoryProvider extends $FunctionalProvider<
   @$internal
   @override
   $ProviderElement<ImageUploadRepository> $createElement(
-          $ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
   ImageUploadRepository create(Ref ref) {

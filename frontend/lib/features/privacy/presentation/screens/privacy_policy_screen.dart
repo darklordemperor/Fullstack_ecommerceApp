@@ -3,7 +3,7 @@ import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/privacy/domain/entities/consent_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The privacy policy for [privacyPolicyVersion]. Reachable with or without a
 /// session (from registration and from Privacy & data).

@@ -12,20 +12,24 @@ part of 'address_provider.dart';
 @ProviderFor(addressRepository)
 final addressRepositoryProvider = AddressRepositoryProvider._();
 
-final class AddressRepositoryProvider extends $FunctionalProvider<
-    AddressRepository,
-    AddressRepository,
-    AddressRepository> with $Provider<AddressRepository> {
+final class AddressRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AddressRepository,
+          AddressRepository,
+          AddressRepository
+        >
+    with $Provider<AddressRepository> {
   AddressRepositoryProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'addressRepositoryProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'addressRepositoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$addressRepositoryHash();
@@ -33,8 +37,8 @@ final class AddressRepositoryProvider extends $FunctionalProvider<
   @$internal
   @override
   $ProviderElement<AddressRepository> $createElement(
-          $ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
   AddressRepository create(Ref ref) {
@@ -68,15 +72,15 @@ final class AddressBookProvider
   /// the state with the server's list so ordering and the single default always
   /// match the API. Errors are rethrown for the calling form or sheet to show.
   AddressBookProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'addressBookProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'addressBookProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$addressBookHash();
@@ -99,11 +103,14 @@ abstract class _$AddressBook extends $AsyncNotifier<List<AddressModel>> {
   WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<List<AddressModel>>, List<AddressModel>>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<List<AddressModel>>, List<AddressModel>>,
-        AsyncValue<List<AddressModel>>,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<List<AddressModel>>, List<AddressModel>>,
+              AsyncValue<List<AddressModel>>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -122,15 +129,16 @@ final class AddressByIdProvider
     with $Provider<AddressModel?> {
   /// One loaded entry by id, so widgets can take an id and rebuild only when
   /// that entry changes. Null while loading or after the entry was deleted.
-  AddressByIdProvider._(
-      {required AddressByIdFamily super.from, required String super.argument})
-      : super(
-          retry: null,
-          name: r'addressByIdProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+  AddressByIdProvider._({
+    required AddressByIdFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'addressByIdProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
   String debugGetCreateSourceHash() => _$addressByIdHash();
@@ -150,10 +158,7 @@ final class AddressByIdProvider
   @override
   AddressModel? create(Ref ref) {
     final argument = this.argument as String;
-    return addressById(
-      ref,
-      argument,
-    );
+    return addressById(ref, argument);
   }
 
   /// {@macro riverpod.override_with_value}
@@ -183,20 +188,18 @@ String _$addressByIdHash() => r'94bee6160be64c15863b8046d3454d0cf20c64f2';
 final class AddressByIdFamily extends $Family
     with $FunctionalFamilyOverride<AddressModel?, String> {
   AddressByIdFamily._()
-      : super(
-          retry: null,
-          name: r'addressByIdProvider',
-          dependencies: null,
-          $allTransitiveDependencies: null,
-          isAutoDispose: true,
-        );
+    : super(
+        retry: null,
+        name: r'addressByIdProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
 
   /// One loaded entry by id, so widgets can take an id and rebuild only when
   /// that entry changes. Null while loading or after the entry was deleted.
 
-  AddressByIdProvider call(
-    String id,
-  ) =>
+  AddressByIdProvider call(String id) =>
       AddressByIdProvider._(argument: id, from: this);
 
   @override
@@ -216,15 +219,15 @@ final class CheckoutAddressSelectionProvider
   /// The entry chosen on the checkout screen; null means "use the default".
   /// It lives only as long as the checkout screen watches it.
   CheckoutAddressSelectionProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'checkoutAddressSelectionProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'checkoutAddressSelectionProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$checkoutAddressSelectionHash();
@@ -254,8 +257,14 @@ abstract class _$CheckoutAddressSelection extends $Notifier<String?> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<String?, String?>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<String?, String?>, String?, Object?, Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<String?, String?>,
+              String?,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -278,15 +287,15 @@ final class CheckoutAddressProvider
   /// when it is empty. The checkout screen watches this, which keeps both the
   /// book and the choice alive while the "Deliver to" card is scrolled away.
   CheckoutAddressProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'checkoutAddressProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'checkoutAddressProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$checkoutAddressHash();

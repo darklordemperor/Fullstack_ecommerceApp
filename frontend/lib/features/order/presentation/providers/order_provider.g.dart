@@ -12,18 +12,20 @@ part of 'order_provider.dart';
 @ProviderFor(orderRepository)
 final orderRepositoryProvider = OrderRepositoryProvider._();
 
-final class OrderRepositoryProvider extends $FunctionalProvider<OrderRepository,
-    OrderRepository, OrderRepository> with $Provider<OrderRepository> {
+final class OrderRepositoryProvider
+    extends
+        $FunctionalProvider<OrderRepository, OrderRepository, OrderRepository>
+    with $Provider<OrderRepository> {
   OrderRepositoryProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'orderRepositoryProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'orderRepositoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$orderRepositoryHash();
@@ -65,15 +67,15 @@ final class CustomerOrdersProvider
   /// active the loaded pages are re-fetched every 12 seconds, so status changes
   /// show without collapsing the list back to its first page.
   CustomerOrdersProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'customerOrdersProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'customerOrdersProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$customerOrdersHash();
@@ -94,13 +96,20 @@ abstract class _$CustomerOrders extends $AsyncNotifier<PagedList<OrderModel>> {
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref
-        as $Ref<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>,
-        AsyncValue<PagedList<OrderModel>>,
-        Object?,
-        Object?>;
+    final ref =
+        this.ref
+            as $Ref<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<PagedList<OrderModel>>,
+                PagedList<OrderModel>
+              >,
+              AsyncValue<PagedList<OrderModel>>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -110,15 +119,16 @@ final customerOrderProvider = CustomerOrderFamily._();
 
 final class CustomerOrderProvider
     extends $AsyncNotifierProvider<CustomerOrder, OrderModel> {
-  CustomerOrderProvider._(
-      {required CustomerOrderFamily super.from, required String super.argument})
-      : super(
-          retry: null,
-          name: r'customerOrderProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+  CustomerOrderProvider._({
+    required CustomerOrderFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'customerOrderProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
   String debugGetCreateSourceHash() => _$customerOrderHash();
@@ -149,20 +159,23 @@ String _$customerOrderHash() => r'bba626e04e05a22a116123caa59b365e9635d02d';
 
 final class CustomerOrderFamily extends $Family
     with
-        $ClassFamilyOverride<CustomerOrder, AsyncValue<OrderModel>, OrderModel,
-            FutureOr<OrderModel>, String> {
+        $ClassFamilyOverride<
+          CustomerOrder,
+          AsyncValue<OrderModel>,
+          OrderModel,
+          FutureOr<OrderModel>,
+          String
+        > {
   CustomerOrderFamily._()
-      : super(
-          retry: null,
-          name: r'customerOrderProvider',
-          dependencies: null,
-          $allTransitiveDependencies: null,
-          isAutoDispose: true,
-        );
+    : super(
+        retry: null,
+        name: r'customerOrderProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
 
-  CustomerOrderProvider call(
-    String id,
-  ) =>
+  CustomerOrderProvider call(String id) =>
       CustomerOrderProvider._(argument: id, from: this);
 
   @override
@@ -173,46 +186,46 @@ abstract class _$CustomerOrder extends $AsyncNotifier<OrderModel> {
   late final _$args = ref.$arg as String;
   String get id => _$args;
 
-  FutureOr<OrderModel> build(
-    String id,
-  );
+  FutureOr<OrderModel> build(String id);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<OrderModel>, OrderModel>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<OrderModel>, OrderModel>,
-        AsyncValue<OrderModel>,
-        Object?,
-        Object?>;
-    return element.handleCreate(
-        ref,
-        () => build(
-              _$args,
-            ));
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<OrderModel>, OrderModel>,
+              AsyncValue<OrderModel>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
   }
 }
 
 @ProviderFor(customerCheckoutStatus)
 final customerCheckoutStatusProvider = CustomerCheckoutStatusFamily._();
 
-final class CustomerCheckoutStatusProvider extends $FunctionalProvider<
-        AsyncValue<CheckoutInventoryStatus>,
-        CheckoutInventoryStatus,
-        FutureOr<CheckoutInventoryStatus>>
+final class CustomerCheckoutStatusProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<CheckoutInventoryStatus>,
+          CheckoutInventoryStatus,
+          FutureOr<CheckoutInventoryStatus>
+        >
     with
         $FutureModifier<CheckoutInventoryStatus>,
         $FutureProvider<CheckoutInventoryStatus> {
-  CustomerCheckoutStatusProvider._(
-      {required CustomerCheckoutStatusFamily super.from,
-      required String super.argument})
-      : super(
-          retry: null,
-          name: r'customerCheckoutStatusProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+  CustomerCheckoutStatusProvider._({
+    required CustomerCheckoutStatusFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'customerCheckoutStatusProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
   String debugGetCreateSourceHash() => _$customerCheckoutStatusHash();
@@ -227,16 +240,13 @@ final class CustomerCheckoutStatusProvider extends $FunctionalProvider<
   @$internal
   @override
   $FutureProviderElement<CheckoutInventoryStatus> $createElement(
-          $ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
 
   @override
   FutureOr<CheckoutInventoryStatus> create(Ref ref) {
     final argument = this.argument as String;
-    return customerCheckoutStatus(
-      ref,
-      argument,
-    );
+    return customerCheckoutStatus(ref, argument);
   }
 
   @override
@@ -257,17 +267,15 @@ String _$customerCheckoutStatusHash() =>
 final class CustomerCheckoutStatusFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<CheckoutInventoryStatus>, String> {
   CustomerCheckoutStatusFamily._()
-      : super(
-          retry: null,
-          name: r'customerCheckoutStatusProvider',
-          dependencies: null,
-          $allTransitiveDependencies: null,
-          isAutoDispose: true,
-        );
+    : super(
+        retry: null,
+        name: r'customerCheckoutStatusProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
 
-  CustomerCheckoutStatusProvider call(
-    String orderId,
-  ) =>
+  CustomerCheckoutStatusProvider call(String orderId) =>
       CustomerCheckoutStatusProvider._(argument: orderId, from: this);
 
   @override
@@ -289,16 +297,16 @@ final class UnpaidOrderActionsProvider
   /// Pay-again and cancel for one unpaid order. Both act on every order of the
   /// checkout that created it. The running action disables both buttons;
   /// failures are rethrown for the screen to explain.
-  UnpaidOrderActionsProvider._(
-      {required UnpaidOrderActionsFamily super.from,
-      required String super.argument})
-      : super(
-          retry: null,
-          name: r'unpaidOrderActionsProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+  UnpaidOrderActionsProvider._({
+    required UnpaidOrderActionsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'unpaidOrderActionsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
   String debugGetCreateSourceHash() => _$unpaidOrderActionsHash();
@@ -342,24 +350,27 @@ String _$unpaidOrderActionsHash() =>
 
 final class UnpaidOrderActionsFamily extends $Family
     with
-        $ClassFamilyOverride<UnpaidOrderActions, UnpaidOrderAction?,
-            UnpaidOrderAction?, UnpaidOrderAction?, String> {
+        $ClassFamilyOverride<
+          UnpaidOrderActions,
+          UnpaidOrderAction?,
+          UnpaidOrderAction?,
+          UnpaidOrderAction?,
+          String
+        > {
   UnpaidOrderActionsFamily._()
-      : super(
-          retry: null,
-          name: r'unpaidOrderActionsProvider',
-          dependencies: null,
-          $allTransitiveDependencies: null,
-          isAutoDispose: true,
-        );
+    : super(
+        retry: null,
+        name: r'unpaidOrderActionsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
 
   /// Pay-again and cancel for one unpaid order. Both act on every order of the
   /// checkout that created it. The running action disables both buttons;
   /// failures are rethrown for the screen to explain.
 
-  UnpaidOrderActionsProvider call(
-    String orderId,
-  ) =>
+  UnpaidOrderActionsProvider call(String orderId) =>
       UnpaidOrderActionsProvider._(argument: orderId, from: this);
 
   @override
@@ -374,23 +385,20 @@ abstract class _$UnpaidOrderActions extends $Notifier<UnpaidOrderAction?> {
   late final _$args = ref.$arg as String;
   String get orderId => _$args;
 
-  UnpaidOrderAction? build(
-    String orderId,
-  );
+  UnpaidOrderAction? build(String orderId);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<UnpaidOrderAction?, UnpaidOrderAction?>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<UnpaidOrderAction?, UnpaidOrderAction?>,
-        UnpaidOrderAction?,
-        Object?,
-        Object?>;
-    return element.handleCreate(
-        ref,
-        () => build(
-              _$args,
-            ));
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<UnpaidOrderAction?, UnpaidOrderAction?>,
+              UnpaidOrderAction?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
   }
 }
 
@@ -409,16 +417,16 @@ final class OrderReceiptDownloaderProvider
   /// Downloads an order's PDF receipt and hands it to the share sheet, where
   /// the customer saves or sends it. The state is loading while it runs and
   /// holds the last error.
-  OrderReceiptDownloaderProvider._(
-      {required OrderReceiptDownloaderFamily super.from,
-      required String super.argument})
-      : super(
-          retry: null,
-          name: r'orderReceiptDownloaderProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+  OrderReceiptDownloaderProvider._({
+    required OrderReceiptDownloaderFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'orderReceiptDownloaderProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
   String debugGetCreateSourceHash() => _$orderReceiptDownloaderHash();
@@ -455,24 +463,27 @@ String _$orderReceiptDownloaderHash() =>
 
 final class OrderReceiptDownloaderFamily extends $Family
     with
-        $ClassFamilyOverride<OrderReceiptDownloader, AsyncValue<void>, void,
-            FutureOr<void>, String> {
+        $ClassFamilyOverride<
+          OrderReceiptDownloader,
+          AsyncValue<void>,
+          void,
+          FutureOr<void>,
+          String
+        > {
   OrderReceiptDownloaderFamily._()
-      : super(
-          retry: null,
-          name: r'orderReceiptDownloaderProvider',
-          dependencies: null,
-          $allTransitiveDependencies: null,
-          isAutoDispose: true,
-        );
+    : super(
+        retry: null,
+        name: r'orderReceiptDownloaderProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
 
   /// Downloads an order's PDF receipt and hands it to the share sheet, where
   /// the customer saves or sends it. The state is loading while it runs and
   /// holds the last error.
 
-  OrderReceiptDownloaderProvider call(
-    String orderId,
-  ) =>
+  OrderReceiptDownloaderProvider call(String orderId) =>
       OrderReceiptDownloaderProvider._(argument: orderId, from: this);
 
   @override
@@ -487,22 +498,19 @@ abstract class _$OrderReceiptDownloader extends $AsyncNotifier<void> {
   late final _$args = ref.$arg as String;
   String get orderId => _$args;
 
-  FutureOr<void> build(
-    String orderId,
-  );
+  FutureOr<void> build(String orderId);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<void>, void>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<void>, void>,
-        AsyncValue<void>,
-        Object?,
-        Object?>;
-    return element.handleCreate(
-        ref,
-        () => build(
-              _$args,
-            ));
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<void>, void>,
+              AsyncValue<void>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

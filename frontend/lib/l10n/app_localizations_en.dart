@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -436,17 +437,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reservationStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(
-      status,
-      {
-        'reserved': 'Reserved',
-        'committed': 'Confirmed',
-        'released': 'Released',
-        'mixed': 'Partially updated',
-        'unavailable': 'Unavailable',
-        'other': 'Unknown',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'reserved': 'Reserved',
+      'committed': 'Confirmed',
+      'released': 'Released',
+      'mixed': 'Partially updated',
+      'unavailable': 'Unavailable',
+      'other': 'Unknown',
+    });
     return '$_temp0';
   }
 
@@ -483,15 +481,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String inventoryMovementType(String type) {
-    String _temp0 = intl.Intl.selectLogic(
-      type,
-      {
-        'reserved': 'Reserved',
-        'committed': 'Payment confirmed',
-        'released': 'Released',
-        'other': 'Stock updated',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'reserved': 'Reserved',
+      'committed': 'Payment confirmed',
+      'released': 'Released',
+      'other': 'Stock updated',
+    });
     return '$_temp0';
   }
 
@@ -1286,94 +1281,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String orderStatusName(String status) {
-    String _temp0 = intl.Intl.selectLogic(
-      status,
-      {
-        'pending_payment': 'Awaiting payment',
-        'paid': 'Paid',
-        'processing': 'Processing',
-        'shipped': 'Shipped',
-        'delivered': 'Delivered',
-        'cancelled': 'Cancelled',
-        'refunded': 'Refunded',
-        'other': '$status',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'pending_payment': 'Awaiting payment',
+      'paid': 'Paid',
+      'processing': 'Processing',
+      'shipped': 'Shipped',
+      'delivered': 'Delivered',
+      'cancelled': 'Cancelled',
+      'refunded': 'Refunded',
+      'other': '$status',
+    });
     return '$_temp0';
   }
 
   @override
   String paymentStatusName(String status) {
-    String _temp0 = intl.Intl.selectLogic(
-      status,
-      {
-        'pending': 'Payment pending',
-        'paid': 'Payment confirmed',
-        'failed': 'Payment failed',
-        'cancelled': 'Payment cancelled',
-        'refunded': 'Payment refunded',
-        'other': '$status',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'pending': 'Payment pending',
+      'paid': 'Payment confirmed',
+      'failed': 'Payment failed',
+      'cancelled': 'Payment cancelled',
+      'refunded': 'Payment refunded',
+      'other': '$status',
+    });
     return '$_temp0';
   }
 
   @override
   String categoryName(String category) {
-    String _temp0 = intl.Intl.selectLogic(
-      category,
-      {
-        'All': 'All',
-        'Electronics': 'Electronics',
-        'Fashion': 'Fashion',
-        'Food': 'Food',
-        'Sports': 'Sports',
-        'Beauty': 'Beauty',
-        'other': '$category',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'All': 'All',
+      'Electronics': 'Electronics',
+      'Fashion': 'Fashion',
+      'Food': 'Food',
+      'Sports': 'Sports',
+      'Beauty': 'Beauty',
+      'other': '$category',
+    });
     return '$_temp0';
   }
 
   @override
   String genderName(String gender) {
-    String _temp0 = intl.Intl.selectLogic(
-      gender,
-      {
-        'Female': 'Female',
-        'Male': 'Male',
-        'Other': 'Other',
-        'other': '$gender',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'Female': 'Female',
+      'Male': 'Male',
+      'Other': 'Other',
+      'other': '$gender',
+    });
     return '$_temp0';
   }
 
   @override
   String roleName(String role) {
-    String _temp0 = intl.Intl.selectLogic(
-      role,
-      {
-        'customer': 'Customer',
-        'seller': 'Seller',
-        'admin': 'Admin',
-        'other': '$role',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'customer': 'Customer',
+      'seller': 'Seller',
+      'admin': 'Admin',
+      'other': '$role',
+    });
     return '$_temp0';
   }
 
   @override
   String sellerStatusName(String status) {
-    String _temp0 = intl.Intl.selectLogic(
-      status,
-      {
-        'approved': 'Approved',
-        'pending': 'Pending review',
-        'none': 'None',
-        'other': '$status',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'approved': 'Approved',
+      'pending': 'Pending review',
+      'none': 'None',
+      'other': '$status',
+    });
     return '$_temp0';
   }
 
@@ -2166,11 +2143,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'When a sold-out product you subscribed to is available again.';
 
   @override
-  String get pushCategoryQuestionsTitle => 'Product questions & answers';
+  String get pushCategoryQuestionsTitle => 'Questions & chats';
 
   @override
   String get pushCategoryQuestionsBody =>
-      'Answers to your questions and new customer questions for sellers.';
+      'Answers to your questions, new customer questions for sellers, and chat messages.';
 
   @override
   String get pushCategoryShopsTitle => 'Followed shops';
@@ -2419,5 +2396,67 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String shopLogoLabel(String shop) {
     return '$shop logo';
+  }
+
+  @override
+  String get chatsTitle => 'Chats';
+
+  @override
+  String get shopChatsTitle => 'Shop chats';
+
+  @override
+  String get chatWithShop => 'Chat with shop';
+
+  @override
+  String chatMessageShop(String shop) {
+    return 'Message $shop';
+  }
+
+  @override
+  String get chatMessageLabel => 'Message';
+
+  @override
+  String get chatMessageHint => 'Ask about stock, sizes or delivery';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatsEmptyTitle => 'No chats yet';
+
+  @override
+  String get chatsEmptyBody => 'Message a shop from any product page.';
+
+  @override
+  String get shopChatsEmptyBody => 'Messages from your customers appear here.';
+
+  @override
+  String get chatLoadEarlier => 'Load earlier messages';
+
+  @override
+  String get chatAboutProduct => 'About a product';
+
+  @override
+  String get chatThreadEmpty => 'Say hello to start the conversation.';
+
+  @override
+  String chatNotificationTitle(String name) {
+    return 'New message from $name';
+  }
+
+  @override
+  String chatUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread messages',
+      one: '1 unread message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatYouPrefix(String message) {
+    return 'You: $message';
   }
 }

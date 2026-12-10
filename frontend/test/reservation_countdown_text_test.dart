@@ -1,7 +1,7 @@
 import 'package:ecommerce_frontend/features/order/presentation/widgets/reservation_countdown_text.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('shows an active reservation countdown', (tester) async {

@@ -4,9 +4,9 @@ import 'package:ecommerce_frontend/features/product/presentation/providers/produ
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_dashboard_screen.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'helpers/product_question_fakes.dart';
 
@@ -47,7 +47,7 @@ void main() {
       overrides: [productQuestionRepositoryProvider.overrideWithValue(repository)],
     );
     final list = productQuestionsProvider('p1');
-    container.listen(list, (_, __) {});
+    container.listen(list, (_, _) {});
     expect((await container.read(list.future)).items, isEmpty);
 
     await container.read(productQuestionMutationProvider.notifier).ask('p1', 'Is it waterproof?');

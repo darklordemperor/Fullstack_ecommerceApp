@@ -11,9 +11,9 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SellerStorefrontScreen extends ConsumerWidget {
   const SellerStorefrontScreen({super.key, required this.sellerKey});
@@ -435,7 +435,7 @@ class SellerProductRail extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
               scrollDirection: Axis.horizontal,
               itemCount: products.length,
-              separatorBuilder: (_, __) => AppSpace.gapMd,
+              separatorBuilder: (_, _) => AppSpace.gapMd,
               itemBuilder: (context, index) => SizedBox(width: 180, child: products[index]),
             ),
           ),
@@ -472,7 +472,7 @@ class SellerVoucherSection extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
               scrollDirection: Axis.horizontal,
               itemCount: vouchers.length,
-              separatorBuilder: (_, __) => AppSpace.gapMd,
+              separatorBuilder: (_, _) => AppSpace.gapMd,
               itemBuilder: (context, index) => SizedBox(width: 270, child: vouchers[index]),
             ),
           ),

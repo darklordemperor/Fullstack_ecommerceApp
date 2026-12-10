@@ -150,8 +150,8 @@ class CouponSelectionModel {
   bool get hasCoupons => sellerCode != null || platformCode != null;
 
   Map<String, dynamic> toJson() => {
-        if (sellerCode case final code?) 'seller_coupon_code': code,
-        if (platformCode case final code?) 'platform_coupon_code': code,
+        'seller_coupon_code': ?sellerCode,
+        'platform_coupon_code': ?platformCode,
       };
 
   factory CouponSelectionModel.fromInputs({

@@ -7,9 +7,9 @@ import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/payout/domain/entities/payout_models.dart';
 import 'package:ecommerce_frontend/features/payout/presentation/providers/payout_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The seller's money: pending, available and paid-out totals, the payout
 /// account and the ledger of sales, refund reversals and payouts.

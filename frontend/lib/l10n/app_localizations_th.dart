@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -431,17 +432,14 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String reservationStatus(String status) {
-    String _temp0 = intl.Intl.selectLogic(
-      status,
-      {
-        'reserved': 'จองแล้ว',
-        'committed': 'ยืนยันแล้ว',
-        'released': 'คืนสต็อกแล้ว',
-        'mixed': 'อัปเดตบางส่วน',
-        'unavailable': 'ไม่พร้อมใช้งาน',
-        'other': 'ไม่ทราบสถานะ',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'reserved': 'จองแล้ว',
+      'committed': 'ยืนยันแล้ว',
+      'released': 'คืนสต็อกแล้ว',
+      'mixed': 'อัปเดตบางส่วน',
+      'unavailable': 'ไม่พร้อมใช้งาน',
+      'other': 'ไม่ทราบสถานะ',
+    });
     return '$_temp0';
   }
 
@@ -478,15 +476,12 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String inventoryMovementType(String type) {
-    String _temp0 = intl.Intl.selectLogic(
-      type,
-      {
-        'reserved': 'จองสต็อก',
-        'committed': 'ยืนยันการชำระเงิน',
-        'released': 'คืนสต็อก',
-        'other': 'อัปเดตสต็อก',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'reserved': 'จองสต็อก',
+      'committed': 'ยืนยันการชำระเงิน',
+      'released': 'คืนสต็อก',
+      'other': 'อัปเดตสต็อก',
+    });
     return '$_temp0';
   }
 
@@ -1271,94 +1266,76 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String orderStatusName(String status) {
-    String _temp0 = intl.Intl.selectLogic(
-      status,
-      {
-        'pending_payment': 'รอชำระเงิน',
-        'paid': 'ชำระเงินแล้ว',
-        'processing': 'กำลังเตรียมสินค้า',
-        'shipped': 'จัดส่งแล้ว',
-        'delivered': 'จัดส่งสำเร็จ',
-        'cancelled': 'ยกเลิกแล้ว',
-        'refunded': 'คืนเงินแล้ว',
-        'other': '$status',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'pending_payment': 'รอชำระเงิน',
+      'paid': 'ชำระเงินแล้ว',
+      'processing': 'กำลังเตรียมสินค้า',
+      'shipped': 'จัดส่งแล้ว',
+      'delivered': 'จัดส่งสำเร็จ',
+      'cancelled': 'ยกเลิกแล้ว',
+      'refunded': 'คืนเงินแล้ว',
+      'other': '$status',
+    });
     return '$_temp0';
   }
 
   @override
   String paymentStatusName(String status) {
-    String _temp0 = intl.Intl.selectLogic(
-      status,
-      {
-        'pending': 'รอการชำระเงิน',
-        'paid': 'ยืนยันการชำระเงินแล้ว',
-        'failed': 'การชำระเงินไม่สำเร็จ',
-        'cancelled': 'ยกเลิกการชำระเงิน',
-        'refunded': 'คืนเงินแล้ว',
-        'other': '$status',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'pending': 'รอการชำระเงิน',
+      'paid': 'ยืนยันการชำระเงินแล้ว',
+      'failed': 'การชำระเงินไม่สำเร็จ',
+      'cancelled': 'ยกเลิกการชำระเงิน',
+      'refunded': 'คืนเงินแล้ว',
+      'other': '$status',
+    });
     return '$_temp0';
   }
 
   @override
   String categoryName(String category) {
-    String _temp0 = intl.Intl.selectLogic(
-      category,
-      {
-        'All': 'ทั้งหมด',
-        'Electronics': 'อิเล็กทรอนิกส์',
-        'Fashion': 'แฟชั่น',
-        'Food': 'อาหาร',
-        'Sports': 'กีฬา',
-        'Beauty': 'ความงาม',
-        'other': '$category',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'All': 'ทั้งหมด',
+      'Electronics': 'อิเล็กทรอนิกส์',
+      'Fashion': 'แฟชั่น',
+      'Food': 'อาหาร',
+      'Sports': 'กีฬา',
+      'Beauty': 'ความงาม',
+      'other': '$category',
+    });
     return '$_temp0';
   }
 
   @override
   String genderName(String gender) {
-    String _temp0 = intl.Intl.selectLogic(
-      gender,
-      {
-        'Female': 'หญิง',
-        'Male': 'ชาย',
-        'Other': 'อื่น ๆ',
-        'other': '$gender',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'Female': 'หญิง',
+      'Male': 'ชาย',
+      'Other': 'อื่น ๆ',
+      'other': '$gender',
+    });
     return '$_temp0';
   }
 
   @override
   String roleName(String role) {
-    String _temp0 = intl.Intl.selectLogic(
-      role,
-      {
-        'customer': 'ผู้ซื้อ',
-        'seller': 'ผู้ขาย',
-        'admin': 'แอดมิน',
-        'other': '$role',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'customer': 'ผู้ซื้อ',
+      'seller': 'ผู้ขาย',
+      'admin': 'แอดมิน',
+      'other': '$role',
+    });
     return '$_temp0';
   }
 
   @override
   String sellerStatusName(String status) {
-    String _temp0 = intl.Intl.selectLogic(
-      status,
-      {
-        'approved': 'อนุมัติแล้ว',
-        'pending': 'รอตรวจสอบ',
-        'none': 'ไม่มี',
-        'other': '$status',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'approved': 'อนุมัติแล้ว',
+      'pending': 'รอตรวจสอบ',
+      'none': 'ไม่มี',
+      'other': '$status',
+    });
     return '$_temp0';
   }
 
@@ -2087,11 +2064,11 @@ class AppLocalizationsTh extends AppLocalizations {
       'เมื่อสินค้าที่หมดสต็อกที่คุณกดแจ้งเตือนกลับมามีสินค้าอีกครั้ง';
 
   @override
-  String get pushCategoryQuestionsTitle => 'คำถามและคำตอบสินค้า';
+  String get pushCategoryQuestionsTitle => 'คำถามและแชท';
 
   @override
   String get pushCategoryQuestionsBody =>
-      'คำตอบสำหรับคำถามของคุณ และคำถามใหม่จากลูกค้าสำหรับผู้ขาย';
+      'คำตอบสำหรับคำถามของคุณ คำถามใหม่จากลูกค้าสำหรับผู้ขาย และข้อความแชท';
 
   @override
   String get pushCategoryShopsTitle => 'ร้านค้าที่ติดตาม';
@@ -2223,11 +2200,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String adminReportCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count รายงาน',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count รายงาน');
     return '$_temp0';
   }
 
@@ -2311,11 +2284,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String followingFollowerCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'ผู้ติดตาม $count คน',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'ผู้ติดตาม $count คน');
     return '$_temp0';
   }
 
@@ -2332,5 +2301,66 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String shopLogoLabel(String shop) {
     return 'โลโก้ร้าน $shop';
+  }
+
+  @override
+  String get chatsTitle => 'แชท';
+
+  @override
+  String get shopChatsTitle => 'แชทของร้าน';
+
+  @override
+  String get chatWithShop => 'แชทกับร้านค้า';
+
+  @override
+  String chatMessageShop(String shop) {
+    return 'ส่งข้อความถึง $shop';
+  }
+
+  @override
+  String get chatMessageLabel => 'ข้อความ';
+
+  @override
+  String get chatMessageHint => 'สอบถามสต็อก ขนาด หรือการจัดส่ง';
+
+  @override
+  String get chatSend => 'ส่ง';
+
+  @override
+  String get chatsEmptyTitle => 'ยังไม่มีแชท';
+
+  @override
+  String get chatsEmptyBody => 'ส่งข้อความถึงร้านค้าได้จากหน้าสินค้า';
+
+  @override
+  String get shopChatsEmptyBody => 'ข้อความจากลูกค้าจะแสดงที่นี่';
+
+  @override
+  String get chatLoadEarlier => 'โหลดข้อความก่อนหน้า';
+
+  @override
+  String get chatAboutProduct => 'เกี่ยวกับสินค้า';
+
+  @override
+  String get chatThreadEmpty => 'ทักทายเพื่อเริ่มบทสนทนา';
+
+  @override
+  String chatNotificationTitle(String name) {
+    return 'ข้อความใหม่จาก $name';
+  }
+
+  @override
+  String chatUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ยังไม่ได้อ่าน $count ข้อความ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatYouPrefix(String message) {
+    return 'คุณ: $message';
   }
 }

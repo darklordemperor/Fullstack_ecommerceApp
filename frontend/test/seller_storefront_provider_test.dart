@@ -9,11 +9,11 @@ import 'package:ecommerce_frontend/features/seller/domain/repositories/seller_st
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_storefront_screen.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   setUp(() {
@@ -118,7 +118,7 @@ void main() {
     );
     addTearDown(container.dispose);
     final provider = sellerStorefrontProvider('seller-1');
-    final subscription = container.listen(provider, (_, __) {});
+    final subscription = container.listen(provider, (_, _) {});
     addTearDown(subscription.close);
     await container.read(provider.future);
 
@@ -156,7 +156,7 @@ void main() {
       );
       addTearDown(container.dispose);
       final provider = sellerStorefrontProvider('seller-1');
-      final subscription = container.listen(provider, (_, __) {});
+      final subscription = container.listen(provider, (_, _) {});
       addTearDown(subscription.close);
       await container.read(provider.future);
       await container.read(provider.notifier).toggleFollow();

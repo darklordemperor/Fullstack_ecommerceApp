@@ -16,15 +16,15 @@ final class PushRepositoryProvider
     extends $FunctionalProvider<PushRepository, PushRepository, PushRepository>
     with $Provider<PushRepository> {
   PushRepositoryProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'pushRepositoryProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pushRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$pushRepositoryHash();
@@ -60,15 +60,15 @@ final class PushPreferencesControllerProvider
     extends $AsyncNotifierProvider<PushPreferencesController, PushPreferences> {
   /// The signed-in user's per-category push notification switches.
   PushPreferencesControllerProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'pushPreferencesControllerProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pushPreferencesControllerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$pushPreferencesControllerHash();
@@ -90,11 +90,14 @@ abstract class _$PushPreferencesController
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<PushPreferences>, PushPreferences>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<PushPreferences>, PushPreferences>,
-        AsyncValue<PushPreferences>,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<PushPreferences>, PushPreferences>,
+              AsyncValue<PushPreferences>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -112,15 +115,15 @@ final class PushPreferencesSaverProvider
   /// Persists changes to push notification categories and surfaces save/error
   /// serials for UI snackbars.
   PushPreferencesSaverProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'pushPreferencesSaverProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pushPreferencesSaverProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$pushPreferencesSaverHash();
@@ -152,11 +155,14 @@ abstract class _$PushPreferencesSaver
   WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<PushPreferencesSaveState, PushPreferencesSaveState>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<PushPreferencesSaveState, PushPreferencesSaveState>,
-        PushPreferencesSaveState,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<PushPreferencesSaveState, PushPreferencesSaveState>,
+              PushPreferencesSaveState,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -177,15 +183,15 @@ final class PushLifecycleProvider
   /// incoming push events while a user is signed in. No-op when
   /// [PushGateway.isAvailable] is false.
   PushLifecycleProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'pushLifecycleProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pushLifecycleProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$pushLifecycleHash();
@@ -203,7 +209,7 @@ final class PushLifecycleProvider
   }
 }
 
-String _$pushLifecycleHash() => r'19c6603c73192c601de245014fb698d039db6a27';
+String _$pushLifecycleHash() => r'af85ea71b58a38640e7c11d60a58b11e431d4434';
 
 /// Coordinates FCM permission, device-token registration/refresh/removal, and
 /// incoming push events while a user is signed in. No-op when
@@ -215,11 +221,14 @@ abstract class _$PushLifecycle extends $Notifier<PushLifecycleState> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<PushLifecycleState, PushLifecycleState>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<PushLifecycleState, PushLifecycleState>,
-        PushLifecycleState,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<PushLifecycleState, PushLifecycleState>,
+              PushLifecycleState,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }

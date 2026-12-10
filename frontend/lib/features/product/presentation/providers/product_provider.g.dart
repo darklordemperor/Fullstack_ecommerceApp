@@ -12,20 +12,24 @@ part of 'product_provider.dart';
 @ProviderFor(productRepository)
 final productRepositoryProvider = ProductRepositoryProvider._();
 
-final class ProductRepositoryProvider extends $FunctionalProvider<
-    ProductRepository,
-    ProductRepository,
-    ProductRepository> with $Provider<ProductRepository> {
+final class ProductRepositoryProvider
+    extends
+        $FunctionalProvider<
+          ProductRepository,
+          ProductRepository,
+          ProductRepository
+        >
+    with $Provider<ProductRepository> {
   ProductRepositoryProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'productRepositoryProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'productRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$productRepositoryHash();
@@ -33,8 +37,8 @@ final class ProductRepositoryProvider extends $FunctionalProvider<
   @$internal
   @override
   $ProviderElement<ProductRepository> $createElement(
-          $ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
   ProductRepository create(Ref ref) {
@@ -57,15 +61,15 @@ final categoryProvider = CategoryProvider._();
 
 final class CategoryProvider extends $NotifierProvider<Category, String> {
   CategoryProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'categoryProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'categoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$categoryHash();
@@ -91,8 +95,14 @@ abstract class _$Category extends $Notifier<String> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<String, String>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<String, String>, String, Object?, Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<String, String>,
+              String,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -102,15 +112,15 @@ final searchProvider = SearchProvider._();
 
 final class SearchProvider extends $NotifierProvider<Search, String> {
   SearchProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'searchProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'searchProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$searchHash();
@@ -136,8 +146,14 @@ abstract class _$Search extends $Notifier<String> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<String, String>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<String, String>, String, Object?, Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<String, String>,
+              String,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -147,15 +163,15 @@ final productSortProvider = ProductSortProvider._();
 
 final class ProductSortProvider extends $NotifierProvider<ProductSort, String> {
   ProductSortProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'productSortProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'productSortProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$productSortHash();
@@ -181,8 +197,14 @@ abstract class _$ProductSort extends $Notifier<String> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<String, String>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<String, String>, String, Object?, Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<String, String>,
+              String,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -193,15 +215,15 @@ final productMinPriceProvider = ProductMinPriceProvider._();
 final class ProductMinPriceProvider
     extends $NotifierProvider<ProductMinPrice, double?> {
   ProductMinPriceProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'productMinPriceProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'productMinPriceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$productMinPriceHash();
@@ -227,8 +249,14 @@ abstract class _$ProductMinPrice extends $Notifier<double?> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<double?, double?>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<double?, double?>, double?, Object?, Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<double?, double?>,
+              double?,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -239,15 +267,15 @@ final productMaxPriceProvider = ProductMaxPriceProvider._();
 final class ProductMaxPriceProvider
     extends $NotifierProvider<ProductMaxPrice, double?> {
   ProductMaxPriceProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'productMaxPriceProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'productMaxPriceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$productMaxPriceHash();
@@ -273,8 +301,14 @@ abstract class _$ProductMaxPrice extends $Notifier<double?> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<double?, double?>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<double?, double?>, double?, Object?, Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<double?, double?>,
+              double?,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -284,15 +318,15 @@ final productPageProvider = ProductPageProvider._();
 
 final class ProductPageProvider extends $NotifierProvider<ProductPage, int> {
   ProductPageProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'productPageProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'productPageProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$productPageHash();
@@ -318,8 +352,14 @@ abstract class _$ProductPage extends $Notifier<int> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<int, int>;
-    final element = ref.element
-        as $ClassProviderElement<AnyNotifier<int, int>, int, Object?, Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int, int>,
+              int,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -327,21 +367,24 @@ abstract class _$ProductPage extends $Notifier<int> {
 @ProviderFor(products)
 final productsProvider = ProductsProvider._();
 
-final class ProductsProvider extends $FunctionalProvider<
-        AsyncValue<ProductPageModel>,
-        ProductPageModel,
-        FutureOr<ProductPageModel>>
+final class ProductsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ProductPageModel>,
+          ProductPageModel,
+          FutureOr<ProductPageModel>
+        >
     with $FutureModifier<ProductPageModel>, $FutureProvider<ProductPageModel> {
   ProductsProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'productsProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'productsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$productsHash();
@@ -349,8 +392,8 @@ final class ProductsProvider extends $FunctionalProvider<
   @$internal
   @override
   $FutureProviderElement<ProductPageModel> $createElement(
-          $ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
 
   @override
   FutureOr<ProductPageModel> create(Ref ref) {
@@ -363,18 +406,24 @@ String _$productsHash() => r'279867a3715a5f0c25d11b84d70a05e18706ca5b';
 @ProviderFor(productDetail)
 final productDetailProvider = ProductDetailFamily._();
 
-final class ProductDetailProvider extends $FunctionalProvider<
-        AsyncValue<ProductModel>, ProductModel, FutureOr<ProductModel>>
+final class ProductDetailProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ProductModel>,
+          ProductModel,
+          FutureOr<ProductModel>
+        >
     with $FutureModifier<ProductModel>, $FutureProvider<ProductModel> {
-  ProductDetailProvider._(
-      {required ProductDetailFamily super.from, required String super.argument})
-      : super(
-          retry: null,
-          name: r'productDetailProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+  ProductDetailProvider._({
+    required ProductDetailFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'productDetailProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
   String debugGetCreateSourceHash() => _$productDetailHash();
@@ -389,16 +438,13 @@ final class ProductDetailProvider extends $FunctionalProvider<
   @$internal
   @override
   $FutureProviderElement<ProductModel> $createElement(
-          $ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
 
   @override
   FutureOr<ProductModel> create(Ref ref) {
     final argument = this.argument as String;
-    return productDetail(
-      ref,
-      argument,
-    );
+    return productDetail(ref, argument);
   }
 
   @override
@@ -417,17 +463,15 @@ String _$productDetailHash() => r'6217121121d3a820a9b472cdfa21e99ab1786ab0';
 final class ProductDetailFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<ProductModel>, String> {
   ProductDetailFamily._()
-      : super(
-          retry: null,
-          name: r'productDetailProvider',
-          dependencies: null,
-          $allTransitiveDependencies: null,
-          isAutoDispose: true,
-        );
+    : super(
+        retry: null,
+        name: r'productDetailProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
 
-  ProductDetailProvider call(
-    String id,
-  ) =>
+  ProductDetailProvider call(String id) =>
       ProductDetailProvider._(argument: id, from: this);
 
   @override

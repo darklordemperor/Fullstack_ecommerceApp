@@ -12,20 +12,24 @@ part of 'marketplace_share.dart';
 @ProviderFor(marketplaceLinkBuilder)
 final marketplaceLinkBuilderProvider = MarketplaceLinkBuilderProvider._();
 
-final class MarketplaceLinkBuilderProvider extends $FunctionalProvider<
-    MarketplaceLinkBuilder,
-    MarketplaceLinkBuilder,
-    MarketplaceLinkBuilder> with $Provider<MarketplaceLinkBuilder> {
+final class MarketplaceLinkBuilderProvider
+    extends
+        $FunctionalProvider<
+          MarketplaceLinkBuilder,
+          MarketplaceLinkBuilder,
+          MarketplaceLinkBuilder
+        >
+    with $Provider<MarketplaceLinkBuilder> {
   MarketplaceLinkBuilderProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'marketplaceLinkBuilderProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'marketplaceLinkBuilderProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$marketplaceLinkBuilderHash();
@@ -33,8 +37,8 @@ final class MarketplaceLinkBuilderProvider extends $FunctionalProvider<
   @$internal
   @override
   $ProviderElement<MarketplaceLinkBuilder> $createElement(
-          $ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
   MarketplaceLinkBuilder create(Ref ref) {
@@ -56,20 +60,24 @@ String _$marketplaceLinkBuilderHash() =>
 @ProviderFor(marketplaceShareGateway)
 final marketplaceShareGatewayProvider = MarketplaceShareGatewayProvider._();
 
-final class MarketplaceShareGatewayProvider extends $FunctionalProvider<
-    MarketplaceShareGateway,
-    MarketplaceShareGateway,
-    MarketplaceShareGateway> with $Provider<MarketplaceShareGateway> {
+final class MarketplaceShareGatewayProvider
+    extends
+        $FunctionalProvider<
+          MarketplaceShareGateway,
+          MarketplaceShareGateway,
+          MarketplaceShareGateway
+        >
+    with $Provider<MarketplaceShareGateway> {
   MarketplaceShareGatewayProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'marketplaceShareGatewayProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'marketplaceShareGatewayProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$marketplaceShareGatewayHash();
@@ -77,8 +85,8 @@ final class MarketplaceShareGatewayProvider extends $FunctionalProvider<
   @$internal
   @override
   $ProviderElement<MarketplaceShareGateway> $createElement(
-          $ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
   MarketplaceShareGateway create(Ref ref) {
@@ -104,15 +112,15 @@ final marketplaceShareControllerProvider =
 final class MarketplaceShareControllerProvider
     extends $NotifierProvider<MarketplaceShareController, AsyncValue<void>> {
   MarketplaceShareControllerProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'marketplaceShareControllerProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'marketplaceShareControllerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$marketplaceShareControllerHash();
@@ -140,11 +148,14 @@ abstract class _$MarketplaceShareController
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<void>, AsyncValue<void>>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<void>, AsyncValue<void>>,
-        AsyncValue<void>,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<void>, AsyncValue<void>>,
+              AsyncValue<void>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }

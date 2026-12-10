@@ -13,9 +13,9 @@ import 'package:ecommerce_frontend/features/order/domain/repositories/order_repo
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/screens/orders_screen.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'helpers/responsive_fixtures.dart';
 
@@ -84,7 +84,7 @@ void main() {
     });
 
     test('loads the first page, then appends the next ones', () async {
-      final sub = container.listen(customerOrdersProvider, (_, __) {});
+      final sub = container.listen(customerOrdersProvider, (_, _) {});
       addTearDown(sub.close);
 
       var list = await container.read(customerOrdersProvider.future);
@@ -105,7 +105,7 @@ void main() {
     });
 
     test('a failed page keeps the loaded items and can be retried', () async {
-      final sub = container.listen(customerOrdersProvider, (_, __) {});
+      final sub = container.listen(customerOrdersProvider, (_, _) {});
       addTearDown(sub.close);
       await container.read(customerOrdersProvider.future);
 
@@ -123,7 +123,7 @@ void main() {
     });
 
     test('a background refresh re-fetches every loaded page', () async {
-      final sub = container.listen(customerOrdersProvider, (_, __) {});
+      final sub = container.listen(customerOrdersProvider, (_, _) {});
       addTearDown(sub.close);
       await container.read(customerOrdersProvider.future);
       await container.read(customerOrdersProvider.notifier).loadMore();
@@ -136,7 +136,7 @@ void main() {
     });
 
     test('a page that arrives after a refresh is dropped', () async {
-      final sub = container.listen(customerOrdersProvider, (_, __) {});
+      final sub = container.listen(customerOrdersProvider, (_, _) {});
       addTearDown(sub.close);
       await container.read(customerOrdersProvider.future);
 

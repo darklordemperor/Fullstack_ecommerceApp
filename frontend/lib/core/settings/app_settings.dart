@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings_repository.dart';
 import 'package:ecommerce_frontend/core/storage/app_settings_local_datasource.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 export 'package:ecommerce_frontend/core/settings/app_settings_repository.dart';

@@ -13,8 +13,8 @@ import 'package:ecommerce_frontend/features/product/domain/entities/content_repo
 import 'package:ecommerce_frontend/features/product/presentation/widgets/content_report_widgets.dart';
 import 'package:ecommerce_frontend/features/push/presentation/widgets/push_preferences_card.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The inbox. The list is kept for the session (the home bell counts from
 /// it), so opening the screen reloads it: notifications the server wrote
@@ -104,7 +104,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               return ListView.separated(
                 padding: const EdgeInsets.all(16),
                 itemCount: page.items.length + 1,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (_, index) {
                   if (index == 0) {
                     return PushSettingsToggleHeader(

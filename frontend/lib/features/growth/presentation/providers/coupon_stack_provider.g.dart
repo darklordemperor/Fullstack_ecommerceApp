@@ -15,15 +15,15 @@ final couponStackProvider = CouponStackProvider._();
 final class CouponStackProvider
     extends $NotifierProvider<CouponStack, AsyncValue<CouponStackQuoteModel?>> {
   CouponStackProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'couponStackProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'couponStackProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$couponStackHash();
@@ -36,8 +36,9 @@ final class CouponStackProvider
   Override overrideWithValue(AsyncValue<CouponStackQuoteModel?> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride:
-          $SyncValueProvider<AsyncValue<CouponStackQuoteModel?>>(value),
+      providerOverride: $SyncValueProvider<AsyncValue<CouponStackQuoteModel?>>(
+        value,
+      ),
     );
   }
 }
@@ -50,14 +51,23 @@ abstract class _$CouponStack
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<CouponStackQuoteModel?>,
-        AsyncValue<CouponStackQuoteModel?>>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<CouponStackQuoteModel?>,
-            AsyncValue<CouponStackQuoteModel?>>,
-        AsyncValue<CouponStackQuoteModel?>,
-        Object?,
-        Object?>;
+    final ref =
+        this.ref
+            as $Ref<
+              AsyncValue<CouponStackQuoteModel?>,
+              AsyncValue<CouponStackQuoteModel?>
+            >;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<CouponStackQuoteModel?>,
+                AsyncValue<CouponStackQuoteModel?>
+              >,
+              AsyncValue<CouponStackQuoteModel?>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }

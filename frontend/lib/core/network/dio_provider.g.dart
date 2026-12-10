@@ -25,15 +25,15 @@ final class DioProvider extends $FunctionalProvider<Dio, Dio, Dio>
   /// constructors, so the network layer can be mocked in tests and swapped per
   /// environment.
   DioProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'dioProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'dioProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$dioHash();

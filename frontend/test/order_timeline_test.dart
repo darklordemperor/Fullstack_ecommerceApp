@@ -5,10 +5,10 @@ import 'package:ecommerce_frontend/features/order/presentation/providers/order_p
 import 'package:ecommerce_frontend/features/order/presentation/widgets/order_timeline_card.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_order_recipient.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 OrderModel _order(String status, [Map<String, Object?> extra = const {}]) => OrderModel.fromJson({
       'id': 'order-1',

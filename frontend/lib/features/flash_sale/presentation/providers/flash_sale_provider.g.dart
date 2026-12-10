@@ -12,20 +12,24 @@ part of 'flash_sale_provider.dart';
 @ProviderFor(flashSaleRepository)
 final flashSaleRepositoryProvider = FlashSaleRepositoryProvider._();
 
-final class FlashSaleRepositoryProvider extends $FunctionalProvider<
-    FlashSaleRepository,
-    FlashSaleRepository,
-    FlashSaleRepository> with $Provider<FlashSaleRepository> {
+final class FlashSaleRepositoryProvider
+    extends
+        $FunctionalProvider<
+          FlashSaleRepository,
+          FlashSaleRepository,
+          FlashSaleRepository
+        >
+    with $Provider<FlashSaleRepository> {
   FlashSaleRepositoryProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'flashSaleRepositoryProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'flashSaleRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$flashSaleRepositoryHash();
@@ -33,8 +37,8 @@ final class FlashSaleRepositoryProvider extends $FunctionalProvider<
   @$internal
   @override
   $ProviderElement<FlashSaleRepository> $createElement(
-          $ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
   FlashSaleRepository create(Ref ref) {
@@ -60,24 +64,27 @@ final activeFlashSalesProvider = ActiveFlashSalesProvider._();
 
 /// Products on flash sale now, the sale ending soonest first.
 
-final class ActiveFlashSalesProvider extends $FunctionalProvider<
-        AsyncValue<List<ProductModel>>,
-        List<ProductModel>,
-        FutureOr<List<ProductModel>>>
+final class ActiveFlashSalesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<ProductModel>>,
+          List<ProductModel>,
+          FutureOr<List<ProductModel>>
+        >
     with
         $FutureModifier<List<ProductModel>>,
         $FutureProvider<List<ProductModel>> {
   /// Products on flash sale now, the sale ending soonest first.
   ActiveFlashSalesProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'activeFlashSalesProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'activeFlashSalesProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$activeFlashSalesHash();
@@ -85,8 +92,8 @@ final class ActiveFlashSalesProvider extends $FunctionalProvider<
   @$internal
   @override
   $FutureProviderElement<List<ProductModel>> $createElement(
-          $ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
 
   @override
   FutureOr<List<ProductModel>> create(Ref ref) {
@@ -102,19 +109,20 @@ String _$activeFlashSalesHash() => r'fd6ba0eb6a8987b2673e6363fb09b1274807489c';
 final sellerFlashSalesProvider = SellerFlashSalesProvider._();
 
 /// The seller's sales, a page at a time, newest start first.
-final class SellerFlashSalesProvider extends $AsyncNotifierProvider<
-    SellerFlashSales, PagedList<FlashSaleModel>> {
+final class SellerFlashSalesProvider
+    extends
+        $AsyncNotifierProvider<SellerFlashSales, PagedList<FlashSaleModel>> {
   /// The seller's sales, a page at a time, newest start first.
   SellerFlashSalesProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'sellerFlashSalesProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sellerFlashSalesProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$sellerFlashSalesHash();
@@ -134,14 +142,23 @@ abstract class _$SellerFlashSales
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<PagedList<FlashSaleModel>>,
-        PagedList<FlashSaleModel>>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<PagedList<FlashSaleModel>>,
-            PagedList<FlashSaleModel>>,
-        AsyncValue<PagedList<FlashSaleModel>>,
-        Object?,
-        Object?>;
+    final ref =
+        this.ref
+            as $Ref<
+              AsyncValue<PagedList<FlashSaleModel>>,
+              PagedList<FlashSaleModel>
+            >;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<PagedList<FlashSaleModel>>,
+                PagedList<FlashSaleModel>
+              >,
+              AsyncValue<PagedList<FlashSaleModel>>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -152,15 +169,15 @@ final flashSaleEditorProvider = FlashSaleEditorProvider._();
 final class FlashSaleEditorProvider
     extends $NotifierProvider<FlashSaleEditor, FlashSaleEditorState> {
   FlashSaleEditorProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'flashSaleEditorProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'flashSaleEditorProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$flashSaleEditorHash();
@@ -186,11 +203,14 @@ abstract class _$FlashSaleEditor extends $Notifier<FlashSaleEditorState> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<FlashSaleEditorState, FlashSaleEditorState>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<FlashSaleEditorState, FlashSaleEditorState>,
-        FlashSaleEditorState,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<FlashSaleEditorState, FlashSaleEditorState>,
+              FlashSaleEditorState,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }

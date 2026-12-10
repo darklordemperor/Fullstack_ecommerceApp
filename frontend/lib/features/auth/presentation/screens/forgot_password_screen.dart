@@ -8,10 +8,10 @@ import 'package:ecommerce_frontend/features/auth/domain/entities/password_policy
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/change_password_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/widgets/resend_code_button.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Signed-out password recovery: send a code to the email, then set a new
 /// password with it. The API answers "sent" for any address, so this screen

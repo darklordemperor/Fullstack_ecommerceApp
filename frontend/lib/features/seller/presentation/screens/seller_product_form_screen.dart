@@ -9,10 +9,10 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_product_mutation_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SellerProductFormScreen extends ConsumerStatefulWidget {
   const SellerProductFormScreen({super.key, this.productId});
@@ -264,7 +264,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             itemCount: images.length,
-                            separatorBuilder: (_, __) => const SizedBox(width: 10),
+                            separatorBuilder: (_, _) => const SizedBox(width: 10),
                             itemBuilder: (_, i) => Stack(
                               children: [
                                 ClipRRect(

@@ -24,8 +24,8 @@ class PrivacyRepositoryImpl implements PrivacyRepository {
     final response = await _dio.put<Object?>(
       _consentsPath,
       data: {
-        if (acceptPolicyVersion != null) 'accept_privacy_policy_version': acceptPolicyVersion,
-        if (marketing != null) 'marketing': marketing,
+        'accept_privacy_policy_version': ?acceptPolicyVersion,
+        'marketing': ?marketing,
       },
     );
     return ConsentState.fromJson(apiPayload<Map<String, dynamic>>(response));

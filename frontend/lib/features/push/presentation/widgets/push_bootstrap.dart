@@ -8,8 +8,8 @@ import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_pro
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/push/domain/entities/push_target.dart';
 import 'package:ecommerce_frontend/features/push/presentation/providers/push_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Mounts root push listeners inside the app shell builder so [ShopApp] stays
 /// declarative while foreground messages show a snackbar and tapped pushes

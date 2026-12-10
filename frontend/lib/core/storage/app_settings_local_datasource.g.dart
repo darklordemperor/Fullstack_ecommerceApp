@@ -12,20 +12,24 @@ part of 'app_settings_local_datasource.dart';
 @ProviderFor(appSettingsRepository)
 final appSettingsRepositoryProvider = AppSettingsRepositoryProvider._();
 
-final class AppSettingsRepositoryProvider extends $FunctionalProvider<
-    AppSettingsRepository,
-    AppSettingsRepository,
-    AppSettingsRepository> with $Provider<AppSettingsRepository> {
+final class AppSettingsRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AppSettingsRepository,
+          AppSettingsRepository,
+          AppSettingsRepository
+        >
+    with $Provider<AppSettingsRepository> {
   AppSettingsRepositoryProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'appSettingsRepositoryProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'appSettingsRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$appSettingsRepositoryHash();
@@ -33,8 +37,8 @@ final class AppSettingsRepositoryProvider extends $FunctionalProvider<
   @$internal
   @override
   $ProviderElement<AppSettingsRepository> $createElement(
-          $ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
   AppSettingsRepository create(Ref ref) {

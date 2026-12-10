@@ -221,8 +221,8 @@ class AuthTokenInterceptor extends Interceptor {
   AuthTokenInterceptor({
     required this.tokens,
     required this.onUnauthorized,
-    required Dio dio,
-  }) : _dio = dio;
+    required this._dio,
+  });
 
   final SessionTokenDatasource tokens;
   final void Function() onUnauthorized;

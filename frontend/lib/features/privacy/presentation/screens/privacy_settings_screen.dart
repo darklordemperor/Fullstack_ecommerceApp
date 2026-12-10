@@ -7,8 +7,8 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/privacy/domain/entities/consent_state.dart';
 import 'package:ecommerce_frontend/features/privacy/presentation/providers/privacy_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Privacy & data: privacy-policy acceptance, marketing consent and the
 /// personal-data download. Account deletion stays on the profile screen.

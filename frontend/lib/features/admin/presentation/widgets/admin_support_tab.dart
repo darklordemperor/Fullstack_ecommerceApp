@@ -6,8 +6,8 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_moderation_filters.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/providers/admin_provider.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/widgets/admin_moderation_widgets.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The support queue: filter by status, read the thread, reply, and set
 /// status and priority.

@@ -1,6 +1,6 @@
 import 'package:ecommerce_frontend/core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('light and dark themes animate without text style assertions', (tester) async {

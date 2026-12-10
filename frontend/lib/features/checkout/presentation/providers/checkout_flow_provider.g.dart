@@ -15,15 +15,15 @@ final checkoutFlowProvider = CheckoutFlowProvider._();
 final class CheckoutFlowProvider
     extends $NotifierProvider<CheckoutFlow, CheckoutFlowState> {
   CheckoutFlowProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'checkoutFlowProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'checkoutFlowProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$checkoutFlowHash();
@@ -49,11 +49,14 @@ abstract class _$CheckoutFlow extends $Notifier<CheckoutFlowState> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<CheckoutFlowState, CheckoutFlowState>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<CheckoutFlowState, CheckoutFlowState>,
-        CheckoutFlowState,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<CheckoutFlowState, CheckoutFlowState>,
+              CheckoutFlowState,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }

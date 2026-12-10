@@ -16,15 +16,15 @@ final class AppMessengerProvider
     extends $FunctionalProvider<AppMessenger, AppMessenger, AppMessenger>
     with $Provider<AppMessenger> {
   AppMessengerProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'appMessengerProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'appMessengerProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$appMessengerHash();

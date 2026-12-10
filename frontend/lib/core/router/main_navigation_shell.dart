@@ -3,8 +3,8 @@ import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The signed-in customer's frame: a bottom navigation bar with the five
 /// tabs, or a navigation rail on expanded (tablet / desktop) windows.

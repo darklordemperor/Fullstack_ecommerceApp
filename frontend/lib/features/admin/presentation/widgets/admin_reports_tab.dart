@@ -11,8 +11,8 @@ import 'package:ecommerce_frontend/features/product/presentation/widgets/content
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/review_photo_widgets.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Reported reviews and questions, most reported first. Reported content
 /// stays public until an admin removes it; the author is told the reason.

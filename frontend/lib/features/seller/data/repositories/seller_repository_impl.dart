@@ -140,8 +140,8 @@ class SellerRepositoryImpl implements SellerRepository {
       '/seller/orders/$orderId/fulfillment',
       data: {
         'status': status,
-        if (trackingCarrier != null) 'tracking_carrier': trackingCarrier,
-        if (trackingNumber != null) 'tracking_number': trackingNumber,
+        'tracking_carrier': ?trackingCarrier,
+        'tracking_number': ?trackingNumber,
       },
     );
   }

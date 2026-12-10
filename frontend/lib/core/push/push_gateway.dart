@@ -107,10 +107,15 @@ class FirebasePushGateway implements PushGateway {
     };
   }
 
+  // firebase_messaging 17 deprecates the token API in favour of register(),
+  // which yields a Firebase Installation ID. The backend FCM v1 adapter sends
+  // to registration tokens, so this stays until both sides move together.
   @override
+  // ignore: deprecated_member_use
   Future<String?> token() => _messaging.getToken();
 
   @override
+  // ignore: deprecated_member_use
   Stream<String> get tokenRefreshes => _messaging.onTokenRefresh;
 
   @override
@@ -128,6 +133,7 @@ class FirebasePushGateway implements PushGateway {
   }
 
   @override
+  // ignore: deprecated_member_use
   Future<void> deleteToken() => _messaging.deleteToken();
 }
 

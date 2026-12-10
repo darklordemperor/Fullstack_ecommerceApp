@@ -1,5 +1,5 @@
 import 'package:ecommerce_frontend/core/theme/app_visuals.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension ThemeVisualsContext on BuildContext {
   /// The app's gradients and shadows. A theme without the extension (a bare

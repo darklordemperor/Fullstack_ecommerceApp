@@ -8,8 +8,8 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_moderation_filters.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/providers/admin_provider.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/widgets/admin_moderation_widgets.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The refund queue: risk, provider state, approve or reject with a note,
 /// and a provider recheck that never refunds twice.

@@ -6,8 +6,8 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_profile_editor_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SellerProfileEditorScreen extends ConsumerStatefulWidget {
   const SellerProfileEditorScreen({super.key});

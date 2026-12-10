@@ -30,8 +30,8 @@ import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_d
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_product_form_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_profile_editor_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_storefront_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'marketplace_routes.g.dart';
 
@@ -81,7 +81,7 @@ abstract final class MarketplaceRouteTelemetry {
       'resource': resource,
       'resource_id': id,
       'source': source,
-      if (uri.queryParameters['utm_medium'] case final medium?) 'medium': medium,
+      'medium': ?uri.queryParameters['utm_medium'],
     };
   }
 

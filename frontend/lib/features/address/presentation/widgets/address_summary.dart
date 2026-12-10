@@ -1,7 +1,7 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/features/address/presentation/providers/address_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Recipient, phone, location, default badge and a needs-review warning for
 /// one address. Text wraps rather than truncating so long Thai addresses stay

@@ -4,8 +4,8 @@ import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Followed shops on their own page (`/following`). The wishlist tab shows
 /// the same [FollowingSellersList] as its second tab.
@@ -52,7 +52,7 @@ class FollowingSellersList extends ConsumerWidget {
             child: ListView.separated(
               padding: const EdgeInsets.all(AppSpace.lg),
               itemCount: page.items.length,
-              separatorBuilder: (_, __) => AppSpace.gapMd,
+              separatorBuilder: (_, _) => AppSpace.gapMd,
               itemBuilder: (context, index) {
                 final item = page.items[index];
                 final profile = item.profile;

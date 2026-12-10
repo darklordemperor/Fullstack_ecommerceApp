@@ -12,18 +12,20 @@ part of 'admin_provider.dart';
 @ProviderFor(adminRepository)
 final adminRepositoryProvider = AdminRepositoryProvider._();
 
-final class AdminRepositoryProvider extends $FunctionalProvider<AdminRepository,
-    AdminRepository, AdminRepository> with $Provider<AdminRepository> {
+final class AdminRepositoryProvider
+    extends
+        $FunctionalProvider<AdminRepository, AdminRepository, AdminRepository>
+    with $Provider<AdminRepository> {
   AdminRepositoryProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'adminRepositoryProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$adminRepositoryHash();
@@ -52,23 +54,26 @@ String _$adminRepositoryHash() => r'1ec4ea352cf99d5ec926cd042a847b68d15efe35';
 @ProviderFor(adminStats)
 final adminStatsProvider = AdminStatsProvider._();
 
-final class AdminStatsProvider extends $FunctionalProvider<
-        AsyncValue<Map<String, dynamic>>,
-        Map<String, dynamic>,
-        FutureOr<Map<String, dynamic>>>
+final class AdminStatsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, dynamic>>,
+          Map<String, dynamic>,
+          FutureOr<Map<String, dynamic>>
+        >
     with
         $FutureModifier<Map<String, dynamic>>,
         $FutureProvider<Map<String, dynamic>> {
   AdminStatsProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'adminStatsProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminStatsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$adminStatsHash();
@@ -76,8 +81,8 @@ final class AdminStatsProvider extends $FunctionalProvider<
   @$internal
   @override
   $FutureProviderElement<Map<String, dynamic>> $createElement(
-          $ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
 
   @override
   FutureOr<Map<String, dynamic>> create(Ref ref) {
@@ -96,15 +101,15 @@ final adminSearchProvider = AdminSearchProvider._();
 final class AdminSearchProvider extends $NotifierProvider<AdminSearch, String> {
   /// The search applied on the server to every admin list; blank lists all.
   AdminSearchProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'adminSearchProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminSearchProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$adminSearchHash();
@@ -132,8 +137,14 @@ abstract class _$AdminSearch extends $Notifier<String> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<String, String>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<String, String>, String, Object?, Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<String, String>,
+              String,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -148,15 +159,15 @@ final class AdminUserStatusFilterProvider
     extends $NotifierProvider<AdminUserStatusFilter, AdminUserStatus> {
   /// The account status the admin user list is narrowed to on the server.
   AdminUserStatusFilterProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'adminUserStatusFilterProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminUserStatusFilterProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$adminUserStatusFilterHash();
@@ -185,11 +196,14 @@ abstract class _$AdminUserStatusFilter extends $Notifier<AdminUserStatus> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AdminUserStatus, AdminUserStatus>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AdminUserStatus, AdminUserStatus>,
-        AdminUserStatus,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AdminUserStatus, AdminUserStatus>,
+              AdminUserStatus,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -204,15 +218,15 @@ final class AdminUsersProvider
     extends $AsyncNotifierProvider<AdminUsers, PagedList<UserModel>> {
   /// Every account matching the admin search and status, a page at a time.
   AdminUsersProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'adminUsersProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminUsersProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$adminUsersHash();
@@ -231,13 +245,20 @@ abstract class _$AdminUsers extends $AsyncNotifier<PagedList<UserModel>> {
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref
-        as $Ref<AsyncValue<PagedList<UserModel>>, PagedList<UserModel>>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<PagedList<UserModel>>, PagedList<UserModel>>,
-        AsyncValue<PagedList<UserModel>>,
-        Object?,
-        Object?>;
+    final ref =
+        this.ref
+            as $Ref<AsyncValue<PagedList<UserModel>>, PagedList<UserModel>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<PagedList<UserModel>>,
+                PagedList<UserModel>
+              >,
+              AsyncValue<PagedList<UserModel>>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -252,15 +273,15 @@ final class AdminProductsProvider
     extends $AsyncNotifierProvider<AdminProducts, PagedList<ProductModel>> {
   /// Every product matching the admin search, a page at a time.
   AdminProductsProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'adminProductsProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminProductsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$adminProductsHash();
@@ -279,14 +300,23 @@ abstract class _$AdminProducts extends $AsyncNotifier<PagedList<ProductModel>> {
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref
-        as $Ref<AsyncValue<PagedList<ProductModel>>, PagedList<ProductModel>>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<PagedList<ProductModel>>,
-            PagedList<ProductModel>>,
-        AsyncValue<PagedList<ProductModel>>,
-        Object?,
-        Object?>;
+    final ref =
+        this.ref
+            as $Ref<
+              AsyncValue<PagedList<ProductModel>>,
+              PagedList<ProductModel>
+            >;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<PagedList<ProductModel>>,
+                PagedList<ProductModel>
+              >,
+              AsyncValue<PagedList<ProductModel>>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -301,15 +331,15 @@ final class AdminOrdersProvider
     extends $AsyncNotifierProvider<AdminOrders, PagedList<OrderModel>> {
   /// Every order matching the admin search, a page at a time.
   AdminOrdersProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'adminOrdersProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminOrdersProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$adminOrdersHash();
@@ -328,13 +358,20 @@ abstract class _$AdminOrders extends $AsyncNotifier<PagedList<OrderModel>> {
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref
-        as $Ref<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>,
-        AsyncValue<PagedList<OrderModel>>,
-        Object?,
-        Object?>;
+    final ref =
+        this.ref
+            as $Ref<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<PagedList<OrderModel>>,
+                PagedList<OrderModel>
+              >,
+              AsyncValue<PagedList<OrderModel>>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -345,15 +382,15 @@ final adminMutationProvider = AdminMutationProvider._();
 final class AdminMutationProvider
     extends $NotifierProvider<AdminMutation, AdminMutationState> {
   AdminMutationProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'adminMutationProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminMutationProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$adminMutationHash();
@@ -379,11 +416,14 @@ abstract class _$AdminMutation extends $Notifier<AdminMutationState> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AdminMutationState, AdminMutationState>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AdminMutationState, AdminMutationState>,
-        AdminMutationState,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AdminMutationState, AdminMutationState>,
+              AdminMutationState,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -398,15 +438,15 @@ final class AdminTicketStatusFilterProvider
     extends $NotifierProvider<AdminTicketStatusFilter, AdminTicketFilter> {
   /// The ticket status the support queue is narrowed to on the server.
   AdminTicketStatusFilterProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'adminTicketStatusFilterProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminTicketStatusFilterProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$adminTicketStatusFilterHash();
@@ -435,11 +475,14 @@ abstract class _$AdminTicketStatusFilter extends $Notifier<AdminTicketFilter> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AdminTicketFilter, AdminTicketFilter>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AdminTicketFilter, AdminTicketFilter>,
-        AdminTicketFilter,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AdminTicketFilter, AdminTicketFilter>,
+              AdminTicketFilter,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -454,15 +497,15 @@ final class AdminRefundStatusFilterProvider
     extends $NotifierProvider<AdminRefundStatusFilter, AdminRefundFilter> {
   /// The refund status the refund queue is narrowed to on the server.
   AdminRefundStatusFilterProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'adminRefundStatusFilterProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminRefundStatusFilterProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$adminRefundStatusFilterHash();
@@ -491,11 +534,14 @@ abstract class _$AdminRefundStatusFilter extends $Notifier<AdminRefundFilter> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AdminRefundFilter, AdminRefundFilter>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AdminRefundFilter, AdminRefundFilter>,
-        AdminRefundFilter,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AdminRefundFilter, AdminRefundFilter>,
+              AdminRefundFilter,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -510,15 +556,15 @@ final class AdminReportStatusFilterProvider
     extends $NotifierProvider<AdminReportStatusFilter, AdminReportFilter> {
   /// The report status the report queue shows.
   AdminReportStatusFilterProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'adminReportStatusFilterProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminReportStatusFilterProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$adminReportStatusFilterHash();
@@ -547,11 +593,14 @@ abstract class _$AdminReportStatusFilter extends $Notifier<AdminReportFilter> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AdminReportFilter, AdminReportFilter>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AdminReportFilter, AdminReportFilter>,
-        AdminReportFilter,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AdminReportFilter, AdminReportFilter>,
+              AdminReportFilter,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -563,19 +612,20 @@ final adminFlashSaleStatusFilterProvider =
     AdminFlashSaleStatusFilterProvider._();
 
 /// The status the flash sale list is narrowed to on the server.
-final class AdminFlashSaleStatusFilterProvider extends $NotifierProvider<
-    AdminFlashSaleStatusFilter, AdminFlashSaleFilter> {
+final class AdminFlashSaleStatusFilterProvider
+    extends
+        $NotifierProvider<AdminFlashSaleStatusFilter, AdminFlashSaleFilter> {
   /// The status the flash sale list is narrowed to on the server.
   AdminFlashSaleStatusFilterProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'adminFlashSaleStatusFilterProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminFlashSaleStatusFilterProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$adminFlashSaleStatusFilterHash();
@@ -605,11 +655,14 @@ abstract class _$AdminFlashSaleStatusFilter
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AdminFlashSaleFilter, AdminFlashSaleFilter>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AdminFlashSaleFilter, AdminFlashSaleFilter>,
-        AdminFlashSaleFilter,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AdminFlashSaleFilter, AdminFlashSaleFilter>,
+              AdminFlashSaleFilter,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -620,19 +673,23 @@ abstract class _$AdminFlashSaleStatusFilter
 final adminSupportTicketsProvider = AdminSupportTicketsProvider._();
 
 /// Support tickets with the chosen status, a page at a time.
-final class AdminSupportTicketsProvider extends $AsyncNotifierProvider<
-    AdminSupportTickets, PagedList<SupportTicketModel>> {
+final class AdminSupportTicketsProvider
+    extends
+        $AsyncNotifierProvider<
+          AdminSupportTickets,
+          PagedList<SupportTicketModel>
+        > {
   /// Support tickets with the chosen status, a page at a time.
   AdminSupportTicketsProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'adminSupportTicketsProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminSupportTicketsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$adminSupportTicketsHash();
@@ -653,14 +710,23 @@ abstract class _$AdminSupportTickets
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<PagedList<SupportTicketModel>>,
-        PagedList<SupportTicketModel>>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<PagedList<SupportTicketModel>>,
-            PagedList<SupportTicketModel>>,
-        AsyncValue<PagedList<SupportTicketModel>>,
-        Object?,
-        Object?>;
+    final ref =
+        this.ref
+            as $Ref<
+              AsyncValue<PagedList<SupportTicketModel>>,
+              PagedList<SupportTicketModel>
+            >;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<PagedList<SupportTicketModel>>,
+                PagedList<SupportTicketModel>
+              >,
+              AsyncValue<PagedList<SupportTicketModel>>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -671,19 +737,20 @@ abstract class _$AdminSupportTickets
 final adminRefundsProvider = AdminRefundsProvider._();
 
 /// Refund requests with the chosen status, a page at a time.
-final class AdminRefundsProvider extends $AsyncNotifierProvider<AdminRefunds,
-    PagedList<RefundRequestModel>> {
+final class AdminRefundsProvider
+    extends
+        $AsyncNotifierProvider<AdminRefunds, PagedList<RefundRequestModel>> {
   /// Refund requests with the chosen status, a page at a time.
   AdminRefundsProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'adminRefundsProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminRefundsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$adminRefundsHash();
@@ -703,14 +770,23 @@ abstract class _$AdminRefunds
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<PagedList<RefundRequestModel>>,
-        PagedList<RefundRequestModel>>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<PagedList<RefundRequestModel>>,
-            PagedList<RefundRequestModel>>,
-        AsyncValue<PagedList<RefundRequestModel>>,
-        Object?,
-        Object?>;
+    final ref =
+        this.ref
+            as $Ref<
+              AsyncValue<PagedList<RefundRequestModel>>,
+              PagedList<RefundRequestModel>
+            >;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<PagedList<RefundRequestModel>>,
+                PagedList<RefundRequestModel>
+              >,
+              AsyncValue<PagedList<RefundRequestModel>>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -721,19 +797,23 @@ abstract class _$AdminRefunds
 final adminQuestionsProvider = AdminQuestionsProvider._();
 
 /// Product questions matching the admin search, a page at a time.
-final class AdminQuestionsProvider extends $AsyncNotifierProvider<
-    AdminQuestions, PagedList<ProductQuestionModel>> {
+final class AdminQuestionsProvider
+    extends
+        $AsyncNotifierProvider<
+          AdminQuestions,
+          PagedList<ProductQuestionModel>
+        > {
   /// Product questions matching the admin search, a page at a time.
   AdminQuestionsProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'adminQuestionsProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminQuestionsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$adminQuestionsHash();
@@ -753,14 +833,23 @@ abstract class _$AdminQuestions
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<PagedList<ProductQuestionModel>>,
-        PagedList<ProductQuestionModel>>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<PagedList<ProductQuestionModel>>,
-            PagedList<ProductQuestionModel>>,
-        AsyncValue<PagedList<ProductQuestionModel>>,
-        Object?,
-        Object?>;
+    final ref =
+        this.ref
+            as $Ref<
+              AsyncValue<PagedList<ProductQuestionModel>>,
+              PagedList<ProductQuestionModel>
+            >;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<PagedList<ProductQuestionModel>>,
+                PagedList<ProductQuestionModel>
+              >,
+              AsyncValue<PagedList<ProductQuestionModel>>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -771,19 +860,20 @@ abstract class _$AdminQuestions
 final adminReportsProvider = AdminReportsProvider._();
 
 /// Reported reviews and questions with the chosen status, most reported first.
-final class AdminReportsProvider extends $AsyncNotifierProvider<AdminReports,
-    PagedList<ReportedContentModel>> {
+final class AdminReportsProvider
+    extends
+        $AsyncNotifierProvider<AdminReports, PagedList<ReportedContentModel>> {
   /// Reported reviews and questions with the chosen status, most reported first.
   AdminReportsProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'adminReportsProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminReportsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$adminReportsHash();
@@ -803,14 +893,23 @@ abstract class _$AdminReports
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<PagedList<ReportedContentModel>>,
-        PagedList<ReportedContentModel>>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<PagedList<ReportedContentModel>>,
-            PagedList<ReportedContentModel>>,
-        AsyncValue<PagedList<ReportedContentModel>>,
-        Object?,
-        Object?>;
+    final ref =
+        this.ref
+            as $Ref<
+              AsyncValue<PagedList<ReportedContentModel>>,
+              PagedList<ReportedContentModel>
+            >;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<PagedList<ReportedContentModel>>,
+                PagedList<ReportedContentModel>
+              >,
+              AsyncValue<PagedList<ReportedContentModel>>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -825,15 +924,15 @@ final class AdminFlashSalesProvider
     extends $AsyncNotifierProvider<AdminFlashSales, PagedList<FlashSaleModel>> {
   /// Every seller's flash sales with the chosen status, a page at a time.
   AdminFlashSalesProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'adminFlashSalesProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminFlashSalesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$adminFlashSalesHash();
@@ -853,14 +952,23 @@ abstract class _$AdminFlashSales
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<PagedList<FlashSaleModel>>,
-        PagedList<FlashSaleModel>>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<PagedList<FlashSaleModel>>,
-            PagedList<FlashSaleModel>>,
-        AsyncValue<PagedList<FlashSaleModel>>,
-        Object?,
-        Object?>;
+    final ref =
+        this.ref
+            as $Ref<
+              AsyncValue<PagedList<FlashSaleModel>>,
+              PagedList<FlashSaleModel>
+            >;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<PagedList<FlashSaleModel>>,
+                PagedList<FlashSaleModel>
+              >,
+              AsyncValue<PagedList<FlashSaleModel>>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -878,15 +986,15 @@ final class AdminModerationProvider
   /// Support, refund, question and flash sale actions. One runs at a time;
   /// each refreshes its list and bumps a serial the tabs listen to.
   AdminModerationProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'adminModerationProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminModerationProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$adminModerationHash();
@@ -915,11 +1023,14 @@ abstract class _$AdminModeration extends $Notifier<AdminModerationState> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AdminModerationState, AdminModerationState>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AdminModerationState, AdminModerationState>,
-        AdminModerationState,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AdminModerationState, AdminModerationState>,
+              AdminModerationState,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }

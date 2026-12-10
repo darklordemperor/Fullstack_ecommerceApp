@@ -2,9 +2,9 @@ import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SellerInventoryLedgerTab extends ConsumerWidget {
   const SellerInventoryLedgerTab({super.key});
@@ -33,7 +33,7 @@ class SellerInventoryLedgerTab extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
             itemCount: page.items.length,
-            separatorBuilder: (_, __) => AppSpace.gapSm,
+            separatorBuilder: (_, _) => AppSpace.gapSm,
             itemBuilder: (_, index) => InventoryMovementCard(
               productName: page.items[index].productName,
               type: page.items[index].type,

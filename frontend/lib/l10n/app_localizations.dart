@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -76,19 +76,13 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+      <LocalizationsDelegate<dynamic>>[delegate, ...GlobalMaterialLocalizations.delegates];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('th')];
@@ -3780,13 +3774,13 @@ abstract class AppLocalizations {
   /// No description provided for @pushCategoryQuestionsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Product questions & answers'**
+  /// **'Questions & chats'**
   String get pushCategoryQuestionsTitle;
 
   /// No description provided for @pushCategoryQuestionsBody.
   ///
   /// In en, this message translates to:
-  /// **'Answers to your questions and new customer questions for sellers.'**
+  /// **'Answers to your questions, new customer questions for sellers, and chat messages.'**
   String get pushCategoryQuestionsBody;
 
   /// No description provided for @pushCategoryShopsTitle.
@@ -4202,6 +4196,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{shop} logo'**
   String shopLogoLabel(String shop);
+
+  /// No description provided for @chatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats'**
+  String get chatsTitle;
+
+  /// No description provided for @shopChatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop chats'**
+  String get shopChatsTitle;
+
+  /// No description provided for @chatWithShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with shop'**
+  String get chatWithShop;
+
+  /// No description provided for @chatMessageShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Message {shop}'**
+  String chatMessageShop(String shop);
+
+  /// No description provided for @chatMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get chatMessageLabel;
+
+  /// No description provided for @chatMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about stock, sizes or delivery'**
+  String get chatMessageHint;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// No description provided for @chatsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats yet'**
+  String get chatsEmptyTitle;
+
+  /// No description provided for @chatsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Message a shop from any product page.'**
+  String get chatsEmptyBody;
+
+  /// No description provided for @shopChatsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages from your customers appear here.'**
+  String get shopChatsEmptyBody;
+
+  /// No description provided for @chatLoadEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Load earlier messages'**
+  String get chatLoadEarlier;
+
+  /// No description provided for @chatAboutProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'About a product'**
+  String get chatAboutProduct;
+
+  /// No description provided for @chatThreadEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Say hello to start the conversation.'**
+  String get chatThreadEmpty;
+
+  /// No description provided for @chatNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New message from {name}'**
+  String chatNotificationTitle(String name);
+
+  /// No description provided for @chatUnreadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unread message} other{{count} unread messages}}'**
+  String chatUnreadCount(int count);
+
+  /// No description provided for @chatYouPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'You: {message}'**
+  String chatYouPrefix(String message);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
@@ -4229,8 +4319,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

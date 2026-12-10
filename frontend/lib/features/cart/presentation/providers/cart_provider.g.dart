@@ -16,15 +16,15 @@ final class CartRepositoryProvider
     extends $FunctionalProvider<CartRepository, CartRepository, CartRepository>
     with $Provider<CartRepository> {
   CartRepositoryProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'cartRepositoryProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'cartRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$cartRepositoryHash();
@@ -53,20 +53,24 @@ String _$cartRepositoryHash() => r'cf9b1b7d5b847927a74b29e49b680c2484b790d8';
 @ProviderFor(paymentPresenter)
 final paymentPresenterProvider = PaymentPresenterProvider._();
 
-final class PaymentPresenterProvider extends $FunctionalProvider<
-    PaymentPresenter,
-    PaymentPresenter,
-    PaymentPresenter> with $Provider<PaymentPresenter> {
+final class PaymentPresenterProvider
+    extends
+        $FunctionalProvider<
+          PaymentPresenter,
+          PaymentPresenter,
+          PaymentPresenter
+        >
+    with $Provider<PaymentPresenter> {
   PaymentPresenterProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'paymentPresenterProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'paymentPresenterProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$paymentPresenterHash();
@@ -116,15 +120,15 @@ final class CartProvider extends $AsyncNotifierProvider<Cart, CartModel> {
   /// On failure the previous state is restored and the error is rethrown so the
   /// caller can surface it.
   CartProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'cartProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'cartProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$cartHash();
@@ -149,11 +153,14 @@ abstract class _$Cart extends $AsyncNotifier<CartModel> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<CartModel>, CartModel>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<CartModel>, CartModel>,
-        AsyncValue<CartModel>,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<CartModel>, CartModel>,
+              AsyncValue<CartModel>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }

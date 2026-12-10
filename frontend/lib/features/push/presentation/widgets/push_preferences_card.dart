@@ -7,8 +7,8 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/push/domain/entities/push_preferences.dart';
 import 'package:ecommerce_frontend/features/push/presentation/providers/push_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Per-category push notification switches backed by
 /// `GET`/`PUT /users/me/notification-preferences`.

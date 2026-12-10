@@ -6,9 +6,9 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/password_policy.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Lets a signed-in customer change their password. The server ends every
 /// other session; this device keeps the fresh token pair it returns.

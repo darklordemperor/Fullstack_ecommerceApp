@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// "Resend code" that stays disabled until [availableAt], showing the
 /// remaining seconds. Mirrors the API's one-minute resend cooldown so users

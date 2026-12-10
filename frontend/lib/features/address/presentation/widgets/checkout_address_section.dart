@@ -8,8 +8,8 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/address/presentation/providers/address_provider.dart';
 import 'package:ecommerce_frontend/features/address/presentation/widgets/address_summary.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Checkout's "Deliver to" card. Shows the chosen or default entry and opens
 /// [CheckoutAddressSheet] to change it. Accounts without a book but with the

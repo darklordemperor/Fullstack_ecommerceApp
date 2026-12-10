@@ -13,10 +13,10 @@ import 'package:ecommerce_frontend/features/privacy/presentation/providers/priva
 import 'package:ecommerce_frontend/features/privacy/presentation/screens/privacy_policy_screen.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/profile_screen.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'helpers/scroll_helpers.dart';
@@ -243,7 +243,7 @@ Future<void> _pumpProfile(WidgetTester tester, {required String? acceptedVersion
         routerConfig: GoRouter(
           routes: [
             // The profile route is untyped, so mount the screen at the root.
-            GoRoute(path: '/', builder: (_, __) => const ProfileScreen()),
+            GoRoute(path: '/', builder: (_, _) => const ProfileScreen()),
             $privacySettingsRoute,
           ],
         ),
@@ -267,7 +267,7 @@ DioException _serverError() {
 }
 
 class _SignedIn extends Auth {
-  _SignedIn(this._refreshes, {String? acceptedVersion}) : _acceptedVersion = acceptedVersion;
+  _SignedIn(this._refreshes, {this._acceptedVersion});
 
   final List<DateTime> _refreshes;
   final String? _acceptedVersion;

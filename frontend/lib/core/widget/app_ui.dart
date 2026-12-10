@@ -12,10 +12,10 @@ import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class AppBackButton extends StatelessWidget {
@@ -595,7 +595,7 @@ class AppProductImage extends StatelessWidget {
             fit: BoxFit.cover,
             gaplessPlayback: true,
             cacheWidth: width == null ? null : (width! * 2).round(),
-            errorBuilder: (_, __, ___) => const AppImageFallback(),
+            errorBuilder: (_, _, _) => const AppImageFallback(),
           );
         } catch (error) {
           debugPrint('Image decode failed: $error');
@@ -615,7 +615,7 @@ class AppProductImage extends StatelessWidget {
         fit: BoxFit.cover,
         memCacheWidth: width == null ? null : (width! * 2).round(),
         fadeInDuration: Duration.zero,
-        errorWidget: (_, __, ___) => const AppImageFallback(),
+        errorWidget: (_, _, _) => const AppImageFallback(),
       );
     }
 

@@ -3,8 +3,8 @@ import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_question_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/content_report_widgets.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// "Questions & answers" on a product page: the public list, newest first,
 /// with Load more, and the button to ask one.
@@ -131,7 +131,7 @@ class ProductQuestionTile extends StatelessWidget {
               Expanded(
                 child: Text(question, style: const TextStyle(fontWeight: FontWeight.w800)),
               ),
-              if (trailing case final action?) action,
+              ?trailing,
             ],
           ),
           Padding(

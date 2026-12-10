@@ -12,20 +12,24 @@ part of 'file_share.dart';
 @ProviderFor(fileShareGateway)
 final fileShareGatewayProvider = FileShareGatewayProvider._();
 
-final class FileShareGatewayProvider extends $FunctionalProvider<
-    FileShareGateway,
-    FileShareGateway,
-    FileShareGateway> with $Provider<FileShareGateway> {
+final class FileShareGatewayProvider
+    extends
+        $FunctionalProvider<
+          FileShareGateway,
+          FileShareGateway,
+          FileShareGateway
+        >
+    with $Provider<FileShareGateway> {
   FileShareGatewayProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'fileShareGatewayProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'fileShareGatewayProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$fileShareGatewayHash();

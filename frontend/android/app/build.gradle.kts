@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -54,7 +53,9 @@ android {
     // while applicationId follows ANDROID_APP_ID. flutter_tools also reads this
     // literal to find the app before the first APK exists (clean CI checkouts).
     namespace = "com.example.ecommerce_frontend"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler 13 compiles against API 37, above Flutter 3.50's
+    // default; targetSdk (runtime behaviour) still follows Flutter.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     // Flutter's default NDK, which plugins such as integration_test require;
     // it moves with Flutter upgrades instead of drifting behind them.
     ndkVersion = flutter.ndkVersion
@@ -95,10 +96,10 @@ android {
     }
 }
 
-// Kotlin 2.2 removed android { kotlinOptions { } }; the JVM target lives here.
+// AGP 9 owns Kotlin compilation; the JVM target lives in the kotlin extension.
 kotlin {
     compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 

@@ -13,9 +13,9 @@ import 'package:ecommerce_frontend/features/push/domain/entities/push_target.dar
 import 'package:ecommerce_frontend/features/push/domain/repositories/push_repository.dart';
 import 'package:ecommerce_frontend/features/push/presentation/providers/push_provider.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'helpers/responsive_fixtures.dart';
 
@@ -227,7 +227,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        retry: (_, __) => null,
+        retry: (_, _) => null,
         overrides: [
           appSettingsProvider.overrideWith(() => SettingsStub('en')),
           pushRepositoryProvider.overrideWithValue(repo),

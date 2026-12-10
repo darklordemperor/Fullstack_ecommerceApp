@@ -5,8 +5,8 @@ import 'package:ecommerce_frontend/features/admin/domain/entities/admin_moderati
 import 'package:ecommerce_frontend/features/admin/presentation/providers/admin_provider.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/widgets/admin_moderation_widgets.dart';
 import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/seller_flash_sales_tab.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Every seller's flash sales by status, with audited cancel.
 class AdminFlashSalesTab extends ConsumerWidget {

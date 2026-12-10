@@ -12,20 +12,24 @@ part of 'privacy_provider.dart';
 @ProviderFor(privacyRepository)
 final privacyRepositoryProvider = PrivacyRepositoryProvider._();
 
-final class PrivacyRepositoryProvider extends $FunctionalProvider<
-    PrivacyRepository,
-    PrivacyRepository,
-    PrivacyRepository> with $Provider<PrivacyRepository> {
+final class PrivacyRepositoryProvider
+    extends
+        $FunctionalProvider<
+          PrivacyRepository,
+          PrivacyRepository,
+          PrivacyRepository
+        >
+    with $Provider<PrivacyRepository> {
   PrivacyRepositoryProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'privacyRepositoryProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'privacyRepositoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$privacyRepositoryHash();
@@ -33,8 +37,8 @@ final class PrivacyRepositoryProvider extends $FunctionalProvider<
   @$internal
   @override
   $ProviderElement<PrivacyRepository> $createElement(
-          $ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
   PrivacyRepository create(Ref ref) {
@@ -65,15 +69,15 @@ final class ConsentSettingsProvider
   /// The signed-in user's consents. Changes replace the state with what the
   /// server stored; errors are rethrown for the screen to show.
   ConsentSettingsProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'consentSettingsProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'consentSettingsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$consentSettingsHash();
@@ -94,11 +98,14 @@ abstract class _$ConsentSettings extends $AsyncNotifier<ConsentState> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<ConsentState>, ConsentState>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<ConsentState>, ConsentState>,
-        AsyncValue<ConsentState>,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<ConsentState>, ConsentState>,
+              AsyncValue<ConsentState>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -116,15 +123,15 @@ final class PersonalDataExporterProvider
   /// Downloads the personal-data export and hands it to the share sheet as a
   /// JSON file. The state is loading while it runs and holds the last error.
   PersonalDataExporterProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'personalDataExporterProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'personalDataExporterProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$personalDataExporterHash();
@@ -146,11 +153,14 @@ abstract class _$PersonalDataExporter extends $AsyncNotifier<void> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<void>, void>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<void>, void>,
-        AsyncValue<void>,
-        Object?,
-        Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<void>, void>,
+              AsyncValue<void>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }

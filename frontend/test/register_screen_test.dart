@@ -6,11 +6,11 @@ import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_pro
 import 'package:ecommerce_frontend/features/auth/presentation/screens/register_screen.dart';
 import 'package:ecommerce_frontend/features/privacy/domain/entities/consent_state.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'helpers/scroll_helpers.dart';
 
@@ -82,8 +82,8 @@ void main() {
           routerConfig: GoRouter(
             initialLocation: const RegisterRoute().location,
             routes: [
-              GoRoute(path: '/register', builder: (_, __) => const RegisterScreen()),
-              GoRoute(path: '/home', builder: (_, __) => const Text('home')),
+              GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
+              GoRoute(path: '/home', builder: (_, _) => const Text('home')),
               $privacyPolicyRoute,
             ],
           ),

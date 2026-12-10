@@ -4,9 +4,9 @@ import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_pro
 import 'package:ecommerce_frontend/features/cart/presentation/screens/cart_screen.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/checkout_result.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('cart total and checkout count follow checked products only',

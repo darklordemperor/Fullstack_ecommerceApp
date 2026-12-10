@@ -17,7 +17,7 @@ void main() {
     );
     addTearDown(container.dispose);
     final status = restockAlertStatusProvider('serum');
-    final subscription = container.listen(status, (_, __) {});
+    final subscription = container.listen(status, (_, _) {});
     addTearDown(subscription.close);
 
     expect(await container.read(status.future), isFalse);

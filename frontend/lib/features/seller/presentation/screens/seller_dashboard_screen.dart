@@ -19,9 +19,9 @@ import 'package:ecommerce_frontend/features/seller/presentation/providers/seller
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_inventory_ledger_tab.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_order_recipient.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SellerDashboardScreen extends ConsumerWidget {
   const SellerDashboardScreen({super.key});
@@ -198,7 +198,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                   return ListView.separated(
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
                     itemCount: items.length + 1,
-                    separatorBuilder: (_, __) => AppSpace.gapSm,
+                    separatorBuilder: (_, _) => AppSpace.gapSm,
                     itemBuilder: (_, i) => i == items.length
                         ? footer
                         : Card(

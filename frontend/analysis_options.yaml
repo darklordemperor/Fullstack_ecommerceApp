@@ -3,8 +3,11 @@ include: package:flutter_lints/flutter.yaml
 plugins:
   # Keep Riverpod's analyzer plugin active directly; custom_lint indirection
   # hides provider-shape and lifecycle diagnostics from `dart analyze`.
-  riverpod_lint: 3.1.4
-  flutter_skill_lints:
+  riverpod_lint: 3.2.0
+  # flutter_skill_lints is not enabled. It needs Dart 3.13+, so before the
+  # Flutter 3.50 upgrade the empty entry here was skipped and never ran; 0.16.0
+  # reports about 5,700 findings across the app. Adopting it is separate work.
+  # flutter_skill_lints: 0.16.0
 
 analyzer:
   exclude:
@@ -13,6 +16,13 @@ analyzer:
     - "**/*.freezed.dart"
     - "**/*.gr.dart"
     - "**/*.arb"
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
   language:
     strict-casts: true
     strict-inference: true
@@ -41,8 +51,6 @@ linter:
     - type_annotate_public_apis
     - avoid_positional_boolean_parameters
     - avoid_equals_and_hash_code_on_mutable_classes
-    - avoid_null_checks_in_equality_operators
-    - avoid_private_typedef_functions
     - avoid_returning_this
     - avoid_setters_without_getters
     - prefer_mixin
@@ -56,5 +64,4 @@ linter:
     - unawaited_futures
     - only_throw_errors
     - throw_in_finally
-    - unnecessary_await_in_return
     - use_named_constants

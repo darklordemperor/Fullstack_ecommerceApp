@@ -5,11 +5,11 @@ import 'package:ecommerce_frontend/features/auth/domain/repositories/auth_reposi
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/seller_apply_screen.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('routes to home after seller application succeeds', (WidgetTester tester) async {
@@ -62,15 +62,15 @@ Future<void> _pumpSellerApply(WidgetTester tester, {required bool verified}) asy
     routes: [
       GoRoute(
         path: '/seller-apply',
-        builder: (_, __) => const SellerApplyScreen(),
+        builder: (_, _) => const SellerApplyScreen(),
       ),
       GoRoute(
         path: '/home',
-        builder: (_, __) => const Scaffold(body: Text('Home Screen')),
+        builder: (_, _) => const Scaffold(body: Text('Home Screen')),
       ),
       GoRoute(
         path: '/profile',
-        builder: (_, __) => const Scaffold(body: Text('Profile Screen')),
+        builder: (_, _) => const Scaffold(body: Text('Profile Screen')),
       ),
     ],
   );

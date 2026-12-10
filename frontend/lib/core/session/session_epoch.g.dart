@@ -26,15 +26,15 @@ final class SessionEpochProvider extends $NotifierProvider<SessionEpoch, int> {
   /// User-scoped providers watch this value so Riverpod discards data belonging
   /// to the previous account without coupling auth to every feature provider.
   SessionEpochProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'sessionEpochProvider',
-          isAutoDispose: false,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sessionEpochProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$sessionEpochHash();
@@ -65,8 +65,14 @@ abstract class _$SessionEpoch extends $Notifier<int> {
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<int, int>;
-    final element = ref.element
-        as $ClassProviderElement<AnyNotifier<int, int>, int, Object?, Object?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int, int>,
+              int,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }

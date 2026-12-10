@@ -1,6 +1,6 @@
 import 'package:ecommerce_frontend/core/responsive.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   // Renders a probe under a fixed window (pane) width and reads what the

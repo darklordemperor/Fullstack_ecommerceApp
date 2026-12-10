@@ -13,20 +13,24 @@ part of 'seller_storefront_provider.dart';
 final sellerStorefrontRepositoryProvider =
     SellerStorefrontRepositoryProvider._();
 
-final class SellerStorefrontRepositoryProvider extends $FunctionalProvider<
-    SellerStorefrontRepository,
-    SellerStorefrontRepository,
-    SellerStorefrontRepository> with $Provider<SellerStorefrontRepository> {
+final class SellerStorefrontRepositoryProvider
+    extends
+        $FunctionalProvider<
+          SellerStorefrontRepository,
+          SellerStorefrontRepository,
+          SellerStorefrontRepository
+        >
+    with $Provider<SellerStorefrontRepository> {
   SellerStorefrontRepositoryProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'sellerStorefrontRepositoryProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sellerStorefrontRepositoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$sellerStorefrontRepositoryHash();
@@ -34,8 +38,8 @@ final class SellerStorefrontRepositoryProvider extends $FunctionalProvider<
   @$internal
   @override
   $ProviderElement<SellerStorefrontRepository> $createElement(
-          $ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
   SellerStorefrontRepository create(Ref ref) {
@@ -59,16 +63,16 @@ final productSellerSummaryProvider = ProductSellerSummaryFamily._();
 
 final class ProductSellerSummaryProvider
     extends $AsyncNotifierProvider<ProductSellerSummary, SellerSummaryData> {
-  ProductSellerSummaryProvider._(
-      {required ProductSellerSummaryFamily super.from,
-      required String super.argument})
-      : super(
-          retry: null,
-          name: r'productSellerSummaryProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+  ProductSellerSummaryProvider._({
+    required ProductSellerSummaryFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'productSellerSummaryProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
   String debugGetCreateSourceHash() => _$productSellerSummaryHash();
@@ -101,23 +105,22 @@ String _$productSellerSummaryHash() =>
 final class ProductSellerSummaryFamily extends $Family
     with
         $ClassFamilyOverride<
-            ProductSellerSummary,
-            AsyncValue<SellerSummaryData>,
-            SellerSummaryData,
-            FutureOr<SellerSummaryData>,
-            String> {
+          ProductSellerSummary,
+          AsyncValue<SellerSummaryData>,
+          SellerSummaryData,
+          FutureOr<SellerSummaryData>,
+          String
+        > {
   ProductSellerSummaryFamily._()
-      : super(
-          retry: null,
-          name: r'productSellerSummaryProvider',
-          dependencies: null,
-          $allTransitiveDependencies: null,
-          isAutoDispose: true,
-        );
+    : super(
+        retry: null,
+        name: r'productSellerSummaryProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
 
-  ProductSellerSummaryProvider call(
-    String sellerKey,
-  ) =>
+  ProductSellerSummaryProvider call(String sellerKey) =>
       ProductSellerSummaryProvider._(argument: sellerKey, from: this);
 
   @override
@@ -129,24 +132,21 @@ abstract class _$ProductSellerSummary
   late final _$args = ref.$arg as String;
   String get sellerKey => _$args;
 
-  FutureOr<SellerSummaryData> build(
-    String sellerKey,
-  );
+  FutureOr<SellerSummaryData> build(String sellerKey);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<SellerSummaryData>, SellerSummaryData>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<SellerSummaryData>, SellerSummaryData>,
-        AsyncValue<SellerSummaryData>,
-        Object?,
-        Object?>;
-    return element.handleCreate(
-        ref,
-        () => build(
-              _$args,
-            ));
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<SellerSummaryData>, SellerSummaryData>,
+              AsyncValue<SellerSummaryData>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
   }
 }
 
@@ -155,16 +155,16 @@ final sellerStorefrontProvider = SellerStorefrontFamily._();
 
 final class SellerStorefrontProvider
     extends $AsyncNotifierProvider<SellerStorefront, SellerStorefrontData> {
-  SellerStorefrontProvider._(
-      {required SellerStorefrontFamily super.from,
-      required String super.argument})
-      : super(
-          retry: null,
-          name: r'sellerStorefrontProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+  SellerStorefrontProvider._({
+    required SellerStorefrontFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'sellerStorefrontProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
   String debugGetCreateSourceHash() => _$sellerStorefrontHash();
@@ -195,20 +195,23 @@ String _$sellerStorefrontHash() => r'7fa56a42e94158475737fae142a83c389e841583';
 
 final class SellerStorefrontFamily extends $Family
     with
-        $ClassFamilyOverride<SellerStorefront, AsyncValue<SellerStorefrontData>,
-            SellerStorefrontData, FutureOr<SellerStorefrontData>, String> {
+        $ClassFamilyOverride<
+          SellerStorefront,
+          AsyncValue<SellerStorefrontData>,
+          SellerStorefrontData,
+          FutureOr<SellerStorefrontData>,
+          String
+        > {
   SellerStorefrontFamily._()
-      : super(
-          retry: null,
-          name: r'sellerStorefrontProvider',
-          dependencies: null,
-          $allTransitiveDependencies: null,
-          isAutoDispose: true,
-        );
+    : super(
+        retry: null,
+        name: r'sellerStorefrontProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
 
-  SellerStorefrontProvider call(
-    String sellerKey,
-  ) =>
+  SellerStorefrontProvider call(String sellerKey) =>
       SellerStorefrontProvider._(argument: sellerKey, from: this);
 
   @override
@@ -219,24 +222,25 @@ abstract class _$SellerStorefront extends $AsyncNotifier<SellerStorefrontData> {
   late final _$args = ref.$arg as String;
   String get sellerKey => _$args;
 
-  FutureOr<SellerStorefrontData> build(
-    String sellerKey,
-  );
+  FutureOr<SellerStorefrontData> build(String sellerKey);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref
-        as $Ref<AsyncValue<SellerStorefrontData>, SellerStorefrontData>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<SellerStorefrontData>, SellerStorefrontData>,
-        AsyncValue<SellerStorefrontData>,
-        Object?,
-        Object?>;
-    return element.handleCreate(
-        ref,
-        () => build(
-              _$args,
-            ));
+    final ref =
+        this.ref
+            as $Ref<AsyncValue<SellerStorefrontData>, SellerStorefrontData>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<SellerStorefrontData>,
+                SellerStorefrontData
+              >,
+              AsyncValue<SellerStorefrontData>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
   }
 }
 
@@ -246,15 +250,15 @@ final followingSellersProvider = FollowingSellersProvider._();
 final class FollowingSellersProvider
     extends $AsyncNotifierProvider<FollowingSellers, FollowedSellerPageModel> {
   FollowingSellersProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'followingSellersProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'followingSellersProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$followingSellersHash();
@@ -272,14 +276,23 @@ abstract class _$FollowingSellers
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref
-        as $Ref<AsyncValue<FollowedSellerPageModel>, FollowedSellerPageModel>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<AsyncValue<FollowedSellerPageModel>,
-            FollowedSellerPageModel>,
-        AsyncValue<FollowedSellerPageModel>,
-        Object?,
-        Object?>;
+    final ref =
+        this.ref
+            as $Ref<
+              AsyncValue<FollowedSellerPageModel>,
+              FollowedSellerPageModel
+            >;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<FollowedSellerPageModel>,
+                FollowedSellerPageModel
+              >,
+              AsyncValue<FollowedSellerPageModel>,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }

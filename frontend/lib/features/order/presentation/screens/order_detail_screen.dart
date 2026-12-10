@@ -14,9 +14,9 @@ import 'package:ecommerce_frontend/features/order/presentation/widgets/checkout_
 import 'package:ecommerce_frontend/features/order/presentation/widgets/order_receipt_button.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/order_timeline_card.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/unpaid_order_actions_card.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 class OrderDetailScreen extends ConsumerWidget {
   const OrderDetailScreen({required this.id, super.key});

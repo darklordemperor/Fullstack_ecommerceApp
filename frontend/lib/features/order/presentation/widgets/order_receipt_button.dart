@@ -4,8 +4,8 @@ import 'package:ecommerce_frontend/core/share/marketplace_share.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Downloads a paid order's PDF receipt in the app's language and opens the
 /// share sheet to save or send it.

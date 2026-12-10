@@ -11,9 +11,9 @@ import 'package:ecommerce_frontend/features/payout/domain/repositories/payout_re
 import 'package:ecommerce_frontend/features/payout/presentation/providers/payout_provider.dart';
 import 'package:ecommerce_frontend/features/payout/presentation/widgets/seller_payouts_tab.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'helpers/responsive_fixtures.dart';
 

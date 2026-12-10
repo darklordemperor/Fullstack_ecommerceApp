@@ -6,9 +6,9 @@ import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 class OrdersScreen extends ConsumerWidget {
   const OrdersScreen({super.key});
@@ -56,7 +56,7 @@ class OrdersScreen extends ConsumerWidget {
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(AppSpace.md),
                     itemCount: items.length + 1,
-                    separatorBuilder: (_, __) => AppSpace.gapSm,
+                    separatorBuilder: (_, _) => AppSpace.gapSm,
                     itemBuilder: (context, index) {
                       if (index == items.length) return footer;
                       final order = items[index];

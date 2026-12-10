@@ -9,8 +9,8 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/flash_sale/presentation/providers/flash_sale_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 const flashSaleCountdownTick = Duration(seconds: 1);
 
@@ -192,7 +192,7 @@ class FlashSaleRail extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               scrollDirection: Axis.horizontal,
               itemCount: items.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
               itemBuilder: (_, index) => SizedBox(
                 width: 168,
                 child: ProductCard(

@@ -12,20 +12,24 @@ part of 'shipping_quote_provider.dart';
 @ProviderFor(shippingRepository)
 final shippingRepositoryProvider = ShippingRepositoryProvider._();
 
-final class ShippingRepositoryProvider extends $FunctionalProvider<
-    ShippingRepository,
-    ShippingRepository,
-    ShippingRepository> with $Provider<ShippingRepository> {
+final class ShippingRepositoryProvider
+    extends
+        $FunctionalProvider<
+          ShippingRepository,
+          ShippingRepository,
+          ShippingRepository
+        >
+    with $Provider<ShippingRepository> {
   ShippingRepositoryProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'shippingRepositoryProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'shippingRepositoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$shippingRepositoryHash();
@@ -33,8 +37,8 @@ final class ShippingRepositoryProvider extends $FunctionalProvider<
   @$internal
   @override
   $ProviderElement<ShippingRepository> $createElement(
-          $ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
   ShippingRepository create(Ref ref) {
@@ -62,20 +66,26 @@ final shippingQuoteProvider = ShippingQuoteFamily._();
 /// The delivery charges of the lines encoded in [linesKey] (see
 /// [shippingQuoteKey]). An empty selection ships nothing.
 
-final class ShippingQuoteProvider extends $FunctionalProvider<
-        AsyncValue<ShippingQuote>, ShippingQuote, FutureOr<ShippingQuote>>
+final class ShippingQuoteProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ShippingQuote>,
+          ShippingQuote,
+          FutureOr<ShippingQuote>
+        >
     with $FutureModifier<ShippingQuote>, $FutureProvider<ShippingQuote> {
   /// The delivery charges of the lines encoded in [linesKey] (see
   /// [shippingQuoteKey]). An empty selection ships nothing.
-  ShippingQuoteProvider._(
-      {required ShippingQuoteFamily super.from, required String super.argument})
-      : super(
-          retry: null,
-          name: r'shippingQuoteProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+  ShippingQuoteProvider._({
+    required ShippingQuoteFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'shippingQuoteProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
   String debugGetCreateSourceHash() => _$shippingQuoteHash();
@@ -90,16 +100,13 @@ final class ShippingQuoteProvider extends $FunctionalProvider<
   @$internal
   @override
   $FutureProviderElement<ShippingQuote> $createElement(
-          $ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
 
   @override
   FutureOr<ShippingQuote> create(Ref ref) {
     final argument = this.argument as String;
-    return shippingQuote(
-      ref,
-      argument,
-    );
+    return shippingQuote(ref, argument);
   }
 
   @override
@@ -121,20 +128,18 @@ String _$shippingQuoteHash() => r'9ffaf10060eb3d5061142a14a71de41215fc28ba';
 final class ShippingQuoteFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<ShippingQuote>, String> {
   ShippingQuoteFamily._()
-      : super(
-          retry: null,
-          name: r'shippingQuoteProvider',
-          dependencies: null,
-          $allTransitiveDependencies: null,
-          isAutoDispose: true,
-        );
+    : super(
+        retry: null,
+        name: r'shippingQuoteProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
 
   /// The delivery charges of the lines encoded in [linesKey] (see
   /// [shippingQuoteKey]). An empty selection ships nothing.
 
-  ShippingQuoteProvider call(
-    String linesKey,
-  ) =>
+  ShippingQuoteProvider call(String linesKey) =>
       ShippingQuoteProvider._(argument: linesKey, from: this);
 
   @override

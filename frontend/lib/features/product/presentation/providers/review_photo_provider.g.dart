@@ -12,20 +12,24 @@ part of 'review_photo_provider.dart';
 @ProviderFor(reviewPhotoPicker)
 final reviewPhotoPickerProvider = ReviewPhotoPickerProvider._();
 
-final class ReviewPhotoPickerProvider extends $FunctionalProvider<
-    ReviewPhotoPicker,
-    ReviewPhotoPicker,
-    ReviewPhotoPicker> with $Provider<ReviewPhotoPicker> {
+final class ReviewPhotoPickerProvider
+    extends
+        $FunctionalProvider<
+          ReviewPhotoPicker,
+          ReviewPhotoPicker,
+          ReviewPhotoPicker
+        >
+    with $Provider<ReviewPhotoPicker> {
   ReviewPhotoPickerProvider._()
-      : super(
-          from: null,
-          argument: null,
-          retry: null,
-          name: r'reviewPhotoPickerProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'reviewPhotoPickerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$reviewPhotoPickerHash();
@@ -33,8 +37,8 @@ final class ReviewPhotoPickerProvider extends $FunctionalProvider<
   @$internal
   @override
   $ProviderElement<ReviewPhotoPicker> $createElement(
-          $ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
   ReviewPhotoPicker create(Ref ref) {
@@ -64,16 +68,16 @@ final class ReviewPhotoDraftProvider
     extends $NotifierProvider<ReviewPhotoDraft, ReviewPhotoDraftState> {
   /// Uploads review photos for one product while its review dialog is open.
   /// Photos are stored at once; they reach the review only when it is saved.
-  ReviewPhotoDraftProvider._(
-      {required ReviewPhotoDraftFamily super.from,
-      required String super.argument})
-      : super(
-          retry: null,
-          name: r'reviewPhotoDraftProvider',
-          isAutoDispose: true,
-          dependencies: null,
-          $allTransitiveDependencies: null,
-        );
+  ReviewPhotoDraftProvider._({
+    required ReviewPhotoDraftFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'reviewPhotoDraftProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
   String debugGetCreateSourceHash() => _$reviewPhotoDraftHash();
@@ -115,23 +119,26 @@ String _$reviewPhotoDraftHash() => r'f35193b75d6bc6ed836770d9dbc840c9370ec6f2';
 
 final class ReviewPhotoDraftFamily extends $Family
     with
-        $ClassFamilyOverride<ReviewPhotoDraft, ReviewPhotoDraftState,
-            ReviewPhotoDraftState, ReviewPhotoDraftState, String> {
+        $ClassFamilyOverride<
+          ReviewPhotoDraft,
+          ReviewPhotoDraftState,
+          ReviewPhotoDraftState,
+          ReviewPhotoDraftState,
+          String
+        > {
   ReviewPhotoDraftFamily._()
-      : super(
-          retry: null,
-          name: r'reviewPhotoDraftProvider',
-          dependencies: null,
-          $allTransitiveDependencies: null,
-          isAutoDispose: true,
-        );
+    : super(
+        retry: null,
+        name: r'reviewPhotoDraftProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
 
   /// Uploads review photos for one product while its review dialog is open.
   /// Photos are stored at once; they reach the review only when it is saved.
 
-  ReviewPhotoDraftProvider call(
-    String productId,
-  ) =>
+  ReviewPhotoDraftProvider call(String productId) =>
       ReviewPhotoDraftProvider._(argument: productId, from: this);
 
   @override
@@ -145,22 +152,19 @@ abstract class _$ReviewPhotoDraft extends $Notifier<ReviewPhotoDraftState> {
   late final _$args = ref.$arg as String;
   String get productId => _$args;
 
-  ReviewPhotoDraftState build(
-    String productId,
-  );
+  ReviewPhotoDraftState build(String productId);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<ReviewPhotoDraftState, ReviewPhotoDraftState>;
-    final element = ref.element as $ClassProviderElement<
-        AnyNotifier<ReviewPhotoDraftState, ReviewPhotoDraftState>,
-        ReviewPhotoDraftState,
-        Object?,
-        Object?>;
-    return element.handleCreate(
-        ref,
-        () => build(
-              _$args,
-            ));
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<ReviewPhotoDraftState, ReviewPhotoDraftState>,
+              ReviewPhotoDraftState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
   }
 }
