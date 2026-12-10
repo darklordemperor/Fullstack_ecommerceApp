@@ -95,4 +95,7 @@ type PageMeta struct {
 type ProductPage struct {
 	Items []Product `json:"items"`
 	Meta  PageMeta  `json:"meta"`
+	// CorrectedQuery is set when the search had no results as typed and these
+	// are the results for the corrected words.
+	CorrectedQuery string `json:"corrected_query,omitempty"`
 }

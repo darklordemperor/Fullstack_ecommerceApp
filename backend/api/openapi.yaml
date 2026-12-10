@@ -611,7 +611,14 @@ paths:
       parameters:
         - { name: category, in: query, schema: { type: string } }
         - { name: search, in: query, schema: { type: string } }
-        - { name: sort, in: query, schema: { type: string, enum: [relevance, newest, price_asc, price_desc, rating, popular, bestseller] } }
+        - name: sort
+          in: query
+          description: >-
+            relevance ranks a search by where its terms appear: the name
+            (more when it starts with the term), then the category, then the
+            description, plus the text-index score for non-Thai words. Without
+            a search it lists the newest first.
+          schema: { type: string, enum: [relevance, newest, price_asc, price_desc, rating, popular, bestseller] }
         - { name: min_price, in: query, schema: { type: number, minimum: 0 } }
         - { name: max_price, in: query, schema: { type: number, minimum: 0 } }
         - { name: page, in: query, schema: { type: integer, default: 1 } }
@@ -3848,6 +3855,12 @@ components:
           type: array
           items: { $ref: "#/components/schemas/Product" }
         meta: { $ref: "#/components/schemas/PageMeta" }
+        corrected_query:
+          type: string
+          description: >-
+            Set when a first page had no results as typed and these are the
+            results for the search with misspelled non-Thai words corrected
+            to catalog words (one edit for up to six letters, two for longer).
 
     CartItem:
       type: object

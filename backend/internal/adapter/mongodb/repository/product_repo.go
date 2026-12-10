@@ -3,6 +3,8 @@ package repository
 import (
 	"context"
 	"errors"
+	"strings"
+	"sync"
 	"time"
 
 	"ecommerce/backend/internal/domain"
@@ -19,7 +21,18 @@ type ProductRepository struct {
 	collection  *mongo.Collection
 	orders      *mongo.Collection
 	salesEvents *mongo.Collection
+
+	// The words of product names and categories, for correcting misspelled
+	// searches; rebuilt at most every searchVocabularyTTL.
+	vocabularyMu    sync.Mutex
+	vocabulary      map[string]int
+	vocabularyBuilt time.Time
 }
+
+const (
+	searchVocabularyTTL      = 5 * time.Minute
+	searchVocabularyProducts = 5000
+)
 
 func NewProductRepository(db *mongo.Database) *ProductRepository {
 	return &ProductRepository{
@@ -37,7 +50,33 @@ func (r *ProductRepository) Create(ctx context.Context, product *model.Product) 
 	return err
 }
 
+// FindPage lists one page of the catalog. A search sorted by relevance ranks
+// products by where the terms appear (see relevanceScore); a first page with
+// no results for a misspelled non-Thai word is searched again with the word
+// corrected, and CorrectedQuery says so.
 func (r *ProductRepository) FindPage(ctx context.Context, query model.ProductQuery) (*model.ProductPage, error) {
+	page, err := r.findPage(ctx, query)
+	if err != nil || page.Meta.Total > 0 || strings.TrimSpace(query.Search) == "" || query.Page > 1 {
+		return page, err
+	}
+	vocabulary, err := r.searchVocabulary(ctx)
+	if err != nil {
+		return nil, err
+	}
+	corrected, changed := correctSearch(searchTermsOf(query.Search), vocabulary)
+	if !changed {
+		return page, nil
+	}
+	query.Search = strings.Join(corrected, " ")
+	retried, err := r.findPage(ctx, query)
+	if err != nil || retried.Meta.Total == 0 {
+		return page, err
+	}
+	retried.CorrectedQuery = query.Search
+	return retried, nil
+}
+
+func (r *ProductRepository) findPage(ctx context.Context, query model.ProductQuery) (*model.ProductPage, error) {
 	filter, textSearch := catalogSearchFilter(query.Search, "name", "description", "category")
 	if query.SellerID != nil {
 		filter["seller_id"] = *query.SellerID
@@ -61,16 +100,27 @@ func (r *ProductRepository) FindPage(ctx context.Context, query model.ProductQue
 	if query.Limit < 1 || query.Limit > 50 {
 		query.Limit = 20
 	}
-	sort := productSort(query.Sort, textSearch)
 	total, err := r.collection.CountDocuments(ctx, filter)
 	if err != nil {
 		return nil, err
 	}
-	opts := options.Find().
-		SetSort(sort).
-		SetSkip(int64((query.Page - 1) * query.Limit)).
-		SetLimit(int64(query.Limit))
-	cursor, err := r.collection.Find(ctx, filter, opts)
+	skip, limit := int64((query.Page-1)*query.Limit), int64(query.Limit)
+	var cursor *mongo.Cursor
+	if terms := searchTermsOf(query.Search); query.Sort == "relevance" && len(terms) > 0 {
+		cursor, err = r.collection.Aggregate(ctx, mongo.Pipeline{
+			{{Key: "$match", Value: filter}},
+			{{Key: "$addFields", Value: bson.M{"search_score": relevanceScore(terms, textSearch)}}},
+			{{Key: "$sort", Value: bson.D{
+				{Key: "search_score", Value: -1}, {Key: "sold_count", Value: -1}, {Key: "_id", Value: -1},
+			}}},
+			{{Key: "$skip", Value: skip}},
+			{{Key: "$limit", Value: limit}},
+			{{Key: "$project", Value: bson.M{"search_score": 0}}},
+		})
+	} else {
+		cursor, err = r.collection.Find(ctx, filter, options.Find().
+			SetSort(productSort(query.Sort, textSearch)).SetSkip(skip).SetLimit(limit))
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -423,4 +473,40 @@ func (r *ProductRepository) PageBySeller(
 ) ([]model.Product, model.PageMeta, error) {
 	return findPage[model.Product](ctx, r.collection, bson.M{"seller_id": sellerID},
 		bson.D{{Key: "updated_at", Value: -1}, {Key: "_id", Value: -1}}, page)
+}
+
+// searchVocabulary returns how often each word appears in product names and
+// categories, reading at most searchVocabularyProducts products and caching
+// the result for searchVocabularyTTL.
+func (r *ProductRepository) searchVocabulary(ctx context.Context) (map[string]int, error) {
+	r.vocabularyMu.Lock()
+	defer r.vocabularyMu.Unlock()
+	if r.vocabulary != nil && time.Since(r.vocabularyBuilt) < searchVocabularyTTL {
+		return r.vocabulary, nil
+	}
+	cursor, err := r.collection.Find(ctx, bson.M{}, options.Find().
+		SetProjection(bson.M{"name": 1, "category": 1}).
+		SetLimit(searchVocabularyProducts))
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+	vocabulary := map[string]int{}
+	for cursor.Next(ctx) {
+		var product struct {
+			Name     string `bson:"name"`
+			Category string `bson:"category"`
+		}
+		if err := cursor.Decode(&product); err != nil {
+			return nil, err
+		}
+		for _, word := range searchVocabularyWords(product.Name, product.Category) {
+			vocabulary[word]++
+		}
+	}
+	if err := cursor.Err(); err != nil {
+		return nil, err
+	}
+	r.vocabulary, r.vocabularyBuilt = vocabulary, time.Now()
+	return vocabulary, nil
 }
