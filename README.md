@@ -87,7 +87,7 @@ Contributor guidance: [AGENTS.md](AGENTS.md) (Claude Code loads it through [CLAU
 
 The checked-in manifests select Go **1.26.10** with toolchain **go1.26.11**.
 This machine validated Flutter **3.50.2** / Dart **3.14.2** (CI pins the same).
-Angular dependencies declare **^22.2.4**; CI uses Node **24**.
+Angular dependencies declare **^22.3.3**; CI uses Node **24**.
 Use the lockfiles for resolved dependency versions.
 
 For the Docker backend, create the local environment file only if it is absent:

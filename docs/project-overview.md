@@ -231,7 +231,7 @@ not attempted.
 | Flutter Riverpod / annotations / generator, locked | `3.5.0` / `4.0.8` / `4.0.10` |
 | GoRouter / builder, locked | `18.2.0` / `4.5.4` |
 | Dio / secure storage / Stripe Flutter, locked | `5.11.1` / `11.2.0` / `16.0.0` |
-| Angular declaration / TypeScript declaration | `^22.2.4` / `~6.0.2` |
+| Angular declaration / TypeScript declaration | `^22.3.3` / `~6.0.2` (Angular 22.3 needs <6.1) |
 | Android project AGP / Kotlin / Gradle / NDK | `9.3.1` / AGP built-in Kotlin (`android.builtInKotlin=true`, no KGP) / `9.5.0` / `flutter.ndkVersion` (`28.2.13676358` on Flutter 3.50.2) |
 | Android compile / target SDK | `37` (`permission_handler` 13 needs it) / `flutter.targetSdkVersion` (`36`) |
 
