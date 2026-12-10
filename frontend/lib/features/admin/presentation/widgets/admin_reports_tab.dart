@@ -106,11 +106,38 @@ class AdminReportCard extends ConsumerWidget {
       initialReason: item.topReason.apiValue,
     );
 
+    final (removeRoute, removeTitle, removeMessage) = switch (item.target) {
+      ContentReportTarget.review => (
+        'confirm-admin-review-remove',
+        l10n.adminRemoveReviewTitle,
+        l10n.adminRemoveReviewMessage,
+      ),
+      ContentReportTarget.question => (
+        'confirm-admin-question-remove',
+        l10n.adminRemoveQuestionTitle,
+        l10n.adminRemoveQuestionMessage,
+      ),
+      ContentReportTarget.chatMessage => (
+        'confirm-admin-chat-message-remove',
+        l10n.adminRemoveChatMessageTitle,
+        l10n.adminRemoveChatMessageMessage,
+      ),
+    };
+    // A chat message belongs to a private chat, not to a product page.
+    final heading = switch (item.target) {
+      ContentReportTarget.review => l10n.adminReportedReview,
+      ContentReportTarget.question => l10n.adminReportedQuestion,
+      ContentReportTarget.chatMessage => l10n.adminReportedChatMessage,
+    };
+    final where = item.target == ContentReportTarget.chatMessage
+        ? l10n.adminReportPrivateChat
+        : (item.productName.isEmpty ? item.productId : item.productName);
+
     Future<void> remove() async {
       final reason = await chooseReason(
-        review ? 'confirm-admin-review-remove' : 'confirm-admin-question-remove',
-        review ? l10n.adminRemoveReviewTitle : l10n.adminRemoveQuestionTitle,
-        review ? l10n.adminRemoveReviewMessage : l10n.adminRemoveQuestionMessage,
+        removeRoute,
+        removeTitle,
+        removeMessage,
         l10n.adminRemoveQuestion,
       );
       if (reason == null) return;
@@ -143,8 +170,7 @@ class AdminReportCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${review ? l10n.adminReportedReview : l10n.adminReportedQuestion} · '
-              '${item.productName.isEmpty ? item.productId : item.productName}',
+              '$heading · $where',
               style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
             ),
             AppSpace.gapXs,

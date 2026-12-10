@@ -645,3 +645,18 @@ both badges clear.
 
 **Result:** English auth and the Thai journey passed end to end (exit 0);
 `dart analyze` clean and 401 Flutter tests plus the journey passed.
+
+## 2026-12-10: report and block in chat
+
+After reading the shop's reply, the Thai journey (font scale 2.0) long-presses
+it, picks "spam" in the report dialog and sees the confirmation; blocks the
+chat from the menu (confirmed in a dialog), sees the banner replace the
+composer while the API refuses the shop's message (403 `chat_blocked`); then
+unblocks and gets the composer back. Screenshot `chat-blocked`.
+
+**Found and fixed in widget tests first:** a "Chat blocked" message would have
+covered the banner's Unblock button, so blocking shows no message; the
+banner is the feedback.
+
+**Result:** English auth and the Thai journey passed end to end (exit 0) on
+the `-gpu host` emulator against a fixture rebuilt with the new API.

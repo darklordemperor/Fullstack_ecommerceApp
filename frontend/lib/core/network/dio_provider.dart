@@ -54,7 +54,7 @@ PagedList<T> apiNestedPagedList<T>(
   return apiPagedList(
     Response<Object?>(
       requestOptions: response.requestOptions,
-      data: <String, dynamic>{'data': nested['items'], 'meta': nested['meta']},
+      data: <String, Object?>{'data': nested['items'], 'meta': nested['meta']},
     ),
     fromJson,
   );

@@ -1,7 +1,9 @@
-/// What a user can report. Reporting a question covers its seller answer.
+/// What a user can report. Reporting a question covers its seller answer;
+/// a chat message is reported by the other participant of the chat.
 enum ContentReportTarget {
   review('review'),
-  question('question');
+  question('question'),
+  chatMessage('chat_message');
 
   const ContentReportTarget(this.apiValue);
 

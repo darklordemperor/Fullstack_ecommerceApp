@@ -144,6 +144,14 @@ abstract final class AppWidgetKeys {
   static const productChatWithShopButton = ValueKey<String>('product-chat-with-shop-button');
   static const chatComposerField = ValueKey<String>('chat-composer-field');
   static const chatSendButton = ValueKey<String>('chat-send-button');
+  static const chatMenuButton = ValueKey<String>('chat-menu-button');
+  static const chatBlockMenuItem = ValueKey<String>('chat-block-menu-item');
+  static const chatUnblockMenuItem = ValueKey<String>('chat-unblock-menu-item');
+  static const chatBlockConfirmButton = ValueKey<String>('chat-block-confirm-button');
+  static const chatBlockedBanner = ValueKey<String>('chat-blocked-banner');
+  static const chatUnblockButton = ValueKey<String>('chat-unblock-button');
+  static ValueKey<String> chatBubble(String messageId) =>
+      ValueKey<String>('chat-bubble-$messageId');
   static ValueKey<String> conversationTile(String conversationId) =>
       ValueKey<String>('conversation-tile-$conversationId');
   static const productTextEntryField = ValueKey<String>('product-text-entry-field');

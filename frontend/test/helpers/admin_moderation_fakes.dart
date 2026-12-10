@@ -64,6 +64,9 @@ mixin EmptyAdminModeration implements AdminRepository {
   Future<void> removeReviewPhoto(String reviewId, String url, ContentReportReason reason) async {}
 
   @override
+  Future<void> removeChatMessage(String messageId, ContentReportReason reason) async {}
+
+  @override
   Future<PagedList<FlashSaleModel>> flashSales({
     int page = 1,
     AdminFlashSaleFilter filter = AdminFlashSaleFilter.all,

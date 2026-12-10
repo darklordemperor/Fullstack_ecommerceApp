@@ -22,6 +22,7 @@ ConversationModel conversation({
   int customerUnread = 0,
   ChatSide? lastSenderSide = ChatSide.customer,
   String lastMessage = 'Is it in stock?',
+  ChatSide? blockedBy,
 }) => ConversationModel(
   id: id,
   customerName: 'Ada Customer',
@@ -32,6 +33,7 @@ ConversationModel conversation({
   lastMessageAt: DateTime(2026, 12, 10),
   customerUnread: customerUnread,
   sellerUnread: sellerUnread,
+  blockedBy: blockedBy,
 );
 
 /// In-memory [ChatRepository]: [newest] is what the newest page returns,
@@ -84,7 +86,7 @@ class FakeChatRepository implements ChatRepository {
   Future<ChatMessagePage> messages(String conversationId, {String? beforeId}) async {
     if (beforeId != null) return ChatMessagePage(older, hasBefore: false);
     unreadBySide[ChatSide.customer] = 0;
-    return ChatMessagePage(newest, hasBefore: newestHasBefore);
+    return ChatMessagePage(newest, hasBefore: newestHasBefore, blockedBy: blockedBy);
   }
 
   @override
@@ -99,5 +101,25 @@ class FakeChatRepository implements ChatRepository {
   Future<int> unread(ChatSide side) async {
     unreadCalls++;
     return unreadBySide[side] ?? 0;
+  }
+
+  /// The conversation's block, as the server reports it on every page.
+  ChatSide? blockedBy;
+
+  /// The side the fake answers block calls as (the server knows the caller).
+  ChatSide caller = ChatSide.customer;
+
+  @override
+  Future<ConversationModel> block(String conversationId) async {
+    if (failWith case final error?) throw error;
+    blockedBy ??= caller;
+    return conversation(blockedBy: blockedBy);
+  }
+
+  @override
+  Future<ConversationModel> unblock(String conversationId) async {
+    if (failWith case final error?) throw error;
+    if (blockedBy == caller) blockedBy = null;
+    return conversation(blockedBy: blockedBy);
   }
 }

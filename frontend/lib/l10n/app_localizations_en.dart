@@ -2459,4 +2459,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String chatYouPrefix(String message) {
     return 'You: $message';
   }
+
+  @override
+  String get chatMenu => 'Chat options';
+
+  @override
+  String get chatBlock => 'Block chat';
+
+  @override
+  String get chatUnblock => 'Unblock';
+
+  @override
+  String get chatBlockConfirmTitle => 'Block this chat?';
+
+  @override
+  String get chatBlockConfirmBody =>
+      'Neither of you can send messages until you unblock it. Earlier messages stay.';
+
+  @override
+  String get chatBlockedByYou => 'You blocked this chat. Unblock it to send messages.';
+
+  @override
+  String get chatBlockedByOther => 'This chat was blocked. You can\'t send messages here.';
+
+  @override
+  String get chatMessageRemoved => 'This message was removed by our team.';
+
+  @override
+  String get chatReportMessage => 'Report message';
+
+  @override
+  String get reportChatMessageTitle => 'Report this message';
+
+  @override
+  String get contentRemovedChatTitle => 'A chat message of yours was removed';
+
+  @override
+  String get adminReportedChatMessage => 'Chat message';
+
+  @override
+  String get adminReportPrivateChat => 'private chat';
+
+  @override
+  String get adminRemoveChatMessageTitle => 'Remove this chat message?';
+
+  @override
+  String get adminRemoveChatMessageMessage =>
+      'It shows as removed in the private chat. The author is told the reason; the removal is recorded in the audit log.';
+
+  @override
+  String get adminChatMessageRemoved => 'Chat message removed.';
+
+  @override
+  String contentRemovedChatBody(String reason) {
+    return 'Removed for: $reason. Tap to open the chat.';
+  }
 }

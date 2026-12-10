@@ -184,12 +184,18 @@ class PushSettingsToggleHeader extends StatelessWidget {
     return (l10n.chatNotificationTitle(item.data['from']!), item.body);
   }
   if (item.type != 'content_removed') return (item.title, item.body);
+  final reason = ContentReportReason.fromApi(item.data['reason'] ?? '');
+  if (item.data['removed'] == 'chat_message') {
+    return (
+      l10n.contentRemovedChatTitle,
+      l10n.contentRemovedChatBody(contentReportReasonLabel(l10n, reason)),
+    );
+  }
   final title = switch (item.data['removed']) {
     'review_photo' => l10n.contentRemovedPhotoTitle,
     'question' => l10n.contentRemovedQuestionTitle,
     _ => l10n.contentRemovedReviewTitle,
   };
-  final reason = ContentReportReason.fromApi(item.data['reason'] ?? '');
   return (title, l10n.contentRemovedBody(contentReportReasonLabel(l10n, reason)));
 }
 

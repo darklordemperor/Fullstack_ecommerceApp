@@ -4292,6 +4292,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You: {message}'**
   String chatYouPrefix(String message);
+
+  /// No description provided for @chatMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat options'**
+  String get chatMenu;
+
+  /// No description provided for @chatBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block chat'**
+  String get chatBlock;
+
+  /// No description provided for @chatUnblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get chatUnblock;
+
+  /// No description provided for @chatBlockConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Block this chat?'**
+  String get chatBlockConfirmTitle;
+
+  /// No description provided for @chatBlockConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Neither of you can send messages until you unblock it. Earlier messages stay.'**
+  String get chatBlockConfirmBody;
+
+  /// No description provided for @chatBlockedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You blocked this chat. Unblock it to send messages.'**
+  String get chatBlockedByYou;
+
+  /// No description provided for @chatBlockedByOther.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat was blocked. You can\'t send messages here.'**
+  String get chatBlockedByOther;
+
+  /// No description provided for @chatMessageRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'This message was removed by our team.'**
+  String get chatMessageRemoved;
+
+  /// No description provided for @chatReportMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Report message'**
+  String get chatReportMessage;
+
+  /// No description provided for @reportChatMessageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this message'**
+  String get reportChatMessageTitle;
+
+  /// No description provided for @contentRemovedChatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A chat message of yours was removed'**
+  String get contentRemovedChatTitle;
+
+  /// No description provided for @adminReportedChatMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat message'**
+  String get adminReportedChatMessage;
+
+  /// No description provided for @adminReportPrivateChat.
+  ///
+  /// In en, this message translates to:
+  /// **'private chat'**
+  String get adminReportPrivateChat;
+
+  /// No description provided for @adminRemoveChatMessageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this chat message?'**
+  String get adminRemoveChatMessageTitle;
+
+  /// No description provided for @adminRemoveChatMessageMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It shows as removed in the private chat. The author is told the reason; the removal is recorded in the audit log.'**
+  String get adminRemoveChatMessageMessage;
+
+  /// No description provided for @adminChatMessageRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat message removed.'**
+  String get adminChatMessageRemoved;
+
+  /// Body of the notification an author gets when an admin removes their chat message.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed for: {reason}. Tap to open the chat.'**
+  String contentRemovedChatBody(String reason);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

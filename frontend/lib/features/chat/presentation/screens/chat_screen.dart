@@ -9,6 +9,9 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/content_report_provider.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/content_report_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,6 +67,48 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (sent && context.mounted) _composer.clear();
   }
 
+  /// Reports the other side's message to the admins.
+  Future<void> _report(String messageId) async {
+    final context = this.context;
+    final draft = await ContentReportDialog.show(context, ContentReportTarget.chatMessage);
+    if (draft == null || !context.mounted) return;
+    await ref
+        .read(contentReportMutationProvider.notifier)
+        .report(ContentReportTarget.chatMessage, messageId, draft);
+  }
+
+  /// Confirms, then blocks the chat for both sides.
+  Future<void> _block() async {
+    final context = this.context;
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      routeSettings: const RouteSettings(name: 'confirm-chat-block'),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.chatBlockConfirmTitle),
+        content: Text(l10n.chatBlockConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            key: AppWidgetKeys.chatBlockConfirmButton,
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.chatBlock),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    await _setBlocked(blocked: true);
+  }
+
+  /// The banner that replaces the composer is the feedback: a message here
+  /// would cover its Unblock button.
+  Future<void> _setBlocked({required bool blocked}) =>
+      ref.read(chatThreadProvider(widget.conversationId).notifier).setBlocked(blocked: blocked);
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -75,11 +120,45 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       final error = ref.read(provider).value?.sendError;
       if (error != null) ref.read(appMessengerProvider).show(context, friendlyError(error));
     });
+    ref.listen(contentReportMutationProvider, (previous, next) {
+      final messenger = ref.read(appMessengerProvider);
+      if (next.errorSerial != (previous?.errorSerial ?? 0)) {
+        messenger.show(context, contentReportError(l10n, next.error));
+      }
+      if (next.sentSerial != (previous?.sentSerial ?? 0)) messenger.show(context, l10n.reportSent);
+    });
     final sending = thread.value?.sending ?? false;
+    final blockedBy = thread.value?.blockedBy;
+    final blockChanging = thread.value?.blockChanging ?? false;
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
         title: Text(widget.title.isEmpty ? l10n.chatsTitle : widget.title),
+        actions: [
+          // Anyone can block an open chat; only the side that blocked it
+          // can lift the block.
+          if (thread.hasValue && (blockedBy == null || blockedBy == mySide))
+            PopupMenuButton<bool>(
+              key: AppWidgetKeys.chatMenuButton,
+              tooltip: l10n.chatMenu,
+              enabled: !blockChanging,
+              onSelected: (block) => block ? _block() : _setBlocked(blocked: false),
+              itemBuilder: (_) => [
+                if (blockedBy == null)
+                  PopupMenuItem(
+                    key: AppWidgetKeys.chatBlockMenuItem,
+                    value: true,
+                    child: Text(l10n.chatBlock),
+                  )
+                else
+                  PopupMenuItem(
+                    key: AppWidgetKeys.chatUnblockMenuItem,
+                    value: false,
+                    child: Text(l10n.chatUnblock),
+                  ),
+              ],
+            ),
+        ],
       ),
       body: ResponsiveCenter(
         child: Column(
@@ -120,60 +199,71 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         );
                       }
                       final message = messages[index];
+                      final mine = message.senderSide == mySide;
                       return ChatBubble(
+                        key: AppWidgetKeys.chatBubble(message.id),
                         body: message.body,
-                        mine: message.senderSide == mySide,
+                        mine: mine,
                         sentAt: message.createdAt,
                         productId: message.productId,
+                        removed: message.removed,
+                        onReport: mine || message.removed ? null : () => _report(message.id),
                       );
                     },
                   );
                 },
               ),
             ),
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.md,
-                  AppSpace.sm,
-                  AppSpace.sm,
-                  AppSpace.md,
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        key: AppWidgetKeys.chatComposerField,
-                        controller: _composer,
-                        minLines: 1,
-                        maxLines: 5,
-                        maxLength: 1000,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: InputDecoration(
-                          labelText: l10n.chatMessageLabel,
-                          hintText: l10n.chatMessageHint,
-                          counterText: '',
+            if (blockedBy != null)
+              ChatBlockedBanner(
+                blockedByMe: blockedBy == mySide,
+                busy: blockChanging,
+                onUnblock: () => _setBlocked(blocked: false),
+              )
+            else
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpace.md,
+                    AppSpace.sm,
+                    AppSpace.sm,
+                    AppSpace.md,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          key: AppWidgetKeys.chatComposerField,
+                          controller: _composer,
+                          minLines: 1,
+                          maxLines: 5,
+                          maxLength: 1000,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: InputDecoration(
+                            labelText: l10n.chatMessageLabel,
+                            hintText: l10n.chatMessageHint,
+                            counterText: '',
+                          ),
                         ),
                       ),
-                    ),
-                    AppSpace.gapSm,
-                    IconButton.filled(
-                      key: AppWidgetKeys.chatSendButton,
-                      tooltip: l10n.chatSend,
-                      onPressed: sending || thread.value == null ? null : _send,
-                      icon: sending
-                          ? const SizedBox.square(
-                              dimension: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.send_rounded),
-                    ),
-                  ],
+                      AppSpace.gapSm,
+                      IconButton.filled(
+                        key: AppWidgetKeys.chatSendButton,
+                        tooltip: l10n.chatSend,
+                        onPressed: sending || thread.value == null ? null : _send,
+                        icon: sending
+                            ? const SizedBox.square(
+                                dimension: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.send_rounded),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -190,6 +280,8 @@ class ChatBubble extends StatelessWidget {
     required this.mine,
     required this.sentAt,
     required this.productId,
+    this.removed = false,
+    this.onReport,
   });
 
   final String body;
@@ -199,49 +291,123 @@ class ChatBubble extends StatelessWidget {
   /// A product the customer wrote about, shown as a link.
   final String? productId;
 
+  /// An admin removed the message; a placeholder replaces its text.
+  final bool removed;
+
+  /// Reports the message; set for the other side's messages. A long press
+  /// opens it, and screen readers announce it as the long-press action.
+  final VoidCallback? onReport;
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final productId = this.productId;
     final sentAt = this.sentAt;
-    return Align(
-      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .78),
-        child: Container(
-          margin: const EdgeInsets.symmetric(vertical: AppSpace.xs),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.sm),
-          decoration: BoxDecoration(
-            color: mine ? colors.primaryContainer : colors.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-          ),
-          child: Column(
-            crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-            children: [
-              if (productId != null)
-                ActionChip(
-                  avatar: const Icon(Icons.shopping_bag_outlined, size: AppIconSize.sm),
-                  label: Text(context.l10n.chatAboutProduct),
-                  onPressed: () => ProductDetailRoute(id: productId).push<void>(context),
+    final onReport = this.onReport;
+    final bubble = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .78),
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.sm),
+        decoration: BoxDecoration(
+          color: mine ? colors.primaryContainer : colors.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+        ),
+        child: Column(
+          crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          children: [
+            if (productId != null)
+              ActionChip(
+                avatar: const Icon(Icons.shopping_bag_outlined, size: AppIconSize.sm),
+                label: Text(context.l10n.chatAboutProduct),
+                onPressed: () => ProductDetailRoute(id: productId).push<void>(context),
+              ),
+            if (removed)
+              Text(
+                l10n.chatMessageRemoved,
+                style: text.bodyMedium?.copyWith(
+                  fontStyle: FontStyle.italic,
+                  color: colors.onSurfaceVariant,
                 ),
+              )
+            else
               Text(
                 body,
                 style: text.bodyMedium?.copyWith(
                   color: mine ? colors.onPrimaryContainer : colors.onSurface,
                 ),
               ),
-              if (sentAt != null) ...[
-                const SizedBox(height: 2),
-                Text(
-                  DateFormat.MMMd(Localizations.localeOf(context).toLanguageTag())
-                      .add_Hm()
-                      .format(sentAt),
-                  style: text.labelSmall?.copyWith(color: colors.onSurfaceVariant),
-                ),
-              ],
+            if (sentAt != null) ...[
+              const SizedBox(height: 2),
+              Text(
+                DateFormat.MMMd(Localizations.localeOf(context).toLanguageTag())
+                    .add_Hm()
+                    .format(sentAt),
+                style: text.labelSmall?.copyWith(color: colors.onSurfaceVariant),
+              ),
             ],
-          ),
+          ],
+        ),
+      ),
+    );
+    return Align(
+      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+      child: onReport == null
+          ? bubble
+          : Semantics(
+              onLongPressHint: l10n.chatReportMessage,
+              child: GestureDetector(onLongPress: onReport, child: bubble),
+            ),
+    );
+  }
+}
+
+/// Replaces the composer while a chat is blocked: who blocked it and, for
+/// the side that did, the way to unblock.
+@visibleForTesting
+class ChatBlockedBanner extends StatelessWidget {
+  const ChatBlockedBanner({
+    super.key,
+    required this.blockedByMe,
+    required this.busy,
+    required this.onUnblock,
+  });
+
+  final bool blockedByMe;
+  final bool busy;
+  final VoidCallback onUnblock;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = Theme.of(context).colorScheme;
+    return SafeArea(
+      top: false,
+      child: Container(
+        key: AppWidgetKeys.chatBlockedBanner,
+        width: double.infinity,
+        margin: const EdgeInsets.all(AppSpace.md),
+        padding: const EdgeInsets.all(AppSpace.md),
+        decoration: BoxDecoration(
+          color: colors.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+        ),
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpace.sm,
+          runSpacing: AppSpace.sm,
+          children: [
+            Text(blockedByMe ? l10n.chatBlockedByYou : l10n.chatBlockedByOther),
+            if (blockedByMe)
+              OutlinedButton(
+                key: AppWidgetKeys.chatUnblockButton,
+                onPressed: busy ? null : onUnblock,
+                child: Text(l10n.chatUnblock),
+              ),
+          ],
         ),
       ),
     );

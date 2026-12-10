@@ -63,4 +63,16 @@ class ChatRepositoryImpl implements ChatRepository {
     );
     return (apiPayload<Map<String, dynamic>>(response)['unread'] as num).toInt();
   }
+
+  @override
+  Future<ConversationModel> block(String conversationId) async {
+    final response = await _dio.put<Object?>('/conversations/$conversationId/block');
+    return ConversationModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+  }
+
+  @override
+  Future<ConversationModel> unblock(String conversationId) async {
+    final response = await _dio.delete<Object?>('/conversations/$conversationId/block');
+    return ConversationModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+  }
 }

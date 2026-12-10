@@ -69,6 +69,10 @@ abstract interface class AdminRepository {
   /// Removes one photo from a review (audited); the author is told [reason].
   Future<void> removeReviewPhoto(String reviewId, String url, ContentReportReason reason);
 
+  /// Removes a reported chat message (audited): it stays in the chat as
+  /// removed and the author is told [reason].
+  Future<void> removeChatMessage(String messageId, ContentReportReason reason);
+
   /// Every seller's flash sales, a page at a time, narrowed to [filter].
   Future<PagedList<FlashSaleModel>> flashSales({
     int page = 1,

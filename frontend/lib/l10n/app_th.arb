@@ -700,5 +700,22 @@
   "chatThreadEmpty": "ทักทายเพื่อเริ่มบทสนทนา",
   "chatNotificationTitle": "ข้อความใหม่จาก {name}",
   "chatUnreadCount": "{count, plural, other{ยังไม่ได้อ่าน {count} ข้อความ}}",
-  "chatYouPrefix": "คุณ: {message}"
+  "chatYouPrefix": "คุณ: {message}",
+  "chatMenu": "ตัวเลือกแชท",
+  "chatBlock": "บล็อกแชท",
+  "chatUnblock": "เลิกบล็อก",
+  "chatBlockConfirmTitle": "บล็อกแชทนี้ไหม",
+  "chatBlockConfirmBody": "ทั้งสองฝ่ายจะส่งข้อความไม่ได้จนกว่าคุณจะเลิกบล็อก ข้อความเดิมยังอยู่",
+  "chatBlockedByYou": "คุณบล็อกแชทนี้แล้ว เลิกบล็อกเพื่อส่งข้อความ",
+  "chatBlockedByOther": "แชทนี้ถูกบล็อก คุณส่งข้อความในแชทนี้ไม่ได้",
+  "chatMessageRemoved": "ข้อความนี้ถูกทีมงานลบแล้ว",
+  "chatReportMessage": "รายงานข้อความ",
+  "reportChatMessageTitle": "รายงานข้อความนี้",
+  "contentRemovedChatTitle": "ข้อความแชทของคุณถูกลบ",
+  "adminReportedChatMessage": "ข้อความแชท",
+  "adminReportPrivateChat": "แชทส่วนตัว",
+  "adminRemoveChatMessageTitle": "ลบข้อความแชทนี้ไหม",
+  "adminRemoveChatMessageMessage": "ข้อความจะแสดงว่าถูกลบในแชทส่วนตัว ผู้เขียนจะได้รับแจ้งเหตุผล และการลบถูกบันทึกในบันทึกการตรวจสอบ",
+  "adminChatMessageRemoved": "ลบข้อความแชทแล้ว",
+  "contentRemovedChatBody": "เหตุผล: {reason} แตะเพื่อเปิดแชท"
 }

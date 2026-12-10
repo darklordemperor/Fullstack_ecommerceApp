@@ -29,7 +29,7 @@ void main() {
   test('short order IDs remain safe for display', () {
     final order = OrderModel.fromJson({
       'id': 'o1',
-      'items': const <dynamic>[],
+      'items': const <Object?>[],
       'created_at': '2026-07-23T08:00:00Z',
     });
 
@@ -39,7 +39,7 @@ void main() {
   test('order supports legacy decimal money during migration', () {
     final order = OrderModel.fromJson({
       'id': '507f1f77bcf86cd799439011',
-      'items': const <dynamic>[],
+      'items': const <Object?>[],
       'total': 19.99,
       'created_at': '2026-07-23T08:00:00Z',
     });

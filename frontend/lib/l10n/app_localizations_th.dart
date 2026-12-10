@@ -2363,4 +2363,59 @@ class AppLocalizationsTh extends AppLocalizations {
   String chatYouPrefix(String message) {
     return 'คุณ: $message';
   }
+
+  @override
+  String get chatMenu => 'ตัวเลือกแชท';
+
+  @override
+  String get chatBlock => 'บล็อกแชท';
+
+  @override
+  String get chatUnblock => 'เลิกบล็อก';
+
+  @override
+  String get chatBlockConfirmTitle => 'บล็อกแชทนี้ไหม';
+
+  @override
+  String get chatBlockConfirmBody =>
+      'ทั้งสองฝ่ายจะส่งข้อความไม่ได้จนกว่าคุณจะเลิกบล็อก ข้อความเดิมยังอยู่';
+
+  @override
+  String get chatBlockedByYou => 'คุณบล็อกแชทนี้แล้ว เลิกบล็อกเพื่อส่งข้อความ';
+
+  @override
+  String get chatBlockedByOther => 'แชทนี้ถูกบล็อก คุณส่งข้อความในแชทนี้ไม่ได้';
+
+  @override
+  String get chatMessageRemoved => 'ข้อความนี้ถูกทีมงานลบแล้ว';
+
+  @override
+  String get chatReportMessage => 'รายงานข้อความ';
+
+  @override
+  String get reportChatMessageTitle => 'รายงานข้อความนี้';
+
+  @override
+  String get contentRemovedChatTitle => 'ข้อความแชทของคุณถูกลบ';
+
+  @override
+  String get adminReportedChatMessage => 'ข้อความแชท';
+
+  @override
+  String get adminReportPrivateChat => 'แชทส่วนตัว';
+
+  @override
+  String get adminRemoveChatMessageTitle => 'ลบข้อความแชทนี้ไหม';
+
+  @override
+  String get adminRemoveChatMessageMessage =>
+      'ข้อความจะแสดงว่าถูกลบในแชทส่วนตัว ผู้เขียนจะได้รับแจ้งเหตุผล และการลบถูกบันทึกในบันทึกการตรวจสอบ';
+
+  @override
+  String get adminChatMessageRemoved => 'ลบข้อความแชทแล้ว';
+
+  @override
+  String contentRemovedChatBody(String reason) {
+    return 'เหตุผล: $reason แตะเพื่อเปิดแชท';
+  }
 }

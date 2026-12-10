@@ -19,6 +19,7 @@ class ConversationModel {
     required this.lastMessageAt,
     required this.customerUnread,
     required this.sellerUnread,
+    this.blockedBy,
   });
 
   final String id;
@@ -32,6 +33,9 @@ class ConversationModel {
   final DateTime? lastMessageAt;
   final int customerUnread;
   final int sellerUnread;
+
+  /// The side that blocked the conversation; nobody can write while set.
+  final ChatSide? blockedBy;
 
   /// The other party's name as [side] sees it.
   String counterpartName(ChatSide side) => side == ChatSide.seller ? customerName : shopName;
@@ -51,6 +55,10 @@ class ConversationModel {
     lastMessageAt: DateTime.tryParse(json['last_message_at'] as String? ?? '')?.toLocal(),
     customerUnread: (json['customer_unread'] as num?)?.toInt() ?? 0,
     sellerUnread: (json['seller_unread'] as num?)?.toInt() ?? 0,
+    blockedBy: switch (json['blocked_by']) {
+      final String side when side.isNotEmpty => ChatSide.fromApi(side),
+      _ => null,
+    },
   );
 }
 
@@ -64,6 +72,7 @@ class ChatMessageModel {
     required this.body,
     required this.productId,
     required this.createdAt,
+    this.removed = false,
   });
 
   final String id;
@@ -72,6 +81,9 @@ class ChatMessageModel {
   final String body;
   final String? productId;
   final DateTime? createdAt;
+
+  /// An admin removed the message after a report; [body] is then empty.
+  final bool removed;
 
   factory ChatMessageModel.fromJson(Map<String, dynamic> json) => ChatMessageModel(
     id: json['id'] as String? ?? '',
@@ -83,21 +95,28 @@ class ChatMessageModel {
       _ => null,
     },
     createdAt: DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal(),
+    removed: json['removed'] == true,
   );
 }
 
-/// A page of messages, oldest first, and whether older ones exist.
+/// A page of messages, oldest first, whether older ones exist, and the
+/// conversation's block (repeated so an open chat sees it on its next poll).
 class ChatMessagePage {
-  const ChatMessagePage(this.items, {required this.hasBefore});
+  const ChatMessagePage(this.items, {required this.hasBefore, this.blockedBy});
 
   final List<ChatMessageModel> items;
   final bool hasBefore;
+  final ChatSide? blockedBy;
 
   factory ChatMessagePage.fromJson(Map<String, dynamic> json) => ChatMessagePage(
     (json['items'] as List<dynamic>? ?? const <dynamic>[])
         .map((item) => ChatMessageModel.fromJson(Map<String, dynamic>.from(item as Map)))
         .toList(growable: false),
     hasBefore: json['has_before'] == true,
+    blockedBy: switch (json['blocked_by']) {
+      final String side when side.isNotEmpty => ChatSide.fromApi(side),
+      _ => null,
+    },
   );
 }
 

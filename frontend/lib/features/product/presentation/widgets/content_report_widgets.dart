@@ -63,8 +63,8 @@ class ContentReportReasonPicker extends StatelessWidget {
   }
 }
 
-/// Asks why a review or question (by its API type, `review` or `question`)
-/// is being reported. Pops a [ContentReportDraft], or null when cancelled.
+/// Asks why a review, question or chat message (by its API type, `review`,
+/// `question` or `chat_message`) is being reported. Pops a [ContentReportDraft], or null when cancelled.
 class ContentReportDialog extends StatefulWidget {
   const ContentReportDialog({super.key, required this.targetType});
 
@@ -97,11 +97,11 @@ class _ContentReportDialogState extends State<ContentReportDialog> {
     final l10n = context.l10n;
     final chosen = reason;
     return AlertDialog(
-      title: Text(
-        ContentReportTarget.fromApi(widget.targetType) == ContentReportTarget.review
-            ? l10n.reportReviewTitle
-            : l10n.reportQuestionTitle,
-      ),
+      title: Text(switch (ContentReportTarget.fromApi(widget.targetType)) {
+        ContentReportTarget.review => l10n.reportReviewTitle,
+        ContentReportTarget.question => l10n.reportQuestionTitle,
+        ContentReportTarget.chatMessage => l10n.reportChatMessageTitle,
+      }),
       scrollable: true,
       content: SizedBox(
         width: 480,

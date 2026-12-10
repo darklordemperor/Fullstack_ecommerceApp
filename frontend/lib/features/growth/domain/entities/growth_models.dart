@@ -259,10 +259,11 @@ class AppNotificationModel {
     _ => null,
   };
 
-  /// The conversation a new chat message notification opens; `side` in
-  /// [data] says whether it is the user's own chat or their shop's.
+  /// The conversation a new chat message, or the removal of one of the
+  /// user's chat messages, opens; `side` in [data] says whether it is the
+  /// user's own chat or their shop's.
   String? get conversationIdToOpen => switch ((type, data['conversation_id'])) {
-    ('chat_message', final String id) when id.isNotEmpty => id,
+    ('chat_message' || 'content_removed', final String id) when id.isNotEmpty => id,
     _ => null,
   };
 

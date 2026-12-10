@@ -57,8 +57,7 @@ final conversationsProvider = ConversationsFamily._();
 
 /// The user's conversations as a customer or as a shop, a page at a time.
 final class ConversationsProvider
-    extends
-        $AsyncNotifierProvider<Conversations, PagedList<ConversationModel>> {
+    extends $AsyncNotifierProvider<Conversations, PagedList<ConversationModel>> {
   /// The user's conversations as a customer or as a shop, a page at a time.
   ConversationsProvider._({
     required ConversationsFamily super.from,
@@ -120,8 +119,7 @@ final class ConversationsFamily extends $Family
 
   /// The user's conversations as a customer or as a shop, a page at a time.
 
-  ConversationsProvider call(ChatSide side) =>
-      ConversationsProvider._(argument: side, from: this);
+  ConversationsProvider call(ChatSide side) => ConversationsProvider._(argument: side, from: this);
 
   @override
   String toString() => r'conversationsProvider';
@@ -129,8 +127,7 @@ final class ConversationsFamily extends $Family
 
 /// The user's conversations as a customer or as a shop, a page at a time.
 
-abstract class _$Conversations
-    extends $AsyncNotifier<PagedList<ConversationModel>> {
+abstract class _$Conversations extends $AsyncNotifier<PagedList<ConversationModel>> {
   late final _$args = ref.$arg as ChatSide;
   ChatSide get side => _$args;
 
@@ -139,18 +136,11 @@ abstract class _$Conversations
   @override
   WhenComplete runBuild() {
     final ref =
-        this.ref
-            as $Ref<
-              AsyncValue<PagedList<ConversationModel>>,
-              PagedList<ConversationModel>
-            >;
+        this.ref as $Ref<AsyncValue<PagedList<ConversationModel>>, PagedList<ConversationModel>>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<
-                AsyncValue<PagedList<ConversationModel>>,
-                PagedList<ConversationModel>
-              >,
+              AnyNotifier<AsyncValue<PagedList<ConversationModel>>, PagedList<ConversationModel>>,
               AsyncValue<PagedList<ConversationModel>>,
               Object?,
               Object?
@@ -170,22 +160,19 @@ final chatUnreadProvider = ChatUnreadFamily._();
 /// Account tab and on its chat rows. There is no live connection, so it is
 /// refreshed when the Account tab opens and after a chat is read.
 
-final class ChatUnreadProvider
-    extends $FunctionalProvider<AsyncValue<int>, int, FutureOr<int>>
+final class ChatUnreadProvider extends $FunctionalProvider<AsyncValue<int>, int, FutureOr<int>>
     with $FutureModifier<int>, $FutureProvider<int> {
   /// Unread messages in the user's conversations as [side]: the badge on the
   /// Account tab and on its chat rows. There is no live connection, so it is
   /// refreshed when the Account tab opens and after a chat is read.
-  ChatUnreadProvider._({
-    required ChatUnreadFamily super.from,
-    required ChatSide super.argument,
-  }) : super(
-         retry: null,
-         name: r'chatUnreadProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
+  ChatUnreadProvider._({required ChatUnreadFamily super.from, required ChatSide super.argument})
+    : super(
+        retry: null,
+        name: r'chatUnreadProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$chatUnreadHash();
@@ -240,8 +227,7 @@ final class ChatUnreadFamily extends $Family
   /// Account tab and on its chat rows. There is no live connection, so it is
   /// refreshed when the Account tab opens and after a chat is read.
 
-  ChatUnreadProvider call(ChatSide side) =>
-      ChatUnreadProvider._(argument: side, from: this);
+  ChatUnreadProvider call(ChatSide side) => ChatUnreadProvider._(argument: side, from: this);
 
   @override
   String toString() => r'chatUnreadProvider';
@@ -256,8 +242,7 @@ final chatUnreadTotalProvider = ChatUnreadTotalProvider._();
 /// Unread chat messages for the Account tab: the customer's chats plus, for
 /// an approved seller, the shop's.
 
-final class ChatUnreadTotalProvider extends $FunctionalProvider<int, int, int>
-    with $Provider<int> {
+final class ChatUnreadTotalProvider extends $FunctionalProvider<int, int, int> with $Provider<int> {
   /// Unread chat messages for the Account tab: the customer's chats plus, for
   /// an approved seller, the shop's.
   ChatUnreadTotalProvider._()
@@ -276,8 +261,7 @@ final class ChatUnreadTotalProvider extends $FunctionalProvider<int, int, int>
 
   @$internal
   @override
-  $ProviderElement<int> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+  $ProviderElement<int> $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
 
   @override
   int create(Ref ref) {
@@ -286,10 +270,7 @@ final class ChatUnreadTotalProvider extends $FunctionalProvider<int, int, int>
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(int value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<int>(value),
-    );
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<int>(value));
   }
 }
 
@@ -298,18 +279,15 @@ String _$chatUnreadTotalHash() => r'6ea1eb6d3806d3b6615db8770ca130fd9361c5ac';
 @ProviderFor(ChatThread)
 final chatThreadProvider = ChatThreadFamily._();
 
-final class ChatThreadProvider
-    extends $AsyncNotifierProvider<ChatThread, ChatThreadState> {
-  ChatThreadProvider._({
-    required ChatThreadFamily super.from,
-    required String super.argument,
-  }) : super(
-         retry: null,
-         name: r'chatThreadProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
+final class ChatThreadProvider extends $AsyncNotifierProvider<ChatThread, ChatThreadState> {
+  ChatThreadProvider._({required ChatThreadFamily super.from, required String super.argument})
+    : super(
+        retry: null,
+        name: r'chatThreadProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$chatThreadHash();
@@ -387,8 +365,7 @@ abstract class _$ChatThread extends $AsyncNotifier<ChatThreadState> {
 @ProviderFor(ChatStart)
 final chatStartProvider = ChatStartProvider._();
 
-final class ChatStartProvider
-    extends $NotifierProvider<ChatStart, ChatStartState> {
+final class ChatStartProvider extends $NotifierProvider<ChatStart, ChatStartState> {
   ChatStartProvider._()
     : super(
         from: null,

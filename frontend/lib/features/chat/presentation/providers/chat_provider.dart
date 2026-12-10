@@ -67,6 +67,8 @@ class ChatThreadState {
     this.sending = false,
     this.sendErrorSerial = 0,
     this.sendError,
+    this.blockedBy,
+    this.blockChanging = false,
   });
 
   final List<ChatMessageModel> messages;
@@ -74,10 +76,16 @@ class ChatThreadState {
   final bool loadingOlder;
   final bool sending;
 
-  /// Grows with every failed send so the screen can show each failure once.
+  /// Grows with every failed action (send, block, unblock) so the screen can
+  /// show each failure once.
   final int sendErrorSerial;
   final Object? sendError;
 
+  /// The side that blocked the conversation; nobody can write while set.
+  final ChatSide? blockedBy;
+  final bool blockChanging;
+
+  /// Copies every field but [blockedBy], which [withBlock] sets.
   ChatThreadState copyWith({
     List<ChatMessageModel>? messages,
     bool? hasBefore,
@@ -85,6 +93,7 @@ class ChatThreadState {
     bool? sending,
     int? sendErrorSerial,
     Object? sendError,
+    bool? blockChanging,
   }) => ChatThreadState(
     messages: messages ?? this.messages,
     hasBefore: hasBefore ?? this.hasBefore,
@@ -92,6 +101,20 @@ class ChatThreadState {
     sending: sending ?? this.sending,
     sendErrorSerial: sendErrorSerial ?? this.sendErrorSerial,
     sendError: sendError ?? this.sendError,
+    blockedBy: blockedBy,
+    blockChanging: blockChanging ?? this.blockChanging,
+  );
+
+  /// This state with the server's current block, which may be none.
+  ChatThreadState withBlock(ChatSide? side) => ChatThreadState(
+    messages: messages,
+    hasBefore: hasBefore,
+    loadingOlder: loadingOlder,
+    sending: sending,
+    sendErrorSerial: sendErrorSerial,
+    sendError: sendError,
+    blockedBy: side,
+    blockChanging: blockChanging,
   );
 }
 
@@ -118,7 +141,11 @@ class ChatThread extends _$ChatThread {
     final page = await ref.read(chatRepositoryProvider).messages(conversationId);
     // Reading the newest page marked the conversation read on the server.
     if (ref.mounted) ref.invalidate(chatUnreadProvider);
-    return ChatThreadState(messages: page.items, hasBefore: page.hasBefore);
+    return ChatThreadState(
+      messages: page.items,
+      hasBefore: page.hasBefore,
+      blockedBy: page.blockedBy,
+    );
   }
 
   /// Fetches the newest messages and merges them in; the screen calls it
@@ -131,7 +158,9 @@ class ChatThread extends _$ChatThread {
       if (!ref.mounted) return;
       final latest = state.value ?? current;
       final merged = mergeChatMessages(latest.messages, page.items);
-      state = AsyncData(latest.copyWith(messages: merged));
+      // The page repeats the conversation's block, so a block by the other
+      // side shows within one poll.
+      state = AsyncData(latest.copyWith(messages: merged).withBlock(page.blockedBy));
       // New replies arrived and were marked read by this poll.
       if (merged.length > latest.messages.length) ref.invalidate(chatUnreadProvider);
     } catch (_) {
@@ -183,6 +212,38 @@ class ChatThread extends _$ChatThread {
       state = AsyncData(
         latest.copyWith(
           sending: false,
+          sendErrorSerial: latest.sendErrorSerial + 1,
+          sendError: error,
+        ),
+      );
+      // A send refused because the chat was just blocked: show the block.
+      await poll();
+      return false;
+    }
+  }
+
+  /// Blocks the conversation, or with [blocked] false lifts the user's own
+  /// block; true when the server agreed.
+  Future<bool> setBlocked({required bool blocked}) async {
+    final current = state.value;
+    if (current == null || current.blockChanging) return false;
+    state = AsyncData(current.copyWith(blockChanging: true));
+    try {
+      final repository = ref.read(chatRepositoryProvider);
+      final conversation = blocked
+          ? await repository.block(conversationId)
+          : await repository.unblock(conversationId);
+      if (!ref.mounted) return true;
+      final latest = state.value ?? current;
+      state = AsyncData(latest.copyWith(blockChanging: false).withBlock(conversation.blockedBy));
+      ref.invalidate(conversationsProvider);
+      return true;
+    } catch (error) {
+      if (!ref.mounted) return false;
+      final latest = state.value ?? current;
+      state = AsyncData(
+        latest.copyWith(
+          blockChanging: false,
           sendErrorSerial: latest.sendErrorSerial + 1,
           sendError: error,
         ),

@@ -13,7 +13,7 @@ void main() {
       final error = DioException.badResponse(
         statusCode: 400,
         requestOptions: options,
-        response: Response<dynamic>(
+        response: Response<Object?>(
           requestOptions: options,
           statusCode: 400,
           data: {'error': 'quantity is greater than available stock', 'trace_id': 'stock-request'},

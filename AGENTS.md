@@ -151,6 +151,12 @@ product and seller detail links.
   action limit (own `chat` bucket). Flutter polls an open chat every 5
   seconds; there is no WebSocket. The customer's chats are in the export
   (format 9) and deleted, both sides, with the account. Migration v27.
+  Either participant blocks a conversation (`PUT /conversations/{id}/block`):
+  nobody writes in it, starting it again included (403 `chat_blocked`, also
+  re-checked inside the write transaction), until the side that blocked
+  unblocks it (`DELETE`; the other side gets 403 `chat_blocked`). The
+  messages page repeats `blocked_by`, so an open chat sees a block on its
+  next poll. The Account tab badges unread chat messages.
 - Flash sales take a percentage off one product for a window with limited
   units and a per-customer limit. Shopper-facing reads go through
   `FlashSaleProducts` so catalog, cart, coupon quotes and checkout price the
@@ -170,7 +176,8 @@ product and seller detail links.
   Payout accounts are private: masked to the seller, full to admins (reads
   audited), in the seller's export (format 5), never on the storefront.
 - Reports (`POST /reports`): any signed-in user reports a review or a
-  question (which covers its seller answer) once (409 `already_reported`,
+  question (which covers its seller answer), and a chat participant reports
+  the other side's message (`chat_message`; anyone else 404), once (409 `already_reported`,
   unique index), never their own (403 `own_content`), with a reason
   (spam, offensive, off_topic, personal_info, other) and an optional note of
   at most 500 characters (other needs 10; else 400 `invalid_report`).
@@ -178,7 +185,9 @@ product and seller detail links.
   removes it. The queue (`GET /admin/reports`, Angular Operations panel and
   Flutter Reports tab) groups reports per item; admins dismiss (keeps it) or
   remove the review (rating recomputed in the same transaction), one review
-  photo, or the question, with a reason. Every action is audited, closes the
+  photo, the question, or the chat message (`DELETE /admin/chat-messages/{id}`:
+  it stays in the chat as removed with an empty body; the queue shows that
+  message only, never the rest of the private chat), with a reason. Every action is audited, closes the
   item's open reports and sends the author an in-app `content_removed`
   notification (never pushed; `data.removed` says what went). Photo files
   are deleted only when no other review shows them. Reports are the

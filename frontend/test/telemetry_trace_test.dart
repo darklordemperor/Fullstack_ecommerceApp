@@ -21,7 +21,7 @@ void main() {
       path: '/products',
       headers: {TraceHeaders.requestId: 'client-request-id'},
     );
-    final response = Response<dynamic>(
+    final response = Response<Object?>(
       requestOptions: options,
       statusCode: 500,
       data: {

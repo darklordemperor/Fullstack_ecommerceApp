@@ -814,6 +814,51 @@ void main() {
     await ShoppingTest.waitFor(tester, customerTile);
     await tester.tap(customerTile);
     await ShoppingTest.waitFor(tester, find.text(shopReply));
+
+    // Report the shop's message with a long press, then block the chat (the
+    // shop can no longer write) and unblock it.
+    await tester.longPress(find.text(shopReply));
+    final reportSubmit = find.byKey(AppWidgetKeys.reportSubmit);
+    await ShoppingTest.waitFor(tester, reportSubmit);
+    final spam = find.byKey(AppWidgetKeys.reportReason('spam'));
+    await tester.ensureVisible(spam);
+    await ShoppingTest.settle(tester);
+    await tester.tap(spam);
+    await ShoppingTest.settle(tester);
+    await tester.ensureVisible(reportSubmit);
+    await ShoppingTest.settle(tester);
+    await tester.tap(reportSubmit);
+    await ShoppingTest.waitFor(
+      tester,
+      find.text(text('Thanks. Our team will review it.', 'ขอบคุณ ทีมงานจะตรวจสอบรายงานนี้')),
+    );
+    await tester.tap(find.byKey(AppWidgetKeys.chatMenuButton));
+    await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.chatBlockMenuItem));
+    await tester.tap(find.byKey(AppWidgetKeys.chatBlockMenuItem));
+    await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.chatBlockConfirmButton));
+    await tester.tap(find.byKey(AppWidgetKeys.chatBlockConfirmButton));
+    await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.chatBlockedBanner));
+    expect(find.byKey(AppWidgetKeys.chatComposerField), findsNothing);
+    final refusedSend = await api.post<Object?>(
+      '/conversations/$chatId/messages',
+      data: {'body': 'Are you still there?'},
+      options: seller.copyWith(validateStatus: (_) => true),
+    );
+    expect(refusedSend.statusCode, 403, reason: 'a blocked chat refuses the shop');
+    await ShoppingTest.screenshot(binding, 'chat-blocked');
+    // The report's message sits over the bottom of the screen until it times
+    // out; the Unblock button is below it.
+    await ShoppingTest.waitUntil(
+      tester,
+      () => find.byType(SnackBar).evaluate().isEmpty,
+      'report message dismissal',
+    );
+    await tester.tap(find.byKey(AppWidgetKeys.chatUnblockButton));
+    await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.chatComposerField));
+    debugPrint(
+      'E2E: the shop message was reported by long press; the chat was blocked and unblocked',
+    );
+
     await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
     await ShoppingTest.waitFor(tester, customerTile);
     await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));

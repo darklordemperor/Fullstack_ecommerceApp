@@ -18,4 +18,10 @@ abstract interface class ChatRepository {
 
   /// Unread messages across the user's conversations as [side].
   Future<int> unread(ChatSide side);
+
+  /// Stops both sides writing in the conversation; returns it as it is now.
+  Future<ConversationModel> block(String conversationId);
+
+  /// Lifts the user's own block; returns the conversation as it is now.
+  Future<ConversationModel> unblock(String conversationId);
 }

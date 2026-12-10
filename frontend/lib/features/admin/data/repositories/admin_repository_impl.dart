@@ -191,6 +191,14 @@ class AdminRepositoryImpl implements AdminRepository {
   }
 
   @override
+  Future<void> removeChatMessage(String messageId, ContentReportReason reason) async {
+    await _dio.delete<Object?>(
+      '/admin/chat-messages/$messageId',
+      queryParameters: {'reason': reason.apiValue},
+    );
+  }
+
+  @override
   Future<PagedList<FlashSaleModel>> flashSales({
     int page = 1,
     AdminFlashSaleFilter filter = AdminFlashSaleFilter.all,

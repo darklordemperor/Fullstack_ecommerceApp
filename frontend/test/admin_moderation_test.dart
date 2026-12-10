@@ -69,6 +69,7 @@ void main() {
       await repository.removeReview('r1', ContentReportReason.personalInfo);
       await repository.removeReviewPhoto('r1', 'https://cdn/a.jpg', ContentReportReason.spam);
       await repository.removeQuestion('q3', reason: ContentReportReason.offensive);
+      await repository.removeChatMessage('m1', ContentReportReason.spam);
 
       expect(
         [for (final request in adapter.requests) '${request.method} ${request.uri.path}'],
@@ -83,8 +84,10 @@ void main() {
           'DELETE /api/v1/admin/reviews/r1',
           'DELETE /api/v1/admin/reviews/r1/photos',
           'DELETE /api/v1/admin/questions/q3',
+          'DELETE /api/v1/admin/chat-messages/m1',
         ],
       );
+      expect(adapter.requests[10].uri.queryParameters, {'reason': 'spam'});
       expect(adapter.requests[4].uri.queryParameters, {'reason': 'other'});
       expect(adapter.requests[7].uri.queryParameters, {'reason': 'personal_info'});
       expect(adapter.requests[8].uri.queryParameters, {
@@ -535,6 +538,10 @@ class _ModerationRepository implements AdminRepository {
   @override
   Future<void> removeReviewPhoto(String reviewId, String url, ContentReportReason reason) =>
       _record('remove photo $reviewId $url ${reason.apiValue}');
+
+  @override
+  Future<void> removeChatMessage(String messageId, ContentReportReason reason) =>
+      _record('remove chat message $messageId ${reason.apiValue}');
 
   @override
   Future<PagedList<FlashSaleModel>> flashSales({
