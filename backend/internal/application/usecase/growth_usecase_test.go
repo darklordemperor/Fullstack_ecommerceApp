@@ -732,7 +732,15 @@ func (f *couponFake) HasFollowReward(
 }
 
 type notificationOutboxFake struct {
-	events []*model.NotificationOutboxEvent
+	events  []*model.NotificationOutboxEvent
+	failed  []model.ID
+	retryAt []time.Time
+	dead    []model.ID
+}
+
+func (f *notificationOutboxFake) DeadLetter(_ context.Context, id model.ID, _, _ string) error {
+	f.dead = append(f.dead, id)
+	return nil
 }
 
 func (f *notificationOutboxFake) Enqueue(
@@ -760,13 +768,15 @@ func (*notificationOutboxFake) Complete(
 	return nil
 }
 
-func (*notificationOutboxFake) Fail(
-	context.Context,
-	model.ID,
-	string,
-	string,
-	time.Time,
+func (f *notificationOutboxFake) Fail(
+	_ context.Context,
+	id model.ID,
+	_ string,
+	_ string,
+	retryAt time.Time,
 ) error {
+	f.failed = append(f.failed, id)
+	f.retryAt = append(f.retryAt, retryAt)
 	return nil
 }
 

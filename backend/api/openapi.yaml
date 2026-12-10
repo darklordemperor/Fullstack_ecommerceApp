@@ -2524,6 +2524,80 @@ paths:
                       data: { $ref: "#/components/schemas/AdminStockReservationPage" }
         "403": { $ref: "#/components/responses/Error" }
 
+  /admin/operations/reservations/{checkout_id}/reconcile:
+    parameters:
+      - { name: checkout_id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: adminReconcileReservation
+      tags: [admin]
+      summary: Settle a checkout's held reservations now
+      description: |
+        Runs the path the checkout's payment state calls for. An expired
+        unpaid checkout goes through expiry: its provider payment is
+        cancelled first, and if the provider is already taking the money the
+        reservation stays held (`waiting_for_payment`) until the webhook. A
+        paid or refunded checkout commits leftover reservations, and a failed
+        one releases them. Audited as `reservation.reconciled` with the
+        outcome. Safe to repeat.
+      responses:
+        "200":
+          description: Outcome
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: object
+                        required: [checkout_id, outcome]
+                        properties:
+                          checkout_id: { type: string }
+                          outcome: { type: string, enum: [released, committed, waiting_for_payment, not_due, nothing_to_do] }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /admin/operations/outbox:
+    get:
+      operationId: adminListOutboxEvents
+      tags: [admin]
+      summary: List notification outbox events that stopped being delivered
+      description: |
+        `dead` (default) lists dead letters: events that failed 10 deliveries
+        and are no longer retried. `failed` lists events still retrying with
+        backoff. Notification text is left out.
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [dead, failed], default: dead } }
+        - { name: page, in: query, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, minimum: 1, maximum: 100 } }
+      responses:
+        "200":
+          description: Most recently updated first
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/AdminOutboxEventPage" } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /admin/operations/outbox/{id}/replay:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: adminReplayOutboxEvent
+      tags: [admin]
+      summary: Queue a dead or failing outbox event again
+      description: |
+        Resets its attempts and makes it claimable now. Delivery deduplicates
+        per recipient, so nobody is notified twice. Audited as
+        `outbox_event.replayed`. 404 when the event is not dead or failed.
+      responses:
+        "200": { description: Queued again }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /admin/audit-logs:
     get:
       operationId: adminListAuditLogs
@@ -3219,6 +3293,23 @@ components:
           minLength: 12
           maxLength: 72
           description: Must include a lowercase letter, uppercase letter, and digit. Never logged or returned.
+    AdminOutboxEvent:
+      type: object
+      properties:
+        id: { type: string }
+        event_key: { type: string }
+        seller_id: { type: string }
+        type: { type: string }
+        status: { type: string, enum: [dead, failed] }
+        attempts: { type: integer }
+        last_error: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    AdminOutboxEventPage:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/AdminOutboxEvent" } }
+        meta: { $ref: "#/components/schemas/PageMeta" }
     AdminAccessRequest:
       type: object
       required: [access, reason, current_password]

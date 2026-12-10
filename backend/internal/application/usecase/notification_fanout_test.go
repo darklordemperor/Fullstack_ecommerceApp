@@ -2,7 +2,10 @@ package usecase
 
 import (
 	"context"
+	"errors"
+	"strings"
 	"testing"
+	"time"
 
 	"ecommerce/backend/internal/domain/model"
 )
@@ -161,5 +164,31 @@ func TestNotificationFanoutSkipsSuspendedSeller(t *testing.T) {
 	}
 	if len(notifications.created) != 0 {
 		t.Fatalf("suspended sellers must not fan out notifications")
+	}
+}
+
+func TestFanoutFailureRetriesWithBackoffThenDeadLetters(t *testing.T) {
+	outbox := &notificationOutboxFake{}
+	var outcomes []string
+	worker := NewNotificationFanoutWorker(outbox, nil, nil, nil, nil, "worker-1").
+		WithObserver(func(result string) { outcomes = append(outcomes, result) })
+	retrying := &model.NotificationOutboxEvent{ID: model.NewID(), Attempts: 3}
+	before := time.Now().UTC()
+
+	worker.recordFailure(context.Background(), retrying, errors.New("mongo unavailable"))
+	if len(outbox.failed) != 1 || len(outbox.dead) != 0 {
+		t.Fatalf("an event with attempts left must be retried: failed %v dead %v", outbox.failed, outbox.dead)
+	}
+	if wait := outbox.retryAt[0].Sub(before); wait < 8*time.Second || wait > 9*time.Second {
+		t.Fatalf("third retry after %v, want 2^3 seconds", wait)
+	}
+
+	exhausted := &model.NotificationOutboxEvent{ID: model.NewID(), Attempts: notificationOutboxMaxAttempts}
+	worker.recordFailure(context.Background(), exhausted, errors.New("still broken"))
+	if len(outbox.dead) != 1 || outbox.dead[0] != exhausted.ID || len(outbox.failed) != 1 {
+		t.Fatalf("an exhausted event must be dead-lettered, not retried: failed %v dead %v", outbox.failed, outbox.dead)
+	}
+	if strings.Join(outcomes, ",") != "failed,dead" {
+		t.Fatalf("observed %v", outcomes)
 	}
 }

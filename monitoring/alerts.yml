@@ -46,6 +46,14 @@ groups:
           summary: Follower notification fan-out is repeatedly failing
           description: Search structured logs by event_key and seller_id, then inspect the recorded retry_at and attempt.
 
+      - alert: EcommerceNotificationFanoutDeadLetter
+        expr: increase(notification_fanout_events_total{job="ecommerce-backend",result="dead"}[15m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: A notification fan-out event was dead-lettered after 10 failed deliveries
+          description: Open the dashboard Operations tab, fix the cause shown as the last error, then replay the event.
+
       - alert: EcommerceNotificationFanoutWorkerStalled
         expr: |
           up{job="ecommerce-backend"} == 1

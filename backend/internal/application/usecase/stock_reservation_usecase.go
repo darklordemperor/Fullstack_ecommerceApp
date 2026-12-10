@@ -404,3 +404,70 @@ func (w *StockReservationExpiryWorker) Run(ctx context.Context) {
 		timer.Reset(delay)
 	}
 }
+
+// Outcomes of reconciling one checkout's reservations.
+const (
+	ReservationReconcileReleased  = "released"
+	ReservationReconcileCommitted = "committed"
+	ReservationReconcileWaiting   = "waiting_for_payment"
+	ReservationReconcileNotDue    = "not_due"
+	ReservationReconcileNothing   = "nothing_to_do"
+)
+
+// Reconcile settles a checkout whose reservations are still held, the way
+// the payment and expiry paths would have: an expired unpaid checkout goes
+// through expiry (cancelling its provider payment first, and waiting if the
+// provider is already taking the money); a paid or refunded checkout commits
+// its leftover reservations; a failed one releases them. Admins use it for
+// reservations the expiry worker keeps skipping.
+func (u *StockReservationUsecase) Reconcile(
+	ctx context.Context,
+	checkoutID model.ID,
+	now time.Time,
+) (string, error) {
+	checkout, err := u.checkouts.FindByID(ctx, checkoutID)
+	if err != nil {
+		return "", fmt.Errorf("find checkout to reconcile: %w", err)
+	}
+	if checkout == nil {
+		return "", domain.ErrNotFound
+	}
+	reservations, err := u.reservations.FindByCheckout(ctx, checkoutID)
+	if err != nil {
+		return "", fmt.Errorf("find checkout reservations: %w", err)
+	}
+	if reserved, _, _ := reservationStatusCounts(reservations); reserved == 0 {
+		return ReservationReconcileNothing, nil
+	}
+	switch checkout.PaymentStatus {
+	case model.PaymentStatusPending:
+		if checkout.ExpiresAt.IsZero() || now.Before(checkout.ExpiresAt) {
+			return ReservationReconcileNotDue, nil
+		}
+		released, err := u.ExpireCheckout(ctx, checkoutID, now)
+		if err != nil {
+			return "", err
+		}
+		if released {
+			return ReservationReconcileReleased, nil
+		}
+		return ReservationReconcileWaiting, nil
+	case model.PaymentStatusPaid, model.PaymentStatusRefunded:
+		err := u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
+			return u.Commit(txCtx, checkoutID)
+		})
+		if err != nil {
+			return "", err
+		}
+		return ReservationReconcileCommitted, nil
+	case model.PaymentStatusFailed:
+		err := u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
+			return u.Release(txCtx, checkoutID, "reconciled_after_failed_payment")
+		})
+		if err != nil {
+			return "", err
+		}
+		return ReservationReconcileReleased, nil
+	}
+	return ReservationReconcileNothing, nil
+}

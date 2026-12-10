@@ -147,3 +147,86 @@ func (r *NotificationOutboxRepository) Fail(
 	)
 	return err
 }
+
+func (r *NotificationOutboxRepository) DeadLetter(
+	ctx context.Context,
+	eventID model.ID,
+	workerID, reason string,
+) error {
+	if len(reason) > 500 {
+		reason = reason[:500]
+	}
+	_, err := r.events.UpdateOne(
+		ctx,
+		bson.M{
+			"_id":       eventID,
+			"status":    model.NotificationOutboxProcessing,
+			"worker_id": workerID,
+		},
+		bson.M{
+			"$set": bson.M{
+				"status":     model.NotificationOutboxDead,
+				"last_error": reason,
+				"updated_at": time.Now().UTC(),
+			},
+			"$unset": bson.M{"lease_until": "", "worker_id": ""},
+		},
+	)
+	return err
+}
+
+var _ domain.NotificationOutboxAdminRepository = (*NotificationOutboxRepository)(nil)
+
+func (r *NotificationOutboxRepository) PageByStatus(
+	ctx context.Context,
+	status string,
+	page model.PageRequest,
+) (*model.AdminOutboxEventPage, error) {
+	filter := bson.M{"status": status}
+	total, err := r.events.CountDocuments(ctx, filter)
+	if err != nil {
+		return nil, err
+	}
+	cursor, err := r.events.Find(ctx, filter, options.Find().
+		SetSort(bson.D{{Key: "updated_at", Value: -1}, {Key: "_id", Value: -1}}).
+		SetSkip(page.Skip()).
+		SetLimit(int64(page.Limit)).
+		SetProjection(bson.M{"title": 0, "body": 0, "data": 0}))
+	if err != nil {
+		return nil, err
+	}
+	var events []model.NotificationOutboxEvent
+	if err := cursor.All(ctx, &events); err != nil {
+		return nil, err
+	}
+	items := make([]model.AdminOutboxEvent, 0, len(events))
+	for _, event := range events {
+		items = append(items, model.AdminOutboxEvent{
+			ID: event.ID, EventKey: event.EventKey, SellerID: event.SellerID,
+			Type: event.Type, Status: event.Status, Attempts: event.Attempts,
+			LastError: event.LastError, CreatedAt: event.CreatedAt, UpdatedAt: event.UpdatedAt,
+		})
+	}
+	return &model.AdminOutboxEventPage{Items: items, Meta: model.NewPageMeta(page, total)}, nil
+}
+
+func (r *NotificationOutboxRepository) Replay(ctx context.Context, eventID model.ID) (bool, error) {
+	now := time.Now().UTC()
+	result, err := r.events.UpdateOne(
+		ctx,
+		bson.M{"_id": eventID, "status": bson.M{"$in": bson.A{
+			model.NotificationOutboxDead, model.NotificationOutboxFailed,
+		}}},
+		bson.M{
+			"$set": bson.M{
+				"status": model.NotificationOutboxPending, "attempts": 0,
+				"available_at": now, "updated_at": now,
+			},
+			"$unset": bson.M{"last_error": ""},
+		},
+	)
+	if err != nil {
+		return false, err
+	}
+	return result.MatchedCount == 1, nil
+}

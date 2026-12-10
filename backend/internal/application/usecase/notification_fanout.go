@@ -108,21 +108,7 @@ func (w *NotificationFanoutWorker) Run(ctx context.Context) {
 		if err == nil && event != nil {
 			delay = 0
 			if err := w.deliver(ctx, event); err != nil {
-				w.observe("failed")
-				retrySeconds := math.Min(math.Pow(2, float64(event.Attempts)), 300)
-				retryAt := time.Now().UTC().Add(time.Duration(retrySeconds) * time.Second)
-				slog.Warn("notification fanout delivery failed",
-					"event_key", event.EventKey,
-					"seller_id", event.SellerID.Hex(),
-					"attempt", event.Attempts,
-					"retry_at", retryAt,
-					"error", err)
-				if failErr := w.outbox.Fail(
-					ctx, event.ID, w.workerID, err.Error(), retryAt,
-				); failErr != nil {
-					slog.Error("notification fanout retry scheduling failed",
-						"event_key", event.EventKey, "error", failErr)
-				}
+				w.recordFailure(ctx, event, err)
 			} else if err := w.outbox.Complete(
 				ctx, event.ID, w.workerID,
 			); err != nil {
@@ -137,6 +123,47 @@ func (w *NotificationFanoutWorker) Run(ctx context.Context) {
 			}
 		}
 		timer.Reset(delay)
+	}
+}
+
+// notificationOutboxMaxAttempts is how many deliveries an event gets before
+// it is dead-lettered. With the doubling backoff (capped at five minutes)
+// ten attempts span about fifteen minutes, which covers a short database or
+// dependency outage without retrying a broken event forever.
+const notificationOutboxMaxAttempts = 10
+
+// recordFailure schedules the next attempt with exponential backoff, or
+// dead-letters the event once it has used its attempts.
+func (w *NotificationFanoutWorker) recordFailure(
+	ctx context.Context,
+	event *model.NotificationOutboxEvent,
+	cause error,
+) {
+	if event.Attempts >= notificationOutboxMaxAttempts {
+		w.observe("dead")
+		slog.Error("notification fanout event dead-lettered",
+			"event_key", event.EventKey,
+			"seller_id", event.SellerID.Hex(),
+			"attempt", event.Attempts,
+			"error", cause)
+		if err := w.outbox.DeadLetter(ctx, event.ID, w.workerID, cause.Error()); err != nil {
+			slog.Error("notification fanout dead-lettering failed",
+				"event_key", event.EventKey, "error", err)
+		}
+		return
+	}
+	w.observe("failed")
+	retrySeconds := math.Min(math.Pow(2, float64(event.Attempts)), 300)
+	retryAt := time.Now().UTC().Add(time.Duration(retrySeconds) * time.Second)
+	slog.Warn("notification fanout delivery failed",
+		"event_key", event.EventKey,
+		"seller_id", event.SellerID.Hex(),
+		"attempt", event.Attempts,
+		"retry_at", retryAt,
+		"error", cause)
+	if err := w.outbox.Fail(ctx, event.ID, w.workerID, cause.Error(), retryAt); err != nil {
+		slog.Error("notification fanout retry scheduling failed",
+			"event_key", event.EventKey, "error", err)
 	}
 }
 

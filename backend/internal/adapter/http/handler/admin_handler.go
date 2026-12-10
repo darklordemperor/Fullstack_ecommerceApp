@@ -119,6 +119,49 @@ func (h *AdminHandler) ReservationIssues(c *gin.Context) {
 	})
 }
 
+func (h *AdminHandler) ReconcileReservation(c *gin.Context) {
+	checkoutID, err := model.IDFromHex(c.Param("checkout_id"))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid checkout id")
+		return
+	}
+	outcome, err := h.admin.ReconcileReservationAs(c.Request.Context(), adminActor(c), checkoutID)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"data":    gin.H{"checkout_id": checkoutID.Hex(), "outcome": outcome},
+		"message": "reservation reconciled",
+	})
+}
+
+func (h *AdminHandler) OutboxEvents(c *gin.Context) {
+	page, err := h.admin.OutboxEvents(
+		c.Request.Context(),
+		c.Query("status"),
+		model.NewPageRequest(queryInt(c, "page", 1), queryInt(c, "limit", 20)),
+	)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": page, "message": "outbox events loaded"})
+}
+
+func (h *AdminHandler) ReplayOutboxEvent(c *gin.Context) {
+	id, err := model.IDFromHex(c.Param("id"))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid event id")
+		return
+	}
+	if err := h.admin.ReplayOutboxEventAs(c.Request.Context(), adminActor(c), id); err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": gin.H{"id": id.Hex(), "status": model.NotificationOutboxPending}, "message": "outbox event queued again"})
+}
+
 func (h *AdminHandler) CouponRedemptions(c *gin.Context) {
 	id, err := model.IDFromHex(c.Param("id"))
 	if err != nil {

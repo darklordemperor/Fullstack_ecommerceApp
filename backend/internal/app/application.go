@@ -263,6 +263,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		WithFlashSales(flashSaleRepo).
 		WithPayouts(payoutUsecase).
 		WithAdminAccess(userRepo, refreshTokenRepo).
+		WithRecovery(notificationOutboxRepo, stockReservationUsecase).
 		WithContentModeration(usecase.ContentModeration{
 			Reports:       contentReportRepo,
 			Reviews:       engagementRepo,
@@ -746,6 +747,9 @@ func registerRoutes(
 	admin.DELETE("/reviews/:id/photos", h.admin.DeleteReviewPhoto)
 	admin.GET("/operations/orders", h.admin.OperationOrders)
 	admin.GET("/operations/reservations", h.admin.ReservationIssues)
+	admin.POST("/operations/reservations/:checkout_id/reconcile", h.admin.ReconcileReservation)
+	admin.GET("/operations/outbox", h.admin.OutboxEvents)
+	admin.POST("/operations/outbox/:id/replay", h.admin.ReplayOutboxEvent)
 	admin.GET("/coupons/:id/redemptions", h.admin.CouponRedemptions)
 	admin.GET("/audit-logs", h.admin.AuditLogs)
 	admin.POST(

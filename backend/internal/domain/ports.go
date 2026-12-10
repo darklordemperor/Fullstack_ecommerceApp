@@ -582,6 +582,20 @@ type NotificationOutboxRepository interface {
 	Claim(ctx context.Context, workerID string, lease time.Duration) (*model.NotificationOutboxEvent, error)
 	Complete(ctx context.Context, eventID model.ID, workerID string) error
 	Fail(ctx context.Context, eventID model.ID, workerID, reason string, retryAt time.Time) error
+	// DeadLetter stops retrying an event the worker holds; only an admin
+	// replay makes it claimable again.
+	DeadLetter(ctx context.Context, eventID model.ID, workerID, reason string) error
+}
+
+// NotificationOutboxAdminRepository lets admins inspect and replay outbox
+// events that stopped being delivered.
+type NotificationOutboxAdminRepository interface {
+	// PageByStatus lists events in the given status (dead or failed),
+	// most recently updated first.
+	PageByStatus(ctx context.Context, status string, page model.PageRequest) (*model.AdminOutboxEventPage, error)
+	// Replay makes a dead or failed event claimable now with its attempt
+	// count reset. False means it was not dead or failed.
+	Replay(ctx context.Context, eventID model.ID) (bool, error)
 }
 
 type SupportRepository interface {

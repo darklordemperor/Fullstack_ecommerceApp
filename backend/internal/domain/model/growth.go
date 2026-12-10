@@ -274,7 +274,29 @@ const (
 	NotificationOutboxProcessing = "processing"
 	NotificationOutboxCompleted  = "completed"
 	NotificationOutboxFailed     = "failed"
+	// NotificationOutboxDead is a dead letter: an event that failed too many
+	// times is no longer retried until an admin replays it.
+	NotificationOutboxDead = "dead"
 )
+
+// AdminOutboxEvent is the admin view of a dead-lettered or failing outbox
+// event; its notification text stays out of the list.
+type AdminOutboxEvent struct {
+	ID        ID        `json:"id"`
+	EventKey  string    `json:"event_key"`
+	SellerID  ID        `json:"seller_id"`
+	Type      string    `json:"type"`
+	Status    string    `json:"status"`
+	Attempts  int       `json:"attempts"`
+	LastError string    `json:"last_error"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+type AdminOutboxEventPage struct {
+	Items []AdminOutboxEvent `json:"items"`
+	Meta  PageMeta           `json:"meta"`
+}
 
 type NotificationOutboxEvent struct {
 	ID          ID

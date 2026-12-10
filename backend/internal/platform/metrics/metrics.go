@@ -54,7 +54,7 @@ func RecordNotificationFanout(result string) {
 	switch result {
 	case "poll":
 		fanoutLastPollUnix = time.Now().UTC().Unix()
-	case "completed", "failed":
+	case "completed", "failed", "dead":
 		fanoutEvents[result]++
 	}
 }
@@ -177,7 +177,7 @@ func Handler() gin.HandlerFunc {
 
 		b.WriteString("# HELP notification_fanout_events_total Notification fanout outcomes.\n")
 		b.WriteString("# TYPE notification_fanout_events_total counter\n")
-		for _, result := range []string{"completed", "failed"} {
+		for _, result := range []string{"completed", "failed", "dead"} {
 			b.WriteString("notification_fanout_events_total{result=")
 			writeLabel(&b, result)
 			b.WriteString("} ")
