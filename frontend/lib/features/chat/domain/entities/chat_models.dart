@@ -42,9 +42,9 @@ class ConversationModel {
   final ChatSide? blockedBy;
 
   /// The other party's name as [side] sees it.
-  String counterpartName(ChatSide side) => side == ChatSide.seller ? customerName : shopName;
+  String counterpartName(ChatSide side) => side == .seller ? customerName : shopName;
 
-  int unreadFor(ChatSide side) => side == ChatSide.seller ? sellerUnread : customerUnread;
+  int unreadFor(ChatSide side) => side == .seller ? sellerUnread : customerUnread;
 
   factory ConversationModel.fromJson(Map<String, dynamic> json) => ConversationModel(
     id: json['id'] as String? ?? '',
@@ -53,14 +53,14 @@ class ConversationModel {
     shopName: json['shop_name'] as String? ?? '',
     lastMessage: json['last_message'] as String? ?? '',
     lastSenderSide: switch (json['last_sender_side']) {
-      final String side when side.isNotEmpty => ChatSide.fromApi(side),
+      final String side when side.isNotEmpty => .fromApi(side),
       _ => null,
     },
-    lastMessageAt: DateTime.tryParse(json['last_message_at'] as String? ?? '')?.toLocal(),
+    lastMessageAt: .tryParse(json['last_message_at'] as String? ?? '')?.toLocal(),
     customerUnread: (json['customer_unread'] as num?)?.toInt() ?? 0,
     sellerUnread: (json['seller_unread'] as num?)?.toInt() ?? 0,
     blockedBy: switch (json['blocked_by']) {
-      final String side when side.isNotEmpty => ChatSide.fromApi(side),
+      final String side when side.isNotEmpty => .fromApi(side),
       _ => null,
     },
   );
@@ -92,13 +92,13 @@ class ChatMessageModel {
   factory ChatMessageModel.fromJson(Map<String, dynamic> json) => ChatMessageModel(
     id: json['id'] as String? ?? '',
     conversationId: json['conversation_id'] as String? ?? '',
-    senderSide: ChatSide.fromApi(json['sender_side'] as String?),
+    senderSide: .fromApi(json['sender_side'] as String?),
     body: json['body'] as String? ?? '',
     productId: switch (json['product_id']) {
       final String id when id.isNotEmpty => id,
       _ => null,
     },
-    createdAt: DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal(),
+    createdAt: .tryParse(json['created_at'] as String? ?? '')?.toLocal(),
     removed: json['removed'] == true,
   );
 }
@@ -114,11 +114,11 @@ class ChatMessagePage {
 
   factory ChatMessagePage.fromJson(Map<String, dynamic> json) => ChatMessagePage(
     (json['items'] as List<dynamic>? ?? const <dynamic>[])
-        .map((item) => ChatMessageModel.fromJson(Map<String, dynamic>.from(item as Map)))
+        .map((item) => ChatMessageModel.fromJson(.from(item as Map)))
         .toList(growable: false),
     hasBefore: json['has_before'] == true,
     blockedBy: switch (json['blocked_by']) {
-      final String side when side.isNotEmpty => ChatSide.fromApi(side),
+      final String side when side.isNotEmpty => .fromApi(side),
       _ => null,
     },
   );

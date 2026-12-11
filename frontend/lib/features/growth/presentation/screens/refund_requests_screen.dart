@@ -80,10 +80,10 @@ class RefundRequestsScreen extends ConsumerWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: .start,
                         children: [
                           Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            crossAxisAlignment: .start,
                             children: [
                               CircleAvatar(
                                 backgroundColor: statusColor.withValues(alpha: .12),
@@ -93,19 +93,19 @@ class RefundRequestsScreen extends ConsumerWidget {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  crossAxisAlignment: .start,
                                   children: [
                                     Text(
                                       'Order ${request.orderId}',
                                       maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(fontWeight: FontWeight.w900),
+                                      overflow: .ellipsis,
+                                      style: const TextStyle(fontWeight: .w900),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
                                       money.format(request.amountSatang / 100),
                                       style: Theme.of(context).textTheme.titleMedium
-                                          ?.copyWith(fontWeight: FontWeight.w900),
+                                          ?.copyWith(fontWeight: .w900),
                                     ),
                                   ],
                                 ),

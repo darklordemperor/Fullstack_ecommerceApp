@@ -18,13 +18,13 @@ class AddressRepositoryImpl implements AddressRepository {
   @override
   Future<AddressModel> create(AddressDraft draft) async {
     final response = await _dio.post<Object?>(_path, data: draft.toJson());
-    return AddressModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<AddressModel> update(String id, AddressDraft draft) async {
     final response = await _dio.put<Object?>('$_path/$id', data: draft.toJson());
-    return AddressModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -39,8 +39,6 @@ class AddressRepositoryImpl implements AddressRepository {
 
   List<AddressModel> _book(Response<Object?> response) {
     final data = apiPayload<List<Object?>?>(response) ?? const [];
-    return data
-        .map((item) => AddressModel.fromJson(Map<String, dynamic>.from(item! as Map)))
-        .toList(growable: false);
+    return data.map((item) => AddressModel.fromJson(.from(item! as Map))).toList(growable: false);
   }
 }

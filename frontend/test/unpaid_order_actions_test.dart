@@ -35,8 +35,8 @@ void main() {
   });
 
   test('only a closed payment sheet counts as the customer choosing not to pay', () {
-    const closed = StripeException(error: LocalizedErrorMessage(code: FailureCode.Canceled));
-    const failed = StripeException(error: LocalizedErrorMessage(code: FailureCode.Failed));
+    const closed = StripeException(error: LocalizedErrorMessage(code: .Canceled));
+    const failed = StripeException(error: LocalizedErrorMessage(code: .Failed));
     expect(isPaymentSheetCancelled(closed), isTrue);
     expect(isPaymentSheetCancelled(failed), isFalse);
     expect(isPaymentSheetCancelled(StateError('x')), isFalse);
@@ -68,7 +68,7 @@ void main() {
   testWidgets('closing the payment sheet keeps the order payable', (tester) async {
     final orders = _OrderRepositoryFake();
     final presenter = _PaymentPresenterFake()
-      ..error = const StripeException(error: LocalizedErrorMessage(code: FailureCode.Canceled));
+      ..error = const StripeException(error: LocalizedErrorMessage(code: .Canceled));
     final cart = _CartRepositoryFake();
     await _pump(tester, orders: orders, presenter: presenter, cart: cart, mock: false);
 
@@ -218,7 +218,7 @@ Future<void> _pump(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context).copyWith(textScaler: .linear(textScale)),
           child: child!,
         ),
         home: const OrderDetailScreen(id: 'order-1'),
@@ -236,7 +236,7 @@ Future<void> _unmount(WidgetTester tester) async {
 
 DioException _conflict(String code, String message) {
   final options = RequestOptions(path: '/orders/order-1');
-  return DioException.badResponse(
+  return .badResponse(
     statusCode: 409,
     requestOptions: options,
     response: Response<Object?>(
@@ -265,7 +265,7 @@ class _OrderRepositoryFake implements OrderRepository {
   @override
   Future<OrderModel> detail(String id) async {
     detailLoads++;
-    return OrderModel.fromJson({
+    return .fromJson({
       'id': id,
       'seller_name': 'Unpaid shop',
       'delivery_address': '1 Test Road',
@@ -288,7 +288,7 @@ class _OrderRepositoryFake implements OrderRepository {
       paymentProvider: 'mock',
       reservationStatus: status.$2 == 'pending' ? 'reserved' : 'committed',
       expiresAt: null,
-      updatedAt: DateTime.utc(2026),
+      updatedAt: .utc(2026),
       reservations: const [],
     );
   }

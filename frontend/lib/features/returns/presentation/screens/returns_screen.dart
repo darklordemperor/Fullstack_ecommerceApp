@@ -24,7 +24,7 @@ class ReturnsScreen extends ConsumerStatefulWidget {
 }
 
 class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
-  ReturnQueue queue = ReturnQueue.open;
+  ReturnQueue queue = .open;
 
   Future<void> _shipBack(String returnId) async {
     final context = this.context;
@@ -107,21 +107,19 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
 
     if (!widget.seller) {
       return switch (request.status) {
-        ReturnStatus.requested => [
-          button('cancel', l10n.returnCancel, () => actions.cancel(request.id)),
-        ],
-        ReturnStatus.approved => [
+        .requested => [button('cancel', l10n.returnCancel, () => actions.cancel(request.id))],
+        .approved => [
           button('ship-back', l10n.returnAddTracking, () => _shipBack(request.id), primary: true),
         ],
         _ => const [],
       };
     }
     return switch ((request.status, request.kind)) {
-      (ReturnStatus.requested, _) => [
+      (.requested, _) => [
         button('approve', l10n.returnApprove, () => _approve(request.id), primary: true),
         button('reject', l10n.returnReject, () => _reject(request.id)),
       ],
-      (ReturnStatus.shippedBack, _) => [
+      (.shippedBack, _) => [
         button(
           'receive',
           l10n.returnMarkReceived,
@@ -129,7 +127,7 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
           primary: true,
         ),
       ],
-      (ReturnStatus.received, ReturnKind.exchange) => [
+      (.received, .exchange) => [
         button(
           'replacement',
           l10n.returnShipReplacement,

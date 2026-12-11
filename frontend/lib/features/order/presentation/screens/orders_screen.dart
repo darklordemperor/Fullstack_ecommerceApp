@@ -57,21 +57,21 @@ class OrdersScreen extends ConsumerWidget {
                       final order = items[index];
                       return Card(
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: .circular(16),
                           onTap: () => OrderDetailRoute(id: order.id).push<void>(context),
                           child: Padding(
                             padding: const EdgeInsets.all(AppSpace.md),
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              crossAxisAlignment: .start,
                               children: [
                                 Wrap(
                                   spacing: AppSpace.sm,
                                   runSpacing: AppSpace.sm,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  crossAxisAlignment: .center,
                                   children: [
                                     Text(
                                       '#${order.shortId}',
-                                      style: const TextStyle(fontWeight: FontWeight.w900),
+                                      style: const TextStyle(fontWeight: .w900),
                                     ),
                                     AppOrderStatusBadge(status: order.status),
                                   ],
@@ -91,7 +91,7 @@ class OrdersScreen extends ConsumerWidget {
                                 AppGradientText(
                                   money.format(order.totalBaht),
                                   style: Theme.of(context).textTheme.titleMedium
-                                      ?.copyWith(fontWeight: FontWeight.w900),
+                                      ?.copyWith(fontWeight: .w900),
                                 ),
                                 if (order.trackingNumber?.isNotEmpty == true) ...[
                                   AppSpace.gapSm,

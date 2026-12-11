@@ -228,7 +228,7 @@ class _FakeSellerRepository implements SellerRepository {
     preferred: false,
     followerCount: 0,
     productCount: 0,
-    joinedAt: DateTime.utc(2026),
+    joinedAt: .utc(2026),
   );
 }
 
@@ -261,6 +261,6 @@ class _FakeAdminRepository with EmptyAdminModerationMixin implements AdminReposi
   Future<PagedList<UserModel>> users({
     int page = 1,
     String search = '',
-    AdminUserStatus status = AdminUserStatus.all,
+    AdminUserStatus status = .all,
   }) async => const PagedList([]);
 }

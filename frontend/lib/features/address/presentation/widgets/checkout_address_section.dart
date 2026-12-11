@@ -40,13 +40,13 @@ class CheckoutAddressSection extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.md, AppSpace.sm, AppSpace.md),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: .start,
             children: [
               Icon(Icons.location_on_outlined, color: theme.colorScheme.primary),
               AppSpace.gapMd,
               Expanded(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: .start,
                   children: [
                     Text(l10n.checkoutDeliverTo, style: theme.textTheme.labelLarge),
                     AppSpace.gapXs,
@@ -71,10 +71,10 @@ class CheckoutAddressSection extends ConsumerWidget {
       content = Padding(
         padding: const EdgeInsets.all(AppSpace.lg),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: .start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: .start,
               children: [
                 Icon(
                   hasLegacy ? Icons.location_on_outlined : Icons.location_off_outlined,
@@ -83,7 +83,7 @@ class CheckoutAddressSection extends ConsumerWidget {
                 AppSpace.gapMd,
                 Expanded(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: .start,
                     children: [
                       Text(l10n.checkoutDeliverTo, style: theme.textTheme.labelLarge),
                       AppSpace.gapXs,
@@ -157,7 +157,7 @@ class CheckoutAddressSheet extends ConsumerWidget {
         children: [
           Text(
             l10n.checkoutChooseAddress,
-            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: .w800),
           ),
           AppSpace.gapMd,
           for (final address in book)
@@ -171,7 +171,7 @@ class CheckoutAddressSheet extends ConsumerWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpace.md),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: .start,
                     children: [
                       Icon(
                         address.id == selected?.id
@@ -190,7 +190,7 @@ class CheckoutAddressSheet extends ConsumerWidget {
           Wrap(
             spacing: AppSpace.sm,
             runSpacing: AppSpace.sm,
-            alignment: WrapAlignment.end,
+            alignment: .end,
             children: [
               OutlinedButton.icon(
                 key: AppWidgetKeys.checkoutManageAddressesButton,

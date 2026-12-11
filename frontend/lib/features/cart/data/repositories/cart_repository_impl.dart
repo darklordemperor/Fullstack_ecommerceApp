@@ -13,7 +13,7 @@ class CartRepositoryImpl implements CartRepository {
   @override
   Future<CartModel> get() async {
     final response = await _dio.get<Object?>('/cart');
-    return CartModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -26,7 +26,7 @@ class CartRepositoryImpl implements CartRepository {
         if (variantId != null && variantId.isNotEmpty) 'variant_id': variantId,
       },
     );
-    return CartModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -39,7 +39,7 @@ class CartRepositoryImpl implements CartRepository {
         if (variantId != null && variantId.isNotEmpty) 'variant_id': variantId,
       },
     );
-    return CartModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -48,13 +48,13 @@ class CartRepositoryImpl implements CartRepository {
       '/cart/remove/$productId',
       queryParameters: {if (variantId != null && variantId.isNotEmpty) 'variant_id': variantId},
     );
-    return CartModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<CartModel> clear() async {
     final response = await _dio.delete<Object?>('/cart/clear');
-    return CartModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -79,7 +79,7 @@ class CartRepositoryImpl implements CartRepository {
       },
       options: Options(headers: {'Idempotency-Key': idempotencyKey}),
     );
-    return CheckoutResult.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -108,7 +108,7 @@ class CartRepositoryImpl implements CartRepository {
       },
       options: Options(headers: {'Idempotency-Key': idempotencyKey}),
     );
-    return CheckoutResult.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override

@@ -52,14 +52,14 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                 padding: const EdgeInsets.all(AppSpace.lg),
                 children: [
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: .start,
                     children: [
                       Icon(Icons.warning_amber_rounded, color: theme.colorScheme.error),
                       AppSpace.gapSm,
                       Expanded(
                         child: Text(
                           l10n.deleteAccountIntro,
-                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: .w800),
                         ),
                       ),
                     ],
@@ -100,7 +100,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                   CheckboxListTile(
                     key: AppWidgetKeys.deleteAccountConfirmCheckbox,
                     contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
+                    controlAffinity: .leading,
                     value: _confirmed,
                     onChanged: (value) => setState(() => _confirmed = value ?? false),
                     title: Text(l10n.deleteAccountConfirm),

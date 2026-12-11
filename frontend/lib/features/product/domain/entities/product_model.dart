@@ -66,13 +66,13 @@ class ProductModel {
         .where((image) => image.isNotEmpty)
         .toList(),
     variants: (json['variants'] as List<dynamic>? ?? const <dynamic>[])
-        .map((variant) => ProductVariantModel.fromJson(Map<String, dynamic>.from(variant as Map)))
+        .map((variant) => ProductVariantModel.fromJson(.from(variant as Map)))
         .toList(growable: false),
     ratingAverage: (json['rating_average'] as num? ?? 0).toDouble(),
     ratingCount: (json['rating_count'] as num? ?? 0).toInt(),
     wishlistCount: (json['wishlist_count'] as num? ?? 0).toInt(),
     uniqueViewCount: (json['unique_view_count'] as num? ?? 0).toInt(),
-    flashSale: FlashSaleOffer.fromJson(json['flash_sale']),
+    flashSale: .fromJson(json['flash_sale']),
   );
 
   Map<String, dynamic> toRequest() => {
@@ -181,11 +181,9 @@ class ProductPageModel {
 
   factory ProductPageModel.fromJson(Map<String, dynamic> json) => ProductPageModel(
     items: (json['items'] as List<dynamic>? ?? const <dynamic>[])
-        .map((item) => ProductModel.fromJson(Map<String, dynamic>.from(item as Map)))
+        .map((item) => ProductModel.fromJson(.from(item as Map)))
         .toList(growable: false),
-    meta: PageMetaModel.fromJson(
-      Map<String, dynamic>.from(json['meta'] as Map? ?? const <String, Object?>{}),
-    ),
+    meta: .fromJson(.from(json['meta'] as Map? ?? const <String, Object?>{})),
     correctedQuery: switch (json['corrected_query']) {
       final String query when query.isNotEmpty => query,
       _ => null,

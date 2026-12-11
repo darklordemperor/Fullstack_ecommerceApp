@@ -78,8 +78,7 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                 children: [
                   Text(
                     profile.shopName,
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: .w800),
                   ),
                   AppSpace.gapSm,
                   Text(
@@ -112,7 +111,7 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                   AppSpace.gapMd,
                   TextFormField(
                     controller: _logoUrl,
-                    keyboardType: TextInputType.url,
+                    keyboardType: .url,
                     maxLength: 2048,
                     decoration: const InputDecoration(
                       labelText: 'Logo HTTPS URL',
@@ -123,7 +122,7 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                   AppSpace.gapMd,
                   TextFormField(
                     controller: _bannerUrl,
-                    keyboardType: TextInputType.url,
+                    keyboardType: .url,
                     maxLength: 2048,
                     decoration: const InputDecoration(
                       labelText: 'Banner HTTPS URL',
@@ -159,7 +158,7 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                   TextFormField(
                     key: AppWidgetKeys.sellerShippingFeeField,
                     controller: _shippingFee,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const .numberWithOptions(decimal: true),
                     decoration: InputDecoration(
                       labelText: context.l10n.shippingFeeField,
                       helperText: context.l10n.shippingFeeHelp,
@@ -174,7 +173,7 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                   TextFormField(
                     key: AppWidgetKeys.sellerFreeShippingField,
                     controller: _freeShippingMin,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const .numberWithOptions(decimal: true),
                     decoration: InputDecoration(
                       labelText: context.l10n.freeShippingMinField,
                       helperText: context.l10n.freeShippingMinHelp,

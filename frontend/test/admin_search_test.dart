@@ -78,7 +78,7 @@ void main() {
       );
     addTearDown(dio.close);
     final repository = AdminRepositoryImpl(dio);
-    await repository.users(status: AdminUserStatus.banned);
+    await repository.users(status: .banned);
     await repository.users();
     expect(queries.first['status'], 'banned');
     expect(queries.last.containsKey('status'), isFalse);
@@ -94,7 +94,7 @@ void main() {
     await container.read(adminUsersProvider.future);
     expect(repository.statuses, [AdminUserStatus.all]);
 
-    container.read(adminUserStatusFilterProvider.notifier).select(AdminUserStatus.banned);
+    container.read(adminUserStatusFilterProvider.notifier).select(.banned);
     await container.read(adminUsersProvider.future);
     expect(repository.calls.last, 'users:1:', reason: 'a new status starts at page 1');
     expect(repository.statuses.last, AdminUserStatus.banned);
@@ -104,7 +104,7 @@ void main() {
     expect(repository.statuses.last, AdminUserStatus.banned);
 
     final before = repository.calls.length;
-    container.read(adminUserStatusFilterProvider.notifier).select(AdminUserStatus.banned);
+    container.read(adminUserStatusFilterProvider.notifier).select(.banned);
     await container.read(adminUsersProvider.future);
     expect(repository.calls, hasLength(before), reason: 'the same status does not reload');
   });
@@ -184,7 +184,7 @@ class _RecordingAdminRepository with EmptyAdminModerationMixin implements AdminR
   Future<PagedList<UserModel>> users({
     int page = 1,
     String search = '',
-    AdminUserStatus status = AdminUserStatus.all,
+    AdminUserStatus status = .all,
   }) async {
     calls.add('users:$page:$search');
     statuses.add(status);

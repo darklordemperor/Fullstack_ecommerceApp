@@ -42,7 +42,7 @@ class _PrivacySettingsScreenState extends ConsumerState<PrivacySettingsScreen> {
         children: [
           AppInfoPanel(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: .stretch,
               children: [
                 Text(l10n.privacyPolicyTitle, style: theme.textTheme.titleMedium),
                 AppSpace.gapSm,
@@ -79,7 +79,7 @@ class _PrivacySettingsScreenState extends ConsumerState<PrivacySettingsScreen> {
             // The tile paints ink on the nearest Material, which must sit
             // above the panel's decoration to stay visible.
             child: Material(
-              type: MaterialType.transparency,
+              type: .transparency,
               child: SwitchListTile(
                 key: AppWidgetKeys.privacyMarketingSwitch,
                 value: state.marketing,
@@ -92,7 +92,7 @@ class _PrivacySettingsScreenState extends ConsumerState<PrivacySettingsScreen> {
           AppSpace.gapMd,
           AppInfoPanel(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: .stretch,
               children: [
                 Text(l10n.exportDataTitle, style: theme.textTheme.titleMedium),
                 AppSpace.gapSm,
@@ -125,9 +125,9 @@ class _PrivacySettingsScreenState extends ConsumerState<PrivacySettingsScreen> {
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.lg),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: .min,
             children: [
-              Text(l10n.privacySettingsLoadFailed, textAlign: TextAlign.center),
+              Text(l10n.privacySettingsLoadFailed, textAlign: .center),
               AppSpace.gapMd,
               OutlinedButton(
                 onPressed: () => ref.invalidate(consentSettingsProvider),

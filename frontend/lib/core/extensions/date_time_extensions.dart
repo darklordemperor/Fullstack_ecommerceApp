@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
 
 abstract final class DateTimeX {
-  static DateTime nowLocal() => DateTime.timestamp().toLocal();
+  static DateTime nowLocal() => .timestamp().toLocal();
 }
 
 extension DateTimeFormatting on DateTime {

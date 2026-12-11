@@ -10,7 +10,6 @@ import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/flas
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,15 +28,10 @@ class HomeScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: colors.primary,
         foregroundColor: visuals.onBrand,
-        systemOverlayStyle: Theme.of(context).brightness == Brightness.dark
-            ? SystemUiOverlayStyle.dark
-            : SystemUiOverlayStyle.light,
-        flexibleSpace: const AppBrandSurface(
-          borderRadius: BorderRadius.zero,
-          child: SizedBox.expand(),
-        ),
+        systemOverlayStyle: Theme.of(context).brightness == .dark ? .dark : .light,
+        flexibleSpace: const AppBrandSurface(borderRadius: .zero, child: SizedBox.expand()),
         titleTextStyle: Theme.of(context).textTheme.titleLarge
-            ?.copyWith(color: visuals.onBrand, fontWeight: FontWeight.w900),
+            ?.copyWith(color: visuals.onBrand, fontWeight: .w900),
         title: Text(context.l10n.appTitle),
       ),
       // Cart, notifications and account are tabs of the main shell (see
@@ -57,12 +51,12 @@ class HomeScreen extends ConsumerWidget {
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
                     child: AppHeroPanel(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: .start,
                         children: [
                           AppGradientText(
                             context.l10n.discoverProducts,
                             style: Theme.of(context).textTheme.headlineMedium
-                                ?.copyWith(fontWeight: FontWeight.w900),
+                                ?.copyWith(fontWeight: .w900),
                           ),
                           const SizedBox(height: 6),
                           // onSurfaceVariant measured 4.37-4.46:1 on the tinted
@@ -79,7 +73,7 @@ class HomeScreen extends ConsumerWidget {
                               hintText: context.l10n.searchProducts,
                               filled: true,
                             ),
-                            textInputAction: TextInputAction.search,
+                            textInputAction: .search,
                             onSubmitted: (value) {
                               ref.read(searchProvider.notifier).set(value.trim());
                               ref.read(productPageProvider.notifier).set(1);
@@ -96,7 +90,7 @@ class HomeScreen extends ConsumerWidget {
                     margin: const EdgeInsets.only(bottom: 8),
                     child: ListView.separated(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      scrollDirection: Axis.horizontal,
+                      scrollDirection: .horizontal,
                       itemCount: categories.length,
                       separatorBuilder: (_, _) => const SizedBox(width: 10),
                       itemBuilder: (_, i) => ChoiceChip(
@@ -325,14 +319,13 @@ class RecentlyViewedSection extends ConsumerWidget {
         return Padding(
           padding: const EdgeInsets.only(bottom: 18),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: .start,
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
                   context.l10n.recentlyViewed,
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w900),
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
                 ),
               ),
               const SizedBox(height: 10),
@@ -340,7 +333,7 @@ class RecentlyViewedSection extends ConsumerWidget {
                 height: 340 + 120 * (MediaQuery.textScalerOf(context).scale(1) - 1),
                 child: ListView.separated(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  scrollDirection: Axis.horizontal,
+                  scrollDirection: .horizontal,
                   itemCount: items.take(10).length,
                   separatorBuilder: (_, _) => const SizedBox(width: 12),
                   itemBuilder: (_, index) => SizedBox(
@@ -392,7 +385,7 @@ class CatalogPagination extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: .center,
         children: [
           IconButton.filledTonal(
             tooltip: context.l10n.previousPage,
@@ -406,8 +399,8 @@ class CatalogPagination extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 18),
               child: Text(
                 context.l10n.catalogPageSummary(page, totalPages, total),
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                textAlign: .center,
+                style: const TextStyle(fontWeight: .w800),
               ),
             ),
           ),

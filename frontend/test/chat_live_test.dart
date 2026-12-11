@@ -1,6 +1,3 @@
-import 'dart:async';
-
-import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/screens/chat_screen.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
@@ -24,12 +21,12 @@ void main() {
     final readsBefore = repository.messagesReads;
 
     repository
-      ..newest = [...repository.newest, chatMessage('m2', side: ChatSide.seller, body: 'Hi!')]
-      ..changesController.add(ChatStreamEvent.connected);
+      ..newest = [...repository.newest, chatMessage('m2', side: .seller, body: 'Hi!')]
+      ..changesController.add(.connected);
     await pumpEventQueue();
     expect(repository.messagesReads, readsBefore, reason: 'connecting alone reads nothing');
 
-    repository.changesController.add(ChatStreamEvent.changed);
+    repository.changesController.add(.changed);
     await pumpEventQueue();
     expect(container.read(thread).value!.messages.map((m) => m.id), ['m1', 'm2']);
   });
@@ -74,8 +71,8 @@ void main() {
     // meanwhile shows once the chat has reconnected.
     final ended = repository.changesController;
     repository
-      ..changesController = StreamController<ChatStreamEvent>.broadcast()
-      ..newest = [...repository.newest, chatMessage('m2', side: ChatSide.seller, body: 'Hi!')];
+      ..changesController = .broadcast()
+      ..newest = [...repository.newest, chatMessage('m2', side: .seller, body: 'Hi!')];
     await ended.close();
     await tester.pump();
     expect(find.text('Hi!'), findsNothing);

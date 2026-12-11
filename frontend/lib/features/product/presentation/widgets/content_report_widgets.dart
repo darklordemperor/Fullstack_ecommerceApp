@@ -9,11 +9,11 @@ import 'package:material_ui/material_ui.dart';
 /// The shopper-facing wording of a report reason.
 String contentReportReasonLabel(AppLocalizations l10n, ContentReportReason reason) =>
     switch (reason) {
-      ContentReportReason.spam => l10n.reportReasonSpam,
-      ContentReportReason.offensive => l10n.reportReasonOffensive,
-      ContentReportReason.offTopic => l10n.reportReasonOffTopic,
-      ContentReportReason.personalInfo => l10n.reportReasonPersonalInfo,
-      ContentReportReason.other => l10n.reportReasonOther,
+      .spam => l10n.reportReasonSpam,
+      .offensive => l10n.reportReasonOffensive,
+      .offTopic => l10n.reportReasonOffTopic,
+      .personalInfo => l10n.reportReasonPersonalInfo,
+      .other => l10n.reportReasonOther,
     };
 
 /// A flag button that opens the report dialog for one review or question.
@@ -49,7 +49,7 @@ class ContentReportReasonPicker extends StatelessWidget {
         if (reason != null) onChanged(reason);
       },
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: .min,
         children: [
           for (final reason in ContentReportReason.values)
             RadioListTile<String>(
@@ -99,9 +99,9 @@ class _ContentReportDialogState extends State<ContentReportDialog> {
     final chosen = reason;
     return AlertDialog(
       title: Text(switch (ContentReportTarget.fromApi(widget.targetType)) {
-        ContentReportTarget.review => l10n.reportReviewTitle,
-        ContentReportTarget.question => l10n.reportQuestionTitle,
-        ContentReportTarget.chatMessage => l10n.reportChatMessageTitle,
+        .review => l10n.reportReviewTitle,
+        .question => l10n.reportQuestionTitle,
+        .chatMessage => l10n.reportChatMessageTitle,
       }),
       scrollable: true,
       content: SizedBox(
@@ -109,14 +109,14 @@ class _ContentReportDialogState extends State<ContentReportDialog> {
         child: Form(
           key: formKey,
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
             spacing: 8,
             children: [
               Text(l10n.reportIntro),
               ContentReportReasonPicker(
                 selected: chosen?.apiValue,
-                onChanged: (value) => setState(() => reason = ContentReportReason.fromApi(value)),
+                onChanged: (value) => setState(() => reason = .fromApi(value)),
               ),
               TextFormField(
                 key: AppWidgetKeys.reportNote,

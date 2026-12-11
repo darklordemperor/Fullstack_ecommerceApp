@@ -43,9 +43,9 @@ class ReviewModel {
     title: json['title'] as String? ?? '',
     body: json['body'] as String? ?? '',
     verifiedPurchase: json['verified_purchase'] as bool? ?? false,
-    createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
+    createdAt: .tryParse(json['created_at'] as String? ?? ''),
     photos: (json['photos'] as List<dynamic>? ?? const <dynamic>[])
-        .map((photo) => ReviewPhotoModel.fromJson(Map<String, dynamic>.from(photo as Map)))
+        .map((photo) => ReviewPhotoModel.fromJson(.from(photo as Map)))
         .where((photo) => photo.url.isNotEmpty)
         .toList(growable: false),
   );
@@ -68,11 +68,9 @@ class ReviewPageModel {
     final summary = Map<String, dynamic>.from(json['summary'] as Map? ?? const <String, Object?>{});
     return ReviewPageModel(
       items: (json['items'] as List<dynamic>? ?? const <dynamic>[])
-          .map((item) => ReviewModel.fromJson(Map<String, dynamic>.from(item as Map)))
+          .map((item) => ReviewModel.fromJson(.from(item as Map)))
           .toList(growable: false),
-      meta: PageMetaModel.fromJson(
-        Map<String, dynamic>.from(json['meta'] as Map? ?? const <String, Object?>{}),
-      ),
+      meta: .fromJson(.from(json['meta'] as Map? ?? const <String, Object?>{})),
       average: (summary['average'] as num? ?? 0).toDouble(),
       count: (summary['count'] as num? ?? 0).toInt(),
     );
@@ -284,8 +282,8 @@ class AppNotificationModel {
     data: (json['data'] as Map<String, dynamic>? ?? const <String, Object?>{}).map(
       (key, value) => MapEntry(key, value.toString()),
     ),
-    readAt: DateTime.tryParse(json['read_at'] as String? ?? ''),
-    createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
+    readAt: .tryParse(json['read_at'] as String? ?? ''),
+    createdAt: .tryParse(json['created_at'] as String? ?? ''),
   );
 }
 
@@ -298,11 +296,9 @@ class NotificationPageModel {
 
   factory NotificationPageModel.fromJson(Map<String, dynamic> json) => NotificationPageModel(
     items: (json['items'] as List<dynamic>? ?? const <dynamic>[])
-        .map((item) => AppNotificationModel.fromJson(Map<String, dynamic>.from(item as Map)))
+        .map((item) => AppNotificationModel.fromJson(.from(item as Map)))
         .toList(growable: false),
-    meta: PageMetaModel.fromJson(
-      Map<String, dynamic>.from(json['meta'] as Map? ?? const <String, Object?>{}),
-    ),
+    meta: .fromJson(.from(json['meta'] as Map? ?? const <String, Object?>{})),
     unreadCount: (json['unread_count'] as num? ?? 0).toInt(),
   );
 }
@@ -324,7 +320,7 @@ class SupportMessageModel {
     id: json['id'] as String? ?? '',
     authorRole: json['author_role'] as String? ?? '',
     body: json['body'] as String? ?? '',
-    createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
+    createdAt: .tryParse(json['created_at'] as String? ?? ''),
   );
 }
 
@@ -354,9 +350,9 @@ class SupportTicketModel {
     status: json['status'] as String? ?? '',
     priority: json['priority'] as String? ?? '',
     messages: (json['messages'] as List<dynamic>? ?? const <dynamic>[])
-        .map((message) => SupportMessageModel.fromJson(Map<String, dynamic>.from(message as Map)))
+        .map((message) => SupportMessageModel.fromJson(.from(message as Map)))
         .toList(growable: false),
-    updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? ''),
+    updatedAt: .tryParse(json['updated_at'] as String? ?? ''),
   );
 }
 
@@ -422,10 +418,10 @@ class RefundRequestModel {
     providerRefundId: json['provider_refund_id'] as String?,
     providerStatus: json['provider_status'] as String?,
     providerFailureReason: json['provider_failure_reason'] as String?,
-    providerRequestedAt: DateTime.tryParse(json['provider_requested_at'] as String? ?? ''),
-    nextReconcileAt: DateTime.tryParse(json['next_reconcile_at'] as String? ?? ''),
-    completedAt: DateTime.tryParse(json['completed_at'] as String? ?? ''),
-    createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
-    updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? ''),
+    providerRequestedAt: .tryParse(json['provider_requested_at'] as String? ?? ''),
+    nextReconcileAt: .tryParse(json['next_reconcile_at'] as String? ?? ''),
+    completedAt: .tryParse(json['completed_at'] as String? ?? ''),
+    createdAt: .tryParse(json['created_at'] as String? ?? ''),
+    updatedAt: .tryParse(json['updated_at'] as String? ?? ''),
   );
 }

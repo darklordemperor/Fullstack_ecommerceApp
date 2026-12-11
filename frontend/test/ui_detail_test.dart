@@ -123,8 +123,7 @@ void main() {
         productDetailProvider(soldOut.id).overrideWith((ref) async => soldOut),
         productQuestionRepositoryProvider.overrideWithValue(FakeProductQuestionRepository()),
         reviewsProvider(soldOut.id).overrideWith(
-          (ref) async =>
-              const ReviewPageModel(items: [], meta: PageMetaModel.empty, average: 0, count: 0),
+          (ref) async => const ReviewPageModel(items: [], meta: .empty, average: 0, count: 0),
         ),
         productSellerSummaryProvider(soldOut.sellerId).overrideWith(SellerSummaryStub.new),
       ],

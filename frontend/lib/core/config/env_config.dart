@@ -21,18 +21,18 @@ abstract final class EnvConfig {
   static const configuredShareBaseUrl = String.fromEnvironment('APP_SHARE_BASE_URL');
 
   static AppEnvironment get current => switch (_envName) {
-    'prod' || 'production' => AppEnvironment.prod,
-    'staging' || 'test' || 'uat' => AppEnvironment.staging,
-    _ => AppEnvironment.dev,
+    'prod' || 'production' => .prod,
+    'staging' || 'test' || 'uat' => .staging,
+    _ => .dev,
   };
 
-  static bool get isProd => current == AppEnvironment.prod;
+  static bool get isProd => current == .prod;
 
   /// Label shown on the corner banner for non-production builds so testers
   /// always know which backend they are hitting.
   static String? get bannerLabel => switch (current) {
-    AppEnvironment.prod => null,
-    AppEnvironment.staging => 'STAGING',
-    AppEnvironment.dev => 'DEV',
+    .prod => null,
+    .staging => 'STAGING',
+    .dev => 'DEV',
   };
 }

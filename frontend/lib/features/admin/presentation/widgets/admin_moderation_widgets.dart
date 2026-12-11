@@ -144,8 +144,8 @@ class _AdminRemovalDialogState extends State<AdminRemovalDialog> {
       content: SizedBox(
         width: 480,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: .min,
+          crossAxisAlignment: .stretch,
           children: [
             Text(widget.message),
             const SizedBox(height: AppSpace.sm),

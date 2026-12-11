@@ -93,14 +93,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           Center(
             child: AppGradientText(
               user.fullName,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
             ),
           ),
           Center(child: Text(user.email)),
           AppSpace.gapMd,
           Wrap(
             spacing: 8,
-            alignment: WrapAlignment.center,
+            alignment: .center,
             children: [for (final role in user.role) Chip(label: Text(roleLabel(context, role)))],
           ),
           if (!user.emailVerified) ...[
@@ -111,7 +111,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(AppSpace.md),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: .start,
                   children: [
                     Icon(
                       Icons.mark_email_unread_outlined,
@@ -120,7 +120,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     AppSpace.gapMd,
                     Expanded(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: .start,
                         children: [
                           Text(context.l10n.emailNotVerified),
                           Text(user.email, style: Theme.of(context).textTheme.bodySmall),
@@ -167,7 +167,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             AppSpace.gapSm,
             TextField(
               controller: age,
-              keyboardType: TextInputType.number,
+              keyboardType: .number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: InputDecoration(labelText: context.l10n.age),
             ),
@@ -265,12 +265,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Future<void> pickProfileImage() async {
     final context = this.context;
-    if (!await ensureImagePermission(context, ImageSource.gallery)) return;
-    final picked = await picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 78,
-      maxWidth: 800,
-    );
+    if (!await ensureImagePermission(context, .gallery)) return;
+    final picked = await picker.pickImage(source: .gallery, imageQuality: 78, maxWidth: 800);
     if (picked == null) return;
     final bytes = await picked.readAsBytes();
     if (!context.mounted) return;

@@ -34,7 +34,7 @@ class NativeFileShareGateway implements FileShareGateway {
     return SharePlus.instance.share(
       ShareParams(
         subject: subject,
-        files: [XFile.fromData(bytes, mimeType: mimeType, name: fileName)],
+        files: [.fromData(bytes, mimeType: mimeType, name: fileName)],
         fileNameOverrides: [fileName],
         sharePositionOrigin: origin,
       ),

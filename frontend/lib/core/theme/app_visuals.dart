@@ -48,7 +48,7 @@ class AppVisuals extends ThemeExtension<AppVisuals> {
   /// button in the brand gradient, which a plain red background colour
   /// cannot override. Disabled buttons keep the theme's look.
   ButtonStyle get dangerButtonStyle => ButtonStyle(
-    foregroundColor: WidgetStateProperty.resolveWith(
+    foregroundColor: .resolveWith(
       (states) => states.contains(WidgetState.disabled) ? null : onDanger,
     ),
     shadowColor: WidgetStatePropertyAll(dangerGradient.colors.last),

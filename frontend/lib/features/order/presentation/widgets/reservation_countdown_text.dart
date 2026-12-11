@@ -43,25 +43,25 @@ class _ReservationCountdownTextState extends State<ReservationCountdownText> {
 
   void _startTimer() {
     _timer?.cancel();
-    if (_remaining == Duration.zero) return;
-    _timer = Timer.periodic(reservationCountdownTick, (_) {
+    if (_remaining == .zero) return;
+    _timer = .periodic(reservationCountdownTick, (_) {
       if (!context.mounted) return;
       final remaining = _calculateRemaining();
       setState(() => _remaining = remaining);
-      if (remaining == Duration.zero) _timer?.cancel();
+      if (remaining == .zero) _timer?.cancel();
     });
   }
 
   Duration _calculateRemaining() {
     final remaining = widget.expiresAt.toLocal().difference(DateTimeX.nowLocal());
-    if (remaining.isNegative) return Duration.zero;
+    if (remaining.isNegative) return .zero;
     return remaining;
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final label = _remaining == Duration.zero
+    final label = _remaining == .zero
         ? l10n.reservationExpiredRefreshing
         : l10n.reservationTimeRemaining(_remaining.clock);
     return Semantics(liveRegion: true, label: label, child: Text(label));

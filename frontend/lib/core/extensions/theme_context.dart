@@ -7,6 +7,6 @@ extension ThemeVisualsContext on BuildContext {
   AppVisuals get visuals {
     final theme = Theme.of(this);
     if (theme.extension<AppVisuals>() case final visuals?) return visuals;
-    return theme.brightness == Brightness.dark ? AppVisuals.dark : AppVisuals.light;
+    return theme.brightness == .dark ? .dark : .light;
   }
 }

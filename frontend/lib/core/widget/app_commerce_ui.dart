@@ -37,7 +37,7 @@ class AppLineItemTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(AppSpace.md),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           ClipRRect(
             borderRadius: AppRadius.brSm,
@@ -46,19 +46,19 @@ class AppLineItemTile extends StatelessWidget {
           AppSpace.gapMd,
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: .start,
               children: [
                 Text(
                   name,
                   maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                  overflow: .ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: .w700),
                 ),
                 if (meta.isNotEmpty)
                   Text(
                     meta,
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    overflow: .ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(color: muted),
                   ),
                 AppSpace.gapXs,
@@ -67,15 +67,12 @@ class AppLineItemTile extends StatelessWidget {
                     Expanded(
                       child: Text(
                         price,
-                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: .w800),
                       ),
                     ),
                     Text(
                       l10n.lineQuantity(quantity),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: muted,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: theme.textTheme.bodyMedium?.copyWith(color: muted, fontWeight: .w700),
                     ),
                   ],
                 ),
@@ -119,7 +116,7 @@ class AppOrderStatusBadge extends StatelessWidget {
           label,
           style: theme.textTheme.labelMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w800,
+            fontWeight: .w800,
           ),
         ),
       ),
@@ -140,7 +137,7 @@ class AppCountBadge extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Stack(
-      clipBehavior: Clip.none,
+      clipBehavior: .none,
       children: [
         child,
         PositionedDirectional(
@@ -148,7 +145,7 @@ class AppCountBadge extends StatelessWidget {
           top: AppSpace.xs,
           child: IgnorePointer(
             child: AnimatedSwitcher(
-              duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 120),
+              duration: reduceMotion ? .zero : const Duration(milliseconds: 120),
               transitionBuilder: (child, animation) => ScaleTransition(
                 scale: CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
                 child: child,
@@ -162,7 +159,7 @@ class AppCountBadge extends StatelessWidget {
                       child: Text(
                         count > 99 ? '99+' : '$count',
                         style: Theme.of(context).textTheme.labelSmall
-                            ?.copyWith(color: colors.primary, fontWeight: FontWeight.w900),
+                            ?.copyWith(color: colors.primary, fontWeight: .w900),
                       ),
                     ),
             ),
@@ -187,17 +184,14 @@ class AppTotalRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return SizedBox(
-      width: double.infinity,
+      width: .infinity,
       child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
+        alignment: .spaceBetween,
+        crossAxisAlignment: .center,
         spacing: AppSpace.md,
         children: [
-          Text(label, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-          AppGradientText(
-            amount,
-            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
-          ),
+          Text(label, style: textTheme.titleMedium?.copyWith(fontWeight: .w800)),
+          AppGradientText(amount, style: textTheme.titleLarge?.copyWith(fontWeight: .w900)),
         ],
       ),
     );

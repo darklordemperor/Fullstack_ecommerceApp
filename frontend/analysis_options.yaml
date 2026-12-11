@@ -135,7 +135,6 @@ plugins:
       l10n_context_direct_access: false # 362
       avoid_type_casts: false # 476
       avoid_magic_literals: false # 497
-      prefer_dot_shorthands: false # 1142
 
 analyzer:
   exclude:

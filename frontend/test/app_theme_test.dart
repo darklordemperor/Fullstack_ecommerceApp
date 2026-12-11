@@ -21,7 +21,7 @@ void main() {
       ),
     );
 
-    updateTheme(() => themeMode = ThemeMode.dark);
+    updateTheme(() => themeMode = .dark);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 100));

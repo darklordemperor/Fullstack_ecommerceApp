@@ -30,7 +30,7 @@ PagedList<T> apiPagedList<T>(
 ) {
   final body = response.data as Map<String, dynamic>;
   final items = (body['data'] as List<dynamic>? ?? const <dynamic>[])
-      .map((item) => fromJson(Map<String, dynamic>.from(item as Map)))
+      .map((item) => fromJson(.from(item as Map)))
       .toList(growable: false);
   final meta = body['meta'];
   if (meta is! Map) return PagedList(items, total: items.length);
@@ -170,7 +170,7 @@ class ObservabilityInterceptor extends Interceptor {
     unawaited(
       Crash.error(
         StateError('API request failed: ${options.method} $route ($statusCode)'),
-        error?.stackTrace ?? StackTrace.current,
+        error?.stackTrace ?? .current,
         reason: 'api_request_failed',
         information: information,
       ),
@@ -329,10 +329,7 @@ class BaseUrlFailoverInterceptor extends Interceptor {
   }
 
   bool _isConnectivityError(DioException error) => switch (error.type) {
-    DioExceptionType.connectionTimeout ||
-    DioExceptionType.sendTimeout ||
-    DioExceptionType.receiveTimeout ||
-    DioExceptionType.connectionError => true,
+    .connectionTimeout || .sendTimeout || .receiveTimeout || .connectionError => true,
     _ => false,
   };
 }

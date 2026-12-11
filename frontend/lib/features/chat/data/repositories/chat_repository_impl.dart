@@ -15,7 +15,7 @@ class ChatRepositoryImpl implements ChatRepository {
   @override
   Future<PagedList<ConversationModel>> conversations(ChatSide side, {int page = 1}) async {
     final response = await _dio.get<Object?>(
-      side == ChatSide.seller ? '/seller/conversations' : '/conversations',
+      side == .seller ? '/seller/conversations' : '/conversations',
       queryParameters: listPageQuery(page),
     );
     return apiPagedList(response, ConversationModel.fromJson);
@@ -33,10 +33,8 @@ class ChatRepositoryImpl implements ChatRepository {
     );
     final data = apiPayload<Map<String, dynamic>>(response);
     return StartedChat(
-      conversation: ConversationModel.fromJson(
-        Map<String, dynamic>.from(data['conversation'] as Map),
-      ),
-      message: ChatMessageModel.fromJson(Map<String, dynamic>.from(data['message'] as Map)),
+      conversation: .fromJson(.from(data['conversation'] as Map)),
+      message: .fromJson(.from(data['message'] as Map)),
     );
   }
 
@@ -46,7 +44,7 @@ class ChatRepositoryImpl implements ChatRepository {
       '/conversations/$conversationId/messages',
       queryParameters: {'before': ?beforeId},
     );
-    return ChatMessagePage.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -55,13 +53,13 @@ class ChatRepositoryImpl implements ChatRepository {
       '/conversations/$conversationId/messages',
       data: {'body': body},
     );
-    return ChatMessageModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<int> unread(ChatSide side) async {
     final response = await _dio.get<Object?>(
-      side == ChatSide.seller ? '/seller/conversations/unread' : '/conversations/unread',
+      side == .seller ? '/seller/conversations/unread' : '/conversations/unread',
     );
     return (apiPayload<Map<String, dynamic>>(response)['unread'] as num).toInt();
   }
@@ -69,13 +67,13 @@ class ChatRepositoryImpl implements ChatRepository {
   @override
   Future<ConversationModel> block(String conversationId) async {
     final response = await _dio.put<Object?>('/conversations/$conversationId/block');
-    return ConversationModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<ConversationModel> unblock(String conversationId) async {
     final response = await _dio.delete<Object?>('/conversations/$conversationId/block');
-    return ConversationModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -83,7 +81,7 @@ class ChatRepositoryImpl implements ChatRepository {
     final response = await _dio.get<ResponseBody>(
       '/conversations/$conversationId/events',
       options: Options(
-        responseType: ResponseType.stream,
+        responseType: .stream,
         headers: {'Accept': 'text/event-stream'},
         // The server sends a comment every 20 s; longer silence means the
         // connection died, so the read fails and the caller reconnects.

@@ -25,16 +25,9 @@ const _fulfilmentRank = {
 /// delivered, a cancelled order stopping after placed, and a refund appended
 /// to the stages the order had reached.
 List<OrderTimelineStep> orderTimeline(OrderModel order) {
-  final placed = OrderTimelineStep(
-    stage: OrderTimelineStage.placed,
-    reached: true,
-    at: order.createdAt,
-  );
+  final placed = OrderTimelineStep(stage: .placed, reached: true, at: order.createdAt);
   if (order.status == 'cancelled') {
-    return [
-      placed,
-      OrderTimelineStep(stage: OrderTimelineStage.cancelled, reached: true, at: order.cancelledAt),
-    ];
+    return [placed, OrderTimelineStep(stage: .cancelled, reached: true, at: order.cancelledAt)];
   }
   final rank = _fulfilmentRank[order.status] ?? 0;
   final refunded = order.status == 'refunded';
@@ -42,23 +35,15 @@ List<OrderTimelineStep> orderTimeline(OrderModel order) {
       at != null || (refunded ? false : rank >= stageRank);
   final steps = [
     placed,
+    OrderTimelineStep(stage: .paid, reached: order.paidAt != null || rank >= 1, at: order.paidAt),
     OrderTimelineStep(
-      stage: OrderTimelineStage.paid,
-      reached: order.paidAt != null || rank >= 1,
-      at: order.paidAt,
-    ),
-    OrderTimelineStep(
-      stage: OrderTimelineStage.processing,
+      stage: .processing,
       reached: reachedBy(order.processingAt, 2),
       at: order.processingAt,
     ),
+    OrderTimelineStep(stage: .shipped, reached: reachedBy(order.shippedAt, 3), at: order.shippedAt),
     OrderTimelineStep(
-      stage: OrderTimelineStage.shipped,
-      reached: reachedBy(order.shippedAt, 3),
-      at: order.shippedAt,
-    ),
-    OrderTimelineStep(
-      stage: OrderTimelineStage.delivered,
+      stage: .delivered,
       reached: reachedBy(order.deliveredAt, 4),
       at: order.deliveredAt,
     ),
@@ -66,6 +51,6 @@ List<OrderTimelineStep> orderTimeline(OrderModel order) {
   if (!refunded) return steps;
   return [
     ...steps.where((step) => step.reached),
-    OrderTimelineStep(stage: OrderTimelineStage.refunded, reached: true, at: order.refundedAt),
+    OrderTimelineStep(stage: .refunded, reached: true, at: order.refundedAt),
   ];
 }

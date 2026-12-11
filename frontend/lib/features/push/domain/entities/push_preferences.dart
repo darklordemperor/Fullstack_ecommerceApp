@@ -52,20 +52,20 @@ class PushPreferences {
   final bool wishlistDeals;
 
   bool allows(PushCategory category) => switch (category) {
-    PushCategory.orders => orders,
-    PushCategory.stockAlerts => stockAlerts,
-    PushCategory.questions => questions,
-    PushCategory.shops => shops,
-    PushCategory.wishlistDeals => wishlistDeals,
+    .orders => orders,
+    .stockAlerts => stockAlerts,
+    .questions => questions,
+    .shops => shops,
+    .wishlistDeals => wishlistDeals,
   };
 
   /// These preferences with [category] turned on or off.
   PushPreferences withCategory(PushCategory category, {required bool enabled}) => PushPreferences(
-    orders: category == PushCategory.orders ? enabled : orders,
-    stockAlerts: category == PushCategory.stockAlerts ? enabled : stockAlerts,
-    questions: category == PushCategory.questions ? enabled : questions,
-    shops: category == PushCategory.shops ? enabled : shops,
-    wishlistDeals: category == PushCategory.wishlistDeals ? enabled : wishlistDeals,
+    orders: category == .orders ? enabled : orders,
+    stockAlerts: category == .stockAlerts ? enabled : stockAlerts,
+    questions: category == .questions ? enabled : questions,
+    shops: category == .shops ? enabled : shops,
+    wishlistDeals: category == .wishlistDeals ? enabled : wishlistDeals,
   );
 
   Map<String, Object> toJson() => {

@@ -25,7 +25,7 @@ class AdminSupportTab extends ConsumerWidget {
       keyPrefix: 'admin-ticket-filter',
       labels: [
         for (final option in AdminTicketFilter.values)
-          option == AdminTicketFilter.all
+          option == .all
               ? l10n.adminFilterAll
               : AdminModerationLabels.ticketStatus(l10n, option.apiValue),
       ],
@@ -146,12 +146,9 @@ class _AdminTicketCardState extends State<AdminTicketCard> {
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.md),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: .stretch,
           children: [
-            Text(
-              widget.subject,
-              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-            ),
+            Text(widget.subject, style: theme.textTheme.titleSmall?.copyWith(fontWeight: .w800)),
             Text(
               [
                 widget.category,
@@ -170,7 +167,7 @@ class _AdminTicketCardState extends State<AdminTicketCard> {
                       TextSpan(
                         text:
                             '${role == 'admin' ? l10n.supportAuthorSupport : l10n.supportAuthorCustomer}: ',
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        style: const TextStyle(fontWeight: .w800),
                       ),
                       TextSpan(text: body),
                     ],
@@ -199,7 +196,7 @@ class _AdminTicketCardState extends State<AdminTicketCard> {
             Wrap(
               spacing: AppSpace.sm,
               runSpacing: AppSpace.sm,
-              crossAxisAlignment: WrapCrossAlignment.center,
+              crossAxisAlignment: .center,
               children: [
                 DropdownButton<String>(
                   key: AppWidgetKeys.adminTicketStatus(widget.ticketId),

@@ -202,14 +202,10 @@ class SellerDashboardScreen extends ConsumerWidget {
                                   height: 60,
                                 ),
                               ),
-                              title: Text(
-                                items[i].name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                              title: Text(items[i].name, maxLines: 1, overflow: .ellipsis),
                               subtitle: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: .start,
+                                mainAxisSize: .min,
                                 children: [
                                   Text(
                                     '${items[i].price.asCurrency(moneyLocale(ref))} - ${context.l10n.stock} ${items[i].stock}',
@@ -276,20 +272,20 @@ class SellerDashboardScreen extends ConsumerWidget {
                         child: Padding(
                           padding: const EdgeInsets.all(AppSpace.sm),
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            crossAxisAlignment: .stretch,
                             children: [
                               Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment: .start,
                                 children: [
                                   Wrap(
                                     spacing: AppSpace.sm,
                                     runSpacing: AppSpace.xs,
-                                    crossAxisAlignment: WrapCrossAlignment.center,
+                                    crossAxisAlignment: .center,
                                     children: [
                                       Text(
                                         '#${order.shortId}',
                                         style: Theme.of(context).textTheme.titleSmall
-                                            ?.copyWith(fontWeight: FontWeight.w900),
+                                            ?.copyWith(fontWeight: .w900),
                                       ),
                                       AppOrderStatusBadge(status: order.status),
                                     ],
@@ -390,12 +386,12 @@ class SellerCouponsTab extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: .start,
                         children: [
                           Text(
                             context.l10n.shopVouchers,
                             style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w900),
+                                ?.copyWith(fontWeight: .w900),
                           ),
                           const SizedBox(height: 4),
                           Text(context.l10n.createSellerFundedOffersAndControl),
@@ -426,15 +422,12 @@ class SellerCouponsTab extends ConsumerWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(12),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      crossAxisAlignment: .stretch,
                       children: [
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: const CircleAvatar(child: Icon(Icons.local_offer_outlined)),
-                          title: Text(
-                            coupon.code,
-                            style: const TextStyle(fontWeight: FontWeight.w900),
-                          ),
+                          title: Text(coupon.code, style: const TextStyle(fontWeight: .w900)),
                           subtitle: Text(coupon.description),
                           trailing: Chip(label: Text(coupon.status.toUpperCase())),
                         ),
@@ -524,11 +517,11 @@ Future<SellerCouponDraft?> _showCouponDialog(BuildContext context, WidgetRef ref
         title: Text(context.l10n.createShopVoucher),
         content: SingleChildScrollView(
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: .min,
             children: [
               TextField(
                 controller: code,
-                textCapitalization: TextCapitalization.characters,
+                textCapitalization: .characters,
                 decoration: InputDecoration(labelText: context.l10n.couponCode, hintText: 'SHOP10'),
               ),
               AppSpace.gapSm,
@@ -577,7 +570,7 @@ Future<SellerCouponDraft?> _showCouponDialog(BuildContext context, WidgetRef ref
               AppSpace.gapSm,
               TextField(
                 controller: discountValue,
-                keyboardType: TextInputType.number,
+                keyboardType: .number,
                 decoration: InputDecoration(
                   labelText: discountType == 'percent'
                       ? context.l10n.discountPercent
@@ -587,13 +580,13 @@ Future<SellerCouponDraft?> _showCouponDialog(BuildContext context, WidgetRef ref
               AppSpace.gapSm,
               TextField(
                 controller: minSpend,
-                keyboardType: TextInputType.number,
+                keyboardType: .number,
                 decoration: InputDecoration(labelText: context.l10n.minimumSpendThb),
               ),
               AppSpace.gapSm,
               TextField(
                 controller: maxUses,
-                keyboardType: TextInputType.number,
+                keyboardType: .number,
                 decoration: InputDecoration(labelText: context.l10n.usageLimit),
               ),
             ],
@@ -700,7 +693,7 @@ class SellerAnalyticsTab extends ConsumerWidget {
             const SizedBox(height: 20),
             Text(
               l10n.topProducts,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
             ),
             const SizedBox(height: 8),
             if (value.topProducts.isEmpty)
@@ -716,7 +709,7 @@ class SellerAnalyticsTab extends ConsumerWidget {
                   children: [
                     for (final product in value.topProducts)
                       ListTile(
-                        title: Text(product.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        title: Text(product.name, maxLines: 1, overflow: .ellipsis),
                         subtitle: Text(l10n.unitsSoldCount(product.unitsSold)),
                         trailing: Text(money.format(product.salesSatang / 100)),
                       ),
@@ -726,7 +719,7 @@ class SellerAnalyticsTab extends ConsumerWidget {
             const SizedBox(height: 20),
             Text(
               l10n.dailyPerformance,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
             ),
             const SizedBox(height: 8),
             Card(
@@ -771,16 +764,15 @@ class SellerAnalyticsMetric extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: .start,
             children: [
               Icon(icon, color: Theme.of(context).colorScheme.primary),
               const SizedBox(height: 12),
               Text(
                 value,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w900),
+                overflow: .ellipsis,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
               ),
               const SizedBox(height: 4),
               Text(label),
@@ -845,7 +837,7 @@ class SellerFulfillmentAction extends ConsumerWidget {
       builder: (dialogContext) => AlertDialog(
         title: Text(context.l10n.shippingDetails),
         content: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: .min,
           children: [
             TextField(
               controller: carrier,
@@ -896,12 +888,12 @@ class SellerTabLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: .min,
+      mainAxisAlignment: .center,
       children: [
         Icon(icon, size: 18),
         AppSpace.gapSm,
-        Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+        Flexible(child: Text(label, overflow: .ellipsis)),
       ],
     );
   }
@@ -939,7 +931,7 @@ class SellerAddProductButton extends StatelessWidget {
       listenable: tabs,
       builder: (context, _) => AnimatedScale(
         scale: tabs.index == 0 ? 1 : 0,
-        duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 120),
+        duration: reduceMotion ? .zero : const Duration(milliseconds: 120),
         child: FloatingActionButton.extended(
           heroTag: 'seller-add-product',
           tooltip: context.l10n.product,
@@ -979,7 +971,7 @@ class SellerRestockWaitingLabel extends ConsumerWidget {
             Flexible(
               child: Text(
                 l10n.restockWaitingCount(count),
-                style: TextStyle(color: colors.primary, fontWeight: FontWeight.w700),
+                style: TextStyle(color: colors.primary, fontWeight: .w700),
               ),
             ),
           ],
@@ -1032,7 +1024,7 @@ class SellerQuestionsTab extends ConsumerWidget {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(14, 10, 8, 0),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: .start,
                     children: [
                       if (question.productName case final name?)
                         Text(

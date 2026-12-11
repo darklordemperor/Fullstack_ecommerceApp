@@ -201,7 +201,7 @@ class _FakeCartRepository implements CartRepository {
   final List<String> confirmedPaymentReferences = [];
   String? sellerCouponCode;
   String? platformCouponCode;
-  CartModel cart = CartModel.fromJson({
+  CartModel cart = .fromJson({
     'id': 'cart1',
     'items': [
       {

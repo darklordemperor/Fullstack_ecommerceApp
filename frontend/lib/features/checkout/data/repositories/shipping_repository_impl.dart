@@ -23,6 +23,6 @@ class ShippingRepositoryImpl implements ShippingRepository {
         ],
       },
     );
-    return ShippingQuote.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 }

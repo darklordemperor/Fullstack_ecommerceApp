@@ -93,7 +93,7 @@ class InventoryMovementCard extends StatelessWidget {
           child: Text(
             deltaText,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w900,
+              fontWeight: .w900,
               color: delta > 0
                   ? Colors.green
                   : delta < 0

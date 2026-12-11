@@ -156,7 +156,7 @@ class PushLifecycle extends _$PushLifecycle {
         final initial = await gateway.initialMessage();
         if (!ref.mounted) return;
         if (initial != null) {
-          _emitTarget(PushTarget.fromData(initial.data));
+          _emitTarget(.fromData(initial.data));
         }
       }
     } on Exception catch (error) {
@@ -177,7 +177,7 @@ class PushLifecycle extends _$PushLifecycle {
       );
     });
     _openedSub ??= gateway.openedMessages.listen((message) {
-      _emitTarget(PushTarget.fromData(message.data));
+      _emitTarget(.fromData(message.data));
     });
   }
 

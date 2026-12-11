@@ -13,18 +13,18 @@ class SupportScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tickets = ref.watch(supportTicketsProvider);
     final submitting = ref.watch(
-      growthMutationProvider.select((state) => state.isRunning(GrowthOperation.support)),
+      growthMutationProvider.select((state) => state.isRunning(.support)),
     );
-    ref.listen(
-      growthMutationProvider.select((state) => state.errorSerialFor(GrowthOperation.support)),
-      (previous, next) {
-        if (next <= (previous ?? 0)) return;
-        final error = ref.read(growthMutationProvider).errorFor(GrowthOperation.support);
-        ref
-            .read(appMessengerProvider)
-            .show(context, friendlyError(error ?? StateError('Action failed')));
-      },
-    );
+    ref.listen(growthMutationProvider.select((state) => state.errorSerialFor(.support)), (
+      previous,
+      next,
+    ) {
+      if (next <= (previous ?? 0)) return;
+      final error = ref.read(growthMutationProvider).errorFor(.support);
+      ref
+          .read(appMessengerProvider)
+          .show(context, friendlyError(error ?? StateError('Action failed')));
+    });
     return Scaffold(
       appBar: AppBar(leading: const AppBackButton(), title: Text(context.l10n.customerSupport)),
       floatingActionButton: FloatingActionButton.extended(
@@ -145,7 +145,7 @@ class SupportTicketCard extends StatelessWidget {
           backgroundColor: colors.primary.withValues(alpha: .12),
           child: Icon(Icons.support_agent_rounded, color: colors.primary),
         ),
-        title: Text(subject, style: const TextStyle(fontWeight: FontWeight.w900)),
+        title: Text(subject, style: const TextStyle(fontWeight: .w900)),
         subtitle: Text('$category • $status'),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
@@ -231,7 +231,7 @@ class _CreateTicketDialogState extends State<CreateTicketDialog> {
           key: formKey,
           child: SingleChildScrollView(
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisSize: .min,
               spacing: 12,
               children: [
                 TextFormField(

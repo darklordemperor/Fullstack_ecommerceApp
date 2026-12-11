@@ -50,7 +50,7 @@ class PushPreferencesCard extends ConsumerWidget {
     return AppInfoPanel(
       key: AppWidgetKeys.pushPreferencesCard,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: .stretch,
         children: [
           Text(l10n.pushSettingsTitle, style: theme.textTheme.titleMedium),
           AppSpace.gapXs,
@@ -58,16 +58,14 @@ class PushPreferencesCard extends ConsumerWidget {
           AppSpace.gapSm,
           switch (prefsAsync) {
             AsyncData(:final value) => Material(
-              type: MaterialType.transparency,
+              type: .transparency,
               child: Column(
                 children: [
                   SwitchListTile(
                     key: AppWidgetKeys.pushPrefOrdersSwitch,
                     contentPadding: EdgeInsets.zero,
                     value: value.orders,
-                    onChanged: saving
-                        ? null
-                        : (enabled) => toggle(PushCategory.orders, enabled: enabled),
+                    onChanged: saving ? null : (enabled) => toggle(.orders, enabled: enabled),
                     title: Text(l10n.pushCategoryOrdersTitle),
                     subtitle: Text(l10n.pushCategoryOrdersBody),
                   ),
@@ -75,9 +73,7 @@ class PushPreferencesCard extends ConsumerWidget {
                     key: AppWidgetKeys.pushPrefStockAlertsSwitch,
                     contentPadding: EdgeInsets.zero,
                     value: value.stockAlerts,
-                    onChanged: saving
-                        ? null
-                        : (enabled) => toggle(PushCategory.stockAlerts, enabled: enabled),
+                    onChanged: saving ? null : (enabled) => toggle(.stockAlerts, enabled: enabled),
                     title: Text(l10n.pushCategoryStockAlertsTitle),
                     subtitle: Text(l10n.pushCategoryStockAlertsBody),
                   ),
@@ -85,9 +81,7 @@ class PushPreferencesCard extends ConsumerWidget {
                     key: AppWidgetKeys.pushPrefQuestionsSwitch,
                     contentPadding: EdgeInsets.zero,
                     value: value.questions,
-                    onChanged: saving
-                        ? null
-                        : (enabled) => toggle(PushCategory.questions, enabled: enabled),
+                    onChanged: saving ? null : (enabled) => toggle(.questions, enabled: enabled),
                     title: Text(l10n.pushCategoryQuestionsTitle),
                     subtitle: Text(l10n.pushCategoryQuestionsBody),
                   ),
@@ -95,9 +89,7 @@ class PushPreferencesCard extends ConsumerWidget {
                     key: AppWidgetKeys.pushPrefShopsSwitch,
                     contentPadding: EdgeInsets.zero,
                     value: value.shops,
-                    onChanged: saving
-                        ? null
-                        : (enabled) => toggle(PushCategory.shops, enabled: enabled),
+                    onChanged: saving ? null : (enabled) => toggle(.shops, enabled: enabled),
                     title: Text(l10n.pushCategoryShopsTitle),
                     subtitle: Text(l10n.pushCategoryShopsBody),
                   ),
@@ -107,7 +99,7 @@ class PushPreferencesCard extends ConsumerWidget {
                     value: value.wishlistDeals,
                     onChanged: saving
                         ? null
-                        : (enabled) => toggle(PushCategory.wishlistDeals, enabled: enabled),
+                        : (enabled) => toggle(.wishlistDeals, enabled: enabled),
                     title: Text(l10n.pushCategoryWishlistDealsTitle),
                     subtitle: Text(l10n.pushCategoryWishlistDealsBody),
                   ),
@@ -115,7 +107,7 @@ class PushPreferencesCard extends ConsumerWidget {
               ),
             ),
             AsyncError() => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: .start,
               children: [
                 Text(l10n.pushSettingsLoadFailed, style: TextStyle(color: theme.colorScheme.error)),
                 AppSpace.gapSm,

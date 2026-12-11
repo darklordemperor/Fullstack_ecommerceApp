@@ -50,9 +50,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
   Future<List<ProductModel>> _productList(String path) async {
     final response = await _dio.get<Object?>(path);
     final data = apiPayload<List<dynamic>?>(response) ?? const <dynamic>[];
-    return data
-        .map((item) => ProductModel.fromJson(Map<String, dynamic>.from(item as Map)))
-        .toList(growable: false);
+    return data.map((item) => ProductModel.fromJson(.from(item as Map))).toList(growable: false);
   }
 
   @override
@@ -61,13 +59,13 @@ class GrowthRepositoryImpl implements GrowthRepository {
       '/products/$productId/reviews',
       queryParameters: {'page': page, 'limit': 20},
     );
-    return ReviewPageModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<ReviewEligibilityModel> reviewEligibility(String productId) async {
     final response = await _dio.get<Object?>('/products/$productId/review-eligibility');
-    return ReviewEligibilityModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -88,7 +86,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
       '/promotions/quote',
       data: {'code': code, 'lines': lines.map((line) => line.toJson()).toList(growable: false)},
     );
-    return CouponQuoteModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -103,13 +101,13 @@ class GrowthRepositoryImpl implements GrowthRepository {
         'lines': lines.map((line) => line.toJson()).toList(growable: false),
       },
     );
-    return CouponStackQuoteModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<NotificationPageModel> notifications() async {
     final response = await _dio.get<Object?>('/notifications');
-    return NotificationPageModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override

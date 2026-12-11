@@ -90,8 +90,8 @@ class _ProductReviewDialogState extends ConsumerState<ProductReviewDialog> {
           key: formKey,
           child: SingleChildScrollView(
             child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: .min,
+              crossAxisAlignment: .stretch,
               children: [
                 DropdownButtonFormField<int>(
                   initialValue: rating,
@@ -172,7 +172,7 @@ class ReviewPhotoPickerRow extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: .start,
       children: [
         Text(
           l10n.reviewPhotosHint(maxReviewPhotos),
@@ -182,12 +182,12 @@ class ReviewPhotoPickerRow extends StatelessWidget {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
+          crossAxisAlignment: .center,
           children: [
             for (var index = 0; index < thumbnails.length; index++)
               Stack(
                 key: AppWidgetKeys.reviewDraftPhoto(index),
-                clipBehavior: Clip.none,
+                clipBehavior: .none,
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(10),
@@ -203,7 +203,7 @@ class ReviewPhotoPickerRow extends StatelessWidget {
                     end: -10,
                     child: IconButton.filledTonal(
                       key: AppWidgetKeys.reviewRemovePhoto(index),
-                      visualDensity: VisualDensity.compact,
+                      visualDensity: .compact,
                       iconSize: 16,
                       tooltip: l10n.reviewRemovePhoto,
                       onPressed: uploading ? null : () => onRemove(index),
@@ -214,7 +214,7 @@ class ReviewPhotoPickerRow extends StatelessWidget {
               ),
             if (uploading)
               Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: .min,
                 children: [
                   const SizedBox.square(
                     dimension: 18,
@@ -259,7 +259,7 @@ class ReviewPhotoStrip extends StatelessWidget {
             excludeSemantics: true,
             child: InkWell(
               key: AppWidgetKeys.reviewPhotoThumbnail(index),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: .circular(10),
               onTap: () => ReviewPhotoViewer.open(context, photoUrls, index),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(10),
@@ -338,7 +338,7 @@ class _ReviewPhotoViewerState extends State<ReviewPhotoViewer> {
                     padding: const EdgeInsetsDirectional.only(end: 16),
                     child: Text(
                       '${index + 1} / $count',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                      style: const TextStyle(color: Colors.white, fontWeight: .w800),
                     ),
                   ),
               ],

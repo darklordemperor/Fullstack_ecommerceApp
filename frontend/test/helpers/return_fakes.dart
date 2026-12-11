@@ -4,10 +4,10 @@ import 'package:ecommerce_frontend/features/returns/domain/repositories/return_r
 
 ReturnRequestModel returnRequest(
   String id, {
-  ReturnStatus status = ReturnStatus.requested,
-  ReturnKind kind = ReturnKind.refund,
+  ReturnStatus status = .requested,
+  ReturnKind kind = .refund,
   String? restockedAt,
-}) => ReturnRequestModel.fromJson({
+}) => .fromJson({
   'id': id,
   'order_id': 'order-0000$id',
   'shop_name': 'Lamp Shop',

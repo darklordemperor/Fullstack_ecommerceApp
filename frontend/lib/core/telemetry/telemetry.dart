@@ -38,7 +38,7 @@ abstract final class Crash {
       unawaited(
         error(
           details.exception,
-          details.stack ?? StackTrace.current,
+          details.stack ?? .current,
           fatal: true,
           reason: 'flutter_framework',
         ),

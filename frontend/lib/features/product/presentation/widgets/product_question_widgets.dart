@@ -30,19 +30,18 @@ class ProductQuestionsSection extends ConsumerWidget {
       key: AppWidgetKeys.productQuestionsSection,
       padding: const EdgeInsets.all(18),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           // Wraps so the button drops under the title on narrow screens and
           // at large text sizes.
           Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: .spaceBetween,
+            crossAxisAlignment: .center,
             spacing: 8,
             children: [
               Text(
                 l10n.productQuestionsTitle,
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w900),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w900),
               ),
               TextButton.icon(
                 key: AppWidgetKeys.productAskQuestionButton,
@@ -58,7 +57,7 @@ class ProductQuestionsSection extends ConsumerWidget {
               child: Text(l10n.noProductQuestionsYet),
             ),
             AsyncData(:final value) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: .stretch,
               children: [
                 for (final question in value.items)
                   ProductQuestionTile(
@@ -121,15 +120,15 @@ class ProductQuestionTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: .start,
             children: [
               Icon(Icons.help_outline_rounded, size: 20, color: colors.primary),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(question, style: const TextStyle(fontWeight: FontWeight.w800)),
+                child: Text(question, style: const TextStyle(fontWeight: .w800)),
               ),
               ?trailing,
             ],
@@ -146,18 +145,18 @@ class ProductQuestionTile extends StatelessWidget {
             padding: const EdgeInsets.only(left: 28, top: 6),
             child: switch (answer) {
               final text? => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: .start,
                 children: [
                   Text(
                     l10n.sellerAnswerLabel,
-                    style: TextStyle(fontWeight: FontWeight.w800, color: colors.primary),
+                    style: TextStyle(fontWeight: .w800, color: colors.primary),
                   ),
                   Text(text),
                 ],
               ),
               null => Text(
                 l10n.questionAwaitingAnswer,
-                style: TextStyle(fontStyle: FontStyle.italic, color: colors.onSurfaceVariant),
+                style: TextStyle(fontStyle: .italic, color: colors.onSurfaceVariant),
               ),
             },
           ),

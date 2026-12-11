@@ -25,7 +25,7 @@ class ProductQuestionRepositoryImpl implements ProductQuestionRepository {
       '/products/$productId/questions',
       data: {'question': question},
     );
-    return ProductQuestionModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -43,6 +43,6 @@ class ProductQuestionRepositoryImpl implements ProductQuestionRepository {
       '/seller/questions/$questionId/answer',
       data: {'answer': answer},
     );
-    return ProductQuestionModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 }

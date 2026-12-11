@@ -39,7 +39,7 @@ void main() {
 class _CartRepository implements CartRepository {
   @override
   Future<CartModel> get() async {
-    return CartModel.fromJson({
+    return .fromJson({
       'id': 'cart1',
       'items': [
         {

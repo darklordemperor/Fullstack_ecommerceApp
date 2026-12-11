@@ -31,7 +31,7 @@ void main() {
   Future<AuthState> settle(ProviderContainer container) async {
     for (var i = 0; i < 50; i++) {
       if (container.read(authProvider) is! AuthInitial) break;
-      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(.zero);
     }
     return container.read(authProvider);
   }
@@ -89,7 +89,7 @@ void main() {
       await container.read(authProvider.notifier).register({
         'email': 'photo@example.com',
         'password': 'abc12345',
-      }, profilePhoto: Uint8List.fromList([1, 2, 3]));
+      }, profilePhoto: .fromList([1, 2, 3]));
 
       expect(uploads.profileUploads, [
         [1, 2, 3],
@@ -109,7 +109,7 @@ void main() {
       await container.read(authProvider.notifier).register({
         'email': 'photo@example.com',
         'password': 'abc12345',
-      }, profilePhoto: Uint8List.fromList([1]));
+      }, profilePhoto: .fromList([1]));
 
       final state = container.read(authProvider);
       expect(state, isA<Authenticated>());
@@ -207,7 +207,7 @@ void main() {
       expect(await settle(container), isA<Authenticated>());
 
       notifier.handleUnauthorized();
-      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(.zero);
 
       final state = container.read(authProvider);
       expect(state, isA<Unauthenticated>());
@@ -378,7 +378,7 @@ class _RegisterThenLoginAuthRepository extends _FakeAuthRepository {
 
 class _RegisterWithPhotoRepository extends _RegisterThenLoginAuthRepository {
   @override
-  Future<UserModel> me() async => UserModel.fromJson({
+  Future<UserModel> me() async => .fromJson({
     'id': 'u1',
     'email': loginEmail,
     'role': ['customer'],

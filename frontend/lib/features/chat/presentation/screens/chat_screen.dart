@@ -9,7 +9,6 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
-import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/content_report_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/content_report_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,11 +56,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   /// Reports the other side's message to the admins.
   Future<void> _report(String messageId) async {
     final context = this.context;
-    final draft = await ContentReportDialog.show(context, ContentReportTarget.chatMessage);
+    final draft = await ContentReportDialog.show(context, .chatMessage);
     if (draft == null || !context.mounted) return;
-    await ref
-        .read(contentReportMutationProvider.notifier)
-        .report(ContentReportTarget.chatMessage, messageId, draft);
+    await ref.read(contentReportMutationProvider.notifier).report(.chatMessage, messageId, draft);
   }
 
   /// Confirms, then blocks the chat for both sides.
@@ -162,7 +159,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     return Center(
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpace.lg),
-                        child: Text(l10n.chatThreadEmpty, textAlign: TextAlign.center),
+                        child: Text(l10n.chatThreadEmpty, textAlign: .center),
                       ),
                     );
                   }
@@ -218,7 +215,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     AppSpace.md,
                   ),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                    crossAxisAlignment: .end,
                     children: [
                       Expanded(
                         child: TextField(
@@ -227,7 +224,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           minLines: 1,
                           maxLines: 5,
                           maxLength: 1000,
-                          textCapitalization: TextCapitalization.sentences,
+                          textCapitalization: .sentences,
                           decoration: InputDecoration(
                             labelText: l10n.chatMessageLabel,
                             hintText: l10n.chatMessageHint,
@@ -303,7 +300,7 @@ class ChatBubble extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
         child: Column(
-          crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          crossAxisAlignment: mine ? .end : .start,
           children: [
             if (productId != null)
               ActionChip(
@@ -315,7 +312,7 @@ class ChatBubble extends StatelessWidget {
               Text(
                 l10n.chatMessageRemoved,
                 style: text.bodyMedium?.copyWith(
-                  fontStyle: FontStyle.italic,
+                  fontStyle: .italic,
                   color: colors.onSurfaceVariant,
                 ),
               )
@@ -374,7 +371,7 @@ class ChatBlockedBanner extends StatelessWidget {
       top: false,
       child: Container(
         key: AppWidgetKeys.chatBlockedBanner,
-        width: double.infinity,
+        width: .infinity,
         margin: const EdgeInsets.all(AppSpace.md),
         padding: const EdgeInsets.all(AppSpace.md),
         decoration: BoxDecoration(
@@ -382,8 +379,8 @@ class ChatBlockedBanner extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
         child: Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
+          alignment: .spaceBetween,
+          crossAxisAlignment: .center,
           spacing: AppSpace.sm,
           runSpacing: AppSpace.sm,
           children: [

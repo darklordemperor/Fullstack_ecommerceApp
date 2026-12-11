@@ -18,7 +18,7 @@ abstract final class AppTheme {
   /// disabled look and as the colour contrast is checked against.
   static ButtonStyle gradientButton(ButtonStyle base, LinearGradient gradient, Color shadowColor) {
     return base.copyWith(
-      elevation: WidgetStateProperty.resolveWith(
+      elevation: .resolveWith(
         (states) => switch (states) {
           _ when states.contains(WidgetState.disabled) => 0,
           _ when states.contains(WidgetState.pressed) => 1,
@@ -49,24 +49,15 @@ abstract final class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: background,
-      visualDensity: VisualDensity.standard,
+      visualDensity: .standard,
       extensions: const [AppVisuals.light],
       textTheme: baseTextTheme
           .copyWith(
-            headlineLarge: baseTextTheme.headlineLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-              height: 1.06,
-            ),
-            headlineMedium: baseTextTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              height: 1.08,
-            ),
-            headlineSmall: baseTextTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              height: 1.12,
-            ),
-            titleLarge: baseTextTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-            titleMedium: baseTextTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            headlineLarge: baseTextTheme.headlineLarge?.copyWith(fontWeight: .w800, height: 1.06),
+            headlineMedium: baseTextTheme.headlineMedium?.copyWith(fontWeight: .w800, height: 1.08),
+            headlineSmall: baseTextTheme.headlineSmall?.copyWith(fontWeight: .w800, height: 1.12),
+            titleLarge: baseTextTheme.titleLarge?.copyWith(fontWeight: .w800),
+            titleMedium: baseTextTheme.titleMedium?.copyWith(fontWeight: .w700),
             bodyMedium: baseTextTheme.bodyMedium?.copyWith(height: 1.35),
           )
           .apply(bodyColor: text, displayColor: text),
@@ -78,7 +69,7 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 3,
         shadowColor: shadow,
-        titleTextStyle: TextStyle(color: text, fontSize: 20, fontWeight: FontWeight.w800),
+        titleTextStyle: TextStyle(color: text, fontSize: 20, fontWeight: .w800),
       ),
       cardTheme: const CardThemeData(
         color: card,
@@ -119,12 +110,8 @@ abstract final class AppTheme {
           (states) => BorderSide(color: states.contains(WidgetState.selected) ? primary : line),
         ),
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.brLg),
-        labelStyle: const TextStyle(color: subtext, fontWeight: FontWeight.w700, fontSize: 13),
-        secondaryLabelStyle: const TextStyle(
-          color: primaryDark,
-          fontWeight: FontWeight.w800,
-          fontSize: 13,
-        ),
+        labelStyle: const TextStyle(color: subtext, fontWeight: .w700, fontSize: 13),
+        secondaryLabelStyle: const TextStyle(color: primaryDark, fontWeight: .w800, fontSize: 13),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -132,7 +119,7 @@ abstract final class AppTheme {
           ElevatedButton.styleFrom(
             backgroundColor: primary,
             foregroundColor: Colors.white,
-            textStyle: const TextStyle(fontWeight: FontWeight.w800),
+            textStyle: const TextStyle(fontWeight: .w800),
             minimumSize: const Size(0, 52),
             shape: const RoundedRectangleBorder(borderRadius: AppRadius.brMd),
           ),
@@ -145,7 +132,7 @@ abstract final class AppTheme {
           FilledButton.styleFrom(
             backgroundColor: primary,
             foregroundColor: Colors.white,
-            textStyle: const TextStyle(fontWeight: FontWeight.w800),
+            textStyle: const TextStyle(fontWeight: .w800),
             minimumSize: const Size(0, 48),
             shape: const RoundedRectangleBorder(borderRadius: AppRadius.brMd),
           ),
@@ -157,7 +144,7 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: text,
           side: const BorderSide(color: line),
-          textStyle: const TextStyle(fontWeight: FontWeight.w800),
+          textStyle: const TextStyle(fontWeight: .w800),
           minimumSize: const Size(0, 48),
           shape: const RoundedRectangleBorder(borderRadius: AppRadius.brMd),
         ),
@@ -169,7 +156,7 @@ abstract final class AppTheme {
       ),
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: text,
-        behavior: SnackBarBehavior.floating,
+        behavior: .floating,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.brSm),
       ),
     );
@@ -178,7 +165,7 @@ abstract final class AppTheme {
   static ThemeData dark() {
     final scheme = ColorScheme.fromSeed(
       seedColor: primary,
-      brightness: Brightness.dark,
+      brightness: .dark,
       primary: const Color(0xFFFFB4AA),
       secondary: accent,
     );

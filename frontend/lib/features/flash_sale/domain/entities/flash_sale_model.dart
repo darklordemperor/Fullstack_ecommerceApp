@@ -39,8 +39,8 @@ class FlashSaleModel {
     quantityLimit: (json['quantity_limit'] as num? ?? 0).toInt(),
     remainingUnits: (json['remaining_units'] as num? ?? 0).toInt(),
     perCustomerLimit: (json['per_customer_limit'] as num? ?? 0).toInt(),
-    startsAt: DateTime.parse(json['starts_at'] as String),
-    endsAt: DateTime.parse(json['ends_at'] as String),
+    startsAt: .parse(json['starts_at'] as String),
+    endsAt: .parse(json['ends_at'] as String),
     status: json['status'] as String? ?? 'scheduled',
   );
 }

@@ -41,7 +41,7 @@ abstract final class ContentReportLimits {
   static bool noteValid(ContentReportReason reason, String note) {
     final length = note.trim().runes.length;
     if (length > noteMaxLength) return false;
-    return reason != ContentReportReason.other || length >= otherNoteMinLength;
+    return reason != .other || length >= otherNoteMinLength;
   }
 }
 

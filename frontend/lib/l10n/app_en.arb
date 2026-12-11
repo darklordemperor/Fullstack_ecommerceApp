@@ -970,6 +970,8 @@
   "returnMarkReceived": "Mark received",
   "returnShipReplacement": "Add replacement tracking",
   "returnRestock": "Put back in stock",
+  "sellerInfoUnavailable": "Seller information is unavailable",
+  "productVariantsTitle": "Product variants",
   "returnRestockTitle": "Put the items back in stock?",
   "returnRestockMessage": "Every item of this order goes back into your stock and the inventory ledger. This cannot be undone.",
   "returnRestockedNote": "Back in stock",

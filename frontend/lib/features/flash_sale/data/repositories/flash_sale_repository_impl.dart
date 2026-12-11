@@ -14,7 +14,7 @@ class FlashSaleRepositoryImpl implements FlashSaleRepository {
   Future<List<ProductModel>> activeProducts({int limit = 20}) async {
     final response = await _dio.get<Object?>('/flash-sales', queryParameters: {'limit': limit});
     return apiPayload<List<dynamic>>(response)
-        .map((item) => ProductModel.fromJson(Map<String, dynamic>.from(item as Map)))
+        .map((item) => ProductModel.fromJson(.from(item as Map)))
         .toList(growable: false);
   }
 
@@ -30,12 +30,12 @@ class FlashSaleRepositoryImpl implements FlashSaleRepository {
   @override
   Future<FlashSaleModel> create(FlashSaleDraft draft) async {
     final response = await _dio.post<Object?>('/seller/flash-sales', data: draft.toJson());
-    return FlashSaleModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<FlashSaleModel> cancel(String saleId) async {
     final response = await _dio.post<Object?>('/seller/flash-sales/$saleId/cancel');
-    return FlashSaleModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 }

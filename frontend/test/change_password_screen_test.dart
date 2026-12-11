@@ -138,7 +138,7 @@ Future<void> _pumpFromProfile(
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context).copyWith(textScaler: .linear(textScale)),
           child: child!,
         ),
       ),
@@ -177,7 +177,7 @@ Future<void> _tapSubmit(WidgetTester tester) async {
 
 DioException _validationError(Map<String, String> fields) {
   final options = RequestOptions(path: '/users/me/password');
-  return DioException.badResponse(
+  return .badResponse(
     statusCode: 400,
     requestOptions: options,
     response: Response<Object?>(

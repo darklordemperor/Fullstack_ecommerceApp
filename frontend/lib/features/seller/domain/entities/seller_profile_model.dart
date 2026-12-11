@@ -67,15 +67,13 @@ class SellerProfileModel {
           .map((value) => value.toString())
           .where((value) => value.isNotEmpty)
           .toList(growable: false),
-      metrics: SellerPublicMetricsModel.fromJson(
-        Map<String, dynamic>.from(json['metrics'] as Map? ?? const {}),
-      ),
+      metrics: .fromJson(.from(json['metrics'] as Map? ?? const {})),
       status: json['status'] as String? ?? '',
       verified: json['verified'] as bool? ?? false,
       preferred: json['preferred'] as bool? ?? false,
       followerCount: (json['follower_count'] as num? ?? 0).toInt(),
       productCount: (json['product_count'] as num? ?? 0).toInt(),
-      joinedAt: DateTime.tryParse(json['joined_at'] as String? ?? ''),
+      joinedAt: .tryParse(json['joined_at'] as String? ?? ''),
     );
   }
 
@@ -228,7 +226,7 @@ class ShopVoucherModel {
       discountValue: (json['discount_value'] as num? ?? 0).toInt(),
       minSpendSatang: (json['min_spend_satang'] as num? ?? 0).toInt(),
       maxDiscountSatang: (json['max_discount_satang'] as num? ?? 0).toInt(),
-      endsAt: DateTime.tryParse(json['ends_at'] as String? ?? ''),
+      endsAt: .tryParse(json['ends_at'] as String? ?? ''),
     );
   }
 }
@@ -241,7 +239,7 @@ class FollowedSellerModel {
 
   factory FollowedSellerModel.fromJson(Map<String, dynamic> json) {
     return FollowedSellerModel(
-      profile: SellerProfileModel.fromJson(json),
+      profile: .fromJson(json),
       notificationsEnabled: json['notifications_enabled'] as bool? ?? false,
     );
   }
@@ -255,7 +253,7 @@ class FollowedSellerPageModel {
   factory FollowedSellerPageModel.fromJson(Map<String, dynamic> json) {
     return FollowedSellerPageModel(
       items: (json['items'] as List<dynamic>? ?? const [])
-          .map((item) => FollowedSellerModel.fromJson(Map<String, dynamic>.from(item as Map)))
+          .map((item) => FollowedSellerModel.fromJson(.from(item as Map)))
           .toList(growable: false),
     );
   }

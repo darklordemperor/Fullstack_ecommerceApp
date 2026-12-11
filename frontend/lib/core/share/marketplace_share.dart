@@ -24,11 +24,11 @@ class MarketplaceLinkBuilder {
     if (uri == null) {
       throw StateError('APP_SHARE_BASE_URL must be a valid absolute URL.');
     }
-    if (EnvConfig.current != AppEnvironment.dev &&
+    if (EnvConfig.current != .dev &&
         (uri.host.endsWith('.example.com') || uri.host == 'example.com')) {
       throw StateError('Replace the APP_SHARE_BASE_URL placeholder before release.');
     }
-    if (EnvConfig.current != AppEnvironment.dev && uri.scheme != 'https') {
+    if (EnvConfig.current != .dev && uri.scheme != 'https') {
       throw StateError('APP_SHARE_BASE_URL must use HTTPS outside development.');
     }
     return MarketplaceLinkBuilder(uri);
@@ -82,14 +82,14 @@ class NativeMarketplaceShareGateway implements MarketplaceShareGateway {
 Rect shareOriginForContext(BuildContext context) {
   final renderBox = context.findRenderObject();
   if (renderBox is! RenderBox || !renderBox.hasSize) {
-    return const Rect.fromLTWH(0, 0, 1, 1);
+    return const .fromLTWH(0, 0, 1, 1);
   }
-  final origin = renderBox.localToGlobal(Offset.zero);
+  final origin = renderBox.localToGlobal(.zero);
   return origin & renderBox.size;
 }
 
 @riverpod
-MarketplaceLinkBuilder marketplaceLinkBuilder(Ref ref) => MarketplaceLinkBuilder.fromEnvironment();
+MarketplaceLinkBuilder marketplaceLinkBuilder(Ref ref) => .fromEnvironment();
 
 @riverpod
 MarketplaceShareGateway marketplaceShareGateway(Ref ref) => const NativeMarketplaceShareGateway();
@@ -148,7 +148,7 @@ class MarketplaceShareController extends _$MarketplaceShareController {
           .share(title: title, text: text, origin: origin);
       if (_disposed) return;
       state = const AsyncData(null);
-      if (result.status == ShareResultStatus.success) {
+      if (result.status == .success) {
         unawaited(AnalyticsLog.event(eventName, parameters: eventParameters));
       }
     } catch (error, stackTrace) {

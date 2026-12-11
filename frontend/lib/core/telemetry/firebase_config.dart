@@ -27,16 +27,14 @@ abstract final class FirebaseConfig {
   static String get appId {
     if (kIsWeb) return webAppId;
     return switch (defaultTargetPlatform) {
-      TargetPlatform.android => androidAppId,
-      TargetPlatform.iOS => iosAppId,
+      .android => androidAppId,
+      .iOS => iosAppId,
       _ => '',
     };
   }
 
   static bool get isSupportedPlatform =>
-      kIsWeb ||
-      defaultTargetPlatform == TargetPlatform.android ||
-      defaultTargetPlatform == TargetPlatform.iOS;
+      kIsWeb || defaultTargetPlatform == .android || defaultTargetPlatform == .iOS;
 
   static bool get isConfigured =>
       isSupportedPlatform &&

@@ -15,7 +15,7 @@ class _RecordingAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
-    return ResponseBody.fromString(
+    return .fromString(
       jsonEncode({'data': null, 'message': 'ok'}),
       200,
       headers: {

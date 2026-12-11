@@ -34,7 +34,7 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.md),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: .stretch,
           children: [
             Row(
               children: [
@@ -43,7 +43,7 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     l10n.unpaidOrderTitle,
-                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: .w800),
                   ),
                 ),
               ],
@@ -54,9 +54,7 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
             FilledButton.icon(
               key: AppWidgetKeys.orderPayAgainButton,
               onPressed: running == null ? () => _payAgain(context, ref) : null,
-              icon: running == UnpaidOrderAction.payAgain
-                  ? spinner
-                  : const Icon(Icons.payment_outlined),
+              icon: running == .payAgain ? spinner : const Icon(Icons.payment_outlined),
               label: Text(l10n.payAgainButton),
             ),
             AppSpace.gapSm,
@@ -67,9 +65,7 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
                 side: BorderSide(color: Theme.of(context).colorScheme.error),
               ),
               onPressed: running == null ? () => _cancel(context, ref, orderCount) : null,
-              icon: running == UnpaidOrderAction.cancel
-                  ? spinner
-                  : const Icon(Icons.cancel_outlined),
+              icon: running == .cancel ? spinner : const Icon(Icons.cancel_outlined),
               label: Text(l10n.cancelOrderButton),
             ),
           ],
@@ -84,10 +80,7 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
     final actions = ref.read(unpaidOrderActionsProvider(orderId).notifier);
     try {
       final result = await actions.payAgain();
-      _show(
-        messenger,
-        result == PayAgainResult.paid ? l10n.payAgainSucceeded : l10n.payAgainSheetClosed,
-      );
+      _show(messenger, result == .paid ? l10n.payAgainSucceeded : l10n.payAgainSheetClosed);
     } on Exception catch (error) {
       _show(messenger, friendlyError(error));
     }

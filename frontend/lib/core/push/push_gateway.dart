@@ -73,13 +73,13 @@ class DisabledPushGateway implements PushGateway {
   Future<void> register() async {}
 
   @override
-  Stream<String> get registrations => const Stream.empty();
+  Stream<String> get registrations => const .empty();
 
   @override
-  Stream<PushMessage> get foregroundMessages => const Stream.empty();
+  Stream<PushMessage> get foregroundMessages => const .empty();
 
   @override
-  Stream<PushMessage> get openedMessages => const Stream.empty();
+  Stream<PushMessage> get openedMessages => const .empty();
 
   @override
   Future<PushMessage?> initialMessage() async => null;
@@ -102,10 +102,8 @@ class FirebasePushGateway implements PushGateway {
   Future<bool> requestPermission() async {
     final settings = await _messaging.requestPermission();
     return switch (settings.authorizationStatus) {
-      AuthorizationStatus.authorized || AuthorizationStatus.provisional => true,
-      AuthorizationStatus.denied ||
-      AuthorizationStatus.notDetermined ||
-      AuthorizationStatus.deniedPermanently => false,
+      .authorized || .provisional => true,
+      .denied || .notDetermined || .deniedPermanently => false,
     };
   }
 
@@ -127,7 +125,7 @@ class FirebasePushGateway implements PushGateway {
   Future<PushMessage?> initialMessage() async {
     final message = await _messaging.getInitialMessage();
     if (message == null) return null;
-    return PushMessage.fromRemote(message);
+    return .fromRemote(message);
   }
 
   @override
@@ -153,6 +151,5 @@ abstract final class PushSetup {
 }
 
 @Riverpod(keepAlive: true)
-PushGateway pushGateway(Ref ref) => FirebaseConfig.pushActive
-    ? FirebasePushGateway(FirebaseMessaging.instance)
-    : const DisabledPushGateway();
+PushGateway pushGateway(Ref ref) =>
+    FirebaseConfig.pushActive ? FirebasePushGateway(.instance) : const DisabledPushGateway();

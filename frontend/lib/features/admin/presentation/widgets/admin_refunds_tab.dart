@@ -46,14 +46,14 @@ class AdminRefundsTab extends ConsumerWidget {
     final busy = ref.watch(adminModerationProvider.select((state) => state.isRunning));
     final locale = moneyLocale(ref);
     final header = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: .stretch,
       children: [
         AdminFilterChips(
           options: AdminRefundFilter.values,
           keyPrefix: 'admin-refund-filter',
           labels: [
             for (final option in AdminRefundFilter.values)
-              option == AdminRefundFilter.all
+              option == .all
                   ? l10n.adminFilterAll
                   : AdminModerationLabels.refundStatus(l10n, option.apiValue),
           ],
@@ -105,7 +105,7 @@ class AdminRefundsTab extends ConsumerWidget {
                 ref,
                 refundId: refund.id,
                 amount: (refund.amountSatang / 100).asCurrency(locale),
-                approve: decision == AdminRefundDecision.approve,
+                approve: decision == .approve,
                 note: note,
               ),
               onRecheck: () => ref.read(adminModerationProvider.notifier).recheckRefund(refund.id),
@@ -174,22 +174,22 @@ class _AdminRefundCardState extends State<AdminRefundCard> {
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.md),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: .stretch,
           children: [
             Wrap(
               spacing: AppSpace.sm,
               runSpacing: AppSpace.xs,
-              crossAxisAlignment: WrapCrossAlignment.center,
+              crossAxisAlignment: .center,
               children: [
                 Text(
                   l10n.adminRefundOrder(widget.orderId),
-                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: .w800),
                 ),
                 Text(
                   AdminModerationLabels.refundStatus(l10n, widget.status),
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: .w800,
                   ),
                 ),
               ],
@@ -205,7 +205,7 @@ class _AdminRefundCardState extends State<AdminRefundCard> {
                   l10n.adminRefundProvider(status),
               ].join(' · '),
               style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: .w700,
                 color: risky ? theme.colorScheme.error : null,
               ),
             ),
@@ -216,7 +216,7 @@ class _AdminRefundCardState extends State<AdminRefundCard> {
                 runSpacing: AppSpace.xs,
                 children: [
                   for (final signal in widget.riskSignals)
-                    Chip(label: Text(signal), visualDensity: VisualDensity.compact),
+                    Chip(label: Text(signal), visualDensity: .compact),
                 ],
               ),
             ],
@@ -224,7 +224,7 @@ class _AdminRefundCardState extends State<AdminRefundCard> {
               AppSpace.gapXs,
               Text(
                 widget.resolution,
-                style: theme.textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic),
+                style: theme.textTheme.bodySmall?.copyWith(fontStyle: .italic),
               ),
             ],
             if (widget.canDecide) ...[
@@ -236,22 +236,18 @@ class _AdminRefundCardState extends State<AdminRefundCard> {
                 decoration: InputDecoration(labelText: l10n.adminRefundNoteLabel),
               ),
               Wrap(
-                alignment: WrapAlignment.end,
+                alignment: .end,
                 spacing: AppSpace.sm,
                 runSpacing: AppSpace.sm,
                 children: [
                   OutlinedButton(
                     key: AppWidgetKeys.adminRefundReject(widget.refundId),
-                    onPressed: widget.busy
-                        ? null
-                        : () => widget.onDecide(AdminRefundDecision.reject, note.text),
+                    onPressed: widget.busy ? null : () => widget.onDecide(.reject, note.text),
                     child: Text(l10n.adminRejectRefund),
                   ),
                   FilledButton(
                     key: AppWidgetKeys.adminRefundApprove(widget.refundId),
-                    onPressed: widget.busy
-                        ? null
-                        : () => widget.onDecide(AdminRefundDecision.approve, note.text),
+                    onPressed: widget.busy ? null : () => widget.onDecide(.approve, note.text),
                     child: Text(l10n.adminApproveRefund),
                   ),
                 ],

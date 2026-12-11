@@ -2654,6 +2654,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get returnRestock => 'Put back in stock';
 
   @override
+  String get sellerInfoUnavailable => 'Seller information is unavailable';
+
+  @override
+  String get productVariantsTitle => 'Product variants';
+
+  @override
   String get returnRestockTitle => 'Put the items back in stock?';
 
   @override

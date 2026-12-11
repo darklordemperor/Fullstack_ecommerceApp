@@ -64,7 +64,7 @@ class DioImageUploadRepository implements ImageUploadRepository {
       path,
       data: FormData.fromMap({'file': MultipartFile.fromBytes(bytes, filename: fileName)}),
     );
-    return UploadedImage.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 }
 

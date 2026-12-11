@@ -128,22 +128,19 @@ class SellerFlashSaleCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 8, 8),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: .start,
           children: [
             Wrap(
               spacing: AppSpace.sm,
               runSpacing: AppSpace.xs,
-              crossAxisAlignment: WrapCrossAlignment.center,
+              crossAxisAlignment: .center,
               children: [
-                Text(
-                  productName,
-                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                ),
+                Text(productName, style: theme.textTheme.titleSmall?.copyWith(fontWeight: .w800)),
                 Text(
                   statusLabel,
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: running ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: .w800,
                   ),
                 ),
               ],
@@ -238,7 +235,7 @@ class _FlashSaleFormDialogState extends ConsumerState<FlashSaleFormDialog> {
     final time = await showTimePicker(
       context: context,
       routeSettings: const RouteSettings(name: 'flash-sale-start-time'),
-      initialTime: TimeOfDay.fromDateTime(startsLater ?? now.add(const Duration(hours: 1))),
+      initialTime: .fromDateTime(startsLater ?? now.add(const Duration(hours: 1))),
     );
     if (!context.mounted) return;
     if (time == null) return;
@@ -254,10 +251,10 @@ class _FlashSaleFormDialogState extends ConsumerState<FlashSaleFormDialog> {
     await editor.create(
       FlashSaleDraft(
         productId: chosen,
-        discountPercent: int.parse(discount.text.trim()),
-        quantityLimit: int.parse(units.text.trim()),
-        perCustomerLimit: int.parse(perCustomer.text.trim()),
-        startsAt: startsLater ?? DateTime.now(),
+        discountPercent: .parse(discount.text.trim()),
+        quantityLimit: .parse(units.text.trim()),
+        perCustomerLimit: .parse(perCustomer.text.trim()),
+        startsAt: startsLater ?? .now(),
         duration: duration,
       ),
     );
@@ -280,8 +277,8 @@ class _FlashSaleFormDialogState extends ConsumerState<FlashSaleFormDialog> {
         child: Form(
           key: formKey,
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
             children: [
               if (products.isEmpty)
                 Text(l10n.flashSaleNoProducts)
@@ -294,7 +291,7 @@ class _FlashSaleFormDialogState extends ConsumerState<FlashSaleFormDialog> {
                     for (final product in products)
                       DropdownMenuItem(
                         value: product.id,
-                        child: Text(product.name, overflow: TextOverflow.ellipsis),
+                        child: Text(product.name, overflow: .ellipsis),
                       ),
                   ],
                   validator: (value) => value == null ? l10n.flashSaleProductLabel : null,
@@ -303,21 +300,21 @@ class _FlashSaleFormDialogState extends ConsumerState<FlashSaleFormDialog> {
               AppSpace.gapSm,
               TextFormField(
                 controller: discount,
-                keyboardType: TextInputType.number,
+                keyboardType: .number,
                 decoration: InputDecoration(labelText: l10n.flashSaleDiscountLabel),
                 validator: (text) => rangeError(text, 5, 90),
               ),
               AppSpace.gapSm,
               TextFormField(
                 controller: units,
-                keyboardType: TextInputType.number,
+                keyboardType: .number,
                 decoration: InputDecoration(labelText: l10n.flashSaleUnitsLabel),
                 validator: (text) => rangeError(text, 1, 10000),
               ),
               AppSpace.gapSm,
               TextFormField(
                 controller: perCustomer,
-                keyboardType: TextInputType.number,
+                keyboardType: .number,
                 decoration: InputDecoration(labelText: l10n.flashSalePerCustomerLabel),
                 validator: (text) =>
                     rangeError(text, 1, (int.tryParse(units.text.trim()) ?? 10).clamped(1, 10)),

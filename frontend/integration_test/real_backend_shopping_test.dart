@@ -320,7 +320,7 @@ void main() {
     }, 'profile photo stored');
     final served = await api.get<List<int>>(
       resolveMediaUrl(storedPhoto ?? ''),
-      options: Options(responseType: ResponseType.bytes),
+      options: Options(responseType: .bytes),
     );
     expect(served.statusCode, 200);
     expect(served.headers.value('content-type'), startsWith('image/'));
@@ -1426,6 +1426,6 @@ class RecordingFileShare implements FileShareGateway {
     String? subject,
   }) async {
     files.add((name: fileName, mimeType: mimeType, bytes: bytes));
-    return const ShareResult('', ShareResultStatus.success);
+    return const ShareResult('', .success);
   }
 }

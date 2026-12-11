@@ -12,7 +12,7 @@ class PayoutRepositoryImpl implements PayoutRepository {
   @override
   Future<PayoutSummaryModel> summary() async {
     final response = await _dio.get<Object?>('/seller/payouts/summary');
-    return PayoutSummaryModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -28,9 +28,7 @@ class PayoutRepositoryImpl implements PayoutRepository {
   Future<PayoutAccountModel?> account() async {
     final response = await _dio.get<Object?>('/seller/payout-account');
     return switch (apiPayload<Object?>(response)) {
-      final Map<dynamic, dynamic> json => PayoutAccountModel.fromJson(
-        Map<String, dynamic>.from(json),
-      ),
+      final Map<dynamic, dynamic> json => .fromJson(.from(json)),
       _ => null,
     };
   }
@@ -38,6 +36,6 @@ class PayoutRepositoryImpl implements PayoutRepository {
   @override
   Future<PayoutAccountModel> saveAccount(PayoutAccountDraft draft) async {
     final response = await _dio.put<Object?>('/seller/payout-account', data: draft.toJson());
-    return PayoutAccountModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 }

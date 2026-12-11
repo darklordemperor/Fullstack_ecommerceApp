@@ -27,7 +27,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
   final _code = TextEditingController();
   bool _codeSent = false;
   bool _busy = false;
-  DateTime _resendAt = DateTime.now();
+  DateTime _resendAt = .now();
   String? _codeError;
 
   @override
@@ -73,7 +73,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                       child: TextFormField(
                         key: AppWidgetKeys.verifyEmailCodeField,
                         controller: _code,
-                        keyboardType: TextInputType.number,
+                        keyboardType: .number,
                         autofillHints: const [AutofillHints.oneTimeCode],
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
@@ -129,7 +129,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       if (!context.mounted) return;
       setState(() {
         _codeSent = true;
-        _resendAt = DateTime.now().add(_cooldown);
+        _resendAt = .now().add(_cooldown);
       });
     } on DioException catch (error) {
       if (!context.mounted) return;
@@ -137,7 +137,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
         // A code from the last minute is still valid: let the user enter it.
         setState(() {
           _codeSent = true;
-          _resendAt = DateTime.now().add(_cooldown);
+          _resendAt = .now().add(_cooldown);
         });
         _showMessage(context.l10n.codeRecentlySent);
       } else {

@@ -7,7 +7,7 @@ import 'package:ecommerce_frontend/features/chat/domain/repositories/chat_reposi
 ChatMessageModel chatMessage(
   String id, {
   String body = 'Hello',
-  ChatSide side = ChatSide.customer,
+  ChatSide side = .customer,
   String? productId,
 }) => ChatMessageModel(
   id: id,
@@ -22,7 +22,7 @@ ConversationModel conversation({
   String id = 'c1',
   int sellerUnread = 0,
   int customerUnread = 0,
-  ChatSide? lastSenderSide = ChatSide.customer,
+  ChatSide? lastSenderSide = .customer,
   String lastMessage = 'Is it in stock?',
   ChatSide? blockedBy,
 }) => ConversationModel(
@@ -110,11 +110,10 @@ class FakeChatRepository implements ChatRepository {
   ChatSide? blockedBy;
 
   /// The side the fake answers block calls as (the server knows the caller).
-  ChatSide caller = ChatSide.customer;
+  ChatSide caller = .customer;
 
   /// The live event stream; tests add events, errors or close it.
-  StreamController<ChatStreamEvent> changesController =
-      StreamController<ChatStreamEvent>.broadcast();
+  StreamController<ChatStreamEvent> changesController = .broadcast();
   int changesListens = 0;
   int messagesReads = 0;
 

@@ -23,20 +23,20 @@ class OrderRepositoryImpl implements OrderRepository {
   @override
   Future<OrderModel> detail(String id) async {
     final response = await _dio.get<Object?>('/orders/$id');
-    return OrderModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<CheckoutInventoryStatus> checkoutStatus(String orderId) async {
     final response = await _dio.get<Object?>('/orders/$orderId/checkout-status');
-    return CheckoutInventoryStatus.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<PaymentSession> retryPayment(String orderId) async {
     final response = await _dio.post<Object?>('/orders/$orderId/payment');
     final data = apiPayload<Map<String, dynamic>>(response);
-    return PaymentSession.fromJson(Map<String, dynamic>.from(data['payment'] as Map));
+    return .fromJson(.from(data['payment'] as Map));
   }
 
   @override
@@ -54,9 +54,9 @@ class OrderRepositoryImpl implements OrderRepository {
       final response = await _dio.get<List<int>>(
         '/orders/$orderId/receipt',
         queryParameters: {'lang': language},
-        options: Options(responseType: ResponseType.bytes),
+        options: Options(responseType: .bytes),
       );
-      return Uint8List.fromList(response.data ?? const []);
+      return .fromList(response.data ?? const []);
     } on DioException catch (error) {
       // A refusal arrives as bytes too; decode the JSON error envelope so
       // its code (receipt_unavailable) reaches the shared error messages.

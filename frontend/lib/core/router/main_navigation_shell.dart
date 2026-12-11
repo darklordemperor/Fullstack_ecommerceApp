@@ -104,7 +104,7 @@ class MainNavigationShell extends ConsumerWidget {
               child: NavigationRail(
                 selectedIndex: currentIndex,
                 onDestinationSelected: select,
-                labelType: NavigationRailLabelType.all,
+                labelType: .all,
                 destinations: [
                   for (final item in items)
                     NavigationRailDestination(

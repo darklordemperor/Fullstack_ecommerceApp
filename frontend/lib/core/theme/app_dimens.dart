@@ -33,11 +33,11 @@ abstract final class AppRadius {
   static const double xl = 20;
   static const double pill = 999;
 
-  static const brSm = BorderRadius.all(Radius.circular(sm));
-  static const brMd = BorderRadius.all(Radius.circular(md));
-  static const brLg = BorderRadius.all(Radius.circular(lg));
-  static const brXl = BorderRadius.all(Radius.circular(xl));
-  static const brPill = BorderRadius.all(Radius.circular(pill));
+  static const brSm = BorderRadius.all(.circular(sm));
+  static const brMd = BorderRadius.all(.circular(md));
+  static const brLg = BorderRadius.all(.circular(lg));
+  static const brXl = BorderRadius.all(.circular(xl));
+  static const brPill = BorderRadius.all(.circular(pill));
 }
 
 /// Icon sizing tokens (avoid arbitrary 14/20/24/56 values scattered around).

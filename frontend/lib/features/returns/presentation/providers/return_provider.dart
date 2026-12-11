@@ -46,9 +46,8 @@ class SellerReturns extends _$SellerReturns with PagedListNotifierMixin<ReturnRe
   }
 
   @override
-  Future<PagedList<ReturnRequestModel>> fetchPage(int page) => ref
-      .read(returnRepositoryProvider)
-      .sellerReturns(openOnly: queue == ReturnQueue.open, page: page);
+  Future<PagedList<ReturnRequestModel>> fetchPage(int page) =>
+      ref.read(returnRepositoryProvider).sellerReturns(openOnly: queue == .open, page: page);
 
   @override
   Object keyOf(ReturnRequestModel item) => item.id;
@@ -94,31 +93,28 @@ class ReturnActions extends _$ReturnActions {
   }
 
   Future<bool> request(String orderId, ReturnDraft draft) =>
-      _run(orderId, ReturnAction.requested, (returns) => returns.request(orderId, draft));
+      _run(orderId, .requested, (returns) => returns.request(orderId, draft));
 
   Future<bool> cancel(String returnId) =>
-      _run(returnId, ReturnAction.cancelled, (returns) => returns.cancel(returnId));
+      _run(returnId, .cancelled, (returns) => returns.cancel(returnId));
 
   Future<bool> shipBack(String returnId, ReturnParcel parcel) =>
-      _run(returnId, ReturnAction.shippedBack, (returns) => returns.shipBack(returnId, parcel));
+      _run(returnId, .shippedBack, (returns) => returns.shipBack(returnId, parcel));
 
   Future<bool> approve(String returnId, String note) =>
-      _run(returnId, ReturnAction.approved, (returns) => returns.approve(returnId, note));
+      _run(returnId, .approved, (returns) => returns.approve(returnId, note));
 
   Future<bool> reject(String returnId, String note) =>
-      _run(returnId, ReturnAction.rejected, (returns) => returns.reject(returnId, note));
+      _run(returnId, .rejected, (returns) => returns.reject(returnId, note));
 
   Future<bool> receive(String returnId) =>
-      _run(returnId, ReturnAction.received, (returns) => returns.receive(returnId));
+      _run(returnId, .received, (returns) => returns.receive(returnId));
 
-  Future<bool> shipReplacement(String returnId, ReturnParcel parcel) => _run(
-    returnId,
-    ReturnAction.replacementShipped,
-    (returns) => returns.shipReplacement(returnId, parcel),
-  );
+  Future<bool> shipReplacement(String returnId, ReturnParcel parcel) =>
+      _run(returnId, .replacementShipped, (returns) => returns.shipReplacement(returnId, parcel));
 
   Future<bool> restock(String returnId) =>
-      _run(returnId, ReturnAction.restocked, (returns) => returns.restock(returnId));
+      _run(returnId, .restocked, (returns) => returns.restock(returnId));
 
   Future<bool> _run(
     String id,

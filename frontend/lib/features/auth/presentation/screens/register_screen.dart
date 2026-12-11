@@ -100,7 +100,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           AppSpace.gapMd,
                           Expanded(
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              crossAxisAlignment: .start,
                               children: [
                                 Text(
                                   context.l10n.buyerAccount,
@@ -122,7 +122,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     AppSpace.gapLg,
                     AppInfoPanel(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: .start,
                         children: [
                           RegisterSectionTitle(
                             icon: Icons.badge_outlined,
@@ -145,7 +145,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                           profilePhoto!,
                                           width: 72,
                                           height: 72,
-                                          fit: BoxFit.cover,
+                                          fit: .cover,
                                           semanticLabel: context.l10n.profilePhoto,
                                         ),
                                 ),
@@ -153,7 +153,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               AppSpace.gapMd,
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  crossAxisAlignment: .start,
                                   children: [
                                     Text(
                                       context.l10n.profilePhoto,
@@ -165,12 +165,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                       runSpacing: AppSpace.sm,
                                       children: [
                                         OutlinedButton.icon(
-                                          onPressed: () => pickProfileImage(ImageSource.gallery),
+                                          onPressed: () => pickProfileImage(.gallery),
                                           icon: const Icon(Icons.photo_outlined),
                                           label: Text(context.l10n.gallery),
                                         ),
                                         OutlinedButton.icon(
-                                          onPressed: () => pickProfileImage(ImageSource.camera),
+                                          onPressed: () => pickProfileImage(.camera),
                                           icon: const Icon(Icons.photo_camera_outlined),
                                           label: Text(context.l10n.camera),
                                         ),
@@ -184,8 +184,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           AppSpace.gapMd,
                           TextFormField(
                             controller: name,
-                            textInputAction: TextInputAction.next,
-                            textCapitalization: TextCapitalization.words,
+                            textInputAction: .next,
+                            textCapitalization: .words,
                             autofillHints: const [AutofillHints.givenName],
                             decoration: InputDecoration(
                               labelText: context.l10n.name,
@@ -196,8 +196,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           AppSpace.gapMd,
                           TextFormField(
                             controller: lastname,
-                            textInputAction: TextInputAction.next,
-                            textCapitalization: TextCapitalization.words,
+                            textInputAction: .next,
+                            textCapitalization: .words,
                             autofillHints: const [AutofillHints.familyName],
                             decoration: InputDecoration(
                               labelText: context.l10n.lastname,
@@ -207,14 +207,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           ),
                           AppSpace.gapMd,
                           Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            crossAxisAlignment: .stretch,
                             children: [
                               SizedBox(
-                                width: double.infinity,
+                                width: .infinity,
                                 child: TextFormField(
                                   controller: age,
-                                  textInputAction: TextInputAction.next,
-                                  keyboardType: TextInputType.number,
+                                  textInputAction: .next,
+                                  keyboardType: .number,
                                   inputFormatters: [
                                     FilteringTextInputFormatter.digitsOnly,
                                     LengthLimitingTextInputFormatter(3),
@@ -230,7 +230,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               ),
                               AppSpace.gapMd,
                               SizedBox(
-                                width: double.infinity,
+                                width: .infinity,
                                 child: DropdownButtonFormField<String>(
                                   initialValue: gender,
                                   isExpanded: true,
@@ -268,7 +268,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     AppSpace.gapMd,
                     AppInfoPanel(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: .start,
                         children: [
                           RegisterSectionTitle(
                             icon: Icons.lock_outline_rounded,
@@ -277,8 +277,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           AppSpace.gapMd,
                           TextFormField(
                             controller: email,
-                            textInputAction: TextInputAction.next,
-                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: .next,
+                            keyboardType: .emailAddress,
                             autofillHints: const [AutofillHints.email],
                             decoration: InputDecoration(
                               labelText: context.l10n.email,
@@ -290,7 +290,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           AppSpace.gapMd,
                           TextFormField(
                             controller: password,
-                            textInputAction: TextInputAction.next,
+                            textInputAction: .next,
                             obscureText: _obscurePassword,
                             autofillHints: const [AutofillHints.newPassword],
                             decoration: InputDecoration(
@@ -336,12 +336,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       validator: (_) =>
                           _acceptedPrivacy ? null : context.l10n.registerAcceptPrivacyRequired,
                       builder: (field) => Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: .start,
                         children: [
                           CheckboxListTile(
                             key: AppWidgetKeys.registerPrivacyCheckbox,
                             contentPadding: EdgeInsets.zero,
-                            controlAffinity: ListTileControlAffinity.leading,
+                            controlAffinity: .leading,
                             value: _acceptedPrivacy,
                             onChanged: (value) {
                               setState(() => _acceptedPrivacy = value ?? false);
@@ -363,7 +363,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     CheckboxListTile(
                       key: AppWidgetKeys.registerMarketingCheckbox,
                       contentPadding: EdgeInsets.zero,
-                      controlAffinity: ListTileControlAffinity.leading,
+                      controlAffinity: .leading,
                       value: _marketingOptIn,
                       onChanged: (value) => setState(() => _marketingOptIn = value ?? false),
                       title: Text(context.l10n.registerMarketingOptIn),
@@ -492,7 +492,7 @@ class RegisterSectionTitle extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w900),
           ),
         ),
       ],

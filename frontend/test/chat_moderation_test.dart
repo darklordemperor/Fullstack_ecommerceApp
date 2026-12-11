@@ -28,13 +28,12 @@ class _RecordingReports implements ContentReportRepository {
   }
 }
 
-ProviderContainer _container(FakeChatRepository chats, {_RecordingReports? reports}) =>
-    ProviderContainer.test(
-      overrides: [
-        chatRepositoryProvider.overrideWithValue(chats),
-        contentReportRepositoryProvider.overrideWithValue(reports ?? _RecordingReports()),
-      ],
-    );
+ProviderContainer _container(FakeChatRepository chats, {_RecordingReports? reports}) => .test(
+  overrides: [
+    chatRepositoryProvider.overrideWithValue(chats),
+    contentReportRepositoryProvider.overrideWithValue(reports ?? _RecordingReports()),
+  ],
+);
 
 Future<void> _pumpChat(WidgetTester tester, ProviderContainer container) async {
   await tester.pumpWidget(
@@ -72,7 +71,7 @@ void main() {
     await container.read(thread.future);
 
     repository
-      ..blockedBy = ChatSide.seller
+      ..blockedBy = .seller
       ..failWith = Exception('chat_blocked');
     expect(await container.read(thread.notifier).send('Still there?'), isFalse);
     final state = container.read(thread).value!;
@@ -83,7 +82,7 @@ void main() {
   testWidgets('a chat the shop blocked replaces the composer and offers no unblock', (
     tester,
   ) async {
-    final repository = FakeChatRepository(newest: [chatMessage('m1')])..blockedBy = ChatSide.seller;
+    final repository = FakeChatRepository(newest: [chatMessage('m1')])..blockedBy = .seller;
     await _pumpChat(tester, _container(repository));
 
     expect(find.byKey(AppWidgetKeys.chatBlockedBanner), findsOneWidget);
@@ -94,7 +93,7 @@ void main() {
   });
 
   testWidgets('blocking from the menu asks first, then the blocker can unblock', (tester) async {
-    final repository = FakeChatRepository(newest: [chatMessage('m1', side: ChatSide.seller)]);
+    final repository = FakeChatRepository(newest: [chatMessage('m1', side: .seller)]);
     await _pumpChat(tester, _container(repository));
 
     await tester.tap(find.byKey(AppWidgetKeys.chatMenuButton));
@@ -120,11 +119,11 @@ void main() {
     final reports = _RecordingReports();
     final repository = FakeChatRepository(
       newest: [
-        chatMessage('m1', side: ChatSide.seller, body: 'Call 080-000-0000'),
+        chatMessage('m1', side: .seller, body: 'Call 080-000-0000'),
         const ChatMessageModel(
           id: 'm2',
           conversationId: 'c1',
-          senderSide: ChatSide.seller,
+          senderSide: .seller,
           body: '',
           productId: null,
           createdAt: null,

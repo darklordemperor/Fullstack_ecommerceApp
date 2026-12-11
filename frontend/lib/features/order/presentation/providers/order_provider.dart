@@ -104,17 +104,17 @@ class UnpaidOrderActions extends _$UnpaidOrderActions {
   UnpaidOrderAction? build(String orderId) => null;
 
   Future<PayAgainResult> payAgain() async {
-    state = UnpaidOrderAction.payAgain;
+    state = .payAgain;
     // The order can turn paid and remove the screen's actions while the
     // payment sheet is open; keep this provider alive until the action ends.
     final link = ref.keepAlive();
     try {
       final session = await ref.read(orderRepositoryProvider).retryPayment(orderId);
-      if (!await _presentPayment(session)) return PayAgainResult.sheetClosed;
+      if (!await _presentPayment(session)) return .sheetClosed;
       if (session.isMock) {
         await ref.read(cartRepositoryProvider).confirmMockPayment(session.reference);
       }
-      return PayAgainResult.paid;
+      return .paid;
     } finally {
       _finish();
       link.close();
@@ -134,7 +134,7 @@ class UnpaidOrderActions extends _$UnpaidOrderActions {
 
   /// Returns how many orders the cancel covered.
   Future<int> cancel() async {
-    state = UnpaidOrderAction.cancel;
+    state = .cancel;
     final link = ref.keepAlive();
     try {
       final cancelled = await ref.read(orderRepositoryProvider).cancel(orderId);

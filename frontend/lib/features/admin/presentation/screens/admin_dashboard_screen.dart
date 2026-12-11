@@ -76,17 +76,17 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       }
       if (next.successSerial != (previous?.successSerial ?? 0)) {
         final message = switch (next.lastAction) {
-          AdminModerationAction.ticketReplied => l10n.adminReplySent,
-          AdminModerationAction.ticketUpdated => l10n.adminTicketSaved,
-          AdminModerationAction.refundApproved => l10n.adminRefundApproved,
-          AdminModerationAction.refundRejected => l10n.adminRefundRejected,
-          AdminModerationAction.refundRechecked => l10n.adminRefundRecheckScheduled,
-          AdminModerationAction.questionRemoved => l10n.adminQuestionRemoved,
-          AdminModerationAction.flashSaleCancelled => l10n.flashSaleCancelledMessage,
-          AdminModerationAction.reportsDismissed => l10n.adminReportsDismissed,
-          AdminModerationAction.reviewRemoved => l10n.adminReviewRemoved,
-          AdminModerationAction.reviewPhotoRemoved => l10n.adminReviewPhotoRemoved,
-          AdminModerationAction.chatMessageRemoved => l10n.adminChatMessageRemoved,
+          .ticketReplied => l10n.adminReplySent,
+          .ticketUpdated => l10n.adminTicketSaved,
+          .refundApproved => l10n.adminRefundApproved,
+          .refundRejected => l10n.adminRefundRejected,
+          .refundRechecked => l10n.adminRefundRecheckScheduled,
+          .questionRemoved => l10n.adminQuestionRemoved,
+          .flashSaleCancelled => l10n.flashSaleCancelledMessage,
+          .reportsDismissed => l10n.adminReportsDismissed,
+          .reviewRemoved => l10n.adminReviewRemoved,
+          .reviewPhotoRemoved => l10n.adminReviewPhotoRemoved,
+          .chatMessageRemoved => l10n.adminChatMessageRemoved,
           null => null,
         };
         if (message != null) messenger.show(context, message);
@@ -156,7 +156,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           headerSliverBuilder: (context, innerBoxIsScrolled) => [
             SliverToBoxAdapter(
               child: Column(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: .min,
                 children: [
                   stats.when(
                     loading: () => const LinearProgressIndicator(),
@@ -194,7 +194,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                       controller: searchController,
                       onChanged: _searchChanged,
                       inputFormatters: [LengthLimitingTextInputFormatter(adminSearchMaxLength)],
-                      textInputAction: TextInputAction.search,
+                      textInputAction: .search,
                       decoration: InputDecoration(
                         hintText: l10n.search,
                         prefixIcon: const Icon(Icons.search_rounded),
@@ -314,12 +314,12 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                       : Text(user.initials),
                 ),
               ),
-              title: Text(user.fullName, maxLines: 1, overflow: TextOverflow.ellipsis),
+              title: Text(user.fullName, maxLines: 1, overflow: .ellipsis),
               subtitle: Text(
                 '${user.email}\n'
                 '${user.role.map((role) => roleLabel(context, role)).join(', ')}',
                 maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                overflow: .ellipsis,
               ),
               isThreeLine: true,
               trailing: user.isAdmin
@@ -385,12 +385,12 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 borderRadius: BorderRadius.circular(8),
                 child: AppProductImage(image: product.mainImage, width: 56, height: 56),
               ),
-              title: Text(product.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+              title: Text(product.name, maxLines: 1, overflow: .ellipsis),
               subtitle: Text(
                 '${product.sellerName} - '
                 '${product.price.asCurrency(moneyLocale(ref))}',
                 maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                overflow: .ellipsis,
               ),
               trailing: IconButton(
                 tooltip: l10n.delete,
@@ -428,7 +428,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             child: Padding(
               padding: const EdgeInsets.all(AppSpace.md),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: .start,
                 children: [
                   Text(order.customerName),
                   Text(
@@ -535,12 +535,12 @@ class AdminTabLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: .min,
+      mainAxisAlignment: .center,
       children: [
         Icon(icon, size: 18),
         AppSpace.gapSm,
-        Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+        Flexible(child: Text(label, overflow: .ellipsis)),
       ],
     );
   }
@@ -582,10 +582,10 @@ class AdminUserStatusFilterBar extends ConsumerWidget {
             ChoiceChip(
               key: AppWidgetKeys.adminUserStatus(status.apiValue),
               label: Text(switch (status) {
-                AdminUserStatus.all => l10n.userStatusAll,
-                AdminUserStatus.active => l10n.userStatusActive,
-                AdminUserStatus.banned => l10n.userStatusBanned,
-                AdminUserStatus.admin => l10n.userStatusAdmins,
+                .all => l10n.userStatusAll,
+                .active => l10n.userStatusActive,
+                .banned => l10n.userStatusBanned,
+                .admin => l10n.userStatusAdmins,
               }),
               selected: status == selected,
               onSelected: (_) => ref.read(adminUserStatusFilterProvider.notifier).select(status),

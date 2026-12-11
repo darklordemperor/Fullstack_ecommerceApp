@@ -8,7 +8,6 @@ import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
-import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/review_photo_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/screens/product_detail_screen.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/review_photo_widgets.dart';
@@ -135,7 +134,7 @@ Widget _app({required Widget home, required String language, required double tex
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+      data: MediaQuery.of(context).copyWith(textScaler: .linear(textScale)),
       child: child!,
     ),
     home: home,
@@ -214,7 +213,7 @@ Future<void> _pumpReviews(
                 ],
               ),
             ],
-            meta: PageMetaModel.empty,
+            meta: .empty,
             average: 5,
             count: 1,
           ),

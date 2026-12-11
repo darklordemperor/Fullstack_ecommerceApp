@@ -130,7 +130,7 @@ class _FakeProductRepository implements ProductRepository {
     int? page,
     int? limit,
   }) async {
-    return const ProductPageModel(items: [product], meta: PageMetaModel.empty);
+    return const ProductPageModel(items: [product], meta: .empty);
   }
 
   @override

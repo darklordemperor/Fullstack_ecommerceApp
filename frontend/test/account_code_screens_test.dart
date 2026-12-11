@@ -226,7 +226,7 @@ Future<void> _pump(
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context).copyWith(textScaler: .linear(textScale)),
           child: child!,
         ),
       ),
@@ -279,7 +279,7 @@ Future<void> _scrollTo(WidgetTester tester, Finder finder, {bool up = false}) as
 
 DioException _error(String path, int status, String code, [Object? fields]) {
   final options = RequestOptions(path: path);
-  return DioException.badResponse(
+  return .badResponse(
     statusCode: status,
     requestOptions: options,
     response: Response<Object?>(

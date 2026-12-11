@@ -123,7 +123,7 @@ Future<ProviderContainer> _pump(
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context).copyWith(textScaler: .linear(textScale)),
           child: child!,
         ),
       ),
@@ -173,7 +173,7 @@ String _jwt() {
 
 DioException _error(int status, String code) {
   final options = RequestOptions(path: '/users/me');
-  return DioException.badResponse(
+  return .badResponse(
     statusCode: status,
     requestOptions: options,
     response: Response<Object?>(

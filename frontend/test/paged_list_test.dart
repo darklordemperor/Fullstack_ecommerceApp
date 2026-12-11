@@ -186,7 +186,7 @@ void main() {
   });
 }
 
-OrderModel _order(int n) => OrderModel.fromJson({'id': 'order-$n', 'status': 'delivered'});
+OrderModel _order(int n) => .fromJson({'id': 'order-$n', 'status': 'delivered'});
 
 /// Serves delivered orders in fixed pages, so no background refresh starts.
 class _PagedOrderRepository implements OrderRepository {

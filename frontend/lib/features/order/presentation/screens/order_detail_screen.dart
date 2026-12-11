@@ -30,19 +30,19 @@ class OrderDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final order = ref.watch(customerOrderProvider(id));
     final submitting = ref.watch(
-      growthMutationProvider.select((state) => state.isRunning(GrowthOperation.refund)),
+      growthMutationProvider.select((state) => state.isRunning(.refund)),
     );
     final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
-    ref.listen(
-      growthMutationProvider.select((state) => state.errorSerialFor(GrowthOperation.refund)),
-      (previous, next) {
-        if (next <= (previous ?? 0)) return;
-        final error = ref.read(growthMutationProvider).errorFor(GrowthOperation.refund);
-        ref
-            .read(appMessengerProvider)
-            .show(context, friendlyError(error ?? StateError('Request failed')));
-      },
-    );
+    ref.listen(growthMutationProvider.select((state) => state.errorSerialFor(.refund)), (
+      previous,
+      next,
+    ) {
+      if (next <= (previous ?? 0)) return;
+      final error = ref.read(growthMutationProvider).errorFor(.refund);
+      ref
+          .read(appMessengerProvider)
+          .show(context, friendlyError(error ?? StateError('Request failed')));
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -69,7 +69,7 @@ class OrderDetailScreen extends ConsumerWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpace.md),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      crossAxisAlignment: .stretch,
                       children: [
                         Row(
                           children: [
@@ -85,7 +85,7 @@ class OrderDetailScreen extends ConsumerWidget {
                               '${context.l10n.orderShipTo}: ${value.shippingRecipient}',
                               if (value.shippingPhone.isNotEmpty) value.shippingPhone,
                             ].join(' · '),
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                            style: const TextStyle(fontWeight: .w700),
                           ),
                         Text(value.deliveryAddress),
                         if (value.sellerName.isNotEmpty)
@@ -162,7 +162,7 @@ class OrderDetailScreen extends ConsumerWidget {
                             '-${money.format(value.discountSatang / 100)}',
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.primary,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: .w900,
                             ),
                           ),
                         ),

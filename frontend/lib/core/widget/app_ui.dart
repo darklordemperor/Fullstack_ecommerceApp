@@ -137,13 +137,13 @@ class AppGradientText extends StatelessWidget {
     final visuals = context.visuals;
     final gradient = accent ? visuals.accentGradient : visuals.brandGradient;
     return ShaderMask(
-      blendMode: BlendMode.srcIn,
+      blendMode: .srcIn,
       shaderCallback: (bounds) => gradient.createShader(Offset.zero & bounds.size),
       child: Text(
         text,
         style: style,
         maxLines: maxLines,
-        overflow: maxLines == null ? null : TextOverflow.ellipsis,
+        overflow: maxLines == null ? null : .ellipsis,
       ),
     );
   }
@@ -167,7 +167,7 @@ class AppGradientPill extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelMedium
-            ?.copyWith(color: context.visuals.onBrand, fontWeight: FontWeight.w800),
+            ?.copyWith(color: context.visuals.onBrand, fontWeight: .w800),
       ),
     );
   }
@@ -197,21 +197,18 @@ class AppStatTile extends StatelessWidget {
       borderRadius: AppRadius.brLg,
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.md),
       child: Column(
-        crossAxisAlignment: centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+        crossAxisAlignment: centered ? .center : .start,
         children: [
           Text(
             value,
             maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: onBrand,
-              fontWeight: FontWeight.w900,
-            ),
+            overflow: .ellipsis,
+            style: theme.textTheme.titleMedium?.copyWith(color: onBrand, fontWeight: .w900),
           ),
           AppSpace.gapXs,
           Text(
             label,
-            textAlign: centered ? TextAlign.center : TextAlign.start,
+            textAlign: centered ? .center : .start,
             style: theme.textTheme.bodySmall?.copyWith(color: onBrand),
           ),
         ],
@@ -238,7 +235,7 @@ class AppActionBar extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+        borderRadius: const BorderRadius.vertical(top: .circular(AppRadius.xl)),
         boxShadow: [
           for (final layer in shadow)
             BoxShadow(
@@ -277,7 +274,7 @@ class AppEmptyState extends StatelessWidget {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(28),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: .min,
           children: [
             AppBrandSurface(
               raised: true,
@@ -288,13 +285,13 @@ class AppEmptyState extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               title,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              textAlign: .center,
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: .w700),
             ),
             const SizedBox(height: 8),
             Text(
               message,
-              textAlign: TextAlign.center,
+              textAlign: .center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -359,14 +356,14 @@ class AppLoadMoreFooter extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2.5),
               )
             : Column(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: .min,
                 children: [
                   if (failed)
                     Padding(
                       padding: const EdgeInsets.only(bottom: AppSpace.sm),
                       child: Text(
                         context.l10n.loadMoreFailed,
-                        textAlign: TextAlign.center,
+                        textAlign: .center,
                         style: TextStyle(color: Theme.of(context).colorScheme.error),
                       ),
                     ),
@@ -394,7 +391,7 @@ class AppSegmentedTabBar extends StatelessWidget implements PreferredSizeWidget 
   final EdgeInsetsGeometry padding;
 
   @override
-  Size get preferredSize => const Size.fromHeight(62);
+  Size get preferredSize => const .fromHeight(62);
 
   @override
   Widget build(BuildContext context) {
@@ -410,13 +407,13 @@ class AppSegmentedTabBar extends StatelessWidget implements PreferredSizeWidget 
         ),
         child: TabBar(
           isScrollable: true,
-          tabAlignment: TabAlignment.start,
+          tabAlignment: .start,
           dividerColor: Colors.transparent,
-          indicatorSize: TabBarIndicatorSize.tab,
+          indicatorSize: .tab,
           labelColor: visuals.onBrand,
           unselectedLabelColor: colors.onSurfaceVariant,
-          labelStyle: const TextStyle(fontWeight: FontWeight.w800),
-          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700),
+          labelStyle: const TextStyle(fontWeight: .w800),
+          unselectedLabelStyle: const TextStyle(fontWeight: .w700),
           indicator: BoxDecoration(
             gradient: visuals.brandGradient,
             borderRadius: AppRadius.brSm,
@@ -569,7 +566,7 @@ class AppProductImage extends StatelessWidget {
             bytes,
             width: width,
             height: height,
-            fit: BoxFit.cover,
+            fit: .cover,
             gaplessPlayback: true,
             // Decorative like the network branch: the name beside it is the label.
             excludeFromSemantics: true,
@@ -591,9 +588,9 @@ class AppProductImage extends StatelessWidget {
         imageUrl: url,
         width: width,
         height: height,
-        fit: BoxFit.cover,
+        fit: .cover,
         memCacheWidth: width == null ? null : (width! * 2).round(),
-        fadeInDuration: Duration.zero,
+        fadeInDuration: .zero,
         errorWidget: (_, _, _) => const AppImageFallback(),
       );
     }
@@ -621,12 +618,12 @@ class AppImageFallback extends StatelessWidget {
 
 Future<bool> ensureImagePermission(BuildContext context, ImageSource source) async {
   try {
-    final permission = source == ImageSource.camera ? Permission.camera : Permission.photos;
+    final permission = source == .camera ? Permission.camera : Permission.photos;
     var status = await permission.status;
     if (!status.isGranted && !status.isLimited) {
       status = await permission.request();
     }
-    if ((status.isDenied || status.isPermanentlyDenied) && source == ImageSource.gallery) {
+    if ((status.isDenied || status.isPermanentlyDenied) && source == .gallery) {
       final storageStatus = await Permission.storage.request();
       status = storageStatus;
     }
@@ -634,7 +631,7 @@ Future<bool> ensureImagePermission(BuildContext context, ImageSource source) asy
     if (!allowed && context.mounted) {
       const AppMessenger().show(
         context,
-        source == ImageSource.camera
+        source == .camera
             ? context.l10n.cameraPermissionRequired
             : context.l10n.photoPermissionRequired,
         action: SnackBarAction(label: context.l10n.settings, onPressed: openAppSettings),

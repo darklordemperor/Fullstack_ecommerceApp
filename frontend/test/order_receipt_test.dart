@@ -28,7 +28,7 @@ void main() {
 
   test('only paid and refunded orders have a receipt', () {
     OrderModel order(String paymentStatus) =>
-        OrderModel.fromJson({'id': 'o', 'payment_status': paymentStatus});
+        .fromJson({'id': 'o', 'payment_status': paymentStatus});
     expect(order('paid').hasReceipt, isTrue);
     expect(order('refunded').hasReceipt, isTrue);
     expect(order('pending').hasReceipt, isFalse);
@@ -127,7 +127,7 @@ Future<void> _pump(
 
 DioException _refusal() {
   final options = RequestOptions(path: '/orders/order-1/receipt');
-  return DioException.badResponse(
+  return .badResponse(
     statusCode: 409,
     requestOptions: options,
     response: Response<Object?>(
@@ -155,7 +155,7 @@ class _Adapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     uris.add(options.uri);
-    return ResponseBody.fromBytes(
+    return .fromBytes(
       body,
       status,
       headers: {
@@ -178,7 +178,7 @@ class _ReceiptOrders implements OrderRepository {
   Future<PagedList<OrderModel>> list({int page = 1}) async => PagedList([await detail('order-1')]);
 
   @override
-  Future<OrderModel> detail(String id) async => OrderModel.fromJson({
+  Future<OrderModel> detail(String id) async => .fromJson({
     'id': id,
     'seller_name': 'Receipt shop',
     'delivery_address': '1 Test Road',
@@ -192,7 +192,7 @@ class _ReceiptOrders implements OrderRepository {
 
   @override
   Future<CheckoutInventoryStatus> checkoutStatus(String orderId) async =>
-      CheckoutInventoryStatus.fromJson({'order_id': orderId, 'payment_status': paymentStatus});
+      .fromJson({'order_id': orderId, 'payment_status': paymentStatus});
 
   @override
   Future<PaymentSession> retryPayment(String orderId) => throw UnimplementedError();
@@ -220,6 +220,6 @@ class _ShareFake implements FileShareGateway {
     String? subject,
   }) async {
     files.add((name: fileName, mimeType: mimeType, bytes: bytes));
-    return const ShareResult('', ShareResultStatus.success);
+    return const ShareResult('', .success);
   }
 }

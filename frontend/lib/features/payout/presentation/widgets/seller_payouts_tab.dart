@@ -76,7 +76,7 @@ class SellerPayoutsTab extends ConsumerWidget {
             AppSpace.gapMd,
             Text(
               l10n.payoutLedgerTitle,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w900),
             ),
             AppSpace.gapSm,
             ...ledger.when(
@@ -102,7 +102,7 @@ class SellerPayoutsTab extends ConsumerWidget {
                         : null,
                     net: baht(entry.netSatang),
                     negative: entry.netSatang < 0,
-                    availableOn: entry.isSale && entry.availableAt.isAfter(DateTime.now())
+                    availableOn: entry.isSale && entry.availableAt.isAfter(.now())
                         ? l10n.ledgerAvailableOn(dates.format(entry.availableAt.toLocal()))
                         : null,
                   ),
@@ -144,7 +144,7 @@ class PayoutTotals extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: .stretch,
       children: [
         Wrap(
           spacing: AppSpace.sm,
@@ -208,11 +208,11 @@ class PayoutAccountCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.md),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: .start,
           children: [
             Text(
               l10n.payoutAccountTitle,
-              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+              style: theme.textTheme.titleSmall?.copyWith(fontWeight: .w800),
             ),
             AppSpace.gapXs,
             if (hasAccount)
@@ -276,17 +276,17 @@ class LedgerEntryTile extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.md),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: .stretch,
           children: [
             Wrap(
-              alignment: WrapAlignment.spaceBetween,
+              alignment: .spaceBetween,
               spacing: AppSpace.sm,
               children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                Text(title, style: const TextStyle(fontWeight: .w800)),
                 Text(
                   net,
                   style: TextStyle(
-                    fontWeight: FontWeight.w900,
+                    fontWeight: .w900,
                     color: negative ? theme.colorScheme.error : theme.colorScheme.primary,
                   ),
                 ),
@@ -374,7 +374,7 @@ class _PayoutAccountDialogState extends ConsumerState<PayoutAccountDialog> {
         child: Form(
           key: formKey,
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: .min,
             children: [
               TextFormField(
                 key: AppWidgetKeys.payoutBankField,
@@ -393,7 +393,7 @@ class _PayoutAccountDialogState extends ConsumerState<PayoutAccountDialog> {
               TextFormField(
                 key: AppWidgetKeys.payoutAccountNumberField,
                 controller: number,
-                keyboardType: TextInputType.number,
+                keyboardType: .number,
                 decoration: InputDecoration(labelText: l10n.payoutAccountNumber),
                 validator: numberError,
               ),

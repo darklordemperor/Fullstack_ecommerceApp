@@ -110,7 +110,7 @@ class CartModel {
     id: json['id'] as String? ?? '',
     items: _mergeDuplicateItems(
       (json['items'] as List<dynamic>? ?? const [])
-          .map((e) => CartItemModel.fromJson(Map<String, dynamic>.from(e as Map)))
+          .map((e) => CartItemModel.fromJson(.from(e as Map)))
           .toList(),
     ),
   );

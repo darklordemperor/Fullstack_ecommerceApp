@@ -26,8 +26,8 @@ class CheckoutResult {
       checkoutId: json['checkout_id']?.toString() ?? paymentJson['reference']?.toString() ?? '',
       orderIds: orderIds,
       ordersCreated: json['orders_created'] as int? ?? orderIds.length,
-      cart: cartJson is Map<String, dynamic> ? CartModel.fromJson(cartJson) : null,
-      payment: PaymentSession.fromJson(paymentJson),
+      cart: cartJson is Map<String, dynamic> ? .fromJson(cartJson) : null,
+      payment: .fromJson(paymentJson),
     );
   }
 }

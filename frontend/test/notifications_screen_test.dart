@@ -2,7 +2,6 @@ import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/screens/notifications_screen.dart';
-import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,10 +29,10 @@ void main() {
                   body: 'Desk lamp is available again.',
                   data: const {'product_id': 'p1'},
                   readAt: null,
-                  createdAt: DateTime.utc(2026, 12, 7),
+                  createdAt: .utc(2026, 12, 7),
                 ),
             ],
-            meta: PageMetaModel.empty,
+            meta: .empty,
             unreadCount: fetches > 1 ? 1 : 0,
           );
         }),

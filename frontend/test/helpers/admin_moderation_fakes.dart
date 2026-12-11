@@ -13,7 +13,7 @@ mixin EmptyAdminModerationMixin implements AdminRepository {
   @override
   Future<PagedList<SupportTicketModel>> supportTickets({
     int page = 1,
-    AdminTicketFilter filter = AdminTicketFilter.all,
+    AdminTicketFilter filter = .all,
   }) async => const PagedList([]);
 
   @override
@@ -29,7 +29,7 @@ mixin EmptyAdminModerationMixin implements AdminRepository {
   @override
   Future<PagedList<RefundRequestModel>> refundRequests({
     int page = 1,
-    AdminRefundFilter filter = AdminRefundFilter.all,
+    AdminRefundFilter filter = .all,
   }) async => const PagedList([]);
 
   @override
@@ -43,15 +43,12 @@ mixin EmptyAdminModerationMixin implements AdminRepository {
       const PagedList([]);
 
   @override
-  Future<void> removeQuestion(
-    String questionId, {
-    ContentReportReason reason = ContentReportReason.other,
-  }) async {}
+  Future<void> removeQuestion(String questionId, {ContentReportReason reason = .other}) async {}
 
   @override
   Future<PagedList<ReportedContentModel>> reports({
     int page = 1,
-    AdminReportFilter filter = AdminReportFilter.open,
+    AdminReportFilter filter = .open,
   }) async => const PagedList([]);
 
   @override
@@ -69,7 +66,7 @@ mixin EmptyAdminModerationMixin implements AdminRepository {
   @override
   Future<PagedList<FlashSaleModel>> flashSales({
     int page = 1,
-    AdminFlashSaleFilter filter = AdminFlashSaleFilter.all,
+    AdminFlashSaleFilter filter = .all,
   }) async => const PagedList([]);
 
   @override

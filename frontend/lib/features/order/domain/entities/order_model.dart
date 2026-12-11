@@ -104,7 +104,7 @@ class OrderModel {
       sellerId: json['seller_id'] as String? ?? '',
       sellerName: json['seller_name'] as String? ?? '',
       items: rawItems
-          .map((item) => OrderItemModel.fromJson(Map<String, dynamic>.from(item as Map)))
+          .map((item) => OrderItemModel.fromJson(.from(item as Map)))
           .toList(growable: false),
       totalSatang: json['total_satang'] as int? ?? (((json['total'] as num?) ?? 0) * 100).round(),
       subtotalSatang: json['subtotal_satang'] as int? ?? 0,
@@ -120,8 +120,7 @@ class OrderModel {
       trackingCarrier: json['tracking_carrier'] as String?,
       trackingNumber: json['tracking_number'] as String?,
       createdAt:
-          DateTime.tryParse(json['created_at'] as String? ?? '') ??
-          DateTime.fromMillisecondsSinceEpoch(0),
+          DateTime.tryParse(json['created_at'] as String? ?? '') ?? .fromMillisecondsSinceEpoch(0),
       paidAt: _time(json['paid_at']),
       processingAt: _time(json['processing_at']),
       shippedAt: _time(json['shipped_at']),
@@ -136,4 +135,4 @@ class OrderModel {
   String get shortId => id.length <= 8 ? id : id.substring(id.length - 8);
 }
 
-DateTime? _time(Object? value) => value is String ? DateTime.tryParse(value) : null;
+DateTime? _time(Object? value) => value is String ? .tryParse(value) : null;

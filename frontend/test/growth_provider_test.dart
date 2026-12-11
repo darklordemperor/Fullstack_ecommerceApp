@@ -32,12 +32,12 @@ void main() {
         .toggleRestockAlert('serum', subscribed: true);
     expect(repository.restockWaiting, isEmpty);
     expect(await container.read(status.future), isFalse);
-    expect(container.read(growthMutationProvider).isRunning(GrowthOperation.restockAlert), isFalse);
+    expect(container.read(growthMutationProvider).isRunning(.restockAlert), isFalse);
   });
 
   test('product notifications point at the product to open', () {
     AppNotificationModel notification(String type, Map<String, Object?> data) =>
-        AppNotificationModel.fromJson({'id': 'n1', 'type': type, 'data': data});
+        .fromJson({'id': 'n1', 'type': type, 'data': data});
 
     expect(notification('back_in_stock', {'product_id': 'p1'}).productIdToOpen, 'p1');
     expect(notification('back_in_stock', {}).productIdToOpen, isNull);
@@ -133,20 +133,20 @@ void main() {
     final support = container
         .read(growthMutationProvider.notifier)
         .createSupportTicket('Order help', 'order', 'Please check my order');
-    await Future<void>.delayed(Duration.zero);
-    expect(container.read(growthMutationProvider).isRunning(GrowthOperation.support), isTrue);
+    await Future<void>.delayed(.zero);
+    expect(container.read(growthMutationProvider).isRunning(.support), isTrue);
 
     await container
         .read(growthMutationProvider.notifier)
         .submitReview('p1', 5, 'Excellent', 'Delivered as expected');
 
     final duringSupport = container.read(growthMutationProvider);
-    expect(duringSupport.successSerialFor(GrowthOperation.review), 1);
-    expect(duringSupport.isRunning(GrowthOperation.support), isTrue);
+    expect(duringSupport.successSerialFor(.review), 1);
+    expect(duringSupport.isRunning(.support), isTrue);
 
     supportGate.complete();
     await support;
-    expect(container.read(growthMutationProvider).successSerialFor(GrowthOperation.support), 1);
+    expect(container.read(growthMutationProvider).successSerialFor(.support), 1);
   });
 
   test('notification and refund payloads parse risk and unread state', () {
@@ -240,7 +240,7 @@ class _GrowthRepository implements GrowthRepository {
 
   @override
   Future<NotificationPageModel> notifications() async =>
-      const NotificationPageModel(items: [], meta: PageMetaModel.empty, unreadCount: 0);
+      const NotificationPageModel(items: [], meta: .empty, unreadCount: 0);
 
   @override
   Future<CouponQuoteModel> quoteCoupon(String code, List<CouponQuoteLineModel> lines) async {
@@ -317,7 +317,7 @@ class _GrowthRepository implements GrowthRepository {
 
   @override
   Future<ReviewPageModel> reviews(String productId, {int page = 1}) async =>
-      const ReviewPageModel(items: [], meta: PageMetaModel.empty, average: 0, count: 0);
+      const ReviewPageModel(items: [], meta: .empty, average: 0, count: 0);
 
   @override
   Future<void> submitReview(

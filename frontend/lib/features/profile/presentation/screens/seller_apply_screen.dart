@@ -46,7 +46,7 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(AppSpace.md),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: .start,
                   children: [
                     Text(context.l10n.sellerApplyNeedsVerifiedEmail),
                     AppSpace.gapSm,
@@ -63,13 +63,13 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
           ],
           TextField(
             controller: shop,
-            textInputAction: TextInputAction.next,
+            textInputAction: .next,
             decoration: InputDecoration(labelText: context.l10n.shopName),
           ),
           AppSpace.gapMd,
           TextField(
             controller: location,
-            textInputAction: TextInputAction.next,
+            textInputAction: .next,
             decoration: InputDecoration(labelText: context.l10n.shopLocation),
           ),
           AppSpace.gapMd,

@@ -27,17 +27,17 @@ class AddressSummary extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: .start,
+      mainAxisSize: .min,
       children: [
         Wrap(
           spacing: 8,
           runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
+          crossAxisAlignment: .center,
           children: [
             Text(
               address.recipientName,
-              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+              style: theme.textTheme.titleSmall?.copyWith(fontWeight: .w800),
             ),
             if (address.phone.isNotEmpty) Text(address.phone, style: theme.textTheme.bodyMedium),
             if (showDefaultBadge && address.isDefault)
@@ -61,7 +61,7 @@ class AddressSummary extends ConsumerWidget {
         if (address.needsReview) ...[
           const SizedBox(height: 6),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: .start,
             children: [
               Icon(Icons.info_outline, size: 18, color: theme.colorScheme.error),
               const SizedBox(width: 6),

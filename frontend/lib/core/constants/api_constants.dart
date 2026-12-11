@@ -34,7 +34,7 @@ abstract final class ApiConstants {
       return [configured];
     }
     // Staging/prod builds must never fall back to developer-machine hosts.
-    if (EnvConfig.current != AppEnvironment.dev) {
+    if (EnvConfig.current != .dev) {
       throw StateError(
         'API_BASE_URL must be provided for ${EnvConfig.current.name} builds '
         '(use --dart-define-from-file=env/${EnvConfig.current.name}.json).',
@@ -43,7 +43,7 @@ abstract final class ApiConstants {
     if (kIsWeb) return const ['http://localhost:8080/api/v1'];
 
     return switch (defaultTargetPlatform) {
-      TargetPlatform.android => const [
+      .android => const [
         'http://10.0.2.2:8080/api/v1',
         'http://127.0.0.1:8080/api/v1',
         _devMachineBaseUrl,

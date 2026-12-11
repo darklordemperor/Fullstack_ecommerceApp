@@ -308,15 +308,14 @@ class SellerCatalogToolbar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.xl, AppSpace.lg, AppSpace.sm),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           Row(
             children: [
               Expanded(
                 child: Text(
                   'All products',
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w900),
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
                 ),
               ),
               Text('$total items'),
@@ -386,7 +385,7 @@ class SellerProductRail extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpace.lg),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
@@ -396,8 +395,7 @@ class SellerProductRail extends StatelessWidget {
                 AppSpace.gapSm,
                 Text(
                   title,
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w900),
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
                 ),
               ],
             ),
@@ -407,7 +405,7 @@ class SellerProductRail extends StatelessWidget {
             height: 310,
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
-              scrollDirection: Axis.horizontal,
+              scrollDirection: .horizontal,
               itemCount: products.length,
               separatorBuilder: (_, _) => AppSpace.gapMd,
               itemBuilder: (context, index) => SizedBox(width: 180, child: products[index]),
@@ -430,13 +428,13 @@ class SellerVoucherSection extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpace.lg),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
             child: Text(
               'Shop vouchers',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
             ),
           ),
           AppSpace.gapMd,
@@ -444,7 +442,7 @@ class SellerVoucherSection extends StatelessWidget {
             height: 132,
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
-              scrollDirection: Axis.horizontal,
+              scrollDirection: .horizontal,
               itemCount: vouchers.length,
               separatorBuilder: (_, _) => AppSpace.gapMd,
               itemBuilder: (context, index) => SizedBox(width: 270, child: vouchers[index]),
@@ -476,15 +474,15 @@ class ShopVoucherCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.md),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: .start,
           children: [
             Text(
               discount,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w900),
             ),
-            Text(description, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(description, maxLines: 1, overflow: .ellipsis),
             const Spacer(),
-            SelectableText(code, style: const TextStyle(fontWeight: FontWeight.w900)),
+            SelectableText(code, style: const TextStyle(fontWeight: .w900)),
           ],
         ),
       ),
@@ -516,7 +514,7 @@ class SellerProfileHeader extends ConsumerWidget {
         SizedBox(
           height: 190,
           child: Stack(
-            fit: StackFit.expand,
+            fit: .expand,
             children: [
               if (profile.bannerUrl != null)
                 AppProductImage(
@@ -553,13 +551,13 @@ class SellerProfileHeader extends ConsumerWidget {
               child: Column(
                 children: [
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: .start,
                     children: [
                       SellerLogo(logoUrl: profile.logoUrl, shopName: profile.shopName),
                       AppSpace.gapLg,
                       Expanded(
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: .start,
                           children: [
                             Row(
                               children: [
@@ -567,9 +565,9 @@ class SellerProfileHeader extends ConsumerWidget {
                                   child: Text(
                                     profile.shopName,
                                     maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
+                                    overflow: .ellipsis,
                                     style: Theme.of(context).textTheme.titleLarge
-                                        ?.copyWith(fontWeight: FontWeight.w900),
+                                        ?.copyWith(fontWeight: .w900),
                                   ),
                                 ),
                                 if (profile.verified) ...[
@@ -636,7 +634,7 @@ class SellerProfileHeader extends ConsumerWidget {
                   Wrap(
                     spacing: AppSpace.xl,
                     runSpacing: AppSpace.md,
-                    alignment: WrapAlignment.center,
+                    alignment: .center,
                     children: [
                       SellerStat(
                         label: 'Rating',
@@ -676,7 +674,7 @@ class SellerProfileHeader extends ConsumerWidget {
                     AppSpace.gapMd,
                     Text(
                       'Follower reward: ${data.followStatus!.rewardCouponCode}',
-                      style: TextStyle(color: colors.primary, fontWeight: FontWeight.w900),
+                      style: TextStyle(color: colors.primary, fontWeight: .w900),
                     ),
                   ],
                 ],
@@ -701,7 +699,7 @@ class SellerLogo extends StatelessWidget {
     return Container(
       width: 76,
       height: 76,
-      clipBehavior: Clip.antiAlias,
+      clipBehavior: .antiAlias,
       decoration: BoxDecoration(
         color: colors.primaryContainer,
         borderRadius: AppRadius.brLg,
@@ -713,7 +711,7 @@ class SellerLogo extends StatelessWidget {
               child: Text(
                 shopName.isEmpty ? 'S' : shopName.characters.first.toUpperCase(),
                 style: Theme.of(context).textTheme.headlineMedium
-                    ?.copyWith(color: colors.onPrimaryContainer, fontWeight: FontWeight.w900),
+                    ?.copyWith(color: colors.onPrimaryContainer, fontWeight: .w900),
               ),
             ),
     );
@@ -735,12 +733,12 @@ class SellerStat extends StatelessWidget {
           AppGradientText(
             value,
             maxLines: 1,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w900),
           ),
           AppSpace.gapXs,
           Text(
             label,
-            textAlign: TextAlign.center,
+            textAlign: .center,
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
@@ -802,7 +800,7 @@ class SellerCatalogPagination extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(AppSpace.lg),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: .center,
         children: [
           IconButton(
             tooltip: 'Previous page',

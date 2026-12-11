@@ -68,7 +68,7 @@ class LedgerEntryModel {
     commissionSatang: (json['commission_satang'] as num? ?? 0).toInt(),
     shippingSatang: (json['shipping_satang'] as num? ?? 0).toInt(),
     netSatang: (json['net_satang'] as num? ?? 0).toInt(),
-    availableAt: DateTime.tryParse(json['available_at'] as String? ?? '') ?? DateTime.utc(1970),
+    availableAt: DateTime.tryParse(json['available_at'] as String? ?? '') ?? .utc(1970),
   );
 }
 

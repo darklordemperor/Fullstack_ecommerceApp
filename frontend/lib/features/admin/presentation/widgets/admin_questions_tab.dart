@@ -55,7 +55,7 @@ class AdminQuestionsTab extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(14, 10, 8, 0),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: .start,
                   children: [
                     if (question.productName case final name?)
                       Text(

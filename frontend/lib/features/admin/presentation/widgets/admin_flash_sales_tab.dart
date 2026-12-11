@@ -38,11 +38,11 @@ class AdminFlashSalesTab extends ConsumerWidget {
       labels: [
         for (final option in AdminFlashSaleFilter.values)
           switch (option) {
-            AdminFlashSaleFilter.all => l10n.adminFilterAll,
-            AdminFlashSaleFilter.active => l10n.flashSaleStatusActive,
-            AdminFlashSaleFilter.scheduled => l10n.flashSaleStatusScheduled,
-            AdminFlashSaleFilter.ended => l10n.flashSaleStatusEnded,
-            AdminFlashSaleFilter.cancelled => l10n.flashSaleStatusCancelled,
+            .all => l10n.adminFilterAll,
+            .active => l10n.flashSaleStatusActive,
+            .scheduled => l10n.flashSaleStatusScheduled,
+            .ended => l10n.flashSaleStatusEnded,
+            .cancelled => l10n.flashSaleStatusCancelled,
           },
       ],
       selected: filter,

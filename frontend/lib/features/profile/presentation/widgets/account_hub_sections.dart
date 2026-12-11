@@ -25,7 +25,7 @@ class AccountShoppingSection extends ConsumerWidget {
       null => 0,
     };
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: .stretch,
       children: [
         AccountSectionHeader(title: l10n.accountShoppingSection),
         ListTile(
@@ -52,7 +52,7 @@ class AccountShoppingSection extends ConsumerWidget {
           key: AppWidgetKeys.accountChatsButton,
           leading: const Icon(Icons.chat_bubble_outline_rounded),
           title: Text(l10n.chatsTitle),
-          trailing: UnreadChevron(count: unread(ChatSide.customer)),
+          trailing: UnreadChevron(count: unread(.customer)),
           onTap: () => const ChatsRoute().push<void>(context),
         ),
         ListTile(
@@ -66,7 +66,7 @@ class AccountShoppingSection extends ConsumerWidget {
             key: AppWidgetKeys.accountShopChatsButton,
             leading: const Icon(Icons.forum_outlined),
             title: Text(l10n.shopChatsTitle),
-            trailing: UnreadChevron(count: unread(ChatSide.seller)),
+            trailing: UnreadChevron(count: unread(.seller)),
             onTap: () => const ChatsRoute(seller: true).push<void>(context),
           ),
         if (approvedSeller)
@@ -100,7 +100,7 @@ class UnreadChevron extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: .min,
       children: [
         if (count > 0) ...[Badge.count(count: count), const SizedBox(width: 8)],
         const Icon(Icons.chevron_right),
@@ -116,10 +116,10 @@ class AccountPreferencesSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final dark = ref.watch(appSettingsProvider.select((s) => s.themeMode == ThemeMode.dark));
+    final dark = ref.watch(appSettingsProvider.select((s) => s.themeMode == .dark));
     final english = ref.watch(appSettingsProvider.select((s) => s.languageCode == 'en'));
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: .stretch,
       children: [
         AccountSectionHeader(title: l10n.preferences),
         ListTile(
@@ -156,7 +156,7 @@ class AccountSectionHeader extends StatelessWidget {
           title,
           style: theme.textTheme.labelLarge?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w900,
+            fontWeight: .w900,
           ),
         ),
       ),

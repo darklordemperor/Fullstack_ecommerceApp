@@ -31,7 +31,7 @@ final class ShippingQuote {
 
   factory ShippingQuote.fromJson(Map<String, dynamic> json) => ShippingQuote(
     sellers: (json['sellers'] as List<dynamic>? ?? const [])
-        .map((item) => SellerShippingQuote.fromJson(Map<String, dynamic>.from(item as Map)))
+        .map((item) => SellerShippingQuote.fromJson(.from(item as Map)))
         .toList(growable: false),
     shippingSatang: (json['shipping_satang'] as num? ?? 0).toInt(),
   );

@@ -39,7 +39,7 @@ class ProductQuestionModel {
       final String answer when answer.trim().isNotEmpty => answer,
       _ => null,
     },
-    answeredAt: DateTime.tryParse(json['answered_at'] as String? ?? ''),
-    createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
+    answeredAt: .tryParse(json['answered_at'] as String? ?? ''),
+    createdAt: .tryParse(json['created_at'] as String? ?? ''),
   );
 }

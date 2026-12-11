@@ -7,9 +7,7 @@ void main() {
   testWidgets('shows an active reservation countdown', (tester) async {
     await tester.pumpWidget(
       LocalizedCountdownTestApp(
-        child: ReservationCountdownText(
-          expiresAt: DateTime.timestamp().add(const Duration(minutes: 2)),
-        ),
+        child: ReservationCountdownText(expiresAt: .timestamp().add(const Duration(minutes: 2))),
       ),
     );
 
@@ -21,7 +19,7 @@ void main() {
     await tester.pumpWidget(
       LocalizedCountdownTestApp(
         child: ReservationCountdownText(
-          expiresAt: DateTime.timestamp().subtract(const Duration(seconds: 1)),
+          expiresAt: .timestamp().subtract(const Duration(seconds: 1)),
         ),
       ),
     );

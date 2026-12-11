@@ -27,12 +27,8 @@ class GalleryReviewPhotoPicker implements ReviewPhotoPicker {
 
   @override
   Future<PickedReviewPhoto?> pick(BuildContext context) async {
-    if (!await ensureImagePermission(context, ImageSource.gallery)) return null;
-    final picked = await _picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 85,
-      maxWidth: 1600,
-    );
+    if (!await ensureImagePermission(context, .gallery)) return null;
+    final picked = await _picker.pickImage(source: .gallery, imageQuality: 85, maxWidth: 1600);
     if (picked == null) return null;
     return (
       bytes: await picked.readAsBytes(),

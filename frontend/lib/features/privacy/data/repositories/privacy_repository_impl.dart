@@ -15,7 +15,7 @@ class PrivacyRepositoryImpl implements PrivacyRepository {
   @override
   Future<ConsentState> consents() async {
     final response = await _dio.get<Object?>(_consentsPath);
-    return ConsentState.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -25,7 +25,7 @@ class PrivacyRepositoryImpl implements PrivacyRepository {
       _consentsPath,
       data: {'accept_privacy_policy_version': ?acceptPolicyVersion, 'marketing': ?marketing},
     );
-    return ConsentState.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override

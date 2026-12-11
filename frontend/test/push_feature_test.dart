@@ -7,7 +7,6 @@ import 'package:ecommerce_frontend/core/theme/app_theme.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/screens/notifications_screen.dart';
-import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/push/domain/entities/push_preferences.dart';
 import 'package:ecommerce_frontend/features/push/domain/entities/push_target.dart';
 import 'package:ecommerce_frontend/features/push/domain/repositories/push_repository.dart';
@@ -107,17 +106,17 @@ class _FakePushRepository implements PushRepository {
 void main() {
   test('PushPreferences parses, toggles and serializes categories', () {
     const defaults = PushPreferences();
-    expect(defaults.allows(PushCategory.orders), isTrue);
-    expect(defaults.allows(PushCategory.stockAlerts), isTrue);
-    expect(defaults.allows(PushCategory.questions), isTrue);
-    expect(defaults.allows(PushCategory.shops), isTrue);
-    expect(defaults.allows(PushCategory.wishlistDeals), isTrue);
+    expect(defaults.allows(.orders), isTrue);
+    expect(defaults.allows(.stockAlerts), isTrue);
+    expect(defaults.allows(.questions), isTrue);
+    expect(defaults.allows(.shops), isTrue);
+    expect(defaults.allows(.wishlistDeals), isTrue);
 
-    final updated = defaults.withCategory(PushCategory.stockAlerts, enabled: false);
+    final updated = defaults.withCategory(.stockAlerts, enabled: false);
     expect(updated.stockAlerts, isFalse);
     expect(updated.orders, isTrue);
     expect(PushPreferences.fromJson(updated.toJson()), equals(updated));
-    final noDeals = defaults.withCategory(PushCategory.wishlistDeals, enabled: false);
+    final noDeals = defaults.withCategory(.wishlistDeals, enabled: false);
     expect(noDeals.toJson()['wishlist_deals'], equals(false));
     expect(noDeals, isNot(equals(defaults)));
     // An API without the field (older backend) keeps the switch on.
@@ -232,8 +231,7 @@ void main() {
           appSettingsProvider.overrideWith(() => SettingsStub('en')),
           pushRepositoryProvider.overrideWithValue(repo),
           notificationsProvider.overrideWith(
-            (ref) async =>
-                const NotificationPageModel(items: [], meta: PageMetaModel.empty, unreadCount: 0),
+            (ref) async => const NotificationPageModel(items: [], meta: .empty, unreadCount: 0),
           ),
         ],
         child: const MaterialApp(
@@ -289,8 +287,7 @@ void main() {
           appSettingsProvider.overrideWith(() => SettingsStub('th')),
           pushRepositoryProvider.overrideWithValue(repo),
           notificationsProvider.overrideWith(
-            (ref) async =>
-                const NotificationPageModel(items: [], meta: PageMetaModel.empty, unreadCount: 0),
+            (ref) async => const NotificationPageModel(items: [], meta: .empty, unreadCount: 0),
           ),
         ],
         child: MaterialApp(
@@ -299,7 +296,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const MediaQuery(
-            data: MediaQueryData(size: Size(320, 700), textScaler: TextScaler.linear(2.0)),
+            data: MediaQueryData(size: Size(320, 700), textScaler: .linear(2.0)),
             child: NotificationsScreen(),
           ),
         ),

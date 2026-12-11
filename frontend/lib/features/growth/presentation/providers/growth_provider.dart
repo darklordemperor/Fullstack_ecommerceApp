@@ -144,7 +144,7 @@ class GrowthMutation extends _$GrowthMutation {
   }
 
   Future<void> toggleWishlist(String productId, {required bool wishlisted}) async {
-    await _run(GrowthOperation.wishlist, () async {
+    await _run(.wishlist, () async {
       if (wishlisted) {
         await ref.read(growthRepositoryProvider).removeWishlist(productId);
       } else {
@@ -157,7 +157,7 @@ class GrowthMutation extends _$GrowthMutation {
 
   /// Starts or stops waiting for a sold-out product to be back in stock.
   Future<void> toggleRestockAlert(String productId, {required bool subscribed}) async {
-    await _run(GrowthOperation.restockAlert, () async {
+    await _run(.restockAlert, () async {
       if (subscribed) {
         await ref.read(growthRepositoryProvider).unsubscribeRestockAlert(productId);
       } else {
@@ -183,7 +183,7 @@ class GrowthMutation extends _$GrowthMutation {
     String body, {
     List<String> photos = const [],
   }) async {
-    await _run(GrowthOperation.review, () async {
+    await _run(.review, () async {
       await ref
           .read(growthRepositoryProvider)
           .submitReview(productId, rating, title, body, photos: photos);
@@ -192,35 +192,35 @@ class GrowthMutation extends _$GrowthMutation {
   }
 
   Future<void> markNotificationRead(String id) async {
-    await _run(GrowthOperation.notification, () async {
+    await _run(.notification, () async {
       await ref.read(growthRepositoryProvider).markNotificationRead(id);
       ref.invalidate(notificationsProvider);
     });
   }
 
   Future<void> markAllNotificationsRead() async {
-    await _run(GrowthOperation.notification, () async {
+    await _run(.notification, () async {
       await ref.read(growthRepositoryProvider).markAllNotificationsRead();
       ref.invalidate(notificationsProvider);
     });
   }
 
   Future<void> createSupportTicket(String subject, String category, String message) async {
-    await _run(GrowthOperation.support, () async {
+    await _run(.support, () async {
       await ref.read(growthRepositoryProvider).createSupportTicket(subject, category, message);
       ref.invalidate(supportTicketsProvider);
     });
   }
 
   Future<void> replySupportTicket(String id, String message) async {
-    await _run(GrowthOperation.support, () async {
+    await _run(.support, () async {
       await ref.read(growthRepositoryProvider).replySupportTicket(id, message);
       ref.invalidate(supportTicketsProvider);
     });
   }
 
   Future<void> createRefundRequest(String orderId, String reason) async {
-    await _run(GrowthOperation.refund, () async {
+    await _run(.refund, () async {
       await ref.read(growthRepositoryProvider).createRefundRequest(orderId, reason);
       ref.invalidate(refundRequestsProvider);
     });

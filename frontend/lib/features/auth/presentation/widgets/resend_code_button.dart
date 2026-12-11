@@ -49,10 +49,10 @@ class _ResendCodeButtonState extends State<ResendCodeButton> {
 
   void _start() {
     _ticker?.cancel();
-    final millis = widget.availableAt.difference(DateTime.now()).inMilliseconds;
+    final millis = widget.availableAt.difference(.now()).inMilliseconds;
     _remaining = millis <= 0 ? 0 : (millis / 1000).ceil();
     if (_remaining == 0) return;
-    _ticker = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _ticker = .periodic(const Duration(seconds: 1), (timer) {
       setState(() => _remaining--);
       if (_remaining <= 0) timer.cancel();
     });

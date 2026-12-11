@@ -33,18 +33,18 @@ class OrderTimelineCard extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.md),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: .stretch,
           children: [
             Text(
               l10n.orderTimelineTitle,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: .w800),
             ),
             AppSpace.gapSm,
             for (final (index, step) in steps.indexed)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: .start,
                   children: [
                     Icon(
                       step.reached ? Icons.check_circle : Icons.radio_button_unchecked,
@@ -60,12 +60,12 @@ class OrderTimelineCard extends ConsumerWidget {
                     AppSpace.gapSm,
                     Expanded(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: .start,
                         children: [
                           Text(
                             _stageLabel(l10n, step.stage),
                             style: TextStyle(
-                              fontWeight: index == lastReached ? FontWeight.w800 : FontWeight.w500,
+                              fontWeight: index == lastReached ? .w800 : .w500,
                               color: step.reached ? null : theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
@@ -74,11 +74,9 @@ class OrderTimelineCard extends ConsumerWidget {
                               timeFormat.format(step.at!.toLocal()),
                               style: theme.textTheme.bodySmall,
                             ),
-                          if (step.stage == OrderTimelineStage.shipped &&
-                              step.reached &&
-                              tracking.isNotEmpty)
+                          if (step.stage == .shipped && step.reached && tracking.isNotEmpty)
                             Wrap(
-                              crossAxisAlignment: WrapCrossAlignment.center,
+                              crossAxisAlignment: .center,
                               spacing: AppSpace.sm,
                               children: [
                                 Text(
@@ -115,11 +113,11 @@ class OrderTimelineCard extends ConsumerWidget {
 }
 
 String _stageLabel(AppLocalizations l10n, OrderTimelineStage stage) => switch (stage) {
-  OrderTimelineStage.placed => l10n.orderTimelinePlaced,
-  OrderTimelineStage.paid => l10n.orderTimelinePaid,
-  OrderTimelineStage.processing => l10n.orderTimelineProcessing,
-  OrderTimelineStage.shipped => l10n.orderTimelineShipped,
-  OrderTimelineStage.delivered => l10n.orderTimelineDelivered,
-  OrderTimelineStage.cancelled => l10n.orderTimelineCancelled,
-  OrderTimelineStage.refunded => l10n.orderTimelineRefunded,
+  .placed => l10n.orderTimelinePlaced,
+  .paid => l10n.orderTimelinePaid,
+  .processing => l10n.orderTimelineProcessing,
+  .shipped => l10n.orderTimelineShipped,
+  .delivered => l10n.orderTimelineDelivered,
+  .cancelled => l10n.orderTimelineCancelled,
+  .refunded => l10n.orderTimelineRefunded,
 };

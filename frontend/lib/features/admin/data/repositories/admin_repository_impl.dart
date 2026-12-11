@@ -29,13 +29,13 @@ class AdminRepositoryImpl implements AdminRepository {
   Future<PagedList<UserModel>> users({
     int page = 1,
     String search = '',
-    AdminUserStatus status = AdminUserStatus.all,
+    AdminUserStatus status = .all,
   }) async {
     final response = await _dio.get<Object?>(
       '/admin/users',
       queryParameters: {
         ...listPageQuery(page, search: search),
-        if (status != AdminUserStatus.all) 'status': status.apiValue,
+        if (status != .all) 'status': status.apiValue,
       },
     );
     return apiPagedList(response, UserModel.fromJson);
@@ -77,14 +77,11 @@ class AdminRepositoryImpl implements AdminRepository {
   @override
   Future<PagedList<SupportTicketModel>> supportTickets({
     int page = 1,
-    AdminTicketFilter filter = AdminTicketFilter.all,
+    AdminTicketFilter filter = .all,
   }) async {
     final response = await _dio.get<Object?>(
       '/admin/support/tickets',
-      queryParameters: {
-        ...listPageQuery(page),
-        if (filter != AdminTicketFilter.all) 'status': filter.apiValue,
-      },
+      queryParameters: {...listPageQuery(page), if (filter != .all) 'status': filter.apiValue},
     );
     return apiNestedPagedList(response, SupportTicketModel.fromJson);
   }
@@ -112,14 +109,11 @@ class AdminRepositoryImpl implements AdminRepository {
   @override
   Future<PagedList<RefundRequestModel>> refundRequests({
     int page = 1,
-    AdminRefundFilter filter = AdminRefundFilter.all,
+    AdminRefundFilter filter = .all,
   }) async {
     final response = await _dio.get<Object?>(
       '/admin/refund-requests',
-      queryParameters: {
-        ...listPageQuery(page),
-        if (filter != AdminRefundFilter.all) 'status': filter.apiValue,
-      },
+      queryParameters: {...listPageQuery(page), if (filter != .all) 'status': filter.apiValue},
     );
     return apiNestedPagedList(response, RefundRequestModel.fromJson);
   }
@@ -147,10 +141,7 @@ class AdminRepositoryImpl implements AdminRepository {
   }
 
   @override
-  Future<void> removeQuestion(
-    String questionId, {
-    ContentReportReason reason = ContentReportReason.other,
-  }) async {
+  Future<void> removeQuestion(String questionId, {ContentReportReason reason = .other}) async {
     await _dio.delete<Object?>(
       '/admin/questions/$questionId',
       queryParameters: {'reason': reason.apiValue},
@@ -160,7 +151,7 @@ class AdminRepositoryImpl implements AdminRepository {
   @override
   Future<PagedList<ReportedContentModel>> reports({
     int page = 1,
-    AdminReportFilter filter = AdminReportFilter.open,
+    AdminReportFilter filter = .open,
   }) async {
     final response = await _dio.get<Object?>(
       '/admin/reports',
@@ -201,7 +192,7 @@ class AdminRepositoryImpl implements AdminRepository {
   @override
   Future<PagedList<FlashSaleModel>> flashSales({
     int page = 1,
-    AdminFlashSaleFilter filter = AdminFlashSaleFilter.all,
+    AdminFlashSaleFilter filter = .all,
   }) async {
     final response = await _dio.get<Object?>(
       '/admin/flash-sales',

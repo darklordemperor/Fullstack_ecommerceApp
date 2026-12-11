@@ -60,9 +60,9 @@ void main() {
       'customer_unread': 2,
       'seller_unread': 0,
     });
-    expect(parsed.counterpartName(ChatSide.customer), 'Lamp Shop');
-    expect(parsed.counterpartName(ChatSide.seller), 'Ada');
-    expect(parsed.unreadFor(ChatSide.customer), 2);
+    expect(parsed.counterpartName(.customer), 'Lamp Shop');
+    expect(parsed.counterpartName(.seller), 'Ada');
+    expect(parsed.unreadFor(.customer), 2);
     expect(parsed.lastSenderSide, ChatSide.seller);
 
     final page = ChatMessagePage.fromJson({
@@ -103,7 +103,7 @@ void main() {
     final repository = FakeChatRepository(
       newest: [
         chatMessage('m2'),
-        chatMessage('m3', side: ChatSide.seller),
+        chatMessage('m3', side: .seller),
       ],
       older: [chatMessage('m1')],
       newestHasBefore: true,
@@ -130,12 +130,12 @@ void main() {
   });
 
   test('reading a thread refreshes the unread count', () async {
-    final repository = FakeChatRepository(newest: [chatMessage('m1', side: ChatSide.seller)])
+    final repository = FakeChatRepository(newest: [chatMessage('m1', side: .seller)])
       ..unreadBySide[ChatSide.customer] = 2;
     final container = ProviderContainer.test(
       overrides: [chatRepositoryProvider.overrideWithValue(repository)],
     );
-    final unread = chatUnreadProvider(ChatSide.customer);
+    final unread = chatUnreadProvider(.customer);
     container.listen(unread, (_, _) {});
     expect(await container.read(unread.future), 2);
 
@@ -158,8 +158,8 @@ void main() {
         ],
       );
       container.listen(chatUnreadTotalProvider, (_, _) {});
-      await container.read(chatUnreadProvider(ChatSide.customer).future);
-      await container.read(chatUnreadProvider(ChatSide.seller).future);
+      await container.read(chatUnreadProvider(.customer).future);
+      await container.read(chatUnreadProvider(.seller).future);
       return container.read(chatUnreadTotalProvider);
     }
 
@@ -266,7 +266,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)),
+            data: MediaQuery.of(context).copyWith(textScaler: const .linear(2)),
             child: child!,
           ),
           home: const ConversationsScreen(seller: true),
@@ -307,7 +307,7 @@ void main() {
     final repository = FakeChatRepository(
       newest: [
         chatMessage('m1', body: 'Is it white?', productId: 'p1'),
-        chatMessage('m2', body: 'Yes, white and black.', side: ChatSide.seller),
+        chatMessage('m2', body: 'Yes, white and black.', side: .seller),
       ],
     );
     final container = ProviderContainer.test(

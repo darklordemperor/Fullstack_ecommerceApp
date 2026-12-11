@@ -156,7 +156,7 @@ final _order = OrderModel(
   paymentStatus: 'paid',
   deliveryAddress: 'Bangkok, Thailand',
   shippingMethod: 'standard',
-  createdAt: DateTime.utc(2026, 11, 5),
+  createdAt: .utc(2026, 11, 5),
 );
 
 class _JourneyAuthRepository implements AuthRepository {
@@ -217,7 +217,7 @@ class _JourneyProductRepository implements ProductRepository {
     double? maxPrice,
     int? page,
     int? limit,
-  }) async => const ProductPageModel(items: [_product], meta: PageMetaModel.empty);
+  }) async => const ProductPageModel(items: [_product], meta: .empty);
 
   @override
   Future<ProductModel> detail(String id) async => _product;
@@ -348,7 +348,7 @@ class _JourneyOrderRepository implements OrderRepository {
       paymentProvider: 'test',
       reservationStatus: 'committed',
       expiresAt: null,
-      updatedAt: DateTime.utc(2026),
+      updatedAt: .utc(2026),
       reservations: const [],
     );
   }
@@ -363,7 +363,7 @@ class _JourneyOrderRepository implements OrderRepository {
 
   @override
   Future<Uint8List> receipt(String orderId, {required String language}) async =>
-      Uint8List.fromList('%PDF-1.7'.codeUnits);
+      .fromList('%PDF-1.7'.codeUnits);
 }
 
 class _JourneyGrowthRepository implements GrowthRepository {
@@ -371,7 +371,7 @@ class _JourneyGrowthRepository implements GrowthRepository {
 
   @override
   Future<NotificationPageModel> notifications() async =>
-      const NotificationPageModel(items: [], meta: PageMetaModel.empty, unreadCount: 0);
+      const NotificationPageModel(items: [], meta: .empty, unreadCount: 0);
 
   @override
   Future<List<ProductModel>> recentlyViewed() async => const [];
@@ -384,7 +384,7 @@ class _JourneyGrowthRepository implements GrowthRepository {
 
   @override
   Future<ReviewPageModel> reviews(String productId, {int page = 1}) async =>
-      const ReviewPageModel(items: [], meta: PageMetaModel.empty, average: 0, count: 0);
+      const ReviewPageModel(items: [], meta: .empty, average: 0, count: 0);
 
   @override
   Future<ReviewEligibilityModel> reviewEligibility(String productId) async =>
@@ -484,7 +484,7 @@ class _JourneySellerRepository implements SellerStorefrontRepository {
     String search = '',
     String category = '',
     String sort = 'newest',
-  }) async => const ProductPageModel(items: [_product], meta: PageMetaModel.empty);
+  }) async => const ProductPageModel(items: [_product], meta: .empty);
 
   @override
   Future<List<ShopVoucherModel>> vouchers(String sellerKey) async => const [];

@@ -116,7 +116,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                   label: l10n.addressPhoneLabel,
                   hint: l10n.addressPhoneHint,
                   autofill: AutofillHints.telephoneNumber,
-                  keyboardType: TextInputType.phone,
+                  keyboardType: .phone,
                   validator: (value) =>
                       AddressRules.isValidPhone(value ?? '') ? null : l10n.addressPhoneError,
                 ),
@@ -165,7 +165,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
                   controller: _postalCode,
                   label: l10n.addressPostalCodeLabel,
                   autofill: AutofillHints.postalCode,
-                  keyboardType: TextInputType.number,
+                  keyboardType: .number,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(5),
@@ -221,7 +221,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
         controller: controller,
         keyboardType: keyboardType,
         inputFormatters: inputFormatters,
-        textInputAction: last ? TextInputAction.done : TextInputAction.next,
+        textInputAction: last ? .done : .next,
         autofillHints: autofill == null ? null : [autofill],
         onChanged: (_) {
           if (_serverErrors.contains(apiField)) setState(() => _serverErrors.remove(apiField));

@@ -49,9 +49,9 @@ void main() {
     final dio = Dio(BaseOptions(baseUrl: 'http://api.test/api/v1'))..httpClientAdapter = adapter;
     final repository = DioImageUploadRepository(dio);
 
-    final product = await repository.uploadProductImage(Uint8List.fromList([9, 8, 7]), 'lamp.png');
-    await repository.uploadProfileImage(Uint8List.fromList([1]), 'me.jpg');
-    await repository.uploadReviewPhoto('p1', Uint8List.fromList([2]), 'mug.jpg');
+    final product = await repository.uploadProductImage(.fromList([9, 8, 7]), 'lamp.png');
+    await repository.uploadProfileImage(.fromList([1]), 'me.jpg');
+    await repository.uploadReviewPhoto('p1', .fromList([2]), 'mug.jpg');
 
     expect(adapter.paths, [
       '/api/v1/seller/images',
@@ -87,7 +87,7 @@ class _RecordingAdapter implements HttpClientAdapter {
       }
     }
     bodies.add(latin1.decode(chunks));
-    return ResponseBody.fromString(
+    return .fromString(
       jsonEncode({
         'data': {
           'url': _stored,

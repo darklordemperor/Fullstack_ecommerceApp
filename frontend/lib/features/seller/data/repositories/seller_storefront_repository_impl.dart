@@ -12,7 +12,7 @@ class SellerStorefrontRepositoryImpl implements SellerStorefrontRepository {
   @override
   Future<SellerProfileModel> profile(String sellerKey) async {
     final response = await _dio.get<Object?>('/sellers/${Uri.encodeComponent(sellerKey)}');
-    return SellerProfileModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -34,14 +34,14 @@ class SellerStorefrontRepositoryImpl implements SellerStorefrontRepository {
         if (category.trim().isNotEmpty) 'category': category.trim(),
       },
     );
-    return ProductPageModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<List<ShopVoucherModel>> vouchers(String sellerKey) async {
     final response = await _dio.get<Object?>('/sellers/${Uri.encodeComponent(sellerKey)}/vouchers');
     return apiPayload<List<dynamic>>(response)
-        .map((item) => ShopVoucherModel.fromJson(Map<String, dynamic>.from(item as Map)))
+        .map((item) => ShopVoucherModel.fromJson(.from(item as Map)))
         .toList(growable: false);
   }
 
@@ -50,13 +50,13 @@ class SellerStorefrontRepositoryImpl implements SellerStorefrontRepository {
     final response = await _dio.get<Object?>(
       '/sellers/${Uri.encodeComponent(sellerKey)}/follow-status',
     );
-    return SellerFollowStatusModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<SellerFollowStatusModel> follow(String sellerKey) async {
     final response = await _dio.put<Object?>('/sellers/${Uri.encodeComponent(sellerKey)}/follow');
-    return SellerFollowStatusModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -64,7 +64,7 @@ class SellerStorefrontRepositoryImpl implements SellerStorefrontRepository {
     final response = await _dio.delete<Object?>(
       '/sellers/${Uri.encodeComponent(sellerKey)}/follow',
     );
-    return SellerFollowStatusModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -76,7 +76,7 @@ class SellerStorefrontRepositoryImpl implements SellerStorefrontRepository {
       '/sellers/${Uri.encodeComponent(sellerKey)}/follow/notifications',
       data: {'enabled': enabled},
     );
-    return SellerFollowStatusModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -85,6 +85,6 @@ class SellerStorefrontRepositoryImpl implements SellerStorefrontRepository {
       '/users/me/followed-sellers',
       queryParameters: {'page': page, 'limit': limit},
     );
-    return FollowedSellerPageModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 }

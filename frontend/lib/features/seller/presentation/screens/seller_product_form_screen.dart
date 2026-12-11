@@ -100,7 +100,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                       labelText: context.l10n.productName,
                       prefixIcon: const Icon(Icons.sell_outlined),
                     ),
-                    textInputAction: TextInputAction.next,
+                    textInputAction: .next,
                     validator: (value) => value == null || value.trim().isEmpty
                         ? context.l10n.enterAProductName
                         : null,
@@ -122,7 +122,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                   TextFormField(
                     controller: price,
                     enabled: !useVariants,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const .numberWithOptions(decimal: true),
                     inputFormatters: [_PriceInputFormatter()],
                     decoration: InputDecoration(
                       labelText: context.l10n.price,
@@ -145,7 +145,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                   TextFormField(
                     controller: stock,
                     enabled: !useVariants,
-                    keyboardType: TextInputType.number,
+                    keyboardType: .number,
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
                       LengthLimitingTextInputFormatter(2),
@@ -169,9 +169,9 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                   AppSpace.gapMd,
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text(
-                      'Product variants',
-                      style: TextStyle(fontWeight: FontWeight.w900),
+                    title: Text(
+                      context.l10n.productVariantsTitle,
+                      style: const TextStyle(fontWeight: .w900),
                     ),
                     subtitle: const Text('Use separate SKU, size/color, price, and stock.'),
                     value: useVariants,
@@ -179,7 +179,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                       setState(() {
                         useVariants = value;
                         if (value && variants.isEmpty) {
-                          variants.add(SellerVariantDraft.empty());
+                          variants.add(.empty());
                         }
                       });
                     },
@@ -206,7 +206,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                       child: OutlinedButton.icon(
                         onPressed: variants.length >= 50
                             ? null
-                            : () => setState(() => variants.add(SellerVariantDraft.empty())),
+                            : () => setState(() => variants.add(.empty())),
                         icon: const Icon(Icons.add_rounded),
                         label: Text(context.l10n.addVariant),
                       ),
@@ -229,8 +229,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                   const SizedBox(height: 18),
                   Text(
                     context.l10n.productImages,
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w700),
                   ),
                   AppSpace.gapSm,
                   if (images.isEmpty)
@@ -243,7 +242,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                     SizedBox(
                       height: 112,
                       child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
+                        scrollDirection: .horizontal,
                         itemCount: images.length,
                         separatorBuilder: (_, _) => const SizedBox(width: 10),
                         itemBuilder: (_, i) => Stack(
@@ -276,7 +275,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                     children: [
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: uploadingImage ? null : () => pickImage(ImageSource.gallery),
+                          onPressed: uploadingImage ? null : () => pickImage(.gallery),
                           icon: const Icon(Icons.photo_library_outlined),
                           label: Text(context.l10n.gallery),
                         ),
@@ -284,7 +283,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                       AppSpace.gapMd,
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: uploadingImage ? null : () => pickImage(ImageSource.camera),
+                          onPressed: uploadingImage ? null : () => pickImage(.camera),
                           icon: const Icon(Icons.photo_camera_outlined),
                           label: Text(context.l10n.camera),
                         ),
@@ -491,15 +490,12 @@ class SellerVariantEditor extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: .start,
           children: [
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    'Variant ${index + 1}',
-                    style: const TextStyle(fontWeight: FontWeight.w900),
-                  ),
+                  child: Text('Variant ${index + 1}', style: const TextStyle(fontWeight: .w900)),
                 ),
                 IconButton(
                   tooltip: 'Remove variant',
@@ -516,7 +512,7 @@ class SellerVariantEditor extends StatelessWidget {
                   width: 220,
                   child: TextFormField(
                     controller: sku,
-                    textCapitalization: TextCapitalization.characters,
+                    textCapitalization: .characters,
                     maxLength: 64,
                     decoration: const InputDecoration(labelText: 'SKU'),
                     validator: _requiredVariantField,
@@ -549,7 +545,7 @@ class SellerVariantEditor extends StatelessWidget {
                   width: 180,
                   child: TextFormField(
                     controller: price,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const .numberWithOptions(decimal: true),
                     inputFormatters: [_PriceInputFormatter()],
                     decoration: const InputDecoration(labelText: 'Price', prefixText: '\u0E3F '),
                     validator: (value) {
@@ -562,7 +558,7 @@ class SellerVariantEditor extends StatelessWidget {
                   width: 180,
                   child: TextFormField(
                     controller: stock,
-                    keyboardType: TextInputType.number,
+                    keyboardType: .number,
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
                       LengthLimitingTextInputFormatter(7),
@@ -609,7 +605,7 @@ class _PriceInputFormatter extends TextInputFormatter {
     final nextText = dotIndex == -1 ? whole : '$whole.$decimal';
     return TextEditingValue(
       text: nextText,
-      selection: TextSelection.collapsed(offset: nextText.length),
+      selection: .collapsed(offset: nextText.length),
     );
   }
 }

@@ -1,6 +1,5 @@
 import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
-import 'package:material_ui/material_ui.dart';
 
 abstract interface class PaymentPresenter {
   Future<void> present(PaymentSession session);
@@ -22,7 +21,7 @@ class StripePaymentPresenter implements PaymentPresenter {
       paymentSheetParameters: SetupPaymentSheetParameters(
         paymentIntentClientSecret: session.clientSecret,
         merchantDisplayName: 'ShopApp',
-        style: ThemeMode.system,
+        style: .system,
       ),
     );
     await Stripe.instance.presentPaymentSheet();
@@ -32,4 +31,4 @@ class StripePaymentPresenter implements PaymentPresenter {
 /// Whether [error] means the customer closed the payment sheet without
 /// paying, which is a choice rather than a failure.
 bool isPaymentSheetCancelled(Object error) =>
-    error is StripeException && error.error.code == FailureCode.Canceled;
+    error is StripeException && error.error.code == .Canceled;

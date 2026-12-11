@@ -46,12 +46,12 @@ class ProductCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return Card(
-      clipBehavior: Clip.antiAlias,
+      clipBehavior: .antiAlias,
       child: InkWell(
         key: AppWidgetKeys.productCard(productId),
         onTap: onTap,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: .start,
           children: [
             Expanded(
               child: Stack(
@@ -80,10 +80,10 @@ class ProductCard extends StatelessWidget {
                       child: Text(
                         category,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        overflow: .ellipsis,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: context.visuals.onBrand,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: .w800,
                         ),
                       ),
                     ),
@@ -100,13 +100,13 @@ class ProductCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(AppSpace.md),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: .start,
                 children: [
                   Text(
                     name,
                     maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                    overflow: .ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: .w800),
                   ),
                   AppSpace.gapSm,
                   if (salePrice case final sale?)
@@ -119,7 +119,7 @@ class ProductCard extends StatelessWidget {
                     AppGradientText(
                       price.asCurrency('th_TH'),
                       maxLines: 1,
-                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: .w900),
                     ),
                   AppSpace.gapXs,
                   Row(
@@ -140,12 +140,12 @@ class ProductCard extends StatelessWidget {
                               child: Text(
                                 sellerName,
                                 maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                overflow: .ellipsis,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: onSellerTap == null
                                       ? colors.onSurfaceVariant
                                       : colors.primary,
-                                  decoration: onSellerTap == null ? null : TextDecoration.underline,
+                                  decoration: onSellerTap == null ? null : .underline,
                                 ),
                               ),
                             ),
@@ -182,14 +182,14 @@ class FlashSaleDiscountBadge extends StatelessWidget {
         label: '${context.l10n.flashSaleTitle} -$discountPercent%',
         excludeSemantics: true,
         child: Row(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: .min,
           children: [
             Icon(Icons.bolt_rounded, size: AppIconSize.sm, color: context.visuals.onBrand),
             Text(
               '-$discountPercent%',
               style: theme.textTheme.labelSmall?.copyWith(
                 color: context.visuals.onBrand,
-                fontWeight: FontWeight.w900,
+                fontWeight: .w900,
               ),
             ),
           ],
@@ -219,12 +219,12 @@ class FlashSalePriceLine extends StatelessWidget {
     final regular = regularPrice.asCurrency('th_TH');
     return Wrap(
       spacing: AppSpace.xs,
-      crossAxisAlignment: WrapCrossAlignment.end,
+      crossAxisAlignment: .end,
       children: [
         AppGradientText(
           salePrice.asCurrency('th_TH'),
           maxLines: 1,
-          style: style?.copyWith(fontWeight: FontWeight.w900),
+          style: style?.copyWith(fontWeight: .w900),
         ),
         Semantics(
           label: context.l10n.flashSaleRegularPrice(regular),
@@ -232,10 +232,10 @@ class FlashSalePriceLine extends StatelessWidget {
           child: Text(
             regular,
             maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            overflow: .ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
-              decoration: TextDecoration.lineThrough,
+              decoration: .lineThrough,
             ),
           ),
         ),

@@ -4653,6 +4653,18 @@ abstract class AppLocalizations {
   /// **'Put back in stock'**
   String get returnRestock;
 
+  /// No description provided for @sellerInfoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller information is unavailable'**
+  String get sellerInfoUnavailable;
+
+  /// No description provided for @productVariantsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Product variants'**
+  String get productVariantsTitle;
+
   /// No description provided for @returnRestockTitle.
   ///
   /// In en, this message translates to:

@@ -16,7 +16,7 @@ class AppSettingsLocalDatasource implements AppSettingsRepository {
     final themeName = preferences.getString(_themeModeKey);
     final languageCode = preferences.getString(_languageCodeKey);
     return AppSettingsState(
-      themeMode: themeName == ThemeMode.dark.name ? ThemeMode.dark : ThemeMode.light,
+      themeMode: themeName == ThemeMode.dark.name ? .dark : .light,
       languageCode: languageCode == 'th' ? 'th' : 'en',
     );
   }

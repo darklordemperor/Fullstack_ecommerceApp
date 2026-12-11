@@ -11,7 +11,7 @@ class ReturnRepositoryImpl implements ReturnRepository {
   final Dio _dio;
 
   ReturnRequestModel _one(Response<Object?> response) =>
-      ReturnRequestModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+      .fromJson(apiPayload<Map<String, dynamic>>(response));
 
   @override
   Future<ReturnRequestModel> request(String orderId, ReturnDraft draft) async => _one(

@@ -7,7 +7,6 @@ import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dar
 import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
-import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,8 +34,7 @@ void main() {
           authProvider.overrideWith(SignedInAuthStub.new),
           chatRepositoryProvider.overrideWithValue(chats ?? FakeChatRepository()),
           notificationsProvider.overrideWith(
-            (ref) async =>
-                const NotificationPageModel(items: [], meta: PageMetaModel.empty, unreadCount: 3),
+            (ref) async => const NotificationPageModel(items: [], meta: .empty, unreadCount: 3),
           ),
         ],
         child: MaterialApp(

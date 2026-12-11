@@ -16,7 +16,7 @@ void main() {
     var refreshes = 0;
     router.routeInformationProvider.addListener(() => refreshes++);
     final auth = container.read(authProvider.notifier) as _AuthDriver;
-    Future<void> settle() => Future<void>.delayed(Duration.zero);
+    Future<void> settle() => .delayed(.zero);
 
     auth.set(Authenticated(_user(verified: true)));
     await settle();

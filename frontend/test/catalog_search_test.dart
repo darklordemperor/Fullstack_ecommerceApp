@@ -85,11 +85,7 @@ void main() {
     await pumpHome(
       tester,
       search: 'lmap',
-      page: const ProductPageModel(
-        items: [product],
-        meta: PageMetaModel.empty,
-        correctedQuery: 'lamp',
-      ),
+      page: const ProductPageModel(items: [product], meta: .empty, correctedQuery: 'lamp'),
     );
     expect(find.byKey(AppWidgetKeys.searchCorrectionNote), findsOneWidget);
     expect(find.text('No results as typed. Showing results for "lamp".'), findsOneWidget);
@@ -101,7 +97,7 @@ void main() {
     await pumpHome(
       tester,
       search: 'xyzzyq',
-      page: const ProductPageModel(items: [], meta: PageMetaModel.empty),
+      page: const ProductPageModel(items: [], meta: .empty),
     );
     // The message sits below the search field, categories and toolbar.
     await tester.scrollUntilVisible(

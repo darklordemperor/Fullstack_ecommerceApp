@@ -53,7 +53,7 @@ class AdminUserStatusFilter extends _$AdminUserStatusFilter {
   @override
   AdminUserStatus build() {
     ref.watch(sessionEpochProvider);
-    return AdminUserStatus.all;
+    return .all;
   }
 
   /// Narrows the list; it reloads from its first page when this changes.
@@ -192,7 +192,7 @@ class AdminTicketStatusFilter extends _$AdminTicketStatusFilter {
   @override
   AdminTicketFilter build() {
     ref.watch(sessionEpochProvider);
-    return AdminTicketFilter.all;
+    return .all;
   }
 
   void select(AdminTicketFilter filter) {
@@ -206,7 +206,7 @@ class AdminRefundStatusFilter extends _$AdminRefundStatusFilter {
   @override
   AdminRefundFilter build() {
     ref.watch(sessionEpochProvider);
-    return AdminRefundFilter.all;
+    return .all;
   }
 
   void select(AdminRefundFilter filter) {
@@ -220,7 +220,7 @@ class AdminReportStatusFilter extends _$AdminReportStatusFilter {
   @override
   AdminReportFilter build() {
     ref.watch(sessionEpochProvider);
-    return AdminReportFilter.open;
+    return .open;
   }
 
   void select(AdminReportFilter filter) {
@@ -234,7 +234,7 @@ class AdminFlashSaleStatusFilter extends _$AdminFlashSaleStatusFilter {
   @override
   AdminFlashSaleFilter build() {
     ref.watch(sessionEpochProvider);
-    return AdminFlashSaleFilter.all;
+    return .all;
   }
 
   void select(AdminFlashSaleFilter filter) {
@@ -399,7 +399,7 @@ class AdminModeration extends _$AdminModeration {
 
   Future<void> replyTicket(String ticketId, String message) => _run(
     ticketId,
-    AdminModerationAction.ticketReplied,
+    .ticketReplied,
     () => _repository.replyTicket(ticketId, message.trim()),
     () => ref.invalidate(adminSupportTicketsProvider),
   );
@@ -407,33 +407,28 @@ class AdminModeration extends _$AdminModeration {
   Future<void> updateTicket(String ticketId, {required String status, required String priority}) =>
       _run(
         ticketId,
-        AdminModerationAction.ticketUpdated,
+        .ticketUpdated,
         () => _repository.updateTicket(ticketId, status: status, priority: priority),
         () => ref.invalidate(adminSupportTicketsProvider),
       );
 
   Future<void> resolveRefund(String refundId, AdminRefundDecision decision, String note) => _run(
     refundId,
-    decision == AdminRefundDecision.approve
-        ? AdminModerationAction.refundApproved
-        : AdminModerationAction.refundRejected,
+    decision == .approve ? .refundApproved : .refundRejected,
     () => _repository.resolveRefund(refundId, decision, note),
     () => ref.invalidate(adminRefundsProvider),
   );
 
   Future<void> recheckRefund(String refundId) => _run(
     refundId,
-    AdminModerationAction.refundRechecked,
+    .refundRechecked,
     () => _repository.recheckRefund(refundId),
     () => ref.invalidate(adminRefundsProvider),
   );
 
-  Future<void> removeQuestion(
-    String questionId, {
-    ContentReportReason reason = ContentReportReason.other,
-  }) => _run(
+  Future<void> removeQuestion(String questionId, {ContentReportReason reason = .other}) => _run(
     questionId,
-    AdminModerationAction.questionRemoved,
+    .questionRemoved,
     () => _repository.removeQuestion(questionId, reason: reason),
     () => ref
       ..invalidate(adminQuestionsProvider)
@@ -442,7 +437,7 @@ class AdminModeration extends _$AdminModeration {
 
   Future<void> dismissReports(ContentReportTarget target, String targetId) => _run(
     targetId,
-    AdminModerationAction.reportsDismissed,
+    .reportsDismissed,
     () => _repository.dismissReports(target, targetId),
     () => ref.invalidate(adminReportsProvider),
   );
@@ -450,16 +445,16 @@ class AdminModeration extends _$AdminModeration {
   /// Removes a reported review, question or chat message.
   Future<void> removeReported(ReportedContentTarget item, ContentReportReason reason) =>
       switch (item.target) {
-        ContentReportTarget.question => removeQuestion(item.id, reason: reason),
-        ContentReportTarget.review => _run(
+        .question => removeQuestion(item.id, reason: reason),
+        .review => _run(
           item.id,
-          AdminModerationAction.reviewRemoved,
+          .reviewRemoved,
           () => _repository.removeReview(item.id, reason),
           () => ref.invalidate(adminReportsProvider),
         ),
-        ContentReportTarget.chatMessage => _run(
+        .chatMessage => _run(
           item.id,
-          AdminModerationAction.chatMessageRemoved,
+          .chatMessageRemoved,
           () => _repository.removeChatMessage(item.id, reason),
           () => ref.invalidate(adminReportsProvider),
         ),
@@ -467,14 +462,14 @@ class AdminModeration extends _$AdminModeration {
 
   Future<void> removeReviewPhoto(String reviewId, String url, ContentReportReason reason) => _run(
     reviewId,
-    AdminModerationAction.reviewPhotoRemoved,
+    .reviewPhotoRemoved,
     () => _repository.removeReviewPhoto(reviewId, url, reason),
     () => ref.invalidate(adminReportsProvider),
   );
 
   Future<void> cancelFlashSale(String saleId) => _run(
     saleId,
-    AdminModerationAction.flashSaleCancelled,
+    .flashSaleCancelled,
     () => _repository.cancelFlashSale(saleId),
     () => ref.invalidate(adminFlashSalesProvider),
   );

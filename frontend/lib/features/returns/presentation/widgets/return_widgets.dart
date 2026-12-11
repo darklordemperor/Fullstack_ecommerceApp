@@ -6,27 +6,27 @@ import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 String returnKindLabel(AppLocalizations l10n, ReturnKind kind) => switch (kind) {
-  ReturnKind.refund => l10n.returnKindRefund,
-  ReturnKind.exchange => l10n.returnKindExchange,
+  .refund => l10n.returnKindRefund,
+  .exchange => l10n.returnKindExchange,
 };
 
 String returnReasonLabel(AppLocalizations l10n, ReturnReason reason) => switch (reason) {
-  ReturnReason.damaged => l10n.returnReasonDamaged,
-  ReturnReason.wrongItem => l10n.returnReasonWrongItem,
-  ReturnReason.notAsDescribed => l10n.returnReasonNotAsDescribed,
-  ReturnReason.changedMind => l10n.returnReasonChangedMind,
-  ReturnReason.other => l10n.returnReasonOther,
+  .damaged => l10n.returnReasonDamaged,
+  .wrongItem => l10n.returnReasonWrongItem,
+  .notAsDescribed => l10n.returnReasonNotAsDescribed,
+  .changedMind => l10n.returnReasonChangedMind,
+  .other => l10n.returnReasonOther,
 };
 
 String returnStatusLabel(AppLocalizations l10n, ReturnStatus status) => switch (status) {
-  ReturnStatus.requested => l10n.returnStatusRequested,
-  ReturnStatus.approved => l10n.returnStatusApproved,
-  ReturnStatus.rejected => l10n.returnStatusRejected,
-  ReturnStatus.cancelled => l10n.returnStatusCancelled,
-  ReturnStatus.shippedBack => l10n.returnStatusShippedBack,
-  ReturnStatus.received => l10n.returnStatusReceived,
-  ReturnStatus.refundRequested => l10n.returnStatusRefundRequested,
-  ReturnStatus.replacementShipped => l10n.returnStatusReplacementShipped,
+  .requested => l10n.returnStatusRequested,
+  .approved => l10n.returnStatusApproved,
+  .rejected => l10n.returnStatusRejected,
+  .cancelled => l10n.returnStatusCancelled,
+  .shippedBack => l10n.returnStatusShippedBack,
+  .received => l10n.returnStatusReceived,
+  .refundRequested => l10n.returnStatusRefundRequested,
+  .replacementShipped => l10n.returnStatusReplacementShipped,
 };
 
 /// Asks for refund or exchange, a reason and a note. Pops a [ReturnDraft],
@@ -47,8 +47,8 @@ class ReturnRequestDialog extends StatefulWidget {
 class _ReturnRequestDialogState extends State<ReturnRequestDialog> {
   final formKey = GlobalKey<FormState>();
   final note = TextEditingController();
-  ReturnKind kind = ReturnKind.refund;
-  ReturnReason reason = ReturnReason.damaged;
+  ReturnKind kind = .refund;
+  ReturnReason reason = .damaged;
 
   @override
   void dispose() {
@@ -67,8 +67,8 @@ class _ReturnRequestDialogState extends State<ReturnRequestDialog> {
         child: Form(
           key: formKey,
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
             children: [
               Text(l10n.returnWholeOrderHint),
               AppSpace.gapSm,
@@ -163,7 +163,7 @@ class _ReturnParcelDialogState extends State<ReturnParcelDialog> {
       content: Form(
         key: formKey,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: .min,
           children: [
             TextFormField(
               key: AppWidgetKeys.returnCarrierField,
@@ -309,9 +309,9 @@ class ReturnCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.md),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: .start,
           children: [
-            Text(title, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w900)),
+            Text(title, style: text.titleSmall?.copyWith(fontWeight: .w900)),
             AppSpace.gapXs,
             Text(subtitle),
             AppSpace.gapXs,

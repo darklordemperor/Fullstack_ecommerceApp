@@ -13,7 +13,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<UserModel> register(Map<String, dynamic> body) async {
     final response = await _dio.post<Object?>('/auth/register', data: body);
-    return UserModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -36,13 +36,13 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<UserModel> me() async {
     final response = await _dio.get<Object?>('/users/me');
-    return UserModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<UserModel> updateProfile(Map<String, dynamic> body) async {
     final response = await _dio.put<Object?>('/users/me', data: body);
-    return UserModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
@@ -98,7 +98,7 @@ class AuthRepositoryImpl implements AuthRepository {
       '/users/me/email/verify',
       data: {'code': code.trim()},
     );
-    return UserModel.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override

@@ -118,13 +118,13 @@ void main() {
 
     repository.productGate = Completer<void>();
     container.read(provider.notifier).setPage(1);
-    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(.zero);
     await container.read(provider.notifier).toggleFollow();
     expect(repository.followCalls, 1);
     expect(container.read(provider).requireValue.followStatus?.following, isTrue);
     repository.productGate!.complete();
     while (container.read(provider).requireValue.productsLoading) {
-      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(.zero);
     }
 
     final value = container.read(provider).requireValue;
@@ -324,7 +324,7 @@ class FakeSellerStorefrontRepository implements SellerStorefrontRepository {
   @override
   Future<SellerFollowStatusModel> setNotifications(String sellerKey, {required bool enabled}) {
     notificationPreference = enabled;
-    return Future.value(
+    return .value(
       SellerFollowStatusModel(
         sellerId: 'seller-1',
         following: true,

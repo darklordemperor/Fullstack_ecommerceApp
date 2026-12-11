@@ -58,7 +58,7 @@ int chatUnreadTotal(Ref ref) {
   final approvedSeller = ref.watch(
     authProvider.select((auth) => auth.user?.isApprovedSeller == true),
   );
-  return count(ChatSide.customer) + (approvedSeller ? count(ChatSide.seller) : 0);
+  return count(.customer) + (approvedSeller ? count(.seller) : 0);
 }
 
 /// The messages of one open conversation, oldest first.
@@ -167,7 +167,7 @@ class ChatThread extends _$ChatThread {
         .changes(conversationId)
         .listen(
           (event) {
-            if (event == ChatStreamEvent.connected) {
+            if (event == .connected) {
               _failures = 0;
             } else {
               unawaited(poll());
@@ -339,7 +339,7 @@ class ChatStart extends _$ChatStart {
           .start(sellerId: sellerId, body: body, productId: productId);
       if (!ref.mounted) return started.conversation;
       state = ChatStartState(errorSerial: state.errorSerial);
-      ref.invalidate(conversationsProvider(ChatSide.customer));
+      ref.invalidate(conversationsProvider(.customer));
       return started.conversation;
     } catch (error) {
       if (!ref.mounted) return null;

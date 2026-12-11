@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('builds encoded canonical product and seller share links', () {
-    final links = MarketplaceLinkBuilder(Uri.parse('https://shop.example.test'));
+    final links = MarketplaceLinkBuilder(.parse('https://shop.example.test'));
 
     expect(
       links.product('product/with spaces').toString(),
@@ -20,7 +20,7 @@ void main() {
 
   test('deep-link telemetry keeps campaign source and target', () {
     final parameters = MarketplaceRouteTelemetry.parameters(
-      Uri.parse(
+      .parse(
         'https://shop.example/products/p1'
         '?utm_source=app_share&utm_medium=share',
       ),
@@ -38,18 +38,14 @@ void main() {
 
   test('ordinary in-app route does not emit deep-link attribution', () {
     expect(
-      MarketplaceRouteTelemetry.parameters(
-        Uri.parse('/products/p1'),
-        resource: 'product',
-        id: 'p1',
-      ),
+      MarketplaceRouteTelemetry.parameters(.parse('/products/p1'), resource: 'product', id: 'p1'),
       isNull,
     );
   });
 
   test('rejects a base URL containing a deployment path', () {
     expect(
-      () => MarketplaceLinkBuilder(Uri.parse('https://shop.example.test/store')),
+      () => MarketplaceLinkBuilder(.parse('https://shop.example.test/store')),
       throwsArgumentError,
     );
   });

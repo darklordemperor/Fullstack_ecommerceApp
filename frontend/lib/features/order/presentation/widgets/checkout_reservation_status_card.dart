@@ -28,7 +28,7 @@ class CheckoutReservationStatusCard extends ConsumerWidget {
           data: (value) {
             final expiresAt = value.expiresAt?.toLocal();
             return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: .start,
               children: [
                 Row(
                   children: [
@@ -37,8 +37,7 @@ class CheckoutReservationStatusCard extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         l10n.stockReservation,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w800),
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w800),
                       ),
                     ),
                   ],
@@ -94,7 +93,7 @@ class ReservationLineTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           Text(productName),
           if (variantId.isNotEmpty) Text(variantId),

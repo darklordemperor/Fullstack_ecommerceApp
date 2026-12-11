@@ -159,7 +159,7 @@ Future<void> _pump(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context).copyWith(textScaler: .linear(textScale)),
           child: child!,
         ),
         home: const Scaffold(body: SellerPayoutsTab()),
@@ -194,7 +194,7 @@ class _PayoutRepositoryFake implements PayoutRepository {
       commissionSatang: 0,
       shippingSatang: 0,
       netSatang: -95000,
-      availableAt: DateTime.utc(2026, 12, 8),
+      availableAt: .utc(2026, 12, 8),
     ),
     LedgerEntryModel(
       id: 'e1',
@@ -205,7 +205,7 @@ class _PayoutRepositoryFake implements PayoutRepository {
       commissionSatang: 5000,
       shippingSatang: 0,
       netSatang: 95000,
-      availableAt: DateTime.utc(2026, 12, 8),
+      availableAt: .utc(2026, 12, 8),
     ),
   ]);
 
@@ -238,7 +238,7 @@ class _Adapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
-    return ResponseBody.fromString(
+    return .fromString(
       jsonEncode(respond(options)),
       200,
       headers: {

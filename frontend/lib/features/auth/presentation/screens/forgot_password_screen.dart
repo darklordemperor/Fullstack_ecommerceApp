@@ -39,7 +39,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   bool _busy = false;
   bool _obscureNext = true;
   bool _obscureConfirm = true;
-  DateTime _resendAt = DateTime.now();
+  DateTime _resendAt = .now();
   String? _codeError;
   String? _passwordError;
 
@@ -81,9 +81,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         child: TextFormField(
           key: AppWidgetKeys.forgotEmailField,
           controller: _email,
-          keyboardType: TextInputType.emailAddress,
+          keyboardType: .emailAddress,
           autofillHints: const [AutofillHints.email],
-          textInputAction: TextInputAction.done,
+          textInputAction: .done,
           onFieldSubmitted: (_) => _sendCode(),
           decoration: InputDecoration(
             labelText: l10n.emailLabel,
@@ -118,12 +118,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         key: _resetForm,
         child: AutofillGroup(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: .stretch,
             children: [
               TextFormField(
                 key: AppWidgetKeys.forgotCodeField,
                 controller: _code,
-                keyboardType: TextInputType.number,
+                keyboardType: .number,
                 autofillHints: const [AutofillHints.oneTimeCode],
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
@@ -213,7 +213,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       if (!context.mounted) return;
       setState(() {
         _codeSent = true;
-        _resendAt = DateTime.now().add(_cooldown);
+        _resendAt = .now().add(_cooldown);
       });
     } on Exception catch (error) {
       if (context.mounted) _showError(error);

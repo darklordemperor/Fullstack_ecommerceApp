@@ -209,7 +209,7 @@ class CartShopSection extends StatelessWidget {
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onPrimary,
                       fontSize: 12,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: .w900,
                     ),
                   ),
                 ),
@@ -224,8 +224,8 @@ class CartShopSection extends StatelessWidget {
                       child: Text(
                         sellerName,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                        overflow: .ellipsis,
+                        style: const TextStyle(fontSize: 16, fontWeight: .w900),
                       ),
                     ),
                   ),
@@ -285,7 +285,7 @@ class CartItemCard extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(6, 12, 10, 12),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           Checkbox(
             key: AppWidgetKeys.cartLineCheckbox(lineId),
@@ -301,31 +301,31 @@ class CartItemCard extends ConsumerWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: .start,
               children: [
                 Text(
                   name,
                   maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  overflow: .ellipsis,
+                  style: const TextStyle(fontWeight: .w800),
                 ),
                 if (variantName.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(
                     [variantName, if (variantSku.isNotEmpty) variantSku].join(' • '),
-                    style: TextStyle(color: colors.onSurfaceVariant, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: colors.onSurfaceVariant, fontWeight: .w700),
                   ),
                 ],
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                  crossAxisAlignment: .center,
                   children: [
                     Text(
                       money.format(price),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: .w900,
                         fontSize: 17,
                       ),
                     ),
@@ -337,23 +337,23 @@ class CartItemCard extends ConsumerWidget {
                           money.format(regular),
                           style: TextStyle(
                             color: colors.onSurfaceVariant,
-                            decoration: TextDecoration.lineThrough,
+                            decoration: .lineThrough,
                           ),
                         ),
                       ),
                       Text(
                         l10n.flashSaleTitle,
-                        style: TextStyle(color: colors.primary, fontWeight: FontWeight.w800),
+                        style: TextStyle(color: colors.primary, fontWeight: .w800),
                       ),
                     ],
                   ],
                 ),
                 const SizedBox(height: 10),
                 Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                  crossAxisAlignment: .center,
                   children: [
                     Row(
-                      mainAxisSize: MainAxisSize.min,
+                      mainAxisSize: .min,
                       children: [
                         CartQuantityButton(
                           tooltip: l10n.decreaseQuantity,
@@ -365,10 +365,7 @@ class CartItemCard extends ConsumerWidget {
                           height: 32,
                           alignment: Alignment.center,
                           color: colors.surfaceContainerHighest,
-                          child: Text(
-                            '$quantity',
-                            style: const TextStyle(fontWeight: FontWeight.w800),
-                          ),
+                          child: Text('$quantity', style: const TextStyle(fontWeight: .w800)),
                         ),
                         CartQuantityButton(
                           tooltip: l10n.increaseQuantity,
@@ -444,8 +441,8 @@ class CartFooter extends ConsumerWidget {
     final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
     return AppActionBar(
       child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
         children: [
           Row(
             children: [
@@ -455,12 +452,12 @@ class CartFooter extends ConsumerWidget {
                 onChanged: (value) => onSelectAll(value ?? false),
               ),
               Expanded(
-                child: Text(context.l10n.all, style: const TextStyle(fontWeight: FontWeight.w800)),
+                child: Text(context.l10n.all, style: const TextStyle(fontWeight: .w800)),
               ),
               Flexible(
                 child: Text(
                   context.l10n.total,
-                  textAlign: TextAlign.end,
+                  textAlign: .end,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
@@ -470,14 +467,14 @@ class CartFooter extends ConsumerWidget {
             alignment: AlignmentDirectional.centerEnd,
             child: AppGradientText(
               money.format(selectedTotal),
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
             ),
           ),
           const SizedBox(height: 12),
           FilledButton(
             key: AppWidgetKeys.cartCheckoutButton,
             onPressed: onCheckout,
-            child: Text('${context.l10n.checkout} ($selectedCount)', textAlign: TextAlign.center),
+            child: Text('${context.l10n.checkout} ($selectedCount)', textAlign: .center),
           ),
         ],
       ),

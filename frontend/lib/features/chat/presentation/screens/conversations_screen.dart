@@ -118,7 +118,7 @@ class ConversationTile extends ConsumerWidget {
         onTap: () async {
           await ChatRoute(id: conversationId, title: name, seller: seller).push<void>(context);
           // Opening the chat marked it read on the server.
-          ref.invalidate(conversationsProvider(seller ? ChatSide.seller : ChatSide.customer));
+          ref.invalidate(conversationsProvider(seller ? .seller : .customer));
         },
         leading: CircleAvatar(
           child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase()),
@@ -132,8 +132,8 @@ class ConversationTile extends ConsumerWidget {
               child: Text(
                 name,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontWeight: unread > 0 ? FontWeight.w900 : FontWeight.w700),
+                overflow: .ellipsis,
+                style: TextStyle(fontWeight: unread > 0 ? .w900 : .w700),
               ),
             ),
             if (when != null) ...[
@@ -147,7 +147,7 @@ class ConversationTile extends ConsumerWidget {
         ),
         subtitle: Row(
           children: [
-            Expanded(child: Text(preview, maxLines: 2, overflow: TextOverflow.ellipsis)),
+            Expanded(child: Text(preview, maxLines: 2, overflow: .ellipsis)),
             if (unread > 0) ...[
               AppSpace.gapXs,
               Semantics(

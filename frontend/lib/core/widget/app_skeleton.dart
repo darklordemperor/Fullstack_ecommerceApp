@@ -76,7 +76,7 @@ class AppSkeletonBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: circle ? null : AppRadius.brSm,
-        shape: circle ? BoxShape.circle : BoxShape.rectangle,
+        shape: circle ? .circle : .rectangle,
       ),
     );
   }
@@ -118,7 +118,7 @@ class AppSkeletonRow extends StatelessWidget {
             AppSpace.gapMd,
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: .start,
                 children: [
                   AppSkeletonBox(height: 14),
                   AppSpace.gapSm,
@@ -167,15 +167,15 @@ class AppSkeletonProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Card(
-      clipBehavior: Clip.antiAlias,
+      clipBehavior: .antiAlias,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: .stretch,
         children: [
-          Expanded(child: AppSkeletonBox(height: double.infinity)),
+          Expanded(child: AppSkeletonBox(height: .infinity)),
           Padding(
             padding: EdgeInsets.all(AppSpace.md),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: .start,
               children: [
                 AppSkeletonBox(height: 14),
                 AppSpace.gapSm,
@@ -204,7 +204,7 @@ class AppSkeletonDetail extends StatelessWidget {
         children: const [
           AspectRatio(
             aspectRatio: 4 / 3,
-            child: AppSkeletonBox(height: double.infinity),
+            child: AppSkeletonBox(height: .infinity),
           ),
           AppSpace.gapLg,
           AppSkeletonBox(height: 22),

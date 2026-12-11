@@ -105,26 +105,25 @@ class ReturnRequestModel {
   final DateTime? restockedAt;
 
   /// The shop can still put the items back: a received refund return.
-  bool get canRestock =>
-      kind == ReturnKind.refund && status == ReturnStatus.refundRequested && restockedAt == null;
+  bool get canRestock => kind == .refund && status == .refundRequested && restockedAt == null;
 
   factory ReturnRequestModel.fromJson(Map<String, dynamic> json) => ReturnRequestModel(
     id: json['id'] as String? ?? '',
     orderId: json['order_id'] as String? ?? '',
     shopName: json['shop_name'] as String? ?? '',
     customerName: json['customer_name'] as String? ?? '',
-    kind: ReturnKind.fromApi(json['kind'] as String?),
-    reason: ReturnReason.fromApi(json['reason'] as String?),
+    kind: .fromApi(json['kind'] as String?),
+    reason: .fromApi(json['reason'] as String?),
     note: json['note'] as String? ?? '',
-    status: ReturnStatus.fromApi(json['status'] as String?),
+    status: .fromApi(json['status'] as String?),
     sellerNote: json['seller_note'] as String? ?? '',
     returnCarrier: json['return_carrier'] as String? ?? '',
     returnTracking: json['return_tracking'] as String? ?? '',
     replacementCarrier: json['replacement_carrier'] as String? ?? '',
     replacementTracking: json['replacement_tracking'] as String? ?? '',
     orderTotalSatang: (json['order_total_satang'] as num?)?.toInt() ?? 0,
-    createdAt: DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal(),
-    restockedAt: DateTime.tryParse(json['restocked_at'] as String? ?? '')?.toLocal(),
+    createdAt: .tryParse(json['created_at'] as String? ?? '')?.toLocal(),
+    restockedAt: .tryParse(json['restocked_at'] as String? ?? '')?.toLocal(),
   );
 }
 
@@ -140,7 +139,7 @@ class ReturnDraft {
   bool get valid {
     final length = note.trim().runes.length;
     if (length > ReturnLimits.noteMaxLength) return false;
-    return reason != ReturnReason.other || length >= ReturnLimits.otherNoteMinLength;
+    return reason != .other || length >= ReturnLimits.otherNoteMinLength;
   }
 }
 

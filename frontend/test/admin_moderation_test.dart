@@ -44,7 +44,7 @@ void main() {
       });
       final repository = AdminRepositoryImpl(_dio(adapter));
 
-      final tickets = await repository.supportTickets(filter: AdminTicketFilter.inProgress);
+      final tickets = await repository.supportTickets(filter: .inProgress);
       expect(tickets.items.single.subject, 'Late');
       expect((tickets.hasMore, tickets.total), (true, 3));
       expect(adapter.requests.last.uri.path, '/api/v1/admin/support/tickets');
@@ -61,15 +61,15 @@ void main() {
 
       await repository.replyTicket('t1', 'On its way');
       await repository.updateTicket('t1', status: 'resolved', priority: 'high');
-      await repository.resolveRefund('r1', AdminRefundDecision.reject, '  Outside the window ');
+      await repository.resolveRefund('r1', .reject, '  Outside the window ');
       await repository.recheckRefund('r1');
       await repository.removeQuestion('q1');
       await repository.cancelFlashSale('s1');
-      await repository.dismissReports(ContentReportTarget.question, 'q2');
-      await repository.removeReview('r1', ContentReportReason.personalInfo);
-      await repository.removeReviewPhoto('r1', 'https://cdn/a.jpg', ContentReportReason.spam);
-      await repository.removeQuestion('q3', reason: ContentReportReason.offensive);
-      await repository.removeChatMessage('m1', ContentReportReason.spam);
+      await repository.dismissReports(.question, 'q2');
+      await repository.removeReview('r1', .personalInfo);
+      await repository.removeReviewPhoto('r1', 'https://cdn/a.jpg', .spam);
+      await repository.removeQuestion('q3', reason: .offensive);
+      await repository.removeChatMessage('m1', .spam);
 
       expect(
         [for (final request in adapter.requests) '${request.method} ${request.uri.path}'],
@@ -303,7 +303,7 @@ Future<void> _pump(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context).copyWith(textScaler: .linear(textScale)),
           child: child!,
         ),
         home: const AdminDashboardScreen(),
@@ -338,7 +338,7 @@ class _Adapter implements HttpClientAdapter {
   ) async {
     requests.add(options);
     final (status, body) = respond(options);
-    return ResponseBody.fromString(
+    return .fromString(
       jsonEncode(body),
       status,
       headers: {
@@ -383,7 +383,7 @@ class _ModerationRepository implements AdminRepository {
   Future<PagedList<UserModel>> users({
     int page = 1,
     String search = '',
-    AdminUserStatus status = AdminUserStatus.all,
+    AdminUserStatus status = .all,
   }) async => const PagedList([]);
 
   @override
@@ -406,7 +406,7 @@ class _ModerationRepository implements AdminRepository {
   @override
   Future<PagedList<SupportTicketModel>> supportTickets({
     int page = 1,
-    AdminTicketFilter filter = AdminTicketFilter.all,
+    AdminTicketFilter filter = .all,
   }) async {
     ticketFilters.add(filter);
     return PagedList([
@@ -433,7 +433,7 @@ class _ModerationRepository implements AdminRepository {
   @override
   Future<PagedList<RefundRequestModel>> refundRequests({
     int page = 1,
-    AdminRefundFilter filter = AdminRefundFilter.all,
+    AdminRefundFilter filter = .all,
   }) async => PagedList([
     RefundRequestModel.fromJson({
       'id': 'r1',
@@ -458,7 +458,7 @@ class _ModerationRepository implements AdminRepository {
 
   @override
   Future<void> resolveRefund(String refundId, AdminRefundDecision decision, String note) =>
-      _record('${decision == AdminRefundDecision.approve ? 'approve' : 'reject'} $refundId $note');
+      _record('${decision == .approve ? 'approve' : 'reject'} $refundId $note');
 
   @override
   Future<void> recheckRefund(String refundId) => _record('recheck $refundId');
@@ -479,15 +479,13 @@ class _ModerationRepository implements AdminRepository {
   }
 
   @override
-  Future<void> removeQuestion(
-    String questionId, {
-    ContentReportReason reason = ContentReportReason.other,
-  }) => _record('remove $questionId ${reason.apiValue}');
+  Future<void> removeQuestion(String questionId, {ContentReportReason reason = .other}) =>
+      _record('remove $questionId ${reason.apiValue}');
 
   @override
   Future<PagedList<ReportedContentModel>> reports({
     int page = 1,
-    AdminReportFilter filter = AdminReportFilter.open,
+    AdminReportFilter filter = .open,
   }) async {
     reportFilters.add(filter);
     return PagedList([
@@ -546,7 +544,7 @@ class _ModerationRepository implements AdminRepository {
   @override
   Future<PagedList<FlashSaleModel>> flashSales({
     int page = 1,
-    AdminFlashSaleFilter filter = AdminFlashSaleFilter.all,
+    AdminFlashSaleFilter filter = .all,
   }) async {
     saleFilters.add(filter);
     return PagedList([

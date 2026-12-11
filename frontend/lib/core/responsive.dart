@@ -17,23 +17,23 @@ extension Responsive on BuildContext {
 
   WindowClass get windowClass {
     final width = windowSize.width;
-    if (width < 600) return WindowClass.compact; // phones, narrow panes
-    if (width < 840) return WindowClass.medium; // large phones, small tablets
-    return WindowClass.expanded; // tablets, desktop, wide windows
+    if (width < 600) return .compact; // phones, narrow panes
+    if (width < 840) return .medium; // large phones, small tablets
+    return .expanded; // tablets, desktop, wide windows
   }
 
-  bool get isCompact => windowClass == WindowClass.compact;
-  bool get isMedium => windowClass == WindowClass.medium;
-  bool get isExpanded => windowClass == WindowClass.expanded;
+  bool get isCompact => windowClass == .compact;
+  bool get isMedium => windowClass == .medium;
+  bool get isExpanded => windowClass == .expanded;
 
   /// A comfortable centered content width per window class, so a very wide
   /// window (large monitor, ultra-wide) neither stretches long lines of text
   /// edge to edge nor fans a grid into too many tiny columns. Compact panes are
   /// effectively uncapped (any phone/narrow pane is already below 600).
   double get contentMaxWidth => switch (windowClass) {
-    WindowClass.compact => 600,
-    WindowClass.medium => 840,
-    WindowClass.expanded => 1100,
+    .compact => 600,
+    .medium => 840,
+    .expanded => 1100,
   };
 }
 

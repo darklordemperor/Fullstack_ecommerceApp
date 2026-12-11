@@ -37,9 +37,7 @@ class AppSettings extends _$AppSettings {
 
   Future<void> toggleTheme() async {
     _revision++;
-    state = state.copyWith(
-      themeMode: state.themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark,
-    );
+    state = state.copyWith(themeMode: state.themeMode == .dark ? .light : .dark);
     await _persist();
   }
 

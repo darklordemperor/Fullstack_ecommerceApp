@@ -286,7 +286,7 @@ Future<void> _pumpRoute(
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context).copyWith(textScaler: .linear(textScale)),
           child: child!,
         ),
       ),
@@ -360,7 +360,7 @@ Future<void> _fillValid(WidgetTester tester) async {
 
 DioException _validationError(Map<String, String> fields) {
   final options = RequestOptions(path: '/users/me/addresses');
-  return DioException.badResponse(
+  return .badResponse(
     statusCode: 400,
     requestOptions: options,
     response: Response<Object?>(

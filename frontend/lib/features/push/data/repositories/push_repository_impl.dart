@@ -17,7 +17,7 @@ class PushRepositoryImpl implements PushRepository {
   static String get platform {
     if (kIsWeb) return 'web';
     return switch (defaultTargetPlatform) {
-      TargetPlatform.iOS || TargetPlatform.macOS => 'ios',
+      .iOS || .macOS => 'ios',
       _ => 'android',
     };
   }
@@ -40,12 +40,12 @@ class PushRepositoryImpl implements PushRepository {
   @override
   Future<PushPreferences> preferences() async {
     final response = await _dio.get<Object?>(_preferencesPath);
-    return PushPreferences.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<PushPreferences> updatePreferences(PushPreferences preferences) async {
     final response = await _dio.put<Object?>(_preferencesPath, data: preferences.toJson());
-    return PushPreferences.fromJson(apiPayload<Map<String, dynamic>>(response));
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 }

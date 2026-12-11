@@ -2557,6 +2557,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get returnRestock => 'นำกลับเข้าสต็อก';
 
   @override
+  String get sellerInfoUnavailable => 'ไม่มีข้อมูลผู้ขาย';
+
+  @override
+  String get productVariantsTitle => 'ตัวเลือกสินค้า';
+
+  @override
   String get returnRestockTitle => 'นำสินค้ากลับเข้าสต็อกไหม';
 
   @override

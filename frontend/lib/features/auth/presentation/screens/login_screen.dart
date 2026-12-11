@@ -69,20 +69,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: AutofillGroup(
                   child: SingleChildScrollView(
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: .min,
+                      crossAxisAlignment: .stretch,
                       children: [
                         Icon(Icons.shopping_bag_rounded, color: colors.primary, size: 42),
                         AppSpace.gapMd,
                         Text(
                           context.l10n.welcomeBack,
-                          textAlign: TextAlign.center,
+                          textAlign: .center,
                           style: theme.textTheme.headlineMedium,
                         ),
                         AppSpace.gapSm,
                         Text(
                           context.l10n.signInToContinueShopping,
-                          textAlign: TextAlign.center,
+                          textAlign: .center,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -91,8 +91,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         TextFormField(
                           key: AppWidgetKeys.loginEmailField,
                           controller: email,
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
+                          keyboardType: .emailAddress,
+                          textInputAction: .next,
                           autofillHints: const [AutofillHints.email],
                           decoration: InputDecoration(
                             labelText: context.l10n.email,
@@ -105,7 +105,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           key: AppWidgetKeys.loginPasswordField,
                           controller: password,
                           obscureText: _obscurePassword,
-                          textInputAction: TextInputAction.done,
+                          textInputAction: .done,
                           autofillHints: const [AutofillHints.password],
                           onFieldSubmitted: loading ? null : (_) => submit(),
                           decoration: InputDecoration(
@@ -185,10 +185,10 @@ String loginErrorMessage(DioException error, {bool thai = false}) =>
 
 String _loginErrorMessage(DioException error, {bool thai = false}) {
   switch (error.type) {
-    case DioExceptionType.connectionTimeout:
-    case DioExceptionType.sendTimeout:
-    case DioExceptionType.receiveTimeout:
-    case DioExceptionType.connectionError:
+    case .connectionTimeout:
+    case .sendTimeout:
+    case .receiveTimeout:
+    case .connectionError:
       return thai
           ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองอีกครั้ง'
           : 'Cannot connect to the server. Please try again.';

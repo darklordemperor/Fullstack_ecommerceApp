@@ -48,16 +48,14 @@ void main() {
             productDetailProvider(product.id).overrideWith((ref) async => product),
             productQuestionRepositoryProvider.overrideWithValue(FakeProductQuestionRepository()),
             productsProvider.overrideWith(
-              (ref) async => const ProductPageModel(items: [product], meta: PageMetaModel.empty),
+              (ref) async => const ProductPageModel(items: [product], meta: .empty),
             ),
             recentlyViewedProvider.overrideWith((ref) async => [product]),
             notificationsProvider.overrideWith(
-              (ref) async =>
-                  const NotificationPageModel(items: [], meta: PageMetaModel.empty, unreadCount: 0),
+              (ref) async => const NotificationPageModel(items: [], meta: .empty, unreadCount: 0),
             ),
             reviewsProvider(product.id).overrideWith(
-              (ref) async =>
-                  const ReviewPageModel(items: [], meta: PageMetaModel.empty, average: 0, count: 0),
+              (ref) async => const ReviewPageModel(items: [], meta: .empty, average: 0, count: 0),
             ),
             productSellerSummaryProvider(product.sellerId).overrideWith(SellerSummaryStub.new),
           ],
@@ -76,8 +74,7 @@ void main() {
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(context)
-                    .copyWith(textScaler: TextScaler.linear(scenario.scale)),
+                data: MediaQuery.of(context).copyWith(textScaler: .linear(scenario.scale)),
                 child: child!,
               ),
               home: home,

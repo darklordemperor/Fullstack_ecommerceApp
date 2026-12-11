@@ -60,9 +60,9 @@ class AdminReportsTab extends ConsumerWidget {
   }
 
   static String _statusLabel(AppLocalizations l10n, AdminReportFilter filter) => switch (filter) {
-    AdminReportFilter.open => l10n.adminReportStatusOpen,
-    AdminReportFilter.dismissed => l10n.adminReportStatusDismissed,
-    AdminReportFilter.actioned => l10n.adminReportStatusActioned,
+    .open => l10n.adminReportStatusOpen,
+    .dismissed => l10n.adminReportStatusDismissed,
+    .actioned => l10n.adminReportStatusActioned,
   };
 }
 
@@ -84,11 +84,11 @@ class AdminReportCard extends ConsumerWidget {
       ),
     );
     if (item == null) return const SizedBox.shrink();
-    final open = ref.watch(adminReportStatusFilterProvider) == AdminReportFilter.open;
+    final open = ref.watch(adminReportStatusFilterProvider) == .open;
     final busy = ref.watch(adminModerationProvider.select((state) => state.isRunning));
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final review = item.target == ContentReportTarget.review;
+    final review = item.target == .review;
 
     Future<ContentReportReason?> chooseReason(
       String route,
@@ -105,17 +105,17 @@ class AdminReportCard extends ConsumerWidget {
     );
 
     final (removeRoute, removeTitle, removeMessage) = switch (item.target) {
-      ContentReportTarget.review => (
+      .review => (
         'confirm-admin-review-remove',
         l10n.adminRemoveReviewTitle,
         l10n.adminRemoveReviewMessage,
       ),
-      ContentReportTarget.question => (
+      .question => (
         'confirm-admin-question-remove',
         l10n.adminRemoveQuestionTitle,
         l10n.adminRemoveQuestionMessage,
       ),
-      ContentReportTarget.chatMessage => (
+      .chatMessage => (
         'confirm-admin-chat-message-remove',
         l10n.adminRemoveChatMessageTitle,
         l10n.adminRemoveChatMessageMessage,
@@ -123,11 +123,11 @@ class AdminReportCard extends ConsumerWidget {
     };
     // A chat message belongs to a private chat, not to a product page.
     final heading = switch (item.target) {
-      ContentReportTarget.review => l10n.adminReportedReview,
-      ContentReportTarget.question => l10n.adminReportedQuestion,
-      ContentReportTarget.chatMessage => l10n.adminReportedChatMessage,
+      .review => l10n.adminReportedReview,
+      .question => l10n.adminReportedQuestion,
+      .chatMessage => l10n.adminReportedChatMessage,
     };
-    final where = item.target == ContentReportTarget.chatMessage
+    final where = item.target == .chatMessage
         ? l10n.adminReportPrivateChat
         : (item.productName.isEmpty ? item.productId : item.productName);
 
@@ -172,7 +172,7 @@ class AdminReportCard extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: .start,
           children: [
             Text(
               '$heading · $where',
@@ -180,15 +180,9 @@ class AdminReportCard extends ConsumerWidget {
             ),
             AppSpace.gapXs,
             if (item.contentMissing)
-              Text(
-                l10n.adminReportContentMissing,
-                style: const TextStyle(fontStyle: FontStyle.italic),
-              )
+              Text(l10n.adminReportContentMissing, style: const TextStyle(fontStyle: .italic))
             else if (review) ...[
-              Text(
-                '${'★' * item.rating} ${item.title}',
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
+              Text('${'★' * item.rating} ${item.title}', style: const TextStyle(fontWeight: .w800)),
               Text(item.text),
               Text(l10n.adminReviewBy(item.authorName), style: theme.textTheme.bodySmall),
             ] else
@@ -220,7 +214,7 @@ class AdminReportCard extends ConsumerWidget {
             AppSpace.gapXs,
             Text(
               '${l10n.adminReportCount(item.reportCount)}: $reasons',
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              style: const TextStyle(fontWeight: .w700),
             ),
             for (final note in item.notes)
               Padding(
@@ -229,7 +223,7 @@ class AdminReportCard extends ConsumerWidget {
               ),
             if (open)
               OverflowBar(
-                alignment: MainAxisAlignment.end,
+                alignment: .end,
                 spacing: AppSpace.sm,
                 children: [
                   TextButton(

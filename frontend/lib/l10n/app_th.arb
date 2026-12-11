@@ -761,6 +761,8 @@
   "returnMarkReceived": "ได้รับสินค้าคืนแล้ว",
   "returnShipReplacement": "เพิ่มเลขพัสดุสินค้าทดแทน",
   "returnRestock": "นำกลับเข้าสต็อก",
+  "sellerInfoUnavailable": "ไม่มีข้อมูลผู้ขาย",
+  "productVariantsTitle": "ตัวเลือกสินค้า",
   "returnRestockTitle": "นำสินค้ากลับเข้าสต็อกไหม",
   "returnRestockMessage": "สินค้าทุกชิ้นในคำสั่งซื้อนี้จะกลับเข้าสต็อกและบันทึกในสมุดสต็อก ยกเลิกภายหลังไม่ได้",
   "returnRestockedNote": "นำกลับเข้าสต็อกแล้ว",

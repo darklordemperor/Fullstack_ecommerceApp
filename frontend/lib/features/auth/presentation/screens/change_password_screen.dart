@@ -63,7 +63,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                       key: AppWidgetKeys.changePasswordCurrentField,
                       controller: _current,
                       obscureText: _obscureCurrent,
-                      textInputAction: TextInputAction.next,
+                      textInputAction: .next,
                       autofillHints: const [AutofillHints.password],
                       onChanged: (_) => _clearServerError(current: true),
                       // Server errors are forced so they disappear as soon as
@@ -87,7 +87,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                       key: AppWidgetKeys.changePasswordNewField,
                       controller: _next,
                       obscureText: _obscureNext,
-                      textInputAction: TextInputAction.next,
+                      textInputAction: .next,
                       autofillHints: const [AutofillHints.newPassword],
                       onChanged: (_) => _clearServerError(current: false),
                       forceErrorText: _nextError == null ? null : _message(_nextError!),
@@ -114,7 +114,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                       key: AppWidgetKeys.changePasswordConfirmField,
                       controller: _confirm,
                       obscureText: _obscureConfirm,
-                      textInputAction: TextInputAction.done,
+                      textInputAction: .done,
                       autofillHints: const [AutofillHints.newPassword],
                       onFieldSubmitted: (_) => _submit(),
                       decoration: InputDecoration(
@@ -152,10 +152,10 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   String _message(_ServerFieldError error) {
     final l10n = context.l10n;
     return switch (error) {
-      _ServerFieldError.currentIncorrect => l10n.currentPasswordIncorrect,
-      _ServerFieldError.currentRequired => l10n.currentPasswordRequired,
-      _ServerFieldError.unchanged => l10n.passwordUnchanged,
-      _ServerFieldError.policy => l10n.passwordPolicyError,
+      .currentIncorrect => l10n.currentPasswordIncorrect,
+      .currentRequired => l10n.currentPasswordRequired,
+      .unchanged => l10n.passwordUnchanged,
+      .policy => l10n.passwordPolicyError,
     };
   }
 
@@ -210,14 +210,10 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     if (current == null && next == null) return false;
     setState(() {
       if (current != null) {
-        _currentError = current.contains('incorrect')
-            ? _ServerFieldError.currentIncorrect
-            : _ServerFieldError.currentRequired;
+        _currentError = current.contains('incorrect') ? .currentIncorrect : .currentRequired;
       }
       if (next != null) {
-        _nextError = next.contains('different')
-            ? _ServerFieldError.unchanged
-            : _ServerFieldError.policy;
+        _nextError = next.contains('different') ? .unchanged : .policy;
       }
     });
     return true;

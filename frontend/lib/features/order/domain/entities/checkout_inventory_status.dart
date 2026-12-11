@@ -51,10 +51,10 @@ final class CheckoutInventoryStatus {
       paymentStatus: json['payment_status'] as String? ?? 'pending',
       paymentProvider: json['payment_provider'] as String? ?? '',
       reservationStatus: json['reservation_status'] as String? ?? 'unavailable',
-      expiresAt: DateTime.tryParse(json['expires_at'] as String? ?? ''),
-      updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? ''),
+      expiresAt: .tryParse(json['expires_at'] as String? ?? ''),
+      updatedAt: .tryParse(json['updated_at'] as String? ?? ''),
       reservations: reservations
-          .map((item) => CheckoutReservationLine.fromJson(Map<String, dynamic>.from(item as Map)))
+          .map((item) => CheckoutReservationLine.fromJson(.from(item as Map)))
           .toList(growable: false),
     );
   }

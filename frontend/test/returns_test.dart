@@ -30,7 +30,7 @@ class _RecordingAdapter implements HttpClientAdapter {
     final data = options.path.endsWith('/returns') && options.method == 'GET'
         ? <Object?>[]
         : <String, Object?>{'id': 'r1', 'status': 'requested'};
-    return ResponseBody.fromString(
+    return .fromString(
       jsonEncode({'data': data, 'meta': <String, Object?>{}}),
       200,
       headers: {
@@ -68,22 +68,18 @@ Future<void> _pump(WidgetTester tester, FakeReturns returns, {bool seller = fals
 
 void main() {
   test('models read the API and drafts follow its note rules', () {
-    final parsed = returnRequest('r1', status: ReturnStatus.shippedBack, kind: ReturnKind.exchange);
+    final parsed = returnRequest('r1', status: .shippedBack, kind: .exchange);
     expect(parsed.status, ReturnStatus.shippedBack);
     expect(parsed.status.isOpen, isTrue);
     expect(parsed.kind, ReturnKind.exchange);
     expect(ReturnStatus.refundRequested.isOpen, isFalse);
     expect(ReturnStatus.fromApi('nonsense'), ReturnStatus.requested);
 
-    const damaged = ReturnDraft(kind: ReturnKind.refund, reason: ReturnReason.damaged);
+    const damaged = ReturnDraft(kind: .refund, reason: .damaged);
     expect(damaged.valid, isTrue);
-    expect(const ReturnDraft(kind: ReturnKind.refund, reason: ReturnReason.other).valid, isFalse);
+    expect(const ReturnDraft(kind: .refund, reason: .other).valid, isFalse);
     expect(
-      const ReturnDraft(
-        kind: ReturnKind.refund,
-        reason: ReturnReason.other,
-        note: 'The colour is wrong',
-      ).valid,
+      const ReturnDraft(kind: .refund, reason: .other, note: 'The colour is wrong').valid,
       isTrue,
     );
   });
@@ -94,10 +90,7 @@ void main() {
     final returns = ReturnRepositoryImpl(dio);
     const parcel = ReturnParcel(carrier: ' Kerry ', tracking: ' K1 ');
 
-    await returns.request(
-      'o1',
-      const ReturnDraft(kind: ReturnKind.exchange, reason: ReturnReason.wrongItem),
-    );
+    await returns.request('o1', const ReturnDraft(kind: .exchange, reason: .wrongItem));
     await returns.sellerReturns(openOnly: true);
     await returns.shipBack('r1', parcel);
     await returns.approve('r1', ' Send to the shop ');
@@ -128,8 +121,8 @@ void main() {
   ) async {
     final returns = FakeReturns([
       returnRequest('r1'),
-      returnRequest('r2', status: ReturnStatus.approved),
-      returnRequest('r3', status: ReturnStatus.refundRequested),
+      returnRequest('r2', status: .approved),
+      returnRequest('r3', status: .refundRequested),
     ]);
     await _pump(tester, returns);
 
@@ -159,8 +152,8 @@ void main() {
   ) async {
     final returns = FakeReturns([
       returnRequest('r1'),
-      returnRequest('r2', status: ReturnStatus.shippedBack),
-      returnRequest('r3', status: ReturnStatus.received, kind: ReturnKind.exchange),
+      returnRequest('r2', status: .shippedBack),
+      returnRequest('r3', status: .received, kind: .exchange),
     ]);
     await _pump(tester, returns, seller: true);
     expect(returns.calls, ['list open=true']);
@@ -211,33 +204,22 @@ void main() {
   });
 
   test('only a received refund return can go back into stock, once', () {
-    expect(returnRequest('r1', status: ReturnStatus.refundRequested).canRestock, isTrue);
+    expect(returnRequest('r1', status: .refundRequested).canRestock, isTrue);
     final restocked = returnRequest(
       'r2',
-      status: ReturnStatus.refundRequested,
+      status: .refundRequested,
       restockedAt: '2026-12-11T03:00:00Z',
     );
     expect(restocked.restockedAt, isNotNull);
     expect(restocked.canRestock, isFalse);
-    expect(returnRequest('r3', status: ReturnStatus.received).canRestock, isFalse);
-    expect(
-      returnRequest(
-        'r4',
-        status: ReturnStatus.replacementShipped,
-        kind: ReturnKind.exchange,
-      ).canRestock,
-      isFalse,
-    );
+    expect(returnRequest('r3', status: .received).canRestock, isFalse);
+    expect(returnRequest('r4', status: .replacementShipped, kind: .exchange).canRestock, isFalse);
   });
 
   testWidgets('the shop confirms before putting a refund return back into stock', (tester) async {
     final returns = FakeReturns([
-      returnRequest('r1', status: ReturnStatus.refundRequested),
-      returnRequest(
-        'r2',
-        status: ReturnStatus.refundRequested,
-        restockedAt: '2026-12-11T03:00:00Z',
-      ),
+      returnRequest('r1', status: .refundRequested),
+      returnRequest('r2', status: .refundRequested, restockedAt: '2026-12-11T03:00:00Z'),
     ]);
     await _pump(tester, returns, seller: true);
     await tester.tap(find.text('All'));

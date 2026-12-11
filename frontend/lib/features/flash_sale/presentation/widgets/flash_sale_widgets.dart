@@ -30,7 +30,7 @@ class FlashSaleCountdown extends StatefulWidget {
 
 class _FlashSaleCountdownState extends State<FlashSaleCountdown> {
   Timer? _timer;
-  Duration _remaining = Duration.zero;
+  Duration _remaining = .zero;
 
   @override
   void initState() {
@@ -53,18 +53,18 @@ class _FlashSaleCountdownState extends State<FlashSaleCountdown> {
   void _restart() {
     _timer?.cancel();
     _remaining = _calculateRemaining();
-    if (_remaining == Duration.zero) return;
-    _timer = Timer.periodic(flashSaleCountdownTick, (_) {
+    if (_remaining == .zero) return;
+    _timer = .periodic(flashSaleCountdownTick, (_) {
       if (!context.mounted) return;
       final remaining = _calculateRemaining();
       setState(() => _remaining = remaining);
-      if (remaining == Duration.zero) _timer?.cancel();
+      if (remaining == .zero) _timer?.cancel();
     });
   }
 
   Duration _calculateRemaining() {
     final remaining = widget.endsAt.toLocal().difference(DateTimeX.nowLocal());
-    return remaining.isNegative ? Duration.zero : remaining;
+    return remaining.isNegative ? .zero : remaining;
   }
 
   @override
@@ -74,7 +74,7 @@ class _FlashSaleCountdownState extends State<FlashSaleCountdown> {
     final clock = days > 0
         ? context.l10n.flashSaleDaysClock(days, (_remaining - Duration(days: days)).clock)
         : _remaining.clock;
-    final text = _remaining == Duration.zero
+    final text = _remaining == .zero
         ? context.l10n.flashSaleEnded
         : (widget.label?.call(context, clock) ?? context.l10n.flashSaleEndsIn(clock));
     return Text(text, style: widget.style);
@@ -108,23 +108,23 @@ class FlashSaleBanner extends StatelessWidget {
     return AppInfoPanel(
       key: AppWidgetKeys.flashSaleBanner,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: .stretch,
         children: [
           Wrap(
             spacing: AppSpace.sm,
             runSpacing: AppSpace.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
+            crossAxisAlignment: .center,
             children: [
               FlashSaleDiscountBadge(discountPercent: discountPercent),
               Text(
                 l10n.flashSaleTitle,
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: .w900),
               ),
               FlashSaleCountdown(
                 endsAt: endsAt,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: .w700,
                 ),
               ),
             ],
@@ -162,7 +162,7 @@ class FlashSaleRail extends ConsumerWidget {
       key: AppWidgetKeys.flashSaleRail,
       padding: const EdgeInsets.only(bottom: 18),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -174,12 +174,12 @@ class FlashSaleRail extends ConsumerWidget {
                   child: endsFirst == null
                       ? Text(
                           context.l10n.flashSaleTitle,
-                          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+                          style: theme.textTheme.titleLarge?.copyWith(fontWeight: .w900),
                         )
                       : FlashSaleCountdown(
                           endsAt: endsFirst.endsAt,
                           label: (context, clock) => context.l10n.flashSaleSeeAll(clock),
-                          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+                          style: theme.textTheme.titleLarge?.copyWith(fontWeight: .w900),
                         ),
                 ),
               ],
@@ -190,7 +190,7 @@ class FlashSaleRail extends ConsumerWidget {
             height: 340 + 120 * (MediaQuery.textScalerOf(context).scale(1) - 1),
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              scrollDirection: Axis.horizontal,
+              scrollDirection: .horizontal,
               itemCount: items.length,
               separatorBuilder: (_, _) => const SizedBox(width: 12),
               itemBuilder: (_, index) => SizedBox(

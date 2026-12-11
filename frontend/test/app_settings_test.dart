@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   test('restores persisted theme and language', () async {
     final repository = _FakeAppSettingsRepository(
-      initial: const AppSettingsState(themeMode: ThemeMode.dark, languageCode: 'th'),
+      initial: const AppSettingsState(themeMode: .dark, languageCode: 'th'),
     );
     final container = ProviderContainer(
       overrides: [appSettingsRepositoryProvider.overrideWithValue(repository)],

@@ -43,7 +43,7 @@ class SettingsStub extends AppSettings {
 
 class CartStub extends Cart {
   @override
-  Future<CartModel> build() async => CartModel.fromJson({
+  Future<CartModel> build() async => .fromJson({
     'id': 'responsive-cart',
     'items': [
       {
@@ -62,7 +62,7 @@ class CartStub extends Cart {
 class SellerSummaryStub extends ProductSellerSummary {
   @override
   Future<SellerSummaryData> build(String sellerKey) async => SellerSummaryData(
-    profile: SellerProfileModel.fromJson({
+    profile: .fromJson({
       'id': sellerKey,
       'seller_id': sellerKey,
       'slug': 'test-shop',
@@ -92,7 +92,7 @@ class SignedInAuthStub extends Auth {
 
 class StorefrontEditorStub extends SellerProfileEditor {
   @override
-  Future<SellerProfileModel> build() async => SellerProfileModel.fromJson({
+  Future<SellerProfileModel> build() async => .fromJson({
     'id': product.sellerId,
     'seller_id': product.sellerId,
     'slug': 'responsive-shop',
@@ -113,15 +113,14 @@ class OrderRepositoryStub implements OrderRepository {
   Future<OrderModel> detail(String id) async => order;
 
   @override
-  Future<CheckoutInventoryStatus> checkoutStatus(String orderId) async =>
-      CheckoutInventoryStatus.fromJson({
-        'order_id': orderId,
-        'payment_status': 'paid',
-        'reservation_status': 'committed',
-        'reservations': [
-          {'product_name': product.name, 'quantity': 1, 'status': 'committed'},
-        ],
-      });
+  Future<CheckoutInventoryStatus> checkoutStatus(String orderId) async => .fromJson({
+    'order_id': orderId,
+    'payment_status': 'paid',
+    'reservation_status': 'committed',
+    'reservations': [
+      {'product_name': product.name, 'quantity': 1, 'status': 'committed'},
+    ],
+  });
 
   @override
   Future<PaymentSession> retryPayment(String orderId) =>
@@ -133,7 +132,7 @@ class OrderRepositoryStub implements OrderRepository {
 
   @override
   Future<Uint8List> receipt(String orderId, {required String language}) async =>
-      Uint8List.fromList('%PDF-1.7'.codeUnits);
+      .fromList('%PDF-1.7'.codeUnits);
 }
 
 /// Address book with one complete default entry and one legacy entry that

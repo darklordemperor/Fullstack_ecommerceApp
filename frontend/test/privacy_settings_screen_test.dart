@@ -169,7 +169,7 @@ void main() {
   });
 
   test('the accepted policy version is read from the user consents', () {
-    UserModel parse(Object? consents) => UserModel.fromJson({'id': 'u1', 'consents': consents});
+    UserModel parse(Object? consents) => .fromJson({'id': 'u1', 'consents': consents});
 
     expect(parse(null).acceptedPrivacyPolicyVersion, isNull);
     expect(
@@ -222,7 +222,7 @@ Future<ProviderContainer> _pump(
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context).copyWith(textScaler: .linear(textScale)),
           child: child!,
         ),
       ),
@@ -257,7 +257,7 @@ Future<void> _pumpProfile(WidgetTester tester, {required String? acceptedVersion
 
 DioException _serverError() {
   final options = RequestOptions(path: '/users/me/consents');
-  return DioException.badResponse(
+  return .badResponse(
     statusCode: 500,
     requestOptions: options,
     response: Response<Object?>(
@@ -289,7 +289,7 @@ class _SignedIn extends Auth {
   );
 
   @override
-  Future<void> refreshMe() async => _refreshes.add(DateTime.now());
+  Future<void> refreshMe() async => _refreshes.add(.now());
 }
 
 class _PrivacyRepositoryFake implements PrivacyRepository {
@@ -343,6 +343,6 @@ class _FileShareFake implements FileShareGateway {
     String? subject,
   }) async {
     files.add((name: fileName, mimeType: mimeType, bytes: bytes));
-    return const ShareResult('', ShareResultStatus.success);
+    return const ShareResult('', .success);
   }
 }

@@ -58,7 +58,7 @@ class PersonalDataExporter extends _$PersonalDataExporter {
       await ref
           .read(fileShareGatewayProvider)
           .shareFile(
-            fileName: personalDataFileName(now ?? DateTime.now()),
+            fileName: personalDataFileName(now ?? .now()),
             mimeType: 'application/json',
             bytes: utf8.encode(json),
             origin: origin,

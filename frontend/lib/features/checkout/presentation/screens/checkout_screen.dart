@@ -453,16 +453,16 @@ class _CheckoutCouponSectionState extends ConsumerState<CheckoutCouponSection> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: .start,
           children: [
             Text(
               context.l10n.shopAndPlatformVouchers,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w900),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: sellerCode,
-              textCapitalization: TextCapitalization.characters,
+              textCapitalization: .characters,
               decoration: InputDecoration(
                 labelText: context.l10n.shopVoucher,
                 hintText: 'SHOP10',
@@ -473,7 +473,7 @@ class _CheckoutCouponSectionState extends ConsumerState<CheckoutCouponSection> {
             const SizedBox(height: 10),
             TextField(
               controller: platformCode,
-              textCapitalization: TextCapitalization.characters,
+              textCapitalization: .characters,
               decoration: InputDecoration(
                 labelText: context.l10n.platformVoucher,
                 hintText: 'SAVE10',
@@ -491,7 +491,7 @@ class _CheckoutCouponSectionState extends ConsumerState<CheckoutCouponSection> {
               ),
             const SizedBox(height: 10),
             SizedBox(
-              width: double.infinity,
+              width: .infinity,
               child: FilledButton.tonal(
                 onPressed: couponStack.isLoading || widget.subtotalSatang <= 0 || !widget.canApply
                     ? null
@@ -513,12 +513,12 @@ class _CheckoutCouponSectionState extends ConsumerState<CheckoutCouponSection> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: .start,
                         children: [
                           for (final application in active.applications)
                             Text(
                               '${application.code} • Save ฿${application.discountBaht.toStringAsFixed(2)}',
-                              style: const TextStyle(fontWeight: FontWeight.w800),
+                              style: const TextStyle(fontWeight: .w800),
                             ),
                         ],
                       ),
@@ -575,10 +575,7 @@ class CheckoutSummary extends ConsumerWidget {
               title: Text(context.l10n.shopVoucher),
               trailing: Text(
                 '-${money.format(sellerDiscount)}',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w900,
-                ),
+                style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: .w900),
               ),
             ),
           if (platformDiscount > 0)
@@ -586,10 +583,7 @@ class CheckoutSummary extends ConsumerWidget {
               title: Text(context.l10n.platformVoucher),
               trailing: Text(
                 '-${money.format(platformDiscount)}',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w900,
-                ),
+                style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: .w900),
               ),
             ),
           ListTile(
@@ -606,10 +600,7 @@ class CheckoutSummary extends ConsumerWidget {
             title: Text(context.l10n.total),
             trailing: Text(
               money.format(total),
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w900,
-              ),
+              style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: .w900),
             ),
           ),
         ],
@@ -637,8 +628,8 @@ class CheckoutFooter extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return AppActionBar(
       child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
         children: [
           AppTotalRow(label: context.l10n.total, amount: total.asCurrency(moneyLocale(ref))),
           const SizedBox(height: 12),
@@ -650,7 +641,7 @@ class CheckoutFooter extends ConsumerWidget {
                     dimension: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(context.l10n.placeOrderPay, textAlign: TextAlign.center),
+                : Text(context.l10n.placeOrderPay, textAlign: .center),
           ),
         ],
       ),

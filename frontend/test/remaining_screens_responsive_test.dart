@@ -142,8 +142,8 @@ void main() {
               supportedLocales: AppLocalizations.supportedLocales,
               builder: (context, child) => MediaQuery(
                 data: MediaQuery.of(context).copyWith(
-                  textScaler: TextScaler.linear(scenario.scale),
-                  viewInsets: EdgeInsets.only(bottom: scenario.keyboard),
+                  textScaler: .linear(scenario.scale),
+                  viewInsets: .only(bottom: scenario.keyboard),
                 ),
                 child: child!,
               ),

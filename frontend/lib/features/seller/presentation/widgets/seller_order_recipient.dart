@@ -32,11 +32,10 @@ class SellerOrderRecipient extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.sm),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: .start,
           children: [
             Text(l10n.sellerShipTo, style: theme.textTheme.labelLarge),
-            if (recipient.isNotEmpty)
-              Text(recipient, style: const TextStyle(fontWeight: FontWeight.w700)),
+            if (recipient.isNotEmpty) Text(recipient, style: const TextStyle(fontWeight: .w700)),
             if (phone.isNotEmpty) Text(phone),
             if (address.isNotEmpty) Text(address),
             Align(

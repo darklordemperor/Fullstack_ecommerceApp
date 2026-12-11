@@ -36,7 +36,7 @@ class _RecordingReports implements ContentReportRepository {
 
 DioException _refusal(String code) {
   final options = RequestOptions(path: '/reports');
-  return DioException.badResponse(
+  return .badResponse(
     statusCode: 409,
     requestOptions: options,
     response: Response<Object?>(
@@ -74,9 +74,9 @@ void main() {
         ),
       );
     await ContentReportRepositoryImpl(dio).report(
-      target: ContentReportTarget.question,
+      target: .question,
       targetId: 'q1',
-      draft: const ContentReportDraft(reason: ContentReportReason.offTopic, note: '  Not it  '),
+      draft: const ContentReportDraft(reason: .offTopic, note: '  Not it  '),
     );
     expect(sent?.method, 'POST');
     expect(sent?.path, '/reports');
@@ -94,20 +94,12 @@ void main() {
       overrides: [contentReportRepositoryProvider.overrideWithValue(reports)],
     );
     final mutation = container.read(contentReportMutationProvider.notifier);
-    await mutation.report(
-      ContentReportTarget.review,
-      'r1',
-      const ContentReportDraft(reason: ContentReportReason.spam),
-    );
+    await mutation.report(.review, 'r1', const ContentReportDraft(reason: .spam));
     expect(reports.sent, ['review r1 spam ']);
     expect(container.read(contentReportMutationProvider).sentSerial, 1);
 
     reports.failWith = _refusal('already_reported');
-    await mutation.report(
-      ContentReportTarget.review,
-      'r1',
-      const ContentReportDraft(reason: ContentReportReason.spam),
-    );
+    await mutation.report(.review, 'r1', const ContentReportDraft(reason: .spam));
     final state = container.read(contentReportMutationProvider);
     expect((state.sentSerial, state.errorSerial, state.running), (1, 1, false));
     final l10n = lookupAppLocalizations(const Locale('en'));
@@ -117,10 +109,10 @@ void main() {
   });
 
   test('note rules match the API', () {
-    expect(ContentReportLimits.noteValid(ContentReportReason.spam, ''), isTrue);
-    expect(ContentReportLimits.noteValid(ContentReportReason.other, 'too short'), isFalse);
-    expect(ContentReportLimits.noteValid(ContentReportReason.other, 'Ten chars!'), isTrue);
-    expect(ContentReportLimits.noteValid(ContentReportReason.spam, 'ก' * 501), isFalse);
+    expect(ContentReportLimits.noteValid(.spam, ''), isTrue);
+    expect(ContentReportLimits.noteValid(.other, 'too short'), isFalse);
+    expect(ContentReportLimits.noteValid(.other, 'Ten chars!'), isTrue);
+    expect(ContentReportLimits.noteValid(.spam, 'ก' * 501), isFalse);
     expect(ContentReportReason.fromApi('nonsense'), ContentReportReason.other);
   });
 
@@ -132,7 +124,7 @@ void main() {
         Builder(
           builder: (context) => TextButton(
             onPressed: () async {
-              result = await ContentReportDialog.show(context, ContentReportTarget.review);
+              result = await ContentReportDialog.show(context, .review);
               closed = true;
             },
             child: const Text('open'),

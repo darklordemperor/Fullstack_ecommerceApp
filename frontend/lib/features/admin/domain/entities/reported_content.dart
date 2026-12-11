@@ -31,7 +31,7 @@ class ReportedContentModel {
       reasons[reason] = (reasons[reason] ?? 0) + (value as num? ?? 0).toInt();
     }
     return ReportedContentModel(
-      target: ContentReportTarget.fromApi(json['target_type'] as String? ?? ''),
+      target: .fromApi(json['target_type'] as String? ?? ''),
       targetId: json['target_id'] as String? ?? '',
       productId: json['product_id'] as String? ?? '',
       productName: json['product_name'] as String? ?? '',
@@ -42,14 +42,14 @@ class ReportedContentModel {
       text: json['text'] as String? ?? '',
       answer: json['answer'] as String?,
       photos: (json['photos'] as List<dynamic>? ?? const <dynamic>[])
-          .map((photo) => ReviewPhotoModel.fromJson(Map<String, dynamic>.from(photo as Map)))
+          .map((photo) => ReviewPhotoModel.fromJson(.from(photo as Map)))
           .where((photo) => photo.url.isNotEmpty)
           .toList(growable: false),
       status: json['status'] as String? ?? 'open',
       reportCount: (json['report_count'] as num? ?? 0).toInt(),
       reasons: reasons,
       notes: [for (final note in json['notes'] as List<dynamic>? ?? const <dynamic>[]) '$note'],
-      lastReportedAt: DateTime.tryParse(json['last_reported_at'] as String? ?? ''),
+      lastReportedAt: .tryParse(json['last_reported_at'] as String? ?? ''),
     );
   }
 

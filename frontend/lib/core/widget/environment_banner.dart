@@ -15,6 +15,6 @@ class EnvironmentBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final message = label;
     if (message == null) return child;
-    return Banner(message: message, location: BannerLocation.bottomStart, child: child);
+    return Banner(message: message, location: .bottomStart, child: child);
   }
 }

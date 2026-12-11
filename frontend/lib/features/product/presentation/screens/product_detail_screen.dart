@@ -47,7 +47,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(Future<void>.microtask(_recordViewIfAuthenticated));
+    unawaited(.microtask(_recordViewIfAuthenticated));
   }
 
   @override
@@ -67,9 +67,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     ref.listen(
       growthMutationProvider.select(
         (state) => (
-          state.errorSerialFor(GrowthOperation.wishlist),
-          state.errorSerialFor(GrowthOperation.review),
-          state.errorSerialFor(GrowthOperation.restockAlert),
+          state.errorSerialFor(.wishlist),
+          state.errorSerialFor(.review),
+          state.errorSerialFor(.restockAlert),
         ),
       ),
       (previous, next) {
@@ -82,7 +82,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           _ => GrowthOperation.wishlist,
         };
         // A refused restock alert usually means stock came back: show it.
-        if (operation == GrowthOperation.restockAlert) {
+        if (operation == .restockAlert) {
           ref.invalidate(productDetailProvider(widget.id));
         }
         final error = mutation.errorFor(operation) ?? StateError('Action failed');
@@ -202,8 +202,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             onWriteReview: () => _writeReview(widget.id),
             onSignInRequired: _goToLogin,
             onAskQuestion: _askQuestion,
-            onReportReview: (id) => _report(ContentReportTarget.review, id),
-            onReportQuestion: (id) => _report(ContentReportTarget.question, id),
+            onReportReview: (id) => _report(.review, id),
+            onReportQuestion: (id) => _report(.question, id),
           ),
         ),
       ),
@@ -361,8 +361,8 @@ class ProductDetailBody extends ConsumerWidget {
           padding: const EdgeInsets.only(bottom: 24),
           children: [
             Flex(
-              direction: wide ? Axis.horizontal : Axis.vertical,
-              crossAxisAlignment: CrossAxisAlignment.start,
+              direction: wide ? .horizontal : .vertical,
+              crossAxisAlignment: .start,
               children: [
                 SizedBox(
                   width: imageWidth,
@@ -381,18 +381,18 @@ class ProductDetailBody extends ConsumerWidget {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: .start,
                       children: [
                         Text(
                           item.name,
                           style: Theme.of(context).textTheme.headlineSmall
-                              ?.copyWith(fontWeight: FontWeight.w900),
+                              ?.copyWith(fontWeight: .w900),
                         ),
                         const SizedBox(height: 8),
                         AppGradientText(
                           money.format(displayPrice),
                           style: Theme.of(context).textTheme.headlineSmall
-                              ?.copyWith(fontWeight: FontWeight.w900),
+                              ?.copyWith(fontWeight: .w900),
                         ),
                         if (sale != null) ...[
                           Semantics(
@@ -402,7 +402,7 @@ class ProductDetailBody extends ConsumerWidget {
                               money.format(regularPrice),
                               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                decoration: TextDecoration.lineThrough,
+                                decoration: .lineThrough,
                               ),
                             ),
                           ),
@@ -461,7 +461,7 @@ class ProductDetailBody extends ConsumerWidget {
                           Text(
                             context.l10n.chooseAnOption,
                             style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w900),
+                                ?.copyWith(fontWeight: .w900),
                           ),
                           const SizedBox(height: 10),
                           Wrap(
@@ -485,7 +485,7 @@ class ProductDetailBody extends ConsumerWidget {
                                 context.l10n.selectAnAvailableOptionBeforePurchasing,
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.error,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: .w700,
                                 ),
                               ),
                             ),
@@ -503,7 +503,7 @@ class ProductDetailBody extends ConsumerWidget {
                           AppInfoPanel(
                             key: AppWidgetKeys.productOutOfStock,
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              crossAxisAlignment: .stretch,
                               children: [
                                 Row(
                                   children: [
@@ -533,12 +533,12 @@ class ProductDetailBody extends ConsumerWidget {
                         AppInfoPanel(
                           padding: const EdgeInsets.all(18),
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            crossAxisAlignment: .start,
                             children: [
                               Text(
                                 context.l10n.description,
                                 style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.w900),
+                                    ?.copyWith(fontWeight: .w900),
                               ),
                               const SizedBox(height: 12),
                               Text(
@@ -598,7 +598,7 @@ class RestockAlertControl extends ConsumerWidget {
     }
     final status = ref.watch(restockAlertStatusProvider(productId));
     final busy = ref.watch(
-      growthMutationProvider.select((state) => state.isRunning(GrowthOperation.restockAlert)),
+      growthMutationProvider.select((state) => state.isRunning(.restockAlert)),
     );
     void toggle({required bool subscribed}) => unawaited(
       ref
@@ -611,10 +611,7 @@ class RestockAlertControl extends ConsumerWidget {
           Icon(Icons.check_circle_rounded, color: Theme.of(context).colorScheme.primary),
           AppSpace.gapMd,
           Expanded(
-            child: Text(
-              l10n.restockAlertSubscribed,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
+            child: Text(l10n.restockAlertSubscribed, style: const TextStyle(fontWeight: .w700)),
           ),
           TextButton(
             key: AppWidgetKeys.productRestockCancelButton,
@@ -694,10 +691,8 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.xs),
                 child: Text(
                   context.l10n.outOfStock,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.onError,
-                    fontWeight: FontWeight.w900,
-                  ),
+                  style: Theme.of(context).textTheme.labelLarge
+                      ?.copyWith(color: Theme.of(context).colorScheme.onError, fontWeight: .w900),
                 ),
               ),
             ),
@@ -713,7 +708,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
             ),
             child: Text(
               '${page + 1}/${images.length}',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+              style: const TextStyle(color: Colors.white, fontWeight: .w800),
             ),
           ),
         ),
@@ -750,17 +745,14 @@ class ProductPurchaseBar extends ConsumerWidget {
           ],
         ),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: .min,
           children: [
             if (needsSelection)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
                   context.l10n.chooseAnOptionToContinue,
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.error,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error, fontWeight: .w800),
                 ),
               ),
             Row(
@@ -813,12 +805,9 @@ class ProductSellerCard extends ConsumerWidget {
       return AppInfoPanel(
         padding: const EdgeInsets.all(18),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: .start,
           children: [
-            const Text(
-              'Seller information is unavailable',
-              style: TextStyle(fontWeight: FontWeight.w900),
-            ),
+            Text(context.l10n.sellerInfoUnavailable, style: const TextStyle(fontWeight: .w900)),
             const SizedBox(height: 8),
             const Text('Open the shop directly or retry this summary.'),
             const SizedBox(height: 12),
@@ -862,15 +851,15 @@ class ProductSellerCard extends ConsumerWidget {
     return AppInfoPanel(
       padding: const EdgeInsets.all(18),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: .start,
             children: [
               Container(
                 width: 60,
                 height: 60,
-                clipBehavior: Clip.antiAlias,
+                clipBehavior: .antiAlias,
                 decoration: BoxDecoration(
                   color: colors.primaryContainer,
                   borderRadius: BorderRadius.circular(18),
@@ -881,10 +870,8 @@ class ProductSellerCard extends ConsumerWidget {
                           profile.shopName.isEmpty
                               ? 'S'
                               : profile.shopName.characters.first.toUpperCase(),
-                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            color: colors.onPrimaryContainer,
-                            fontWeight: FontWeight.w900,
-                          ),
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(color: colors.onPrimaryContainer, fontWeight: .w900),
                         ),
                       )
                     : AppProductImage(
@@ -895,7 +882,7 @@ class ProductSellerCard extends ConsumerWidget {
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: .start,
                   children: [
                     Row(
                       children: [
@@ -903,9 +890,9 @@ class ProductSellerCard extends ConsumerWidget {
                           child: Text(
                             profile.shopName,
                             maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                            overflow: .ellipsis,
                             style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w900),
+                                ?.copyWith(fontWeight: .w900),
                           ),
                         ),
                         if (profile.verified) ...[
@@ -919,7 +906,7 @@ class ProductSellerCard extends ConsumerWidget {
                       Text(
                         profile.location,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        overflow: .ellipsis,
                         style: Theme.of(context).textTheme.bodySmall
                             ?.copyWith(color: colors.onSurfaceVariant),
                       ),
@@ -929,7 +916,7 @@ class ProductSellerCard extends ConsumerWidget {
                       '${NumberFormat.compact().format(profile.followerCount)} followers  •  '
                       '${NumberFormat.compact().format(profile.productCount)} products',
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: colors.onSurfaceVariant, fontWeight: FontWeight.w700),
+                          ?.copyWith(color: colors.onSurfaceVariant, fontWeight: .w700),
                     ),
                   ],
                 ),
@@ -938,13 +925,13 @@ class ProductSellerCard extends ConsumerWidget {
           ),
           if (profile.description.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Text(profile.description, maxLines: 2, overflow: TextOverflow.ellipsis),
+            Text(profile.description, maxLines: 2, overflow: .ellipsis),
           ],
           if (data.followStatus?.rewardCouponCode.isNotEmpty == true) ...[
             const SizedBox(height: 10),
             Text(
               'Follower reward: ${data.followStatus!.rewardCouponCode}',
-              style: TextStyle(color: colors.primary, fontWeight: FontWeight.w900),
+              style: TextStyle(color: colors.primary, fontWeight: .w900),
             ),
           ],
           const SizedBox(height: 16),
@@ -1027,11 +1014,11 @@ class ProductReviewsSection extends ConsumerWidget {
     return AppInfoPanel(
       padding: const EdgeInsets.all(18),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           Text(
             context.l10n.verifiedReviews,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w900),
           ),
           const SizedBox(height: 10),
           Align(
@@ -1087,13 +1074,13 @@ class ProductReviewsSection extends ConsumerWidget {
 
   VoidCallback? _reviewAction(BuildContext context, WidgetRef ref, ReviewAccess access) {
     return switch (access) {
-      ReviewAccess.signedOut => () {
+      .signedOut => () {
         final next = ProductDetailRoute(id: productId).location;
         LoginRoute(next: next).go(context);
       },
-      ReviewAccess.checking || ReviewAccess.locked => null,
-      ReviewAccess.failed => () => ref.invalidate(reviewEligibilityProvider(productId)),
-      ReviewAccess.eligible => onWriteReview,
+      .checking || .locked => null,
+      .failed => () => ref.invalidate(reviewEligibilityProvider(productId)),
+      .eligible => onWriteReview,
     };
   }
 }
@@ -1107,33 +1094,33 @@ ReviewAccess reviewAccessOf({
   required bool failed,
   required bool eligible,
 }) {
-  if (!loggedIn) return ReviewAccess.signedOut;
-  if (checking) return ReviewAccess.checking;
-  if (failed) return ReviewAccess.failed;
-  return eligible ? ReviewAccess.eligible : ReviewAccess.locked;
+  if (!loggedIn) return .signedOut;
+  if (checking) return .checking;
+  if (failed) return .failed;
+  return eligible ? .eligible : .locked;
 }
 
 IconData reviewAccessIcon(ReviewAccess access) => switch (access) {
-  ReviewAccess.signedOut => Icons.login_rounded,
-  ReviewAccess.failed => Icons.refresh_rounded,
-  ReviewAccess.checking || ReviewAccess.locked => Icons.lock_outline_rounded,
-  ReviewAccess.eligible => Icons.rate_review_outlined,
+  .signedOut => Icons.login_rounded,
+  .failed => Icons.refresh_rounded,
+  .checking || .locked => Icons.lock_outline_rounded,
+  .eligible => Icons.rate_review_outlined,
 };
 
 String reviewAccessLabel(AppLocalizations l10n, ReviewAccess access) => switch (access) {
-  ReviewAccess.signedOut => l10n.reviewSignInToReview,
-  ReviewAccess.checking => l10n.reviewCheckingPurchase,
-  ReviewAccess.failed => l10n.reviewCheckAgain,
-  ReviewAccess.locked => l10n.reviewDeliveredOrdersOnly,
-  ReviewAccess.eligible => l10n.reviewWriteReview,
+  .signedOut => l10n.reviewSignInToReview,
+  .checking => l10n.reviewCheckingPurchase,
+  .failed => l10n.reviewCheckAgain,
+  .locked => l10n.reviewDeliveredOrdersOnly,
+  .eligible => l10n.reviewWriteReview,
 };
 
 String reviewAccessMessage(AppLocalizations l10n, ReviewAccess access) => switch (access) {
-  ReviewAccess.signedOut => l10n.reviewAccessSignedOut,
-  ReviewAccess.checking => l10n.reviewAccessChecking,
-  ReviewAccess.failed => l10n.reviewAccessFailed,
-  ReviewAccess.eligible => l10n.reviewAccessEligible,
-  ReviewAccess.locked => l10n.reviewAccessLocked,
+  .signedOut => l10n.reviewAccessSignedOut,
+  .checking => l10n.reviewAccessChecking,
+  .failed => l10n.reviewAccessFailed,
+  .eligible => l10n.reviewAccessEligible,
+  .locked => l10n.reviewAccessLocked,
 };
 
 @visibleForTesting
@@ -1168,12 +1155,12 @@ class ProductReviewTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: .start,
         children: [
           Row(
             children: [
               Expanded(
-                child: Text(customerName, style: const TextStyle(fontWeight: FontWeight.w900)),
+                child: Text(customerName, style: const TextStyle(fontWeight: .w900)),
               ),
               if (verifiedPurchase)
                 Chip(
@@ -1196,7 +1183,7 @@ class ProductReviewTile extends StatelessWidget {
           ),
           if (title.isNotEmpty) ...[
             const SizedBox(height: 5),
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text(title, style: const TextStyle(fontWeight: .w800)),
           ],
           if (body.isNotEmpty) ...[const SizedBox(height: 4), Text(body)],
           if (thumbnailUrls.isNotEmpty) ...[
@@ -1238,7 +1225,7 @@ class ProductMetaChip extends StatelessWidget {
         border: Border.all(color: colors.outlineVariant),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: .min,
         children: [
           Icon(icon, size: 16, color: foreground),
           const SizedBox(width: 6),
@@ -1246,8 +1233,8 @@ class ProductMetaChip extends StatelessWidget {
             child: Text(
               label,
               maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: foreground, fontWeight: FontWeight.w800, fontSize: 12),
+              overflow: .ellipsis,
+              style: TextStyle(color: foreground, fontWeight: .w800, fontSize: 12),
             ),
           ),
         ],
@@ -1258,7 +1245,7 @@ class ProductMetaChip extends StatelessWidget {
       button: true,
       child: Material(
         color: Colors.transparent,
-        child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(999), child: chip),
+        child: InkWell(onTap: onTap, borderRadius: .circular(999), child: chip),
       ),
     );
   }
@@ -1284,7 +1271,7 @@ class ProductQuantityStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: .min,
       children: [
         IconButton.filledTonal(
           tooltip: l10n.decreaseQuantity,
@@ -1296,8 +1283,8 @@ class ProductQuantityStepper extends StatelessWidget {
           width: 52,
           child: Text(
             '$value',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+            textAlign: .center,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w900),
           ),
         ),
         IconButton.filledTonal(
@@ -1335,7 +1322,7 @@ class _ProductChatButtonState extends ConsumerState<ProductChatButton> {
   Widget build(BuildContext context) {
     final starting = ref.watch(chatStartProvider.select((state) => state.running));
     return SizedBox(
-      width: double.infinity,
+      width: .infinity,
       child: TextButton.icon(
         key: AppWidgetKeys.productChatWithShopButton,
         onPressed: starting ? null : () => unawaited(_start()),

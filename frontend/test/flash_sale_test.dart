@@ -116,7 +116,7 @@ void main() {
       _app(
         FlashSaleBanner(
           discountPercent: 30,
-          endsAt: DateTime.now().add(const Duration(hours: 1, minutes: 2, seconds: 3)),
+          endsAt: .now().add(const Duration(hours: 1, minutes: 2, seconds: 3)),
           remainingUnits: 4,
           soldShare: 0.6,
           perCustomerLimit: 2,
@@ -142,7 +142,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)),
+            data: MediaQuery.of(context).copyWith(textScaler: const .linear(2)),
             child: child!,
           ),
           home: Scaffold(
@@ -151,7 +151,7 @@ void main() {
                 children: [
                   FlashSaleBanner(
                     discountPercent: 30,
-                    endsAt: DateTime.now().add(const Duration(days: 2, hours: 3)),
+                    endsAt: .now().add(const Duration(days: 2, hours: 3)),
                     remainingUnits: 1234,
                     soldShare: 0.2,
                     perCustomerLimit: 10,
@@ -179,8 +179,8 @@ void main() {
                     soldUnits: 30,
                     quantityLimit: 30,
                     perCustomerLimit: 2,
-                    startsAt: DateTime.utc(2026, 12, 6, 10),
-                    endsAt: DateTime.utc(2026, 12, 13, 10),
+                    startsAt: .utc(2026, 12, 6, 10),
+                    endsAt: .utc(2026, 12, 13, 10),
                     onCancel: () {},
                   ),
                 ],
@@ -258,7 +258,7 @@ FlashSaleOffer _offer({required int discountPercent}) => FlashSaleOffer(
   remainingUnits: 1,
   quantityLimit: 1,
   perCustomerLimit: 1,
-  endsAt: DateTime.utc(2026),
+  endsAt: .utc(2026),
 );
 
 Widget _app(Widget child, {bool scoped = true}) {
@@ -283,8 +283,8 @@ class _FlashSaleRepositoryFake implements FlashSaleRepository {
     quantityLimit: 10,
     remainingUnits: 7,
     perCustomerLimit: 2,
-    startsAt: DateTime.utc(2026, 12, 6, 10),
-    endsAt: DateTime.utc(2026, 12, 7, 10),
+    startsAt: .utc(2026, 12, 6, 10),
+    endsAt: .utc(2026, 12, 7, 10),
     status: status,
   );
 

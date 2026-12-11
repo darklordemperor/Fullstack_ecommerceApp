@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('server connection failures show a clear login warning', () {
     final message = loginErrorMessage(
-      DioException.connectionTimeout(
+      .connectionTimeout(
         timeout: const Duration(seconds: 20),
         requestOptions: RequestOptions(path: '/auth/login'),
       ),

@@ -58,7 +58,7 @@ class AddressBookScreen extends ConsumerWidget {
                 separatorBuilder: (_, _) => AppSpace.gapSm,
                 itemBuilder: (context, index) {
                   if (index == addresses.length) {
-                    return Text(l10n.addressBookFull, textAlign: TextAlign.center);
+                    return Text(l10n.addressBookFull, textAlign: .center);
                   }
                   return AddressCard(addressId: addresses[index].id);
                 },
@@ -94,7 +94,7 @@ class _AddressCardState extends ConsumerState<AddressCard> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.md, AppSpace.xs, AppSpace.md),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: .start,
           children: [
             Expanded(
               child: AddressSummary(
@@ -129,11 +129,11 @@ class _AddressCardState extends ConsumerState<AddressCard> {
     final messenger = ref.read(appMessengerProvider).of(context);
     try {
       switch (action) {
-        case AddressAction.edit:
+        case .edit:
           await AddressFormRoute(id: widget.addressId).push<void>(context);
-        case AddressAction.makeDefault:
+        case .makeDefault:
           await notifier.makeDefault(widget.addressId);
-        case AddressAction.delete:
+        case .delete:
           if (!await _confirmDelete()) return;
           await notifier.delete(widget.addressId);
           messenger.show(l10n.addressDeleted);

@@ -36,7 +36,7 @@ class SellerCouponModel {
     minSpendSatang: (json['min_spend_satang'] as num? ?? 0).toInt(),
     maxUses: (json['max_uses'] as num? ?? 0).toInt(),
     usedCount: (json['used_count'] as num? ?? 0).toInt(),
-    endsAt: DateTime.tryParse(json['ends_at'] as String? ?? ''),
+    endsAt: .tryParse(json['ends_at'] as String? ?? ''),
   );
 }
 
