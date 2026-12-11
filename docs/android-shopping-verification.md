@@ -708,3 +708,12 @@ reply on screen after 268-281 ms and no screen-reader findings. Returns
 have no native step: the customer and shop screens are covered by widget
 tests and by the screen-reader test in English and Thai, and the API flow
 by the MongoDB integration suite.
+
+### Remote CI at `70a4647` — 2026-12-11
+
+The first remote run after the Flutter 3.50.2 / AGP 9.3.1 / built-in
+Kotlin upgrade and the `flutter_skill_lints` adoption passed the frontend
+workflow: analyze, the format check, the tests and the API 35 Android
+journey on the GPU-less runner (Skia). The dashboard workflow passed; the
+backend workflow passed its tests and lint but failed govulncheck on
+go1.26.11, fixed by moving to go1.26.12.

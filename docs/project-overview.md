@@ -791,7 +791,7 @@ Committed per section and pushed to `origin/main` through `70a4647` on
 | Flutter | `dart analyze` clean with `riverpod_lint` and `flutter_skill_lints`, the format check, **439 tests** plus the deterministic journey |
 | Android real backend | API 36 emulator (`-gpu host`): English auth and the Thai journey at 200% text, including shop chat with a live reply (about 270-280 ms) and the screen-reader audit, after each section |
 | Angular | Architecture, types, unit tests, build and e2e passed locally; CI passed at `70a4647` |
-| Remote CI at `70a4647` | Dashboard passed; backend tests and lint passed but govulncheck failed (fixed locally by `fb89a74`, not yet pushed); frontend see the [Android record](android-shopping-verification.md) |
+| Remote CI at `70a4647` | Frontend (including the API 35 Android journey) and dashboard passed; backend tests and lint passed but govulncheck failed (fixed locally by `fb89a74`, not yet pushed) |
 
 Not verified: real push delivery on a device (no Firebase project is
 configured), Thai word segmentation and Thai typo correction (not
