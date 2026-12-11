@@ -41,8 +41,11 @@ tests for each fix. This is a code review, not a penetration test.
 
 ## Residual risks
 
-- The stream cap is per instance: with N instances an account can hold
-  5 × N streams. A shared cap would need Redis counters with expiry.
+- Fixed later on 2026-12-11: the stream cap is shared through Redis when
+  `CHAT_EVENTS_REDIS_URL` is set (leases in a per-account sorted set that
+  expire after the longest stream plus a minute; integration test
+  `TestRedisSlotsCapStreamsAcrossInstances`). Without Redis, or while it
+  is unreachable, the cap stays per instance (5 × N with N instances).
 - Action limits use per-instance buckets unless `RATE_LIMIT_REDIS_URL` is
   set, as for the existing follow, coupon and chat limits.
 - No external penetration test, fuzzing or dependency review beyond

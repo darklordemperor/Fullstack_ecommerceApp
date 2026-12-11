@@ -260,13 +260,14 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	)
 	productQuestionHandler := handler.NewProductQuestionHandler(productQuestionUsecase)
 	chatRepo := repository.NewChatRepository(mongoDB.Database)
-	chatEvents, runChatEvents, closeChatEvents, err := newChatEvents(cfg)
+	chatLive, err := newChatRealtime(cfg)
 	if err != nil {
 		return nil, err
 	}
+	chatEvents := chatLive.events
 	chatUsecase := usecase.NewChatUsecase(chatRepo, userRepo, productRepo, notificationRepo, txManager).
 		WithEvents(chatEvents)
-	chatHandler := handler.NewChatHandler(chatUsecase)
+	chatHandler := handler.NewChatHandler(chatUsecase).WithStreamSlots(chatLive.slots)
 	contentReportRepo := repository.NewContentReportRepository(mongoDB.Database)
 	adminUsecase := usecase.NewAdminUsecase(userRepo, productRepo, orderRepo).
 		WithOperations(adminOperationsRepo, txManager).
@@ -445,10 +446,10 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		Handler: router,
 		Close: func() {
 			closeSharedLimits()
-			closeChatEvents()
+			chatLive.close()
 		},
 		Workers: append([]func(context.Context){
-			runChatEvents,
+			chatLive.run,
 			fanoutWorker.Run,
 			reservationWorker.Run,
 			restockAlertWorker.Run,

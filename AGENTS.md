@@ -152,12 +152,15 @@ product and seller detail links.
   `GET /conversations/{id}/events` (Server-Sent Events, participants only):
   a contentless `changed` event after each message, block or removal makes
   the app re-read the newest page. One account holds at most 5 open streams
-  per instance (429 `rate_limited`). Keep-alive comments every 20 s; the
+  (429 `rate_limited`), across instances when Redis is configured: each
+  stream is a lease in a per-account sorted set that expires a minute after
+  the longest stream, so a dead instance's slots free themselves; if Redis
+  fails the instance counts its own. Keep-alive comments every 20 s; the
   server ends streams after 5 minutes and, through a worker, at the start of
   shutdown (they would block draining); the app reconnects with 1-30 s
   backoff and catches up. `CHAT_EVENTS_REDIS_URL` (default
   `RATE_LIMIT_REDIS_URL`) shares events across instances over one pattern
-  subscription; without it events stay per instance. The customer's chats are in the export
+  subscription and holds the stream cap; without it both stay per instance. The customer's chats are in the export
   (format 9) and deleted, both sides, with the account. Migration v27.
   Either participant blocks a conversation (`PUT /conversations/{id}/block`):
   nobody writes in it, starting it again included (403 `chat_blocked`, also

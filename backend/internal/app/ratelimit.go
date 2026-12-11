@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"ecommerce/backend/internal/adapter/chatevents"
+	"ecommerce/backend/internal/adapter/http/handler"
 	"ecommerce/backend/internal/adapter/http/middleware"
 	"ecommerce/backend/internal/adapter/redisratelimit"
 	"ecommerce/backend/internal/domain"
@@ -45,27 +46,50 @@ func newSharedRateLimits(cfg config.Config) (middleware.SharedBuckets, func(), e
 	return redisratelimit.New(client, rateLimitKeyPrefix), closeClient, nil
 }
 
-// chatEventsKeyPrefix namespaces the chat event channels in Redis.
-const chatEventsKeyPrefix = "chat-events:"
+// chatEventsKeyPrefix namespaces the chat event channels in Redis, and
+// chatStreamsKeyPrefix the per-account stream leases.
+const (
+	chatEventsKeyPrefix  = "chat-events:"
+	chatStreamsKeyPrefix = "chat-streams:"
+)
 
-// newChatEvents shares chat events through Redis when a URL is configured,
-// else keeps them within this instance. run must be started as a worker:
-// it closes open event streams when shutdown begins.
-func newChatEvents(cfg config.Config) (domain.ChatEvents, func(context.Context), func(), error) {
+// chatStreamLease outlives the longest stream, so a lease left by an
+// instance that stopped without releasing it frees itself soon after.
+const chatStreamLease = handler.MaxChatStreamDuration + time.Minute
+
+// chatRealtime is the live-chat plumbing: events, the worker that runs
+// them (it closes open streams when shutdown begins), the stream cap and
+// a func that closes the Redis client.
+type chatRealtime struct {
+	events domain.ChatEvents
+	run    func(context.Context)
+	slots  domain.ChatStreamSlots
+	close  func()
+}
+
+// newChatRealtime shares chat events and the per-account stream cap through
+// Redis when a URL is configured, else keeps both within this instance.
+func newChatRealtime(cfg config.Config) (chatRealtime, error) {
 	if cfg.ChatEventsRedisURL == "" {
-		slog.Info("chat events stay within this instance; set CHAT_EVENTS_REDIS_URL to share them")
+		slog.Info("chat events and stream caps stay within this instance; set CHAT_EVENTS_REDIS_URL to share them")
 		hub := chatevents.NewHub()
-		return hub, hub.Run, func() {}, nil
+		return chatRealtime{
+			events: hub, run: hub.Run, close: func() {},
+			slots: chatevents.NewLocalSlots(handler.MaxChatStreamsPerUser),
+		}, nil
 	}
 	client, err := redisratelimit.Connect(cfg.ChatEventsRedisURL)
 	if err != nil {
-		return nil, nil, nil, err
+		return chatRealtime{}, err
 	}
 	events := chatevents.NewRedis(client, chatEventsKeyPrefix)
-	closeClient := func() {
-		if err := client.Close(); err != nil {
-			slog.Error("chat events Redis close failed", "error", err)
-		}
-	}
-	return events, events.Run, closeClient, nil
+	return chatRealtime{
+		events: events, run: events.Run,
+		slots: chatevents.NewRedisSlots(client, chatStreamsKeyPrefix, handler.MaxChatStreamsPerUser, chatStreamLease),
+		close: func() {
+			if err := client.Close(); err != nil {
+				slog.Error("chat events Redis close failed", "error", err)
+			}
+		},
+	}, nil
 }

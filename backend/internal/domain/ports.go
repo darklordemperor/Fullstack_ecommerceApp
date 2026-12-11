@@ -377,6 +377,13 @@ type ChatEvents interface {
 	Subscribe(ctx context.Context, conversationID model.ID) (<-chan struct{}, func())
 }
 
+// ChatStreamSlots caps how many chat event streams one account holds open.
+// Acquire takes a slot (false when the account is at its cap); release gives
+// it back and is safe to call once the stream ends.
+type ChatStreamSlots interface {
+	Acquire(ctx context.Context, userID model.ID) (release func(), ok bool)
+}
+
 // PushTokenRepository stores the devices registered for push. Save upserts
 // by token, moving it to the account that registered it last.
 type PushTokenRepository interface {
