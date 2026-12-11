@@ -76,4 +76,8 @@ class ReturnRepositoryImpl implements ReturnRepository {
       data: {'carrier': parcel.carrier.trim(), 'tracking': parcel.tracking.trim()},
     ),
   );
+
+  @override
+  Future<ReturnRequestModel> restock(String returnId) async =>
+      _one(await _dio.post<Object?>('/seller/returns/$returnId/restock'));
 }

@@ -80,6 +80,7 @@ class ReturnRequestModel {
     required this.replacementTracking,
     required this.orderTotalSatang,
     required this.createdAt,
+    this.restockedAt,
   });
 
   final String id;
@@ -100,6 +101,13 @@ class ReturnRequestModel {
   final int orderTotalSatang;
   final DateTime? createdAt;
 
+  /// When the shop put this received refund return back into stock.
+  final DateTime? restockedAt;
+
+  /// The shop can still put the items back: a received refund return.
+  bool get canRestock =>
+      kind == ReturnKind.refund && status == ReturnStatus.refundRequested && restockedAt == null;
+
   factory ReturnRequestModel.fromJson(Map<String, dynamic> json) => ReturnRequestModel(
     id: json['id'] as String? ?? '',
     orderId: json['order_id'] as String? ?? '',
@@ -116,6 +124,7 @@ class ReturnRequestModel {
     replacementTracking: json['replacement_tracking'] as String? ?? '',
     orderTotalSatang: (json['order_total_satang'] as num?)?.toInt() ?? 0,
     createdAt: DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal(),
+    restockedAt: DateTime.tryParse(json['restocked_at'] as String? ?? '')?.toLocal(),
   );
 }
 

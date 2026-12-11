@@ -67,6 +67,32 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
     await ref.read(returnActionsProvider.notifier).shipReplacement(returnId, parcel);
   }
 
+  Future<void> _restock(String returnId) async {
+    final context = this.context;
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      routeSettings: const RouteSettings(name: 'return-restock-confirm'),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.returnRestockTitle),
+        content: Text(l10n.returnRestockMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            key: AppWidgetKeys.returnDialogSubmit,
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.returnRestock),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    await ref.read(returnActionsProvider.notifier).restock(returnId);
+  }
+
   /// The step this viewer can take on [request], if any.
   List<Widget> _actions(ReturnRequestModel request, bool busy) {
     final l10n = context.l10n;
@@ -110,6 +136,9 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
           () => _shipReplacement(request.id),
           primary: true,
         ),
+      ],
+      _ when request.canRestock => [
+        button('restock', l10n.returnRestock, () => _restock(request.id)),
       ],
       _ => const [],
     };
@@ -210,6 +239,7 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
                               '${request.returnCarrier} ${request.returnTracking}',
                             if (request.replacementTracking.isNotEmpty)
                               '${request.replacementCarrier} ${request.replacementTracking}',
+                            if (request.restockedAt != null) l10n.returnRestockedNote,
                           ],
                           actions: _actions(request, busy),
                         );

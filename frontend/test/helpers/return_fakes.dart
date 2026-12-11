@@ -6,6 +6,7 @@ ReturnRequestModel returnRequest(
   String id, {
   ReturnStatus status = ReturnStatus.requested,
   ReturnKind kind = ReturnKind.refund,
+  String? restockedAt,
 }) => ReturnRequestModel.fromJson({
   'id': id,
   'order_id': 'order-0000$id',
@@ -16,6 +17,7 @@ ReturnRequestModel returnRequest(
   'note': 'Cracked lid',
   'status': status.apiValue,
   'order_total_satang': 15000,
+  'restocked_at': ?restockedAt,
 });
 
 /// Records calls; each step returns the request as it was.
@@ -65,6 +67,10 @@ class FakeReturns implements ReturnRepository {
   @override
   Future<ReturnRequestModel> receive(String returnId) async =>
       _record('receive $returnId', returnId);
+
+  @override
+  Future<ReturnRequestModel> restock(String returnId) async =>
+      _record('restock $returnId', returnId);
 
   @override
   Future<ReturnRequestModel> shipReplacement(String returnId, ReturnParcel parcel) async =>

@@ -2554,6 +2554,19 @@ class AppLocalizationsTh extends AppLocalizations {
   String get returnShipReplacement => 'เพิ่มเลขพัสดุสินค้าทดแทน';
 
   @override
+  String get returnRestock => 'นำกลับเข้าสต็อก';
+
+  @override
+  String get returnRestockTitle => 'นำสินค้ากลับเข้าสต็อกไหม';
+
+  @override
+  String get returnRestockMessage =>
+      'สินค้าทุกชิ้นในคำสั่งซื้อนี้จะกลับเข้าสต็อกและบันทึกในสมุดสต็อก ยกเลิกภายหลังไม่ได้';
+
+  @override
+  String get returnRestockedNote => 'นำกลับเข้าสต็อกแล้ว';
+
+  @override
   String get returnsEmptyTitle => 'ยังไม่มีการคืนสินค้า';
 
   @override

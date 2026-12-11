@@ -63,6 +63,7 @@ enum ReturnAction {
   rejected,
   received,
   replacementShipped,
+  restocked,
 }
 
 /// The running return step and the serials screens listen to.
@@ -115,6 +116,9 @@ class ReturnActions extends _$ReturnActions {
     ReturnAction.replacementShipped,
     (returns) => returns.shipReplacement(returnId, parcel),
   );
+
+  Future<bool> restock(String returnId) =>
+      _run(returnId, ReturnAction.restocked, (returns) => returns.restock(returnId));
 
   Future<bool> _run(
     String id,

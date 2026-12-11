@@ -2651,6 +2651,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get returnShipReplacement => 'Add replacement tracking';
 
   @override
+  String get returnRestock => 'Put back in stock';
+
+  @override
+  String get returnRestockTitle => 'Put the items back in stock?';
+
+  @override
+  String get returnRestockMessage =>
+      'Every item of this order goes back into your stock and the inventory ledger. This cannot be undone.';
+
+  @override
+  String get returnRestockedNote => 'Back in stock';
+
+  @override
   String get returnsEmptyTitle => 'No returns';
 
   @override

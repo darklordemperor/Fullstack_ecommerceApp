@@ -24,4 +24,7 @@ abstract interface class ReturnRepository {
   Future<ReturnRequestModel> receive(String returnId);
 
   Future<ReturnRequestModel> shipReplacement(String returnId, ReturnParcel parcel);
+
+  /// Puts a received refund return's items back into stock (once).
+  Future<ReturnRequestModel> restock(String returnId);
 }

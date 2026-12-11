@@ -103,6 +103,7 @@ void main() {
     await returns.approve('r1', ' Send to the shop ');
     await returns.receive('r1');
     await returns.shipReplacement('r1', parcel);
+    await returns.restock('r1');
 
     expect(
       [for (final request in adapter.requests) '${request.method} ${request.uri.path}'],
@@ -113,6 +114,7 @@ void main() {
         'POST /api/v1/seller/returns/r1/approve',
         'POST /api/v1/seller/returns/r1/received',
         'POST /api/v1/seller/returns/r1/replacement',
+        'POST /api/v1/seller/returns/r1/restock',
       ],
     );
     expect(adapter.requests[0].data, {'kind': 'exchange', 'reason': 'wrong_item', 'note': ''});
@@ -206,6 +208,56 @@ void main() {
     await tester.tap(find.text('All'));
     await tester.pumpAndSettle();
     expect(returns.calls.last, 'list open=false');
+  });
+
+  test('only a received refund return can go back into stock, once', () {
+    expect(returnRequest('r1', status: ReturnStatus.refundRequested).canRestock, isTrue);
+    final restocked = returnRequest(
+      'r2',
+      status: ReturnStatus.refundRequested,
+      restockedAt: '2026-12-11T03:00:00Z',
+    );
+    expect(restocked.restockedAt, isNotNull);
+    expect(restocked.canRestock, isFalse);
+    expect(returnRequest('r3', status: ReturnStatus.received).canRestock, isFalse);
+    expect(
+      returnRequest(
+        'r4',
+        status: ReturnStatus.replacementShipped,
+        kind: ReturnKind.exchange,
+      ).canRestock,
+      isFalse,
+    );
+  });
+
+  testWidgets('the shop confirms before putting a refund return back into stock', (tester) async {
+    final returns = FakeReturns([
+      returnRequest('r1', status: ReturnStatus.refundRequested),
+      returnRequest(
+        'r2',
+        status: ReturnStatus.refundRequested,
+        restockedAt: '2026-12-11T03:00:00Z',
+      ),
+    ]);
+    await _pump(tester, returns, seller: true);
+    await tester.tap(find.text('All'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(AppWidgetKeys.returnAction('r2', 'restock')), findsNothing);
+    expect(find.text('Back in stock'), findsOneWidget);
+
+    await tester.tap(find.byKey(AppWidgetKeys.returnAction('r1', 'restock')));
+    await tester.pumpAndSettle();
+    expect(find.text('Put the items back in stock?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(returns.calls, isNot(contains('restock r1')));
+
+    await tester.tap(find.byKey(AppWidgetKeys.returnAction('r1', 'restock')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AppWidgetKeys.returnDialogSubmit));
+    await tester.pumpAndSettle();
+    expect(returns.calls, contains('restock r1'));
   });
 
   test('return notices open the side that has to act', () {

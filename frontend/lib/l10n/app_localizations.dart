@@ -4647,6 +4647,30 @@ abstract class AppLocalizations {
   /// **'Add replacement tracking'**
   String get returnShipReplacement;
 
+  /// No description provided for @returnRestock.
+  ///
+  /// In en, this message translates to:
+  /// **'Put back in stock'**
+  String get returnRestock;
+
+  /// No description provided for @returnRestockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Put the items back in stock?'**
+  String get returnRestockTitle;
+
+  /// No description provided for @returnRestockMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Every item of this order goes back into your stock and the inventory ledger. This cannot be undone.'**
+  String get returnRestockMessage;
+
+  /// No description provided for @returnRestockedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Back in stock'**
+  String get returnRestockedNote;
+
   /// No description provided for @returnsEmptyTitle.
   ///
   /// In en, this message translates to:
