@@ -30,7 +30,15 @@ class _AppSkeletonPulseState extends State<AppSkeletonPulse> with SingleTickerPr
         ..stop()
         ..value = 1;
     } else if (!_controller.isAnimating) {
-      unawaited(_controller.repeat(reverse: true));
+      unawaited(_shimmer());
+    }
+  }
+
+  Future<void> _shimmer() async {
+    try {
+      await _controller.repeat(reverse: true);
+    } on Exception catch (error) {
+      debugPrint('Skeleton shimmer stopped: $error');
     }
   }
 

@@ -21,6 +21,7 @@ class AdminSupportTab extends ConsumerWidget {
     final filter = ref.watch(adminTicketStatusFilterProvider);
     final runningId = ref.watch(adminModerationProvider.select((state) => state.runningId));
     final header = AdminFilterChips(
+      options: AdminTicketFilter.values,
       keyPrefix: 'admin-ticket-filter',
       labels: [
         for (final option in AdminTicketFilter.values)
@@ -28,10 +29,8 @@ class AdminSupportTab extends ConsumerWidget {
               ? l10n.adminFilterAll
               : AdminModerationLabels.ticketStatus(l10n, option.apiValue),
       ],
-      selected: filter.index,
-      onSelected: (index) => ref
-          .read(adminTicketStatusFilterProvider.notifier)
-          .select(AdminTicketFilter.values[index]),
+      selected: filter,
+      onSelected: (option) => ref.read(adminTicketStatusFilterProvider.notifier).select(option),
     );
     return tickets.when(
       loading: () => const AppSkeletonList(),
@@ -52,7 +51,7 @@ class AdminSupportTab extends ConsumerWidget {
         children: [
           for (final ticket in page.items)
             AdminTicketCard(
-              key: ValueKey<String>('admin-ticket-${ticket.id}'),
+              key: AppWidgetKeys.adminTicketCard(ticket.id),
               ticketId: ticket.id,
               subject: ticket.subject,
               category: ticket.category,

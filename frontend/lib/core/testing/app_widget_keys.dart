@@ -116,6 +116,10 @@ abstract final class AppWidgetKeys {
   static const flashSaleSaveButton = ValueKey<String>('flash-sale-save');
   static ValueKey<String> sellerCancelFlashSale(String id) =>
       ValueKey<String>('seller-cancel-flash-sale-$id');
+  static ValueKey<String> adminTicketCard(String id) => ValueKey<String>('admin-ticket-$id');
+  static ValueKey<String> adminRefundCard(String id) => ValueKey<String>('admin-refund-$id');
+  static ValueKey<String> adminQuestionCard(String id) => ValueKey<String>('admin-question-$id');
+  static ValueKey<String> adminFlashSaleCard(String id) => ValueKey<String>('admin-flash-sale-$id');
   static ValueKey<String> adminTicketReply(String id) => ValueKey<String>('admin-ticket-reply-$id');
   static ValueKey<String> adminTicketSend(String id) => ValueKey<String>('admin-ticket-send-$id');
   static ValueKey<String> adminTicketStatus(String id) =>

@@ -176,7 +176,7 @@ void main() {
 
 /// Records each list request as `list:page:search`; only a search returns
 /// a user, and every products page claims there is another.
-class _RecordingAdminRepository with EmptyAdminModeration implements AdminRepository {
+class _RecordingAdminRepository with EmptyAdminModerationMixin implements AdminRepository {
   final calls = <String>[];
   final statuses = <AdminUserStatus>[];
 

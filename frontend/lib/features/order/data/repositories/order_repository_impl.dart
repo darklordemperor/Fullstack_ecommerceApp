@@ -61,13 +61,18 @@ class OrderRepositoryImpl implements OrderRepository {
       // A refusal arrives as bytes too; decode the JSON error envelope so
       // its code (receipt_unavailable) reaches the shared error messages.
       if (error.response case final response? when response.data is List<int>) {
-        try {
-          response.data = jsonDecode(utf8.decode(response.data as List<int>));
-        } on FormatException {
-          // Not JSON: keep the original bytes.
-        }
+        response.data = _jsonOrBytes(response.data as List<int>);
       }
       rethrow;
     }
+  }
+}
+
+/// The JSON a byte response carries, or the bytes themselves when it is not JSON.
+Object? _jsonOrBytes(List<int> bytes) {
+  try {
+    return jsonDecode(utf8.decode(bytes));
+  } on FormatException {
+    return bytes;
   }
 }

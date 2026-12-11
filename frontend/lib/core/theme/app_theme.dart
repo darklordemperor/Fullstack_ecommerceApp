@@ -2,7 +2,7 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/theme/app_visuals.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AppTheme {
+abstract final class AppTheme {
   static const primary = Color(0xFFB9382D);
   static const primaryDark = Color(0xFF962B24);
   static const background = Color(0xFFF7F8FA);

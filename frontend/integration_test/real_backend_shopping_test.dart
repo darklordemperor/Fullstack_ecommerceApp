@@ -1263,12 +1263,13 @@ abstract final class ShoppingTest {
           queryParameters: {'query': 'to:"$to" subject:"$subject"'},
         );
         final messages = search.data?['messages'] as List<dynamic>? ?? const [];
-        if (messages.isEmpty) continue;
-        final id = (messages.first as Map<String, dynamic>)['ID'] as String;
-        final message = await client.get<Map<String, dynamic>>('/api/v1/message/$id');
-        final body = message.data?['Text'] as String? ?? '';
-        if (RegExp(r'\b(\d{6})\b').firstMatch(body)?.group(1) case final code?) {
-          return code;
+        if (messages.isNotEmpty) {
+          final id = (messages.first as Map<String, dynamic>)['ID'] as String;
+          final message = await client.get<Map<String, dynamic>>('/api/v1/message/$id');
+          final body = message.data?['Text'] as String? ?? '';
+          if (RegExp(r'\b(\d{6})\b').firstMatch(body)?.group(1) case final code?) {
+            return code;
+          }
         }
       }
     } finally {

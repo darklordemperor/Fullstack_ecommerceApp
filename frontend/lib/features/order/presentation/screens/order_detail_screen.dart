@@ -57,7 +57,10 @@ class OrderDetailScreen extends ConsumerWidget {
             onRetry: () => ref.invalidate(customerOrderProvider(id)),
           ),
           data: (value) => RefreshIndicator(
-            onRefresh: () => ref.refresh(customerOrderProvider(id).future).then((_) {}),
+            onRefresh: () async {
+              ref.invalidate(customerOrderProvider(id));
+              await ref.read(customerOrderProvider(id).future);
+            },
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(AppSpace.md),

@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_moderation_filters.dart';
@@ -12,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 class AdminFlashSalesTab extends ConsumerWidget {
   const AdminFlashSalesTab({super.key});
 
-  Future<void> cancel(BuildContext context, WidgetRef ref, String saleId) async {
+  Future<void> _cancel(BuildContext context, WidgetRef ref, String saleId) async {
     final l10n = context.l10n;
     final confirmed = await AdminConfirmDialog.show(
       context,
@@ -32,6 +33,7 @@ class AdminFlashSalesTab extends ConsumerWidget {
     final filter = ref.watch(adminFlashSaleStatusFilterProvider);
     final busy = ref.watch(adminModerationProvider.select((state) => state.isRunning));
     final header = AdminFilterChips(
+      options: AdminFlashSaleFilter.values,
       keyPrefix: 'admin-flash-sale-filter',
       labels: [
         for (final option in AdminFlashSaleFilter.values)
@@ -43,10 +45,8 @@ class AdminFlashSalesTab extends ConsumerWidget {
             AdminFlashSaleFilter.cancelled => l10n.flashSaleStatusCancelled,
           },
       ],
-      selected: filter.index,
-      onSelected: (index) => ref
-          .read(adminFlashSaleStatusFilterProvider.notifier)
-          .select(AdminFlashSaleFilter.values[index]),
+      selected: filter,
+      onSelected: (option) => ref.read(adminFlashSaleStatusFilterProvider.notifier).select(option),
     );
     return sales.when(
       loading: () => const AppSkeletonList(),
@@ -67,7 +67,7 @@ class AdminFlashSalesTab extends ConsumerWidget {
         children: [
           for (final sale in page.items)
             SellerFlashSaleCard(
-              key: ValueKey<String>('admin-flash-sale-${sale.id}'),
+              key: AppWidgetKeys.adminFlashSaleCard(sale.id),
               id: sale.id,
               productName: sale.productName,
               status: sale.status,
@@ -77,7 +77,7 @@ class AdminFlashSalesTab extends ConsumerWidget {
               perCustomerLimit: sale.perCustomerLimit,
               startsAt: sale.startsAt,
               endsAt: sale.endsAt,
-              onCancel: sale.canCancel && !busy ? () => cancel(context, ref, sale.id) : null,
+              onCancel: sale.canCancel && !busy ? () => _cancel(context, ref, sale.id) : null,
             ),
         ],
       ),

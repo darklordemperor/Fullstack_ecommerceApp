@@ -27,6 +27,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Quotes the coupons; apply() keeps a refusal in the quote state it exposes.
+Future<void> _quoteCoupons(
+  CouponStack coupons,
+  CouponSelectionModel selection,
+  List<CouponQuoteLineModel> lines,
+) async {
+  try {
+    await coupons.apply(selection, lines);
+  } on Exception catch (error) {
+    debugPrint('Coupon quote failed: $error');
+  }
+}
+
 class CheckoutScreen extends ConsumerWidget {
   const CheckoutScreen({
     super.key,
@@ -41,7 +54,7 @@ class CheckoutScreen extends ConsumerWidget {
   final int? quantity;
   final List<String> selectedLineIds;
 
-  bool get isBuyNow => productId != null;
+  bool get _isBuyNow => productId != null;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -106,11 +119,11 @@ class CheckoutScreen extends ConsumerWidget {
         directProduct?.value == null ||
         directProduct!.value!.variants.isEmpty ||
         directVariant != null;
-    final subtotal = isBuyNow
+    final subtotal = _isBuyNow
         ? (directVariant?.price ?? directProduct?.value?.price ?? 0) * (quantity ?? 1)
         : selectedCartItems.fold<double>(0, (sum, item) => sum + item.subtotal);
     final subtotalSatang = (subtotal * 100).round();
-    final couponLines = isBuyNow
+    final couponLines = _isBuyNow
         ? directProduct?.value == null
               ? const <CouponQuoteLineModel>[]
               : [
@@ -161,7 +174,7 @@ class CheckoutScreen extends ConsumerWidget {
           children: [
             const CheckoutAddressSection(),
             const SizedBox(height: 10),
-            if (isBuyNow)
+            if (_isBuyNow)
               directProduct!.when(
                 loading: () => const Padding(
                   padding: EdgeInsets.all(24),
@@ -254,7 +267,7 @@ class CheckoutScreen extends ConsumerWidget {
                   coupons.clear();
                   return;
                 }
-                unawaited(coupons.apply(selection, couponLines));
+                unawaited(_quoteCoupons(coupons, selection, couponLines));
               },
             ),
             const SizedBox(height: 10),
@@ -294,7 +307,7 @@ class CheckoutScreen extends ConsumerWidget {
     final couponStack = ref.read(couponStackProvider).value;
     final quote = couponStack?.subtotalSatang == subtotalSatang ? couponStack : null;
     final selection = quote?.selection;
-    if (isBuyNow) {
+    if (_isBuyNow) {
       unawaited(
         ref
             .read(checkoutFlowProvider.notifier)

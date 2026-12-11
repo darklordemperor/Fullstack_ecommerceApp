@@ -176,23 +176,27 @@ class Auth extends _$Auth {
       await _register(body);
       final result = await _login(body['email'].toString().trim(), body['password'].toString());
       await _persistTokens(result.token, result.refreshToken);
-      var user = result.user;
-      if (profilePhoto != null) {
-        try {
-          await ref
-              .read(imageUploadRepositoryProvider)
-              .uploadProfileImage(profilePhoto, 'profile.jpg');
-          user = await _getCurrentUser();
-        } on Exception catch (error) {
-          log('Profile photo upload after registration failed: $error', name: 'auth');
-        }
-      }
+      final user = profilePhoto == null
+          ? result.user
+          : await _withProfilePhoto(result.user, profilePhoto);
       state = Authenticated(user);
       ref.read(sessionEpochProvider.notifier).advance();
       unawaited(AnalyticsLog.event('sign_up', parameters: {'method': 'password'}));
     } catch (_) {
       state = previous;
       rethrow;
+    }
+  }
+
+  /// Uploads the registration photo; on failure the new account keeps
+  /// [user] without one, and the photo can be added from the profile.
+  Future<UserModel> _withProfilePhoto(UserModel user, Uint8List photo) async {
+    try {
+      await ref.read(imageUploadRepositoryProvider).uploadProfileImage(photo, 'profile.jpg');
+      return await _getCurrentUser();
+    } on Exception catch (error) {
+      log('Profile photo upload after registration failed: $error', name: 'auth');
+      return user;
     }
   }
 
@@ -263,12 +267,20 @@ class Auth extends _$Auth {
     ref.read(sessionEpochProvider.notifier).advance();
   }
 
+  Future<void> _clearTokensAfterUnauthorized() async {
+    try {
+      await _clearTokens();
+    } on Exception catch (error, stack) {
+      await Crash.error(error, stack, reason: 'clearing tokens after a 401');
+    }
+  }
+
   /// Called by the network layer when a 401 could not be recovered by a token
   /// refresh. Drops the session so the router redirects to login. Ignored while
   /// a login attempt is in flight — a wrong password is not an expired session.
   void handleUnauthorized() {
     if (state is! Authenticated) return;
-    unawaited(_clearTokens());
+    unawaited(_clearTokensAfterUnauthorized());
     state = const Unauthenticated(message: 'Your session expired. Please sign in again.');
     ref.read(sessionEpochProvider.notifier).advance();
   }

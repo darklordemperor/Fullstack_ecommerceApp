@@ -1,7 +1,7 @@
 import 'package:ecommerce_frontend/core/config/env_config.dart';
 import 'package:flutter/foundation.dart';
 
-class ApiConstants {
+abstract final class ApiConstants {
   static const connectTimeout = Duration(seconds: 4);
   static const transferTimeout = Duration(seconds: 20);
 

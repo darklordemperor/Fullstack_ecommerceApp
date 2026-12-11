@@ -9,8 +9,9 @@ import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Chips that narrow an admin queue; the server filters before paging.
-class AdminFilterChips extends StatelessWidget {
+class AdminFilterChips<T> extends StatelessWidget {
   const AdminFilterChips({
+    required this.options,
     required this.labels,
     required this.selected,
     required this.onSelected,
@@ -18,9 +19,11 @@ class AdminFilterChips extends StatelessWidget {
     super.key,
   });
 
+  /// The filter values, in the same order as [labels].
+  final List<T> options;
   final List<String> labels;
-  final int selected;
-  final ValueChanged<int> onSelected;
+  final T selected;
+  final ValueChanged<T> onSelected;
   final String keyPrefix;
 
   @override
@@ -31,12 +34,12 @@ class AdminFilterChips extends StatelessWidget {
         spacing: AppSpace.sm,
         runSpacing: AppSpace.sm,
         children: [
-          for (final (index, label) in labels.indexed)
+          for (final (index, option) in options.indexed)
             ChoiceChip(
               key: AppWidgetKeys.adminFilter(keyPrefix, index),
-              label: Text(label),
-              selected: index == selected,
-              onSelected: (_) => onSelected(index),
+              label: Text(labels[index]),
+              selected: option == selected,
+              onSelected: (_) => onSelected(option),
             ),
         ],
       ),

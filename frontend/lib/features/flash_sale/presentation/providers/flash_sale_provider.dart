@@ -23,7 +23,7 @@ Future<List<ProductModel>> activeFlashSales(Ref ref) {
 
 /// The seller's sales, a page at a time, newest start first.
 @riverpod
-class SellerFlashSales extends _$SellerFlashSales with PagedListNotifier<FlashSaleModel> {
+class SellerFlashSales extends _$SellerFlashSales with PagedListNotifierMixin<FlashSaleModel> {
   @override
   Future<PagedList<FlashSaleModel>> build() {
     ref

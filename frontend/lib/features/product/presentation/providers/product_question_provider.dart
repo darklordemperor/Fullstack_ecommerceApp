@@ -15,7 +15,8 @@ ProductQuestionRepository productQuestionRepository(Ref ref) =>
 
 /// A product's public questions, a page at a time, newest first.
 @riverpod
-class ProductQuestions extends _$ProductQuestions with PagedListNotifier<ProductQuestionModel> {
+class ProductQuestions extends _$ProductQuestions
+    with PagedListNotifierMixin<ProductQuestionModel> {
   @override
   Future<PagedList<ProductQuestionModel>> build(String productId) {
     ref.watch(productQuestionRepositoryProvider);
@@ -32,7 +33,7 @@ class ProductQuestions extends _$ProductQuestions with PagedListNotifier<Product
 
 /// Questions on the signed-in seller's products, unanswered first.
 @Riverpod(keepAlive: true)
-class SellerQuestions extends _$SellerQuestions with PagedListNotifier<ProductQuestionModel> {
+class SellerQuestions extends _$SellerQuestions with PagedListNotifierMixin<ProductQuestionModel> {
   @override
   Future<PagedList<ProductQuestionModel>> build() {
     ref

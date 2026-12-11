@@ -27,6 +27,7 @@ class AddressBookScreen extends ConsumerWidget {
       appBar: AppBar(leading: const AppBackButton(), title: Text(l10n.addressBookTitle)),
       floatingActionButton: book.hasValue
           ? FloatingActionButton.extended(
+              heroTag: 'address-add',
               key: AppWidgetKeys.addressAddButton,
               tooltip: full ? l10n.addressBookFull : null,
               onPressed: full ? null : () => const AddressFormRoute().push<void>(context),

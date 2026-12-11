@@ -941,6 +941,8 @@ class SellerAddProductButton extends StatelessWidget {
         scale: tabs.index == 0 ? 1 : 0,
         duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 120),
         child: FloatingActionButton.extended(
+          heroTag: 'seller-add-product',
+          tooltip: context.l10n.product,
           onPressed: tabs.index == 0
               ? () => const SellerProductFormRoute().push<void>(context)
               : null,

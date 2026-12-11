@@ -28,6 +28,8 @@ class SupportScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(leading: const AppBackButton(), title: Text(context.l10n.customerSupport)),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'support-new-ticket',
+        tooltip: context.l10n.newTicket,
         onPressed: submitting ? null : () => _createTicket(context, ref),
         icon: const Icon(Icons.add_comment_outlined),
         label: Text(context.l10n.newTicket),
@@ -230,6 +232,7 @@ class _CreateTicketDialogState extends State<CreateTicketDialog> {
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              spacing: 12,
               children: [
                 TextFormField(
                   controller: subject,
@@ -239,7 +242,6 @@ class _CreateTicketDialogState extends State<CreateTicketDialog> {
                   validator: (value) =>
                       (value?.trim().length ?? 0) < 5 ? 'Use at least 5 characters.' : null,
                 ),
-                const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: category,
                   decoration: const InputDecoration(labelText: 'Category'),
@@ -254,7 +256,6 @@ class _CreateTicketDialogState extends State<CreateTicketDialog> {
                   ],
                   onChanged: (value) => setState(() => category = value ?? 'order'),
                 ),
-                const SizedBox(height: 12),
                 TextFormField(
                   controller: message,
                   minLines: 4,

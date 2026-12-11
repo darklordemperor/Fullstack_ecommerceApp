@@ -241,8 +241,14 @@ class AuthTokenInterceptor extends Interceptor {
   }
 
   /// Refreshes the token pair, collapsing concurrent callers onto one request.
-  Future<bool> _refreshOnce() {
-    return _refreshing ??= _performRefresh().whenComplete(() => _refreshing = null);
+  Future<bool> _refreshOnce() => _refreshing ??= _refreshAndRelease();
+
+  Future<bool> _refreshAndRelease() async {
+    try {
+      return await _performRefresh();
+    } finally {
+      _refreshing = null;
+    }
   }
 
   Future<bool> _performRefresh() async {
@@ -298,22 +304,23 @@ class BaseUrlFailoverInterceptor extends Interceptor {
     for (var attempts = 1; attempts < _candidates.length; attempts++) {
       _activeIndex = (_activeIndex + 1) % _candidates.length;
       final nextBaseUrl = _candidates[_activeIndex];
-      if (nextBaseUrl == previousBaseUrl) continue;
-      _dio.options.baseUrl = nextBaseUrl;
-      try {
-        final response = await _dio.fetch<Object?>(
-          err.requestOptions.copyWith(
-            baseUrl: nextBaseUrl,
-            extra: {...err.requestOptions.extra, _retriedFlag: true},
-          ),
-        );
-        ApiConstants.activeBaseUrl = nextBaseUrl;
-        handler.resolve(response);
-        return;
-      } on DioException catch (nextError) {
-        if (!_isConnectivityError(nextError)) {
-          handler.next(nextError);
+      if (nextBaseUrl != previousBaseUrl) {
+        _dio.options.baseUrl = nextBaseUrl;
+        try {
+          final response = await _dio.fetch<Object?>(
+            err.requestOptions.copyWith(
+              baseUrl: nextBaseUrl,
+              extra: {...err.requestOptions.extra, _retriedFlag: true},
+            ),
+          );
+          ApiConstants.activeBaseUrl = nextBaseUrl;
+          handler.resolve(response);
           return;
+        } on DioException catch (nextError) {
+          if (!_isConnectivityError(nextError)) {
+            handler.next(nextError);
+            return;
+          }
         }
       }
     }

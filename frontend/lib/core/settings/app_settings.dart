@@ -60,7 +60,7 @@ class AppSettings extends _$AppSettings {
   }
 }
 
-class AppLanguage {
+abstract final class AppLanguage {
   static String currentCode = 'en';
   static bool get isThai => currentCode == 'th';
 }

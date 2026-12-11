@@ -1,3 +1,5 @@
+import 'package:ecommerce_frontend/core/extensions/num_extensions.dart';
+
 /// A product's running flash sale, as the API attaches it to products.
 class FlashSaleOffer {
   const FlashSaleOffer({
@@ -22,7 +24,7 @@ class FlashSaleOffer {
 
   /// Share of the sale units already sold, for the progress bar.
   double get soldShare =>
-      quantityLimit <= 0 ? 0 : ((quantityLimit - remainingUnits) / quantityLimit).clamp(0, 1);
+      quantityLimit <= 0 ? 0 : ((quantityLimit - remainingUnits) / quantityLimit).clamped(0, 1);
 
   /// The sale price of [regularPrice] baht, rounded half up to the satang
   /// exactly like the server: (satang * (100 - percent) + 50) ~/ 100.

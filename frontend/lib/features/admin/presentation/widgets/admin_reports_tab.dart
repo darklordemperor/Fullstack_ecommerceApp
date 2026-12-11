@@ -25,12 +25,11 @@ class AdminReportsTab extends ConsumerWidget {
     final reports = ref.watch(adminReportsProvider);
     final filter = ref.watch(adminReportStatusFilterProvider);
     final header = AdminFilterChips(
+      options: AdminReportFilter.values,
       keyPrefix: 'admin-report-filter',
       labels: [for (final option in AdminReportFilter.values) _statusLabel(l10n, option)],
-      selected: filter.index,
-      onSelected: (index) => ref
-          .read(adminReportStatusFilterProvider.notifier)
-          .select(AdminReportFilter.values[index]),
+      selected: filter,
+      onSelected: (option) => ref.read(adminReportStatusFilterProvider.notifier).select(option),
     );
     return reports.when(
       loading: () => const AppSkeletonList(),

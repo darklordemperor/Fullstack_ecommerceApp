@@ -238,14 +238,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                     labelText: context.l10n.gender,
                                     prefixIcon: const Icon(Icons.wc_outlined),
                                   ),
-                                  items: const ['Female', 'Male', 'Other']
-                                      .map(
-                                        (value) => DropdownMenuItem(
-                                          value: value,
-                                          child: Text(genderLabel(context, value)),
-                                        ),
-                                      )
-                                      .toList(),
+                                  items: [
+                                    for (final value in const ['Female', 'Male', 'Other'])
+                                      DropdownMenuItem(
+                                        value: value,
+                                        child: Text(genderLabel(context, value)),
+                                      ),
+                                  ],
                                   onChanged: (value) => setState(() => gender = value ?? gender),
                                 ),
                               ),

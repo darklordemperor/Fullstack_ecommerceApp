@@ -19,7 +19,7 @@ ChatRepository chatRepository(Ref ref) => ChatRepositoryImpl(ref.read(dioProvide
 
 /// The user's conversations as a customer or as a shop, a page at a time.
 @riverpod
-class Conversations extends _$Conversations with PagedListNotifier<ConversationModel> {
+class Conversations extends _$Conversations with PagedListNotifierMixin<ConversationModel> {
   @override
   Future<PagedList<ConversationModel>> build(ChatSide side) {
     ref

@@ -8,6 +8,7 @@ import 'package:ecommerce_frontend/core/session/session_epoch.dart';
 import 'package:ecommerce_frontend/core/share/file_share.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/checkout/data/payment_presenter.dart';
+import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
 import 'package:ecommerce_frontend/features/order/data/repositories/order_repository_impl.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
@@ -25,7 +26,7 @@ OrderRepository orderRepository(Ref ref) {
 /// active the loaded pages are re-fetched every 12 seconds, so status changes
 /// show without collapsing the list back to its first page.
 @riverpod
-class CustomerOrders extends _$CustomerOrders with PagedListNotifier<OrderModel> {
+class CustomerOrders extends _$CustomerOrders with PagedListNotifierMixin<OrderModel> {
   Timer? _refreshTimer;
 
   @override
@@ -109,12 +110,7 @@ class UnpaidOrderActions extends _$UnpaidOrderActions {
     final link = ref.keepAlive();
     try {
       final session = await ref.read(orderRepositoryProvider).retryPayment(orderId);
-      try {
-        await ref.read(paymentPresenterProvider).present(session);
-      } on Exception catch (error) {
-        if (isPaymentSheetCancelled(error)) return PayAgainResult.sheetClosed;
-        rethrow;
-      }
+      if (!await _presentPayment(session)) return PayAgainResult.sheetClosed;
       if (session.isMock) {
         await ref.read(cartRepositoryProvider).confirmMockPayment(session.reference);
       }
@@ -122,6 +118,17 @@ class UnpaidOrderActions extends _$UnpaidOrderActions {
     } finally {
       _finish();
       link.close();
+    }
+  }
+
+  /// Shows the payment sheet; false when the customer closed it.
+  Future<bool> _presentPayment(PaymentSession session) async {
+    try {
+      await ref.read(paymentPresenterProvider).present(session);
+      return true;
+    } on Exception catch (error) {
+      if (isPaymentSheetCancelled(error)) return false;
+      rethrow;
     }
   }
 

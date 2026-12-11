@@ -57,7 +57,7 @@ Future<NotificationPageModel> notifications(Ref ref) {
 
 /// The customer's support tickets, a page at a time.
 @Riverpod(keepAlive: true)
-class SupportTickets extends _$SupportTickets with PagedListNotifier<SupportTicketModel> {
+class SupportTickets extends _$SupportTickets with PagedListNotifierMixin<SupportTicketModel> {
   @override
   Future<PagedList<SupportTicketModel>> build() {
     ref
@@ -77,7 +77,7 @@ class SupportTickets extends _$SupportTickets with PagedListNotifier<SupportTick
 /// The customer's refund requests, a page at a time. While one is being
 /// processed the loaded pages are re-fetched every 10 seconds.
 @Riverpod(keepAlive: true)
-class RefundRequests extends _$RefundRequests with PagedListNotifier<RefundRequestModel> {
+class RefundRequests extends _$RefundRequests with PagedListNotifierMixin<RefundRequestModel> {
   Timer? _refreshTimer;
 
   @override

@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/num_extensions.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
@@ -319,7 +320,7 @@ class _FlashSaleFormDialogState extends ConsumerState<FlashSaleFormDialog> {
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(labelText: l10n.flashSalePerCustomerLabel),
                 validator: (text) =>
-                    rangeError(text, 1, (int.tryParse(units.text.trim()) ?? 10).clamp(1, 10)),
+                    rangeError(text, 1, (int.tryParse(units.text.trim()) ?? 10).clamped(1, 10)),
               ),
               AppSpace.gapMd,
               Wrap(

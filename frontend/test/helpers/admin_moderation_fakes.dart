@@ -9,7 +9,7 @@ import 'package:ecommerce_frontend/features/product/domain/entities/product_ques
 
 /// Empty moderation queues and no-op actions, for admin repository fakes
 /// whose tests do not touch support, refunds, questions, reports or flash sales.
-mixin EmptyAdminModeration implements AdminRepository {
+mixin EmptyAdminModerationMixin implements AdminRepository {
   @override
   Future<PagedList<SupportTicketModel>> supportTickets({
     int page = 1,

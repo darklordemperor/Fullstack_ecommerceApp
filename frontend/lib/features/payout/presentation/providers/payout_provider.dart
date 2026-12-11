@@ -27,7 +27,7 @@ Future<PayoutAccountModel?> payoutAccount(Ref ref) {
 
 /// The seller's ledger, a page at a time, newest first.
 @riverpod
-class SellerLedger extends _$SellerLedger with PagedListNotifier<LedgerEntryModel> {
+class SellerLedger extends _$SellerLedger with PagedListNotifierMixin<LedgerEntryModel> {
   @override
   Future<PagedList<LedgerEntryModel>> build() {
     ref

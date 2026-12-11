@@ -213,6 +213,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   ProductVariantModel? _selectedVariant(ProductModel? product) =>
       productVariantWithId(product, selectedVariantId);
 
+  Future<void> _tapFeedback() async {
+    try {
+      await HapticFeedback.lightImpact();
+    } on Exception catch (error) {
+      debugPrint('Haptic feedback failed: $error');
+    }
+  }
+
   Future<void> _addToCart(ProductVariantModel? variant) async {
     final context = this.context;
     if (!_isAuthenticated()) return;
@@ -220,7 +228,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     try {
       await ref.read(cartProvider.notifier).add(widget.id, quantity, variantId: variant?.id);
       if (!context.mounted) return;
-      unawaited(HapticFeedback.lightImpact());
+      unawaited(_tapFeedback());
       messenger.show(context.l10n.addedToCart);
     } catch (error) {
       if (!context.mounted) return;
@@ -1177,14 +1185,14 @@ class ProductReviewTile extends StatelessWidget {
             ],
           ),
           Row(
-            children: List.generate(
-              5,
-              (index) => Icon(
-                index < rating ? Icons.star_rounded : Icons.star_border_rounded,
-                size: 18,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ),
+            children: [
+              for (var star = 0; star < 5; star++)
+                Icon(
+                  star < rating ? Icons.star_rounded : Icons.star_border_rounded,
+                  size: 18,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+            ],
           ),
           if (title.isNotEmpty) ...[
             const SizedBox(height: 5),

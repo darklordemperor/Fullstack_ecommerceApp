@@ -32,7 +32,7 @@ Future<SellerAnalyticsModel> sellerAnalytics(Ref ref) {
 
 /// The signed-in seller's products, a page at a time.
 @Riverpod(keepAlive: true)
-class SellerProducts extends _$SellerProducts with PagedListNotifier<ProductModel> {
+class SellerProducts extends _$SellerProducts with PagedListNotifierMixin<ProductModel> {
   @override
   Future<PagedList<ProductModel>> build() {
     ref
@@ -51,7 +51,7 @@ class SellerProducts extends _$SellerProducts with PagedListNotifier<ProductMode
 
 /// Orders for the signed-in seller's shop, a page at a time.
 @Riverpod(keepAlive: true)
-class SellerOrders extends _$SellerOrders with PagedListNotifier<OrderModel> {
+class SellerOrders extends _$SellerOrders with PagedListNotifierMixin<OrderModel> {
   @override
   Future<PagedList<OrderModel>> build() {
     ref

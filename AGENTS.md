@@ -406,7 +406,7 @@ Android passed again (emulator on `-gpu host`; software rendering crashes it
 under Impeller). `flutter_skill_lints` 0.16.0 is adopted in stages (2026-12-11):
 the plugin runs, and the rules that still fail are switched off one by one
 under `diagnostics:` in `frontend/analysis_options.yaml` with their
-finding counts (139 rules, about 6,000 findings; 18 rules fixed so far).
+finding counts (125 rules, about 6,000 findings; 32 rules fixed so far).
 Treat that list as a backlog: fix a rule, delete its line, keep
 `dart analyze` clean; never add a rule to it to silence new code. Push now
 registers the Firebase Installation ID (`register()`/`onRegistered`,

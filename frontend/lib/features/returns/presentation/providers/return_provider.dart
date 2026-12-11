@@ -14,7 +14,7 @@ ReturnRepository returnRepository(Ref ref) => ReturnRepositoryImpl(ref.read(dioP
 
 /// The customer's returns, newest first.
 @riverpod
-class CustomerReturns extends _$CustomerReturns with PagedListNotifier<ReturnRequestModel> {
+class CustomerReturns extends _$CustomerReturns with PagedListNotifierMixin<ReturnRequestModel> {
   @override
   Future<PagedList<ReturnRequestModel>> build() {
     ref
@@ -36,7 +36,7 @@ enum ReturnQueue { open, all }
 
 /// The shop's returns: the open ones (oldest first) or every one.
 @riverpod
-class SellerReturns extends _$SellerReturns with PagedListNotifier<ReturnRequestModel> {
+class SellerReturns extends _$SellerReturns with PagedListNotifierMixin<ReturnRequestModel> {
   @override
   Future<PagedList<ReturnRequestModel>> build(ReturnQueue queue) {
     ref

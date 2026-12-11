@@ -35,10 +35,7 @@ plugins:
       collection_getter_allocates_each_access: false # 2
       crash_custom_global_error_handler: false # 2
       dialog_button_pop_then_state_mutation: false # 2
-      inline_num_clamp: false # 2
-      mixin_name_suffix: false # 2
       notifier_async_init_stale_state_write: false # 2
-      prefer_async_await: false # 2
       prefer_void_callback: false # 2
       riverpod_consumer_state_derived_cache: false # 2
       riverpod_read_init_state: false # 2
@@ -48,30 +45,19 @@ plugins:
       avoid_accessing_other_classes_private_members: false # 3
       avoid_duplicate_test_assertions: false # 3
       avoid_frame_deferral: false # 3
-      avoid_nested_try_statements: false # 3
       crash_direct_firebase_call: false # 3
       domain_custom_copy_with: false # 3
       l10n_notifier_localized_copy: false # 3
-      prefer_abstract_final_static_class: false # 3
       presentation_widget_controller_state: false # 3
       records_map_return: false # 3
       require_atomic_async_updates: false # 3
       riverpod_keepalive_family: false # 3
-      avoid_continue: false # 4
-      avoid_enum_values_by_index: false # 4
       avoid_global_state: false # 4
       avoid_local_contract_key_constants: false # 4
       avoid_ref_watch_outside_build: false # 4
-      fire_and_forget_missing_catch: false # 4
       network_http_call_in_widget_or_notifier: false # 4
-      prefer_action_button_tooltip: false # 4
-      prefer_define_hero_tag: false # 4
-      prefer_spacing: false # 4
-      prefer_widget_private_members: false # 4
-      test_inline_value_key: false # 4
       avoid_assigning_to_static_field: false # 5
       avoid_incomplete_copy_with: false # 5
-      prefer_for_loop_in_children: false # 5
       prefer_single_setstate: false # 5
       use_freezed_instead_of_immutable: false # 5
       build_calls_mutating_instance_method: false # 6

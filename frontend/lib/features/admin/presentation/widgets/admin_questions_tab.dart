@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 class AdminQuestionsTab extends ConsumerWidget {
   const AdminQuestionsTab({super.key});
 
-  Future<void> remove(BuildContext context, WidgetRef ref, String questionId) async {
+  Future<void> _remove(BuildContext context, WidgetRef ref, String questionId) async {
     final l10n = context.l10n;
     final reason = await AdminRemovalDialog.show(
       context,
@@ -51,7 +51,7 @@ class AdminQuestionsTab extends ConsumerWidget {
         children: [
           for (final question in page.items)
             Card(
-              key: ValueKey<String>('admin-question-${question.id}'),
+              key: AppWidgetKeys.adminQuestionCard(question.id),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(14, 10, 8, 0),
                 child: Column(
@@ -69,7 +69,7 @@ class AdminQuestionsTab extends ConsumerWidget {
                       answer: question.answer,
                       trailing: TextButton(
                         key: AppWidgetKeys.adminRemoveQuestion(question.id),
-                        onPressed: busy ? null : () => remove(context, ref, question.id),
+                        onPressed: busy ? null : () => _remove(context, ref, question.id),
                         child: Text(l10n.adminRemoveQuestion),
                       ),
                     ),

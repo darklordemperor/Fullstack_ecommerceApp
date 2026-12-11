@@ -111,14 +111,13 @@ class _ContentReportDialogState extends State<ContentReportDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
             children: [
               Text(l10n.reportIntro),
-              const SizedBox(height: 8),
               ContentReportReasonPicker(
                 selected: chosen?.apiValue,
                 onChanged: (value) => setState(() => reason = ContentReportReason.fromApi(value)),
               ),
-              const SizedBox(height: 8),
               TextFormField(
                 key: AppWidgetKeys.reportNote,
                 controller: note,

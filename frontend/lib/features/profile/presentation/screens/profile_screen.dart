@@ -101,7 +101,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           Wrap(
             spacing: 8,
             alignment: WrapAlignment.center,
-            children: user.role.map((r) => Chip(label: Text(roleLabel(context, r)))).toList(),
+            children: [for (final role in user.role) Chip(label: Text(roleLabel(context, role)))],
           ),
           if (!user.emailVerified) ...[
             AppSpace.gapMd,
@@ -175,12 +175,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             DropdownButtonFormField<String>(
               initialValue: gender,
               decoration: InputDecoration(labelText: context.l10n.gender),
-              items: const ['Female', 'Male', 'Other']
-                  .map(
-                    (value) =>
-                        DropdownMenuItem(value: value, child: Text(genderLabel(context, value))),
-                  )
-                  .toList(),
+              items: [
+                for (final value in const ['Female', 'Male', 'Other'])
+                  DropdownMenuItem(value: value, child: Text(genderLabel(context, value))),
+              ],
               onChanged: (value) => setState(() => gender = value ?? gender),
             ),
             AppSpace.gapMd,

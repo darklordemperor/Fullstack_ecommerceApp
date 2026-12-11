@@ -64,7 +64,7 @@ class AdminUserStatusFilter extends _$AdminUserStatusFilter {
 
 /// Every account matching the admin search and status, a page at a time.
 @Riverpod(keepAlive: true)
-class AdminUsers extends _$AdminUsers with PagedListNotifier<UserModel> {
+class AdminUsers extends _$AdminUsers with PagedListNotifierMixin<UserModel> {
   @override
   Future<PagedList<UserModel>> build() {
     ref
@@ -90,7 +90,7 @@ class AdminUsers extends _$AdminUsers with PagedListNotifier<UserModel> {
 
 /// Every product matching the admin search, a page at a time.
 @Riverpod(keepAlive: true)
-class AdminProducts extends _$AdminProducts with PagedListNotifier<ProductModel> {
+class AdminProducts extends _$AdminProducts with PagedListNotifierMixin<ProductModel> {
   @override
   Future<PagedList<ProductModel>> build() {
     ref
@@ -110,7 +110,7 @@ class AdminProducts extends _$AdminProducts with PagedListNotifier<ProductModel>
 
 /// Every order matching the admin search, a page at a time.
 @Riverpod(keepAlive: true)
-class AdminOrders extends _$AdminOrders with PagedListNotifier<OrderModel> {
+class AdminOrders extends _$AdminOrders with PagedListNotifierMixin<OrderModel> {
   @override
   Future<PagedList<OrderModel>> build() {
     ref
@@ -244,7 +244,8 @@ class AdminFlashSaleStatusFilter extends _$AdminFlashSaleStatusFilter {
 
 /// Support tickets with the chosen status, a page at a time.
 @Riverpod(keepAlive: true)
-class AdminSupportTickets extends _$AdminSupportTickets with PagedListNotifier<SupportTicketModel> {
+class AdminSupportTickets extends _$AdminSupportTickets
+    with PagedListNotifierMixin<SupportTicketModel> {
   @override
   Future<PagedList<SupportTicketModel>> build() {
     ref
@@ -265,7 +266,7 @@ class AdminSupportTickets extends _$AdminSupportTickets with PagedListNotifier<S
 
 /// Refund requests with the chosen status, a page at a time.
 @Riverpod(keepAlive: true)
-class AdminRefunds extends _$AdminRefunds with PagedListNotifier<RefundRequestModel> {
+class AdminRefunds extends _$AdminRefunds with PagedListNotifierMixin<RefundRequestModel> {
   @override
   Future<PagedList<RefundRequestModel>> build() {
     ref
@@ -286,7 +287,7 @@ class AdminRefunds extends _$AdminRefunds with PagedListNotifier<RefundRequestMo
 
 /// Product questions matching the admin search, a page at a time.
 @Riverpod(keepAlive: true)
-class AdminQuestions extends _$AdminQuestions with PagedListNotifier<ProductQuestionModel> {
+class AdminQuestions extends _$AdminQuestions with PagedListNotifierMixin<ProductQuestionModel> {
   @override
   Future<PagedList<ProductQuestionModel>> build() {
     ref
@@ -307,7 +308,7 @@ class AdminQuestions extends _$AdminQuestions with PagedListNotifier<ProductQues
 
 /// Reported reviews and questions with the chosen status, most reported first.
 @Riverpod(keepAlive: true)
-class AdminReports extends _$AdminReports with PagedListNotifier<ReportedContentModel> {
+class AdminReports extends _$AdminReports with PagedListNotifierMixin<ReportedContentModel> {
   @override
   Future<PagedList<ReportedContentModel>> build() {
     ref
@@ -328,7 +329,7 @@ class AdminReports extends _$AdminReports with PagedListNotifier<ReportedContent
 
 /// Every seller's flash sales with the chosen status, a page at a time.
 @Riverpod(keepAlive: true)
-class AdminFlashSales extends _$AdminFlashSales with PagedListNotifier<FlashSaleModel> {
+class AdminFlashSales extends _$AdminFlashSales with PagedListNotifierMixin<FlashSaleModel> {
   @override
   Future<PagedList<FlashSaleModel>> build() {
     ref

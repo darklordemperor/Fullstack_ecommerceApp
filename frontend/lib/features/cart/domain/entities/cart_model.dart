@@ -145,11 +145,9 @@ List<CartItemModel> _mergeDuplicateItems(List<CartItemModel> items) {
   for (final item in items) {
     final lineId = '${item.productId}:${item.variantId}';
     final existing = merged[lineId];
-    if (existing == null) {
-      merged[lineId] = item;
-      continue;
-    }
-    merged[lineId] = existing.copyWith(quantity: existing.quantity + item.quantity);
+    merged[lineId] = existing == null
+        ? item
+        : existing.copyWith(quantity: existing.quantity + item.quantity);
   }
   return merged.values.toList();
 }

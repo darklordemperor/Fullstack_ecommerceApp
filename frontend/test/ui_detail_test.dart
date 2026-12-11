@@ -262,8 +262,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(scale().scale, 0);
     expect(
-      tester.widget<FloatingActionButton>(find.byType(FloatingActionButton)).onPressed,
-      isNull,
+      tester.getSemantics(find.byType(FloatingActionButton)),
+      isSemantics(hasEnabledState: true, isEnabled: false),
+      reason: 'the hidden add button is disabled',
     );
     expect(find.text('Analytics'), findsOneWidget, reason: 'the tab label is localized');
   });

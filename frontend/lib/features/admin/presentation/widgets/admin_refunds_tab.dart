@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 class AdminRefundsTab extends ConsumerWidget {
   const AdminRefundsTab({super.key});
 
-  Future<void> decide(
+  Future<void> _decide(
     BuildContext context,
     WidgetRef ref, {
     required String refundId,
@@ -49,6 +49,7 @@ class AdminRefundsTab extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AdminFilterChips(
+          options: AdminRefundFilter.values,
           keyPrefix: 'admin-refund-filter',
           labels: [
             for (final option in AdminRefundFilter.values)
@@ -56,10 +57,8 @@ class AdminRefundsTab extends ConsumerWidget {
                   ? l10n.adminFilterAll
                   : AdminModerationLabels.refundStatus(l10n, option.apiValue),
           ],
-          selected: filter.index,
-          onSelected: (index) => ref
-              .read(adminRefundStatusFilterProvider.notifier)
-              .select(AdminRefundFilter.values[index]),
+          selected: filter,
+          onSelected: (option) => ref.read(adminRefundStatusFilterProvider.notifier).select(option),
         ),
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.sm),
@@ -86,7 +85,7 @@ class AdminRefundsTab extends ConsumerWidget {
         children: [
           for (final refund in page.items)
             AdminRefundCard(
-              key: ValueKey<String>('admin-refund-${refund.id}'),
+              key: AppWidgetKeys.adminRefundCard(refund.id),
               refundId: refund.id,
               orderId: refund.orderId,
               reason: refund.reason,
@@ -101,7 +100,7 @@ class AdminRefundsTab extends ConsumerWidget {
               canRecheck:
                   refund.status == 'approved_pending_provider' &&
                   (refund.providerRefundId?.isNotEmpty ?? false),
-              onDecide: (decision, note) => decide(
+              onDecide: (decision, note) => _decide(
                 context,
                 ref,
                 refundId: refund.id,

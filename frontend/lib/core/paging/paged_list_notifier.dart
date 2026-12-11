@@ -6,7 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 /// The notifier's `build` returns [firstPage]; screens call [loadMore] from
 /// the end of the list. A rebuild (pull to refresh, invalidation after a
 /// mutation, a session change) starts again from page 1.
-mixin PagedListNotifier<T> on AnyNotifier<AsyncValue<PagedList<T>>, PagedList<T>> {
+mixin PagedListNotifierMixin<T> on AnyNotifier<AsyncValue<PagedList<T>>, PagedList<T>> {
   /// Fetches one page (1-based) from the repository.
   Future<PagedList<T>> fetchPage(int page);
 

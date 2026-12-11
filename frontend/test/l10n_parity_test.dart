@@ -21,9 +21,10 @@ void main() {
     for (final language in ['en', 'th']) {
       for (final entry in _arb(language).entries) {
         final value = entry.value;
-        if (value is! String) continue;
-        expect(value, isNot(contains(r'\u')), reason: '$language ${entry.key}');
-        expect(value, isNot(contains(r"\'")), reason: '$language ${entry.key}');
+        if (value is String) {
+          expect(value, isNot(contains(r'\u')), reason: '$language ${entry.key}');
+          expect(value, isNot(contains(r"\'")), reason: '$language ${entry.key}');
+        }
       }
     }
   });

@@ -232,7 +232,7 @@ class _FakeSellerRepository implements SellerRepository {
   );
 }
 
-class _FakeAdminRepository with EmptyAdminModeration implements AdminRepository {
+class _FakeAdminRepository with EmptyAdminModerationMixin implements AdminRepository {
   String? approvedSellerId;
 
   @override

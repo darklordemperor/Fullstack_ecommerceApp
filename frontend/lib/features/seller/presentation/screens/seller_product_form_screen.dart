@@ -216,11 +216,10 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                   DropdownButtonFormField<String>(
                     isExpanded: true,
                     initialValue: category,
-                    items: categories
-                        .map(
-                          (c) => DropdownMenuItem(value: c, child: Text(categoryLabel(context, c))),
-                        )
-                        .toList(),
+                    items: [
+                      for (final c in categories)
+                        DropdownMenuItem(value: c, child: Text(categoryLabel(context, c))),
+                    ],
                     onChanged: (v) => setState(() => category = v ?? category),
                     decoration: InputDecoration(
                       labelText: context.l10n.category,
@@ -257,6 +256,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                               right: 4,
                               top: 4,
                               child: IconButton.filledTonal(
+                                tooltip: context.l10n.remove,
                                 icon: const Icon(Icons.close),
                                 onPressed: () => setState(() => images.removeAt(i)),
                               ),
