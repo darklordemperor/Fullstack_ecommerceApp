@@ -19,7 +19,7 @@ This is a multi-seller commerce marketplace with three application roots:
 - `frontend/`: localized EN/TH Flutter shopping app, seller tools, Flutter admin UI.
 - `web_dashboard/`: Angular admin control plane and role-scoped seller inventory ledger.
 
-The backend module declares Go 1.26.10 and selects go1.26.11.
+The backend module declares Go 1.26.10 and selects go1.26.12.
 Inspect manifests and lockfiles for dependency versions rather than guessing them.
 
 ## Ownership and dependency rules
