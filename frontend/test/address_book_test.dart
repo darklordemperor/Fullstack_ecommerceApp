@@ -16,6 +16,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers/settle.dart';
+
 const _home = AddressModel(
   id: 'home',
   recipientName: 'Ada Lovelace',
@@ -99,9 +101,9 @@ void main() {
       );
 
       await tester.tap(find.byKey(AppWidgetKeys.addressMenu('legacy')));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
       await tester.tap(find.text('Set as default'));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
 
       expect(repository.defaultedIds, ['legacy']);
       expect(
@@ -115,19 +117,19 @@ void main() {
       await _pumpRoute(tester, repository, const AddressBookRoute().location);
 
       await tester.tap(find.byKey(AppWidgetKeys.addressMenu('legacy')));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
       await tester.tap(find.text('Delete'));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
       await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
       expect(repository.deletedIds, isEmpty);
 
       await tester.tap(find.byKey(AppWidgetKeys.addressMenu('legacy')));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
       await tester.tap(find.text('Delete'));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
       await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
 
       expect(repository.deletedIds, ['legacy']);
       expect(find.byKey(AppWidgetKeys.addressCard('legacy')), findsNothing);
@@ -222,10 +224,10 @@ void main() {
         findsOneWidget,
       );
       await tester.tap(find.text('Change'));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
       expect(find.text('Choose a delivery address'), findsOneWidget);
       await tester.tap(find.byKey(AppWidgetKeys.checkoutAddressOption('legacy')));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
 
       final container = ProviderScope.containerOf(
         tester.element(find.byType(CheckoutAddressSection)),
@@ -292,10 +294,10 @@ Future<void> _pumpRoute(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
   if (openFromHome != null) {
     await tester.tap(find.text('Home stub'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
   }
 }
 
@@ -317,7 +319,7 @@ Future<void> _pumpSection(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 /// Scrolls the form until [finder] can be tapped; [up] for targets above the
@@ -332,7 +334,7 @@ Future<void> _scrollTo(WidgetTester tester, Finder finder, {bool up = false}) as
   );
   for (var attempt = 0; attempt < 30 && !_onScreen(tester, finder); attempt++) {
     await tester.drag(form.first, Offset(0, up ? 120 : -120));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
   }
   expect(_onScreen(tester, finder), isTrue, reason: 'could not scroll $finder on screen');
 }
@@ -345,7 +347,7 @@ Future<void> _enter(WidgetTester tester, Key key, String text) async {
 Future<void> _tap(WidgetTester tester, Key key) async {
   await _scrollTo(tester, find.byKey(key));
   await tester.tap(find.byKey(key));
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 Future<void> _fillValid(WidgetTester tester) async {

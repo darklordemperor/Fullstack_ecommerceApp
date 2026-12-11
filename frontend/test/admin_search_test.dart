@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'helpers/admin_moderation_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
+import 'helpers/settle.dart';
 
 void main() {
   test('listPageQuery sends a trimmed search only when there is one', () {
@@ -127,11 +128,11 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     final banned = find.byKey(AppWidgetKeys.adminUserStatus('banned'));
     expect(banned, findsOneWidget);
     await tester.tap(banned);
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.statuses.last, AdminUserStatus.banned);
     expect(tester.widget<ChoiceChip>(banned).selected, isTrue);
   });
@@ -153,7 +154,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.calls, contains('users:1:'));
 
     repository.calls.clear();
@@ -164,14 +165,14 @@ void main() {
     expect(repository.calls, isEmpty, reason: 'typing has not paused yet');
 
     await tester.pump(const Duration(milliseconds: 40));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.calls, contains('users:1:Teapot'));
     expect(repository.calls.where((call) => call.endsWith(':Tea')), isEmpty);
     expect(find.text('Matched user'), findsOneWidget);
 
     repository.calls.clear();
     await tester.tap(find.byIcon(Icons.close_rounded));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.calls, contains('users:1:'));
     expect(find.text('Matched user'), findsNothing);
   });

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/responsive_fixtures.dart';
+import 'helpers/settle.dart';
 
 void main() {
   // Found on the native Android journey: the session keeps the list, so a
@@ -54,7 +55,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(fetches, 2);
     expect(find.text('Desk lamp is available again.'), findsOneWidget);

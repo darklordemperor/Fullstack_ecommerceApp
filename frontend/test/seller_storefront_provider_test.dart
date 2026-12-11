@@ -15,6 +15,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers/settle.dart';
+
 void main() {
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({});
@@ -171,7 +173,7 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pumpUntilSettled();
 
         // Following shows both the follow button and the alerts bell, which
         // previously squeezed the name column until the name broke mid-word.

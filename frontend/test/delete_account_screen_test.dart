@@ -15,6 +15,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers/settle.dart';
+
 void main() {
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({
@@ -129,7 +131,7 @@ Future<ProviderContainer> _pump(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
   return container;
 }
 
@@ -145,7 +147,7 @@ Future<void> _reveal(WidgetTester tester, Finder finder) async {
 
   for (var attempt = 0; attempt < 30 && !onScreen(); attempt++) {
     await tester.drag(find.byType(ListView).last, const Offset(0, -120));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
   }
   expect(onScreen(), isTrue, reason: 'could not scroll $finder on screen');
 }
@@ -154,14 +156,14 @@ Future<void> _confirm(WidgetTester tester) async {
   final checkbox = find.byKey(AppWidgetKeys.deleteAccountConfirmCheckbox);
   await _reveal(tester, checkbox);
   await tester.tap(checkbox);
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 Future<void> _tapSubmit(WidgetTester tester) async {
   final submit = find.byKey(AppWidgetKeys.deleteAccountSubmitButton);
   await _reveal(tester, submit);
   await tester.tap(submit);
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 String _jwt() {

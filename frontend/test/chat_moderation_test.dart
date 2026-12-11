@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/chat_fakes.dart';
+import 'helpers/settle.dart';
 
 class _RecordingReports implements ContentReportRepository {
   final sent = <String>[];
@@ -46,7 +47,7 @@ Future<void> _pumpChat(WidgetTester tester, ProviderContainer container) async {
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 void main() {
@@ -97,19 +98,19 @@ void main() {
     await _pumpChat(tester, _container(repository));
 
     await tester.tap(find.byKey(AppWidgetKeys.chatMenuButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(find.byKey(AppWidgetKeys.chatBlockMenuItem));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Block this chat?'), findsOneWidget);
     await tester.tap(find.byKey(AppWidgetKeys.chatBlockConfirmButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(repository.blockedBy, ChatSide.customer);
     expect(find.text('You blocked this chat. Unblock it to send messages.'), findsOneWidget);
     expect(find.byKey(AppWidgetKeys.chatComposerField), findsNothing);
 
     await tester.tap(find.byKey(AppWidgetKeys.chatUnblockButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.blockedBy, isNull);
     expect(find.byKey(AppWidgetKeys.chatComposerField), findsOneWidget);
   });
@@ -143,18 +144,18 @@ void main() {
 
     // Neither the user's own message nor a removed one can be reported.
     await tester.longPress(find.text('My own message'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.longPress(find.text('This message was removed by our team.'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Report this message'), findsNothing);
 
     await tester.longPress(find.text('Call 080-000-0000'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Report this message'), findsOneWidget);
     await tester.tap(find.byKey(AppWidgetKeys.reportReason('spam')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(find.byKey(AppWidgetKeys.reportSubmit));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(reports.sent, ['chat_message m1 spam']);
     expect(find.text('Thanks. Our team will review it.'), findsOneWidget);

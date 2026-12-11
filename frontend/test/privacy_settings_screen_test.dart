@@ -20,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'helpers/scroll_helpers.dart';
+import 'helpers/settle.dart';
 
 void main() {
   testWidgets('a legacy account accepts the current policy and the user is reloaded', (
@@ -103,7 +104,7 @@ void main() {
     expect(find.text('Could not load your privacy settings.'), findsOneWidget);
     repository.loadError = null;
     await tester.tap(find.text('Retry'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.byKey(AppWidgetKeys.privacyMarketingSwitch), findsOneWidget);
   });
 
@@ -156,7 +157,7 @@ void main() {
     expect(find.byKey(AppWidgetKeys.profilePrivacyBanner), findsOneWidget);
 
     await tester.tap(find.byKey(AppWidgetKeys.profilePrivacyBanner));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.byKey(AppWidgetKeys.privacyMarketingSwitch), findsOneWidget);
   });
 
@@ -228,7 +229,7 @@ Future<ProviderContainer> _pump(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
   return container;
 }
 
@@ -252,7 +253,7 @@ Future<void> _pumpProfile(WidgetTester tester, {required String? acceptedVersion
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 DioException _serverError() {

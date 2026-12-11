@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/responsive_fixtures.dart';
+import 'helpers/settle.dart';
 
 void main() {
   // Product images go through the network image cache, which asks
@@ -78,7 +79,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
   }
 
   testWidgets('results for a corrected search say so', (tester) async {

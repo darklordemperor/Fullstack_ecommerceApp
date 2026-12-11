@@ -25,6 +25,7 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers/paged_fakes.dart';
 import 'helpers/product_question_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
+import 'helpers/settle.dart';
 
 void main() {
   Widget app(Widget home, {String language = 'en'}) => MaterialApp(
@@ -91,7 +92,7 @@ void main() {
     await tester.pumpWidget(
       app(const AppCountBadge(count: 120, child: SizedBox.square(dimension: 48))),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('99+'), findsOneWidget);
   });
 
@@ -138,7 +139,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.byKey(AppWidgetKeys.productOutOfStock), findsOneWidget);
     expect(find.byType(ProductQuantityStepper), findsNothing);
     expect(find.text('Out of stock'), findsWidgets, reason: 'badge on the photo and the chip');
@@ -173,7 +174,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     return container;
   }
 
@@ -188,7 +189,7 @@ void main() {
     );
 
     await tester.tap(find.byKey(AppWidgetKeys.productRestockNotifyButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(signInRequests, 1);
     expect(repository.waiting, isEmpty);
   });
@@ -204,13 +205,13 @@ void main() {
     expect(find.text("Notify me when it's back"), findsOneWidget);
 
     await tester.tap(find.byKey(AppWidgetKeys.productRestockNotifyButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.waiting, {'serum'});
     expect(find.text("We'll notify you when it's back in stock."), findsOneWidget);
     expect(find.byKey(AppWidgetKeys.productRestockNotifyButton), findsNothing);
 
     await tester.tap(find.byKey(AppWidgetKeys.productRestockCancelButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.waiting, isEmpty);
     expect(find.byKey(AppWidgetKeys.productRestockNotifyButton), findsOneWidget);
   });
@@ -246,7 +247,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     AnimatedScale scale() => tester.widget<AnimatedScale>(
       find.ancestor(of: find.byType(FloatingActionButton), matching: find.byType(AnimatedScale)),
     );
@@ -258,7 +259,7 @@ void main() {
     );
 
     await tester.tap(find.descendant(of: find.byType(Tab), matching: find.text('Orders')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(scale().scale, 0);
     expect(
       tester.getSemantics(find.byType(FloatingActionButton)),

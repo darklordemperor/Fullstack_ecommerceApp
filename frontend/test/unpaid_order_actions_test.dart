@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'helpers/responsive_fixtures.dart';
 import 'helpers/scroll_helpers.dart';
+import 'helpers/settle.dart';
 
 void main() {
   test('checkout status lists every order of the checkout', () {
@@ -94,7 +95,7 @@ void main() {
       findsOneWidget,
     );
     await tester.tap(find.byKey(AppWidgetKeys.orderCancelConfirmButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(orders.cancels, ['order-1']);
     expect(find.text('2 orders cancelled'), findsOneWidget);
@@ -114,7 +115,7 @@ void main() {
       reason: 'a single-order checkout needs no extra warning',
     );
     await tester.tap(find.text('Keep order'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(orders.cancels, isEmpty);
     expect(find.byKey(AppWidgetKeys.orderCancelButton), findsOneWidget);
@@ -128,7 +129,7 @@ void main() {
 
     await tapInList(tester, find.byKey(AppWidgetKeys.orderCancelButton));
     await tester.tap(find.byKey(AppWidgetKeys.orderCancelConfirmButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(find.textContaining('Your payment is already being processed'), findsOneWidget);
     expect(find.byKey(AppWidgetKeys.orderCancelButton), findsOneWidget);
@@ -186,11 +187,11 @@ void main() {
     expect(find.text('ชำระเงินตอนนี้'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.tap(find.byKey(AppWidgetKeys.orderCancelButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.textContaining('ทุกคำสั่งซื้อจะถูกยกเลิกพร้อมกัน'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.tap(find.text('เก็บคำสั่งซื้อไว้'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await _unmount(tester);
   });
 }
@@ -225,7 +226,7 @@ Future<void> _pump(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 // The detail screen polls a pending order; unmounting disposes its timer.

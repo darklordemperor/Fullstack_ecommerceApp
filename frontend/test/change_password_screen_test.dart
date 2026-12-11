@@ -13,6 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers/settle.dart';
+
 void main() {
   group('PasswordPolicy', () {
     test('mirrors the backend rule', () {
@@ -144,9 +146,9 @@ Future<void> _pumpFromProfile(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
   await tester.tap(find.text('Profile stub'));
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 Future<void> _fill(
@@ -172,7 +174,7 @@ Future<void> _tapSubmit(WidgetTester tester) async {
   final button = find.byKey(AppWidgetKeys.changePasswordSubmitButton);
   await tester.scrollUntilVisible(button, 120, scrollable: find.byType(Scrollable).first);
   await tester.tap(button);
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 DioException _validationError(Map<String, String> fields) {

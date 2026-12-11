@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'helpers/chat_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
+import 'helpers/settle.dart';
 
 const _customerOnly = UserModel(
   id: 'customer-only',
@@ -180,7 +181,7 @@ void main() {
     await tester.pumpWidget(
       _app(container, const Scaffold(body: SingleChildScrollView(child: AccountShoppingSection()))),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(
       find.descendant(of: find.byKey(AppWidgetKeys.accountChatsButton), matching: find.text('2')),
@@ -237,7 +238,7 @@ void main() {
       overrides: [chatRepositoryProvider.overrideWithValue(repository)],
     );
     await tester.pumpWidget(_app(container, const ConversationsScreen(seller: true)));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(repository.listedSide, ChatSide.seller);
     expect(find.text('Shop chats'), findsOneWidget);
@@ -273,7 +274,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(tester.takeException(), isNull);
     expect(find.text('12'), findsOneWidget);
@@ -288,7 +289,7 @@ void main() {
       ],
     );
     await tester.pumpWidget(_app(container, const ConversationsScreen()));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Lamp Shop'), findsOneWidget);
     expect(find.text('You: Is it in stock?'), findsOneWidget);
   });
@@ -298,7 +299,7 @@ void main() {
       overrides: [chatRepositoryProvider.overrideWithValue(FakeChatRepository())],
     );
     await tester.pumpWidget(_app(container, const ConversationsScreen()));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('No chats yet'), findsOneWidget);
     expect(find.text('Message a shop from any product page.'), findsOneWidget);
   });
@@ -316,7 +317,7 @@ void main() {
     await tester.pumpWidget(
       _app(container, const ChatScreen(conversationId: 'c1', title: 'Lamp Shop')),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(find.text('Lamp Shop'), findsOneWidget);
     expect(find.text('About a product'), findsOneWidget);
@@ -331,7 +332,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), '  Great, ordering now  ');
     await tester.tap(find.byTooltip('Send'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.sent, ['Great, ordering now']);
     expect(find.text('Great, ordering now'), findsOneWidget);
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);

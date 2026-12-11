@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'settle.dart';
+
 /// Drags the last [ListView] until [finder] is built and fully inside the
 /// window, then lets it settle. Lazily built lists do not build widgets far
 /// below the fold, and hitTestable() alone accepts widgets just below it.
@@ -14,7 +16,7 @@ Future<void> revealInList(WidgetTester tester, Finder finder, {double step = 120
 
   for (var attempt = 0; attempt < 40 && !onScreen(); attempt++) {
     await tester.drag(find.byType(ListView).last, Offset(0, -step));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
   }
   expect(onScreen(), isTrue, reason: 'could not scroll $finder on screen');
 }
@@ -23,5 +25,5 @@ Future<void> revealInList(WidgetTester tester, Finder finder, {double step = 120
 Future<void> tapInList(WidgetTester tester, Finder finder) async {
   await revealInList(tester, finder);
   await tester.tap(finder);
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }

@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/responsive_fixtures.dart';
+import 'helpers/settle.dart';
 
 /// A 1x1 PNG, so photos render without network access in widget tests.
 const _pixel =
@@ -45,7 +46,7 @@ void main() {
     for (var i = 0; i < 3; i++) {
       await tester.ensureVisible(find.byKey(AppWidgetKeys.reviewAddPhotoButton));
       await tester.tap(find.byKey(AppWidgetKeys.reviewAddPhotoButton));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
     }
     expect(uploads.productIds, ['product-1', 'product-1', 'product-1']);
     await tester.ensureVisible(find.byKey(AppWidgetKeys.reviewDraftPhoto(2)));
@@ -57,17 +58,17 @@ void main() {
     );
 
     await tester.tap(find.byKey(AppWidgetKeys.reviewRemovePhoto(0)));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.byKey(AppWidgetKeys.reviewDraftPhoto(2)), findsNothing);
     expect(find.byKey(AppWidgetKeys.reviewAddPhotoButton), findsOneWidget);
 
     await tester.tap(find.byKey(AppWidgetKeys.reviewSubmitButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Use at least 3 characters.'), findsOneWidget);
     await tester.enterText(find.byKey(AppWidgetKeys.reviewTitleField), 'Lovely mug');
     await tester.enterText(find.byKey(AppWidgetKeys.reviewBodyField), 'Holds a lot of coffee.');
     await tester.tap(find.byKey(AppWidgetKeys.reviewSubmitButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(draft?.title, 'Lovely mug');
     // The first photo was removed before saving.
@@ -78,7 +79,7 @@ void main() {
     await _pumpForm(tester, _UploadFake(failure: 'image_too_large'), (_) {});
     await tester.ensureVisible(find.byKey(AppWidgetKeys.reviewAddPhotoButton));
     await tester.tap(find.byKey(AppWidgetKeys.reviewAddPhotoButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('That photo is too large. Choose one under 10 MB.'), findsOneWidget);
     expect(find.byKey(AppWidgetKeys.reviewDraftPhoto(0)), findsNothing);
     expect(find.byKey(AppWidgetKeys.reviewAddPhotoButton), findsOneWidget);
@@ -90,15 +91,15 @@ void main() {
     expect(find.bySemanticsLabel('Review photo 2 of 2'), findsOneWidget);
 
     await tester.tap(find.byKey(AppWidgetKeys.reviewPhotoThumbnail(1)));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.byKey(AppWidgetKeys.reviewPhotoViewer), findsOneWidget);
     expect(find.text('2 / 2'), findsOneWidget);
     await tester.fling(find.byType(PageView), const Offset(600, 0), 1000);
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('1 / 2'), findsOneWidget);
 
     await tester.tap(find.byKey(AppWidgetKeys.reviewPhotoViewerClose));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.byKey(AppWidgetKeys.reviewPhotoViewer), findsNothing);
   });
 
@@ -119,7 +120,7 @@ void main() {
     for (var i = 0; i < 3; i++) {
       await tester.ensureVisible(find.byKey(AppWidgetKeys.reviewAddPhotoButton));
       await tester.tap(find.byKey(AppWidgetKeys.reviewAddPhotoButton));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
     }
     expect(tester.takeException(), isNull);
     await tester.ensureVisible(find.byKey(AppWidgetKeys.reviewDraftPhoto(2)));
@@ -181,7 +182,7 @@ Future<void> _pumpForm(
     ),
   );
   await tester.tap(find.text('open'));
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 Future<void> _pumpReviews(
@@ -233,7 +234,7 @@ Future<void> _pumpReviews(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 class _PickerFake implements ReviewPhotoPicker {

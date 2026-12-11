@@ -109,7 +109,6 @@ plugins:
       use_notifier_suffix: false # 90
       presentation_widget_infrastructure_dependency: false # 119
       avoid_throw: false # 147
-      test_pump_and_settle: false # 210
       implicit_null_fallback: false # 287
       style_raw_token: false # 290
       ui_base_control_outside_library: false # 320

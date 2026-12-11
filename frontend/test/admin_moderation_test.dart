@@ -26,6 +26,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/responsive_fixtures.dart';
+import 'helpers/settle.dart';
 
 void main() {
   tearDown(() => AppLanguage.currentCode = 'en');
@@ -111,11 +112,11 @@ void main() {
     expect(find.textContaining('Customer: '), findsOneWidget);
 
     await tester.tap(find.byKey(AppWidgetKeys.adminFilter('admin-ticket-filter', 1)));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.ticketFilters.last, AdminTicketFilter.open);
 
     await tester.tap(find.byKey(AppWidgetKeys.adminTicketSend('t1')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Write a reply first.'), findsOneWidget);
     expect(repository.calls, isEmpty);
 
@@ -124,16 +125,16 @@ void main() {
       'A replacement ships today.',
     );
     await tester.tap(find.byKey(AppWidgetKeys.adminTicketSend('t1')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.calls, ['reply t1 A replacement ships today.']);
     expect(find.text('Reply sent.'), findsOneWidget);
 
     await tester.tap(find.byKey(AppWidgetKeys.adminTicketStatus('t1')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(find.text('Resolved').last);
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(find.byKey(AppWidgetKeys.adminTicketSave('t1')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.calls.last, 'update t1 resolved normal');
     expect(find.text('Ticket updated.'), findsOneWidget);
   });
@@ -149,23 +150,23 @@ void main() {
 
     await tester.enterText(find.byKey(AppWidgetKeys.adminRefundNote('r1')), 'Approved: damaged');
     await tester.tap(find.byKey(AppWidgetKeys.adminRefundApprove('r1')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Approve this refund?'), findsOneWidget);
     expect(find.textContaining('฿125.00'), findsWidgets);
     await tester.tap(find.text('Keep it'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.calls, isEmpty, reason: 'keeping it changes nothing');
 
     await tester.tap(find.byKey(AppWidgetKeys.adminRefundApprove('r1')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(find.widgetWithText(FilledButton, 'Approve').last);
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.calls, ['approve r1 Approved: damaged']);
     expect(find.text('Refund approved. The provider is processing it.'), findsOneWidget);
 
     await tester.ensureVisible(find.byKey(AppWidgetKeys.adminRefundRecheck('r2')));
     await tester.tap(find.byKey(AppWidgetKeys.adminRefundRecheck('r2')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.calls.last, 'recheck r2');
     expect(
       find.byKey(AppWidgetKeys.adminRefundApprove('r2')),
@@ -176,9 +177,9 @@ void main() {
     repository.failNext = true;
     await tester.ensureVisible(find.byKey(AppWidgetKeys.adminRefundReject('r1')));
     await tester.tap(find.byKey(AppWidgetKeys.adminRefundReject('r1')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(find.widgetWithText(FilledButton, 'Reject').last);
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.byType(SnackBar), findsOneWidget, reason: 'the refusal is explained');
     expect(repository.calls.where((call) => call.startsWith('reject')), isEmpty);
   });
@@ -191,30 +192,30 @@ void main() {
     expect(find.text('Is it dimmable?'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'lamp');
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.questionSearches.last, 'lamp');
 
     await tester.tap(find.byKey(AppWidgetKeys.adminRemoveQuestion('q1')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(find.byKey(AppWidgetKeys.reportReason('spam')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(find.byKey(AppWidgetKeys.adminRemovalConfirm));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.calls, ['remove q1 spam']);
     expect(find.text('Question removed.'), findsOneWidget);
 
     await _openTab(tester, 'Flash sales');
     expect(find.text('Running Sneakers'), findsOneWidget);
     await tester.tap(find.byKey(AppWidgetKeys.adminFilter('admin-flash-sale-filter', 3)));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.saleFilters.last, AdminFlashSaleFilter.ended);
     await tester.tap(find.byKey(AppWidgetKeys.adminFilter('admin-flash-sale-filter', 0)));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     await tester.tap(find.byKey(AppWidgetKeys.sellerCancelFlashSale('s1')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(find.widgetWithText(FilledButton, 'Cancel sale'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.calls.last, 'cancel s1');
     expect(find.text('Flash sale cancelled.'), findsOneWidget);
   });
@@ -238,36 +239,36 @@ void main() {
     expect(find.text('Already removed.'), findsNothing);
 
     await tester.tap(find.byKey(AppWidgetKeys.adminDismissReport('q9')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.calls.last, 'dismiss question q9');
     expect(find.text('Reports dismissed; the content stays.'), findsOneWidget);
 
     await tester.ensureVisible(find.byKey(AppWidgetKeys.adminRemoveReviewPhoto('r1', 0)));
     await tester.tap(find.byKey(AppWidgetKeys.adminRemoveReviewPhoto('r1', 0)));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     // The top reported reason is chosen first; keeping it closes the dialog.
     await tester.tap(find.text('Keep it'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.calls.last, 'dismiss question q9');
     await tester.tap(find.byKey(AppWidgetKeys.adminRemoveReviewPhoto('r1', 0)));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(find.byKey(AppWidgetKeys.adminRemovalConfirm));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.calls.last, 'remove photo r1 https://cdn/a.jpg personal_info');
     expect(find.text('Photo removed.'), findsOneWidget);
 
     await tester.ensureVisible(find.byKey(AppWidgetKeys.adminRemoveReported('r1')));
     await tester.tap(find.byKey(AppWidgetKeys.adminRemoveReported('r1')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(find.byKey(AppWidgetKeys.reportReason('offensive')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(find.byKey(AppWidgetKeys.adminRemovalConfirm));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.calls.last, 'remove review r1 offensive');
     expect(find.text('Review removed.'), findsOneWidget);
 
     await tester.tap(find.byKey(AppWidgetKeys.adminFilter('admin-report-filter', 2)));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.reportFilters.last, AdminReportFilter.actioned);
     expect(find.byKey(AppWidgetKeys.adminDismissReport('q9')), findsNothing);
   });
@@ -296,7 +297,7 @@ void main() {
     expect(find.descendant(of: card, matching: find.byType(ButtonStyleButton)), findsNothing);
 
     await tester.tap(find.byKey(AppWidgetKeys.adminFilter('admin-return-filter', 1)));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.returnFilters.last, AdminReturnFilter.closed);
     expect(find.byKey(AppWidgetKeys.adminReturnCard('rt2')), findsOneWidget);
     expect(find.text('Refund under review'), findsOneWidget);
@@ -333,15 +334,15 @@ Future<void> _pump(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 Future<void> _openTab(WidgetTester tester, String label) async {
   final tab = find.descendant(of: find.byType(TabBar), matching: find.text(label));
   await tester.ensureVisible(tab);
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
   await tester.tap(tab);
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 Dio _dio(HttpClientAdapter adapter) =>

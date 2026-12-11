@@ -10,6 +10,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers/settle.dart';
+
 OrderModel _order(String status, [Map<String, Object?> extra = const {}]) => .fromJson({
   'id': 'order-1',
   'status': status,
@@ -107,13 +109,13 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(find.text('Order progress'), findsOneWidget);
     expect(find.text('Shipped'), findsOneWidget);
     expect(find.text('Thailand Post EF123456789TH'), findsOneWidget);
     await tester.tap(find.byKey(AppWidgetKeys.orderCopyTrackingButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(copied, ['EF123456789TH']);
     expect(find.text('Tracking number copied'), findsOneWidget);
   });
@@ -151,7 +153,7 @@ void main() {
     expect(find.text('Ship to'), findsOneWidget);
     expect(find.text('0812345678'), findsOneWidget);
     await tester.tap(find.text('Copy delivery details'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(copied, ['Ada Lovelace\n0812345678\n1 Test Road, Bangkok 10260']);
   });
 }

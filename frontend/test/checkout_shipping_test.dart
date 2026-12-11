@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'helpers/responsive_fixtures.dart';
 import 'helpers/scroll_helpers.dart';
+import 'helpers/settle.dart';
 
 void main() {
   test('shipping quote keys round-trip the selected lines', () {
@@ -85,7 +86,7 @@ void main() {
     final card = find.byKey(AppWidgetKeys.checkoutAddressCard);
     await revealInList(tester, find.descendant(of: card, matching: find.text('Change')));
     await tester.tap(find.descendant(of: card, matching: find.text('Change')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     final legacy = find.byKey(AppWidgetKeys.checkoutAddressOption('addr-legacy'));
     await tester.scrollUntilVisible(
       legacy,
@@ -95,16 +96,16 @@ void main() {
         matching: find.byType(Scrollable),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(legacy);
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     // Scroll on toward the order summary until the list really drops the
     // card: kept in the cache area it is only offstage, and still watching.
     final builtCard = find.byKey(AppWidgetKeys.checkoutAddressCard, skipOffstage: false);
     for (var drag = 0; drag < 40 && builtCard.evaluate().isNotEmpty; drag++) {
       await tester.drag(find.byType(ListView).first, const Offset(0, -300));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
     }
     expect(builtCard, findsNothing, reason: 'the card must be unbuilt for this check to matter');
     // What matters is the id checkout sends, not only the remembered choice:
@@ -112,7 +113,7 @@ void main() {
     final placeOrder = find.byKey(AppWidgetKeys.checkoutPlaceOrderButton);
     await revealInList(tester, placeOrder);
     await tester.tap(placeOrder);
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(cart.addressIds, ['addr-legacy']);
   });
 
@@ -152,7 +153,7 @@ Future<void> _pumpCheckout(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 /// Records the address each checkout is placed with.

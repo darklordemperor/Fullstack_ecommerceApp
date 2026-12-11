@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers/settle.dart';
+
 void main() {
   testWidgets('cart total and checkout count follow checked products only', (
     WidgetTester tester,
@@ -22,14 +24,14 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(find.text('Mouse Shop'), findsOneWidget);
     expect(find.text('Checkout (0)'), findsOneWidget);
     expect(find.text('฿0.00'), findsOneWidget);
 
     await tester.tap(find.byType(Checkbox).first);
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(find.text('Checkout (1)'), findsOneWidget);
     expect(find.textContaining('450.50'), findsNWidgets(2));

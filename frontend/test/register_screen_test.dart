@@ -14,6 +14,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/scroll_helpers.dart';
+import 'helpers/settle.dart';
 
 void main() {
   testWidgets('register screen offers gallery and camera profile photo upload', (
@@ -99,7 +100,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     for (final (label, value) in [
       ('Name', 'Ada'),
@@ -123,7 +124,7 @@ void main() {
     await tapInList(tester, find.byKey(AppWidgetKeys.registerPrivacyPolicyLink));
     expect(find.text('Version $privacyPolicyVersion'), findsOneWidget);
     await tester.pageBack();
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     await tapInList(tester, find.byKey(AppWidgetKeys.registerPrivacyCheckbox));
     await tapInList(tester, find.byKey(AppWidgetKeys.registerMarketingCheckbox));

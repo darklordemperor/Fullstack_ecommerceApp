@@ -30,6 +30,7 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers/paged_fakes.dart';
 import 'helpers/product_question_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
+import 'helpers/settle.dart';
 
 void main() {
   final scenarios = [
@@ -151,7 +152,7 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pumpUntilSettled();
         expect(
           tester.takeException(),
           isNull,
@@ -169,7 +170,7 @@ void main() {
               scenario.language == 'th' ? 'แก้ไขโปรไฟล์' : 'Edit Profile',
             ),
           );
-          await tester.pumpAndSettle();
+          await tester.pumpUntilSettled();
         }
         if (screen == 'admin' || screen == 'seller-dashboard') {
           final tabCount = screen == 'admin' ? 3 : 6;
@@ -177,7 +178,7 @@ void main() {
             final tab = find.byType(Tab).at(index);
             await tester.ensureVisible(tab);
             await tester.tap(tab);
-            await tester.pumpAndSettle();
+            await tester.pumpUntilSettled();
             expect(
               tester.takeException(),
               isNull,
@@ -189,7 +190,7 @@ void main() {
           if (scrollables.evaluate().isNotEmpty) {
             for (var step = 0; step < 4; step++) {
               await tester.drag(scrollables.first, const Offset(0, -500));
-              await tester.pumpAndSettle();
+              await tester.pumpUntilSettled();
               expect(
                 tester.takeException(),
                 isNull,

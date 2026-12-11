@@ -11,6 +11,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import '../test/helpers/settle.dart';
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -66,7 +68,7 @@ void main() {
           .descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable))
           .first,
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(logout);
     await _pumpUntilFound(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
     expect(await storage.read(key: StorageKeys.token), isNull);

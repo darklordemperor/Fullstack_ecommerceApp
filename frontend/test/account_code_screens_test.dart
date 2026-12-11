@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers/settle.dart';
+
 void main() {
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
 
@@ -21,7 +23,7 @@ void main() {
 
       await tester.enterText(find.byKey(AppWidgetKeys.forgotEmailField), 'not-an-email');
       await tester.tap(find.byKey(AppWidgetKeys.forgotSendCodeButton));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
 
       expect(find.text('Enter a valid email'), findsOneWidget);
       expect(repository.resetRequests, isEmpty);
@@ -65,7 +67,7 @@ void main() {
         open: (c) => const ForgotPasswordRoute(email: 'ada@example.com').push<void>(c),
       );
       await tester.tap(find.byKey(AppWidgetKeys.forgotSendCodeButton));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
 
       await _fillReset(tester, code: '000000', password: 'N3w-Password');
       await _tap(tester, AppWidgetKeys.forgotResetButton);
@@ -91,7 +93,7 @@ void main() {
         textScale: 2,
       );
       await tester.tap(find.byKey(AppWidgetKeys.forgotSendCodeButton));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
       await _tap(tester, AppWidgetKeys.forgotResetButton);
 
       expect(tester.takeException(), isNull);
@@ -112,12 +114,12 @@ void main() {
 
       expect(repository.verificationRequests, 0, reason: 'opening the screen sends nothing');
       await tester.tap(find.byKey(AppWidgetKeys.verifyEmailSendButton));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
       expect(repository.verificationRequests, 1);
 
       await tester.enterText(find.byKey(AppWidgetKeys.verifyEmailCodeField), '123456');
       await tester.tap(find.byKey(AppWidgetKeys.verifyEmailSubmitButton));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
 
       expect(repository.verifiedCodes, ['123456']);
       expect(find.text('Sign in stub'), findsOneWidget);
@@ -137,7 +139,7 @@ void main() {
       );
 
       await tester.tap(find.byKey(AppWidgetKeys.verifyEmailSendButton));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
 
       expect(find.byKey(AppWidgetKeys.verifyEmailCodeField), findsOneWidget);
       expect(
@@ -156,10 +158,10 @@ void main() {
         open: (c) => const VerifyEmailRoute().push<void>(c),
       );
       await tester.tap(find.byKey(AppWidgetKeys.verifyEmailSendButton));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
       await tester.enterText(find.byKey(AppWidgetKeys.verifyEmailCodeField), '000000');
       await tester.tap(find.byKey(AppWidgetKeys.verifyEmailSubmitButton));
-      await tester.pumpAndSettle();
+      await tester.pumpUntilSettled();
 
       expect(
         find.text('The code is wrong or has expired. Request a new one if needed.'),
@@ -232,9 +234,9 @@ Future<void> _pump(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
   await tester.tap(find.text('Sign in stub'));
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 Future<void> _fillReset(
@@ -256,7 +258,7 @@ Future<void> _fillReset(
 Future<void> _tap(WidgetTester tester, Key key) async {
   await _scrollTo(tester, find.byKey(key));
   await tester.tap(find.byKey(key));
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 /// Drags the page until [finder] is fully inside the window. hitTestable()
@@ -272,7 +274,7 @@ Future<void> _scrollTo(WidgetTester tester, Finder finder, {bool up = false}) as
   for (var attempt = 0; attempt < 30 && !onScreen(); attempt++) {
     // Drag the page list, not a text field's internal scrollable.
     await tester.drag(find.byType(ListView).last, Offset(0, up ? 120 : -120));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
   }
   expect(onScreen(), isTrue, reason: 'could not scroll $finder on screen');
 }

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers/settle.dart';
 
 class _StubLifecycle extends PushLifecycle {
   _StubLifecycle(this.initial);
@@ -49,7 +50,7 @@ Future<ProviderContainer> _pump(WidgetTester tester, PushLifecycleState initial)
       child: MaterialApp.router(routerConfig: router),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
   return container;
 }
 
@@ -69,7 +70,7 @@ void main() {
     expect(find.text('home'), findsOneWidget);
 
     container.read(pushLifecycleProvider.notifier).openTarget(const OrderPushTarget('o1'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(find.text('order o1'), findsOneWidget);
     expect(container.read(pushLifecycleProvider).pendingTarget, isNull);

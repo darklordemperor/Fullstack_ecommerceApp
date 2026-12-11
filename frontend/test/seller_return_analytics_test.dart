@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/responsive_fixtures.dart';
+import 'helpers/settle.dart';
 
 final _analytics = SellerAnalyticsModel.fromJson({
   'units_returned': 4,
@@ -65,7 +66,7 @@ Future<void> _pump(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 void main() {

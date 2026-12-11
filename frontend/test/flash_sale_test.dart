@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'helpers/paged_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
+import 'helpers/settle.dart';
 
 void main() {
   group('flash sale pricing', () {
@@ -216,30 +217,30 @@ void main() {
         child: _app(const SellerFlashSalesTab(), scoped: false),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Running'), findsOneWidget);
     expect(find.text('-20% · 3 of 10 sold · Limit 2 per customer'), findsOneWidget);
 
     await tester.tap(find.byKey(AppWidgetKeys.sellerCancelFlashSale('s1')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.cancelled, ['s1']);
     expect(find.text('Flash sale cancelled.'), findsOneWidget);
 
     await tester.tap(find.byKey(AppWidgetKeys.sellerNewFlashSaleButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(find.byType(DropdownButtonFormField<String>));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(find.text(product.name).last);
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.enterText(find.widgetWithText(TextFormField, 'Discount (%)'), '95');
     await tester.tap(find.byKey(AppWidgetKeys.flashSaleSaveButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Enter 5–90'), findsOneWidget, reason: 'out-of-range discounts stay local');
     expect(repository.created, isEmpty);
 
     await tester.enterText(find.widgetWithText(TextFormField, 'Discount (%)'), '30');
     await tester.tap(find.byKey(AppWidgetKeys.flashSaleSaveButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     final draft = repository.created.single;
     expect(
       (draft.productId, draft.discountPercent, draft.quantityLimit, draft.perCustomerLimit),

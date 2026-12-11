@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/responsive_fixtures.dart';
+import 'helpers/settle.dart';
 
 final _order = OrderModel.fromJson({
   'id': 'o1',
@@ -58,9 +59,9 @@ Future<List<ReturnDraft?>> _open(WidgetTester tester) async {
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
   await tester.tap(find.text('open'));
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
   return drafts;
 }
 
@@ -99,7 +100,7 @@ void main() {
     expect(find.text('2 of 2'), findsOneWidget);
 
     await tester.tap(find.byKey(AppWidgetKeys.returnSubmit));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(drafts.single?.items, isEmpty);
   });
 
@@ -112,7 +113,7 @@ void main() {
     await tester.pump();
 
     await tester.tap(find.byKey(AppWidgetKeys.returnSubmit));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     final items = drafts.single!.items;
     expect(
       [for (final item in items) item.toJson()],

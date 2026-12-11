@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers/settle.dart';
+
 void main() {
   testWidgets('routes to home after seller application succeeds', (WidgetTester tester) async {
     FlutterSecureStorage.setMockInitialValues({});
@@ -20,7 +22,7 @@ void main() {
     await tester.enterText(find.byType(TextField).at(1), 'Bangkok');
     await tester.enterText(find.byType(TextField).at(2), '1234567890');
     await tester.tap(find.text('Submit'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(find.text('Home Screen'), findsOneWidget);
   });
@@ -85,7 +87,7 @@ Future<void> _pumpSellerApply(WidgetTester tester, {required bool verified}) asy
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 class _SellerApplyRepository implements AuthRepository {

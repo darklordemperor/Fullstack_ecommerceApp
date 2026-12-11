@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/responsive_fixtures.dart';
+import 'helpers/settle.dart';
 
 void main() {
   group('apiPagedList', () {
@@ -171,13 +172,13 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(find.text('#order-2'), findsOneWidget);
     expect(find.text('#order-3'), findsNothing);
     await tester.scrollUntilVisible(find.byKey(AppWidgetKeys.loadMoreButton), 200);
     await tester.tap(find.byKey(AppWidgetKeys.loadMoreButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     await tester.scrollUntilVisible(find.text('#order-4'), 200);
     expect(find.text('#order-4'), findsOneWidget);

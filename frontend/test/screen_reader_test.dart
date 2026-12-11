@@ -30,6 +30,7 @@ import 'helpers/chat_fakes.dart';
 import 'helpers/product_question_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
 import 'helpers/return_fakes.dart';
+import 'helpers/settle.dart';
 
 /// Screen-reader checks for the shopping and chat screens the older
 /// accessibility test does not cover: every tappable control has a label and
@@ -133,7 +134,7 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pumpUntilSettled();
 
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'helpers/responsive_fixtures.dart';
 import 'helpers/return_fakes.dart';
+import 'helpers/settle.dart';
 
 class _RecordingAdapter implements HttpClientAdapter {
   final requests = <RequestOptions>[];
@@ -63,7 +64,7 @@ Future<void> _pump(WidgetTester tester, FakeReturns returns, {bool seller = fals
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 void main() {
@@ -148,18 +149,18 @@ void main() {
     expect(find.byKey(AppWidgetKeys.returnAction('r3', 'cancel')), findsNothing);
 
     await tester.tap(find.byKey(AppWidgetKeys.returnAction('r1', 'cancel')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(returns.calls, ['cancel r1']);
 
     await tester.tap(find.byKey(AppWidgetKeys.returnAction('r2', 'ship-back')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(find.byKey(AppWidgetKeys.returnDialogSubmit));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Enter the carrier and tracking number.'), findsNWidgets(2));
     await tester.enterText(find.byKey(AppWidgetKeys.returnCarrierField), 'Kerry');
     await tester.enterText(find.byKey(AppWidgetKeys.returnTrackingField), 'KER-1');
     await tester.tap(find.byKey(AppWidgetKeys.returnDialogSubmit));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(returns.calls, contains('ship r2 Kerry KER-1'));
     expect(find.text('Return updated.'), findsOneWidget);
   });
@@ -177,46 +178,46 @@ void main() {
     expect(find.text('From Ada Customer'), findsNWidgets(3));
 
     await tester.tap(find.byKey(AppWidgetKeys.returnAction('r1', 'reject')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.enterText(find.byKey(AppWidgetKeys.returnSellerNoteField), 'No');
     await tester.tap(find.byKey(AppWidgetKeys.returnDialogSubmit));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Give a reason of at least 10 characters.'), findsOneWidget);
     await tester.enterText(
       find.byKey(AppWidgetKeys.returnSellerNoteField),
       'Used items cannot be returned',
     );
     await tester.tap(find.byKey(AppWidgetKeys.returnDialogSubmit));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(returns.calls, contains('reject r1 Used items cannot be returned'));
 
     await tester.tap(find.byKey(AppWidgetKeys.returnAction('r1', 'approve')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.enterText(find.byKey(AppWidgetKeys.returnSellerNoteField), 'Send to 1 Shop Road');
     await tester.tap(find.byKey(AppWidgetKeys.returnDialogSubmit));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(returns.calls, contains('approve r1 Send to 1 Shop Road'));
 
     await tester.tap(find.byKey(AppWidgetKeys.returnAction('r2', 'receive')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(returns.calls, contains('receive r2'));
 
     // The last step's message covers the bottom card until it times out.
     await tester.pump(const Duration(seconds: 6));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     final replacement = find.byKey(AppWidgetKeys.returnAction('r3', 'replacement'));
     await tester.ensureVisible(replacement);
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(replacement);
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.enterText(find.byKey(AppWidgetKeys.returnCarrierField), 'Flash');
     await tester.enterText(find.byKey(AppWidgetKeys.returnTrackingField), 'FL-2');
     await tester.tap(find.byKey(AppWidgetKeys.returnDialogSubmit));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(returns.calls, contains('replacement r3 Flash FL-2'));
 
     await tester.tap(find.text('All'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(returns.calls.last, 'list open=false');
   });
 
@@ -240,22 +241,22 @@ void main() {
     ]);
     await _pump(tester, returns, seller: true);
     await tester.tap(find.text('All'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(find.byKey(AppWidgetKeys.returnAction('r2', 'restock')), findsNothing);
     expect(find.text('Back in stock'), findsOneWidget);
 
     await tester.tap(find.byKey(AppWidgetKeys.returnAction('r1', 'restock')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Put the items back in stock?'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(returns.calls, isNot(contains('restock r1')));
 
     await tester.tap(find.byKey(AppWidgetKeys.returnAction('r1', 'restock')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(find.byKey(AppWidgetKeys.returnDialogSubmit));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(returns.calls, contains('restock r1'));
   });
 

@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/product_question_fakes.dart';
+import 'helpers/settle.dart';
 
 const _answered = ProductQuestionModel(
   id: 'q1',
@@ -68,7 +69,7 @@ void main() {
     await tester.pumpWidget(
       _app(container, ProductQuestionsSection(productId: 'p1', onAskQuestion: () => askRequests++)),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(find.text('Do the cushions come off?'), findsOneWidget);
     expect(find.text('Yes, they clip off.'), findsOneWidget);
@@ -88,7 +89,7 @@ void main() {
     await tester.pumpWidget(
       _app(container, ProductQuestionsSection(productId: 'p1', onAskQuestion: () {})),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(
       find.text('No questions yet. Ask the seller anything about this product.'),
@@ -119,11 +120,11 @@ void main() {
       ),
     );
     await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     await tester.enterText(find.byKey(AppWidgetKeys.productTextEntryField), 'Size?');
     await tester.tap(find.byKey(AppWidgetKeys.productTextEntrySubmit));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(
       find.text('Questions need 10 to 500 characters and answers 2 to 1,000.'),
       findsOneWidget,
@@ -134,7 +135,7 @@ void main() {
       '  Does it come in blue?  ',
     );
     await tester.tap(find.byKey(AppWidgetKeys.productTextEntrySubmit));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(result, 'Does it come in blue?');
   });
 
@@ -153,18 +154,18 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Headphones'), findsOneWidget);
     expect(find.text('Answer'), findsOneWidget);
 
     await tester.tap(find.byKey(AppWidgetKeys.sellerAnswerQuestionButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.enterText(
       find.byKey(AppWidgetKeys.productTextEntryField),
       'Yes, with the included cable.',
     );
     await tester.tap(find.byKey(AppWidgetKeys.productTextEntrySubmit));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(repository.items.single.answer, 'Yes, with the included cable.');
     expect(find.text('Yes, with the included cable.'), findsOneWidget);

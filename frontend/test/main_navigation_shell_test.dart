@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'helpers/chat_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
+import 'helpers/settle.dart';
 
 void main() {
   Future<List<int>> pumpShell(
@@ -49,7 +50,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     return selected;
   }
 
@@ -86,7 +87,7 @@ void main() {
 
     chats.unreadBySide[ChatSide.seller] = 0;
     await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(chats.unreadCalls, greaterThan(callsBefore));
     expect(
       find.descendant(of: find.byKey(AppWidgetKeys.navAccountTab), matching: find.text('2')),
@@ -100,11 +101,11 @@ void main() {
     // button after the shopper opens the Cart tab.
     ScaffoldMessenger.of(tester.element(find.byType(NavigationBar)))
         .showSnackBar(const SnackBar(content: Text('Added to cart')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Added to cart'), findsOneWidget);
 
     await tester.tap(find.byKey(AppWidgetKeys.navCartTab));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Added to cart'), findsNothing);
   });
 

@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/responsive_fixtures.dart';
+import 'helpers/settle.dart';
 
 void main() {
   tearDown(() => AppLanguage.currentCode = 'en');
@@ -102,12 +103,12 @@ void main() {
     expect(find.text('Add the bank account the marketplace pays you into.'), findsOneWidget);
 
     await tester.tap(find.byKey(AppWidgetKeys.payoutAccountEditButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.enterText(find.byKey(AppWidgetKeys.payoutBankField), 'K');
     await tester.enterText(find.byKey(AppWidgetKeys.payoutAccountNameField), 'Demo Shop');
     await tester.enterText(find.byKey(AppWidgetKeys.payoutAccountNumberField), '12ab');
     await tester.tap(find.byKey(AppWidgetKeys.payoutAccountSaveButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Enter 2–80 characters'), findsOneWidget);
     expect(find.text('Enter 6–20 digits'), findsOneWidget);
     expect(repository.saved, isEmpty);
@@ -115,7 +116,7 @@ void main() {
     await tester.enterText(find.byKey(AppWidgetKeys.payoutBankField), 'Kasikornbank');
     await tester.enterText(find.byKey(AppWidgetKeys.payoutAccountNumberField), '123-4-56789-0');
     await tester.tap(find.byKey(AppWidgetKeys.payoutAccountSaveButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.saved.single.accountNumber, '1234567890');
     expect(find.text('Payout account saved.'), findsOneWidget);
     expect(find.text('Kasikornbank · Demo Shop · ••••7890'), findsOneWidget);
@@ -166,7 +167,7 @@ Future<void> _pump(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 class _PayoutRepositoryFake implements PayoutRepository {

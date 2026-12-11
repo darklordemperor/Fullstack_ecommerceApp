@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/chat_fakes.dart';
+import 'helpers/settle.dart';
 
 void main() {
   test('a live change reads the newest page again', () async {
@@ -64,7 +65,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.changesListens, 1);
 
     // The server ends the stream (it does every few minutes); a reply sent
@@ -77,7 +78,7 @@ void main() {
     await tester.pump();
     expect(find.text('Hi!'), findsNothing);
     await tester.pump(const Duration(seconds: 2));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repository.changesListens, 2);
     expect(find.text('Hi!'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());

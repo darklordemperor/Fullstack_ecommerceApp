@@ -22,6 +22,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'helpers/responsive_fixtures.dart';
 import 'helpers/scroll_helpers.dart';
+import 'helpers/settle.dart';
 
 void main() {
   tearDown(() => AppLanguage.currentCode = 'en');
@@ -122,7 +123,7 @@ Future<void> _pump(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await tester.pumpUntilSettled();
 }
 
 DioException _refusal() {

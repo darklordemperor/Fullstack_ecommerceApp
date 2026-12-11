@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers/settle.dart';
+
 void main() {
   testWidgets('catalog filters do not overflow at compact phone width', (tester) async {
     tester.view.physicalSize = const Size(430, 900);
@@ -78,15 +80,15 @@ void main() {
     expect(find.text('หน้า 1 จาก 2 • สินค้า 30 รายการ'), findsOneWidget);
 
     await tester.tap(find.text('เกี่ยวข้องที่สุด'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.textContaining('low to high'), findsNothing);
     expect(find.textContaining('high to low'), findsNothing);
     // Choosing the current sort again closes the menu without a change.
     await tester.tap(find.text('เกี่ยวข้องที่สุด').last);
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     await tester.tap(find.text('ทุกช่วงราคา'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.textContaining('Under'), findsNothing);
     expect(find.textContaining('Over'), findsNothing);
     expect(tester.takeException(), isNull);

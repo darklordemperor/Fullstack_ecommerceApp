@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/responsive_fixtures.dart';
+import 'helpers/settle.dart';
 
 class _FakePushGateway implements PushGateway {
   _FakePushGateway({this.launchMessage});
@@ -242,33 +243,33 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(find.byKey(AppWidgetKeys.pushPreferencesCard), findsNothing);
 
     // Open push preferences; first load fails and Retry recovers.
     await tester.tap(find.byKey(AppWidgetKeys.notificationsPushSettingsButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Could not load notification preferences.'), findsOneWidget);
 
     repo.shouldFailLoad = false;
     await tester.tap(find.text('Retry'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.byKey(AppWidgetKeys.pushPrefStockAlertsSwitch), findsOneWidget);
 
     // Turn off stock alerts and confirm repository persistence + snackbar.
     await tester.tap(find.byKey(AppWidgetKeys.pushPrefStockAlertsSwitch));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repo.savedPreferences.single.stockAlerts, isFalse);
     expect(find.text('Notification preferences saved.'), findsOneWidget);
 
     // Wishlist deals have their own switch (the snackbar would cover it).
     ScaffoldMessenger.of(tester.element(find.byKey(AppWidgetKeys.pushPreferencesCard)))
         .hideCurrentSnackBar();
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.ensureVisible(find.byKey(AppWidgetKeys.pushPrefWishlistDealsSwitch));
     await tester.tap(find.byKey(AppWidgetKeys.pushPrefWishlistDealsSwitch));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(repo.savedPreferences.last.wishlistDeals, isFalse);
     expect(repo.savedPreferences.last.stockAlerts, isFalse);
   });
@@ -302,14 +303,14 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     await tester.tap(find.byKey(AppWidgetKeys.notificationsPushSettingsButton));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(find.byKey(AppWidgetKeys.pushPreferencesCard), findsOneWidget);
     await tester.ensureVisible(find.byKey(AppWidgetKeys.pushPrefWishlistDealsSwitch));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('ดีลสินค้าในรายการโปรด'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

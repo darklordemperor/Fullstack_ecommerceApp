@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers/settle.dart';
+
 void main() {
   testWidgets('locks review form when no delivered purchase exists', (tester) async {
     await tester.binding.setSurfaceSize(const Size(320, 640));
@@ -39,7 +41,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     expect(tester.takeException(), isNull);
     expect(find.text('Delivered orders only'), findsOneWidget);

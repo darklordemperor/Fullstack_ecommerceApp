@@ -21,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'helpers/product_question_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
+import 'helpers/settle.dart';
 
 void main() {
   final scenarios = [
@@ -81,7 +82,7 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pumpUntilSettled();
         expect(tester.takeException(), isNull);
         if (screen == 'catalog') {
           await tester.scrollUntilVisible(
@@ -91,7 +92,7 @@ void main() {
                 .descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable))
                 .first,
           );
-          await tester.pumpAndSettle();
+          await tester.pumpUntilSettled();
           expect(tester.takeException(), isNull);
         }
         if (screen == 'product' && scenario.size.width >= 840) {
@@ -99,7 +100,7 @@ void main() {
         }
         if (screen == 'cart') {
           await tester.tap(find.byType(Checkbox).first);
-          await tester.pumpAndSettle();
+          await tester.pumpUntilSettled();
           expect(tester.takeException(), isNull);
           final checkout = find.widgetWithText(
             FilledButton,

@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/product_question_fakes.dart';
+import 'helpers/settle.dart';
 
 class _RecordingReports implements ContentReportRepository {
   final sent = <String>[];
@@ -133,21 +134,21 @@ void main() {
       ),
     );
     await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Report this review'), findsOneWidget);
     final submit = find.byKey(AppWidgetKeys.reportSubmit);
     expect(tester.widget<FilledButton>(submit).onPressed, isNull);
 
     await tester.tap(find.byKey(AppWidgetKeys.reportReason('other')));
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     await tester.tap(submit);
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(find.text('Describe the problem in at least 10 characters.'), findsOneWidget);
     expect(closed, isFalse);
 
     await tester.enterText(find.byKey(AppWidgetKeys.reportNote), '  Copied from another shop  ');
     await tester.tap(submit);
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
     expect(closed, isTrue);
     expect(result?.reason, ContentReportReason.other);
     expect(result?.note, 'Copied from another shop');
@@ -197,7 +198,7 @@ void main() {
         container: container,
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pumpUntilSettled();
 
     await tester.tap(find.byKey(AppWidgetKeys.questionReport('q1')));
     await tester.tap(find.byKey(AppWidgetKeys.reviewReport('r1')));
