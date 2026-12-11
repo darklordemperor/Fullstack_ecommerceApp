@@ -1016,6 +1016,128 @@ void main() {
     await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
     debugPrint('E2E: account deletion refused while orders are open');
 
+    // A refund return end to end: the shop delivers the order paid again above
+    // customer asks for the return in the app, the shop approves, the
+    // customer records the parcel in the app, then the shop receives it and
+    // puts the unit back in stock. (The first order is on page 2 by now.) The shop signs in again because its
+    // first access token has expired by now.
+    final shopLogin = apiPayload<Map<String, dynamic>>(
+      await api.post<Object?>(
+        '/auth/login',
+        data: {'email': 'seller@example.com', 'password': 'abc12345'},
+      ),
+    );
+    final shop = Options(headers: {'Authorization': 'Bearer ${shopLogin['token'] as String}'});
+    for (final step in [
+      {'status': 'processing'},
+      {'status': 'shipped', 'tracking_carrier': 'Kerry', 'tracking_number': 'KER-E2E-1'},
+      {'status': 'delivered'},
+    ]) {
+      await api.put<Object?>('/seller/orders/$payLaterId/fulfillment', data: step, options: shop);
+    }
+    final stockBeforeReturn =
+        apiPayload<Map<String, dynamic>>(await api.get<Object?>('/products/$productId'))['stock']
+            as int;
+    // The account tab is still scrolled to Delete account at its bottom, and
+    // its rows are built lazily: scroll back up to Orders.
+    final orderHistory = find.byKey(AppWidgetKeys.accountOrdersButton);
+    await tester.scrollUntilVisible(
+      orderHistory,
+      -160,
+      scrollable: find
+          .descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable))
+          .first,
+    );
+    await tester.ensureVisible(orderHistory);
+    await ShoppingTest.settle(tester);
+    await tester.tap(orderHistory);
+    // The 20 newer unpaid orders keep this one on page 2: load it, then open it.
+    await ShoppingTest.waitFor(tester, find.text(shortOf(newerIds.last)));
+    await tester.scrollUntilVisible(loadMore, 240, scrollable: ordersList, maxScrolls: 150);
+    await ShoppingTest.settle(tester);
+    await tester.tap(loadMore);
+    await ShoppingTest.waitUntil(tester, () => loadMore.evaluate().isEmpty, 'page 2 appended');
+    final returnedRow = find.text(shortOf(payLaterId));
+    await tester.scrollUntilVisible(returnedRow, 240, scrollable: ordersList, maxScrolls: 150);
+    await ShoppingTest.settle(tester);
+    await tester.tap(returnedRow);
+    await ShoppingTest.waitFor(tester, find.byType(RefreshIndicator));
+    final returnButton = find.byKey(AppWidgetKeys.orderReturnButton);
+    await ShoppingTest.reveal(tester, returnButton);
+    await tester.tap(returnButton);
+    // The form starts on a refund for damage, which is what this parcel is.
+    await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.returnSubmit));
+    await ShoppingTest.screenshot(tester, binding, 'return-request');
+    await tester.ensureVisible(find.byKey(AppWidgetKeys.returnSubmit));
+    await ShoppingTest.settle(tester);
+    await tester.tap(find.byKey(AppWidgetKeys.returnSubmit));
+    final waiting = find.text(text('Waiting for the shop', 'รอร้านตรวจสอบ'));
+    await ShoppingTest.waitFor(tester, find.text(text('Returns', 'การคืนสินค้า')));
+    final requested = apiPayload<List<dynamic>>(await api.get<Object?>('/returns'));
+    final returnId = (requested.single as Map)['id'] as String;
+    expect((requested.single as Map)['order_id'], payLaterId);
+    final returnedOrder = apiPayload<Map<String, dynamic>>(
+      await api.get<Object?>('/orders/$payLaterId'),
+    );
+    expect((requested.single as Map)['refund_satang'], returnedOrder['total_satang']);
+    await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.returnCard(returnId)));
+    expect(waiting, findsOneWidget);
+
+    await api.post<Object?>(
+      '/seller/returns/$returnId/approve',
+      data: {'note': 'Send it to 1 Shop Road, Bangkok 10110'},
+      options: shop,
+    );
+    await tester.drag(find.byType(RefreshIndicator).first, const Offset(0, 400));
+    final shipBack = find.byKey(AppWidgetKeys.returnAction(returnId, 'ship-back'));
+    await ShoppingTest.waitFor(tester, shipBack);
+    await ShoppingTest.reveal(tester, shipBack);
+    await tester.tap(shipBack);
+    await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.returnCarrierField));
+    await ShoppingTest.fillKey(tester, AppWidgetKeys.returnCarrierField, 'Flash');
+    await ShoppingTest.fillKey(tester, AppWidgetKeys.returnTrackingField, 'FL-E2E-2');
+    await ShoppingTest.waitForKeyboard(
+      tester,
+      find.byKey(AppWidgetKeys.returnTrackingField),
+      'return tracking keyboard',
+    );
+    await ShoppingTest.dismissKeyboard(tester);
+    await tester.tap(find.byKey(AppWidgetKeys.returnDialogSubmit));
+    await ShoppingTest.waitFor(
+      tester,
+      find.text(text('On its way back', 'กำลังส่งคืน')).hitTestable(),
+    );
+    final shippedBack = Map<String, dynamic>.from(
+      apiPayload<List<dynamic>>(await api.get<Object?>('/returns')).single as Map,
+    );
+    expect(shippedBack['status'], 'shipped_back');
+    expect(shippedBack['return_tracking'], 'FL-E2E-2');
+
+    await api.post<Object?>('/seller/returns/$returnId/received', options: shop);
+    await api.post<Object?>('/seller/returns/$returnId/restock', options: shop);
+    final restockAgain = await api.post<Object?>(
+      '/seller/returns/$returnId/restock',
+      options: Options(headers: shop.headers, validateStatus: (_) => true),
+    );
+    expect(restockAgain.statusCode, 409, reason: 'a return is restocked once');
+    final stockAfterReturn =
+        apiPayload<Map<String, dynamic>>(await api.get<Object?>('/products/$productId'))['stock']
+            as int;
+    expect(stockAfterReturn, stockBeforeReturn + 1, reason: 'the returned unit is sellable');
+    await tester.drag(find.byType(RefreshIndicator).first, const Offset(0, 400));
+    await ShoppingTest.waitFor(
+      tester,
+      find.text(text('Refund under review', 'กำลังตรวจสอบการคืนเงิน')),
+    );
+    await ShoppingTest.screenshot(tester, binding, 'return-refund-review');
+    await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+    await ShoppingTest.waitFor(tester, find.byType(RefreshIndicator));
+    await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+    await ShoppingTest.waitFor(tester, find.text(text('My Orders', 'คำสั่งซื้อของฉัน')));
+    await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
+    await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
+    debugPrint('E2E: refund return requested, shipped back in the app, received and restocked');
+
     await ShoppingTest.tapProfileLogout(tester);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
     expect(await storage.read(key: StorageKeys.token), isNull);

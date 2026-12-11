@@ -430,13 +430,30 @@ class ReturnCard extends StatelessWidget {
             AppSpace.gapXs,
             Text(subtitle),
             AppSpace.gapXs,
-            Chip(
-              avatar: Icon(
-                open ? Icons.hourglass_top_rounded : Icons.check_circle_outline_rounded,
-                size: AppIconSize.sm,
-                color: open ? colors.primary : colors.onSurfaceVariant,
+            // An outlined pill that grows with its text: a Chip keeps one
+            // line, which cut long Thai statuses at large text sizes.
+            DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: AppRadius.brPill,
+                border: Border.all(color: colors.outlineVariant),
               ),
-              label: Text(status),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.xs),
+                child: Row(
+                  mainAxisSize: .min,
+                  children: [
+                    Icon(
+                      open ? Icons.hourglass_top_rounded : Icons.check_circle_outline_rounded,
+                      size: AppIconSize.sm,
+                      color: open ? colors.primary : colors.onSurfaceVariant,
+                    ),
+                    AppSpace.gapXs,
+                    Flexible(
+                      child: Text(status, style: text.labelLarge?.copyWith(fontWeight: .w700)),
+                    ),
+                  ],
+                ),
+              ),
             ),
             for (final line in details) ...[
               AppSpace.gapXs,
