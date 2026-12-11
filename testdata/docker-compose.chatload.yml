@@ -1,0 +1,75 @@
+# Disposable stack for the live-chat load test (backend/loadtest/chatload,
+# started by backend/scripts/chat-load-test.ps1): two API instances sharing
+# one Redis for chat events, so a reply posted on one instance has to reach
+# a stream open on the other. Demo users, mock payments, limits lifted so the
+# test measures delivery rather than the limiter. API instances on host ports
+# 18091 and 18092, apart from the other fixtures.
+services:
+  mongo-chatload:
+    image: mongo:7
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mongosh --quiet --eval \"try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo-chatload:27017'}]}).ok }\" | grep 1",
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+
+  redis-chatload:
+    image: redis:7.4-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  backend-chatload-a: &backend
+    build: ../backend
+    ports:
+      - "18091:8080"
+    environment: &environment
+      APP_ENV: dev
+      MONGO_URI: mongodb://mongo-chatload:27017/?replicaSet=rs0
+      MONGO_DB: ecommerce_chatload
+      JWT_SECRET: ecommerce-chatload-only-secret-at-least-32-characters
+      PORT: "8080"
+      SEED_DEMO_DATA: "true"
+      PAYMENT_PROVIDER: mock
+      EMAIL_PROVIDER: log
+      CORS_ALLOWED_ORIGINS: http://localhost:18091
+      MARKETPLACE_BASE_URL: http://localhost:18091
+      OTEL_SERVICE_NAME: ecommerce-backend-chatload
+      APP_VERSION: chatload
+      RATE_LIMIT_RPS: "100000"
+      RATE_LIMIT_BURST: "100000"
+      AUTH_ACCOUNT_RATE_LIMIT_PER_HOUR: "0"
+      USER_ACTION_RATE_LIMIT_PER_HOUR: "0"
+      RATE_LIMIT_REDIS_URL: redis://redis-chatload:6379/0
+      CHAT_EVENTS_REDIS_URL: redis://redis-chatload:6379/0
+    depends_on:
+      mongo-chatload:
+        condition: service_healthy
+      redis-chatload:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/readyz"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+
+  # Starts after the first instance so only one of them runs migrations.
+  backend-chatload-b:
+    <<: *backend
+    ports:
+      - "18092:8080"
+    environment:
+      <<: *environment
+      OTEL_SERVICE_NAME: ecommerce-backend-chatload-b
+    depends_on:
+      backend-chatload-a:
+        condition: service_healthy

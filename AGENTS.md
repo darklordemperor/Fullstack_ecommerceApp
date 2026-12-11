@@ -281,6 +281,12 @@ product and seller detail links.
 
 From `backend/`: `go test ./...`, `go vet ./...`, `go build ./...`;
 `./scripts/test-integration.ps1` runs the disposable MongoDB suite.
+`./scripts/chat-load-test.ps1` load-tests live chat on two API instances
+sharing Redis (`loadtest/chatload`, a Go driver since k6 has no SSE; stack
+on ports 18091/18092): every stream must connect and every reply arrive,
+p95 under 1 s. On 2026-12-11 1,000 streams and 3,000 cross-instance replies
+all arrived (p50 26 ms, p95 58 ms). Streams shorter than the 5-minute
+server limit, so reconnects are not exercised there.
 
 From `frontend/`: `dart analyze`, `flutter test --exclude-tags integration`,
 `flutter test --tags integration --exclude-tags real-backend`. CI also fails on
