@@ -31,15 +31,20 @@ type Order struct {
 	TrackingNumber         string                   `json:"tracking_number,omitempty"`
 	// Status times for the customer timeline. Orders placed before these
 	// were recorded leave them empty.
-	PaidAt         *time.Time `json:"paid_at,omitempty"`
-	ProcessingAt   *time.Time `json:"processing_at,omitempty"`
-	ShippedAt      *time.Time `json:"shipped_at,omitempty"`
-	DeliveredAt    *time.Time `json:"delivered_at,omitempty"`
-	CancelledAt    *time.Time `json:"cancelled_at,omitempty"`
-	RefundedAt     *time.Time `json:"refunded_at,omitempty"`
-	IdempotencyKey string     `json:"-"`
-	CreatedAt      time.Time  `json:"created_at"`
-	UpdatedAt      time.Time  `json:"updated_at"`
+	PaidAt       *time.Time `json:"paid_at,omitempty"`
+	ProcessingAt *time.Time `json:"processing_at,omitempty"`
+	ShippedAt    *time.Time `json:"shipped_at,omitempty"`
+	DeliveredAt  *time.Time `json:"delivered_at,omitempty"`
+	CancelledAt  *time.Time `json:"cancelled_at,omitempty"`
+	RefundedAt   *time.Time `json:"refunded_at,omitempty"`
+	// RefundedSatang is what a partial refund paid back (the order stays
+	// delivered); RefundedItemsSatang is the value of the items it covered,
+	// before discounts, for the seller ledger.
+	RefundedSatang      int64     `json:"refunded_satang,omitempty"`
+	RefundedItemsSatang int64     `json:"-"`
+	IdempotencyKey      string    `json:"-"`
+	CreatedAt           time.Time `json:"created_at"`
+	UpdatedAt           time.Time `json:"updated_at"`
 }
 
 type OrderCouponApplication struct {

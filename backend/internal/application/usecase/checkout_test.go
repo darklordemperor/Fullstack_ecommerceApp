@@ -516,6 +516,10 @@ func (r *checkoutOrderRepo) UpdatePaymentByIDs(
 	return nil
 }
 
+func (*checkoutOrderRepo) MarkPartlyRefunded(context.Context, model.ID, string, int64, int64) (bool, error) {
+	return false, nil
+}
+
 func (r *checkoutOrderRepo) MarkRefunded(
 	_ context.Context,
 	orderID model.ID,

@@ -96,6 +96,45 @@ func TestRecordRefundReversesTheSaleOnce(t *testing.T) {
 	}
 }
 
+func TestRecordRefundReversesOnlyAPartialRefundsShare(t *testing.T) {
+	ledger := &ledgerFake{}
+	delivered := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	// 1,000.00 of items with 100.00 off from the shop; half the items (by
+	// value) came back and were refunded.
+	order := model.Order{
+		ID: model.NewID(), SellerID: model.NewID(), Status: model.OrderStatusDelivered,
+		SubtotalSatang: 100_000, SellerDiscountSatang: 10_000, ShippingCostSatang: 5_000,
+		DeliveredAt: &delivered, RefundedSatang: 45_000, RefundedItemsSatang: 50_000,
+	}
+	uc := NewSellerPayoutUsecase(ledger, nil, nil, ordersFake{order: order}, nil, 500, 0)
+	if err := uc.RecordRefund(context.Background(), order.ID); err != nil {
+		t.Fatal(err)
+	}
+	if len(ledger.entries) != 2 {
+		t.Fatalf("entries = %+v", ledger.entries)
+	}
+	sale, reversal := ledger.entries[0], ledger.entries[1]
+	// Sale: 900.00 of items, 45.00 commission, 50.00 shipping.
+	if sale.ItemsSatang != 90_000 || sale.CommissionSatang != 4_500 || sale.ShippingSatang != 5_000 {
+		t.Fatalf("sale = %+v", sale)
+	}
+	// Reversal: 500.00 less its 50.00 share of the discount, 5% of that as
+	// commission, shipping kept.
+	if reversal.Kind != model.LedgerKindRefundReversal || reversal.ItemsSatang != -45_000 ||
+		reversal.CommissionSatang != -2_250 || reversal.ShippingSatang != 0 || reversal.NetSatang != -42_750 {
+		t.Fatalf("reversal = %+v", reversal)
+	}
+}
+
+func TestRecordRefundIgnoresOrdersWithoutARefund(t *testing.T) {
+	ledger := &ledgerFake{}
+	order := model.Order{ID: model.NewID(), SellerID: model.NewID(), Status: model.OrderStatusDelivered, SubtotalSatang: 1_000}
+	uc := NewSellerPayoutUsecase(ledger, nil, nil, ordersFake{order: order}, nil, 500, 0)
+	if err := uc.RecordRefund(context.Background(), order.ID); err != nil || len(ledger.entries) != 0 {
+		t.Fatalf("entries = %+v, %v", ledger.entries, err)
+	}
+}
+
 func TestBackfillIsIdempotent(t *testing.T) {
 	delivered := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
 	orders := []model.Order{
@@ -160,9 +199,13 @@ type ordersFake struct {
 	settled []model.Order
 }
 
-func (f ordersFake) FindByID(context.Context, model.ID) (*model.Order, error) {
-	order := f.order
-	return &order, nil
+func (f ordersFake) FindByID(_ context.Context, id model.ID) (*model.Order, error) {
+	for _, order := range append([]model.Order{f.order}, f.settled...) {
+		if order.ID == id {
+			return &order, nil
+		}
+	}
+	return nil, nil
 }
 
 func (f ordersFake) FindSettledAfter(_ context.Context, after model.ID, _ int) ([]model.Order, error) {

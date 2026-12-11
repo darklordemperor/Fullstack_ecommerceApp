@@ -1388,30 +1388,34 @@ func (u *RefundUsecase) Create(
 		now.Sub(order.DeliveredAt.UTC()) > 30*24*time.Hour {
 		return nil, domain.ErrRefundIneligible
 	}
-	return u.open(ctx, order, reason)
+	return u.open(ctx, order, reason, order.TotalSatang, 0)
 }
 
 // CreateForReturn opens the refund request that ends a refund return the
-// shop has received: the whole order, through the same checks, risk score
+// shop has received, for amountSatang (the order total, or a partial
+// return's items less their share of discounts; itemsSatang is then their
+// value before discounts, else 0), through the same checks, risk score
 // and admin review as a customer's own request.
 func (u *RefundUsecase) CreateForReturn(
 	ctx context.Context,
 	order *model.Order,
 	reason string,
+	amountSatang, itemsSatang int64,
 ) (*model.RefundRequest, error) {
-	return u.open(ctx, order, reason)
+	return u.open(ctx, order, reason, amountSatang, itemsSatang)
 }
 
 func (u *RefundUsecase) open(
 	ctx context.Context,
 	order *model.Order,
 	reason string,
+	amountSatang, itemsSatang int64,
 ) (*model.RefundRequest, error) {
 	orderID, customerID := order.ID, order.CustomerID
 	now := time.Now().UTC()
 	if order.PaymentStatus != model.PaymentStatusPaid ||
 		order.PaymentProvider == "" || order.PaymentReference == "" ||
-		order.TotalSatang < 1 {
+		order.TotalSatang < 1 || amountSatang < 1 || amountSatang > order.TotalSatang {
 		return nil, domain.ErrRefundIneligible
 	}
 	existing, err := u.refunds.FindByOrder(ctx, orderID)
@@ -1430,7 +1434,7 @@ func (u *RefundUsecase) open(
 	if err != nil {
 		return nil, err
 	}
-	score, signals := refundRisk(priorRefunds, deliveredOrders, order.TotalSatang)
+	score, signals := refundRisk(priorRefunds, deliveredOrders, amountSatang)
 	status := model.RefundStatusPending
 	if score >= 50 {
 		status = model.RefundStatusManualReview
@@ -1438,7 +1442,7 @@ func (u *RefundUsecase) open(
 	request := &model.RefundRequest{
 		OrderID: orderID, CustomerID: customerID, Reason: reason,
 		Status: status, RiskScore: score, RiskSignals: signals,
-		AmountSatang: order.TotalSatang, Currency: "thb",
+		AmountSatang: amountSatang, ItemsSatang: itemsSatang, Currency: "thb",
 		PaymentProvider:  order.PaymentProvider,
 		PaymentReference: order.PaymentReference,
 	}
@@ -1674,11 +1678,16 @@ func (u *RefundUsecase) ReconcileProviderRefund(
 		if !updated {
 			return domain.ErrInvalidRefundStatus
 		}
-		orderUpdated, err := u.orders.MarkRefunded(
-			ctx,
-			request.OrderID,
-			request.PaymentReference,
-		)
+		// A partial refund (a return of some items) leaves the order
+		// delivered and records what was paid back.
+		var orderUpdated bool
+		if request.ItemsSatang > 0 {
+			orderUpdated, err = u.orders.MarkPartlyRefunded(
+				ctx, request.OrderID, request.PaymentReference, request.AmountSatang, request.ItemsSatang,
+			)
+		} else {
+			orderUpdated, err = u.orders.MarkRefunded(ctx, request.OrderID, request.PaymentReference)
+		}
 		if err != nil {
 			return fmt.Errorf("mark refunded order: %w", err)
 		}

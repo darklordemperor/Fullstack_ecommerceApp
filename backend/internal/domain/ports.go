@@ -199,6 +199,9 @@ type OrderRepository interface {
 	Page(ctx context.Context, page model.PageRequest, search string) ([]model.Order, model.PageMeta, error)
 	UpdatePaymentByIDs(ctx context.Context, ids []model.ID, provider, reference, paymentStatus, orderStatus string) error
 	MarkRefunded(ctx context.Context, orderID model.ID, paymentReference string) (bool, error)
+	// MarkPartlyRefunded records a partial refund on a paid order, once; the
+	// order keeps its status and payment status.
+	MarkPartlyRefunded(ctx context.Context, orderID model.ID, paymentReference string, amountSatang, itemsSatang int64) (bool, error)
 	UpdateFulfillment(
 		ctx context.Context,
 		orderID, sellerID model.ID,

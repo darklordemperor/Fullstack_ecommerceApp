@@ -76,26 +76,72 @@ type ReturnRequest struct {
 	Status       string `json:"status"`
 	// SellerNote is the shop's return instructions when approving, or why it
 	// rejected the request.
-	SellerNote          string     `json:"seller_note,omitempty"`
-	ReturnCarrier       string     `json:"return_carrier,omitempty"`
-	ReturnTracking      string     `json:"return_tracking,omitempty"`
-	ReplacementCarrier  string     `json:"replacement_carrier,omitempty"`
-	ReplacementTracking string     `json:"replacement_tracking,omitempty"`
-	RefundRequestID     *ID        `json:"refund_request_id,omitempty"`
-	OrderTotalSatang    int64      `json:"order_total_satang"`
-	CreatedAt           time.Time  `json:"created_at"`
-	UpdatedAt           time.Time  `json:"updated_at"`
-	ResolvedAt          *time.Time `json:"resolved_at,omitempty"`
+	SellerNote          string `json:"seller_note,omitempty"`
+	ReturnCarrier       string `json:"return_carrier,omitempty"`
+	ReturnTracking      string `json:"return_tracking,omitempty"`
+	ReplacementCarrier  string `json:"replacement_carrier,omitempty"`
+	ReplacementTracking string `json:"replacement_tracking,omitempty"`
+	RefundRequestID     *ID    `json:"refund_request_id,omitempty"`
+	OrderTotalSatang    int64  `json:"order_total_satang"`
+	// Items are the returned lines and units; Partial is true when they are
+	// not the whole order. RefundSatang is what a refund return pays back.
+	Items        []ReturnItem `json:"items"`
+	Partial      bool         `json:"partial"`
+	RefundSatang int64        `json:"refund_satang"`
+	CreatedAt    time.Time    `json:"created_at"`
+	UpdatedAt    time.Time    `json:"updated_at"`
+	ResolvedAt   *time.Time   `json:"resolved_at,omitempty"`
 	// RestockedAt is when the shop put a received refund return back into
 	// stock; set at most once.
 	RestockedAt *time.Time `json:"restocked_at,omitempty"`
 }
 
-// ReturnRequestCreate is POST /orders/{id}/returns.
+// ReturnItem is an order line, or some of its units, being returned.
+type ReturnItem struct {
+	ProductID   ID     `json:"product_id"`
+	VariantID   string `json:"variant_id,omitempty"`
+	Name        string `json:"name"`
+	VariantName string `json:"variant_name,omitempty"`
+	Quantity    int    `json:"quantity"`
+	PriceSatang int64  `json:"price_satang"`
+}
+
+// ReturnItemRequest picks a line of the order, and how many of its units,
+// in POST /orders/{id}/returns.
+type ReturnItemRequest struct {
+	ProductID string `json:"product_id"`
+	VariantID string `json:"variant_id"`
+	Quantity  int    `json:"quantity"`
+}
+
+// ShareOf is part of total in the proportion part/whole, rounded half up
+// (0 when whole is not positive).
+func ShareOf(total, part, whole int64) int64 {
+	if whole <= 0 || part <= 0 || total <= 0 {
+		return 0
+	}
+	if part >= whole {
+		return total
+	}
+	return (total*part*2 + whole) / (whole * 2)
+}
+
+// PartialRefundSatang is what returning items worth itemsSatang (at the
+// prices paid, before discounts) refunds: their value less their share of
+// the order's discounts. Shipping stays paid; only a whole-order return
+// refunds the order total, shipping included.
+func PartialRefundSatang(order Order, itemsSatang int64) int64 {
+	refund := itemsSatang - ShareOf(order.DiscountSatang, itemsSatang, order.SubtotalSatang)
+	return max(0, min(refund, order.TotalSatang))
+}
+
+// ReturnRequestCreate is POST /orders/{id}/returns. Items is optional: none,
+// or every line in full, returns the whole order.
 type ReturnRequestCreate struct {
-	Kind   string `json:"kind"`
-	Reason string `json:"reason"`
-	Note   string `json:"note"`
+	Kind   string              `json:"kind"`
+	Reason string              `json:"reason"`
+	Note   string              `json:"note"`
+	Items  []ReturnItemRequest `json:"items"`
 }
 
 // Valid checks the kind, the reason and the note ("other" needs a few words).

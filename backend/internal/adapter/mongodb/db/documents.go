@@ -211,6 +211,8 @@ type orderDocument struct {
 	DeliveredAt            *time.Time                     `bson:"delivered_at,omitempty"`
 	CancelledAt            *time.Time                     `bson:"cancelled_at,omitempty"`
 	RefundedAt             *time.Time                     `bson:"refunded_at,omitempty"`
+	RefundedSatang         int64                          `bson:"refunded_satang,omitempty"`
+	RefundedItemsSatang    int64                          `bson:"refunded_items_satang,omitempty"`
 	IdempotencyKey         string                         `bson:"idempotency_key"`
 	CreatedAt              time.Time                      `bson:"created_at"`
 	UpdatedAt              time.Time                      `bson:"updated_at"`
@@ -291,27 +293,30 @@ type chatMessageDocument struct {
 }
 
 type returnRequestDocument struct {
-	ID                  model.ID   `bson:"_id,omitempty"`
-	OrderID             model.ID   `bson:"order_id"`
-	CustomerID          model.ID   `bson:"customer_id"`
-	SellerID            model.ID   `bson:"seller_id"`
-	ShopName            string     `bson:"shop_name"`
-	CustomerName        string     `bson:"customer_name"`
-	Kind                string     `bson:"kind"`
-	Reason              string     `bson:"reason"`
-	Note                string     `bson:"note,omitempty"`
-	Status              string     `bson:"status"`
-	SellerNote          string     `bson:"seller_note,omitempty"`
-	ReturnCarrier       string     `bson:"return_carrier,omitempty"`
-	ReturnTracking      string     `bson:"return_tracking,omitempty"`
-	ReplacementCarrier  string     `bson:"replacement_carrier,omitempty"`
-	ReplacementTracking string     `bson:"replacement_tracking,omitempty"`
-	RefundRequestID     *model.ID  `bson:"refund_request_id,omitempty"`
-	OrderTotalSatang    int64      `bson:"order_total_satang"`
-	CreatedAt           time.Time  `bson:"created_at"`
-	UpdatedAt           time.Time  `bson:"updated_at"`
-	ResolvedAt          *time.Time `bson:"resolved_at,omitempty"`
-	RestockedAt         *time.Time `bson:"restocked_at,omitempty"`
+	ID                  model.ID           `bson:"_id,omitempty"`
+	OrderID             model.ID           `bson:"order_id"`
+	CustomerID          model.ID           `bson:"customer_id"`
+	SellerID            model.ID           `bson:"seller_id"`
+	ShopName            string             `bson:"shop_name"`
+	CustomerName        string             `bson:"customer_name"`
+	Kind                string             `bson:"kind"`
+	Reason              string             `bson:"reason"`
+	Note                string             `bson:"note,omitempty"`
+	Status              string             `bson:"status"`
+	SellerNote          string             `bson:"seller_note,omitempty"`
+	ReturnCarrier       string             `bson:"return_carrier,omitempty"`
+	ReturnTracking      string             `bson:"return_tracking,omitempty"`
+	ReplacementCarrier  string             `bson:"replacement_carrier,omitempty"`
+	ReplacementTracking string             `bson:"replacement_tracking,omitempty"`
+	RefundRequestID     *model.ID          `bson:"refund_request_id,omitempty"`
+	OrderTotalSatang    int64              `bson:"order_total_satang"`
+	Items               []model.ReturnItem `bson:"items,omitempty"`
+	Partial             bool               `bson:"partial,omitempty"`
+	RefundSatang        int64              `bson:"refund_satang,omitempty"`
+	CreatedAt           time.Time          `bson:"created_at"`
+	UpdatedAt           time.Time          `bson:"updated_at"`
+	ResolvedAt          *time.Time         `bson:"resolved_at,omitempty"`
+	RestockedAt         *time.Time         `bson:"restocked_at,omitempty"`
 }
 
 type contentReportDocument struct {
@@ -521,6 +526,7 @@ type refundRequestDocument struct {
 	RiskSignals           []string   `bson:"risk_signals"`
 	Resolution            string     `bson:"resolution,omitempty"`
 	AmountSatang          int64      `bson:"amount_satang"`
+	ItemsSatang           int64      `bson:"items_satang,omitempty"`
 	Currency              string     `bson:"currency"`
 	PaymentProvider       string     `bson:"payment_provider"`
 	PaymentReference      string     `bson:"payment_reference"`

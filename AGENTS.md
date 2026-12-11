@@ -184,10 +184,17 @@ product and seller detail links.
   Payout accounts are private: masked to the seller, full to admins (reads
   audited), in the seller's export (format 5), never on the storefront.
 - Returns (`POST /orders/{id}/returns`, `/returns`, shops at
-  `/seller/returns`) cover the whole order: paid, delivered in the last 14
-  days, no refund request, one return per order (409 `return_exists`,
-  `return_ineligible`). Kind refund or exchange; the shop approves (return
-  instructions) or rejects (reason, 10+ characters), the customer records
+  `/seller/returns`): paid, delivered in the last 14 days, no refund
+  request, one return per order (409 `return_exists`, `return_ineligible`).
+  Optional `items` (lines and units, each line once, 1 up to the units
+  bought, else 400) make it partial; none, or every unit, is the whole
+  order. `refund_satang` is the order total for a whole order, else the
+  items' value less their share of the order's discounts (`ShareOf`,
+  rounded half up), shipping not refunded. A completed partial refund
+  leaves the order delivered and paid with `refunded_satang`, and the seller
+  ledger reverses only that share (shop discount share and commission
+  recomputed, no shipping); the refund request carries `items_satang`.
+  Kind refund or exchange; the shop approves (return instructions) or rejects (reason, 10+ characters), the customer records
   the return parcel or cancels while it waits, the shop confirms receipt.
   A refund return then opens the order's normal refund request through
   `RefundUsecase.CreateForReturn` (same checks, risk score and admin
@@ -197,7 +204,8 @@ product and seller detail links.
   pushed under orders). Open returns block account deletion; returns are in
   the export (format 10) and erased with the account. A received refund
   return can be put back into stock once (`POST /seller/returns/{id}/restock`):
-  one transaction marks it, restores each committed reservation line and
+  one transaction marks it, restores each committed reservation line (only
+  the returned units for a partial return) and
   books a `restocked` inventory movement (the ledger is unique per
   reservation and type; 409 `already_restocked`). Exchanges are never
   restocked (409 `restock_unavailable`): the returned item stands in for

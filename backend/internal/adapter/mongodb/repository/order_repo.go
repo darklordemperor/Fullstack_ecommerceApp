@@ -140,6 +140,34 @@ func (r *OrderRepository) UpdatePaymentByIDs(
 	return err
 }
 
+func (r *OrderRepository) MarkPartlyRefunded(
+	ctx context.Context,
+	orderID model.ID,
+	paymentReference string,
+	amountSatang, itemsSatang int64,
+) (bool, error) {
+	now := time.Now().UTC()
+	result, err := r.collection.UpdateOne(
+		ctx,
+		bson.M{
+			"_id":               orderID,
+			"payment_reference": paymentReference,
+			"payment_status":    model.PaymentStatusPaid,
+			"refunded_satang":   bson.M{"$exists": false},
+		},
+		bson.M{"$set": bson.M{
+			"refunded_satang":       amountSatang,
+			"refunded_items_satang": itemsSatang,
+			"refunded_at":           now,
+			"updated_at":            now,
+		}},
+	)
+	if err != nil {
+		return false, err
+	}
+	return result.MatchedCount == 1, nil
+}
+
 func (r *OrderRepository) MarkRefunded(
 	ctx context.Context,
 	orderID model.ID,

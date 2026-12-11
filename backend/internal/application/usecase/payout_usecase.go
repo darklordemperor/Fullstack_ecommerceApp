@@ -60,18 +60,26 @@ func (u *SellerPayoutUsecase) RecordSale(ctx context.Context, order model.Order)
 	return nil
 }
 
-// RecordRefund books a completed refund as the negative of the order's
-// sale, available at once. Idempotent per order; the startup backfill also
-// adds any reversal a failure here missed.
+// RecordRefund books a completed refund against the order's sale,
+// available at once: the whole sale negated for a refunded order, or the
+// returned items' share (less their share of the shop's discount, with
+// commission on that, no shipping) for a partial refund. Idempotent per
+// order; the startup backfill also adds any reversal a failure here missed.
 func (u *SellerPayoutUsecase) RecordRefund(ctx context.Context, orderID model.ID) error {
+	order, err := u.orders.FindByID(ctx, orderID)
+	if err != nil || order == nil {
+		return err
+	}
+	if order.Status != model.OrderStatusRefunded && order.RefundedItemsSatang <= 0 {
+		return nil
+	}
 	sale, err := u.ledger.FindSale(ctx, orderID)
 	if err != nil {
 		return fmt.Errorf("find sale: %w", err)
 	}
 	if sale == nil {
-		order, err := u.orders.FindByID(ctx, orderID)
-		if err != nil || order == nil || order.DeliveredAt == nil {
-			return err
+		if order.DeliveredAt == nil {
+			return nil
 		}
 		entry := model.SaleEntry(*order, u.commissionBPS, u.hold, u.now())
 		if _, err := u.ledger.Append(ctx, &entry); err != nil {
@@ -87,6 +95,14 @@ func (u *SellerPayoutUsecase) RecordRefund(ctx context.Context, orderID model.ID
 		ItemsSatang: -sale.ItemsSatang, CommissionSatang: -sale.CommissionSatang,
 		ShippingSatang: -sale.ShippingSatang, NetSatang: -sale.NetSatang,
 		AvailableAt: now, CreatedAt: now,
+	}
+	if order.Status != model.OrderStatusRefunded {
+		items := order.RefundedItemsSatang -
+			model.ShareOf(order.SellerDiscountSatang, order.RefundedItemsSatang, order.SubtotalSatang)
+		items = max(0, min(items, sale.ItemsSatang))
+		commission := min((items*int64(u.commissionBPS)+5000)/10000, sale.CommissionSatang)
+		reversal.ItemsSatang, reversal.CommissionSatang = -items, -commission
+		reversal.ShippingSatang, reversal.NetSatang = 0, -(items - commission)
 	}
 	if _, err := u.ledger.Append(ctx, &reversal); err != nil {
 		return fmt.Errorf("record refund reversal: %w", err)
@@ -115,7 +131,7 @@ func (u *SellerPayoutUsecase) Backfill(ctx context.Context) (int, error) {
 			if added {
 				booked++
 			}
-			if order.Status == model.OrderStatusRefunded {
+			if order.Status == model.OrderStatusRefunded || order.RefundedItemsSatang > 0 {
 				if err := u.RecordRefund(ctx, order.ID); err != nil {
 					return booked, err
 				}

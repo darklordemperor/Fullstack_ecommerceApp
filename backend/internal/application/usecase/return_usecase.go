@@ -19,7 +19,12 @@ type returnOrders interface {
 
 // returnRefunds opens the refund request a received refund return ends in.
 type returnRefunds interface {
-	CreateForReturn(ctx context.Context, order *model.Order, reason string) (*model.RefundRequest, error)
+	CreateForReturn(
+		ctx context.Context,
+		order *model.Order,
+		reason string,
+		amountSatang, itemsSatang int64,
+	) (*model.RefundRequest, error)
 }
 
 // ReturnUsecase runs returns and exchanges of delivered orders: the customer
@@ -111,11 +116,20 @@ func (u *ReturnUsecase) Request(
 	} else if refund != nil {
 		return nil, domain.ErrReturnIneligible
 	}
+	items, partial, err := returnItems(order, req.Items)
+	if err != nil {
+		return nil, err
+	}
+	refund := order.TotalSatang
+	if partial {
+		refund = model.PartialRefundSatang(*order, itemsValue(items))
+	}
 	request := &model.ReturnRequest{
 		OrderID: orderID, CustomerID: customerID, SellerID: order.SellerID,
 		ShopName: order.SellerName, CustomerName: order.CustomerName,
 		Kind: req.Kind, Reason: req.Reason, Note: req.Note,
 		Status: model.ReturnStatusRequested, OrderTotalSatang: order.TotalSatang,
+		Items: items, Partial: partial, RefundSatang: refund,
 		CreatedAt: now, UpdatedAt: now,
 	}
 	created, err := u.returns.Create(ctx, request)
@@ -125,9 +139,77 @@ func (u *ReturnUsecase) Request(
 	if !created {
 		return nil, domain.ErrReturnExists
 	}
+	what := "an order"
+	if partial {
+		what = "some items of an order"
+	}
 	u.notify(ctx, order.SellerID, request, "requested",
-		"Return request for an order", fmt.Sprintf("%s asks to return an order (%s).", order.CustomerName, req.Kind))
+		"Return request for an order", fmt.Sprintf("%s asks to return %s (%s).", order.CustomerName, what, req.Kind))
 	return request, nil
+}
+
+// returnItems turns the customer's choice into returned lines: none, or
+// every line in full, is the whole order (partial false). Each choice must
+// be a line of the order, once, for 1 up to the units bought.
+func returnItems(order *model.Order, chosen []model.ReturnItemRequest) ([]model.ReturnItem, bool, error) {
+	whole := make([]model.ReturnItem, 0, len(order.Items))
+	for _, line := range order.Items {
+		whole = append(whole, returnItem(line, line.Quantity))
+	}
+	if len(chosen) == 0 {
+		return whole, false, nil
+	}
+	if len(chosen) > len(order.Items) {
+		return nil, false, domain.ErrInvalidReturn
+	}
+	items := make([]model.ReturnItem, 0, len(chosen))
+	seen := map[string]bool{}
+	units, ordered := 0, 0
+	for _, line := range order.Items {
+		ordered += line.Quantity
+	}
+	for _, pick := range chosen {
+		key := pick.ProductID + "|" + pick.VariantID
+		if seen[key] {
+			return nil, false, domain.ErrInvalidReturn
+		}
+		seen[key] = true
+		line, ok := orderLine(order, pick)
+		if !ok || pick.Quantity < 1 || pick.Quantity > line.Quantity {
+			return nil, false, domain.ErrInvalidReturn
+		}
+		items = append(items, returnItem(line, pick.Quantity))
+		units += pick.Quantity
+	}
+	if units == ordered {
+		return whole, false, nil
+	}
+	return items, true, nil
+}
+
+func orderLine(order *model.Order, pick model.ReturnItemRequest) (model.CartItem, bool) {
+	for _, line := range order.Items {
+		if line.ProductID.Hex() == pick.ProductID && line.VariantID == pick.VariantID {
+			return line, true
+		}
+	}
+	return model.CartItem{}, false
+}
+
+func returnItem(line model.CartItem, quantity int) model.ReturnItem {
+	return model.ReturnItem{
+		ProductID: line.ProductID, VariantID: line.VariantID, Name: line.Name,
+		VariantName: line.VariantName, Quantity: quantity, PriceSatang: line.PriceSatang,
+	}
+}
+
+// itemsValue is the returned items' value at the prices paid, before discounts.
+func itemsValue(items []model.ReturnItem) int64 {
+	var total int64
+	for _, item := range items {
+		total += item.PriceSatang * int64(item.Quantity)
+	}
+	return total
 }
 
 // CustomerReturns lists the customer's returns, newest first.
@@ -143,7 +225,6 @@ func (u *ReturnUsecase) CustomerReturns(
 	return &model.ReturnRequestPage{Items: items, Meta: meta}, nil
 }
 
-// SellerReturns lists the shop's returns: open ones oldest first, or all.
 // AdminReturns lists every shop's returns; filter is open (the default),
 // closed or all.
 func (u *ReturnUsecase) AdminReturns(
@@ -166,6 +247,7 @@ func (u *ReturnUsecase) AdminReturns(
 	return &model.ReturnRequestPage{Items: items, Meta: meta}, nil
 }
 
+// SellerReturns lists the shop's returns: open ones oldest first, or all.
 func (u *ReturnUsecase) SellerReturns(
 	ctx context.Context,
 	sellerID model.ID,
@@ -285,8 +367,13 @@ func (u *ReturnUsecase) Receive(ctx context.Context, sellerID, returnID model.ID
 	if order == nil {
 		return nil, domain.ErrNotFound
 	}
+	amount, itemsSatang := order.TotalSatang, int64(0)
+	if request.Partial {
+		amount, itemsSatang = request.RefundSatang, itemsValue(request.Items)
+	}
 	refund, err := u.refundOpener.CreateForReturn(ctx, order,
-		fmt.Sprintf("Return %s (%s) received by the shop.", request.ID.Hex(), request.Reason))
+		fmt.Sprintf("Return %s (%s) received by the shop.", request.ID.Hex(), request.Reason),
+		amount, itemsSatang)
 	if err != nil {
 		return nil, err
 	}
@@ -327,12 +414,7 @@ func (u *ReturnUsecase) Restock(ctx context.Context, sellerID, returnID model.ID
 	if err != nil {
 		return nil, err
 	}
-	lines := make([]model.StockReservation, 0, len(reservations))
-	for _, reservation := range reservations {
-		if reservation.SellerID == sellerID && reservation.Status == model.StockReservationCommitted {
-			lines = append(lines, reservation)
-		}
-	}
+	lines := restockLines(request, reservations, sellerID)
 	if len(lines) == 0 {
 		return nil, domain.ErrRestockUnavailable
 	}
@@ -363,6 +445,42 @@ func (u *ReturnUsecase) Restock(ctx context.Context, sellerID, returnID model.ID
 		return nil, err
 	}
 	return u.returns.FindByID(ctx, request.ID)
+}
+
+// restockLines are the committed reservation lines to put back: all of the
+// shop's for a whole-order return, else each returned item's units against
+// its reservations.
+func restockLines(
+	request *model.ReturnRequest,
+	reservations []model.StockReservation,
+	sellerID model.ID,
+) []model.StockReservation {
+	committed := make([]model.StockReservation, 0, len(reservations))
+	for _, reservation := range reservations {
+		if reservation.SellerID == sellerID && reservation.Status == model.StockReservationCommitted {
+			committed = append(committed, reservation)
+		}
+	}
+	if !request.Partial {
+		return committed
+	}
+	lines := make([]model.StockReservation, 0, len(request.Items))
+	for _, item := range request.Items {
+		left := item.Quantity
+		for _, reservation := range committed {
+			if left == 0 {
+				break
+			}
+			if reservation.ProductID != item.ProductID || reservation.VariantID != item.VariantID {
+				continue
+			}
+			line := reservation
+			line.Quantity = min(left, reservation.Quantity)
+			left -= line.Quantity
+			lines = append(lines, line)
+		}
+	}
+	return lines
 }
 
 // ShipReplacement records the replacement parcel, which ends an exchange.
