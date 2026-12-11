@@ -27,6 +27,7 @@ import 'package:ecommerce_frontend/features/privacy/presentation/screens/privacy
 import 'package:ecommerce_frontend/features/product/presentation/screens/product_detail_screen.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/profile_screen.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/seller_apply_screen.dart';
+import 'package:ecommerce_frontend/features/push/presentation/widgets/push_target_listener.dart';
 import 'package:ecommerce_frontend/features/returns/presentation/screens/returns_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/following_sellers_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_dashboard_screen.dart';
@@ -287,12 +288,15 @@ class MainShellRoute extends StatefulShellRouteData {
     GoRouterState state,
     StatefulNavigationShell navigationShell,
   ) {
-    return MainNavigationShell(
-      currentIndex: navigationShell.currentIndex,
-      // Tapping the open tab again returns it to its first page.
-      onSelected: (index) =>
-          navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
-      child: navigationShell,
+    // Tapped push notifications open from here, below the router.
+    return PushTargetListener(
+      child: MainNavigationShell(
+        currentIndex: navigationShell.currentIndex,
+        // Tapping the open tab again returns it to its first page.
+        onSelected: (index) =>
+            navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
+        child: navigationShell,
+      ),
     );
   }
 }

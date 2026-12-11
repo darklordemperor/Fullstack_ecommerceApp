@@ -481,9 +481,14 @@ remaining sixteen `GoRoute(path: '/…')` entries became route classes beside th
 marketplace routes, with the same paths and query names (`/checkout?productId=…`
 and `cartLineIds=…`), so links and tests keep working. Screens navigate with
 `SomeRoute(...).go/push(context)`; the back button opens a typed route when
-there is nothing to pop, and it pops the local, then the root navigator before falling back. The one
-location-string navigation left is `continueAfterSignIn`, which opens the
-validated `next` target after sign-in. Inline currency formatting uses
+there is nothing to pop, and it pops the local, then the root navigator before falling back. No
+location-string navigation is left: `continueAfterSignIn` opens
+`SplashRoute(next: …)`, whose redirect validates `next` and applies the admin
+rule. The redirect itself is a pure function, `resolveRedirect` in
+`core/router/redirect_policy.dart`, checked by a role × page matrix test
+(`test/redirect_policy_test.dart`), and tapped push notifications open from
+`PushTargetListener` inside the signed-in shell instead of the root
+navigator's context. Inline currency formatting uses
 `num.asCurrency(locale)`, and the login form no longer uses a shrink-wrapped
 `ListView`.
 

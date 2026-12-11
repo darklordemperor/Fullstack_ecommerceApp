@@ -110,12 +110,13 @@ class PushLifecycleState {
     PushMessage? lastForegroundMessage,
     int? targetSerial,
     PushTarget? pendingTarget,
+    bool clearPendingTarget = false,
   }) => PushLifecycleState(
     registeredToken: clearRegisteredToken ? null : (registeredToken ?? this.registeredToken),
     foregroundSerial: foregroundSerial ?? this.foregroundSerial,
     lastForegroundMessage: lastForegroundMessage ?? this.lastForegroundMessage,
     targetSerial: targetSerial ?? this.targetSerial,
-    pendingTarget: pendingTarget ?? this.pendingTarget,
+    pendingTarget: clearPendingTarget ? null : (pendingTarget ?? this.pendingTarget),
   );
 }
 
@@ -194,6 +195,16 @@ class PushLifecycle extends _$PushLifecycle {
   void _emitTarget(PushTarget target) {
     if (!ref.mounted) return;
     state = state.copyWith(targetSerial: state.targetSerial + 1, pendingTarget: target);
+  }
+
+  /// Asks the signed-in shell to open [target] (the Open action on a
+  /// foreground banner).
+  void openTarget(PushTarget target) => _emitTarget(target);
+
+  /// The shell opened the pending target; forget it so it opens once.
+  void consumeTarget() {
+    if (state.pendingTarget == null) return;
+    state = state.copyWith(clearPendingTarget: true);
   }
 
   /// Removes this device's push token from the API and invalidates it locally.

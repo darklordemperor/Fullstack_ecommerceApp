@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/router/app_router.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
@@ -86,6 +87,12 @@ void main() {
             routes: [
               GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
               GoRoute(path: '/home', builder: (_, _) => const Text('home')),
+              // Sign-in flows continue through the splash route, whose redirect
+              // sends a signed-in customer on to the validated next page.
+              GoRoute(
+                path: '/splash',
+                redirect: (_, state) => postLoginLocation(state.uri.queryParameters['next']),
+              ),
               $privacyPolicyRoute,
             ],
           ),

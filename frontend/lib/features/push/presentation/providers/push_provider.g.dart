@@ -209,7 +209,7 @@ final class PushLifecycleProvider
   }
 }
 
-String _$pushLifecycleHash() => r'2de07104125c84681f88da5da23582f8f623bf6b';
+String _$pushLifecycleHash() => r'6cf7cc181c8ad0739341661af7fd602ab81bfb84';
 
 /// Coordinates FCM permission, device-token registration/refresh/removal, and
 /// incoming push events while a user is signed in. No-op when

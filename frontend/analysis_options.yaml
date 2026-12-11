@@ -22,10 +22,6 @@ plugins:
       flutter_save_layer_filter: false # 1
       nullable_collection_type: false # 1
       riverpod_widget_ref_outside_widget: false # 1
-      router_container_navigation_escape: false # 1
-      router_direct_route_call: false # 1
-      router_gorouter_of: false # 1
-      router_impure_redirect: false # 1
       service_static_side_effect: false # 1
       avoid_top_level_members_in_tests: false # 1
       avoid_unassigned_local_variable: false # 2
