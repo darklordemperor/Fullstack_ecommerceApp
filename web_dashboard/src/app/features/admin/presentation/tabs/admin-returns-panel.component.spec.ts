@@ -37,6 +37,7 @@ describe('AdminReturnsPanelComponent', () => {
     expect(text()).toContain('No change for 4 days');
     expect(text()).toContain('Refund request opened');
     expect(text()).toContain('Refund request rf1: decide it in Refunds.');
+    expect(text()).toContain('Back in stock Dec 9, 2026');
     expect(text()).toContain('2 returns');
   });
 
@@ -73,6 +74,7 @@ function refunded(): ReturnRequestModel {
     order_id: 'o-done',
     status: 'refund_requested',
     refund_request_id: 'rf1',
+    restocked_at: '2026-12-09T00:00:00Z',
     resolved_at: '2026-12-08T00:00:00Z',
   };
 }

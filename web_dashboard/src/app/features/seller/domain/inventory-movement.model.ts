@@ -1,3 +1,6 @@
+/** restocked: a received refund return put back into stock. */
+export type InventoryMovementType = 'reserved' | 'committed' | 'released' | 'restocked';
+
 export interface InventoryMovementModel {
   readonly id: string;
   readonly reservation_id: string;
@@ -8,7 +11,7 @@ export interface InventoryMovementModel {
   readonly variant_id?: string;
   readonly quantity: number;
   readonly delta: number;
-  readonly type: 'reserved' | 'committed' | 'released';
+  readonly type: InventoryMovementType;
   readonly reason: string;
   readonly created_at: string;
 }

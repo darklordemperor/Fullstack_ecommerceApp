@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
 import { SellerApiService } from '../data-access/seller-api.service';
+import type { InventoryMovementType } from '../domain/inventory-movement.model';
 import { SellerDashboardComponent } from './seller-dashboard.component';
 
 describe('SellerDashboardComponent', () => {
@@ -18,6 +19,7 @@ describe('SellerDashboardComponent', () => {
                   movement('reserved', -1),
                   movement('committed', 0),
                   movement('released', 1),
+                  movement('restocked', 1),
                 ],
                 meta: { page: 1, limit: 20, total: 3, total_pages: 2 },
               }),
@@ -57,6 +59,7 @@ describe('SellerDashboardComponent', () => {
     expect(text).toContain('Stock reserved');
     expect(text).toContain('Payment confirmed');
     expect(text).toContain('Stock released');
+    expect(text).toContain('Returned to stock');
     expect(text).toContain('Page 1 of 2');
   });
 
@@ -73,7 +76,7 @@ describe('SellerDashboardComponent', () => {
   });
 });
 
-function movement(type: 'reserved' | 'committed' | 'released', delta: number) {
+function movement(type: InventoryMovementType, delta: number) {
   return {
     id: `movement-${type}`,
     reservation_id: 'reservation-1',

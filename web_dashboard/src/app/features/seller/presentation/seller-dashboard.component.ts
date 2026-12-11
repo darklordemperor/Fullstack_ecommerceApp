@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, input, output } from '@angu
 
 import type { UserModel } from '../../../shared/domain/user.model';
 import { SellerDashboardStore } from '../application/seller-dashboard.store';
+import type { InventoryMovementType } from '../domain/inventory-movement.model';
 
 @Component({
   selector: 'app-seller-dashboard',
@@ -21,7 +22,7 @@ export class SellerDashboardComponent {
     this.store.loadDemand();
   }
 
-  movementLabel(type: 'reserved' | 'committed' | 'released'): string {
+  movementLabel(type: InventoryMovementType): string {
     switch (type) {
       case 'reserved':
         return 'Stock reserved';
@@ -29,6 +30,8 @@ export class SellerDashboardComponent {
         return 'Payment confirmed';
       case 'released':
         return 'Stock released';
+      case 'restocked':
+        return 'Returned to stock';
     }
   }
 

@@ -82,6 +82,11 @@
                 Replacement: {{ item.replacement_carrier }} {{ item.replacement_tracking }}
               </p>
             }
+            @if (item.restocked_at) {
+              <p class="text-sm text-muted">
+                Back in stock {{ item.restocked_at | date: 'mediumDate' }}
+              </p>
+            }
             @if (item.refund_request_id) {
               <p class="text-sm font-bold text-info">
                 Refund request {{ item.refund_request_id }}: decide it in Refunds.

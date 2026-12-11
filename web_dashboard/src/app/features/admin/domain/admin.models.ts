@@ -474,6 +474,8 @@ export interface ReturnRequestModel {
   created_at: string;
   updated_at: string;
   resolved_at?: string;
+  /** When the shop put a received refund return back into stock. */
+  restocked_at?: string;
 }
 
 export type ContentReportStatus = 'open' | 'dismissed' | 'actioned';
