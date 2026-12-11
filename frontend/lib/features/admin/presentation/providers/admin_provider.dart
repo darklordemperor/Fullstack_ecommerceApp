@@ -14,6 +14,7 @@ import 'package:ecommerce_frontend/features/order/domain/entities/order_model.da
 import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_question_model.dart';
+import 'package:ecommerce_frontend/features/returns/domain/entities/return_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -325,6 +326,41 @@ class AdminReports extends _$AdminReports with PagedListNotifierMixin<ReportedCo
 
   @override
   Object keyOf(ReportedContentModel item) => '${item.target.apiValue}:${item.targetId}';
+}
+
+/// Which returns the admin Returns tab shows.
+@Riverpod(keepAlive: true)
+class AdminReturnStatusFilter extends _$AdminReturnStatusFilter {
+  @override
+  AdminReturnFilter build() {
+    ref.watch(sessionEpochProvider);
+    return .open;
+  }
+
+  void select(AdminReturnFilter filter) {
+    if (filter != state) state = filter;
+  }
+}
+
+/// Every shop's returns with the chosen status, a page at a time.
+@Riverpod(keepAlive: true)
+class AdminReturns extends _$AdminReturns with PagedListNotifierMixin<ReturnRequestModel> {
+  @override
+  Future<PagedList<ReturnRequestModel>> build() {
+    ref
+      ..watch(sessionEpochProvider)
+      ..watch(adminRepositoryProvider)
+      ..watch(adminReturnStatusFilterProvider);
+    return firstPage();
+  }
+
+  @override
+  Future<PagedList<ReturnRequestModel>> fetchPage(int page) => ref
+      .read(adminRepositoryProvider)
+      .returns(page: page, filter: ref.read(adminReturnStatusFilterProvider));
+
+  @override
+  Object keyOf(ReturnRequestModel item) => item.id;
 }
 
 /// Every seller's flash sales with the chosen status, a page at a time.

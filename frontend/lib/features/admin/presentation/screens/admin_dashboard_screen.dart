@@ -15,6 +15,7 @@ import 'package:ecommerce_frontend/features/admin/presentation/widgets/admin_fla
 import 'package:ecommerce_frontend/features/admin/presentation/widgets/admin_questions_tab.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/widgets/admin_refunds_tab.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/widgets/admin_reports_tab.dart';
+import 'package:ecommerce_frontend/features/admin/presentation/widgets/admin_returns_tab.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/widgets/admin_support_tab.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
@@ -99,7 +100,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     final mutation = ref.watch(adminMutationProvider);
 
     return DefaultTabController(
-      length: 8,
+      length: 9,
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
@@ -148,6 +149,12 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               ),
               Tab(
                 child: AdminTabLabel(icon: Icons.bolt_outlined, label: l10n.sellerFlashSalesTab),
+              ),
+              Tab(
+                child: AdminTabLabel(
+                  icon: Icons.assignment_return_outlined,
+                  label: l10n.returnsTitle,
+                ),
               ),
             ],
           ),
@@ -271,6 +278,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               const AdminQuestionsTab(),
               const AdminReportsTab(),
               const AdminFlashSalesTab(),
+              const AdminReturnsTab(),
             ],
           ),
         ),

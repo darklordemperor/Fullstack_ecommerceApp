@@ -149,7 +149,7 @@ export const SCREENS = [
     path: () => '/returns?seller=true' },
 
   // Flutter, admin.
-  ...['Users', 'Products', 'Orders', 'Support', 'Refunds', 'Questions', 'Flash sales', 'Reports'].map((tab, index) => ({
+  ...['Users', 'Products', 'Orders', 'Support', 'Refunds', 'Questions', 'Flash sales', 'Reports', 'Returns'].map((tab, index) => ({
     id: `f9${index}-admin-${tab.toLowerCase().replace(' ', '-')}`, app: 'flutter', as: 'admin', section: ADMIN, title: `Admin — ${tab}`, route: '/admin',
     path: () => '/admin', actions: [{ tab }],
   })),

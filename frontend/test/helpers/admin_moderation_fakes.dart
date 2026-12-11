@@ -6,10 +6,17 @@ import 'package:ecommerce_frontend/features/flash_sale/domain/entities/flash_sal
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_question_model.dart';
+import 'package:ecommerce_frontend/features/returns/domain/entities/return_models.dart';
 
 /// Empty moderation queues and no-op actions, for admin repository fakes
 /// whose tests do not touch support, refunds, questions, reports or flash sales.
 mixin EmptyAdminModerationMixin implements AdminRepository {
+  @override
+  Future<PagedList<ReturnRequestModel>> returns({
+    int page = 1,
+    AdminReturnFilter filter = .open,
+  }) async => const PagedList([]);
+
   @override
   Future<PagedList<SupportTicketModel>> supportTickets({
     int page = 1,

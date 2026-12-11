@@ -59,6 +59,18 @@ enum AdminFlashSaleFilter {
   final String apiValue;
 }
 
+/// Which returns the admin list shows: still open (oldest update first, so
+/// stuck returns lead), closed, or every one.
+enum AdminReturnFilter {
+  open('open'),
+  closed('closed'),
+  all('all');
+
+  const AdminReturnFilter(this.apiValue);
+
+  final String apiValue;
+}
+
 /// An admin's refund decision.
 enum AdminRefundDecision {
   approve('approved_pending_provider'),

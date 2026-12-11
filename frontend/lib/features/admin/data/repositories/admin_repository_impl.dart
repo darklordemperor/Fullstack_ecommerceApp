@@ -12,6 +12,7 @@ import 'package:ecommerce_frontend/features/order/domain/entities/order_model.da
 import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_question_model.dart';
+import 'package:ecommerce_frontend/features/returns/domain/entities/return_models.dart';
 
 /// Dio-backed implementation of [AdminRepository].
 class AdminRepositoryImpl implements AdminRepository {
@@ -146,6 +147,18 @@ class AdminRepositoryImpl implements AdminRepository {
       '/admin/questions/$questionId',
       queryParameters: {'reason': reason.apiValue},
     );
+  }
+
+  @override
+  Future<PagedList<ReturnRequestModel>> returns({
+    int page = 1,
+    AdminReturnFilter filter = .open,
+  }) async {
+    final response = await _dio.get<Object?>(
+      '/admin/returns',
+      queryParameters: {...listPageQuery(page), 'status': filter.apiValue},
+    );
+    return apiPagedList(response, ReturnRequestModel.fromJson);
   }
 
   @override

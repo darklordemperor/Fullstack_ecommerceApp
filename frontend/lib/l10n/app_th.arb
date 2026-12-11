@@ -846,5 +846,9 @@
   "shopStatOnTimeShip": "ส่งตรงเวลา",
   "shopStatAvgShip": "ส่งเฉลี่ย",
   "shopStatFollowers": "ผู้ติดตาม",
-  "pageOfTotal": "หน้า {page} จาก {total}"
+  "pageOfTotal": "หน้า {page} จาก {total}",
+  "noAdminReturns": "ไม่มีรายการคืนสินค้า",
+  "adminReturnsOpen": "ยังไม่ปิด",
+  "adminReturnsClosed": "ปิดแล้ว",
+  "adminReturnParties": "{customer} → {shop}"
 }

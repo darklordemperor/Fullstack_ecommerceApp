@@ -186,7 +186,7 @@ final class AdminUserStatusFilterProvider
 }
 
 String _$adminUserStatusFilterHash() =>
-    r'e60d56c1e851d08d0f07efddf0a7935ce6d342ea';
+    r'43539bbe1b7e09f99ff99d242b73eeaf53058dee';
 
 /// The account status the admin user list is narrowed to on the server.
 
@@ -236,7 +236,7 @@ final class AdminUsersProvider
   AdminUsers create() => AdminUsers();
 }
 
-String _$adminUsersHash() => r'a5c501dc48d6798406aa769b1f55e8751bbf0bb0';
+String _$adminUsersHash() => r'18e8cfed88323cd77743842e6362a890aa6fa3a7';
 
 /// Every account matching the admin search and status, a page at a time.
 
@@ -291,7 +291,7 @@ final class AdminProductsProvider
   AdminProducts create() => AdminProducts();
 }
 
-String _$adminProductsHash() => r'6b7f550b59fb5f3b53ee400cc9564e737b7baf4f';
+String _$adminProductsHash() => r'69bcae6823f3995ec2ad8f2986dc99080072782f';
 
 /// Every product matching the admin search, a page at a time.
 
@@ -349,7 +349,7 @@ final class AdminOrdersProvider
   AdminOrders create() => AdminOrders();
 }
 
-String _$adminOrdersHash() => r'e9bf33ba661f8a7bfee05cef1d4a7997c23b4a5d';
+String _$adminOrdersHash() => r'32c63848ac824eb1e31674d3e90149ac2ef705cc';
 
 /// Every order matching the admin search, a page at a time.
 
@@ -465,7 +465,7 @@ final class AdminTicketStatusFilterProvider
 }
 
 String _$adminTicketStatusFilterHash() =>
-    r'32ba73e0f39ddb9fd74b20b4338c08b4f261ed0b';
+    r'78dc3b31f922bc0572d534d38614a6d23bf1ea6a';
 
 /// The ticket status the support queue is narrowed to on the server.
 
@@ -524,7 +524,7 @@ final class AdminRefundStatusFilterProvider
 }
 
 String _$adminRefundStatusFilterHash() =>
-    r'd1e05221883b828f6fa90062d50ae16ea2496eb4';
+    r'4ee769c63061487ad81bbd600a70fa9119f392d9';
 
 /// The refund status the refund queue is narrowed to on the server.
 
@@ -583,7 +583,7 @@ final class AdminReportStatusFilterProvider
 }
 
 String _$adminReportStatusFilterHash() =>
-    r'3819652d74a58a50b6632f892b73fe098a4e975b';
+    r'6324b06f2dd3b9a60e4c51c1ddc18806ee15770d';
 
 /// The report status the report queue shows.
 
@@ -644,7 +644,7 @@ final class AdminFlashSaleStatusFilterProvider
 }
 
 String _$adminFlashSaleStatusFilterHash() =>
-    r'130bb70a27326707b1f52fc90204bcb97e9422f1';
+    r'5b59b5a277cef39862f533399c098422f618434b';
 
 /// The status the flash sale list is narrowed to on the server.
 
@@ -700,7 +700,7 @@ final class AdminSupportTicketsProvider
 }
 
 String _$adminSupportTicketsHash() =>
-    r'ca36b0e425cd0f9f902a823512fb5fdfe7444d4f';
+    r'e6094e8e4302179aa5e3a12b6ff169fee81fbf20';
 
 /// Support tickets with the chosen status, a page at a time.
 
@@ -760,7 +760,7 @@ final class AdminRefundsProvider
   AdminRefunds create() => AdminRefunds();
 }
 
-String _$adminRefundsHash() => r'f2e86e97e9afed06f8d5847aa4c38a01e982880d';
+String _$adminRefundsHash() => r'77695813315aff3406b02cfb8044cd04044cba1f';
 
 /// Refund requests with the chosen status, a page at a time.
 
@@ -823,7 +823,7 @@ final class AdminQuestionsProvider
   AdminQuestions create() => AdminQuestions();
 }
 
-String _$adminQuestionsHash() => r'6b0d46bb5239aefc8d07269fe9c686c3f5ad7081';
+String _$adminQuestionsHash() => r'3c8cd3960e613a589fc7bb775b670abcc2526e4c';
 
 /// Product questions matching the admin search, a page at a time.
 
@@ -883,7 +883,7 @@ final class AdminReportsProvider
   AdminReports create() => AdminReports();
 }
 
-String _$adminReportsHash() => r'6c303508a37b7e7805e76b5dbcfd017ebdbc2182';
+String _$adminReportsHash() => r'9c3fe7e9349ce0511f3d8721125a1675236fc560';
 
 /// Reported reviews and questions with the chosen status, most reported first.
 
@@ -907,6 +907,125 @@ abstract class _$AdminReports
                 PagedList<ReportedContentModel>
               >,
               AsyncValue<PagedList<ReportedContentModel>>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Which returns the admin Returns tab shows.
+
+@ProviderFor(AdminReturnStatusFilter)
+final adminReturnStatusFilterProvider = AdminReturnStatusFilterProvider._();
+
+/// Which returns the admin Returns tab shows.
+final class AdminReturnStatusFilterProvider
+    extends $NotifierProvider<AdminReturnStatusFilter, AdminReturnFilter> {
+  /// Which returns the admin Returns tab shows.
+  AdminReturnStatusFilterProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminReturnStatusFilterProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$adminReturnStatusFilterHash();
+
+  @$internal
+  @override
+  AdminReturnStatusFilter create() => AdminReturnStatusFilter();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AdminReturnFilter value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AdminReturnFilter>(value),
+    );
+  }
+}
+
+String _$adminReturnStatusFilterHash() =>
+    r'cbab8b2ababd1c6827f09310f1660760da93cd03';
+
+/// Which returns the admin Returns tab shows.
+
+abstract class _$AdminReturnStatusFilter extends $Notifier<AdminReturnFilter> {
+  AdminReturnFilter build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AdminReturnFilter, AdminReturnFilter>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AdminReturnFilter, AdminReturnFilter>,
+              AdminReturnFilter,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Every shop's returns with the chosen status, a page at a time.
+
+@ProviderFor(AdminReturns)
+final adminReturnsProvider = AdminReturnsProvider._();
+
+/// Every shop's returns with the chosen status, a page at a time.
+final class AdminReturnsProvider
+    extends
+        $AsyncNotifierProvider<AdminReturns, PagedList<ReturnRequestModel>> {
+  /// Every shop's returns with the chosen status, a page at a time.
+  AdminReturnsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'adminReturnsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$adminReturnsHash();
+
+  @$internal
+  @override
+  AdminReturns create() => AdminReturns();
+}
+
+String _$adminReturnsHash() => r'7aa4915ff90165b60d6dbb711ee5ac621d344101';
+
+/// Every shop's returns with the chosen status, a page at a time.
+
+abstract class _$AdminReturns
+    extends $AsyncNotifier<PagedList<ReturnRequestModel>> {
+  FutureOr<PagedList<ReturnRequestModel>> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref
+            as $Ref<
+              AsyncValue<PagedList<ReturnRequestModel>>,
+              PagedList<ReturnRequestModel>
+            >;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<PagedList<ReturnRequestModel>>,
+                PagedList<ReturnRequestModel>
+              >,
+              AsyncValue<PagedList<ReturnRequestModel>>,
               Object?,
               Object?
             >;
@@ -942,7 +1061,7 @@ final class AdminFlashSalesProvider
   AdminFlashSales create() => AdminFlashSales();
 }
 
-String _$adminFlashSalesHash() => r'f0b29f84ac2f90bfedeba30b60def344b1f2a1f7';
+String _$adminFlashSalesHash() => r'4a11400c1775283c0f005bafca7134f470da8266';
 
 /// Every seller's flash sales with the chosen status, a page at a time.
 
@@ -1012,7 +1131,7 @@ final class AdminModerationProvider
   }
 }
 
-String _$adminModerationHash() => r'e02a13e9e0d88224dd364a621ff28673e59d4e9a';
+String _$adminModerationHash() => r'b141e8902c3ba3293de2bb74a623faf9a7ede6bd';
 
 /// Support, refund, question and flash sale actions. One runs at a time;
 /// each refreshes its list and bumps a serial the tabs listen to.

@@ -19,6 +19,7 @@ import 'package:ecommerce_frontend/features/order/domain/entities/order_model.da
 import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_question_model.dart';
+import 'package:ecommerce_frontend/features/returns/domain/entities/return_models.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -274,10 +275,32 @@ void main() {
   testWidgets('moderation cards fit in Thai at 200% text on a narrow phone', (tester) async {
     final repository = _ModerationRepository();
     await _pump(tester, repository, language: 'th', size: const Size(360, 780), textScale: 2);
-    for (final tab in ['ช่วยเหลือ', 'คืนเงิน', 'คำถาม', 'รายงาน', 'แฟลชเซล']) {
+    for (final tab in ['ช่วยเหลือ', 'คืนเงิน', 'คำถาม', 'รายงาน', 'แฟลชเซล', 'การคืนสินค้า']) {
       await _openTab(tester, tab);
       expect(tester.takeException(), isNull, reason: tab);
     }
+  });
+
+  testWidgets('admins read every shop\'s returns, open first, without actions', (tester) async {
+    final repository = _ModerationRepository();
+    await _pump(tester, repository);
+    await _openTab(tester, 'Returns');
+
+    expect(repository.returnFilters, [AdminReturnFilter.open]);
+    final card = find.byKey(AppWidgetKeys.adminReturnCard('rt1'));
+    expect(card, findsOneWidget);
+    expect(find.text('Order #abcd1234 · ฿1,250.00'), findsOneWidget);
+    expect(find.text('Ada → Lamp Shop'), findsOneWidget);
+    expect(find.text('Flash FL-1'), findsOneWidget);
+    expect(find.text('On its way back'), findsOneWidget);
+    expect(find.descendant(of: card, matching: find.byType(ButtonStyleButton)), findsNothing);
+
+    await tester.tap(find.byKey(AppWidgetKeys.adminFilter('admin-return-filter', 1)));
+    await tester.pumpAndSettle();
+    expect(repository.returnFilters.last, AdminReturnFilter.closed);
+    expect(find.byKey(AppWidgetKeys.adminReturnCard('rt2')), findsOneWidget);
+    expect(find.text('Refund under review'), findsOneWidget);
+    expect(find.text('Back in stock'), findsOneWidget);
   });
 }
 
@@ -357,6 +380,7 @@ class _ModerationRepository implements AdminRepository {
   final saleFilters = <AdminFlashSaleFilter>[];
   final questionSearches = <String>[];
   final reportFilters = <AdminReportFilter>[];
+  final returnFilters = <AdminReturnFilter>[];
   bool failNext = false;
 
   Future<void> _record(String call) async {
@@ -481,6 +505,32 @@ class _ModerationRepository implements AdminRepository {
   @override
   Future<void> removeQuestion(String questionId, {ContentReportReason reason = .other}) =>
       _record('remove $questionId ${reason.apiValue}');
+
+  @override
+  Future<PagedList<ReturnRequestModel>> returns({
+    int page = 1,
+    AdminReturnFilter filter = .open,
+  }) async {
+    returnFilters.add(filter);
+    final open = filter != .closed;
+    return PagedList([
+      ReturnRequestModel.fromJson({
+        'id': open ? 'rt1' : 'rt2',
+        'order_id': 'order-0000abcd1234',
+        'shop_name': 'Lamp Shop',
+        'customer_name': 'Ada',
+        'kind': 'refund',
+        'reason': 'damaged',
+        'note': 'Cracked shade',
+        'status': open ? 'shipped_back' : 'refund_requested',
+        'return_carrier': 'Flash',
+        'return_tracking': 'FL-1',
+        'order_total_satang': 125000,
+        'refund_satang': 125000,
+        if (!open) 'restocked_at': '2026-12-10T08:00:00Z',
+      }),
+    ]);
+  }
 
   @override
   Future<PagedList<ReportedContentModel>> reports({

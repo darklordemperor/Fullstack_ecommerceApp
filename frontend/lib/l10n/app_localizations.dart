@@ -5168,6 +5168,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page {page} of {total}'**
   String pageOfTotal(int page, int total);
+
+  /// No description provided for @noAdminReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'No returns here.'**
+  String get noAdminReturns;
+
+  /// No description provided for @adminReturnsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get adminReturnsOpen;
+
+  /// No description provided for @adminReturnsClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get adminReturnsClosed;
+
+  /// No description provided for @adminReturnParties.
+  ///
+  /// In en, this message translates to:
+  /// **'{customer} → {shop}'**
+  String adminReturnParties(String customer, String shop);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

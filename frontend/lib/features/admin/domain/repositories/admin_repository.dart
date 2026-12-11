@@ -9,6 +9,7 @@ import 'package:ecommerce_frontend/features/order/domain/entities/order_model.da
 import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_question_model.dart';
+import 'package:ecommerce_frontend/features/returns/domain/entities/return_models.dart';
 
 /// Domain contract for platform administration reads and moderation actions.
 abstract interface class AdminRepository {
@@ -53,6 +54,9 @@ abstract interface class AdminRepository {
 
   /// Reported reviews and questions with [filter]'s status, a page at a time.
   Future<PagedList<ReportedContentModel>> reports({int page = 1, AdminReportFilter filter = .open});
+
+  /// Every shop's returns with [filter]'s status, a page at a time (read only).
+  Future<PagedList<ReturnRequestModel>> returns({int page = 1, AdminReturnFilter filter = .open});
 
   /// Closes an item's open reports and keeps the item (audited).
   Future<void> dismissReports(ContentReportTarget target, String targetId);

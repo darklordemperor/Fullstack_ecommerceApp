@@ -2849,4 +2849,18 @@ class AppLocalizationsTh extends AppLocalizations {
   String pageOfTotal(int page, int total) {
     return 'หน้า $page จาก $total';
   }
+
+  @override
+  String get noAdminReturns => 'ไม่มีรายการคืนสินค้า';
+
+  @override
+  String get adminReturnsOpen => 'ยังไม่ปิด';
+
+  @override
+  String get adminReturnsClosed => 'ปิดแล้ว';
+
+  @override
+  String adminReturnParties(String customer, String shop) {
+    return '$customer → $shop';
+  }
 }

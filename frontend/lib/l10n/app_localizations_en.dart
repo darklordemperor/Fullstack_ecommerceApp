@@ -2951,4 +2951,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String pageOfTotal(int page, int total) {
     return 'Page $page of $total';
   }
+
+  @override
+  String get noAdminReturns => 'No returns here.';
+
+  @override
+  String get adminReturnsOpen => 'Open';
+
+  @override
+  String get adminReturnsClosed => 'Closed';
+
+  @override
+  String adminReturnParties(String customer, String shop) {
+    return '$customer → $shop';
+  }
 }
