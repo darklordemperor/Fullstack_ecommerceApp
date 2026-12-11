@@ -1992,6 +1992,31 @@ paths:
         "409": { description: "`return_state_changed`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
 
 
+  /seller/returns/{id}/restock:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [returns]
+      summary: Put a received refund return back into stock
+      description: >-
+        Restores each of the order's committed reservation lines to stock and
+        books a restocked movement per line in the inventory ledger, in one
+        transaction and at most once. Only refund returns the shop received
+        (status refund_requested); an exchange is never restocked, since the
+        returned item stands in for the replacement. Orders without
+        reservation records cannot be restocked.
+      responses:
+        "200":
+          description: The return with restocked_at set
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ReturnRequest" } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { description: "`restock_unavailable` or `already_restocked`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+
   /orders/{id}/cancel:
     post:
       operationId: customerCancelOrder
@@ -4067,6 +4092,7 @@ components:
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
         resolved_at: { type: string, format: date-time }
+        restocked_at: { type: string, format: date-time, description: When the shop put a received refund return back into stock. }
     ReturnRequestCreate:
       type: object
       required: [kind, reason]
@@ -4318,7 +4344,7 @@ components:
         variant_id: { type: string }
         quantity: { type: integer, minimum: 1 }
         delta: { type: integer, description: Change to available stock; commits are zero. }
-        type: { type: string, enum: [reserved, committed, released] }
+        type: { type: string, enum: [reserved, committed, released, restocked] }
         reason: { type: string }
         created_at: { type: string, format: date-time }
 

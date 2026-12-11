@@ -90,6 +90,10 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusConflict, httpx.CodeReturnExists, err.Error())
 	case errors.Is(err, domain.ErrReturnStateChanged):
 		httpx.Error(c, http.StatusConflict, httpx.CodeReturnStateChanged, err.Error())
+	case errors.Is(err, domain.ErrRestockUnavailable):
+		httpx.Error(c, http.StatusConflict, httpx.CodeRestockUnavailable, err.Error())
+	case errors.Is(err, domain.ErrAlreadyRestocked):
+		httpx.Error(c, http.StatusConflict, httpx.CodeAlreadyRestocked, err.Error())
 	case errors.Is(err, domain.ErrChatBlocked):
 		httpx.Error(c, http.StatusForbidden, httpx.CodeChatBlocked, err.Error())
 	case errors.Is(err, domain.ErrInvalidAdminAccess):

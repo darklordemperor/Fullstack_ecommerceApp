@@ -311,6 +311,7 @@ type returnRequestDocument struct {
 	CreatedAt           time.Time  `bson:"created_at"`
 	UpdatedAt           time.Time  `bson:"updated_at"`
 	ResolvedAt          *time.Time `bson:"resolved_at,omitempty"`
+	RestockedAt         *time.Time `bson:"restocked_at,omitempty"`
 }
 
 type contentReportDocument struct {

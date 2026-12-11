@@ -61,6 +61,13 @@ func (h *ReturnHandler) SellerList(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": page.Items, "meta": page.Meta, "message": "returns loaded"})
 }
 
+// Restock is POST /seller/returns/{id}/restock.
+func (h *ReturnHandler) Restock(c *gin.Context) {
+	h.act(c, "return restocked", func(id model.ID) (*model.ReturnRequest, error) {
+		return h.returns.Restock(c.Request.Context(), userID(c), id)
+	})
+}
+
 // AdminList is GET /admin/returns: every shop's returns, open by default.
 func (h *ReturnHandler) AdminList(c *gin.Context) {
 	page, err := h.returns.AdminReturns(c.Request.Context(), c.Query("status"), listPage(c))

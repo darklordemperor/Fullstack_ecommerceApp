@@ -98,6 +98,52 @@ func TestReturnsAndExchanges(t *testing.T) {
 		t.Fatalf("refund = %+v, want the whole order %d", refund, done.OrderTotalSatang)
 	}
 
+	// The shop puts the received refund return back into stock, once: the
+	// product's stock goes up by the order's quantity and the inventory ledger
+	// books one restocked movement per reservation line.
+	var order struct {
+		Items []struct {
+			ProductID model.ID `bson:"product_id"`
+			Quantity  int      `bson:"quantity"`
+		} `bson:"items"`
+	}
+	if err := server.database.Collection("orders").FindOne(t.Context(), bson.M{"_id": refundOrder}).Decode(&order); err != nil ||
+		len(order.Items) != 1 {
+		t.Fatalf("refund order: %+v, %v", order, err)
+	}
+	stock := func() int {
+		t.Helper()
+		var product struct {
+			Stock int `bson:"stock"`
+		}
+		if err := server.database.Collection("products").FindOne(t.Context(),
+			bson.M{"_id": order.Items[0].ProductID}).Decode(&product); err != nil {
+			t.Fatalf("product: %v", err)
+		}
+		return product.Stock
+	}
+	before := stock()
+	requireError(t, server.request(t, http.MethodPost, path("seller/returns/", refundReturn.ID, "restock"), outsider.Token, "", nil),
+		http.StatusForbidden, "forbidden")
+	restocked := sellerAct(refundReturn.ID, "restock", nil)
+	requireSuccess(t, restocked, http.StatusOK)
+	if got := decode(restocked); got.RestockedAt == nil || got.Status != model.ReturnStatusRefundRequested {
+		t.Fatalf("restocked return = %+v", got)
+	}
+	if after := stock(); after != before+order.Items[0].Quantity {
+		t.Fatalf("stock after restock = %d, want %d", after, before+order.Items[0].Quantity)
+	}
+	movements, err := server.database.Collection("inventory_movements").CountDocuments(t.Context(), bson.M{
+		"product_id": order.Items[0].ProductID, "type": model.InventoryMovementRestocked, "delta": order.Items[0].Quantity,
+	})
+	if err != nil || movements != 1 {
+		t.Fatalf("restocked movements = %d, %v", movements, err)
+	}
+	requireError(t, sellerAct(refundReturn.ID, "restock", nil), http.StatusConflict, "already_restocked")
+	if after := stock(); after != before+order.Items[0].Quantity {
+		t.Fatalf("a second restock changed stock: %d", after)
+	}
+
 	// Exchange path: reject first is final, so use a second order.
 	exchange := decode(request(exchangeOrder, map[string]any{"kind": "exchange", "reason": "wrong_item"}))
 	requireSuccess(t, sellerAct(exchange.ID, "approve", nil), http.StatusOK)
@@ -111,6 +157,8 @@ func TestReturnsAndExchanges(t *testing.T) {
 	if got := decode(shipped); got.Status != model.ReturnStatusReplacementShipped || got.ReplacementTracking != "FL-2" {
 		t.Fatalf("replacement = %+v", got)
 	}
+	// An exchange never goes back into stock: the returned item replaced the one sent.
+	requireError(t, sellerAct(exchange.ID, "restock", nil), http.StatusConflict, "restock_unavailable")
 
 	// Lists: the customer's newest first; the shop's open queue is empty now.
 	mine := server.request(t, http.MethodGet, "/api/v1/returns", customer.Token, "", nil)

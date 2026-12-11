@@ -36,6 +36,34 @@ type ReturnUsecase struct {
 	users         domain.UserRepository
 	notifications domain.NotificationRepository
 	now           func() time.Time
+	restock       *returnRestock
+}
+
+// returnRestock holds what putting a refund return back into stock needs.
+type returnRestock struct {
+	tx           domain.TransactionManager
+	checkouts    domain.CheckoutStatusRepository
+	reservations domain.StockReservationReader
+	products     interface {
+		RestoreStock(ctx context.Context, id model.ID, variantID string, quantity int) error
+	}
+	movements domain.InventoryMovementRepository
+}
+
+// WithRestock lets shops put received refund returns back into stock.
+func (u *ReturnUsecase) WithRestock(
+	tx domain.TransactionManager,
+	checkouts domain.CheckoutStatusRepository,
+	reservations domain.StockReservationReader,
+	products interface {
+		RestoreStock(ctx context.Context, id model.ID, variantID string, quantity int) error
+	},
+	movements domain.InventoryMovementRepository,
+) *ReturnUsecase {
+	u.restock = &returnRestock{
+		tx: tx, checkouts: checkouts, reservations: reservations, products: products, movements: movements,
+	}
+	return u
 }
 
 func NewReturnUsecase(
@@ -269,6 +297,72 @@ func (u *ReturnUsecase) Receive(ctx context.Context, sellerID, returnID model.ID
 			"Your return arrived", request.ShopName+" received the order; your refund is being reviewed.")
 	}
 	return updated, err
+}
+
+// Restock puts a received refund return's items back into stock: each of
+// the order's committed reservation lines is restored and booked in the
+// inventory ledger as restocked, in one transaction, at most once. An
+// exchange is never restocked: the returned item stands in for the
+// replacement.
+func (u *ReturnUsecase) Restock(ctx context.Context, sellerID, returnID model.ID) (*model.ReturnRequest, error) {
+	request, err := u.sellerReturn(ctx, sellerID, returnID)
+	if err != nil {
+		return nil, err
+	}
+	if request.RestockedAt != nil {
+		return nil, domain.ErrAlreadyRestocked
+	}
+	if u.restock == nil || request.Kind != model.ReturnKindRefund ||
+		request.Status != model.ReturnStatusRefundRequested {
+		return nil, domain.ErrRestockUnavailable
+	}
+	checkout, err := u.restock.checkouts.FindByOrder(ctx, request.CustomerID, request.OrderID)
+	if err != nil {
+		return nil, err
+	}
+	if checkout == nil {
+		return nil, domain.ErrRestockUnavailable
+	}
+	reservations, err := u.restock.reservations.FindByCheckout(ctx, checkout.ID)
+	if err != nil {
+		return nil, err
+	}
+	lines := make([]model.StockReservation, 0, len(reservations))
+	for _, reservation := range reservations {
+		if reservation.SellerID == sellerID && reservation.Status == model.StockReservationCommitted {
+			lines = append(lines, reservation)
+		}
+	}
+	if len(lines) == 0 {
+		return nil, domain.ErrRestockUnavailable
+	}
+	now := u.now()
+	err = u.restock.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
+		marked, err := u.returns.MarkRestocked(txCtx, request.ID, now)
+		if err != nil {
+			return err
+		}
+		if !marked {
+			return domain.ErrAlreadyRestocked
+		}
+		movements := make([]model.InventoryMovement, 0, len(lines))
+		for _, line := range lines {
+			if err := u.restock.products.RestoreStock(txCtx, line.ProductID, line.VariantID, line.Quantity); err != nil {
+				return fmt.Errorf("restock returned product: %w", err)
+			}
+			movements = append(movements, model.InventoryMovement{
+				ID: model.NewID(), ReservationID: line.ID, CheckoutID: line.CheckoutID,
+				SellerID: line.SellerID, ProductID: line.ProductID, ProductName: line.ProductName,
+				VariantID: line.VariantID, Quantity: line.Quantity, Delta: line.Quantity,
+				Type: model.InventoryMovementRestocked, Reason: "return_restocked", CreatedAt: now,
+			})
+		}
+		return u.restock.movements.AppendMany(txCtx, movements)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return u.returns.FindByID(ctx, request.ID)
 }
 
 // ShipReplacement records the replacement parcel, which ends an exchange.

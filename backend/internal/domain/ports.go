@@ -357,6 +357,9 @@ type ReturnRepository interface {
 	// PageForAdmin lists every shop's returns for one admin filter
 	// (model.ReturnFilter*): open ones oldest update first, the rest newest first.
 	PageForAdmin(ctx context.Context, filter string, page model.PageRequest) ([]model.ReturnRequest, model.PageMeta, error)
+	// MarkRestocked sets restocked_at on a received refund return that has
+	// not been restocked; false means it was already (or is not eligible).
+	MarkRestocked(ctx context.Context, id model.ID, at time.Time) (bool, error)
 }
 
 // ChatEvents tells open chats that a conversation changed (a new message, a

@@ -145,7 +145,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	returnRepo := repository.NewReturnRepository(mongoDB.Database)
 	returnHandler := handler.NewReturnHandler(usecase.NewReturnUsecase(
 		returnRepo, orderRepo, refundRepo, refundUsecase, userRepo, notificationRepo,
-	))
+	).WithRestock(txManager, checkoutRequestRepo, stockReservationRepo, productRepo, inventoryMovementRepo))
 	stockReservationUsecase.WithPaymentCancellation(paymentGateway)
 	paymentUsecase := usecase.NewPaymentUsecase(
 		paymentGateway,
@@ -760,6 +760,7 @@ func registerRoutes(
 	seller.POST("/returns/:id/reject", h.returns.Reject)
 	seller.POST("/returns/:id/received", h.returns.Receive)
 	seller.POST("/returns/:id/replacement", h.returns.ShipReplacement)
+	seller.POST("/returns/:id/restock", h.returns.Restock)
 	seller.GET("/conversations", h.chat.SellerConversations)
 	seller.GET("/conversations/unread", h.chat.SellerUnread)
 	seller.GET("/flash-sales", h.flashSale.SellerList)

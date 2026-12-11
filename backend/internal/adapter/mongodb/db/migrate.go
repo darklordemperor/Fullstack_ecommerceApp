@@ -59,6 +59,7 @@ var migrations = []Migration{
 	{Version: 27, Name: "chat", Up: migrateChat},
 	{Version: 28, Name: "returns", Up: migrateReturns},
 	{Version: 29, Name: "returns_admin", Up: migrateReturnsAdmin},
+	{Version: 30, Name: "inventory_restock", Up: migrateInventoryRestock},
 }
 
 func migrateOptimizedRefundReconciliationClaim(
@@ -391,6 +392,22 @@ func migrateInventoryVisibility(
 	return nil
 }
 
+// migrateInventoryRestock reapplies the inventory ledger validator, whose
+// movement types now include restocked returns.
+func migrateInventoryRestock(ctx context.Context, db *mongo.Database) error {
+	for _, spec := range inventoryVisibilityValidators() {
+		if err := db.RunCommand(ctx, bson.D{
+			{Key: "collMod", Value: spec.collection},
+			{Key: "validator", Value: bson.M{"$jsonSchema": spec.schema}},
+			{Key: "validationLevel", Value: "strict"},
+			{Key: "validationAction", Value: "error"},
+		}).Err(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func inventoryVisibilityIndexes() []collectionIndexSpec {
 	return []collectionIndexSpec{
 		{
@@ -454,6 +471,7 @@ func inventoryVisibilityValidators() []collectionValidatorSpec {
 						model.InventoryMovementReserved,
 						model.InventoryMovementCommitted,
 						model.InventoryMovementReleased,
+						model.InventoryMovementRestocked,
 					}},
 					"reason":     bson.M{"bsonType": "string", "minLength": 1, "maxLength": 64},
 					"created_at": bson.M{"bsonType": "date"},

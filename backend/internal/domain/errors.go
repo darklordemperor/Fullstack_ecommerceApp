@@ -97,6 +97,10 @@ var (
 	ErrReturnIneligible   = errors.New("only a paid order delivered in the last 14 days, without a refund request, can be returned")
 	ErrReturnExists       = errors.New("this order already has a return request")
 	ErrReturnStateChanged = errors.New("this return is not in a state that allows that; reload it")
+	// ErrRestockUnavailable: only a refund return the shop received can go
+	// back into stock, and only when its order has reservation records.
+	ErrRestockUnavailable = errors.New("this return cannot be put back into stock")
+	ErrAlreadyRestocked   = errors.New("this return is already back in stock")
 
 	// Chat
 	ErrInvalidChatMessage = errors.New("messages are 1-1000 characters")

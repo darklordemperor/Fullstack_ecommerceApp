@@ -86,6 +86,9 @@ type ReturnRequest struct {
 	CreatedAt           time.Time  `json:"created_at"`
 	UpdatedAt           time.Time  `json:"updated_at"`
 	ResolvedAt          *time.Time `json:"resolved_at,omitempty"`
+	// RestockedAt is when the shop put a received refund return back into
+	// stock; set at most once.
+	RestockedAt *time.Time `json:"restocked_at,omitempty"`
 }
 
 // ReturnRequestCreate is POST /orders/{id}/returns.

@@ -96,6 +96,19 @@ func (r *ReturnRepository) PageBySeller(
 		bson.D{{Key: "created_at", Value: order}, {Key: "_id", Value: order}}, page)
 }
 
+func (r *ReturnRepository) MarkRestocked(ctx context.Context, id model.ID, at time.Time) (bool, error) {
+	result, err := r.returns.UpdateOne(ctx, bson.M{
+		"_id":          id,
+		"kind":         model.ReturnKindRefund,
+		"status":       model.ReturnStatusRefundRequested,
+		"restocked_at": bson.M{"$exists": false},
+	}, bson.M{"$set": bson.M{"restocked_at": at, "updated_at": at}})
+	if err != nil {
+		return false, err
+	}
+	return result.ModifiedCount == 1, nil
+}
+
 func (r *ReturnRepository) PageForAdmin(
 	ctx context.Context,
 	filter string,

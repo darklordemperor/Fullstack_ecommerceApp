@@ -795,7 +795,10 @@ Committed per section and pushed to `origin/main` through `70a4647` on
 
 Not verified: real push delivery on a device (no Firebase project is
 configured), Thai word segmentation and Thai typo correction (not
-implemented), automatic restocking from returns (manual at this point).
+implemented). Later the same day admins got a returns list
+(`GET /admin/returns`, Angular Operations) and shops a one-time restock of
+received refund returns (migrations v29 and v30), both covered by the
+unit and MongoDB integration suites and the client tests.
 
 ### Responsive UI verification
 

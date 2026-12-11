@@ -12,6 +12,9 @@ const (
 	InventoryMovementReserved  = "reserved"
 	InventoryMovementCommitted = "committed"
 	InventoryMovementReleased  = "released"
+	// InventoryMovementRestocked puts a returned line back into stock, once
+	// per reservation (the ledger is unique per reservation and type).
+	InventoryMovementRestocked = "restocked"
 )
 
 // StockReservation is the durable inventory claim for one checkout line.
@@ -59,8 +62,9 @@ type CheckoutReservationLine struct {
 }
 
 // InventoryMovement is an immutable seller-facing audit entry. Delta is the
-// change to available stock: reserve is negative, release is positive, and a
-// payment commit is zero because stock was already removed at reservation.
+// change to available stock: reserve is negative, release and restock are
+// positive, and a payment commit is zero because stock was already removed
+// at reservation.
 type InventoryMovement struct {
 	ID            ID        `json:"id"`
 	ReservationID ID        `json:"reservation_id"`

@@ -194,7 +194,13 @@ product and seller detail links.
   the replacement parcel. Every step is a conditional status transition
   (409 `return_state_changed`) and sends `return_update` (`data.event`,
   pushed under orders). Open returns block account deletion; returns are in
-  the export (format 10) and erased with the account. Restocking is manual.
+  the export (format 10) and erased with the account. A received refund
+  return can be put back into stock once (`POST /seller/returns/{id}/restock`):
+  one transaction marks it, restores each committed reservation line and
+  books a `restocked` inventory movement (the ledger is unique per
+  reservation and type; 409 `already_restocked`). Exchanges are never
+  restocked (409 `restock_unavailable`): the returned item stands in for
+  the replacement. Migration v30 extends the ledger validator.
   Admins read every shop's returns at `GET /admin/returns` (open, the
   default, oldest update first so stuck returns lead; closed; all; else
   400), shown read-only in Angular's Operations tab with the refund request
