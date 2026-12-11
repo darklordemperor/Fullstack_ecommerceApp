@@ -188,7 +188,7 @@ class CheckoutScreen extends ConsumerWidget {
                   final variant = _variantById(product, variantId);
                   if (product.variants.isNotEmpty && variant == null) {
                     return AppErrorState(
-                      message: 'The selected product option is no longer available.',
+                      message: context.l10n.checkoutVariantUnavailable,
                       onRetry: () => goBack(context),
                     );
                   }
@@ -465,7 +465,7 @@ class _CheckoutCouponSectionState extends ConsumerState<CheckoutCouponSection> {
               textCapitalization: .characters,
               decoration: InputDecoration(
                 labelText: context.l10n.shopVoucher,
-                hintText: 'SHOP10',
+                hintText: context.l10n.shopCouponCodeHint,
                 prefixIcon: const Icon(Icons.storefront_outlined),
               ),
               onSubmitted: (_) => _apply(),
@@ -476,7 +476,7 @@ class _CheckoutCouponSectionState extends ConsumerState<CheckoutCouponSection> {
               textCapitalization: .characters,
               decoration: InputDecoration(
                 labelText: context.l10n.platformVoucher,
-                hintText: 'SAVE10',
+                hintText: context.l10n.platformCouponCodeHint,
                 prefixIcon: const Icon(Icons.confirmation_number_outlined),
               ),
               onSubmitted: (_) => _apply(),
@@ -517,14 +517,17 @@ class _CheckoutCouponSectionState extends ConsumerState<CheckoutCouponSection> {
                         children: [
                           for (final application in active.applications)
                             Text(
-                              '${application.code} • Save ฿${application.discountBaht.toStringAsFixed(2)}',
+                              context.l10n.checkoutVoucherSaving(
+                                application.code,
+                                application.discountBaht.toStringAsFixed(2),
+                              ),
                               style: const TextStyle(fontWeight: .w800),
                             ),
                         ],
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Remove vouchers',
+                      tooltip: context.l10n.checkoutRemoveVouchers,
                       onPressed: () {
                         sellerCode.clear();
                         platformCode.clear();

@@ -2755,4 +2755,200 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get returnSaveParcel => 'Save';
+
+  @override
+  String get passwordShow => 'Show password';
+
+  @override
+  String get passwordHide => 'Hide password';
+
+  @override
+  String get mallBadge => 'Mall';
+
+  @override
+  String get checkoutVariantUnavailable => 'The selected product option is no longer available.';
+
+  @override
+  String get shopCouponCodeHint => 'e.g. SHOP10';
+
+  @override
+  String get platformCouponCodeHint => 'e.g. SAVE10';
+
+  @override
+  String checkoutVoucherSaving(String code, String amount) {
+    return '$code • Save ฿$amount';
+  }
+
+  @override
+  String get checkoutRemoveVouchers => 'Remove vouchers';
+
+  @override
+  String refundOrderTitle(String id) {
+    return 'Order $id';
+  }
+
+  @override
+  String get supportSubjectLabel => 'Subject';
+
+  @override
+  String get supportCategoryLabel => 'Category';
+
+  @override
+  String supportReplyTitle(String subject) {
+    return 'Reply: $subject';
+  }
+
+  @override
+  String get refundReviewNote => 'Refunds are reviewed before provider processing.';
+
+  @override
+  String get shareProduct => 'Share product';
+
+  @override
+  String get sellerSummaryError => 'Open the shop directly or retry this summary.';
+
+  @override
+  String get sellerProfileLoading => 'Loading seller profile...';
+
+  @override
+  String get shopInitialFallback => 'S';
+
+  @override
+  String shopBannerLabel(String shop) {
+    return '$shop banner';
+  }
+
+  @override
+  String shopFollowersProducts(String followers, String products) {
+    return '$followers followers  •  $products products';
+  }
+
+  @override
+  String followerRewardCode(String code) {
+    return 'Follower reward: $code';
+  }
+
+  @override
+  String get followShop => 'Follow';
+
+  @override
+  String get followingShop => 'Following';
+
+  @override
+  String get languageEnglishNative => 'English';
+
+  @override
+  String get languageThaiNative => 'ไทย';
+
+  @override
+  String get sellerVoucherAudience => 'Voucher audience';
+
+  @override
+  String get sellerFirstFollowerReward => 'First-time follower reward';
+
+  @override
+  String get variantsHelp => 'Use separate SKU, size/color, price, and stock.';
+
+  @override
+  String variantNumber(int number) {
+    return 'Variant $number';
+  }
+
+  @override
+  String get removeVariant => 'Remove variant';
+
+  @override
+  String get skuLabel => 'SKU';
+
+  @override
+  String get optionNameLabel => 'Option name';
+
+  @override
+  String get sizeOptionalLabel => 'Size (optional)';
+
+  @override
+  String get colorOptionalLabel => 'Color (optional)';
+
+  @override
+  String get shopProfileIntro =>
+      'Keep the public information customers use to trust your shop accurate and easy to understand.';
+
+  @override
+  String get shopDescriptionLabel => 'Shop description';
+
+  @override
+  String get shopLocationLabel => 'Shop location';
+
+  @override
+  String get logoUrlLabel => 'Logo HTTPS URL';
+
+  @override
+  String get bannerUrlLabel => 'Banner HTTPS URL';
+
+  @override
+  String get shippingPolicyLabel => 'Shipping policy';
+
+  @override
+  String get returnPolicyLabel => 'Return policy';
+
+  @override
+  String get shareSeller => 'Share seller';
+
+  @override
+  String get shopBestsellers => 'Bestsellers';
+
+  @override
+  String get shopNewArrivals => 'New arrivals';
+
+  @override
+  String get shopNoMatchTitle => 'No matching products';
+
+  @override
+  String get shopNoMatchMessage => 'Try another search, category, or sort.';
+
+  @override
+  String get shopAllProducts => 'All products';
+
+  @override
+  String shopItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shopSearchHint => 'Search this shop';
+
+  @override
+  String get shopAlertsDisable => 'Disable shop alerts';
+
+  @override
+  String get shopAlertsEnable => 'Enable shop alerts';
+
+  @override
+  String get shopStatRating => 'Rating';
+
+  @override
+  String get shopStatSold => 'Sold';
+
+  @override
+  String get shopStatResponse => 'Response';
+
+  @override
+  String get shopStatOnTimeShip => 'On-time ship';
+
+  @override
+  String get shopStatAvgShip => 'Avg ship';
+
+  @override
+  String get shopStatFollowers => 'Followers';
+
+  @override
+  String pageOfTotal(int page, int total) {
+    return 'Page $page of $total';
+  }
 }

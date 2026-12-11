@@ -205,7 +205,7 @@ class CartShopSection extends StatelessWidget {
                     borderRadius: BorderRadius.circular(3),
                   ),
                   child: Text(
-                    'Mall',
+                    context.l10n.mallBadge,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onPrimary,
                       fontSize: 12,

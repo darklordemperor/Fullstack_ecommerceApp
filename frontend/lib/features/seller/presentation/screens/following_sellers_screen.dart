@@ -60,7 +60,11 @@ class FollowingSellersList extends ConsumerWidget {
                     onTap: () => SellerProfileRoute(seller: sellerKey).push<void>(context),
                     leading: CircleAvatar(
                       child: profile.logoUrl == null
-                          ? Text(profile.shopName.isEmpty ? 'S' : profile.shopName.characters.first)
+                          ? Text(
+                              profile.shopName.isEmpty
+                                  ? context.l10n.shopInitialFallback
+                                  : profile.shopName.characters.first,
+                            )
                           : ClipOval(
                               child: AppProductImage(
                                 image: profile.logoUrl!,

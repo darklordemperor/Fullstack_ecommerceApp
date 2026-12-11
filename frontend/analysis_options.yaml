@@ -120,7 +120,6 @@ plugins:
       use_ref_mounted_after_await: false # 69
       prefer_single_widget_per_file: false # 76
       test_notifier_override: false # 77
-      avoid_hardcoded_strings: false # 78
       riverpod_watch_no_select: false # 79
       freezed_required_value_class: false # 82
       arch_domain_serialization: false # 87

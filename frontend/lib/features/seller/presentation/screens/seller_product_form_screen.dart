@@ -173,7 +173,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                       context.l10n.productVariantsTitle,
                       style: const TextStyle(fontWeight: .w900),
                     ),
-                    subtitle: const Text('Use separate SKU, size/color, price, and stock.'),
+                    subtitle: Text(context.l10n.variantsHelp),
                     value: useVariants,
                     onChanged: (value) {
                       setState(() {
@@ -495,10 +495,13 @@ class SellerVariantEditor extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text('Variant ${index + 1}', style: const TextStyle(fontWeight: .w900)),
+                  child: Text(
+                    context.l10n.variantNumber(index + 1),
+                    style: const TextStyle(fontWeight: .w900),
+                  ),
                 ),
                 IconButton(
-                  tooltip: 'Remove variant',
+                  tooltip: context.l10n.removeVariant,
                   onPressed: canRemove ? onRemove : null,
                   icon: const Icon(Icons.delete_outline_rounded),
                 ),
@@ -514,7 +517,7 @@ class SellerVariantEditor extends StatelessWidget {
                     controller: sku,
                     textCapitalization: .characters,
                     maxLength: 64,
-                    decoration: const InputDecoration(labelText: 'SKU'),
+                    decoration: InputDecoration(labelText: context.l10n.skuLabel),
                     validator: _requiredVariantField,
                   ),
                 ),
@@ -523,7 +526,7 @@ class SellerVariantEditor extends StatelessWidget {
                   child: TextFormField(
                     controller: name,
                     maxLength: 120,
-                    decoration: const InputDecoration(labelText: 'Option name'),
+                    decoration: InputDecoration(labelText: context.l10n.optionNameLabel),
                     validator: _requiredVariantField,
                   ),
                 ),
@@ -531,14 +534,14 @@ class SellerVariantEditor extends StatelessWidget {
                   width: 180,
                   child: TextFormField(
                     controller: size,
-                    decoration: const InputDecoration(labelText: 'Size (optional)'),
+                    decoration: InputDecoration(labelText: context.l10n.sizeOptionalLabel),
                   ),
                 ),
                 SizedBox(
                   width: 180,
                   child: TextFormField(
                     controller: color,
-                    decoration: const InputDecoration(labelText: 'Color (optional)'),
+                    decoration: InputDecoration(labelText: context.l10n.colorOptionalLabel),
                   ),
                 ),
                 SizedBox(
@@ -547,7 +550,10 @@ class SellerVariantEditor extends StatelessWidget {
                     controller: price,
                     keyboardType: const .numberWithOptions(decimal: true),
                     inputFormatters: [_PriceInputFormatter()],
-                    decoration: const InputDecoration(labelText: 'Price', prefixText: '\u0E3F '),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.price,
+                      prefixText: '\u0E3F ',
+                    ),
                     validator: (value) {
                       final parsed = double.tryParse(value ?? '');
                       return parsed == null || parsed <= 0 ? 'Enter a price greater than 0.' : null;
@@ -563,7 +569,7 @@ class SellerVariantEditor extends StatelessWidget {
                       FilteringTextInputFormatter.digitsOnly,
                       LengthLimitingTextInputFormatter(7),
                     ],
-                    decoration: const InputDecoration(labelText: 'Stock'),
+                    decoration: InputDecoration(labelText: context.l10n.stock),
                     validator: (value) {
                       final parsed = int.tryParse(value ?? '');
                       return parsed == null || parsed < 0 || parsed > 1000000

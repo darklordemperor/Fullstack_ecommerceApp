@@ -96,7 +96,7 @@ class RefundRequestsScreen extends ConsumerWidget {
                                   crossAxisAlignment: .start,
                                   children: [
                                     Text(
-                                      'Order ${request.orderId}',
+                                      context.l10n.refundOrderTitle(request.orderId),
                                       maxLines: 1,
                                       overflow: .ellipsis,
                                       style: const TextStyle(fontWeight: .w900),

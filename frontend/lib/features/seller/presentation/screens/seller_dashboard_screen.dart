@@ -522,7 +522,10 @@ Future<SellerCouponDraft?> _showCouponDialog(BuildContext context, WidgetRef ref
               TextField(
                 controller: code,
                 textCapitalization: .characters,
-                decoration: InputDecoration(labelText: context.l10n.couponCode, hintText: 'SHOP10'),
+                decoration: InputDecoration(
+                  labelText: context.l10n.couponCode,
+                  hintText: context.l10n.shopCouponCodeHint,
+                ),
               ),
               AppSpace.gapSm,
               TextField(
@@ -546,15 +549,15 @@ Future<SellerCouponDraft?> _showCouponDialog(BuildContext context, WidgetRef ref
               AppSpace.gapSm,
               DropdownButtonFormField<String>(
                 initialValue: visibility,
-                decoration: const InputDecoration(labelText: 'Voucher audience'),
+                decoration: InputDecoration(labelText: context.l10n.sellerVoucherAudience),
                 items: [
                   DropdownMenuItem(
                     value: 'public',
                     child: Text(context.l10n.couponVisibilityEveryone),
                   ),
-                  const DropdownMenuItem(
+                  DropdownMenuItem(
                     value: 'followers',
-                    child: Text('First-time follower reward'),
+                    child: Text(context.l10n.sellerFirstFollowerReward),
                   ),
                   DropdownMenuItem(
                     value: 'code_only',

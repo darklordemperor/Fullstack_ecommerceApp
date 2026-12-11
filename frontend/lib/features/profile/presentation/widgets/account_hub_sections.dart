@@ -132,7 +132,7 @@ class AccountPreferencesSection extends ConsumerWidget {
           leading: const Icon(Icons.language_rounded),
           title: Text(l10n.language),
           // Each language is named in itself, so either reader finds theirs.
-          subtitle: Text(english ? 'English' : 'ไทย'),
+          subtitle: Text(english ? l10n.languageEnglishNative : l10n.languageThaiNative),
           onTap: () => ref.read(appSettingsProvider.notifier).toggleLanguage(),
         ),
       ],

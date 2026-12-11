@@ -238,13 +238,13 @@ class _CreateTicketDialogState extends State<CreateTicketDialog> {
                   controller: subject,
                   autofocus: true,
                   maxLength: 120,
-                  decoration: const InputDecoration(labelText: 'Subject'),
+                  decoration: InputDecoration(labelText: context.l10n.supportSubjectLabel),
                   validator: (value) =>
                       (value?.trim().length ?? 0) < 5 ? 'Use at least 5 characters.' : null,
                 ),
                 DropdownButtonFormField<String>(
                   initialValue: category,
-                  decoration: const InputDecoration(labelText: 'Category'),
+                  decoration: InputDecoration(labelText: context.l10n.supportCategoryLabel),
                   items: [
                     DropdownMenuItem(value: 'order', child: Text(context.l10n.supportTopicOrder)),
                     DropdownMenuItem(value: 'payment', child: Text(context.l10n.payment)),
@@ -261,7 +261,7 @@ class _CreateTicketDialogState extends State<CreateTicketDialog> {
                   minLines: 4,
                   maxLines: 7,
                   maxLength: 2000,
-                  decoration: const InputDecoration(labelText: 'Message'),
+                  decoration: InputDecoration(labelText: context.l10n.chatMessageLabel),
                   validator: (value) =>
                       (value?.trim().length ?? 0) < 10 ? 'Use at least 10 characters.' : null,
                 ),
@@ -310,7 +310,7 @@ class _SupportReplyDialogState extends State<SupportReplyDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('Reply: ${widget.subject}'),
+      title: Text(context.l10n.supportReplyTitle(widget.subject)),
       content: Form(
         key: formKey,
         child: TextFormField(
@@ -319,7 +319,7 @@ class _SupportReplyDialogState extends State<SupportReplyDialog> {
           minLines: 3,
           maxLines: 7,
           maxLength: 2000,
-          decoration: const InputDecoration(labelText: 'Message'),
+          decoration: InputDecoration(labelText: context.l10n.chatMessageLabel),
           validator: _required,
         ),
       ),

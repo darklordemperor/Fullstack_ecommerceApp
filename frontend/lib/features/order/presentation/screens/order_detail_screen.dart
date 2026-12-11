@@ -293,9 +293,9 @@ class _RefundReasonDialogState extends State<RefundReasonDialog> {
           minLines: 3,
           maxLines: 6,
           maxLength: 1000,
-          decoration: const InputDecoration(
-            labelText: 'Reason',
-            helperText: 'Refunds are reviewed before provider processing.',
+          decoration: InputDecoration(
+            labelText: context.l10n.returnReasonLabel,
+            helperText: context.l10n.refundReviewNote,
           ),
           validator: (value) =>
               (value?.trim().length ?? 0) < 20 ? 'Use at least 20 characters.' : null,

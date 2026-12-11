@@ -44,7 +44,7 @@ class SellerStorefrontScreen extends ConsumerWidget {
         title: Text(data?.profile.shopName ?? 'Seller store'),
         actions: [
           IconButton(
-            tooltip: 'Share seller',
+            tooltip: context.l10n.shareSeller,
             onPressed: data == null || shareState.isLoading
                 ? null
                 : () => ref
@@ -167,7 +167,7 @@ class SellerStorefrontContent extends ConsumerWidget {
         if (data.bestsellers?.items.isNotEmpty == true)
           SliverToBoxAdapter(
             child: SellerProductRail(
-              title: 'Bestsellers',
+              title: context.l10n.shopBestsellers,
               icon: Icons.local_fire_department_rounded,
               products: [
                 for (final product in data.bestsellers!.items)
@@ -189,7 +189,7 @@ class SellerStorefrontContent extends ConsumerWidget {
         if (data.newest?.items.isNotEmpty == true)
           SliverToBoxAdapter(
             child: SellerProductRail(
-              title: 'New arrivals',
+              title: context.l10n.shopNewArrivals,
               icon: Icons.auto_awesome_rounded,
               products: [
                 for (final product in data.newest!.items)
@@ -221,13 +221,13 @@ class SellerStorefrontContent extends ConsumerWidget {
         ),
         if (productsLoading) const SliverToBoxAdapter(child: LinearProgressIndicator()),
         if (products.items.isEmpty)
-          const SliverToBoxAdapter(
+          SliverToBoxAdapter(
             child: SizedBox(
               height: 280,
               child: AppEmptyState(
                 icon: Icons.inventory_2_outlined,
-                title: 'No matching products',
-                message: 'Try another search, category, or sort.',
+                title: context.l10n.shopNoMatchTitle,
+                message: context.l10n.shopNoMatchMessage,
               ),
             ),
           )
@@ -314,18 +314,18 @@ class SellerCatalogToolbar extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'All products',
+                  context.l10n.shopAllProducts,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
                 ),
               ),
-              Text('$total items'),
+              Text(context.l10n.shopItemCount(total)),
             ],
           ),
           AppSpace.gapMd,
           TextField(
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search_rounded),
-              hintText: 'Search this shop',
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.search_rounded),
+              hintText: context.l10n.shopSearchHint,
             ),
             onChanged: onSearch,
           ),
@@ -335,7 +335,7 @@ class SellerCatalogToolbar extends StatelessWidget {
             runSpacing: AppSpace.sm,
             children: [
               ChoiceChip(
-                label: const Text('All'),
+                label: Text(context.l10n.all),
                 selected: category.isEmpty,
                 onSelected: (_) => onCategory(''),
               ),
@@ -354,8 +354,14 @@ class SellerCatalogToolbar extends StatelessWidget {
                   DropdownMenuItem(value: 'newest', child: Text(context.l10n.sortNewest)),
                   DropdownMenuItem(value: 'bestseller', child: Text(context.l10n.sortBestselling)),
                   DropdownMenuItem(value: 'rating', child: Text(context.l10n.sortTopRated)),
-                  const DropdownMenuItem(value: 'price_asc', child: Text('Price: low to high')),
-                  const DropdownMenuItem(value: 'price_desc', child: Text('Price: high to low')),
+                  DropdownMenuItem(
+                    value: 'price_asc',
+                    child: Text(context.l10n.sortPriceLowToHigh),
+                  ),
+                  DropdownMenuItem(
+                    value: 'price_desc',
+                    child: Text(context.l10n.sortPriceHighToLow),
+                  ),
                 ],
               ),
             ],
@@ -433,7 +439,7 @@ class SellerVoucherSection extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
             child: Text(
-              'Shop vouchers',
+              context.l10n.shopVouchers,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
             ),
           ),
@@ -519,7 +525,7 @@ class SellerProfileHeader extends ConsumerWidget {
               if (profile.bannerUrl != null)
                 AppProductImage(
                   image: profile.bannerUrl!,
-                  semanticLabel: '${profile.shopName} banner',
+                  semanticLabel: context.l10n.shopBannerLabel(profile.shopName),
                 )
               else
                 DecoratedBox(
@@ -605,15 +611,17 @@ class SellerProfileHeader extends ConsumerWidget {
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : Icon(following ? Icons.check_rounded : Icons.add_rounded),
-                          label: Text(following ? 'Following' : 'Follow'),
+                          label: Text(
+                            following ? context.l10n.followingShop : context.l10n.followShop,
+                          ),
                         ),
                       ),
                       if (following) ...[
                         AppSpace.gapSm,
                         IconButton(
                           tooltip: data.followStatus!.notificationsEnabled
-                              ? 'Disable shop alerts'
-                              : 'Enable shop alerts',
+                              ? context.l10n.shopAlertsDisable
+                              : context.l10n.shopAlertsEnable,
                           onPressed: data.notificationInProgress ? null : onNotifications,
                           icon: Icon(
                             data.followStatus!.notificationsEnabled
@@ -637,35 +645,35 @@ class SellerProfileHeader extends ConsumerWidget {
                     alignment: .center,
                     children: [
                       SellerStat(
-                        label: 'Rating',
+                        label: context.l10n.shopStatRating,
                         value: profile.metrics.ratingCount == 0
                             ? 'New'
                             : profile.metrics.ratingAverage.toStringAsFixed(1),
                       ),
                       SellerStat(
-                        label: 'Sold',
+                        label: context.l10n.shopStatSold,
                         value: NumberFormat.compact().format(profile.metrics.unitsSold),
                       ),
                       SellerStat(
-                        label: 'Response',
+                        label: context.l10n.shopStatResponse,
                         value: '${profile.metrics.responseRate.toStringAsFixed(0)}%',
                       ),
                       SellerStat(
-                        label: 'On-time ship',
+                        label: context.l10n.shopStatOnTimeShip,
                         value: '${profile.metrics.onTimeShippingRate.toStringAsFixed(0)}%',
                       ),
                       SellerStat(
-                        label: 'Avg ship',
+                        label: context.l10n.shopStatAvgShip,
                         value: profile.metrics.averageShipHours == 0
                             ? 'New'
                             : '${profile.metrics.averageShipHours.toStringAsFixed(0)}h',
                       ),
                       SellerStat(
-                        label: 'Followers',
+                        label: context.l10n.shopStatFollowers,
                         value: NumberFormat.compact().format(profile.followerCount),
                       ),
                       SellerStat(
-                        label: 'Products',
+                        label: context.l10n.products,
                         value: NumberFormat.compact().format(profile.productCount),
                       ),
                     ],
@@ -673,7 +681,7 @@ class SellerProfileHeader extends ConsumerWidget {
                   if (data.followStatus?.rewardCouponCode.isNotEmpty == true) ...[
                     AppSpace.gapMd,
                     Text(
-                      'Follower reward: ${data.followStatus!.rewardCouponCode}',
+                      context.l10n.followerRewardCode(data.followStatus!.rewardCouponCode),
                       style: TextStyle(color: colors.primary, fontWeight: .w900),
                     ),
                   ],
@@ -706,10 +714,12 @@ class SellerLogo extends StatelessWidget {
         border: Border.all(color: colors.surface, width: 3),
       ),
       child: logoUrl != null
-          ? AppProductImage(image: logoUrl!, semanticLabel: '$shopName logo')
+          ? AppProductImage(image: logoUrl!, semanticLabel: context.l10n.shopLogoLabel(shopName))
           : Center(
               child: Text(
-                shopName.isEmpty ? 'S' : shopName.characters.first.toUpperCase(),
+                shopName.isEmpty
+                    ? context.l10n.shopInitialFallback
+                    : shopName.characters.first.toUpperCase(),
                 style: Theme.of(context).textTheme.headlineMedium
                     ?.copyWith(color: colors.onPrimaryContainer, fontWeight: .w900),
               ),
@@ -803,13 +813,13 @@ class SellerCatalogPagination extends StatelessWidget {
         mainAxisAlignment: .center,
         children: [
           IconButton(
-            tooltip: 'Previous page',
+            tooltip: context.l10n.previousPage,
             onPressed: page > 1 ? () => onPage(page - 1) : null,
             icon: const Icon(Icons.chevron_left_rounded),
           ),
-          Text('Page $page of $totalPages'),
+          Text(context.l10n.pageOfTotal(page, totalPages)),
           IconButton(
-            tooltip: 'Next page',
+            tooltip: context.l10n.nextPage,
             onPressed: page < totalPages ? () => onPage(page + 1) : null,
             icon: const Icon(Icons.chevron_right_rounded),
           ),

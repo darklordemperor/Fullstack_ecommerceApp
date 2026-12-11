@@ -2659,4 +2659,194 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get returnSaveParcel => 'บันทึก';
+
+  @override
+  String get passwordShow => 'แสดงรหัสผ่าน';
+
+  @override
+  String get passwordHide => 'ซ่อนรหัสผ่าน';
+
+  @override
+  String get mallBadge => 'มอลล์';
+
+  @override
+  String get checkoutVariantUnavailable => 'ตัวเลือกสินค้าที่เลือกไม่มีจำหน่ายแล้ว';
+
+  @override
+  String get shopCouponCodeHint => 'เช่น SHOP10';
+
+  @override
+  String get platformCouponCodeHint => 'เช่น SAVE10';
+
+  @override
+  String checkoutVoucherSaving(String code, String amount) {
+    return '$code • ลด ฿$amount';
+  }
+
+  @override
+  String get checkoutRemoveVouchers => 'ลบโค้ดส่วนลด';
+
+  @override
+  String refundOrderTitle(String id) {
+    return 'คำสั่งซื้อ $id';
+  }
+
+  @override
+  String get supportSubjectLabel => 'หัวข้อ';
+
+  @override
+  String get supportCategoryLabel => 'หมวดหมู่';
+
+  @override
+  String supportReplyTitle(String subject) {
+    return 'ตอบกลับ: $subject';
+  }
+
+  @override
+  String get refundReviewNote => 'คำขอคืนเงินจะได้รับการตรวจสอบก่อนส่งให้ผู้ให้บริการชำระเงิน';
+
+  @override
+  String get shareProduct => 'แชร์สินค้า';
+
+  @override
+  String get sellerSummaryError => 'เปิดหน้าร้านโดยตรง หรือลองโหลดข้อมูลร้านอีกครั้ง';
+
+  @override
+  String get sellerProfileLoading => 'กำลังโหลดข้อมูลร้านค้า...';
+
+  @override
+  String get shopInitialFallback => 'ร';
+
+  @override
+  String shopBannerLabel(String shop) {
+    return 'แบนเนอร์ $shop';
+  }
+
+  @override
+  String shopFollowersProducts(String followers, String products) {
+    return 'ผู้ติดตาม $followers  •  สินค้า $products';
+  }
+
+  @override
+  String followerRewardCode(String code) {
+    return 'รางวัลผู้ติดตาม: $code';
+  }
+
+  @override
+  String get followShop => 'ติดตาม';
+
+  @override
+  String get followingShop => 'กำลังติดตาม';
+
+  @override
+  String get languageEnglishNative => 'English';
+
+  @override
+  String get languageThaiNative => 'ไทย';
+
+  @override
+  String get sellerVoucherAudience => 'กลุ่มผู้ใช้โค้ด';
+
+  @override
+  String get sellerFirstFollowerReward => 'รางวัลสำหรับผู้ติดตามใหม่';
+
+  @override
+  String get variantsHelp => 'กำหนด SKU ขนาด/สี ราคา และสต็อกแยกกัน';
+
+  @override
+  String variantNumber(int number) {
+    return 'ตัวเลือก $number';
+  }
+
+  @override
+  String get removeVariant => 'ลบตัวเลือก';
+
+  @override
+  String get skuLabel => 'SKU';
+
+  @override
+  String get optionNameLabel => 'ชื่อตัวเลือก';
+
+  @override
+  String get sizeOptionalLabel => 'ขนาด (ไม่บังคับ)';
+
+  @override
+  String get colorOptionalLabel => 'สี (ไม่บังคับ)';
+
+  @override
+  String get shopProfileIntro => 'ดูแลข้อมูลร้านที่ลูกค้าใช้ตัดสินใจให้ถูกต้องและเข้าใจง่าย';
+
+  @override
+  String get shopDescriptionLabel => 'คำอธิบายร้าน';
+
+  @override
+  String get shopLocationLabel => 'ที่ตั้งร้าน';
+
+  @override
+  String get logoUrlLabel => 'URL โลโก้ (HTTPS)';
+
+  @override
+  String get bannerUrlLabel => 'URL แบนเนอร์ (HTTPS)';
+
+  @override
+  String get shippingPolicyLabel => 'นโยบายการจัดส่ง';
+
+  @override
+  String get returnPolicyLabel => 'นโยบายการคืนสินค้า';
+
+  @override
+  String get shareSeller => 'แชร์ร้านค้า';
+
+  @override
+  String get shopBestsellers => 'สินค้าขายดี';
+
+  @override
+  String get shopNewArrivals => 'สินค้ามาใหม่';
+
+  @override
+  String get shopNoMatchTitle => 'ไม่พบสินค้าที่ตรงกัน';
+
+  @override
+  String get shopNoMatchMessage => 'ลองค้นหา เลือกหมวดหมู่ หรือเรียงลำดับแบบอื่น';
+
+  @override
+  String get shopAllProducts => 'สินค้าทั้งหมด';
+
+  @override
+  String shopItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count รายการ');
+    return '$_temp0';
+  }
+
+  @override
+  String get shopSearchHint => 'ค้นหาในร้านนี้';
+
+  @override
+  String get shopAlertsDisable => 'ปิดการแจ้งเตือนจากร้าน';
+
+  @override
+  String get shopAlertsEnable => 'เปิดการแจ้งเตือนจากร้าน';
+
+  @override
+  String get shopStatRating => 'คะแนน';
+
+  @override
+  String get shopStatSold => 'ขายแล้ว';
+
+  @override
+  String get shopStatResponse => 'การตอบกลับ';
+
+  @override
+  String get shopStatOnTimeShip => 'ส่งตรงเวลา';
+
+  @override
+  String get shopStatAvgShip => 'ส่งเฉลี่ย';
+
+  @override
+  String get shopStatFollowers => 'ผู้ติดตาม';
+
+  @override
+  String pageOfTotal(int page, int total) {
+    return 'หน้า $page จาก $total';
+  }
 }

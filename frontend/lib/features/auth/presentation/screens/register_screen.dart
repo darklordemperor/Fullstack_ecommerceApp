@@ -460,7 +460,7 @@ class RegisterObscureToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      tooltip: obscured ? 'Show password' : 'Hide password',
+      tooltip: obscured ? context.l10n.passwordShow : context.l10n.passwordHide,
       icon: Icon(obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined),
       onPressed: onPressed,
     );

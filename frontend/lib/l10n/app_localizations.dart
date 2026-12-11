@@ -4826,6 +4826,348 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get returnSaveParcel;
+
+  /// No description provided for @passwordShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get passwordShow;
+
+  /// No description provided for @passwordHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get passwordHide;
+
+  /// No description provided for @mallBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Mall'**
+  String get mallBadge;
+
+  /// No description provided for @checkoutVariantUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected product option is no longer available.'**
+  String get checkoutVariantUnavailable;
+
+  /// No description provided for @shopCouponCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. SHOP10'**
+  String get shopCouponCodeHint;
+
+  /// No description provided for @platformCouponCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. SAVE10'**
+  String get platformCouponCodeHint;
+
+  /// No description provided for @checkoutVoucherSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'{code} • Save ฿{amount}'**
+  String checkoutVoucherSaving(String code, String amount);
+
+  /// No description provided for @checkoutRemoveVouchers.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove vouchers'**
+  String get checkoutRemoveVouchers;
+
+  /// No description provided for @refundOrderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {id}'**
+  String refundOrderTitle(String id);
+
+  /// No description provided for @supportSubjectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get supportSubjectLabel;
+
+  /// No description provided for @supportCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get supportCategoryLabel;
+
+  /// No description provided for @supportReplyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply: {subject}'**
+  String supportReplyTitle(String subject);
+
+  /// No description provided for @refundReviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds are reviewed before provider processing.'**
+  String get refundReviewNote;
+
+  /// No description provided for @shareProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Share product'**
+  String get shareProduct;
+
+  /// No description provided for @sellerSummaryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the shop directly or retry this summary.'**
+  String get sellerSummaryError;
+
+  /// No description provided for @sellerProfileLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading seller profile...'**
+  String get sellerProfileLoading;
+
+  /// No description provided for @shopInitialFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'S'**
+  String get shopInitialFallback;
+
+  /// No description provided for @shopBannerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop} banner'**
+  String shopBannerLabel(String shop);
+
+  /// No description provided for @shopFollowersProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'{followers} followers  •  {products} products'**
+  String shopFollowersProducts(String followers, String products);
+
+  /// No description provided for @followerRewardCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Follower reward: {code}'**
+  String followerRewardCode(String code);
+
+  /// No description provided for @followShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get followShop;
+
+  /// No description provided for @followingShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get followingShop;
+
+  /// No description provided for @languageEnglishNative.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglishNative;
+
+  /// No description provided for @languageThaiNative.
+  ///
+  /// In en, this message translates to:
+  /// **'ไทย'**
+  String get languageThaiNative;
+
+  /// No description provided for @sellerVoucherAudience.
+  ///
+  /// In en, this message translates to:
+  /// **'Voucher audience'**
+  String get sellerVoucherAudience;
+
+  /// No description provided for @sellerFirstFollowerReward.
+  ///
+  /// In en, this message translates to:
+  /// **'First-time follower reward'**
+  String get sellerFirstFollowerReward;
+
+  /// No description provided for @variantsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Use separate SKU, size/color, price, and stock.'**
+  String get variantsHelp;
+
+  /// No description provided for @variantNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Variant {number}'**
+  String variantNumber(int number);
+
+  /// No description provided for @removeVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove variant'**
+  String get removeVariant;
+
+  /// No description provided for @skuLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SKU'**
+  String get skuLabel;
+
+  /// No description provided for @optionNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Option name'**
+  String get optionNameLabel;
+
+  /// No description provided for @sizeOptionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Size (optional)'**
+  String get sizeOptionalLabel;
+
+  /// No description provided for @colorOptionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Color (optional)'**
+  String get colorOptionalLabel;
+
+  /// No description provided for @shopProfileIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the public information customers use to trust your shop accurate and easy to understand.'**
+  String get shopProfileIntro;
+
+  /// No description provided for @shopDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop description'**
+  String get shopDescriptionLabel;
+
+  /// No description provided for @shopLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop location'**
+  String get shopLocationLabel;
+
+  /// No description provided for @logoUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo HTTPS URL'**
+  String get logoUrlLabel;
+
+  /// No description provided for @bannerUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner HTTPS URL'**
+  String get bannerUrlLabel;
+
+  /// No description provided for @shippingPolicyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping policy'**
+  String get shippingPolicyLabel;
+
+  /// No description provided for @returnPolicyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Return policy'**
+  String get returnPolicyLabel;
+
+  /// No description provided for @shareSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Share seller'**
+  String get shareSeller;
+
+  /// No description provided for @shopBestsellers.
+  ///
+  /// In en, this message translates to:
+  /// **'Bestsellers'**
+  String get shopBestsellers;
+
+  /// No description provided for @shopNewArrivals.
+  ///
+  /// In en, this message translates to:
+  /// **'New arrivals'**
+  String get shopNewArrivals;
+
+  /// No description provided for @shopNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching products'**
+  String get shopNoMatchTitle;
+
+  /// No description provided for @shopNoMatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another search, category, or sort.'**
+  String get shopNoMatchMessage;
+
+  /// No description provided for @shopAllProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'All products'**
+  String get shopAllProducts;
+
+  /// No description provided for @shopItemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String shopItemCount(int count);
+
+  /// No description provided for @shopSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search this shop'**
+  String get shopSearchHint;
+
+  /// No description provided for @shopAlertsDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable shop alerts'**
+  String get shopAlertsDisable;
+
+  /// No description provided for @shopAlertsEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable shop alerts'**
+  String get shopAlertsEnable;
+
+  /// No description provided for @shopStatRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get shopStatRating;
+
+  /// No description provided for @shopStatSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get shopStatSold;
+
+  /// No description provided for @shopStatResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Response'**
+  String get shopStatResponse;
+
+  /// No description provided for @shopStatOnTimeShip.
+  ///
+  /// In en, this message translates to:
+  /// **'On-time ship'**
+  String get shopStatOnTimeShip;
+
+  /// No description provided for @shopStatAvgShip.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg ship'**
+  String get shopStatAvgShip;
+
+  /// No description provided for @shopStatFollowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Followers'**
+  String get shopStatFollowers;
+
+  /// No description provided for @pageOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {total}'**
+  String pageOfTotal(int page, int total);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

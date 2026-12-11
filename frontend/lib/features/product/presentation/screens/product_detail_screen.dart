@@ -127,7 +127,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         title: Text(context.l10n.productDetail),
         actions: [
           IconButton(
-            tooltip: 'Share product',
+            tooltip: context.l10n.shareProduct,
             onPressed: item == null || shareState.isLoading
                 ? null
                 : () => ref
@@ -809,7 +809,7 @@ class ProductSellerCard extends ConsumerWidget {
           children: [
             Text(context.l10n.sellerInfoUnavailable, style: const TextStyle(fontWeight: .w900)),
             const SizedBox(height: 8),
-            const Text('Open the shop directly or retry this summary.'),
+            Text(context.l10n.sellerSummaryError),
             const SizedBox(height: 12),
             Wrap(
               spacing: 10,
@@ -833,13 +833,13 @@ class ProductSellerCard extends ConsumerWidget {
     }
 
     if (data == null) {
-      return const AppInfoPanel(
-        padding: EdgeInsets.all(18),
+      return AppInfoPanel(
+        padding: const EdgeInsets.all(18),
         child: Row(
           children: [
-            SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2)),
-            SizedBox(width: 14),
-            Expanded(child: Text('Loading seller profile...')),
+            const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2)),
+            const SizedBox(width: 14),
+            Expanded(child: Text(context.l10n.sellerProfileLoading)),
           ],
         ),
       );
@@ -868,7 +868,7 @@ class ProductSellerCard extends ConsumerWidget {
                     ? Center(
                         child: Text(
                           profile.shopName.isEmpty
-                              ? 'S'
+                              ? context.l10n.shopInitialFallback
                               : profile.shopName.characters.first.toUpperCase(),
                           style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(color: colors.onPrimaryContainer, fontWeight: .w900),
@@ -876,7 +876,7 @@ class ProductSellerCard extends ConsumerWidget {
                       )
                     : AppProductImage(
                         image: profile.logoUrl!,
-                        semanticLabel: '${profile.shopName} logo',
+                        semanticLabel: context.l10n.shopLogoLabel(profile.shopName),
                       ),
               ),
               const SizedBox(width: 14),
@@ -913,8 +913,10 @@ class ProductSellerCard extends ConsumerWidget {
                     ],
                     const SizedBox(height: 6),
                     Text(
-                      '${NumberFormat.compact().format(profile.followerCount)} followers  •  '
-                      '${NumberFormat.compact().format(profile.productCount)} products',
+                      context.l10n.shopFollowersProducts(
+                        NumberFormat.compact().format(profile.followerCount),
+                        NumberFormat.compact().format(profile.productCount),
+                      ),
                       style: Theme.of(context).textTheme.bodySmall
                           ?.copyWith(color: colors.onSurfaceVariant, fontWeight: .w700),
                     ),
@@ -930,7 +932,7 @@ class ProductSellerCard extends ConsumerWidget {
           if (data.followStatus?.rewardCouponCode.isNotEmpty == true) ...[
             const SizedBox(height: 10),
             Text(
-              'Follower reward: ${data.followStatus!.rewardCouponCode}',
+              context.l10n.followerRewardCode(data.followStatus!.rewardCouponCode),
               style: TextStyle(color: colors.primary, fontWeight: .w900),
             ),
           ],
@@ -954,7 +956,7 @@ class ProductSellerCard extends ConsumerWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : Icon(following ? Icons.check_rounded : Icons.add_rounded),
-                  label: Text(following ? 'Following' : 'Follow'),
+                  label: Text(following ? context.l10n.followingShop : context.l10n.followShop),
                 ),
               ),
             ],

@@ -82,8 +82,7 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                   ),
                   AppSpace.gapSm,
                   Text(
-                    'Keep the public information customers use to trust your '
-                    'shop accurate and easy to understand.',
+                    context.l10n.shopProfileIntro,
                     style: Theme.of(context).textTheme.bodyMedium
                         ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
@@ -93,9 +92,9 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                     minLines: 4,
                     maxLines: 7,
                     maxLength: 1000,
-                    decoration: const InputDecoration(
-                      labelText: 'Shop description',
-                      prefixIcon: Icon(Icons.storefront_outlined),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.shopDescriptionLabel,
+                      prefixIcon: const Icon(Icons.storefront_outlined),
                       alignLabelWithHint: true,
                     ),
                   ),
@@ -103,9 +102,9 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                   TextFormField(
                     controller: _location,
                     maxLength: 120,
-                    decoration: const InputDecoration(
-                      labelText: 'Shop location',
-                      prefixIcon: Icon(Icons.location_on_outlined),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.shopLocationLabel,
+                      prefixIcon: const Icon(Icons.location_on_outlined),
                     ),
                   ),
                   AppSpace.gapMd,
@@ -113,9 +112,9 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                     controller: _logoUrl,
                     keyboardType: .url,
                     maxLength: 2048,
-                    decoration: const InputDecoration(
-                      labelText: 'Logo HTTPS URL',
-                      prefixIcon: Icon(Icons.account_circle_outlined),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.logoUrlLabel,
+                      prefixIcon: const Icon(Icons.account_circle_outlined),
                     ),
                     validator: _validateOptionalHttpsUrl,
                   ),
@@ -124,9 +123,9 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                     controller: _bannerUrl,
                     keyboardType: .url,
                     maxLength: 2048,
-                    decoration: const InputDecoration(
-                      labelText: 'Banner HTTPS URL',
-                      prefixIcon: Icon(Icons.image_outlined),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.bannerUrlLabel,
+                      prefixIcon: const Icon(Icons.image_outlined),
                     ),
                     validator: _validateOptionalHttpsUrl,
                   ),
@@ -136,9 +135,9 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                     minLines: 4,
                     maxLines: 8,
                     maxLength: 2000,
-                    decoration: const InputDecoration(
-                      labelText: 'Shipping policy',
-                      prefixIcon: Icon(Icons.local_shipping_outlined),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.shippingPolicyLabel,
+                      prefixIcon: const Icon(Icons.local_shipping_outlined),
                       alignLabelWithHint: true,
                     ),
                   ),
@@ -148,9 +147,9 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                     minLines: 4,
                     maxLines: 8,
                     maxLength: 2000,
-                    decoration: const InputDecoration(
-                      labelText: 'Return policy',
-                      prefixIcon: Icon(Icons.assignment_return_outlined),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.returnPolicyLabel,
+                      prefixIcon: const Icon(Icons.assignment_return_outlined),
                       alignLabelWithHint: true,
                     ),
                   ),
