@@ -11,6 +11,9 @@ const (
 	PushPlatformIOS     = "ios"
 	PushPlatformWeb     = "web"
 	PushTokenMaxLength  = 4096
+	// MaxPushTokensPerUser is how many devices per account receive pushes and
+	// are kept; older registrations are dropped.
+	MaxPushTokensPerUser = 20
 )
 
 // What a registered push identifier is: an FCM registration token (apps

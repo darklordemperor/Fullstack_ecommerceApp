@@ -151,7 +151,8 @@ product and seller detail links.
   action limit (own `chat` bucket). An open chat follows
   `GET /conversations/{id}/events` (Server-Sent Events, participants only):
   a contentless `changed` event after each message, block or removal makes
-  the app re-read the newest page. Keep-alive comments every 20 s; the
+  the app re-read the newest page. One account holds at most 5 open streams
+  per instance (429 `rate_limited`). Keep-alive comments every 20 s; the
   server ends streams after 5 minutes and, through a worker, at the start of
   shutdown (they would block draining); the app reconnects with 1-30 s
   backoff and catches up. `CHAT_EVENTS_REDIS_URL` (default
@@ -271,9 +272,12 @@ product and seller detail links.
   email (or signed-in user) across IPs; the 429 must look the same whether or
   not the account exists. With `RATE_LIMIT_REDIS_URL` both limiters share
   buckets in Redis across instances (hashed keys, per-instance fallback).
-  Follow toggles and coupon quotes are limited per signed-in user
-  (`USER_ACTION_RATE_LIMIT_*`, one bucket per group), and the public share
-  pages have a per-IP bucket separate from the API's.
+  Follow toggles, coupon quotes, chat writes, reports and customer return
+  steps are limited per signed-in user (`USER_ACTION_RATE_LIMIT_*`, one
+  bucket per group); an account keeps at most 20 push registrations (the
+  newest, which are the ones pushed to). See
+  [the 2026-12-11 security review](docs/security-review-2026-12-11.md).
+  The public share pages have a per-IP bucket separate from the API's.
 - Keep `backend/.env`, signing files, credentials, binaries and coverage artifacts
   out of staging. Preserve local files when removing tracked secret/config files.
 

@@ -4,6 +4,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"ecommerce/backend/internal/adapter/http/httpx"
@@ -22,10 +23,41 @@ type ChatHandler struct {
 	// and access is checked again.
 	keepAlive time.Duration
 	maxStream time.Duration
+	// streams counts each user's open event streams on this instance, so one
+	// account cannot hold an unbounded number of long-lived connections.
+	streamsMu     sync.Mutex
+	streams       map[model.ID]int
+	streamsPerUse int
 }
 
+// MaxChatStreamsPerUser is how many event streams one account may hold open
+// on one API instance (an open chat per device needs one).
+const MaxChatStreamsPerUser = 5
+
 func NewChatHandler(chats *usecase.ChatUsecase) *ChatHandler {
-	return &ChatHandler{chats: chats, keepAlive: 20 * time.Second, maxStream: 5 * time.Minute}
+	return &ChatHandler{
+		chats: chats, keepAlive: 20 * time.Second, maxStream: 5 * time.Minute,
+		streams: map[model.ID]int{}, streamsPerUse: MaxChatStreamsPerUser,
+	}
+}
+
+// openStream takes one of the user's stream slots; release gives it back.
+func (h *ChatHandler) openStream(userID model.ID) (release func(), ok bool) {
+	h.streamsMu.Lock()
+	defer h.streamsMu.Unlock()
+	if h.streams[userID] >= h.streamsPerUse {
+		return nil, false
+	}
+	h.streams[userID]++
+	return func() {
+		h.streamsMu.Lock()
+		defer h.streamsMu.Unlock()
+		if h.streams[userID] <= 1 {
+			delete(h.streams, userID)
+			return
+		}
+		h.streams[userID]--
+	}, true
 }
 
 // WithStreamTiming changes the event stream's keep-alive and length (tests).
@@ -44,7 +76,14 @@ func (h *ChatHandler) Events(c *gin.Context) {
 		return
 	}
 	ctx := c.Request.Context()
-	events, stop, err := h.chats.Watch(ctx, c.MustGet("user_id").(model.ID), conversationID)
+	userID := c.MustGet("user_id").(model.ID)
+	release, ok := h.openStream(userID)
+	if !ok {
+		httpx.Error(c, http.StatusTooManyRequests, httpx.CodeRateLimited, "too many open chat streams; close one and retry")
+		return
+	}
+	defer release()
+	events, stop, err := h.chats.Watch(ctx, userID, conversationID)
 	if err != nil {
 		respondError(c, err)
 		return

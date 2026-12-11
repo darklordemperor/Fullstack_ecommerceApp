@@ -39,6 +39,35 @@ func (r *PushTokenRepository) Save(ctx context.Context, token *model.PushToken) 
 		},
 		options.UpdateOne().SetUpsert(true),
 	)
+	if err != nil {
+		return err
+	}
+	return r.pruneOlder(ctx, token.UserID)
+}
+
+// pruneOlder keeps a user's newest MaxPushTokensPerUser devices, the ones
+// pushes are sent to, so registrations cannot pile up without limit.
+func (r *PushTokenRepository) pruneOlder(ctx context.Context, userID model.ID) error {
+	cursor, err := r.tokens.Find(ctx, bson.M{"user_id": userID},
+		options.Find().SetSort(bson.D{{Key: "updated_at", Value: -1}}).
+			SetSkip(model.MaxPushTokensPerUser).SetProjection(bson.M{"_id": 1}))
+	if err != nil {
+		return err
+	}
+	var stale []struct {
+		ID model.ID `bson:"_id"`
+	}
+	if err := cursor.All(ctx, &stale); err != nil {
+		return err
+	}
+	if len(stale) == 0 {
+		return nil
+	}
+	ids := make([]model.ID, 0, len(stale))
+	for _, row := range stale {
+		ids = append(ids, row.ID)
+	}
+	_, err = r.tokens.DeleteMany(ctx, bson.M{"_id": bson.M{"$in": ids}})
 	return err
 }
 
@@ -54,7 +83,7 @@ func (r *PushTokenRepository) DeleteToken(ctx context.Context, token string) err
 
 func (r *PushTokenRepository) ListByUser(ctx context.Context, userID model.ID) ([]model.PushToken, error) {
 	cursor, err := r.tokens.Find(ctx, bson.M{"user_id": userID},
-		options.Find().SetSort(bson.D{{Key: "updated_at", Value: -1}}).SetLimit(20))
+		options.Find().SetSort(bson.D{{Key: "updated_at", Value: -1}}).SetLimit(model.MaxPushTokensPerUser))
 	if err != nil {
 		return nil, err
 	}

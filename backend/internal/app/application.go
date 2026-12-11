@@ -581,7 +581,7 @@ func registerRoutes(
 		h.payment.ConfirmMock,
 	)
 
-	api.POST("/reports", authenticated, h.contentReport.Create)
+	api.POST("/reports", authenticated, userActionLimit(cfg, sharedLimits, "report"), h.contentReport.Create)
 
 	users := api.Group("/users", authenticated)
 	users.GET("/me", h.user.Me)
@@ -698,11 +698,12 @@ func registerRoutes(
 	orders.POST("/:id/refund-requests", h.refund.Create)
 	orders.POST("/:id/payment", h.payment.RetryOrderPayment)
 	orders.POST("/:id/cancel", h.payment.CancelOrder)
-	orders.POST("/:id/returns", h.returns.Request)
+	returnLimit := userActionLimit(cfg, sharedLimits, "returns")
+	orders.POST("/:id/returns", returnLimit, h.returns.Request)
 	returns := api.Group("/returns", authenticated)
 	returns.GET("", h.returns.CustomerList)
-	returns.POST("/:id/cancel", h.returns.Cancel)
-	returns.POST("/:id/shipped", h.returns.ShipBack)
+	returns.POST("/:id/cancel", returnLimit, h.returns.Cancel)
+	returns.POST("/:id/shipped", returnLimit, h.returns.ShipBack)
 
 	refunds := api.Group("/refund-requests", authenticated)
 	refunds.GET("", h.refund.CustomerRequests)
