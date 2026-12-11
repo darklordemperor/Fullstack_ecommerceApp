@@ -127,6 +127,36 @@ func TestReturnsAndExchanges(t *testing.T) {
 		t.Fatalf("open shop returns after both finished = %+v", listed)
 	}
 
+	// Admins see every shop's returns: none open now, both closed, and the
+	// refund return keeps the refund request it opened.
+	admin := login(t, server, testAdminEmail, testPassword)
+	adminList := func(query string) ([]model.ReturnRequest, model.PageMeta) {
+		t.Helper()
+		response := server.request(t, http.MethodGet, "/api/v1/admin/returns"+query, admin.Token, "", nil)
+		requireSuccess(t, response, http.StatusOK)
+		var body struct {
+			Data []model.ReturnRequest `json:"data"`
+			Meta model.PageMeta        `json:"meta"`
+		}
+		decodeJSON(t, response.body, &body)
+		return body.Data, body.Meta
+	}
+	if items, meta := adminList(""); len(items) != 0 || meta.Total != 0 {
+		t.Fatalf("admin open returns = %+v (%+v)", items, meta)
+	}
+	closed, closedMeta := adminList("?status=closed&limit=1")
+	if len(closed) != 1 || closedMeta.Total != 2 || closed[0].ID != exchange.ID {
+		t.Fatalf("admin closed returns, newest first = %+v (%+v)", closed, closedMeta)
+	}
+	all, _ := adminList("?status=all")
+	if len(all) != 2 || all[1].ID != refundReturn.ID || all[1].RefundRequestID == nil || all[1].CustomerName == "" {
+		t.Fatalf("admin all returns = %+v", all)
+	}
+	requireError(t, server.request(t, http.MethodGet, "/api/v1/admin/returns?status=requested", admin.Token, "", nil),
+		http.StatusBadRequest, "bad_request")
+	requireError(t, server.request(t, http.MethodGet, "/api/v1/admin/returns", seller.Token, "", nil),
+		http.StatusForbidden, "forbidden")
+
 	// Both sides were told at each step.
 	notices, err := server.database.Collection("notifications").CountDocuments(t.Context(),
 		bson.M{"user_id": customer.User.ID, "type": model.NotificationTypeReturn})

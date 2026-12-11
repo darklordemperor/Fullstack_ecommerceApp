@@ -354,6 +354,9 @@ type ReturnRepository interface {
 	PageByCustomer(ctx context.Context, customerID model.ID, page model.PageRequest) ([]model.ReturnRequest, model.PageMeta, error)
 	PageBySeller(ctx context.Context, sellerID model.ID, open bool, page model.PageRequest) ([]model.ReturnRequest, model.PageMeta, error)
 	FindByCustomer(ctx context.Context, customerID model.ID) ([]model.ReturnRequest, error)
+	// PageForAdmin lists every shop's returns for one admin filter
+	// (model.ReturnFilter*): open ones oldest update first, the rest newest first.
+	PageForAdmin(ctx context.Context, filter string, page model.PageRequest) ([]model.ReturnRequest, model.PageMeta, error)
 }
 
 // ChatEvents tells open chats that a conversation changed (a new message, a

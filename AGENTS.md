@@ -61,7 +61,7 @@ Angular uses `features/{auth,admin,seller}/{domain,data-access,application,prese
 Keep client capabilities explicit in documentation: Flutter admin has users,
 products, orders and the moderation tabs (support, refunds, questions, reports,
 flash sales); Angular also owns monitoring, coupons, audit log, reservation
-issues, the Sales dashboard, admin creation and admin access changes
+issues, the returns overview, the Sales dashboard, admin creation and admin access changes
 (`admin_manager` only, password plus reason, never your own; its Operations tab has the
 report queue too). Admin support/refund lists answer `data: {items, meta}`
 (read with `apiNestedPagedList`), unlike the other paged lists. Angular's
@@ -195,7 +195,10 @@ product and seller detail links.
   (409 `return_state_changed`) and sends `return_update` (`data.event`,
   pushed under orders). Open returns block account deletion; returns are in
   the export (format 10) and erased with the account. Restocking is manual.
-  Migration v28.
+  Admins read every shop's returns at `GET /admin/returns` (open, the
+  default, oldest update first so stuck returns lead; closed; all; else
+  400), shown read-only in Angular's Operations tab with the refund request
+  a refund return opened. Migrations v28 and v29 (admin indexes).
 - Reports (`POST /reports`): any signed-in user reports a review or a
   question (which covers its seller answer), and a chat participant reports
   the other side's message (`chat_message`; anyone else 404), once (409 `already_reported`,

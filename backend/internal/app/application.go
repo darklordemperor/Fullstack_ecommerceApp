@@ -791,6 +791,7 @@ func registerRoutes(
 	admin.GET("/operations/summary", h.admin.OperationsSummary)
 	admin.GET("/sales", h.adminSales.Report)
 	admin.GET("/reports", h.admin.Reports)
+	admin.GET("/returns", h.returns.AdminList)
 	admin.POST("/reports/:type/:id/dismiss", h.admin.DismissReports)
 	admin.DELETE("/reviews/:id", h.admin.DeleteReview)
 	admin.DELETE("/reviews/:id/photos", h.admin.DeleteReviewPhoto)

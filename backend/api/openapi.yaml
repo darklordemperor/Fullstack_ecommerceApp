@@ -3356,6 +3356,35 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
 
+  /admin/returns:
+    get:
+      operationId: adminListReturns
+      tags: [admin, returns]
+      summary: Every shop's returns and exchanges
+      description: >-
+        open (the default) lists returns still waiting on the customer or
+        the shop, the ones waiting longest (oldest update) first, so stuck
+        returns lead; closed and all list newest first. A refund return
+        carries the refund_request_id it opened, which the admin then
+        approves or rejects in the refund queue. Read-only.
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [open, closed, all], default: open } }
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
+      responses:
+        "200":
+          description: Returns
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/ReturnRequest" } }
+                      meta: { $ref: "#/components/schemas/PageMeta" }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
   /admin/reports/{type}/{id}/dismiss:
     post:
       operationId: adminDismissReports

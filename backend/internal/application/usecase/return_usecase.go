@@ -116,6 +116,28 @@ func (u *ReturnUsecase) CustomerReturns(
 }
 
 // SellerReturns lists the shop's returns: open ones oldest first, or all.
+// AdminReturns lists every shop's returns; filter is open (the default),
+// closed or all.
+func (u *ReturnUsecase) AdminReturns(
+	ctx context.Context,
+	filter string,
+	page model.PageRequest,
+) (*model.ReturnRequestPage, error) {
+	if filter == "" {
+		filter = model.ReturnFilterOpen
+	}
+	switch filter {
+	case model.ReturnFilterOpen, model.ReturnFilterClosed, model.ReturnFilterAll:
+	default:
+		return nil, domain.ErrInvalidAdminQuery
+	}
+	items, meta, err := u.returns.PageForAdmin(ctx, filter, page)
+	if err != nil {
+		return nil, err
+	}
+	return &model.ReturnRequestPage{Items: items, Meta: meta}, nil
+}
+
 func (u *ReturnUsecase) SellerReturns(
 	ctx context.Context,
 	sellerID model.ID,

@@ -43,6 +43,11 @@ const (
 	ReturnStatusReceived           = "received"
 	ReturnStatusRefundRequested    = "refund_requested"
 	ReturnStatusReplacementShipped = "replacement_shipped"
+
+	// Admin list filters (GET /admin/returns?status=).
+	ReturnFilterOpen   = "open"
+	ReturnFilterClosed = "closed"
+	ReturnFilterAll    = "all"
 )
 
 // ReturnOpen reports whether a return still needs someone to act.

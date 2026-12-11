@@ -61,6 +61,16 @@ func (h *ReturnHandler) SellerList(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": page.Items, "meta": page.Meta, "message": "returns loaded"})
 }
 
+// AdminList is GET /admin/returns: every shop's returns, open by default.
+func (h *ReturnHandler) AdminList(c *gin.Context) {
+	page, err := h.returns.AdminReturns(c.Request.Context(), c.Query("status"), listPage(c))
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": page.Items, "meta": page.Meta, "message": "returns loaded"})
+}
+
 func (h *ReturnHandler) Cancel(c *gin.Context) {
 	h.act(c, "return cancelled", func(id model.ID) (*model.ReturnRequest, error) {
 		return h.returns.Cancel(c.Request.Context(), userID(c), id)

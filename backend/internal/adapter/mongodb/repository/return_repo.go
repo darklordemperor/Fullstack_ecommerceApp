@@ -96,6 +96,24 @@ func (r *ReturnRepository) PageBySeller(
 		bson.D{{Key: "created_at", Value: order}, {Key: "_id", Value: order}}, page)
 }
 
+func (r *ReturnRepository) PageForAdmin(
+	ctx context.Context,
+	filter string,
+	page model.PageRequest,
+) ([]model.ReturnRequest, model.PageMeta, error) {
+	query := bson.M{}
+	sort := bson.D{{Key: "created_at", Value: -1}, {Key: "_id", Value: -1}}
+	switch filter {
+	case model.ReturnFilterOpen:
+		// Waiting longest first: these are the returns that may be stuck.
+		query["status"] = bson.M{"$in": openReturnStatuses}
+		sort = bson.D{{Key: "updated_at", Value: 1}, {Key: "_id", Value: 1}}
+	case model.ReturnFilterClosed:
+		query["status"] = bson.M{"$nin": openReturnStatuses}
+	}
+	return findPage[model.ReturnRequest](ctx, r.returns, query, sort, page)
+}
+
 func (r *ReturnRepository) FindByCustomer(ctx context.Context, customerID model.ID) ([]model.ReturnRequest, error) {
 	cursor, err := r.returns.Find(ctx, bson.M{"customer_id": customerID},
 		options.Find().SetSort(bson.D{{Key: "created_at", Value: -1}}))
