@@ -215,8 +215,13 @@ product and seller detail links.
   the replacement. Migration v30 extends the ledger validator.
   Admins read every shop's returns at `GET /admin/returns` (open, the
   default, oldest update first so stuck returns lead; closed; all; else
-  400), shown read-only in Angular's Operations tab with the refund request
-  a refund return opened. Migrations v28 and v29 (admin indexes).
+  400), shown read-only in Angular's Operations tab (and Flutter admin's
+  Returns tab) with the refund request a refund return opened. Migrations v28
+  and v29 (admin indexes). Seller analytics add `units_returned` and up to 10
+  `return_products`: per product, of the units bought in the window (orders
+  paid then, refunded ones included), how many came back in returns that were
+  not declined or cancelled, the rate in basis points (half up) and units per
+  reason; returns count by their order's date, not the request's.
 - Reports (`POST /reports`): any signed-in user reports a review or a
   question (which covers its seller answer), and a chat participant reports
   the other side's message (`chat_message`; anyone else 404), once (409 `already_reported`,

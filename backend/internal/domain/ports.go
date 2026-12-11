@@ -211,6 +211,9 @@ type OrderRepository interface {
 	CountDeliveredByCustomer(ctx context.Context, customerID model.ID, since time.Time) (int64, error)
 	SellerAnalytics(ctx context.Context, sellerID model.ID, from, to time.Time) (*model.SellerAnalytics, error)
 	SellerPublicMetrics(ctx context.Context, sellerID model.ID) (*model.SellerPublicMetrics, error)
+	// SellerUnitsBought sums the units of each product in the shop's orders
+	// paid in [from, to), refunded ones included (a return does not unsell).
+	SellerUnitsBought(ctx context.Context, sellerID model.ID, productIDs []model.ID, from, to time.Time) (map[model.ID]int64, error)
 }
 
 type CheckoutRequestRepository interface {
@@ -363,6 +366,10 @@ type ReturnRepository interface {
 	// MarkRestocked sets restocked_at on a received refund return that has
 	// not been restocked; false means it was already (or is not eligible).
 	MarkRestocked(ctx context.Context, id model.ID, at time.Time) (bool, error)
+	// ReturnedUnitsBySeller counts returned units per product and reason for
+	// returns (not declined or cancelled) of the shop's orders created in
+	// [from, to).
+	ReturnedUnitsBySeller(ctx context.Context, sellerID model.ID, from, to time.Time) ([]model.ProductReturnUnits, error)
 }
 
 // ChatEvents tells open chats that a conversation changed (a new message, a

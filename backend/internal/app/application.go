@@ -240,7 +240,8 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	}
 	sellerHandler := handler.NewSellerHandler(
 		usecase.NewSellerUsecase(pricedProducts, orderRepo).
-			WithInventoryMovements(inventoryMovementRepo),
+			WithInventoryMovements(inventoryMovementRepo).
+			WithReturns(returnRepo),
 	)
 	sellerProfileUsecase := usecase.NewSellerProfileUsecase(
 		sellerProfileRepo,

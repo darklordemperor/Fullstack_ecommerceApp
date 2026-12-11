@@ -14,6 +14,7 @@ import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/sell
 import 'package:ecommerce_frontend/features/payout/presentation/widgets/seller_payouts_tab.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_question_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
+import 'package:ecommerce_frontend/features/returns/presentation/widgets/return_widgets.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_product_mutation_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
@@ -650,6 +651,7 @@ class SellerAnalyticsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
+    final percent = NumberFormat.decimalPercentPattern(locale: moneyLocale(ref), decimalDigits: 1);
     final analytics = ref.watch(sellerAnalyticsProvider);
     return analytics.when(
       loading: () => const AppSkeletonList(rows: 4),
@@ -691,6 +693,11 @@ class SellerAnalyticsTab extends ConsumerWidget {
                   value: '${value.lowStockProducts}',
                   icon: Icons.warning_amber_rounded,
                 ),
+                SellerAnalyticsMetric(
+                  label: l10n.unitsReturned,
+                  value: '${value.unitsReturned}',
+                  icon: Icons.assignment_return_outlined,
+                ),
               ],
             ),
             const SizedBox(height: 20),
@@ -719,6 +726,41 @@ class SellerAnalyticsTab extends ConsumerWidget {
                   ],
                 ),
               ),
+            const SizedBox(height: 20),
+            Text(
+              l10n.returnsByProduct,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
+            ),
+            const SizedBox(height: 8),
+            Card(
+              child: Column(
+                children: [
+                  for (final product in value.returnProducts)
+                    ListTile(
+                      key: AppWidgetKeys.sellerReturnProduct(product.productId),
+                      title: Text(product.name, maxLines: 2, overflow: .ellipsis),
+                      subtitle: Text(
+                        [
+                          if (product.unitsSold > 0)
+                            l10n.returnedOfSold(
+                              product.unitsReturned,
+                              product.unitsSold,
+                              percent.format(product.returnRateBps / 10000),
+                            )
+                          else
+                            l10n.returnedUnits(product.unitsReturned),
+                          for (final reason in product.reasons)
+                            l10n.returnReasonUnits(
+                              returnReasonLabel(l10n, .fromApi(reason.reason)),
+                              reason.units,
+                            ),
+                        ].join('\n'),
+                      ),
+                    ),
+                  if (value.returnProducts.isEmpty) ListTile(title: Text(l10n.noReturnsInPeriod)),
+                ],
+              ),
+            ),
             const SizedBox(height: 20),
             Text(
               l10n.dailyPerformance,

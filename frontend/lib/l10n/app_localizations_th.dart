@@ -2863,4 +2863,28 @@ class AppLocalizationsTh extends AppLocalizations {
   String adminReturnParties(String customer, String shop) {
     return '$customer → $shop';
   }
+
+  @override
+  String get unitsReturned => 'ชิ้นที่ถูกคืน';
+
+  @override
+  String get returnsByProduct => 'การคืนสินค้าแยกตามสินค้า';
+
+  @override
+  String returnedOfSold(int returned, int sold, String rate) {
+    return 'คืน $returned จาก $sold ชิ้น · $rate';
+  }
+
+  @override
+  String returnedUnits(int count) {
+    return 'คืน $count ชิ้น';
+  }
+
+  @override
+  String returnReasonUnits(String reason, int units) {
+    return '$reason: $units';
+  }
+
+  @override
+  String get noReturnsInPeriod => 'ไม่มีการคืนสินค้าจากคำสั่งซื้อในช่วงนี้';
 }

@@ -140,3 +140,52 @@ func (r *ReturnRepository) FindByCustomer(ctx context.Context, customerID model.
 	}
 	return requests, nil
 }
+
+func (r *ReturnRepository) ReturnedUnitsBySeller(
+	ctx context.Context,
+	sellerID model.ID,
+	from, to time.Time,
+) ([]model.ProductReturnUnits, error) {
+	cursor, err := r.returns.Aggregate(ctx, mongo.Pipeline{
+		// A return is never older than its order, so this narrows the scan.
+		bson.D{{Key: "$match", Value: bson.M{
+			"seller_id":  sellerID,
+			"status":     bson.M{"$nin": bson.A{model.ReturnStatusRejected, model.ReturnStatusCancelled}},
+			"created_at": bson.M{"$gte": from},
+		}}},
+		bson.D{{Key: "$lookup", Value: bson.M{
+			"from": "orders", "localField": "order_id", "foreignField": "_id", "as": "order",
+			"pipeline": bson.A{bson.M{"$project": bson.M{"created_at": 1}}},
+		}}},
+		bson.D{{Key: "$unwind", Value: "$order"}},
+		bson.D{{Key: "$match", Value: bson.M{"order.created_at": bson.M{"$gte": from, "$lt": to}}}},
+		bson.D{{Key: "$unwind", Value: "$items"}},
+		bson.D{{Key: "$group", Value: bson.M{
+			"_id":   bson.M{"product_id": "$items.product_id", "reason": "$reason"},
+			"name":  bson.M{"$first": "$items.name"},
+			"units": bson.M{"$sum": "$items.quantity"},
+		}}},
+		bson.D{{Key: "$sort", Value: bson.D{{Key: "_id.product_id", Value: 1}, {Key: "_id.reason", Value: 1}}}},
+	})
+	if err != nil {
+		return nil, err
+	}
+	var rows []struct {
+		Key struct {
+			ProductID model.ID `bson:"product_id"`
+			Reason    string   `bson:"reason"`
+		} `bson:"_id"`
+		Name  string `bson:"name"`
+		Units int64  `bson:"units"`
+	}
+	if err := cursor.All(ctx, &rows); err != nil {
+		return nil, err
+	}
+	units := make([]model.ProductReturnUnits, 0, len(rows))
+	for _, row := range rows {
+		units = append(units, model.ProductReturnUnits{
+			ProductID: row.Key.ProductID, Name: row.Name, Reason: row.Key.Reason, Units: row.Units,
+		})
+	}
+	return units, nil
+}

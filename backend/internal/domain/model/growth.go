@@ -350,6 +350,34 @@ type SellerProductMetric struct {
 	SalesSatang int64  `json:"sales_satang"`
 }
 
+// ProductReturnUnits is how many units of one product came back for one
+// reason, from returns of orders bought in an analytics window.
+type ProductReturnUnits struct {
+	ProductID ID
+	Name      string
+	Reason    string
+	Units     int64
+}
+
+// ReturnReasonUnits is one reason's share of a product's returned units.
+type ReturnReasonUnits struct {
+	Reason string `json:"reason"`
+	Units  int64  `json:"units"`
+}
+
+// SellerProductReturns is one product's returns: of the units bought in the
+// window, how many customers sent back (declined and cancelled returns do
+// not count), and why.
+type SellerProductReturns struct {
+	ProductID     ID     `json:"product_id"`
+	Name          string `json:"name"`
+	UnitsSold     int64  `json:"units_sold"`
+	UnitsReturned int64  `json:"units_returned"`
+	// ReturnRateBps is returned units per 10,000 sold, rounded half up.
+	ReturnRateBps int64               `json:"return_rate_bps"`
+	Reasons       []ReturnReasonUnits `json:"reasons"`
+}
+
 type SellerAnalytics struct {
 	From               time.Time             `json:"from"`
 	To                 time.Time             `json:"to"`
@@ -361,6 +389,10 @@ type SellerAnalytics struct {
 	AverageOrderSatang int64                 `json:"average_order_satang"`
 	Daily              []SellerDailyMetric   `json:"daily"`
 	TopProducts        []SellerProductMetric `json:"top_products"`
+	// UnitsReturned and ReturnProducts cover returns of orders bought in the
+	// window; ReturnProducts lists the most returned products first.
+	UnitsReturned  int64                  `json:"units_returned"`
+	ReturnProducts []SellerProductReturns `json:"return_products"`
 }
 
 const (

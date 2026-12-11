@@ -5192,6 +5192,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{customer} → {shop}'**
   String adminReturnParties(String customer, String shop);
+
+  /// No description provided for @unitsReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Units returned'**
+  String get unitsReturned;
+
+  /// No description provided for @returnsByProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns by product'**
+  String get returnsByProduct;
+
+  /// No description provided for @returnedOfSold.
+  ///
+  /// In en, this message translates to:
+  /// **'{returned} of {sold} returned · {rate}'**
+  String returnedOfSold(int returned, int sold, String rate);
+
+  /// No description provided for @returnedUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 returned} other{{count} returned}}'**
+  String returnedUnits(int count);
+
+  /// No description provided for @returnReasonUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason}: {units}'**
+  String returnReasonUnits(String reason, int units);
+
+  /// No description provided for @noReturnsInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No returns from orders in this period.'**
+  String get noReturnsInPeriod;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

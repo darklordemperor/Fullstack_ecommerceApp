@@ -5360,7 +5360,7 @@ components:
     SellerAnalytics:
       type: object
       required:
-        [from, to, total_products, low_stock_products, paid_orders, units_sold, revenue_satang, average_order_satang, daily, top_products]
+        [from, to, total_products, low_stock_products, paid_orders, units_sold, revenue_satang, average_order_satang, daily, top_products, units_returned, return_products]
       properties:
         from: { type: string, format: date-time }
         to: { type: string, format: date-time }
@@ -5387,6 +5387,34 @@ components:
               name: { type: string }
               units_sold: { type: integer, format: int64 }
               sales_satang: { type: integer, format: int64 }
+        units_returned:
+          type: integer
+          format: int64
+          description: Units sent back in returns (not declined or cancelled) of orders paid in the window.
+        return_products:
+          type: array
+          maxItems: 10
+          description: >-
+            Products with returns from orders paid in the window, most returned units first. The rate is
+            returned units per 10,000 units bought in the window (refunded orders included), rounded half up.
+          items:
+            type: object
+            required: [product_id, name, units_sold, units_returned, return_rate_bps, reasons]
+            properties:
+              product_id: { type: string }
+              name: { type: string }
+              units_sold: { type: integer, format: int64 }
+              units_returned: { type: integer, format: int64 }
+              return_rate_bps: { type: integer, format: int64 }
+              reasons:
+                type: array
+                description: Returned units per reason, most first.
+                items:
+                  type: object
+                  required: [reason, units]
+                  properties:
+                    reason: { type: string, enum: [damaged, wrong_item, not_as_described, changed_mind, other] }
+                    units: { type: integer, format: int64 }
 
     CreateSupportTicketRequest:
       type: object

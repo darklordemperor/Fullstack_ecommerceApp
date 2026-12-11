@@ -124,6 +124,8 @@ abstract final class AppWidgetKeys {
   static ValueKey<String> adminRefundCard(String id) => ValueKey<String>('admin-refund-$id');
   static ValueKey<String> adminQuestionCard(String id) => ValueKey<String>('admin-question-$id');
   static ValueKey<String> adminReturnCard(String id) => ValueKey<String>('admin-return-$id');
+  static ValueKey<String> sellerReturnProduct(String productId) =>
+      ValueKey<String>('seller-return-product-$productId');
   static ValueKey<String> adminFlashSaleCard(String id) => ValueKey<String>('admin-flash-sale-$id');
   static ValueKey<String> adminTicketReply(String id) => ValueKey<String>('admin-ticket-reply-$id');
   static ValueKey<String> adminTicketSend(String id) => ValueKey<String>('admin-ticket-send-$id');

@@ -850,5 +850,11 @@
   "noAdminReturns": "ไม่มีรายการคืนสินค้า",
   "adminReturnsOpen": "ยังไม่ปิด",
   "adminReturnsClosed": "ปิดแล้ว",
-  "adminReturnParties": "{customer} → {shop}"
+  "adminReturnParties": "{customer} → {shop}",
+  "unitsReturned": "ชิ้นที่ถูกคืน",
+  "returnsByProduct": "การคืนสินค้าแยกตามสินค้า",
+  "returnedOfSold": "คืน {returned} จาก {sold} ชิ้น · {rate}",
+  "returnedUnits": "คืน {count} ชิ้น",
+  "returnReasonUnits": "{reason}: {units}",
+  "noReturnsInPeriod": "ไม่มีการคืนสินค้าจากคำสั่งซื้อในช่วงนี้"
 }

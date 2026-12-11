@@ -2965,4 +2965,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminReturnParties(String customer, String shop) {
     return '$customer → $shop';
   }
+
+  @override
+  String get unitsReturned => 'Units returned';
+
+  @override
+  String get returnsByProduct => 'Returns by product';
+
+  @override
+  String returnedOfSold(int returned, int sold, String rate) {
+    return '$returned of $sold returned · $rate';
+  }
+
+  @override
+  String returnedUnits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count returned',
+      one: '1 returned',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String returnReasonUnits(String reason, int units) {
+    return '$reason: $units';
+  }
+
+  @override
+  String get noReturnsInPeriod => 'No returns from orders in this period.';
 }

@@ -479,3 +479,40 @@ func (r *OrderRepository) FindSettledAfter(ctx context.Context, afterID model.ID
 	}
 	return orders, nil
 }
+
+func (r *OrderRepository) SellerUnitsBought(
+	ctx context.Context,
+	sellerID model.ID,
+	productIDs []model.ID,
+	from, to time.Time,
+) (map[model.ID]int64, error) {
+	bought := make(map[model.ID]int64, len(productIDs))
+	if len(productIDs) == 0 {
+		return bought, nil
+	}
+	cursor, err := r.collection.Aggregate(ctx, mongo.Pipeline{
+		bson.D{{Key: "$match", Value: bson.M{
+			"seller_id":        sellerID,
+			"payment_status":   bson.M{"$in": bson.A{model.PaymentStatusPaid, model.PaymentStatusRefunded}},
+			"created_at":       bson.M{"$gte": from, "$lt": to},
+			"items.product_id": bson.M{"$in": productIDs},
+		}}},
+		bson.D{{Key: "$unwind", Value: "$items"}},
+		bson.D{{Key: "$match", Value: bson.M{"items.product_id": bson.M{"$in": productIDs}}}},
+		bson.D{{Key: "$group", Value: bson.M{"_id": "$items.product_id", "units": bson.M{"$sum": "$items.quantity"}}}},
+	})
+	if err != nil {
+		return nil, err
+	}
+	var rows []struct {
+		ProductID model.ID `bson:"_id"`
+		Units     int64    `bson:"units"`
+	}
+	if err := cursor.All(ctx, &rows); err != nil {
+		return nil, err
+	}
+	for _, row := range rows {
+		bought[row.ProductID] = row.Units
+	}
+	return bought, nil
+}

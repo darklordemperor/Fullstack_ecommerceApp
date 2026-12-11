@@ -205,6 +205,27 @@ func TestReturnsAndExchanges(t *testing.T) {
 	requireError(t, server.request(t, http.MethodGet, "/api/v1/admin/returns", seller.Token, "", nil),
 		http.StatusForbidden, "forbidden")
 
+	// Seller analytics: both one-unit orders came back (a refund for damage, an
+	// exchange for the wrong item), so each product's rate is 100%.
+	stats := server.request(t, http.MethodGet, "/api/v1/seller/analytics", seller.Token, "", nil)
+	requireSuccess(t, stats, http.StatusOK)
+	var analytics model.SellerAnalytics
+	decodeJSON(t, stats.Data, &analytics)
+	if analytics.UnitsReturned != 2 || len(analytics.ReturnProducts) != 2 {
+		t.Fatalf("analytics returns = %d units, %+v", analytics.UnitsReturned, analytics.ReturnProducts)
+	}
+	reasons := map[string]bool{}
+	for _, product := range analytics.ReturnProducts {
+		if product.UnitsSold != 1 || product.UnitsReturned != 1 || product.ReturnRateBps != 10000 ||
+			len(product.Reasons) != 1 || product.Name == "" {
+			t.Fatalf("returned product = %+v", product)
+		}
+		reasons[product.Reasons[0].Reason] = true
+	}
+	if !reasons[model.ReturnReasonDamaged] || !reasons[model.ReturnReasonWrongItem] {
+		t.Fatalf("return reasons = %v", reasons)
+	}
+
 	// Both sides were told at each step.
 	notices, err := server.database.Collection("notifications").CountDocuments(t.Context(),
 		bson.M{"user_id": customer.User.ID, "type": model.NotificationTypeReturn})

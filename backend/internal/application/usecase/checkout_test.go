@@ -569,6 +569,16 @@ func (*checkoutOrderRepo) SellerPublicMetrics(
 	return &model.SellerPublicMetrics{}, nil
 }
 
+func (*checkoutOrderRepo) SellerUnitsBought(
+	context.Context,
+	model.ID,
+	[]model.ID,
+	time.Time,
+	time.Time,
+) (map[model.ID]int64, error) {
+	return map[model.ID]int64{}, nil
+}
+
 type checkoutProductRepo struct {
 	products map[model.ID]*model.Product
 }
