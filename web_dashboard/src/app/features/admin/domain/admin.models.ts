@@ -439,6 +439,43 @@ export type ContentReportTarget = 'review' | 'question' | 'chat_message';
 export type ContentReportReason = 'spam' | 'offensive' | 'off_topic' | 'personal_info' | 'other';
 
 /** Where an item's reports stand. */
+/** GET /admin/returns?status= */
+export type ReturnListFilter = 'open' | 'closed' | 'all';
+
+export type ReturnStatus =
+  | 'requested'
+  | 'approved'
+  | 'rejected'
+  | 'cancelled'
+  | 'shipped_back'
+  | 'received'
+  | 'refund_requested'
+  | 'replacement_shipped';
+
+/** A customer's return or exchange of a whole delivered order. */
+export interface ReturnRequestModel {
+  id: string;
+  order_id: string;
+  seller_id: string;
+  shop_name: string;
+  customer_name: string;
+  kind: 'refund' | 'exchange';
+  reason: string;
+  note?: string;
+  status: ReturnStatus;
+  seller_note?: string;
+  return_carrier?: string;
+  return_tracking?: string;
+  replacement_carrier?: string;
+  replacement_tracking?: string;
+  /** The refund request a refund return opened, decided in the refund queue. */
+  refund_request_id?: string;
+  order_total_satang: number;
+  created_at: string;
+  updated_at: string;
+  resolved_at?: string;
+}
+
 export type ContentReportStatus = 'open' | 'dismissed' | 'actioned';
 
 /** A review photo and its list-size thumbnail. */

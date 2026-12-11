@@ -236,6 +236,24 @@ describe('AdminApiService', () => {
     spam.flush({ data: null });
   });
 
+  it("pages every shop's returns, open ones by default", () => {
+    const meta = { page: 2, limit: 50, total: 51, total_pages: 2 };
+    let page: unknown;
+    api.returns(2, 'closed').subscribe((value) => (page = value));
+    const list = http.expectOne((request) => request.url.endsWith('/admin/returns'));
+    expect(list.request.method).toBe('GET');
+    expect(list.request.params.get('page')).toBe('2');
+    expect(list.request.params.get('limit')).toBe('50');
+    expect(list.request.params.get('status')).toBe('closed');
+    list.flush({ data: [{ id: 'r1' }], meta });
+    expect(page).toEqual({ items: [{ id: 'r1' }], meta });
+
+    api.returns().subscribe();
+    const open = http.expectOne((request) => request.url.endsWith('/admin/returns'));
+    expect(open.request.params.get('status')).toBe('open');
+    open.flush({ data: [], meta });
+  });
+
   it('pages the report queue and moderates reported content', () => {
     const meta = { page: 2, limit: 50, total: 51, total_pages: 2 };
     let page: unknown;

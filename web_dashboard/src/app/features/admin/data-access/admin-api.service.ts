@@ -31,6 +31,8 @@ import type {
   PagedData,
   ProductModel,
   ReportedContentModel,
+  ReturnListFilter,
+  ReturnRequestModel,
   RecordPayoutDraft,
   RefundRequestModel,
   SellerPayoutAccountModel,
@@ -210,6 +212,17 @@ export class AdminApiService {
   /** Closes an item's open reports and keeps the item (audited). */
   dismissReports(type: ContentReportTarget, targetId: string): Observable<unknown> {
     return this.http.post(`${this.baseUrl}/admin/reports/${type}/${targetId}/dismiss`, {});
+  }
+
+  /** Every shop's returns: open ones waiting longest first, else newest first. */
+  returns(page = 1, status: ReturnListFilter = 'open'): Observable<PagedData<ReturnRequestModel>> {
+    const params = new HttpParams()
+      .set('page', page)
+      .set('limit', ADMIN_LIST_PAGE_SIZE)
+      .set('status', status);
+    return this.http
+      .get<ListEnvelope<ReturnRequestModel>>(`${this.baseUrl}/admin/returns`, { params })
+      .pipe(map(pagedList));
   }
 
   /** Removes a review (audited); its author is told the reason. */

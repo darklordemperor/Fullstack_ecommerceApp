@@ -7,6 +7,7 @@ import { AdminPayoutsPanelComponent } from './admin-payouts-panel.component';
 import { AdminQuestionsPanelComponent } from './admin-questions-panel.component';
 import { AdminReportsPanelComponent } from './admin-reports-panel.component';
 import { AdminRefundsPanelComponent } from './admin-refunds-panel.component';
+import { AdminReturnsPanelComponent } from './admin-returns-panel.component';
 import { AdminSupportPanelComponent } from './admin-support-panel.component';
 
 @Component({
@@ -18,6 +19,7 @@ import { AdminSupportPanelComponent } from './admin-support-panel.component';
     AdminSupportPanelComponent,
     AdminQuestionsPanelComponent,
     AdminReportsPanelComponent,
+    AdminReturnsPanelComponent,
     AdminRefundsPanelComponent,
     AdminPayoutsPanelComponent,
   ],
