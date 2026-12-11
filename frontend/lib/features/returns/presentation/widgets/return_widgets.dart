@@ -1,8 +1,11 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
+import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/features/returns/domain/entities/return_models.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 String returnKindLabel(AppLocalizations l10n, ReturnKind kind) => switch (kind) {
@@ -31,24 +34,55 @@ String returnStatusLabel(AppLocalizations l10n, ReturnStatus status) => switch (
 
 /// Asks for refund or exchange, a reason and a note. Pops a [ReturnDraft],
 /// or null when cancelled.
-class ReturnRequestDialog extends StatefulWidget {
-  const ReturnRequestDialog({super.key});
+class ReturnRequestDialog extends ConsumerStatefulWidget {
+  const ReturnRequestDialog({super.key, required this.orderId});
 
-  static Future<ReturnDraft?> show(BuildContext context) => showDialog<ReturnDraft>(
+  /// The order whose lines can be picked; every unit is picked at first.
+  final String orderId;
+
+  static Future<ReturnDraft?> show(BuildContext context, String orderId) => showDialog<ReturnDraft>(
     context: context,
     routeSettings: const RouteSettings(name: 'request-order-return'),
-    builder: (_) => const ReturnRequestDialog(),
+    builder: (_) => ReturnRequestDialog(orderId: orderId),
   );
 
   @override
-  State<ReturnRequestDialog> createState() => _ReturnRequestDialogState();
+  ConsumerState<ReturnRequestDialog> createState() => _ReturnRequestDialogState();
 }
 
-class _ReturnRequestDialogState extends State<ReturnRequestDialog> {
+class _ReturnRequestDialogState extends ConsumerState<ReturnRequestDialog> {
   final formKey = GlobalKey<FormState>();
   final note = TextEditingController();
   ReturnKind kind = .refund;
   ReturnReason reason = .damaged;
+
+  /// Units picked per line index; a line not here keeps all its units.
+  final Map<int, int> picked = {};
+  bool noneChosen = false;
+
+  int _units(int index, OrderItemModel line) => picked[index] ?? line.quantity;
+
+  /// The picked lines, or none when every unit is picked (the whole order).
+  List<ReturnItemChoice> _choices(List<OrderItemModel> lines) {
+    if ([for (final (index, line) in lines.indexed) _units(index, line) == line.quantity]
+        .every((full) => full)) {
+      return const [];
+    }
+    return [
+      for (final (index, line) in lines.indexed)
+        if (_units(index, line) > 0)
+          ReturnItemChoice(
+            productId: line.productId,
+            variantId: line.variantId,
+            quantity: _units(index, line),
+          ),
+    ];
+  }
+
+  void _setUnits(int index, int value) => setState(() {
+    picked[index] = value;
+    noneChosen = false;
+  });
 
   @override
   void dispose() {
@@ -59,6 +93,9 @@ class _ReturnRequestDialogState extends State<ReturnRequestDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final lines = ref.watch(
+      customerOrderProvider(widget.orderId).select((order) => order.value?.items ?? const []),
+    );
     return AlertDialog(
       title: Text(l10n.returnRequestTitle),
       scrollable: true,
@@ -71,6 +108,19 @@ class _ReturnRequestDialogState extends State<ReturnRequestDialog> {
             crossAxisAlignment: .stretch,
             children: [
               Text(l10n.returnWholeOrderHint),
+              for (final (index, line) in lines.indexed)
+                ReturnLinePicker(
+                  index: index,
+                  name: line.variantName.isEmpty ? line.name : '${line.name} (${line.variantName})',
+                  bought: line.quantity,
+                  units: _units(index, line),
+                  onChanged: (value) => _setUnits(index, value),
+                ),
+              if (noneChosen)
+                Text(
+                  l10n.returnChooseItems,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
               AppSpace.gapSm,
               SegmentedButton<ReturnKind>(
                 segments: [
@@ -115,10 +165,75 @@ class _ReturnRequestDialogState extends State<ReturnRequestDialog> {
           key: AppWidgetKeys.returnSubmit,
           onPressed: () {
             if (formKey.currentState?.validate() != true) return;
-            Navigator.of(context).pop(ReturnDraft(kind: kind, reason: reason, note: note.text));
+            final nothingPicked = [for (final (index, line) in lines.indexed) _units(index, line)]
+                .every((count) => count == 0);
+            if (lines.isNotEmpty && nothingPicked) {
+              setState(() => noneChosen = true);
+              return;
+            }
+            Navigator.of(
+              context,
+            ).pop(ReturnDraft(kind: kind, reason: reason, note: note.text, items: _choices(lines)));
           },
           child: Text(l10n.returnSubmit),
         ),
+      ],
+    );
+  }
+}
+
+/// One order line in the return dialog: a checkbox for the line and, when
+/// more than one unit was bought, fewer/more buttons for how many.
+class ReturnLinePicker extends StatelessWidget {
+  const ReturnLinePicker({
+    super.key,
+    required this.index,
+    required this.name,
+    required this.bought,
+    required this.units,
+    required this.onChanged,
+  });
+
+  final int index;
+  final String name;
+
+  /// Units of the line in the order; [units] of them are picked.
+  final int bought;
+  final int units;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        CheckboxListTile(
+          key: AppWidgetKeys.returnLine(index),
+          contentPadding: .zero,
+          controlAffinity: .leading,
+          value: units > 0,
+          title: Text(name),
+          onChanged: (checked) => onChanged(checked == true ? bought : 0),
+        ),
+        if (bought > 1 && units > 0)
+          Row(
+            children: [
+              IconButton(
+                key: AppWidgetKeys.returnLineFewer(index),
+                tooltip: l10n.returnFewer,
+                onPressed: units > 1 ? () => onChanged(units - 1) : null,
+                icon: const Icon(Icons.remove_rounded),
+              ),
+              Text(l10n.returnUnitsOf(units, bought)),
+              IconButton(
+                key: AppWidgetKeys.returnLineMore(index),
+                tooltip: l10n.returnMore,
+                onPressed: units < bought ? () => onChanged(units + 1) : null,
+                icon: const Icon(Icons.add_rounded),
+              ),
+            ],
+          ),
       ],
     );
   }

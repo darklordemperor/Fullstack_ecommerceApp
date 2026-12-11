@@ -2458,7 +2458,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String get returnRequestTitle => 'คืนหรือเปลี่ยนสินค้าในคำสั่งซื้อนี้';
 
   @override
-  String get returnWholeOrderHint => 'คืนสินค้าทั้งคำสั่งซื้อ ร้านจะตรวจสอบคำขอก่อน';
+  String get returnWholeOrderHint =>
+      'เลือกสินค้าที่จะคืน ตอนแรกเลือกไว้ทั้งหมด ร้านจะตรวจสอบคำขอก่อน';
 
   @override
   String get returnKindRefund => 'ขอคืนเงิน';
@@ -2555,6 +2556,35 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get returnRestock => 'นำกลับเข้าสต็อก';
+
+  @override
+  String get returnChooseItems => 'เลือกสินค้าที่จะคืนอย่างน้อยหนึ่งรายการ';
+
+  @override
+  String get returnFewer => 'ลดหนึ่งชิ้น';
+
+  @override
+  String get returnMore => 'เพิ่มหนึ่งชิ้น';
+
+  @override
+  String returnUnitsOf(int count, int total) {
+    return '$count จาก $total';
+  }
+
+  @override
+  String returnPartOfOrder(String items) {
+    return 'บางส่วนของคำสั่งซื้อ: $items';
+  }
+
+  @override
+  String returnRefundAmount(String amount) {
+    return 'คืนเงิน $amount';
+  }
+
+  @override
+  String orderPartlyRefunded(String amount) {
+    return 'คืนเงินบางส่วนแล้ว: $amount';
+  }
 
   @override
   String get sellerInfoUnavailable => 'ไม่มีข้อมูลผู้ขาย';

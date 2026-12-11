@@ -30,6 +30,10 @@ abstract final class AppWidgetKeys {
   static const returnSellerNoteField = ValueKey<String>('return-seller-note-field');
   static const returnDialogSubmit = ValueKey<String>('return-dialog-submit');
   static ValueKey<String> returnCard(String returnId) => ValueKey<String>('return-card-$returnId');
+  static ValueKey<String> returnLine(int index) => ValueKey<String>('return-line-$index');
+  static ValueKey<String> returnLineFewer(int index) =>
+      ValueKey<String>('return-line-fewer-$index');
+  static ValueKey<String> returnLineMore(int index) => ValueKey<String>('return-line-more-$index');
   static ValueKey<String> returnAction(String returnId, String action) =>
       ValueKey<String>('return-$action-$returnId');
   static const profileLogoutButton = ValueKey<String>('profile-logout-button');

@@ -230,6 +230,12 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
                             widget.seller
                                 ? l10n.returnFromCustomer(request.customerName)
                                 : request.shopName,
+                            if (request.partial && request.items.isNotEmpty)
+                              l10n.returnPartOfOrder(
+                                request.items.map((item) => item.label).join(', '),
+                              ),
+                            if (request.kind == .refund && request.refundSatang > 0)
+                              l10n.returnRefundAmount(money.format(request.refundSatang / 100)),
                             if (request.note.isNotEmpty) request.note,
                             if (request.sellerNote.isNotEmpty)
                               l10n.returnShopNote(request.sellerNote),

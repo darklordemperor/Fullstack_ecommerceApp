@@ -798,7 +798,13 @@ configured), Thai word segmentation and Thai typo correction (not
 implemented). Later the same day admins got a returns list
 (`GET /admin/returns`, Angular Operations) and shops a one-time restock of
 received refund returns (migrations v29 and v30), both covered by the
-unit and MongoDB integration suites and the client tests.
+unit and MongoDB integration suites and the client tests. Partial returns
+(chosen lines and units, refunds of their share, partial seller ledger
+reversals) followed, with an integration test from checkout to the seller
+balance and stock; a security review
+([record](security-review-2026-12-11.md)) added stream, report, return
+and push-registration limits; and a two-instance chat load test delivered
+3,000 replies to 1,000 open streams (p95 58 ms).
 
 ### Responsive UI verification
 

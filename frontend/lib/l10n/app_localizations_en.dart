@@ -2555,7 +2555,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get returnWholeOrderHint =>
-      'The whole order is returned. The shop reviews your request first.';
+      'Choose what to return; everything is chosen at first. The shop reviews your request first.';
 
   @override
   String get returnKindRefund => 'Refund';
@@ -2652,6 +2652,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get returnRestock => 'Put back in stock';
+
+  @override
+  String get returnChooseItems => 'Choose at least one item to return.';
+
+  @override
+  String get returnFewer => 'One fewer';
+
+  @override
+  String get returnMore => 'One more';
+
+  @override
+  String returnUnitsOf(int count, int total) {
+    return '$count of $total';
+  }
+
+  @override
+  String returnPartOfOrder(String items) {
+    return 'Part of the order: $items';
+  }
+
+  @override
+  String returnRefundAmount(String amount) {
+    return 'Refund $amount';
+  }
+
+  @override
+  String orderPartlyRefunded(String amount) {
+    return 'Partly refunded: $amount';
+  }
 
   @override
   String get sellerInfoUnavailable => 'Seller information is unavailable';

@@ -21,6 +21,7 @@ class ReturnRepositoryImpl implements ReturnRepository {
         'kind': draft.kind.apiValue,
         'reason': draft.reason.apiValue,
         'note': draft.note.trim(),
+        if (draft.items.isNotEmpty) 'items': [for (final item in draft.items) item.toJson()],
       },
     ),
   );

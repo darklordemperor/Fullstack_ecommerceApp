@@ -4458,7 +4458,7 @@ abstract class AppLocalizations {
   /// No description provided for @returnWholeOrderHint.
   ///
   /// In en, this message translates to:
-  /// **'The whole order is returned. The shop reviews your request first.'**
+  /// **'Choose what to return; everything is chosen at first. The shop reviews your request first.'**
   String get returnWholeOrderHint;
 
   /// No description provided for @returnKindRefund.
@@ -4652,6 +4652,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Put back in stock'**
   String get returnRestock;
+
+  /// No description provided for @returnChooseItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one item to return.'**
+  String get returnChooseItems;
+
+  /// No description provided for @returnFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'One fewer'**
+  String get returnFewer;
+
+  /// No description provided for @returnMore.
+  ///
+  /// In en, this message translates to:
+  /// **'One more'**
+  String get returnMore;
+
+  /// No description provided for @returnUnitsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total}'**
+  String returnUnitsOf(int count, int total);
+
+  /// No description provided for @returnPartOfOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the order: {items}'**
+  String returnPartOfOrder(String items);
+
+  /// No description provided for @returnRefundAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund {amount}'**
+  String returnRefundAmount(String amount);
+
+  /// No description provided for @orderPartlyRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly refunded: {amount}'**
+  String orderPartlyRefunded(String amount);
 
   /// No description provided for @sellerInfoUnavailable.
   ///

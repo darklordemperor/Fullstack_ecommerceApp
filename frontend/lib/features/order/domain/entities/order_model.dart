@@ -6,6 +6,8 @@ class OrderItemModel {
     required this.image,
     this.variantName = '',
     this.variantSku = '',
+    this.productId = '',
+    this.variantId = '',
   });
 
   final String name;
@@ -15,6 +17,10 @@ class OrderItemModel {
   final String variantName;
   final String variantSku;
 
+  /// Identify the line when choosing what to return.
+  final String productId;
+  final String variantId;
+
   factory OrderItemModel.fromJson(Map<String, dynamic> json) {
     return OrderItemModel(
       name: json['name'] as String? ?? '',
@@ -23,6 +29,8 @@ class OrderItemModel {
       image: json['image'] as String? ?? '',
       variantName: json['variant_name'] as String? ?? '',
       variantSku: json['variant_sku'] as String? ?? '',
+      productId: json['product_id'] as String? ?? '',
+      variantId: json['variant_id'] as String? ?? '',
     );
   }
 }
@@ -54,6 +62,7 @@ class OrderModel {
     this.deliveredAt,
     this.cancelledAt,
     this.refundedAt,
+    this.refundedSatang = 0,
   });
 
   final String id;
@@ -93,6 +102,9 @@ class OrderModel {
   final DateTime? cancelledAt;
   final DateTime? refundedAt;
 
+  /// What a partial refund paid back; the order stays delivered.
+  final int refundedSatang;
+
   factory OrderModel.fromJson(Map<String, dynamic> json) {
     final rawItems = json['items'] as List<dynamic>? ?? const [];
     final shipping = json['shipping_address'] is Map
@@ -127,6 +139,7 @@ class OrderModel {
       deliveredAt: _time(json['delivered_at']),
       cancelledAt: _time(json['cancelled_at']),
       refundedAt: _time(json['refunded_at']),
+      refundedSatang: (json['refunded_satang'] as num?)?.toInt() ?? 0,
     );
   }
 

@@ -91,6 +91,14 @@ void main() {
     const parcel = ReturnParcel(carrier: ' Kerry ', tracking: ' K1 ');
 
     await returns.request('o1', const ReturnDraft(kind: .exchange, reason: .wrongItem));
+    await returns.request(
+      'o2',
+      const ReturnDraft(
+        kind: .refund,
+        reason: .damaged,
+        items: [ReturnItemChoice(productId: 'lamp', quantity: 1)],
+      ),
+    );
     await returns.sellerReturns(openOnly: true);
     await returns.shipBack('r1', parcel);
     await returns.approve('r1', ' Send to the shop ');
@@ -102,6 +110,7 @@ void main() {
       [for (final request in adapter.requests) '${request.method} ${request.uri.path}'],
       [
         'POST /api/v1/orders/o1/returns',
+        'POST /api/v1/orders/o2/returns',
         'GET /api/v1/seller/returns',
         'POST /api/v1/returns/r1/shipped',
         'POST /api/v1/seller/returns/r1/approve',
@@ -111,9 +120,17 @@ void main() {
       ],
     );
     expect(adapter.requests[0].data, {'kind': 'exchange', 'reason': 'wrong_item', 'note': ''});
-    expect(adapter.requests[1].uri.queryParameters['status'], 'open');
-    expect(adapter.requests[2].data, {'carrier': 'Kerry', 'tracking': 'K1'});
-    expect(adapter.requests[3].data, {'note': 'Send to the shop'});
+    expect(adapter.requests[1].data, {
+      'kind': 'refund',
+      'reason': 'damaged',
+      'note': '',
+      'items': [
+        {'product_id': 'lamp', 'variant_id': '', 'quantity': 1},
+      ],
+    });
+    expect(adapter.requests[2].uri.queryParameters['status'], 'open');
+    expect(adapter.requests[3].data, {'carrier': 'Kerry', 'tracking': 'K1'});
+    expect(adapter.requests[4].data, {'note': 'Send to the shop'});
   });
 
   testWidgets('the customer cancels a waiting request and adds tracking to an approved one', (

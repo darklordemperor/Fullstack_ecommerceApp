@@ -9,6 +9,7 @@ import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/checkout_reservation_status_card.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/order_receipt_button.dart';
@@ -179,6 +180,20 @@ class OrderDetailScreen extends ConsumerWidget {
                           amount: money.format(value.totalBaht),
                         ),
                       ),
+                      if (value.refundedSatang > 0 && value.status != 'refunded')
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpace.lg,
+                            0,
+                            AppSpace.lg,
+                            AppSpace.md,
+                          ),
+                          child: Text(
+                            context.l10n.orderPartlyRefunded(
+                              money.format(value.refundedSatang / 100),
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -206,7 +221,7 @@ class OrderDetailScreen extends ConsumerWidget {
                   AppSpace.gapSm,
                   OutlinedButton.icon(
                     key: AppWidgetKeys.orderReturnButton,
-                    onPressed: () => _requestReturn(context, ref, value.id),
+                    onPressed: () => _requestReturn(context, ref, value),
                     icon: const Icon(Icons.assignment_return_outlined),
                     label: Text(context.l10n.returnOrExchange),
                   ),
@@ -233,10 +248,10 @@ class OrderDetailScreen extends ConsumerWidget {
 
   /// Asks for a refund or an exchange of the whole order, then opens the
   /// customer's returns where the next step shows.
-  Future<void> _requestReturn(BuildContext context, WidgetRef ref, String orderId) async {
-    final draft = await ReturnRequestDialog.show(context);
+  Future<void> _requestReturn(BuildContext context, WidgetRef ref, OrderModel order) async {
+    final draft = await ReturnRequestDialog.show(context, order.id);
     if (draft == null || !context.mounted) return;
-    final sent = await ref.read(returnActionsProvider.notifier).request(orderId, draft);
+    final sent = await ref.read(returnActionsProvider.notifier).request(order.id, draft);
     if (!context.mounted) return;
     if (!sent) {
       final error = ref.read(returnActionsProvider).error;

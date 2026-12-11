@@ -81,6 +81,9 @@ class ReturnRequestModel {
     required this.orderTotalSatang,
     required this.createdAt,
     this.restockedAt,
+    this.items = const [],
+    this.partial = false,
+    this.refundSatang = 0,
   });
 
   final String id;
@@ -104,6 +107,13 @@ class ReturnRequestModel {
   /// When the shop put this received refund return back into stock.
   final DateTime? restockedAt;
 
+  /// The returned lines; [partial] when they are not the whole order.
+  final List<ReturnItemModel> items;
+  final bool partial;
+
+  /// What a refund return pays back.
+  final int refundSatang;
+
   /// The shop can still put the items back: a received refund return.
   bool get canRestock => kind == .refund && status == .refundRequested && restockedAt == null;
 
@@ -124,16 +134,68 @@ class ReturnRequestModel {
     orderTotalSatang: (json['order_total_satang'] as num?)?.toInt() ?? 0,
     createdAt: .tryParse(json['created_at'] as String? ?? '')?.toLocal(),
     restockedAt: .tryParse(json['restocked_at'] as String? ?? '')?.toLocal(),
+    items: [
+      for (final item in json['items'] as List<Object?>? ?? const [])
+        if (item is Map<String, dynamic>) ReturnItemModel.fromJson(item),
+    ],
+    partial: json['partial'] as bool? ?? false,
+    refundSatang: (json['refund_satang'] as num?)?.toInt() ?? 0,
   );
 }
 
-/// The customer's request before it is sent.
+/// A returned order line, or some of its units.
+class ReturnItemModel {
+  const ReturnItemModel({
+    required this.name,
+    required this.quantity,
+    this.variantName = '',
+    this.priceSatang = 0,
+  });
+
+  final String name;
+  final String variantName;
+  final int quantity;
+  final int priceSatang;
+
+  factory ReturnItemModel.fromJson(Map<String, dynamic> json) => ReturnItemModel(
+    name: json['name'] as String? ?? '',
+    variantName: json['variant_name'] as String? ?? '',
+    quantity: (json['quantity'] as num?)?.toInt() ?? 0,
+    priceSatang: (json['price_satang'] as num?)?.toInt() ?? 0,
+  );
+
+  /// "2 × Lamp (White)"
+  String get label => '$quantity × $name${variantName.isEmpty ? '' : ' ($variantName)'}';
+}
+
+/// One order line, and how many of its units, picked for a return.
+class ReturnItemChoice {
+  const ReturnItemChoice({required this.productId, required this.quantity, this.variantId = ''});
+
+  final String productId;
+  final String variantId;
+  final int quantity;
+
+  Map<String, Object> toJson() => {
+    'product_id': productId,
+    'variant_id': variantId,
+    'quantity': quantity,
+  };
+}
+
+/// The customer's request before it is sent. Empty [items] is the whole order.
 class ReturnDraft {
-  const ReturnDraft({required this.kind, required this.reason, this.note = ''});
+  const ReturnDraft({
+    required this.kind,
+    required this.reason,
+    this.note = '',
+    this.items = const [],
+  });
 
   final ReturnKind kind;
   final ReturnReason reason;
   final String note;
+  final List<ReturnItemChoice> items;
 
   /// The API's rules: a note of at most 500 characters, 10+ for "other".
   bool get valid {
