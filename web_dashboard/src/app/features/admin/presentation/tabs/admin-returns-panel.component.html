@@ -66,6 +66,14 @@
               {{ item.shop_name }} · from {{ item.customer_name }}
             </p>
             <p class="mt-1 text-sm font-bold text-ink">{{ summary(item) }}</p>
+            @if (item.partial && item.items?.length) {
+              <p class="text-sm font-semibold text-ink">
+                Part of the order: {{ itemsLabel(item) }}
+              </p>
+            }
+            @if (item.kind === 'refund' && item.refund_satang) {
+              <p class="text-sm text-muted">Refund {{ money(item.refund_satang) }}</p>
+            }
             @if (item.note) {
               <p class="text-sm text-muted">“{{ item.note }}”</p>
             }

@@ -4,7 +4,13 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { AdminReturnsStore } from '../../application/admin-returns.store';
 import { formatBahtExact } from '../../domain/admin-display';
 import type { ReturnListFilter } from '../../domain/admin.models';
-import { daysWaiting, returnIsOpen, returnStatusLabel, returnSummary } from '../../domain/returns';
+import {
+  daysWaiting,
+  returnIsOpen,
+  returnItemsLabel,
+  returnStatusLabel,
+  returnSummary,
+} from '../../domain/returns';
 
 /** Returns and exchanges across shops, with how long open ones have waited. */
 @Component({
@@ -18,6 +24,7 @@ export class AdminReturnsPanelComponent {
   readonly store = inject(AdminReturnsStore);
   readonly statusLabel = returnStatusLabel;
   readonly summary = returnSummary;
+  readonly itemsLabel = returnItemsLabel;
   readonly isOpen = returnIsOpen;
   readonly daysWaiting = daysWaiting;
   readonly money = formatBahtExact;

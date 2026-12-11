@@ -1,5 +1,11 @@
 import type { ReturnRequestModel } from './admin.models';
-import { daysWaiting, returnIsOpen, returnStatusLabel, returnSummary } from './returns';
+import {
+  daysWaiting,
+  returnIsOpen,
+  returnItemsLabel,
+  returnStatusLabel,
+  returnSummary,
+} from './returns';
 
 const item = (overrides: Partial<ReturnRequestModel> = {}): ReturnRequestModel => ({
   id: 'r1',
@@ -24,6 +30,20 @@ describe('return display', () => {
       'Exchange · Wrong item',
     );
     expect(returnSummary(item({ reason: 'something_new' }))).toBe('Refund · something_new');
+  });
+
+  it('lists returned lines', () => {
+    expect(
+      returnItemsLabel(
+        item({
+          items: [
+            { product_id: 'p1', name: 'Lamp', quantity: 2, price_satang: 100 },
+            { product_id: 'p2', name: 'Shirt', variant_name: 'M', quantity: 1, price_satang: 50 },
+          ],
+        }),
+      ),
+    ).toBe('2 × Lamp, 1 × Shirt (M)');
+    expect(returnItemsLabel(item())).toBe('');
   });
 
   it('knows which statuses still wait on someone', () => {

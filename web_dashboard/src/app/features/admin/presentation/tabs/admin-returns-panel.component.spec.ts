@@ -35,6 +35,8 @@ describe('AdminReturnsPanelComponent', () => {
     expect(text()).toContain('On its way back');
     expect(text()).toContain('Return parcel: Kerry K1');
     expect(text()).toContain('No change for 4 days');
+    expect(text()).toContain('Part of the order: 1 × Desk Lamp (White)');
+    expect(text()).toContain('Refund ฿50.00');
     expect(text()).toContain('Refund request opened');
     expect(text()).toContain('Refund request rf1: decide it in Refunds.');
     expect(text()).toContain('Back in stock Dec 9, 2026');
@@ -62,6 +64,17 @@ function waiting(): ReturnRequestModel {
     return_carrier: 'Kerry',
     return_tracking: 'K1',
     order_total_satang: 15000,
+    partial: true,
+    refund_satang: 5000,
+    items: [
+      {
+        product_id: 'p1',
+        name: 'Desk Lamp',
+        variant_name: 'White',
+        quantity: 1,
+        price_satang: 5000,
+      },
+    ],
     created_at: '2026-12-05T00:00:00Z',
     updated_at: '2026-12-07T09:00:00Z',
   };

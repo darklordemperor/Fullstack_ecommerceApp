@@ -452,7 +452,17 @@ export type ReturnStatus =
   | 'refund_requested'
   | 'replacement_shipped';
 
-/** A customer's return or exchange of a whole delivered order. */
+/** A returned order line, or some of its units. */
+export interface ReturnItemModel {
+  product_id: string;
+  variant_id?: string;
+  name: string;
+  variant_name?: string;
+  quantity: number;
+  price_satang: number;
+}
+
+/** A customer's return or exchange of a delivered order, whole or in part. */
 export interface ReturnRequestModel {
   id: string;
   order_id: string;
@@ -471,6 +481,11 @@ export interface ReturnRequestModel {
   /** The refund request a refund return opened, decided in the refund queue. */
   refund_request_id?: string;
   order_total_satang: number;
+  items?: ReturnItemModel[];
+  /** True when only some of the order comes back. */
+  partial?: boolean;
+  /** What a refund return pays back. */
+  refund_satang?: number;
   created_at: string;
   updated_at: string;
   resolved_at?: string;

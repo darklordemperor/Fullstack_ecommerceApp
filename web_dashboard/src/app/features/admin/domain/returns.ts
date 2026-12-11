@@ -19,6 +19,16 @@ const REASON_LABELS: Record<string, string> = {
   other: 'Other',
 };
 
+/** "2 × Lamp, 1 × Shirt (M)" */
+export function returnItemsLabel(item: ReturnRequestModel): string {
+  return (item.items ?? [])
+    .map(
+      (line) =>
+        `${line.quantity} × ${line.name}${line.variant_name ? ` (${line.variant_name})` : ''}`,
+    )
+    .join(', ');
+}
+
 export function returnStatusLabel(status: ReturnStatus): string {
   return STATUS_LABELS[status] ?? status;
 }
