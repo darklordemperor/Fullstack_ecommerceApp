@@ -696,3 +696,15 @@ within 4 seconds: it appeared after 280 ms. The first attempt on the
 emulator left running since the previous day hung at app start (exit 124,
 no app output); a cold-booted emulator passed English auth and the Thai
 journey (exit 0) with no screen-reader findings.
+
+## 2026-12-11: search ranking, returns and the staged lints
+
+The journey was rerun unchanged after relevance search, after returns and
+exchanges, and after the first `flutter_skill_lints` round (which touched
+the checkout address sheet, profile save and seller screens). Each run
+passed English auth and the Thai journey at 200% text on a cold-booted
+API 36 emulator (`-gpu host`) against a rebuilt fixture, with the live shop
+reply on screen after 268-281 ms and no screen-reader findings. Returns
+have no native step: the customer and shop screens are covered by widget
+tests and by the screen-reader test in English and Thai, and the API flow
+by the MongoDB integration suite.

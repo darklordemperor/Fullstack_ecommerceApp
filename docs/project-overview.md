@@ -1,10 +1,9 @@
 # Project purpose, structure, and current status
 
-Verified local snapshot: **2026-12-07 (Asia/Bangkok)**.
+Verified local snapshot: **2026-12-11 (Asia/Bangkok)**.
 Repository: `C:/projects/Fullstack_ecommerceApp`.
-Branch: `main` (pushed to `origin/main` through `b2f9804`, with local commits
-adding device push notifications, per-category push preferences, and refreshed
-project documentation).
+Branch: `main` (pushed to `origin/main` through `70a4647` on 2026-12-11;
+later local commits are listed by `git log origin/main..main`).
 
 This guide records the implemented project and previously recorded local checks.
 The documentation review on 2026-11-07 inspected current source; the earlier
@@ -757,6 +756,47 @@ Not verified: live FCM delivery through Google's FCM servers on a physical
 Android/iOS device (the FCM adapter is verified against an in-process HTTP test
 server and the worker against the `log` provider in MongoDB integration).
 
+### Marketplace hardening, chat, returns and tooling — 2026-12-10 to 2026-12-11
+
+Committed per section and pushed to `origin/main` through `70a4647` on
+2026-12-11 (see `git log` for the sections):
+
+- **Backend:** per-account abuse limits shared through Redis; Thai substring
+  search; admin access management (`admin_manager` only); outbox dead
+  letters and reservation reconciliation; a k6 load test; customer-shop chat
+  with unread badges, blocking, reported messages and live updates over
+  Server-Sent Events (`GET /conversations/{id}/events`, shared across
+  instances through Redis, migration v27); push to Firebase Installation
+  IDs (`kind: fid`, sent as `message.fid`); relevance ranking with typo
+  correction (`corrected_query`); whole-order returns and exchanges that end
+  in the normal refund request (migration v28, export format 10).
+- **Frontend:** five-tab navigation; Flutter 3.50.2 / Dart 3.14.2 with
+  `material_ui` imports, AGP 9.3.1, Gradle 9.5.0 and built-in Kotlin; a
+  `dart format` CI check (tall style); the shop's side of chat; report and
+  block in chat; screen-reader labels, 48 dp targets and contrast checked on
+  every native journey screen; live chat; "Most relevant" as the default
+  sort with a spelling note; customer and shop returns screens;
+  `flutter_skill_lints` 0.16.0 adopted in stages (the rules that still fail
+  are listed with counts under `diagnostics:` in
+  [analysis_options.yaml](../frontend/analysis_options.yaml)).
+- **Dashboard:** chat message reports in the moderation queue; dependency
+  refresh.
+- **Toolchain:** Go 1.26.12 after govulncheck reported five standard-library
+  issues fixed there (`fb89a74`, local).
+
+| Area | Result and scope |
+| --- | --- |
+| Go | `go test`, `go vet`, `go build`, golangci-lint (0 issues) and govulncheck (no reachable vulnerabilities on go1.26.12) |
+| MongoDB / S3 / Redis integration | Full disposable suite, including two API instances sharing chat events and rate limits through one Redis, ranked Thai/English search and the returns flow |
+| Flutter | `dart analyze` clean with `riverpod_lint` and `flutter_skill_lints`, the format check, **439 tests** plus the deterministic journey |
+| Android real backend | API 36 emulator (`-gpu host`): English auth and the Thai journey at 200% text, including shop chat with a live reply (about 270-280 ms) and the screen-reader audit, after each section |
+| Angular | Architecture, types, unit tests, build and e2e passed locally; CI passed at `70a4647` |
+| Remote CI at `70a4647` | Dashboard passed; backend tests and lint passed but govulncheck failed (fixed locally by `fb89a74`, not yet pushed); frontend see the [Android record](android-shopping-verification.md) |
+
+Not verified: real push delivery on a device (no Firebase project is
+configured), Thai word segmentation and Thai typo correction (not
+implemented), automatic restocking from returns (manual at this point).
+
 ### Responsive UI verification
 
 The UI pass improves color contrast, touch targets, desktop product layout,
@@ -857,14 +897,11 @@ No application source change was required to pass the device test.
 - iOS, signed Android releases, production deep-link associations, activated
   Firebase reporting, and production deployment were not verified.
 - Monitoring configuration exists; live metrics/alerts/traces were not audited.
-- Vulnerability scans and the backend race/coverage CI variant were not run locally.
-- On 2026-12-06 Gradle 8.14.3, AGP 8.11.1, Kotlin 2.2.20 and the Flutter
-  default NDK cleared Flutter's version-floor and NDK-mismatch warnings (the
-  app's `kotlinOptions` moved to `kotlin { compilerOptions }`). Flutter still
-  warns that the app and four plugins (firebase_analytics,
-  firebase_performance, share_plus, stripe_android) apply the Kotlin Gradle
-  Plugin; moving to built-in Kotlin needs AGP 9 and plugin updates, a
-  separate follow-up.
+- govulncheck runs locally and in CI (clean on go1.26.12); the backend
+  race/coverage CI variant is still CI-only.
+- On 2026-12-10 the Android build moved to AGP 9.3.1, Gradle 9.5.0 and
+  built-in Kotlin (no Kotlin Gradle Plugin), which cleared the remaining
+  Kotlin Gradle Plugin warnings recorded on 2026-12-06.
 - Remote GitHub Actions workflows have passed at earlier pushed checkpoints
   (including `8f43aae`, `562dfb8`, `125ca9c` and `706502f`; see
   [the Android verification record](android-shopping-verification.md) and

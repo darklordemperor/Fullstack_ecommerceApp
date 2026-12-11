@@ -2,7 +2,7 @@
 
 Current project guide: [docs/project-overview.md](docs/project-overview.md).
 Detailed implementation map: [docs/feature-map.md](docs/feature-map.md).
-Last source/status review: **2026-12-07**.
+Last source/status review: **2026-12-11**.
 
 Use the shared instructions in `D:/agent-context-vault/AGENTS.md` and
 `D:/agent-context-vault/context/CODING_STANDARDS.md` on this Windows machine.
@@ -448,8 +448,11 @@ disposable MongoDB/S3/Redis integration suite pass) and `frontend/`
 `PushBootstrap`, `PushPreferencesCard` in `NotificationsScreen`, EN/TH ARB
 copy, generated providers; `dart analyze` clean, 364 Flutter tests plus the
 deterministic journey pass; real FCM delivery on a device remains unverified).
-Local commits were created per section with explicit user authorization (no
-push performed). Untracked `ui-screenshots/` (local PDF/PNG dump) and
+Local commits were created per section with explicit user authorization.
+An explicitly authorized push on 2026-12-11 reached `70a4647` (the
+2026-12-07 to 2026-12-11 sections: push, chat, search, returns, the Flutter
+3.50 / AGP 9 upgrade and the staged lint adoption); its backend run failed
+only govulncheck, fixed locally by the Go 1.26.12 commit. Untracked `ui-screenshots/` (local PDF/PNG dump) and
 `.sonar-config.json` remain excluded from commits. Check `git status` and
 `git log origin/main..main` for local commits ahead of `origin/main`. The
 original 443-path inventory is historical, not a current count.
