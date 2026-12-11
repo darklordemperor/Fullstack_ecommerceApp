@@ -168,13 +168,11 @@ class ObservabilityInterceptor extends Interceptor {
         parameters: {'method': options.method, 'route': route, 'status_code': statusCode},
       ),
     );
-    unawaited(
-      Crash.error(
-        StateError('API request failed: ${options.method} $route ($statusCode)'),
-        error?.stackTrace ?? .current,
-        reason: 'api_request_failed',
-        information: information,
-      ),
+    Crash.error(
+      StateError('API request failed: ${options.method} $route ($statusCode)'),
+      error?.stackTrace ?? .current,
+      reason: 'api_request_failed',
+      information: information,
     );
   }
 

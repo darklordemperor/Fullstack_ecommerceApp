@@ -29,7 +29,7 @@ and MongoDB; Flutter and Angular are launched separately. Its optional
 | `backend/internal/adapter/{email,imaging,storage,receipt,push,redisratelimit}/` | SMTP/log email, JPEG processor, S3/local media store, HarfBuzz PDF renderer, FCM/log push senders, Redis rate-limit buckets |
 | `backend/internal/platform/` | `config/`, `metrics/`, `observability/` |
 | `backend/api/openapi.yaml` | API schemas and endpoint contract |
-| `frontend/lib/main.dart` | Flutter bootstrap (`Crash.init`, `PushSetup.init`) and app shell |
+| `frontend/lib/main.dart` | Flutter bootstrap (`Crash.init` before `runApp`, then `AnalyticsLog.init` and `PushSetup.init`) and app shell; Crashlytics is used only in `core/telemetry/crash_service.dart`, which also sends uncaught framework and async errors through the SDK handlers |
 | `frontend/lib/core/` | Config/constants, Dio, paging, feedback, push gateway, storage datasources, session, router, sharing, settings, theme, responsive UI, telemetry, extensions and widget test keys |
 | `frontend/lib/features/` | Fourteen feature roots, listed below; `data`, `domain`, `presentation` layers where needed |
 | `frontend/lib/l10n/` | EN/TH ARB resources and generated localization classes |

@@ -271,7 +271,7 @@ class Auth extends _$Auth {
     try {
       await _clearTokens();
     } on Exception catch (error, stack) {
-      await Crash.error(error, stack, reason: 'clearing tokens after a 401');
+      Crash.error(error, stack, reason: 'clearing tokens after a 401');
     }
   }
 

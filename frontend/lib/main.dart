@@ -14,20 +14,16 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
-  await runZonedGuarded<Future<void>>(
-    () async {
-      WidgetsFlutterBinding.ensureInitialized();
-      usePathUrlStrategy();
-      await Crash.init();
-      await PushSetup.init();
-      // Orientation is declared per device in Info.plist / AndroidManifest, not
-      // locked here: a runtime portrait lock fights iPad multitasking.
-      runApp(const ProviderScope(child: ShopApp()));
-    },
-    (error, stack) {
-      unawaited(Crash.error(error, stack, fatal: true, reason: 'uncaught_async'));
-    },
-  );
+  WidgetsFlutterBinding.ensureInitialized();
+  usePathUrlStrategy();
+  // Before anything else can fail: Crash.init sends uncaught framework and
+  // async errors to Crashlytics (it replaces the old guarded zone).
+  await Crash.init();
+  await AnalyticsLog.init();
+  await PushSetup.init();
+  // Orientation is declared per device in Info.plist / AndroidManifest, not
+  // locked here: a runtime portrait lock fights iPad multitasking.
+  runApp(const ProviderScope(child: ShopApp()));
 }
 
 class ShopApp extends ConsumerWidget {

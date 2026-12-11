@@ -1,100 +1,35 @@
 import 'dart:async';
 
 import 'package:ecommerce_frontend/core/config/env_config.dart';
+import 'package:ecommerce_frontend/core/telemetry/crash_service.dart';
 import 'package:ecommerce_frontend/core/telemetry/firebase_config.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_performance/firebase_performance.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-abstract final class Crash {
-  static bool _firebaseReady = false;
-  static bool _crashlyticsReady = false;
+export 'package:ecommerce_frontend/core/telemetry/crash_service.dart';
 
-  static Future<void> init() async {
-    if (!FirebaseConfig.enabled) {
-      debugPrint('Firebase telemetry disabled for this build.');
-      return;
-    }
-    if (!FirebaseConfig.isConfigured) {
-      throw StateError(
-        'TELEMETRY_ENABLED=true requires Firebase identifiers for the current '
-        'platform.',
-      );
-    }
-
-    await FirebaseConfig.ensureApp();
-    await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(true);
-    await FirebasePerformance.instance.setPerformanceCollectionEnabled(true);
-    _firebaseReady = true;
-    if (!kIsWeb) {
-      await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
-      _crashlyticsReady = true;
-    }
-
-    FlutterError.onError = (details) {
-      FlutterError.presentError(details);
-      unawaited(
-        error(
-          details.exception,
-          details.stack ?? .current,
-          fatal: true,
-          reason: 'flutter_framework',
-        ),
-      );
-    };
-    PlatformDispatcher.instance.onError = (exception, stack) {
-      unawaited(error(exception, stack, fatal: true, reason: 'platform_dispatcher'));
-      return true;
-    };
-
-    unawaited(
-      AnalyticsLog.event('app_started', parameters: {'environment': EnvConfig.current.name}),
-    );
-  }
-
-  static Future<void> log(String message) async {
-    if (!_crashlyticsReady) return;
-    try {
-      await FirebaseCrashlytics.instance.log(message);
-    } catch (error, stack) {
-      debugPrint('Unable to write Crashlytics breadcrumb: $error\n$stack');
-    }
-  }
-
-  static Future<void> error(
-    Object exception,
-    StackTrace stack, {
-    bool fatal = false,
-    String? reason,
-    Map<String, Object?> information = const {},
-  }) async {
-    if (!_crashlyticsReady) return;
-    try {
-      await FirebaseCrashlytics.instance.recordError(
-        exception,
-        stack,
-        fatal: fatal,
-        reason: reason,
-        information: information.entries.map((entry) => '${entry.key}=${entry.value ?? 'null'}'),
-      );
-    } catch (recordingError, recordingStack) {
-      debugPrint(
-        'Unable to record Crashlytics error: '
-        '$recordingError\n$recordingStack',
-      );
-    }
-  }
-}
+/// Telemetry is on for this build and Firebase started (push may start
+/// Firebase in a build without telemetry, so both are checked).
+bool get _telemetryReady => FirebaseConfig.enabled && Firebase.apps.isNotEmpty;
 
 abstract final class AnalyticsLog {
+  /// Turns on analytics and performance collection; call after [Crash.init],
+  /// which starts Firebase.
+  static Future<void> init() async {
+    if (!_telemetryReady) return;
+    await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(true);
+    await FirebasePerformance.instance.setPerformanceCollectionEnabled(true);
+    unawaited(event('app_started', parameters: {'environment': EnvConfig.current.name}));
+  }
+
   static Future<void> event(String name, {Map<String, Object>? parameters}) async {
-    if (!Crash._firebaseReady) return;
+    if (!_telemetryReady) return;
     try {
       await FirebaseAnalytics.instance.logEvent(name: name, parameters: parameters);
     } catch (error, stack) {
-      await Crash.error(
+      Crash.error(
         error,
         stack,
         reason: 'analytics_event_failed',
@@ -104,11 +39,11 @@ abstract final class AnalyticsLog {
   }
 
   static Future<void> screen(String name) async {
-    if (!Crash._firebaseReady) return;
+    if (!_telemetryReady) return;
     try {
       await FirebaseAnalytics.instance.logScreenView(screenName: name);
     } catch (error, stack) {
-      await Crash.error(
+      Crash.error(
         error,
         stack,
         reason: 'analytics_screen_failed',
@@ -126,7 +61,7 @@ abstract final class PerformanceLog {
     required int durationMilliseconds,
     required bool successful,
   }) async {
-    if (!Crash._firebaseReady) return;
+    if (!_telemetryReady) return;
     try {
       final trace = FirebasePerformance.instance.newTrace('api_request');
       await trace.start();
@@ -137,7 +72,7 @@ abstract final class PerformanceLog {
       trace.setMetric('duration_ms', durationMilliseconds);
       await trace.stop();
     } catch (error, stack) {
-      await Crash.error(
+      Crash.error(
         error,
         stack,
         reason: 'performance_trace_failed',
