@@ -27,23 +27,16 @@ plugins:
       router_gorouter_of: false # 1
       router_impure_redirect: false # 1
       service_static_side_effect: false # 1
-      avoid_top_level_members_in_tests: false # 2
+      avoid_top_level_members_in_tests: false # 1
       avoid_unassigned_local_variable: false # 2
       avoid_unnecessary_stateful_widgets: false # 2
-      avoid_wrapping_in_padding: false # 2
       build_method_assigns_to_field: false # 2
-      collection_getter_allocates_each_access: false # 2
       crash_custom_global_error_handler: false # 2
-      dialog_button_pop_then_state_mutation: false # 2
       notifier_async_init_stale_state_write: false # 2
-      prefer_void_callback: false # 2
       riverpod_consumer_state_derived_cache: false # 2
       riverpod_read_init_state: false # 2
-      router_pop_then_push: false # 2
-      service_provider_watch_dependency: false # 2
       widget_calls_notifier_teardown_after_await: false # 2
       avoid_accessing_other_classes_private_members: false # 3
-      avoid_duplicate_test_assertions: false # 3
       avoid_frame_deferral: false # 3
       crash_direct_firebase_call: false # 3
       domain_custom_copy_with: false # 3
@@ -51,9 +44,7 @@ plugins:
       presentation_widget_controller_state: false # 3
       records_map_return: false # 3
       require_atomic_async_updates: false # 3
-      riverpod_keepalive_family: false # 3
       avoid_global_state: false # 4
-      avoid_local_contract_key_constants: false # 4
       avoid_ref_watch_outside_build: false # 4
       network_http_call_in_widget_or_notifier: false # 4
       avoid_assigning_to_static_field: false # 5

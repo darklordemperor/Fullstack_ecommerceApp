@@ -123,8 +123,8 @@ class CheckoutAddressSection extends ConsumerWidget {
     return Card(key: AppWidgetKeys.checkoutAddressCard, child: content);
   }
 
-  Future<void> _openSheet(BuildContext context) {
-    return showModalBottomSheet<void>(
+  Future<void> _openSheet(BuildContext context) async {
+    final next = await showModalBottomSheet<CheckoutAddressNext>(
       context: context,
       routeSettings: const RouteSettings(name: 'checkout-address-picker'),
       isScrollControlled: true,
@@ -132,8 +132,19 @@ class CheckoutAddressSection extends ConsumerWidget {
       showDragHandle: true,
       builder: (_) => const CheckoutAddressSheet(),
     );
+    // The sheet has closed; open the page it asked for from checkout.
+    if (next == null || !context.mounted) return;
+    switch (next) {
+      case .manage:
+        await const AddressBookRoute().push<void>(context);
+      case .add:
+        await const AddressFormRoute().push<void>(context);
+    }
   }
 }
+
+/// Where the checkout address sheet sends the customer after it closes.
+enum CheckoutAddressNext { manage, add }
 
 /// Bottom sheet listing the address book for checkout. Tapping an entry
 /// selects it for this checkout only; the default is changed in the book.
@@ -194,19 +205,12 @@ class CheckoutAddressSheet extends ConsumerWidget {
             children: [
               OutlinedButton.icon(
                 key: AppWidgetKeys.checkoutManageAddressesButton,
-                onPressed: () {
-                  // The sheet context is gone after pop; the navigator's is not.
-                  final navigator = Navigator.of(context)..pop();
-                  unawaited(const AddressBookRoute().push<void>(navigator.context));
-                },
+                onPressed: () => Navigator.of(context).pop(CheckoutAddressNext.manage),
                 icon: const Icon(Icons.edit_location_alt_outlined),
                 label: Text(l10n.checkoutManageAddresses),
               ),
               FilledButton.tonalIcon(
-                onPressed: () {
-                  final navigator = Navigator.of(context)..pop();
-                  unawaited(const AddressFormRoute().push<void>(navigator.context));
-                },
+                onPressed: () => Navigator.of(context).pop(CheckoutAddressNext.add),
                 icon: const Icon(Icons.add_location_alt_outlined),
                 label: Text(l10n.addressAdd),
               ),

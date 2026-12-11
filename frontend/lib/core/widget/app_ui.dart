@@ -102,21 +102,28 @@ class AppHeroPanel extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(AppSpace.lg),
+    this.margin = EdgeInsets.zero,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
 
+  /// Space outside the panel.
+  final EdgeInsetsGeometry margin;
+
   @override
   Widget build(BuildContext context) {
     final visuals = context.visuals;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: visuals.heroGradient,
-        borderRadius: AppRadius.brXl,
-        boxShadow: visuals.cardShadow,
+    return Padding(
+      padding: margin,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: visuals.heroGradient,
+          borderRadius: AppRadius.brXl,
+          boxShadow: visuals.cardShadow,
+        ),
+        child: Padding(padding: padding, child: child),
       ),
-      child: Padding(padding: padding, child: child),
     );
   }
 }
@@ -428,16 +435,25 @@ class AppSegmentedTabBar extends StatelessWidget implements PreferredSizeWidget 
 }
 
 class AppInfoPanel extends StatelessWidget {
-  const AppInfoPanel({super.key, required this.child, this.padding = const EdgeInsets.all(16)});
+  const AppInfoPanel({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.margin,
+  });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
+
+  /// Space outside the panel.
+  final EdgeInsetsGeometry? margin;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(
       padding: padding,
+      margin: margin,
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: AppRadius.brXl,

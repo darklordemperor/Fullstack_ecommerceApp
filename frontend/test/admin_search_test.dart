@@ -97,11 +97,14 @@ void main() {
     container.read(adminUserStatusFilterProvider.notifier).select(.banned);
     await container.read(adminUsersProvider.future);
     expect(repository.calls.last, 'users:1:', reason: 'a new status starts at page 1');
-    expect(repository.statuses.last, AdminUserStatus.banned);
 
     await container.read(adminUsersProvider.notifier).loadMore();
     expect(repository.calls.last, 'users:2:');
-    expect(repository.statuses.last, AdminUserStatus.banned);
+    expect(
+      repository.statuses.reversed.take(2),
+      everyElement(AdminUserStatus.banned),
+      reason: 'Load more keeps the status',
+    );
 
     final before = repository.calls.length;
     container.read(adminUserStatusFilterProvider.notifier).select(.banned);

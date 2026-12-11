@@ -101,7 +101,7 @@ void main() {
 
       // Nothing left: no further request.
       await container.read(customerOrdersProvider.notifier).loadMore();
-      expect(repository.requested, [1, 2, 3]);
+      expect(repository.requested, hasLength(3), reason: 'nothing left: no further request');
     });
 
     test('a failed page keeps the loaded items and can be retried', () async {

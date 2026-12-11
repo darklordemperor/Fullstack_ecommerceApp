@@ -18,10 +18,7 @@ ProductQuestionRepository productQuestionRepository(Ref ref) =>
 class ProductQuestions extends _$ProductQuestions
     with PagedListNotifierMixin<ProductQuestionModel> {
   @override
-  Future<PagedList<ProductQuestionModel>> build(String productId) {
-    ref.watch(productQuestionRepositoryProvider);
-    return firstPage();
-  }
+  Future<PagedList<ProductQuestionModel>> build(String productId) => firstPage();
 
   @override
   Future<PagedList<ProductQuestionModel>> fetchPage(int page) =>

@@ -15,6 +15,7 @@ import 'package:ecommerce_frontend/features/product/domain/entities/content_repo
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_question_model.dart';
 import 'package:ecommerce_frontend/features/returns/domain/entities/return_models.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -514,7 +515,7 @@ class AdminModeration extends _$AdminModeration {
     String id,
     AdminModerationAction action,
     Future<void> Function() request,
-    void Function() refresh,
+    VoidCallback refresh,
   ) async {
     if (state.isRunning) return;
     state = AdminModerationState(

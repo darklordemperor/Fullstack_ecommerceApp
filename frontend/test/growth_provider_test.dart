@@ -31,7 +31,8 @@ void main() {
         .read(growthMutationProvider.notifier)
         .toggleRestockAlert('serum', subscribed: true);
     expect(repository.restockWaiting, isEmpty);
-    expect(await container.read(status.future), isFalse);
+    final afterUnsubscribe = await container.read(status.future);
+    expect(afterUnsubscribe, isFalse, reason: 'unsubscribing clears the alert again');
     expect(container.read(growthMutationProvider).isRunning(.restockAlert), isFalse);
   });
 

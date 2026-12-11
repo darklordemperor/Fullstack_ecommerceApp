@@ -37,7 +37,7 @@ class Cart extends _$Cart {
   @override
   Future<CartModel> build() {
     ref.watch(sessionEpochProvider);
-    return ref.watch(cartRepositoryProvider).get();
+    return ref.read(cartRepositoryProvider).get();
   }
 
   Future<void> add(String productId, int quantity, {String? variantId}) async {

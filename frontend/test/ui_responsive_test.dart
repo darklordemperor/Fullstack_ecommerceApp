@@ -114,12 +114,12 @@ void main() {
   test('theme primary text and filled controls have accessible contrast', () {
     for (final theme in [AppTheme.light(), AppTheme.dark()]) {
       expect(
-        contrast(theme.colorScheme.primary, theme.colorScheme.surface),
+        _contrast(theme.colorScheme.primary, theme.colorScheme.surface),
         greaterThanOrEqualTo(4.5),
       );
       final style = theme.elevatedButtonTheme.style!;
       expect(
-        contrast(style.foregroundColor!.resolve({})!, style.backgroundColor!.resolve({})!),
+        _contrast(style.foregroundColor!.resolve({})!, style.backgroundColor!.resolve({})!),
         greaterThanOrEqualTo(4.5),
       );
     }
@@ -132,14 +132,14 @@ void main() {
       if (visuals == null) return;
       for (final stop in [...visuals.brandGradient.colors, ...visuals.accentGradient.colors]) {
         expect(
-          contrast(visuals.onBrand, stop),
+          _contrast(visuals.onBrand, stop),
           greaterThanOrEqualTo(4.5),
           reason: '${theme.brightness} label on $stop',
         );
       }
       for (final stop in visuals.dangerGradient.colors) {
         expect(
-          contrast(visuals.onDanger, stop),
+          _contrast(visuals.onDanger, stop),
           greaterThanOrEqualTo(4.5),
           reason: '${theme.brightness} danger label on $stop',
         );
@@ -147,7 +147,7 @@ void main() {
       // Body text on the soft hero panel.
       for (final stop in visuals.heroGradient.colors) {
         expect(
-          contrast(theme.colorScheme.onSurface, stop),
+          _contrast(theme.colorScheme.onSurface, stop),
           greaterThanOrEqualTo(4.5),
           reason: '${theme.brightness} body text on $stop',
         );
@@ -156,7 +156,7 @@ void main() {
   });
 }
 
-double contrast(Color first, Color second) {
+double _contrast(Color first, Color second) {
   final a = first.computeLuminance();
   final b = second.computeLuminance();
   return (math.max(a, b) + .05) / (math.min(a, b) + .05);

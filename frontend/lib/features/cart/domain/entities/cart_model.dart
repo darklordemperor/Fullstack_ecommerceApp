@@ -87,7 +87,10 @@ class CartModel {
   int selectedCount(Set<String> selectedLineIds) => selectedItems(selectedLineIds).length;
   double selectedTotal(Set<String> selectedLineIds) =>
       selectedItems(selectedLineIds).fold(0, (sum, item) => sum + item.subtotal);
-  List<CartShopGroup> get shopGroups {
+
+  /// The lines grouped by shop, in the order shops first appear. Builds a
+  /// new list on each call: call it once per use.
+  List<CartShopGroup> groupByShop() {
     final groups = <String, CartShopGroup>{};
     for (final item in items) {
       final key = item.sellerId.isEmpty ? item.sellerName : item.sellerId;
@@ -123,7 +126,7 @@ class CartShopGroup {
   final String sellerName;
   final List<CartItemModel> items;
 
-  Set<String> get lineIds => items.map((item) => item.lineId).toSet();
+  Set<String> lineIdSet() => items.map((item) => item.lineId).toSet();
 }
 
 class CartLineSelection {

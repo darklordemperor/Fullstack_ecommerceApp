@@ -162,7 +162,7 @@ void main() {
         ],
       });
 
-      final groups = cart.shopGroups;
+      final groups = cart.groupByShop();
 
       expect(groups, hasLength(2));
       expect(groups.first.sellerName, 'Ada Shop');

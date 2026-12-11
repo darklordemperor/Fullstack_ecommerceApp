@@ -7,6 +7,7 @@ import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/storage/session_token_datasource.dart';
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'dio_provider.g.dart';
@@ -197,7 +198,7 @@ class AuthTokenInterceptor extends Interceptor {
   AuthTokenInterceptor({required this.tokens, required this.onUnauthorized, required this._dio});
 
   final SessionTokenDatasource tokens;
-  final void Function() onUnauthorized;
+  final VoidCallback onUnauthorized;
   final Dio _dio;
 
   static const _retriedFlag = 'authRetried';

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/network/api_paths.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/features/privacy/domain/entities/consent_state.dart';
 import 'package:ecommerce_frontend/features/privacy/domain/repositories/privacy_repository.dart';
@@ -10,11 +11,9 @@ class PrivacyRepositoryImpl implements PrivacyRepository {
 
   final Dio _dio;
 
-  static const _consentsPath = '/users/me/consents';
-
   @override
   Future<ConsentState> consents() async {
-    final response = await _dio.get<Object?>(_consentsPath);
+    final response = await _dio.get<Object?>(ApiPaths.consents);
     return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
@@ -22,7 +21,7 @@ class PrivacyRepositoryImpl implements PrivacyRepository {
   Future<ConsentState> updateConsents({String? acceptPolicyVersion, bool? marketing}) async {
     assert(acceptPolicyVersion != null || marketing != null, 'nothing to update');
     final response = await _dio.put<Object?>(
-      _consentsPath,
+      ApiPaths.consents,
       data: {'accept_privacy_policy_version': ?acceptPolicyVersion, 'marketing': ?marketing},
     );
     return .fromJson(apiPayload<Map<String, dynamic>>(response));

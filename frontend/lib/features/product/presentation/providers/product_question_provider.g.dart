@@ -106,7 +106,7 @@ final class ProductQuestionsProvider
   }
 }
 
-String _$productQuestionsHash() => r'd24e946fa0e3d2d8a6a488df62410373abe4ae66';
+String _$productQuestionsHash() => r'5199dc5d64a1766a2cf00af1b6799ff7a0471804';
 
 /// A product's public questions, a page at a time, newest first.
 
@@ -201,7 +201,7 @@ final class SellerQuestionsProvider
   SellerQuestions create() => SellerQuestions();
 }
 
-String _$sellerQuestionsHash() => r'bd321a563137aa75285867811e2d10d51527df96';
+String _$sellerQuestionsHash() => r'7ffe9e21d283b5fabf8ca0f067504bbf7230a68f';
 
 /// Questions on the signed-in seller's products, unanswered first.
 

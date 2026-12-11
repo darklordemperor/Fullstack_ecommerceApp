@@ -47,40 +47,38 @@ class HomeScreen extends ConsumerWidget {
             child: CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-                    child: AppHeroPanel(
-                      child: Column(
-                        crossAxisAlignment: .start,
-                        children: [
-                          AppGradientText(
-                            context.l10n.discoverProducts,
-                            style: Theme.of(context).textTheme.headlineMedium
-                                ?.copyWith(fontWeight: .w900),
+                  child: AppHeroPanel(
+                    margin: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                    child: Column(
+                      crossAxisAlignment: .start,
+                      children: [
+                        AppGradientText(
+                          context.l10n.discoverProducts,
+                          style: Theme.of(context).textTheme.headlineMedium
+                              ?.copyWith(fontWeight: .w900),
+                        ),
+                        const SizedBox(height: 6),
+                        // onSurfaceVariant measured 4.37-4.46:1 on the tinted
+                        // hero panel, under WCAG's 4.5:1 for body text.
+                        Text(
+                          context.l10n.curatedPicksFromTrustedSellers,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
+                        ),
+                        const SizedBox(height: 16),
+                        TextField(
+                          decoration: InputDecoration(
+                            prefixIcon: const Icon(Icons.search_rounded),
+                            hintText: context.l10n.searchProducts,
+                            filled: true,
                           ),
-                          const SizedBox(height: 6),
-                          // onSurfaceVariant measured 4.37-4.46:1 on the tinted
-                          // hero panel, under WCAG's 4.5:1 for body text.
-                          Text(
-                            context.l10n.curatedPicksFromTrustedSellers,
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
-                          ),
-                          const SizedBox(height: 16),
-                          TextField(
-                            decoration: InputDecoration(
-                              prefixIcon: const Icon(Icons.search_rounded),
-                              hintText: context.l10n.searchProducts,
-                              filled: true,
-                            ),
-                            textInputAction: .search,
-                            onSubmitted: (value) {
-                              ref.read(searchProvider.notifier).set(value.trim());
-                              ref.read(productPageProvider.notifier).set(1);
-                            },
-                          ),
-                        ],
-                      ),
+                          textInputAction: .search,
+                          onSubmitted: (value) {
+                            ref.read(searchProvider.notifier).set(value.trim());
+                            ref.read(productPageProvider.notifier).set(1);
+                          },
+                        ),
+                      ],
                     ),
                   ),
                 ),

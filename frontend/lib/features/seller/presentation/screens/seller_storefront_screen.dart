@@ -551,142 +551,140 @@ class SellerProfileHeader extends ConsumerWidget {
         ),
         Transform.translate(
           offset: const Offset(0, -42),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
-            child: AppInfoPanel(
-              child: Column(
-                children: [
-                  Row(
-                    crossAxisAlignment: .start,
-                    children: [
-                      SellerLogo(logoUrl: profile.logoUrl, shopName: profile.shopName),
-                      AppSpace.gapLg,
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: .start,
-                          children: [
-                            Row(
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    profile.shopName,
-                                    maxLines: 2,
-                                    overflow: .ellipsis,
-                                    style: Theme.of(context).textTheme.titleLarge
-                                        ?.copyWith(fontWeight: .w900),
-                                  ),
-                                ),
-                                if (profile.verified) ...[
-                                  AppSpace.gapSm,
-                                  Icon(
-                                    Icons.verified_rounded,
-                                    color: colors.primary,
-                                    size: AppIconSize.md,
-                                  ),
-                                ],
-                              ],
-                            ),
-                            if (profile.location.isNotEmpty)
-                              Text(
-                                profile.location,
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(color: colors.onSurfaceVariant),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  AppSpace.gapLg,
-                  // Actions get their own row so the shop name keeps the full
-                  // width beside the logo, as in the product seller card.
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton.tonalIcon(
-                          onPressed: data.followInProgress ? null : onFollow,
-                          icon: data.followInProgress
-                              ? const SizedBox.square(
-                                  dimension: AppIconSize.sm,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : Icon(following ? Icons.check_rounded : Icons.add_rounded),
-                          label: Text(
-                            following ? context.l10n.followingShop : context.l10n.followShop,
-                          ),
-                        ),
-                      ),
-                      if (following) ...[
-                        AppSpace.gapSm,
-                        IconButton(
-                          tooltip: data.followStatus!.notificationsEnabled
-                              ? context.l10n.shopAlertsDisable
-                              : context.l10n.shopAlertsEnable,
-                          onPressed: data.notificationInProgress ? null : onNotifications,
-                          icon: Icon(
-                            data.followStatus!.notificationsEnabled
-                                ? Icons.notifications_active_rounded
-                                : Icons.notifications_off_outlined,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  if (profile.description.isNotEmpty) ...[
+          child: AppInfoPanel(
+            margin: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+            child: Column(
+              children: [
+                Row(
+                  crossAxisAlignment: .start,
+                  children: [
+                    SellerLogo(logoUrl: profile.logoUrl, shopName: profile.shopName),
                     AppSpace.gapLg,
-                    Align(alignment: Alignment.centerLeft, child: Text(profile.description)),
-                  ],
-                  AppSpace.gapLg,
-                  Divider(color: colors.outlineVariant),
-                  AppSpace.gapMd,
-                  Wrap(
-                    spacing: AppSpace.xl,
-                    runSpacing: AppSpace.md,
-                    alignment: .center,
-                    children: [
-                      SellerStat(
-                        label: context.l10n.shopStatRating,
-                        value: profile.metrics.ratingCount == 0
-                            ? 'New'
-                            : profile.metrics.ratingAverage.toStringAsFixed(1),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: .start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  profile.shopName,
+                                  maxLines: 2,
+                                  overflow: .ellipsis,
+                                  style: Theme.of(context).textTheme.titleLarge
+                                      ?.copyWith(fontWeight: .w900),
+                                ),
+                              ),
+                              if (profile.verified) ...[
+                                AppSpace.gapSm,
+                                Icon(
+                                  Icons.verified_rounded,
+                                  color: colors.primary,
+                                  size: AppIconSize.md,
+                                ),
+                              ],
+                            ],
+                          ),
+                          if (profile.location.isNotEmpty)
+                            Text(
+                              profile.location,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: colors.onSurfaceVariant),
+                            ),
+                        ],
                       ),
-                      SellerStat(
-                        label: context.l10n.shopStatSold,
-                        value: NumberFormat.compact().format(profile.metrics.unitsSold),
-                      ),
-                      SellerStat(
-                        label: context.l10n.shopStatResponse,
-                        value: '${profile.metrics.responseRate.toStringAsFixed(0)}%',
-                      ),
-                      SellerStat(
-                        label: context.l10n.shopStatOnTimeShip,
-                        value: '${profile.metrics.onTimeShippingRate.toStringAsFixed(0)}%',
-                      ),
-                      SellerStat(
-                        label: context.l10n.shopStatAvgShip,
-                        value: profile.metrics.averageShipHours == 0
-                            ? 'New'
-                            : '${profile.metrics.averageShipHours.toStringAsFixed(0)}h',
-                      ),
-                      SellerStat(
-                        label: context.l10n.shopStatFollowers,
-                        value: NumberFormat.compact().format(profile.followerCount),
-                      ),
-                      SellerStat(
-                        label: context.l10n.products,
-                        value: NumberFormat.compact().format(profile.productCount),
-                      ),
-                    ],
-                  ),
-                  if (data.followStatus?.rewardCouponCode.isNotEmpty == true) ...[
-                    AppSpace.gapMd,
-                    Text(
-                      context.l10n.followerRewardCode(data.followStatus!.rewardCouponCode),
-                      style: TextStyle(color: colors.primary, fontWeight: .w900),
                     ),
                   ],
+                ),
+                AppSpace.gapLg,
+                // Actions get their own row so the shop name keeps the full
+                // width beside the logo, as in the product seller card.
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.tonalIcon(
+                        onPressed: data.followInProgress ? null : onFollow,
+                        icon: data.followInProgress
+                            ? const SizedBox.square(
+                                dimension: AppIconSize.sm,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : Icon(following ? Icons.check_rounded : Icons.add_rounded),
+                        label: Text(
+                          following ? context.l10n.followingShop : context.l10n.followShop,
+                        ),
+                      ),
+                    ),
+                    if (following) ...[
+                      AppSpace.gapSm,
+                      IconButton(
+                        tooltip: data.followStatus!.notificationsEnabled
+                            ? context.l10n.shopAlertsDisable
+                            : context.l10n.shopAlertsEnable,
+                        onPressed: data.notificationInProgress ? null : onNotifications,
+                        icon: Icon(
+                          data.followStatus!.notificationsEnabled
+                              ? Icons.notifications_active_rounded
+                              : Icons.notifications_off_outlined,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                if (profile.description.isNotEmpty) ...[
+                  AppSpace.gapLg,
+                  Align(alignment: Alignment.centerLeft, child: Text(profile.description)),
                 ],
-              ),
+                AppSpace.gapLg,
+                Divider(color: colors.outlineVariant),
+                AppSpace.gapMd,
+                Wrap(
+                  spacing: AppSpace.xl,
+                  runSpacing: AppSpace.md,
+                  alignment: .center,
+                  children: [
+                    SellerStat(
+                      label: context.l10n.shopStatRating,
+                      value: profile.metrics.ratingCount == 0
+                          ? 'New'
+                          : profile.metrics.ratingAverage.toStringAsFixed(1),
+                    ),
+                    SellerStat(
+                      label: context.l10n.shopStatSold,
+                      value: NumberFormat.compact().format(profile.metrics.unitsSold),
+                    ),
+                    SellerStat(
+                      label: context.l10n.shopStatResponse,
+                      value: '${profile.metrics.responseRate.toStringAsFixed(0)}%',
+                    ),
+                    SellerStat(
+                      label: context.l10n.shopStatOnTimeShip,
+                      value: '${profile.metrics.onTimeShippingRate.toStringAsFixed(0)}%',
+                    ),
+                    SellerStat(
+                      label: context.l10n.shopStatAvgShip,
+                      value: profile.metrics.averageShipHours == 0
+                          ? 'New'
+                          : '${profile.metrics.averageShipHours.toStringAsFixed(0)}h',
+                    ),
+                    SellerStat(
+                      label: context.l10n.shopStatFollowers,
+                      value: NumberFormat.compact().format(profile.followerCount),
+                    ),
+                    SellerStat(
+                      label: context.l10n.products,
+                      value: NumberFormat.compact().format(profile.productCount),
+                    ),
+                  ],
+                ),
+                if (data.followStatus?.rewardCouponCode.isNotEmpty == true) ...[
+                  AppSpace.gapMd,
+                  Text(
+                    context.l10n.followerRewardCode(data.followStatus!.rewardCouponCode),
+                    style: TextStyle(color: colors.primary, fontWeight: .w900),
+                  ),
+                ],
+              ],
             ),
           ),
         ),

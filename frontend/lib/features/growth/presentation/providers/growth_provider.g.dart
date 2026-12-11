@@ -108,7 +108,7 @@ final class WishlistStatusProvider
   }) : super(
          retry: null,
          name: r'wishlistStatusProvider',
-         isAutoDispose: false,
+         isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
@@ -145,7 +145,7 @@ final class WishlistStatusProvider
   }
 }
 
-String _$wishlistStatusHash() => r'43877fd1f702bc44e4b047873510443dd4c152db';
+String _$wishlistStatusHash() => r'6de9d917afa022fa278ba5bad126f609ddae4d09';
 
 final class WishlistStatusFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<bool>, String> {
@@ -155,7 +155,7 @@ final class WishlistStatusFamily extends $Family
         name: r'wishlistStatusProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
-        isAutoDispose: false,
+        isAutoDispose: true,
       );
 
   WishlistStatusProvider call(String productId) =>
@@ -177,7 +177,7 @@ final class RestockAlertStatusProvider
   }) : super(
          retry: null,
          name: r'restockAlertStatusProvider',
-         isAutoDispose: false,
+         isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
@@ -215,7 +215,7 @@ final class RestockAlertStatusProvider
 }
 
 String _$restockAlertStatusHash() =>
-    r'20c617f27e9f6733d646d102541bde7b1e4d24db';
+    r'a47e04fd93488e480af0116539d8e5729a4cca9a';
 
 final class RestockAlertStatusFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<bool>, String> {
@@ -225,7 +225,7 @@ final class RestockAlertStatusFamily extends $Family
         name: r'restockAlertStatusProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
-        isAutoDispose: false,
+        isAutoDispose: true,
       );
 
   RestockAlertStatusProvider call(String productId) =>
@@ -293,7 +293,7 @@ final class ReviewsProvider
   }) : super(
          retry: null,
          name: r'reviewsProvider',
-         isAutoDispose: false,
+         isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
@@ -331,7 +331,7 @@ final class ReviewsProvider
   }
 }
 
-String _$reviewsHash() => r'26abce21399a5394f92204aaa26f3ac88502b0aa';
+String _$reviewsHash() => r'1de1c29f7d6be6ca137947d59580a159b67b2108';
 
 final class ReviewsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<ReviewPageModel>, String> {
@@ -341,7 +341,7 @@ final class ReviewsFamily extends $Family
         name: r'reviewsProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
-        isAutoDispose: false,
+        isAutoDispose: true,
       );
 
   ReviewsProvider call(String productId) =>
@@ -498,7 +498,7 @@ final class SupportTicketsProvider
   SupportTickets create() => SupportTickets();
 }
 
-String _$supportTicketsHash() => r'f97165bbb56dd55ec07a4c4df363f255d0ae8e18';
+String _$supportTicketsHash() => r'87f7d2b1116787109f0c174e3d900bc3b7ecb633';
 
 /// The customer's support tickets, a page at a time.
 
@@ -561,7 +561,7 @@ final class RefundRequestsProvider
   RefundRequests create() => RefundRequests();
 }
 
-String _$refundRequestsHash() => r'67fa5826fc713e07e5b042fb8145d7e92774eb83';
+String _$refundRequestsHash() => r'f149dcf9d898e7e4b6849751c70341c8c1b78a9b';
 
 /// The customer's refund requests, a page at a time. While one is being
 /// processed the loaded pages are re-fetched every 10 seconds.
@@ -625,7 +625,7 @@ final class GrowthMutationProvider
   }
 }
 
-String _$growthMutationHash() => r'19718011187c59055a112649d02b4abb7b8f3484';
+String _$growthMutationHash() => r'17cb0750fd2e6ff1f2f5b5118c1e1ee3e1db18ea';
 
 abstract class _$GrowthMutation extends $Notifier<GrowthMutationState> {
   GrowthMutationState build();

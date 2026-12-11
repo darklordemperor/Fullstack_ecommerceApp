@@ -71,11 +71,12 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 message: context.l10n.addProductsFromTheHomeScreen,
               );
             }
+            final groups = value.groupByShop();
             return ListView.builder(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 20),
-              itemCount: value.shopGroups.length,
+              itemCount: groups.length,
               itemBuilder: (_, i) {
-                final group = value.shopGroups[i];
+                final group = groups[i];
                 return CartShopSection(
                   sellerId: group.sellerId,
                   sellerName: group.sellerName,
@@ -84,9 +85,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                       group.items.every((item) => selectedIds.contains(item.lineId)),
                   onShopSelected: (checked) => setState(() {
                     if (checked) {
-                      selectedLineIds.addAll(group.lineIds);
+                      selectedLineIds.addAll(group.lineIdSet());
                     } else {
-                      selectedLineIds.removeAll(group.lineIds);
+                      selectedLineIds.removeAll(group.lineIdSet());
                     }
                   }),
                   lines: [

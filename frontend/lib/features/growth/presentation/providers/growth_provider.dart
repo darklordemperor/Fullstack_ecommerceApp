@@ -21,13 +21,13 @@ Future<List<ProductModel>> wishlist(Ref ref) {
   return ref.watch(growthRepositoryProvider).wishlist();
 }
 
-@Riverpod(keepAlive: true)
+@riverpod
 Future<bool> wishlistStatus(Ref ref, String productId) {
   ref.watch(sessionEpochProvider);
   return ref.watch(growthRepositoryProvider).isWishlisted(productId);
 }
 
-@Riverpod(keepAlive: true)
+@riverpod
 Future<bool> restockAlertStatus(Ref ref, String productId) {
   ref.watch(sessionEpochProvider);
   return ref.watch(growthRepositoryProvider).isWaitingForRestock(productId);
@@ -39,7 +39,7 @@ Future<List<ProductModel>> recentlyViewed(Ref ref) {
   return ref.watch(growthRepositoryProvider).recentlyViewed();
 }
 
-@Riverpod(keepAlive: true)
+@riverpod
 Future<ReviewPageModel> reviews(Ref ref, String productId) =>
     ref.watch(growthRepositoryProvider).reviews(productId);
 
