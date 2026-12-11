@@ -88,7 +88,8 @@ func TestContentReportsFromReportToRemoval(t *testing.T) {
 		}(i)
 	}
 	wait.Wait()
-	if !((statuses[0] == 201 && statuses[1] == 409) || (statuses[0] == 409 && statuses[1] == 201)) {
+	oneCreatedOneConflict := (statuses[0] == 201 && statuses[1] == 409) || (statuses[0] == 409 && statuses[1] == 201)
+	if !oneCreatedOneConflict {
 		t.Fatalf("concurrent reports answered %v, want one 201 and one 409", statuses)
 	}
 
