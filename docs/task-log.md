@@ -283,3 +283,28 @@ and testing it.
 - **Verified:** `dart analyze` clean, 538 Flutter tests and the
   deterministic journey pass; goldens unchanged (tests use the test font).
 - **Not verified:** the fonts on a native Android or iOS build.
+
+### 13. Cut-off Sort label and Thai category chip
+
+- **Sort / Price:** the value wrapped onto a second line the field hid, so
+  "Most relevant" showed as "Most" (Thai "เกี่ยวข้องที่สุด" as
+  "เกี่ยวข้อง"): about 83 px were left beside the icon and arrow for
+  about 105 px of text. The fields now use body-size text (14), a 40 px
+  icon slot and less padding by the arrow (`CatalogToolbar.decoration`),
+  and every menu label is one line with an ellipsis as the last resort at
+  very large text (`CatalogMenuLabel`).
+- **Thai chip:** not a wrap but the chip's overflow fade: the web build
+  measures "อาหาร" a fraction narrower than it draws it, so its last letter
+  faded out, and Thai marks reaching past the line box faded every Thai
+  label at the bottom. Category chip labels are now one line, never wrap,
+  and draw whole (`overflow: visible`).
+- **Test:** `catalog_labels_test.dart` (EN and TH): chip labels are one
+  line, unwrapped and unfaded; the shown sort and price values are one-line
+  `CatalogMenuLabel`s with an ellipsis; the fields use body-size text.
+- **Checked on the web build:** "Most relevant" and "เกี่ยวข้องที่สุด" show
+  in full in light and dark mode; "อาหาร" is complete and no Thai chip
+  label fades.
+- **Verified:** `dart analyze` clean, 540 Flutter tests and the
+  deterministic journey pass. Only these lines of `home_screen.dart` were
+  committed (the version built from HEAD was analyzed and tested on its
+  own); the other uncommitted edits in that file stay in the working tree.

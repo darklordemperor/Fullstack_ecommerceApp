@@ -93,7 +93,17 @@ class HomeScreen extends ConsumerWidget {
                       itemCount: categories.length,
                       separatorBuilder: (_, _) => const SizedBox(width: 10),
                       itemBuilder: (_, i) => ChoiceChip(
-                        label: Text(categoryLabel(context, categories[i])),
+                        // One line, drawn whole: chips fade text that passes
+                        // their label box, and the web build measures some
+                        // Thai labels a fraction narrower than it draws them
+                        // ("อาหาร" lost its last letter) and Thai marks reach
+                        // past the line box (labels faded at the bottom).
+                        label: Text(
+                          categoryLabel(context, categories[i]),
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: .visible,
+                        ),
                         selected: selected == categories[i],
                         showCheckmark: false,
                         avatar: selected == categories[i]
@@ -233,8 +243,33 @@ class SearchCorrectionNote extends StatelessWidget {
   }
 }
 
+/// A sort or price menu label, kept to one line with an ellipsis as a last
+/// resort at very large text sizes (it would otherwise wrap out of sight).
+class CatalogMenuLabel extends StatelessWidget {
+  const CatalogMenuLabel(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(text, maxLines: 1, overflow: .ellipsis);
+}
+
 class CatalogToolbar extends ConsumerWidget {
   const CatalogToolbar({super.key});
+
+  /// The chosen value's text: body size (14), so "Most relevant" fits the
+  /// half-width field beside its icon and arrow on a phone.
+  static TextStyle? valueStyle(BuildContext context) => Theme.of(context).textTheme.bodyMedium;
+
+  /// A compact field: a narrower icon slot and less padding beside the
+  /// arrow leave the value more room.
+  static InputDecoration decoration({required String label, required IconData icon}) =>
+      InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon, size: 20),
+        prefixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: 48),
+        contentPadding: const EdgeInsets.fromLTRB(0, 16, 8, 16),
+      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -255,17 +290,33 @@ class CatalogToolbar extends ConsumerWidget {
             child: DropdownButtonFormField<String>(
               isExpanded: true,
               initialValue: sort,
-              decoration: InputDecoration(
-                labelText: context.l10n.sortLabel,
-                prefixIcon: const Icon(Icons.sort_rounded),
+              style: CatalogToolbar.valueStyle(context),
+              decoration: CatalogToolbar.decoration(
+                label: context.l10n.sortLabel,
+                icon: Icons.sort_rounded,
               ),
               items: [
-                DropdownMenuItem(value: 'relevance', child: Text(context.l10n.sortMostRelevant)),
-                DropdownMenuItem(value: 'newest', child: Text(context.l10n.sortNewest)),
-                DropdownMenuItem(value: 'price_asc', child: Text(context.l10n.sortPriceLowToHigh)),
-                DropdownMenuItem(value: 'price_desc', child: Text(context.l10n.sortPriceHighToLow)),
-                DropdownMenuItem(value: 'rating', child: Text(context.l10n.sortTopRated)),
-                DropdownMenuItem(value: 'popular', child: Text(context.l10n.sortMostPopular)),
+                DropdownMenuItem(
+                  value: 'relevance',
+                  child: CatalogMenuLabel(context.l10n.sortMostRelevant),
+                ),
+                DropdownMenuItem(value: 'newest', child: CatalogMenuLabel(context.l10n.sortNewest)),
+                DropdownMenuItem(
+                  value: 'price_asc',
+                  child: CatalogMenuLabel(context.l10n.sortPriceLowToHigh),
+                ),
+                DropdownMenuItem(
+                  value: 'price_desc',
+                  child: CatalogMenuLabel(context.l10n.sortPriceHighToLow),
+                ),
+                DropdownMenuItem(
+                  value: 'rating',
+                  child: CatalogMenuLabel(context.l10n.sortTopRated),
+                ),
+                DropdownMenuItem(
+                  value: 'popular',
+                  child: CatalogMenuLabel(context.l10n.sortMostPopular),
+                ),
               ],
               onChanged: (value) {
                 if (value == null) return;
@@ -279,15 +330,22 @@ class CatalogToolbar extends ConsumerWidget {
             child: DropdownButtonFormField<String>(
               isExpanded: true,
               initialValue: pricePreset,
-              decoration: InputDecoration(
-                labelText: context.l10n.price,
-                prefixIcon: const Icon(Icons.tune_rounded),
+              style: CatalogToolbar.valueStyle(context),
+              decoration: CatalogToolbar.decoration(
+                label: context.l10n.price,
+                icon: Icons.tune_rounded,
               ),
               items: [
-                DropdownMenuItem(value: 'all', child: Text(context.l10n.anyPrice)),
-                DropdownMenuItem(value: 'under_1000', child: Text(context.l10n.priceUnder1000)),
-                const DropdownMenuItem(value: '1000_5000', child: Text('฿1,000–5,000')),
-                DropdownMenuItem(value: 'over_5000', child: Text(context.l10n.priceOver5000)),
+                DropdownMenuItem(value: 'all', child: CatalogMenuLabel(context.l10n.anyPrice)),
+                DropdownMenuItem(
+                  value: 'under_1000',
+                  child: CatalogMenuLabel(context.l10n.priceUnder1000),
+                ),
+                const DropdownMenuItem(value: '1000_5000', child: CatalogMenuLabel('฿1,000–5,000')),
+                DropdownMenuItem(
+                  value: 'over_5000',
+                  child: CatalogMenuLabel(context.l10n.priceOver5000),
+                ),
               ],
               onChanged: (value) {
                 final prices = switch (value) {
