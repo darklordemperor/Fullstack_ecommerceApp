@@ -228,7 +228,10 @@ class MainNavigationTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final onBrand = context.visuals.onBrand;
-    final foreground = selected ? scheme.primary : onBrand.withValues(alpha: 0.88);
+    // Full onBrand: the theme guarantees it 4.5:1 on every gradient stop, and
+    // any transparency drops the lightest red under that. The circle and the
+    // bolder label tell the selected tab apart.
+    final foreground = selected ? scheme.primary : onBrand;
     final labelStyle = Theme.of(context).textTheme.labelSmall
         ?.copyWith(color: foreground, fontWeight: selected ? .w700 : .w500);
     return Semantics(

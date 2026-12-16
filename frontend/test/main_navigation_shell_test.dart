@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:ecommerce_frontend/core/router/main_navigation_shell.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/core/theme/app_theme.dart';
 import 'package:ecommerce_frontend/core/theme/app_visuals.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
@@ -24,6 +27,7 @@ void main() {
     Size size = const Size(390, 844),
     FakeChatRepository? chats,
     Future<NotificationPageModel> Function()? notifications,
+    ThemeData? theme,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -43,6 +47,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          theme: theme,
           locale: Locale(language),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -200,6 +205,49 @@ void main() {
     expect(tester.widget<Icon>(find.byIcon(Icons.home_outlined)).color, isNot(primary));
   });
 
+  // White at reduced opacity fell to about 4:1 on the gradient's lightest
+  // red. Colours are read from the drawn widgets, blended over each stop.
+  for (final (name, theme) in [('light', AppTheme.light()), ('dark', AppTheme.dark())]) {
+    testWidgets('tab labels, icons and badges meet 4.5:1 contrast ($name theme)', (tester) async {
+      await pumpShell(tester, language: 'en', theme: theme);
+      final visuals = theme.extension<AppVisuals>()!;
+      final scheme = theme.colorScheme;
+
+      void expectReadable(Color foreground, Color background, String what) {
+        final drawn = Color.alphaBlend(foreground, background);
+        expect(contrastRatio(drawn, background), greaterThanOrEqualTo(4.5), reason: what);
+      }
+
+      // Unselected tabs sit on the gradient, wherever it lands.
+      for (final stop in visuals.brandGradient.colors) {
+        expectReadable(
+          tester.widget<Text>(find.text('Home')).style!.color!,
+          stop,
+          'label on $stop',
+        );
+        expectReadable(
+          tester.widget<Icon>(find.byIcon(Icons.home_outlined)).color!,
+          stop,
+          'icon on $stop',
+        );
+      }
+      // The selected tab draws on its surface circle.
+      expectReadable(
+        tester.widget<Text>(find.text('Cart')).style!.color!,
+        scheme.surface,
+        'selected',
+      );
+      // Badges on the gradient: number on the badge, and the badge against the bar.
+      final alertsBadge = tester.widget<Badge>(
+        find.descendant(
+          of: find.byKey(AppWidgetKeys.navNotificationsTab),
+          matching: find.byType(Badge),
+        ),
+      );
+      expectReadable(alertsBadge.textColor!, alertsBadge.backgroundColor!, 'badge number');
+    });
+  }
+
   testWidgets('Thai tab labels fit at 200% text', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -221,4 +269,11 @@ void main() {
     await tester.tap(find.byKey(AppWidgetKeys.navWishlistTab));
     expect(selected, [1]);
   });
+}
+
+/// WCAG contrast ratio of two opaque colours.
+double contrastRatio(Color first, Color second) {
+  final a = first.computeLuminance();
+  final b = second.computeLuminance();
+  return (math.max(a, b) + .05) / (math.min(a, b) + .05);
 }
