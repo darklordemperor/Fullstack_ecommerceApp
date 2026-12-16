@@ -2364,6 +2364,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navAccountTab => 'Account';
 
   @override
+  String navUnreadNotifications(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread notifications',
+      one: '1 unread notification',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get accountShoppingSection => 'Shopping';
 
   @override

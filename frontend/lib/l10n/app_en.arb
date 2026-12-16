@@ -873,6 +873,8 @@
   "@navNotificationsTab": {"description":"Bottom navigation tab label for notifications; keep it short."},
   "navAccountTab": "Account",
   "@navAccountTab": {"description":"Bottom navigation tab label for the profile and account hub; keep it short."},
+  "navUnreadNotifications": "{count, plural, =1{1 unread notification} other{{count} unread notifications}}",
+  "@navUnreadNotifications": {"description":"Screen reader text for the Alerts tab badge.","placeholders":{"count":{"type":"int"}}},
   "accountShoppingSection": "Shopping",
   "@accountShoppingSection": {"description":"Heading of the account hub group with orders, refunds and support."},
   "followingEmptyTitle": "No followed shops",

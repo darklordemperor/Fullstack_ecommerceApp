@@ -4155,6 +4155,12 @@ abstract class AppLocalizations {
   /// **'Account'**
   String get navAccountTab;
 
+  /// Screen reader text for the Alerts tab badge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unread notification} other{{count} unread notifications}}'**
+  String navUnreadNotifications(int count);
+
   /// Heading of the account hub group with orders, refunds and support.
   ///
   /// In en, this message translates to:

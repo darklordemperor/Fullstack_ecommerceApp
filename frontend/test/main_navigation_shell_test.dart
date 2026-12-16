@@ -248,6 +248,55 @@ void main() {
     });
   }
 
+  testWidgets('screen readers hear each tab as one node with its badge meaning and position', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpShell(tester, language: 'en');
+
+    // One product in the cart, three unread notifications, no unread chats.
+    expect(
+      tester.getSemantics(find.byKey(AppWidgetKeys.navCartTab)),
+      matchesSemantics(
+        label: 'Cart, 1 item, Tab 3 of 5',
+        isButton: true,
+        hasSelectedState: true,
+        isSelected: true,
+        hasTapAction: true,
+      ),
+    );
+    expect(
+      tester.getSemantics(find.byKey(AppWidgetKeys.navNotificationsTab)),
+      matchesSemantics(
+        label: 'Alerts, 3 unread notifications, Tab 4 of 5',
+        isButton: true,
+        hasSelectedState: true,
+        hasTapAction: true,
+      ),
+    );
+    expect(
+      tester.getSemantics(find.byKey(AppWidgetKeys.navAccountTab)).label,
+      'Account, Tab 5 of 5',
+    );
+
+    // The semantics tap opens the tab like a finger tap does.
+    final selected = await pumpShell(tester, language: 'en');
+    tester.semantics.tap(find.semantics.byLabel('Wishlist, Tab 2 of 5'));
+    expect(selected, [1]);
+    semantics.dispose();
+  });
+
+  testWidgets('Thai screen-reader labels are translated', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpShell(tester, language: 'th');
+    final th = lookupAppLocalizations(const Locale('th'));
+
+    final label = tester.getSemantics(find.byKey(AppWidgetKeys.navNotificationsTab)).label;
+    expect(label, startsWith('${th.navNotificationsTab}, ${th.navUnreadNotifications(3)}, '));
+    expect(label, isNot(contains('Tab')));
+    semantics.dispose();
+  });
+
   testWidgets('Thai tab labels fit at 200% text', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

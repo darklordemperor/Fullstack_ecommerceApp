@@ -47,3 +47,22 @@ and testing it.
   captured 8 of 8.
 - **Not verified:** the full 101-screen catalogue PDF was not rebuilt with
   the new section; the next full `npm run screens` adds it.
+
+### 3. Badge semantics
+
+- **Problem:** a screen reader read each tab as its label and then a bare
+  badge number ("Cart", "1"), with no hint of what the number counts or
+  where the tab sits.
+- **Change:** each tab is one screen-reader node, a selected-state button
+  with a tap action, labelled with its name, what the badge counts and its
+  position: "Cart, 1 item, Tab 3 of 5", "Alerts, 3 unread notifications,
+  Tab 4 of 5", "Account, Tab 5 of 5" with no unread chats. Counts reuse
+  `itemCount` and `chatUnreadCount`; one new key, `navUnreadNotifications`
+  (EN/TH). The position comes from Material's localized `tabLabel`.
+- **Test:** the shell test checks the English labels, button, selected and
+  tap semantics, that a semantics tap opens the tab, and that the Thai
+  labels use the Thai strings.
+- **Verified:** `dart analyze` clean, 514 Flutter tests and the
+  deterministic journey pass. Only the new key's lines of the l10n files
+  were committed; other uncommitted ARB edits stay in the working tree.
+- **Not verified:** TalkBack on a device.

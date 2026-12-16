@@ -678,6 +678,7 @@
   "navCartTab": "ตะกร้า",
   "navNotificationsTab": "แจ้งเตือน",
   "navAccountTab": "บัญชี",
+  "navUnreadNotifications": "{count, plural, other{ยังไม่ได้อ่าน {count} รายการแจ้งเตือน}}",
   "accountShoppingSection": "การสั่งซื้อ",
   "followingEmptyTitle": "ยังไม่ได้ติดตามร้านค้า",
   "followingEmptyMessage": "ติดตามร้านค้าเพื่อดูสินค้าและโค้ดส่วนลดของร้านได้ที่นี่",

@@ -74,6 +74,7 @@ class MainNavigationShell extends ConsumerWidget {
         selectedIcon: Icons.shopping_bag_rounded,
         label: l10n.navCartTab,
         count: cartCount,
+        countLabel: l10n.itemCount(cartCount),
       ),
       MainNavigationItem(
         key: AppWidgetKeys.navNotificationsTab,
@@ -81,6 +82,7 @@ class MainNavigationShell extends ConsumerWidget {
         selectedIcon: Icons.notifications_rounded,
         label: l10n.navNotificationsTab,
         count: unreadCount,
+        countLabel: l10n.navUnreadNotifications(unreadCount),
       ),
       MainNavigationItem(
         key: AppWidgetKeys.navAccountTab,
@@ -88,6 +90,7 @@ class MainNavigationShell extends ConsumerWidget {
         selectedIcon: Icons.person_rounded,
         label: l10n.navAccountTab,
         count: unreadChats,
+        countLabel: l10n.chatUnreadCount(unreadChats),
       ),
     ];
 
@@ -134,6 +137,14 @@ class MainNavigationShell extends ConsumerWidget {
       );
     }
 
+    final materialL10n = MaterialLocalizations.of(context);
+    // What a screen reader says for a tab: "Cart, 2 items, Tab 3 of 5".
+    String semanticLabel(int index, MainNavigationItem item) => [
+      item.label,
+      if (item.count > 0 && item.countLabel != null) item.countLabel!,
+      materialL10n.tabLabel(tabIndex: index + 1, tabCount: items.length),
+    ].join(', ');
+
     return Scaffold(
       // The tab bar floats over the branch: content scrolls behind it, and
       // the body's bottom padding (MediaQuery) still clears the bar.
@@ -148,6 +159,7 @@ class MainNavigationShell extends ConsumerWidget {
               selectedIcon: item.selectedIcon,
               label: item.label,
               count: item.count,
+              semanticLabel: semanticLabel(index, item),
               selected: index == currentIndex,
               onTap: () => select(index),
             ),
@@ -211,6 +223,7 @@ class MainNavigationTab extends StatelessWidget {
     required this.selectedIcon,
     required this.label,
     required this.count,
+    required this.semanticLabel,
     required this.selected,
     required this.onTap,
   });
@@ -221,6 +234,10 @@ class MainNavigationTab extends StatelessWidget {
 
   /// Badge count; hidden at zero.
   final int count;
+
+  /// The whole tab as one screen-reader node: label, what the badge counts
+  /// and the tab's position, instead of the label and a bare number.
+  final String semanticLabel;
   final bool selected;
   final VoidCallback onTap;
 
@@ -238,6 +255,9 @@ class MainNavigationTab extends StatelessWidget {
       container: true,
       button: true,
       selected: selected,
+      label: semanticLabel,
+      onTap: onTap,
+      excludeSemantics: true,
       child: Center(
         child: AspectRatio(
           aspectRatio: 1,
@@ -296,6 +316,7 @@ class MainNavigationItem {
     required this.selectedIcon,
     required this.label,
     this.count = 0,
+    this.countLabel,
   });
 
   final Key key;
@@ -303,6 +324,9 @@ class MainNavigationItem {
   final IconData selectedIcon;
   final String label;
   final int count;
+
+  /// What [count] means, for screen readers ("2 items", "3 unread messages").
+  final String? countLabel;
 }
 
 @visibleForTesting
