@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
@@ -7,6 +10,7 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,6 +24,16 @@ class MainNavigationShell extends ConsumerWidget {
 
   /// Index of the Account branch, whose badge counts unread chat messages.
   static const accountTabIndex = 4;
+
+  /// Haptic tick for a tab change. A device without haptics may reject the
+  /// call; the tab opens anyway.
+  static Future<void> _selectionTick() async {
+    try {
+      await HapticFeedback.selectionClick();
+    } on PlatformException {
+      return;
+    }
+  }
 
   const MainNavigationShell({
     super.key,
@@ -105,7 +119,12 @@ class MainNavigationShell extends ConsumerWidget {
       // items stay visible while it reloads.
       if (index == notificationsTabIndex) ref.invalidate(notificationsProvider);
       // Tapping the open tab again scrolls its page back to the top.
-      if (index == currentIndex) ref.read(tabReselectProvider.notifier).reselect(index);
+      if (index == currentIndex) {
+        ref.read(tabReselectProvider.notifier).reselect(index);
+      } else {
+        // A light tick as the circle moves to the new tab.
+        unawaited(_selectionTick());
+      }
       onSelected(index);
     }
 
@@ -154,6 +173,7 @@ class MainNavigationShell extends ConsumerWidget {
       extendBody: true,
       body: child,
       bottomNavigationBar: MainFloatingNavigationBar(
+        selectedIndex: currentIndex,
         tabs: [
           for (final (index, item) in items.indexed)
             MainNavigationTab(
@@ -174,8 +194,8 @@ class MainNavigationShell extends ConsumerWidget {
 
 /// The phone tab bar: a rounded card in the brand gradient, with a shadow,
 /// floating inset from the screen edges above the system navigation area.
-/// The selected tab sits in a pill that covers its icon and label, both in
-/// the theme's primary colour.
+/// One surface circle marks the selected tab and slides to the tab tapped;
+/// the selected tab draws its icon and label in the theme's primary colour.
 @visibleForTesting
 class MainFloatingNavigationBar extends StatelessWidget {
   /// Height of the bar itself, without the outer margin: tall enough for
@@ -188,10 +208,23 @@ class MainFloatingNavigationBar extends StatelessWidget {
   /// Fully rounded ends, following the selected circle's curve.
   static const radius = AppRadius.brPill;
 
-  const MainFloatingNavigationBar({super.key, required this.tabs});
+  /// How long the circle takes to slide to a newly selected tab.
+  static const slide = Duration(milliseconds: 320);
+
+  /// Key of the sliding selected circle.
+  static const indicatorKey = AppWidgetKeys.navSelectedIndicator;
+
+  const MainFloatingNavigationBar({super.key, required this.selectedIndex, required this.tabs});
+
+  /// Index into [tabs] of the open tab, where the circle sits.
+  final int selectedIndex;
 
   /// The tabs, shared out evenly across the bar ([MainNavigationTab]s).
   final List<Widget> tabs;
+
+  /// [slide], or no animation when the system asks for reduced motion.
+  static Duration motion(BuildContext context) =>
+      MediaQuery.disableAnimationsOf(context) ? .zero : slide;
 
   @override
   Widget build(BuildContext context) {
@@ -208,16 +241,43 @@ class MainFloatingNavigationBar extends StatelessWidget {
           borderRadius: radius,
           boxShadow: visuals.raisedShadow,
         ),
-        child: Row(children: [for (final tab in tabs) Expanded(child: tab)]),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // The circle is as wide as the bar is tall, or narrower when five
+            // tabs leave less room (small phones), centred on its tab.
+            final tabWidth = constraints.maxWidth / tabs.length;
+            final diameter = math.min(tabWidth, constraints.maxHeight);
+            return Stack(
+              children: [
+                AnimatedPositioned(
+                  key: indicatorKey,
+                  duration: motion(context),
+                  curve: Curves.easeOutCubic,
+                  left: tabWidth * selectedIndex + (tabWidth - diameter) / 2,
+                  top: (constraints.maxHeight - diameter) / 2,
+                  width: diameter,
+                  height: diameter,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surface,
+                      shape: .circle,
+                    ),
+                  ),
+                ),
+                Row(children: [for (final tab in tabs) Expanded(child: tab)]),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
 }
 
 /// One tab of [MainFloatingNavigationBar]: icon over label, white on the
-/// gradient, or primary-coloured inside a surface circle when [selected].
-/// The circle is as wide as the bar is tall, or narrower when five tabs
-/// leave less room (small phones); the content shrinks to stay inside it.
+/// gradient, or primary-coloured when [selected] (the bar's circle sits
+/// behind it then). The tab's tap area is the same circle, and its content
+/// shrinks to stay inside it.
 @visibleForTesting
 class MainNavigationTab extends StatelessWidget {
   const MainNavigationTab({
@@ -253,7 +313,7 @@ class MainNavigationTab extends StatelessWidget {
     // bolder label tell the selected tab apart.
     final foreground = selected ? scheme.primary : onBrand;
     final labelStyle = Theme.of(context).textTheme.labelSmall
-        ?.copyWith(color: foreground, fontWeight: selected ? .w700 : .w500);
+        ?.copyWith(fontWeight: selected ? .w700 : .w500);
     return Semantics(
       container: true,
       button: true,
@@ -264,39 +324,37 @@ class MainNavigationTab extends StatelessWidget {
       child: Center(
         child: AspectRatio(
           aspectRatio: 1,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            decoration: BoxDecoration(
-              color: selected ? scheme.surface : Colors.transparent,
-              shape: .circle,
-            ),
-            child: Material(
-              type: .transparency,
-              child: InkWell(
-                onTap: onTap,
-                customBorder: const CircleBorder(),
-                splashColor: foreground.withValues(alpha: 0.16),
-                highlightColor: Colors.transparent,
-                child: Padding(
-                  // Keeps the label's corners inside the circle.
-                  padding: const .all(AppSpace.sm),
-                  // Large text (200% Thai) shrinks to fit instead of overflowing.
-                  child: FittedBox(
-                    fit: .scaleDown,
-                    child: Column(
+          child: Material(
+            type: .transparency,
+            child: InkWell(
+              onTap: onTap,
+              customBorder: const CircleBorder(),
+              splashColor: foreground.withValues(alpha: 0.16),
+              highlightColor: Colors.transparent,
+              child: Padding(
+                // Keeps the label's corners inside the circle.
+                padding: const .all(AppSpace.sm),
+                // Large text (200% Thai) shrinks to fit instead of overflowing.
+                child: FittedBox(
+                  fit: .scaleDown,
+                  // The colour follows the circle in and out of the tab.
+                  child: TweenAnimationBuilder<Color?>(
+                    tween: ColorTween(end: foreground),
+                    duration: MainFloatingNavigationBar.motion(context),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, color, _) => Column(
                       mainAxisSize: .min,
                       children: [
                         MainNavigationIcon(
                           icon: selected ? selectedIcon : icon,
                           count: count,
-                          color: foreground,
+                          color: color,
                           // On the gradient a red badge would blend in.
                           badgeColor: selected ? null : onBrand,
                           badgeTextColor: selected ? null : scheme.primary,
                         ),
                         const SizedBox(height: 2),
-                        Text(label, maxLines: 1, style: labelStyle),
+                        Text(label, maxLines: 1, style: labelStyle?.copyWith(color: color)),
                       ],
                     ),
                   ),

@@ -13,6 +13,7 @@ import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_pro
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,6 +31,8 @@ void main() {
     Future<NotificationPageModel> Function()? notifications,
     ThemeData? theme,
     Widget page = const SizedBox.expand(),
+    // Rebuild with the tapped tab open, as the router does.
+    bool followSelection = false,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -53,7 +56,13 @@ void main() {
           locale: Locale(language),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: MainNavigationShell(currentIndex: 2, onSelected: selected.add, child: page),
+          home: StatefulBuilder(
+            builder: (context, setState) => MainNavigationShell(
+              currentIndex: selected.isNotEmpty && followSelection ? selected.last : 2,
+              onSelected: (index) => setState(() => selected.add(index)),
+              child: page,
+            ),
+          ),
         ),
       ),
     );
@@ -176,19 +185,28 @@ void main() {
         .colorScheme
         .primary;
 
-    final circleFinder = find.descendant(
-      of: find.byKey(AppWidgetKeys.navCartTab),
-      matching: find.byType(AnimatedContainer),
-    );
-    final circle = tester.getRect(circleFinder);
-    final decoration = tester.widget<AnimatedContainer>(circleFinder).decoration as BoxDecoration?;
-    expect(decoration?.shape, BoxShape.circle);
+    final indicator = find.byKey(AppWidgetKeys.navSelectedIndicator);
+    final circle = tester.getRect(indicator);
+    final decoration =
+        tester
+                .widget<DecoratedBox>(
+                  find.descendant(of: indicator, matching: find.byType(DecoratedBox)),
+                )
+                .decoration
+            as BoxDecoration;
+    expect(decoration.shape, BoxShape.circle);
     expect(circle.width, moreOrLessEquals(circle.height));
-    // Every corner of the label and the icon lies inside the circle.
+    // Centred on the open tab (Cart).
+    expect(
+      circle.center.dx,
+      moreOrLessEquals(tester.getCenter(find.byKey(AppWidgetKeys.navCartTab)).dx),
+    );
+    // Every corner of the label and the icon lies inside the circle, and
+    // each tab's label inside its own circle-sized tap area.
     bool inside(Offset point) => (point - circle.center).distance <= circle.width / 2;
     for (final part in [find.text('Account'), find.text('Cart')]) {
       final partCircle = tester.getRect(
-        find.ancestor(of: part, matching: find.byType(AnimatedContainer)),
+        find.ancestor(of: part, matching: find.byType(AspectRatio)).first,
       );
       final rect = tester.getRect(part);
       for (final corner in [rect.topLeft, rect.topRight, rect.bottomLeft, rect.bottomRight]) {
@@ -321,6 +339,70 @@ void main() {
     await tester.pumpUntilSettled();
     expect(position.pixels, 0);
     expect(selected, [0, 2]);
+  });
+
+  testWidgets('the circle slides to the tapped tab and the colour follows it', (tester) async {
+    await pumpShell(tester, language: 'en', followSelection: true);
+    final indicator = find.byKey(AppWidgetKeys.navSelectedIndicator);
+    final cartX = tester.getCenter(find.byKey(AppWidgetKeys.navCartTab)).dx;
+    final homeX = tester.getCenter(find.byKey(AppWidgetKeys.navHomeTab)).dx;
+    expect(tester.getCenter(indicator).dx, moreOrLessEquals(cartX));
+
+    await tester.tap(find.byKey(AppWidgetKeys.navHomeTab));
+    await tester.pump();
+    await tester.pump(MainFloatingNavigationBar.slide ~/ 2);
+    final midway = tester.getCenter(indicator).dx;
+    expect(midway, lessThan(cartX));
+    expect(midway, greaterThan(homeX));
+
+    await tester.pumpUntilSettled();
+    expect(tester.getCenter(indicator).dx, moreOrLessEquals(homeX));
+    final primary = Theme.of(tester.element(indicator)).colorScheme.primary;
+    expect(tester.widget<Text>(find.text('Home')).style?.color, primary);
+    expect(tester.widget<Text>(find.text('Cart')).style?.color, isNot(primary));
+  });
+
+  testWidgets('with reduced motion the circle moves at once', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pumpShell(tester, language: 'en', followSelection: true);
+
+    await tester.tap(find.byKey(AppWidgetKeys.navHomeTab));
+    await tester.pump();
+    await tester.pump();
+    expect(
+      tester.getCenter(find.byKey(AppWidgetKeys.navSelectedIndicator)).dx,
+      moreOrLessEquals(tester.getCenter(find.byKey(AppWidgetKeys.navHomeTab)).dx),
+    );
+  });
+
+  testWidgets('changing tabs gives a selection tick; tapping the open tab does not', (
+    tester,
+  ) async {
+    final haptics = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+      call,
+    ) async {
+      if (call.method == 'HapticFeedback.vibrate') haptics.add(call.arguments);
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await pumpShell(tester, language: 'en', followSelection: true);
+
+    await tester.tap(find.byKey(AppWidgetKeys.navHomeTab));
+    await tester.pumpUntilSettled();
+    expect(haptics, ['HapticFeedbackType.selectionClick']);
+
+    await tester.tap(find.byKey(AppWidgetKeys.navHomeTab));
+    await tester.pumpUntilSettled();
+    expect(haptics, hasLength(1));
   });
 
   testWidgets('Thai tab labels fit at 200% text', (tester) async {

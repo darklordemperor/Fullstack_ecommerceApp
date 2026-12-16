@@ -14,6 +14,7 @@ abstract final class AppWidgetKeys {
   static const navCartTab = ValueKey<String>('nav-cart-tab');
   static const navNotificationsTab = ValueKey<String>('nav-notifications-tab');
   static const navAccountTab = ValueKey<String>('nav-account-tab');
+  static const navSelectedIndicator = ValueKey<String>('nav-selected-indicator');
   static const savedFollowingTab = ValueKey<String>('saved-following-tab');
   static const accountOrdersButton = ValueKey<String>('account-orders-button');
   static const accountSellerDashboardButton = ValueKey<String>('account-seller-dashboard-button');

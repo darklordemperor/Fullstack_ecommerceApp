@@ -117,3 +117,23 @@ and testing it.
 - **Not verified:** on the web build `PrimaryScrollController` is not
   inherited on desktop browsers, so the screenshot app will not scroll
   back; Android and iOS do.
+
+### 6. Sliding circle and haptics
+
+- **Change:** the selected circle is one shape drawn by the bar
+  (`AnimatedPositioned`, key `AppWidgetKeys.navSelectedIndicator`) that
+  slides to the tapped tab in 320 ms; the tab's icon and label colour
+  animate with it (`TweenAnimationBuilder`). Changing tabs gives a
+  `HapticFeedback.selectionClick`; tapping the open tab does not (it
+  scrolls to the top instead). With the system's reduced-motion setting the
+  circle and colours change at once. A device that rejects haptics is
+  ignored.
+- **Test:** the circle is a centred circle on the open tab holding its icon
+  and label; halfway through the slide it sits between the old and new tab
+  and ends on the new one with the colours swapped; reduced motion moves it
+  in one frame; the platform channel gets exactly one selection tick per
+  tab change.
+- **Verified:** `dart analyze` clean, 528 Flutter tests and the
+  deterministic journey pass. Only the new key's line of
+  `app_widget_keys.dart` was committed.
+- **Not verified:** how the tick feels on a device (task 9).
