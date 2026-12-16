@@ -1370,7 +1370,10 @@ func newIntegrationServerWithConfig(
 		t.Fatalf("build integration application: %v", err)
 	}
 	t.Cleanup(application.Close)
-	httpServer := httptest.NewServer(application.Handler)
+	// The production server's write timeout, when a test sets one.
+	httpServer := httptest.NewUnstartedServer(application.Handler)
+	httpServer.Config.WriteTimeout = cfg.HTTPWriteTimeout
+	httpServer.Start()
 	t.Cleanup(httpServer.Close)
 	return &integrationServer{
 		url:      httpServer.URL,

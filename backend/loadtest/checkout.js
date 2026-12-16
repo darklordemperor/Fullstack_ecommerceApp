@@ -12,7 +12,7 @@
 // LIMITED_STOCK (25).
 import { check, fail } from 'k6';
 import exec from 'k6/execution';
-import http from 'k6/http';
+import http from './http-gzip.js';
 import { Counter } from 'k6/metrics';
 
 const API = `${__ENV.BASE_URL || 'http://localhost:18090'}/api/v1`;

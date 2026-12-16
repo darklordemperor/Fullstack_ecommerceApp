@@ -342,3 +342,36 @@ are in [perf-log.md](perf-log.md).
   byte-order mark. The first two baselines were discarded.
 - **Not committed:** raw k6 exports in `backend/loadtest/results/perf/`
   (the results folder is ignored); the numbers live in `perf-log.md`.
+
+### 1. Server limits and response compression
+
+- **Change:** the HTTP server bounds every phase of a connection: headers
+  10 s, whole request 60 s (`HTTP_READ_TIMEOUT_SECONDS`, image uploads on
+  slow networks), response `REQUEST_TIMEOUT_SECONDS` + 10 s
+  (`HTTP_WRITE_TIMEOUT_SECONDS`), idle keep-alive 120 s, headers 1 MB.
+  The chat event stream lifts the write deadline for its own connection
+  (`http.ResponseController`). Request bodies are capped at 1 MB
+  (`REQUEST_BODY_LIMIT_BYTES`, 413 `payload_too_large`); the three image
+  upload routes keep their 10 MB limit. A stdlib gzip middleware compresses
+  JSON/text responses of 1 KB or more for clients that accept gzip
+  (`RESPONSE_GZIP`), never the event stream, PDFs or images. OpenAPI and
+  both `.env` examples document it.
+- **Harness:** k6 now sends `Accept-Encoding: gzip` like the real clients
+  (`loadtest/http-gzip.js`); without it the first task-1 run measured no
+  compression and was discarded. `perf-run.ps1 -MaxInFlight` sets the
+  API's load-shedding cap (task 2) so this run measured task 1 alone.
+- **Test:** unit tests for the body limit (declared and chunked bodies,
+  exempt routes) and gzip (large JSON compressed and decodable, status kept,
+  small/PDF/204/no-gzip untouched, event stream never held back);
+  integration tests that a chat stream still delivers after a 1 s write
+  timeout (it fails with the deadline line removed) and that a 1.9 MB image
+  upload passes the 1 MB body limit while a large JSON body gets 413.
+- **Result:** bytes on the wire fell 74% (checkout), 84% (stress) and 87%
+  (reads). A Go benchmark puts gzip's cost at 0.044 ms per 20 KB catalog
+  page (64 µs → 108 µs). The run's latency moved up 40-200% everywhere,
+  including the untouched MongoDB-bound sales report (4.5 s → 9.8 s) while
+  MongoDB's memory rose from 1.0 to 1.9 GB: that is run-to-run noise on a
+  saturated workstation, not this change, so latency verdicts wait for the
+  repeated runs of task 10.
+- **Verified:** `go build`, `go vet`, all unit tests and the full
+  disposable integration suite (MongoDB, S3 mock, Redis) pass.

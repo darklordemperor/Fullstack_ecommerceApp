@@ -83,10 +83,19 @@ func runServer(
 	closeApp func(),
 	workers ...func(context.Context),
 ) {
+	// Every phase of a connection is bounded, so slow or idle clients cannot
+	// hold server resources: headers in 10 s, the whole request in
+	// HTTPReadTimeout, the response in HTTPWriteTimeout (the chat event
+	// stream lifts it for its own connection), idle keep-alives closed after
+	// HTTPIdleTimeout.
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
 		Handler:           router,
 		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       cfg.HTTPReadTimeout,
+		WriteTimeout:      cfg.HTTPWriteTimeout,
+		IdleTimeout:       cfg.HTTPIdleTimeout,
+		MaxHeaderBytes:    cfg.MaxHeaderBytes,
 	}
 
 	go func() {

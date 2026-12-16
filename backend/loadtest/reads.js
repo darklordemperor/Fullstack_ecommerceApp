@@ -8,7 +8,7 @@
 // READ_RATE (requests per second, 30), DEEP_PAGE (page number used for the
 // deep-page reads, 400).
 import { check, fail } from 'k6';
-import http from 'k6/http';
+import http from './http-gzip.js';
 
 const API = `${__ENV.BASE_URL || 'http://localhost:18090'}/api/v1`;
 const DURATION = __ENV.DURATION || '1m';

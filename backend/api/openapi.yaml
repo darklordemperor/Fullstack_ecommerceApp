@@ -13,6 +13,12 @@ info:
       `X-Request-ID` and `X-Trace-ID`, linking client reports, server logs, and
       the distributed trace without searching by message text.
     - Auth uses a short-lived JWT access token (Bearer) plus a rotating refresh token.
+    - Request bodies are limited to 1 MB (REQUEST_BODY_LIMIT_BYTES) outside
+      the image uploads, which accept files up to 10 MB; a larger body gets
+      413 with code `payload_too_large` (see PayloadTooLarge).
+    - JSON and text responses of 1 KB or more are gzip-compressed for
+      clients that send `Accept-Encoding: gzip` (`Vary: Accept-Encoding`);
+      the chat event stream is never compressed.
 
 servers:
   - url: http://localhost:8080/api/v1
@@ -3534,6 +3540,14 @@ components:
         120 per hour (USER_ACTION_RATE_LIMIT_*).
       headers:
         Retry-After: { schema: { type: integer }, description: Seconds until another request is allowed }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    PayloadTooLarge:
+      description: >-
+        The request body is larger than the server's limit (1 MB by default,
+        REQUEST_BODY_LIMIT_BYTES); code `payload_too_large`. The image
+        uploads have their own 10 MB limit (code `image_too_large`).
       content:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorResponse" }

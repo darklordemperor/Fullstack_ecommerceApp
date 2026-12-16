@@ -39,6 +39,8 @@ services:
       RATE_LIMIT_BURST: "100000"
       AUTH_ACCOUNT_RATE_LIMIT_PER_HOUR: "0"
       USER_ACTION_RATE_LIMIT_PER_HOUR: "0"
+      # backend/scripts/perf-run.ps1 -MaxInFlight sets this (0 = no shedding).
+      MAX_IN_FLIGHT_REQUESTS: ${PERF_MAX_IN_FLIGHT_REQUESTS:-200}
     depends_on:
       mongo-load:
         condition: service_healthy

@@ -363,7 +363,12 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		middleware.RequestLogger(),
 		metrics.Middleware(),
 		middleware.Timeout(cfg.RequestTimeout),
+		// The image uploads set their own, larger body limit.
+		middleware.BodyLimit(cfg.RequestBodyLimit, imageUploadRoutes...),
 	)
+	if cfg.ResponseGzip {
+		router.Use(middleware.Gzip())
+	}
 	router.Use(cors.New(cors.Config{
 		AllowOrigins: cfg.AllowedOrigins,
 		AllowMethods: []string{
@@ -480,6 +485,14 @@ func newPushSender(cfg config.Config) (domain.PushSender, error) {
 // pushWorkers runs push delivery when a provider is configured. Without
 // one, notifications stay pending; once a provider is added, those older
 // than an hour are skipped rather than pushed late.
+// imageUploadRoutes are the routes that accept image files: they enforce
+// model.MaxImageUploadBytes themselves instead of the general body limit.
+var imageUploadRoutes = []string{
+	"/api/v1/users/me/profile-image",
+	"/api/v1/products/:id/reviews/photos",
+	"/api/v1/seller/images",
+}
+
 func pushWorkers(
 	sender domain.PushSender,
 	queue domain.PushQueue,

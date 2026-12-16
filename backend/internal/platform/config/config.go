@@ -20,6 +20,19 @@ type Config struct {
 	MongoMaxPool   uint64
 	MongoMinPool   uint64
 	RequestTimeout time.Duration
+	// HTTP server limits. ReadTimeout covers reading a whole request (image
+	// uploads on slow networks included); WriteTimeout bounds writing the
+	// response (the chat event stream lifts it for itself); IdleTimeout
+	// closes keep-alive connections left unused.
+	HTTPReadTimeout  time.Duration
+	HTTPWriteTimeout time.Duration
+	HTTPIdleTimeout  time.Duration
+	MaxHeaderBytes   int
+	// Largest request body accepted outside the image uploads, which keep
+	// their own larger limit; bigger bodies get 413 payload_too_large.
+	RequestBodyLimit int64
+	// Gzip JSON and text responses for clients that accept it.
+	ResponseGzip   bool
 	RateLimitRPS   int
 	RateLimitBurst int
 	// Per-account limit on auth and emailed-code requests (sign-in,
@@ -119,6 +132,11 @@ func Load() Config {
 		MongoMaxPool:           getEnvUint("MONGO_MAX_POOL_SIZE", 100),
 		MongoMinPool:           getEnvUint("MONGO_MIN_POOL_SIZE", 5),
 		RequestTimeout:         time.Duration(getEnvInt("REQUEST_TIMEOUT_SECONDS", 15)) * time.Second,
+		HTTPReadTimeout:        time.Duration(getEnvInt("HTTP_READ_TIMEOUT_SECONDS", 60)) * time.Second,
+		HTTPIdleTimeout:        time.Duration(getEnvInt("HTTP_IDLE_TIMEOUT_SECONDS", 120)) * time.Second,
+		MaxHeaderBytes:         getEnvInt("HTTP_MAX_HEADER_BYTES", 1<<20),
+		RequestBodyLimit:       int64(getEnvInt("REQUEST_BODY_LIMIT_BYTES", 1<<20)),
+		ResponseGzip:           getEnvBool("RESPONSE_GZIP", true),
 		RateLimitRPS:           getEnvInt("RATE_LIMIT_RPS", 20),
 		RateLimitBurst:         getEnvInt("RATE_LIMIT_BURST", 40),
 		AuthAccountRatePerHour: getEnvInt("AUTH_ACCOUNT_RATE_LIMIT_PER_HOUR", 20),
@@ -184,6 +202,9 @@ func Load() Config {
 		MediaS3UseSSL:         getEnvBool("MEDIA_S3_USE_SSL", true),
 		MediaBackfill:         getEnvBool("MEDIA_BACKFILL", true),
 	}
+	cfg.HTTPWriteTimeout = time.Duration(
+		getEnvInt("HTTP_WRITE_TIMEOUT_SECONDS", int(cfg.RequestTimeout/time.Second)+10),
+	) * time.Second
 	cfg.validate()
 	return cfg
 }

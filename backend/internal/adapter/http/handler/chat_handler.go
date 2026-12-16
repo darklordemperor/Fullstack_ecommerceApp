@@ -86,6 +86,9 @@ func (h *ChatHandler) Events(c *gin.Context) {
 	header.Set("Cache-Control", "no-cache")
 	header.Set("Connection", "keep-alive")
 	header.Set("X-Accel-Buffering", "no")
+	// The server's write timeout bounds ordinary responses; a stream lives
+	// up to maxStream, so it lifts the deadline for its own connection.
+	_ = http.NewResponseController(c.Writer).SetWriteDeadline(time.Time{})
 	c.Status(http.StatusOK)
 	send := func(text string) bool {
 		if _, err := io.WriteString(c.Writer, text); err != nil {

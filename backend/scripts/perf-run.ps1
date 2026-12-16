@@ -13,6 +13,9 @@ param(
     [int]$StressRate = 200,
     # Read-scenario rate (requests per second).
     [int]$ReadRate = 30,
+    # The API's MAX_IN_FLIGHT_REQUESTS for this run (0 = no load shedding);
+    # empty keeps the stack's default.
+    [string]$MaxInFlight = '',
     # Leave the stack running afterwards (API on port 18090).
     [switch]$KeepStack
 )
@@ -68,6 +71,8 @@ function Invoke-Seed([string]$Mode, [int]$Count) {
 
 $sampler = $null
 $completed = $false
+$env:PERF_MAX_IN_FLIGHT_REQUESTS = $MaxInFlight
+if (-not $MaxInFlight) { Remove-Item Env:PERF_MAX_IN_FLIGHT_REQUESTS -ErrorAction SilentlyContinue }
 try {
     docker compose --project-name $projectName --file $composeFile up --detach --build --wait
     if ($LASTEXITCODE -ne 0) { throw "Load stack failed to start ($LASTEXITCODE)." }

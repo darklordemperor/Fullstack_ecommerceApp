@@ -100,3 +100,74 @@ Recorded 2026-12-16T09:50:38.412Z.
 |---|---|---|
 | mongo-load | 1144.59% | 1020MiB |
 | backend-load | 308.19% | 17.32MiB |
+
+### task-1-server-limits
+
+Recorded 2026-12-16T10:10:32.741Z.
+
+**checkout**: 13779 requests, 225.6/s, 0.00% failed, 13.7 MB received (-74%); overall median 44.1 ms, p95 277 ms (+10%), p99 1745 ms.
+
+| Request | median ms | p95 ms | p99 ms | max ms |
+|---|---|---|---|---|
+| buy-now | 516 | 870 (-42%) | 926 (-42%) | 927 |
+| cart-add | 7.5 | 29.8 (+20%) | 55.2 (+8%) | 223 |
+| catalog | 74.1 | 275 (+137%) | 370 (+11%) | 506 |
+| checkout | 27.4 | 141 (+25%) | 265 (-2%) | 1222 |
+| confirm-payment | 66.2 | 2112 (+31%) | 4864 (+29%) | 9761 |
+| login | 223 | 400 (-31%) | 453 (-29%) | 486 |
+| product | 2.6 | 18.4 (+75%) | 38.3 (-46%) | 243 |
+| register | 243 | 525 (-28%) | 587 (-22%) | 590 |
+| search | 71.8 | 204 (+80%) | 287 (+15%) | 418 |
+
+**stress**: 10994 requests, 173.9/s, 0.71% failed, 15.3 MB received (-84%); overall median 2292 ms, p95 3407 ms (+45%), p99 4097 ms.
+
+| Request | median ms | p95 ms | p99 ms | max ms |
+|---|---|---|---|---|
+| buy-now | 15480 | 15555 (+0%) | 15608 (+1%) | 15616 |
+| cart-add | 2616 | 3472 (+42%) | 3540 (+38%) | 3552 |
+| catalog | 2665 | 3552 (+43%) | 3838 (+37%) | 4418 |
+| checkout | 11501 | 15844 (+3%) | 15927 (+2%) | 15983 |
+| confirm-payment | 1041 | 15570 (+0%) | 15666 (+0%) | 15707 |
+| login | 1748 | 2076 (+46%) | 2132 (+48%) | 2152 |
+| product | 1650 | 2344 (+42%) | 2510 (+34%) | 2791 |
+| register | 1550 | 1675 (+13%) | 1698 (+15%) | 1706 |
+| search | 2516 | 3289 (+48%) | 3648 (+42%) | 4767 |
+
+**reads**: 1805 requests, 26.9/s, 0.00% failed, 3.5 MB received (-87%); overall median 87.8 ms, p95 380 ms (+197%), p99 10772 ms.
+
+| Request | median ms | p95 ms | p99 ms | max ms |
+|---|---|---|---|---|
+| admin-orders-deep | 262 | 480 (+202%) | 629 (+252%) | 805 |
+| admin-orders-p1 | 189 | 414 (+220%) | 474 (+213%) | 518 |
+| admin-products-deep | 212 | 412 (+213%) | 443 (+216%) | 454 |
+| admin-products-p1 | 132 | 255 (+211%) | 294 (+211%) | 333 |
+| admin-sales | 9812 | 12471 (+125%) | 13445 (+137%) | 13679 |
+| catalog-category | 64.2 | 145 (+315%) | 202 (+345%) | 208 |
+| catalog-deep | 187 | 368 (+143%) | 478 (+173%) | 527 |
+| catalog-p1 | 129 | 253 (+218%) | 338 (+232%) | 462 |
+| my-orders | 5.2 | 20.1 (+435%) | 35.3 (+460%) | 46.9 |
+| product | 5.0 | 19.1 (+468%) | 30.7 (+375%) | 36.6 |
+| search | 117 | 238 (+247%) | 315 (+283%) | 410 |
+| search-newest | 64.6 | 125 (+310%) | 139 (+281%) | 153 |
+| seller-products | 55.0 | 105 (+182%) | 123 (+164%) | 130 |
+
+**Slow queries** (MongoDB profiler, over 50 ms during the read run): 702 (+43%).
+
+| Collection | operation | count | max ms | plan |
+|---|---|---|---|---|
+| products | query | 183 | 454 | COLLSCAN |
+| products | command | 150 | 193 | COLLSCAN |
+| orders | command | 130 | 8140 | IXSCAN { payment_status: 1, created_at: -1, _id: -1 } |
+| products | command | 106 | 318 | IXSCAN { _fts: "text", _ftsx: 1 } |
+| orders | command | 51 | 639 | COLLSCAN |
+| products | query | 45 | 172 | IXSCAN { category: 1, created_at: -1 } |
+| products | command | 16 | 92 | COUNT_SCAN { seller_id: 1 } |
+| orders | query | 14 | 110 | IXSCAN { created_at: -1, _id: -1 } |
+| products | query | 7 | 91 | IXSCAN { _fts: "text", _ftsx: 1 } |
+
+**Containers** (peak sampled during the runs):
+
+| Container | CPU % | memory |
+|---|---|---|
+| mongo-load | 1092.71% | 1.878GiB |
+| backend-load | 123.43% | 25.85MiB |
