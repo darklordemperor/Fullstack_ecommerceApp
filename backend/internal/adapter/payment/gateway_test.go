@@ -6,6 +6,7 @@ import (
 	"errors"
 	"testing"
 
+	"ecommerce/backend/internal/adapter/resilience"
 	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/domain/model"
 	"github.com/stripe/stripe-go/v85"
@@ -241,5 +242,41 @@ func TestStripeGatewayCancelIntentWrapsProviderErrors(t *testing.T) {
 	err := gateway.CancelIntent(context.Background(), "pi_test")
 	if err == nil || err.Error() != "retrieve stripe payment intent: provider unavailable" {
 		t.Fatalf("unexpected wrapped error: %v", err)
+	}
+}
+
+func TestStripeGatewayStopsCallingAFailingStripe(t *testing.T) {
+	gateway := NewStripeGateway("sk_test_unused", "pk_test_unused", "whsec_unused")
+	calls := 0
+	gateway.createIntent = func(context.Context, *stripe.PaymentIntentCreateParams) (*stripe.PaymentIntent, error) {
+		calls++
+		return nil, errors.New("dial tcp api.stripe.com: i/o timeout")
+	}
+	gateway.guard(resilience.NewBreaker("stripe-test", stripeBreakerThreshold, stripeOpenFor))
+	for range stripeBreakerThreshold {
+		if _, err := gateway.CreateIntent(context.Background(), 1000, "checkout", "key"); err == nil {
+			t.Fatal("a network failure was reported as success")
+		}
+	}
+	_, err := gateway.CreateIntent(context.Background(), 1000, "checkout", "key")
+	if !errors.Is(err, domain.ErrPaymentProviderUnavailable) {
+		t.Fatalf("after %d failures: %v, want ErrPaymentProviderUnavailable", stripeBreakerThreshold, err)
+	}
+	if calls != stripeBreakerThreshold {
+		t.Fatalf("%d calls reached Stripe, want %d: an open circuit must not call it", calls, stripeBreakerThreshold)
+	}
+}
+
+func TestStripeDeclinesAndCancellationsDoNotOpenTheCircuit(t *testing.T) {
+	declined := &stripe.Error{HTTPStatusCode: 402, Code: stripe.ErrorCodeCardDeclined}
+	if providerFailure(declined) || providerFailure(&stripe.Error{HTTPStatusCode: 400}) {
+		t.Fatal("a declined card or bad request counted as Stripe failing")
+	}
+	if providerFailure(context.Canceled) {
+		t.Fatal("the caller cancelling counted as Stripe failing")
+	}
+	if !providerFailure(&stripe.Error{HTTPStatusCode: 503}) || !providerFailure(&stripe.Error{HTTPStatusCode: 429}) ||
+		!providerFailure(context.DeadlineExceeded) {
+		t.Fatal("5xx, rate limiting and timeouts must count")
 	}
 }

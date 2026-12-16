@@ -140,5 +140,8 @@ var (
 	ErrInvalidRefundStatus       = errors.New("invalid refund status transition")
 	ErrRefundProviderMismatch    = errors.New("refund provider event does not match request")
 	ErrRefundProviderUnavailable = errors.New("refund provider is unavailable")
-	ErrInvalidTicketStatus       = errors.New("invalid support ticket status")
+	// ErrPaymentProviderUnavailable: the payment provider has been failing and
+	// is not called for a short while (circuit open); retry shortly.
+	ErrPaymentProviderUnavailable = errors.New("payment provider is temporarily unavailable; please retry shortly")
+	ErrInvalidTicketStatus        = errors.New("invalid support ticket status")
 )

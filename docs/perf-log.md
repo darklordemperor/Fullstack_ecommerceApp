@@ -349,3 +349,20 @@ With a real provider over TLS (100 ms or more per message) the saving and
 the gap the queue removes grow by that much; the unit test shows Send
 returning in under 20 ms against a 300 ms mail server. The remaining
 3.5 ms gap is the database work of storing the new code.
+
+### task-5-outbound-resilience
+
+Not a load-test change (the load stack uses mock payments and no push).
+Worst case for one request while Stripe does not answer, from the
+configured limits:
+
+| | before | after |
+|---|---|---|
+| one Stripe attempt | SDK default 80 s | 5 s |
+| attempts per call | 3 (two retries) | 2 (one retry) |
+| a checkout while Stripe hangs | held to the 15 s request deadline (Stripe call and MongoDB transaction still open) | about 10 s, then fails |
+| after 5 such failures, for 30 s | every checkout waits again | 503 `payment_provider_unavailable` at once, Stripe not called |
+| FCM push call | no timeout | 10 s; after 5 failures not called for 30 s |
+
+Unit tests drive both breakers with failing fakes and count that no call
+reaches the provider while open.

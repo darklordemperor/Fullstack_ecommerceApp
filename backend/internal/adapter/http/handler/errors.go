@@ -28,6 +28,9 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusConflict, httpx.CodeConflict, err.Error())
 	case errors.Is(err, domain.ErrOrderNotPending):
 		httpx.Error(c, http.StatusConflict, httpx.CodeOrderNotPending, err.Error())
+	case errors.Is(err, domain.ErrPaymentProviderUnavailable):
+		c.Header("Retry-After", "30")
+		httpx.Error(c, http.StatusServiceUnavailable, httpx.CodePaymentProviderUnavailable, err.Error())
 	case errors.Is(err, domain.ErrPaymentInProgress):
 		httpx.Error(c, http.StatusConflict, httpx.CodePaymentInProgress, err.Error())
 	case errors.Is(err, domain.ErrImageTooLarge):

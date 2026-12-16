@@ -8,11 +8,14 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 
+	"ecommerce/backend/internal/adapter/resilience"
 	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/domain/model"
 )
@@ -194,5 +197,53 @@ func TestFCMSenderTargetsInstallationIDs(t *testing.T) {
 	}
 	if _, ok := message["token"]; ok {
 		t.Fatalf("an installation ID must not be sent as token: %v", message)
+	}
+}
+
+func TestFCMSenderStopsCallingAFailingFCM(t *testing.T) {
+	var sends atomic.Int64
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/token" {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"access_token":"fake-token","token_type":"Bearer","expires_in":3600}`))
+			return
+		}
+		sends.Add(1)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusServiceUnavailable)
+		_, _ = w.Write([]byte(`{"error":{"status":"UNAVAILABLE","message":"backend down"}}`))
+	}))
+	defer server.Close()
+	sender, err := NewFCMSender(context.Background(), "shop-proj", testServiceAccountJSON(t, server.URL+"/token"), WithFCMBaseURL(server.URL))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sender.client.Timeout != fcmTimeout {
+		t.Fatalf("client timeout %v, want %v", sender.client.Timeout, fcmTimeout)
+	}
+	device := model.PushToken{Token: "token-1"}
+	for range fcmBreakerThreshold {
+		if err := sender.Send(context.Background(), device, model.PushMessage{Title: "t"}); err == nil {
+			t.Fatal("a 503 was reported as delivered")
+		}
+	}
+	err = sender.Send(context.Background(), device, model.PushMessage{Title: "t"})
+	if !errors.Is(err, resilience.ErrOpen) {
+		t.Fatalf("after %d failures: %v, want the circuit open", fcmBreakerThreshold, err)
+	}
+	if got := sends.Load(); got != fcmBreakerThreshold {
+		t.Fatalf("%d sends reached FCM, want %d: an open circuit must not call it", got, fcmBreakerThreshold)
+	}
+}
+
+func TestFCMRejectedTokensDoNotOpenTheCircuit(t *testing.T) {
+	if fcmFailure(fmt.Errorf("fcm: UNREGISTERED: %w", domain.ErrPushTokenRejected)) {
+		t.Fatal("a rejected token counted as FCM failing")
+	}
+	if fcmFailure(&fcmStatusError{status: http.StatusBadRequest}) {
+		t.Fatal("a 400 counted as FCM failing")
+	}
+	if !fcmFailure(&fcmStatusError{status: http.StatusTooManyRequests}) || !fcmFailure(errors.New("dial tcp: refused")) {
+		t.Fatal("rate limiting and network errors must count")
 	}
 }

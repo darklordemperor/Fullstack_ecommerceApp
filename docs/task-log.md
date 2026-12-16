@@ -465,3 +465,32 @@ are in [perf-log.md](perf-log.md).
 - **Not done:** the remaining timing gap (storing the code) could be
   closed by doing equal work for unknown emails; the per-email rate limit
   already slows enumeration.
+
+### 5. Outbound timeouts and circuit breakers
+
+- **Problem:** Stripe used the SDK's 80 s timeout and two retries while
+  checkout creates the payment intent inside a MongoDB transaction, so a
+  hanging Stripe held requests, slots and transactions to the 15 s request
+  deadline; the FCM push client had no timeout at all. A provider outage
+  made every request wait again.
+- **Change:** Stripe calls get 5 s per attempt and one retry; FCM 10 s. A
+  stdlib circuit breaker (`adapter/resilience`) wraps both: after 5
+  consecutive provider failures (no answer, timeout, 5xx, 429; never a
+  declined card, a bad request, a rejected device token or the caller
+  cancelling) it refuses calls for 30 s, then lets one probe through. An
+  open Stripe circuit answers `domain.ErrPaymentProviderUnavailable`,
+  mapped to 503 `payment_provider_unavailable` with Retry-After: 30 (in
+  OpenAPI); an open FCM circuit leaves notifications pending for the push
+  worker's next round. `circuit_breaker_open{provider}` is exported.
+- **Test:** breaker unit tests (opens after the threshold without calling,
+  business errors and broken runs do not open it, a failed probe reopens and
+  a successful one closes, one probe at a time); the Stripe gateway and the
+  FCM sender each stop calling a failing fake after 5 failures; failure
+  classification for declines, cancellations, 4xx, 429, 5xx and network
+  errors; the 503 mapping.
+- **Result:** see perf-log `task-5-outbound-resilience`: a checkout during a
+  Stripe hang fails after about 10 s instead of the full 15 s deadline,
+  and once the circuit opens checkouts fail at once with a retryable 503
+  instead of each waiting.
+- **Not verified:** against the real Stripe and FCM services (no keys
+  here); the breaker was exercised with fakes.

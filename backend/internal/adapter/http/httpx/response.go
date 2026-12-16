@@ -42,6 +42,8 @@ const (
 	// provider is processing a payment that can no longer be cancelled.
 	CodeOrderNotPending   = "order_not_pending"
 	CodePaymentInProgress = "payment_in_progress"
+	// The payment provider is failing and not being called for a short while.
+	CodePaymentProviderUnavailable = "payment_provider_unavailable"
 	// Image upload refusals clients explain: a file over the size limit, and
 	// an inline data URL sent where an uploaded image reference is required.
 	CodeImageTooLarge = "image_too_large"

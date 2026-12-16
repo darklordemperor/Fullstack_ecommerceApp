@@ -24,6 +24,11 @@ info:
       LOAD_SHED_WAIT_MS gets 503 with code `overloaded` and a Retry-After
       header (see Overloaded). Clients retry after that delay. Health checks,
       metrics and chat event streams are exempt.
+    - Calls to the payment provider are bounded (5 s per attempt, one
+      retry). After five consecutive provider failures (no answer, 5xx, 429)
+      payment endpoints answer 503 `payment_provider_unavailable` with
+      Retry-After: 30 for 30 seconds without calling the provider, then try
+      again (see PaymentProviderUnavailable).
 
 servers:
   - url: http://localhost:8080/api/v1
@@ -3561,6 +3566,16 @@ components:
         The instance is at its in-flight request limit (MAX_IN_FLIGHT_REQUESTS,
         default 200) and no slot freed within LOAD_SHED_WAIT_MS (default
         200 ms); code `overloaded`. Retry after the Retry-After delay.
+      headers:
+        Retry-After: { schema: { type: integer }, description: Seconds to wait before retrying }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    PaymentProviderUnavailable:
+      description: >-
+        The payment provider has been failing and is not being called for a
+        short while; code `payment_provider_unavailable`. Nothing was
+        charged; retry after the Retry-After delay.
       headers:
         Retry-After: { schema: { type: integer }, description: Seconds to wait before retrying }
       content:

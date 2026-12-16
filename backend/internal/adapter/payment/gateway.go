@@ -5,10 +5,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"sync"
+	"time"
 
+	"ecommerce/backend/internal/adapter/resilience"
 	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/domain/model"
+	"ecommerce/backend/internal/platform/metrics"
 	"github.com/stripe/stripe-go/v85"
 	"github.com/stripe/stripe-go/v85/webhook"
 )
@@ -23,9 +27,26 @@ type StripeGateway struct {
 	getRefund      func(context.Context, string, *stripe.RefundRetrieveParams) (*stripe.Refund, error)
 }
 
+// Stripe calls are bounded so a slow provider cannot hold a checkout (and
+// its MongoDB transaction) past the 15 s request deadline: 5 s per attempt
+// and one retry, instead of the SDK's 80 s and two retries.
+const (
+	stripeHTTPTimeout = 5 * time.Second
+	stripeRetries     = 1
+	// After this many consecutive provider failures the gateway stops
+	// calling Stripe for stripeOpenFor, then lets one probe through.
+	stripeBreakerThreshold = 5
+	stripeOpenFor          = 30 * time.Second
+)
+
 func NewStripeGateway(secretKey, publishableKey, webhookSecret string) *StripeGateway {
-	client := stripe.NewClient(secretKey)
-	return &StripeGateway{
+	client := stripe.NewClient(secretKey, stripe.WithBackends(stripe.NewBackendsWithConfig(&stripe.BackendConfig{
+		HTTPClient:        &http.Client{Timeout: stripeHTTPTimeout},
+		MaxNetworkRetries: stripe.Int64(stripeRetries),
+	})))
+	breaker := resilience.NewBreaker("stripe", stripeBreakerThreshold, stripeOpenFor)
+	breaker.OnChange = metrics.RecordBreakerState
+	gateway := &StripeGateway{
 		publishableKey: publishableKey,
 		webhookSecret:  webhookSecret,
 		createIntent:   client.V1PaymentIntents.Create,
@@ -34,6 +55,71 @@ func NewStripeGateway(secretKey, publishableKey, webhookSecret string) *StripeGa
 		createRefund:   client.V1Refunds.Create,
 		getRefund:      client.V1Refunds.Retrieve,
 	}
+	gateway.guard(breaker)
+	return gateway
+}
+
+// guard routes every Stripe call through the breaker: while it is open the
+// gateway answers ErrPaymentProviderUnavailable at once instead of waiting
+// on a failing provider.
+func (g *StripeGateway) guard(breaker *resilience.Breaker) {
+	g.createIntent = guarded(breaker, g.createIntent)
+	g.getIntent = guardedByID(breaker, g.getIntent)
+	g.cancelIntent = guardedByID(breaker, g.cancelIntent)
+	g.createRefund = guarded(breaker, g.createRefund)
+	g.getRefund = guardedByID(breaker, g.getRefund)
+}
+
+func guarded[P, R any](
+	breaker *resilience.Breaker,
+	call func(context.Context, P) (R, error),
+) func(context.Context, P) (R, error) {
+	return func(ctx context.Context, params P) (R, error) {
+		var result R
+		err := breaker.Do(func() error {
+			var err error
+			result, err = call(ctx, params)
+			return err
+		}, providerFailure)
+		return result, unavailableWhenOpen(err)
+	}
+}
+
+func guardedByID[P, R any](
+	breaker *resilience.Breaker,
+	call func(context.Context, string, P) (R, error),
+) func(context.Context, string, P) (R, error) {
+	return func(ctx context.Context, id string, params P) (R, error) {
+		var result R
+		err := breaker.Do(func() error {
+			var err error
+			result, err = call(ctx, id, params)
+			return err
+		}, providerFailure)
+		return result, unavailableWhenOpen(err)
+	}
+}
+
+// providerFailure says whether an error means Stripe itself is unwell: no
+// answer (network, timeout), a 5xx or rate limiting. A declined card or a
+// bad request is Stripe working; the caller cancelling is not Stripe at all.
+func providerFailure(err error) bool {
+	if errors.Is(err, context.Canceled) {
+		return false
+	}
+	var stripeErr *stripe.Error
+	if errors.As(err, &stripeErr) {
+		return stripeErr.HTTPStatusCode >= http.StatusInternalServerError ||
+			stripeErr.HTTPStatusCode == http.StatusTooManyRequests
+	}
+	return true
+}
+
+func unavailableWhenOpen(err error) error {
+	if errors.Is(err, resilience.ErrOpen) {
+		return fmt.Errorf("%w: %w", domain.ErrPaymentProviderUnavailable, err)
+	}
+	return err
 }
 
 func (g *StripeGateway) GetRefund(
