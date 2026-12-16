@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ecommerce_frontend/core/router/main_navigation_shell.dart';
+import 'package:ecommerce_frontend/core/router/tab_reselect.dart';
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
 import 'package:ecommerce_frontend/features/address/presentation/screens/address_book_screen.dart';
 import 'package:ecommerce_frontend/features/address/presentation/screens/address_form_screen.dart';
@@ -325,7 +326,8 @@ class HomeRoute extends GoRouteData with $HomeRoute {
   const HomeRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => const HomeScreen();
+  Widget build(BuildContext context, GoRouterState state) =>
+      const ScrollToTopOnReselect(tab: 0, child: HomeScreen());
 }
 
 const homePath = '/home';
@@ -335,21 +337,26 @@ class WishlistRoute extends GoRouteData with $WishlistRoute {
   const WishlistRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => const WishlistScreen();
+  Widget build(BuildContext context, GoRouterState state) =>
+      const ScrollToTopOnReselect(tab: 1, child: WishlistScreen());
 }
 
 class CartRoute extends GoRouteData with $CartRoute {
   const CartRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => const CartScreen();
+  Widget build(BuildContext context, GoRouterState state) =>
+      const ScrollToTopOnReselect(tab: 2, child: CartScreen());
 }
 
 class NotificationsRoute extends GoRouteData with $NotificationsRoute {
   const NotificationsRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => const NotificationsScreen();
+  Widget build(BuildContext context, GoRouterState state) => const ScrollToTopOnReselect(
+    tab: MainNavigationShell.notificationsTabIndex,
+    child: NotificationsScreen(),
+  );
 }
 
 /// Account tab: the profile plus the hub for orders, support, settings.
@@ -357,7 +364,8 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
   const ProfileRoute();
 
   @override
-  Widget build(BuildContext context, GoRouterState state) => const ProfileScreen();
+  Widget build(BuildContext context, GoRouterState state) =>
+      const ScrollToTopOnReselect(tab: MainNavigationShell.accountTabIndex, child: ProfileScreen());
 }
 
 @TypedGoRoute<AdminRoute>(path: adminPath)

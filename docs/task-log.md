@@ -93,3 +93,27 @@ and testing it.
   HEAD; the generated files now match the starting working tree.
 - **Not verified:** screens pushed on top of the shell are unaffected (they
   cover the bar); native Android insets are task 9.
+
+### 5. Tap the open tab to go back to the top
+
+- **Before:** tapping the open tab called `goBranch(initialLocation: true)`,
+  which returns the branch to its first page. Every branch has only one
+  page, so nothing visible happened.
+- **Change:** the shell records the tap in `tabReselectProvider` (a
+  numbered `TabReselection`). Each tab route wraps its page in
+  `ScrollToTopOnReselect`, which animates the route's
+  `PrimaryScrollController` positions back to the top. The real tab pages'
+  main lists attach to that controller on phones without a controller of
+  their own (both Wishlist tabs attach; each returns to the top). The
+  branch reset is kept for when a branch gains pages; Notifications also
+  still reloads.
+- **Test:** the shell test scrolls a list, taps another tab (no scroll),
+  then the open tab (back to 0). The overlay test does the same on each
+  real tab screen after scrolling it to the end. Removing the shell's
+  reselect call fails both.
+- **Verified:** `dart analyze` clean, 525 Flutter tests and the
+  deterministic journey pass. Only the new provider's `.g.dart` was
+  generated (`--build-filter`).
+- **Not verified:** on the web build `PrimaryScrollController` is not
+  inherited on desktop browsers, so the screenshot app will not scroll
+  back; Android and iOS do.

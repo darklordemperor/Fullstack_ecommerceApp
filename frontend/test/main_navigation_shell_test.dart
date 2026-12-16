@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:ecommerce_frontend/core/router/main_navigation_shell.dart';
+import 'package:ecommerce_frontend/core/router/tab_reselect.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_theme.dart';
@@ -28,6 +29,7 @@ void main() {
     FakeChatRepository? chats,
     Future<NotificationPageModel> Function()? notifications,
     ThemeData? theme,
+    Widget page = const SizedBox.expand(),
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -51,11 +53,7 @@ void main() {
           locale: Locale(language),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: MainNavigationShell(
-            currentIndex: 2,
-            onSelected: selected.add,
-            child: const SizedBox.expand(),
-          ),
+          home: MainNavigationShell(currentIndex: 2, onSelected: selected.add, child: page),
         ),
       ),
     );
@@ -295,6 +293,34 @@ void main() {
     expect(label, startsWith('${th.navNotificationsTab}, ${th.navUnreadNotifications(3)}, '));
     expect(label, isNot(contains('Tab')));
     semantics.dispose();
+  });
+
+  testWidgets('tapping the open tab scrolls its page back to the top', (tester) async {
+    // The page's list attaches to the route's PrimaryScrollController, as
+    // the real tab pages do inside their routes.
+    final selected = await pumpShell(
+      tester,
+      language: 'en',
+      page: ScrollToTopOnReselect(
+        tab: 2,
+        child: ListView(children: [for (var i = 0; i < 60; i++) ListTile(title: Text('Row $i'))]),
+      ),
+    );
+    final position = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    position.jumpTo(1500);
+    await tester.pump();
+
+    // Another tab: the page keeps its place.
+    await tester.tap(find.byKey(AppWidgetKeys.navHomeTab));
+    await tester.pumpUntilSettled();
+    expect(position.pixels, 1500);
+
+    // The open tab (Cart): back to the top, and the route is still asked to
+    // return to its first page.
+    await tester.tap(find.byKey(AppWidgetKeys.navCartTab));
+    await tester.pumpUntilSettled();
+    expect(position.pixels, 0);
+    expect(selected, [0, 2]);
   });
 
   testWidgets('Thai tab labels fit at 200% text', (tester) async {

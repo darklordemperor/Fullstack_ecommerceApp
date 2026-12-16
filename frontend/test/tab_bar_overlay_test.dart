@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:ecommerce_frontend/core/router/main_navigation_shell.dart';
+import 'package:ecommerce_frontend/core/router/tab_reselect.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_theme.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
@@ -26,7 +28,8 @@ import 'helpers/responsive_fixtures.dart';
 import 'helpers/settle.dart';
 
 /// The floating tab bar draws over its tab's page. Scrolled to the end, the
-/// last text of every tab must sit above the bar, not behind it.
+/// last text of every tab must sit above the bar, not behind it, and
+/// tapping the open tab again brings the page back to the top.
 void main() {
   // Product images go through the network image cache, which asks
   // path_provider for a directory; widget tests have no plugin for it.
@@ -69,7 +72,9 @@ void main() {
 
   for (final (index, name) in ['home', 'wishlist', 'cart', 'notifications', 'profile'].indexed) {
     for (final size in [const Size(390, 844), const Size(320, 640)]) {
-      testWidgets('$name keeps its last item above the floating tab bar at $size', (tester) async {
+      testWidgets('$name keeps its last item above the bar and scrolls up on reselect at $size', (
+        tester,
+      ) async {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
@@ -101,7 +106,11 @@ void main() {
               theme: AppTheme.light(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
-              home: MainNavigationShell(currentIndex: index, onSelected: (_) {}, child: page),
+              home: MainNavigationShell(
+                currentIndex: index,
+                onSelected: (_) {},
+                child: ScrollToTopOnReselect(tab: index, child: page),
+              ),
             ),
           ),
         );
@@ -136,6 +145,21 @@ void main() {
           lessThanOrEqualTo(barTop),
           reason: 'the last text of $name is under the bar',
         );
+
+        // The real page attaches to its route's scroll controller, so
+        // tapping its open tab again returns it to the top.
+        final tabKey = [
+          AppWidgetKeys.navHomeTab,
+          AppWidgetKeys.navWishlistTab,
+          AppWidgetKeys.navCartTab,
+          AppWidgetKeys.navNotificationsTab,
+          AppWidgetKeys.navAccountTab,
+        ][index];
+        if (position.maxScrollExtent > 0) {
+          await tester.tap(find.byKey(tabKey));
+          await tester.pumpUntilSettled();
+          expect(position.pixels, position.minScrollExtent, reason: '$name scrolls back up');
+        }
       });
     }
   }

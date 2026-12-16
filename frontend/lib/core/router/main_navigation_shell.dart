@@ -1,6 +1,7 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
+import 'package:ecommerce_frontend/core/router/tab_reselect.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
@@ -103,6 +104,8 @@ class MainNavigationShell extends ConsumerWidget {
       // New notifications may have arrived since the list loaded; the cached
       // items stay visible while it reloads.
       if (index == notificationsTabIndex) ref.invalidate(notificationsProvider);
+      // Tapping the open tab again scrolls its page back to the top.
+      if (index == currentIndex) ref.read(tabReselectProvider.notifier).reselect(index);
       onSelected(index);
     }
 
