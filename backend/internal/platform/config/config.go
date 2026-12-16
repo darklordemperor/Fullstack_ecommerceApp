@@ -40,8 +40,16 @@ type Config struct {
 	// overloaded. 0 turns shedding off.
 	MaxInFlightRequests int
 	LoadShedWait        time.Duration
-	RateLimitRPS        int
-	RateLimitBurst      int
+	// Public GET responses (catalog, product, storefronts, running flash
+	// sales) are kept for PublicCacheTTL, at most PublicCacheMaxEntries of
+	// them, and carry ETags; 0 keeps only the ETags. FlashSaleCacheTTL is how
+	// long the running-sales snapshot behind shopper prices lives; 0 queries
+	// every time.
+	PublicCacheTTL        time.Duration
+	PublicCacheMaxEntries int
+	FlashSaleCacheTTL     time.Duration
+	RateLimitRPS          int
+	RateLimitBurst        int
 	// Per-account limit on auth and emailed-code requests (sign-in,
 	// registration, password reset, email verification). 0 disables it.
 	AuthAccountRatePerHour int
@@ -151,6 +159,9 @@ func Load() Config {
 		ResponseGzip:           getEnvBool("RESPONSE_GZIP", true),
 		MaxInFlightRequests:    getEnvInt("MAX_IN_FLIGHT_REQUESTS", 200),
 		LoadShedWait:           time.Duration(getEnvInt("LOAD_SHED_WAIT_MS", 200)) * time.Millisecond,
+		PublicCacheTTL:         time.Duration(getEnvInt("PUBLIC_CACHE_TTL_MS", 5000)) * time.Millisecond,
+		PublicCacheMaxEntries:  getEnvInt("PUBLIC_CACHE_MAX_ENTRIES", 2000),
+		FlashSaleCacheTTL:      time.Duration(getEnvInt("FLASH_SALE_CACHE_TTL_MS", 3000)) * time.Millisecond,
 		RateLimitRPS:           getEnvInt("RATE_LIMIT_RPS", 20),
 		RateLimitBurst:         getEnvInt("RATE_LIMIT_BURST", 40),
 		AuthAccountRatePerHour: getEnvInt("AUTH_ACCOUNT_RATE_LIMIT_PER_HOUR", 20),

@@ -606,9 +606,11 @@ paths:
       summary: Products on flash sale now, the sale ending soonest first
       description: Public. Each product carries its `flash_sale` offer; sold-out sales are left out.
       parameters:
+        - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ListPage"
         - $ref: "#/components/parameters/ListLimit"
       responses:
+        "304": { $ref: "#/components/responses/NotModified" }
         "200":
           description: OK
           content:
@@ -626,6 +628,7 @@ paths:
       summary: List storefront products
       security: []
       parameters:
+        - $ref: "#/components/parameters/IfNoneMatch"
         - { name: category, in: query, schema: { type: string } }
         - { name: search, in: query, schema: { type: string } }
         - name: sort
@@ -641,6 +644,7 @@ paths:
         - { name: page, in: query, schema: { type: integer, default: 1 } }
         - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 50 } }
       responses:
+        "304": { $ref: "#/components/responses/NotModified" }
         "200":
           description: OK
           content:
@@ -678,7 +682,10 @@ paths:
       tags: [products]
       summary: Get a product by id
       security: []
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatch"
       responses:
+        "304": { $ref: "#/components/responses/NotModified" }
         "200":
           description: OK
           content:
@@ -721,9 +728,11 @@ paths:
       summary: List verified-purchase product reviews
       security: []
       parameters:
+        - $ref: "#/components/parameters/IfNoneMatch"
         - { name: page, in: query, schema: { type: integer, default: 1 } }
         - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 50 } }
       responses:
+        "304": { $ref: "#/components/responses/NotModified" }
         "200":
           description: Paginated reviews and rating summary
           content:
@@ -1027,11 +1036,13 @@ paths:
       summary: Discover active public seller storefronts
       security: []
       parameters:
+        - $ref: "#/components/parameters/IfNoneMatch"
         - { name: search, in: query, schema: { type: string, maxLength: 120 } }
         - { name: sort, in: query, schema: { type: string, enum: [popular, newest] } }
         - { name: page, in: query, schema: { type: integer, default: 1 } }
         - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 50 } }
       responses:
+        "304": { $ref: "#/components/responses/NotModified" }
         "200":
           description: Public seller page
           content:
@@ -1052,7 +1063,10 @@ paths:
       tags: [seller]
       summary: Get a public seller storefront
       security: []
+      parameters:
+        - $ref: "#/components/parameters/IfNoneMatch"
       responses:
+        "304": { $ref: "#/components/responses/NotModified" }
         "200":
           description: Public profile only; no email, address, or tax data.
           content:
@@ -1071,6 +1085,7 @@ paths:
       summary: List a public seller's products
       security: []
       parameters:
+        - $ref: "#/components/parameters/IfNoneMatch"
         - { name: category, in: query, schema: { type: string } }
         - { name: search, in: query, schema: { type: string } }
         - { name: sort, in: query, schema: { type: string, enum: [relevance, newest, price_asc, price_desc, rating, popular, bestseller] } }
@@ -1079,6 +1094,7 @@ paths:
         - { name: page, in: query, schema: { type: integer, default: 1 } }
         - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 50 } }
       responses:
+        "304": { $ref: "#/components/responses/NotModified" }
         "200":
           description: Seller product page
           content:
@@ -1102,8 +1118,10 @@ paths:
       operationId: listSellerVouchers
       security: []
       parameters:
+        - $ref: "#/components/parameters/IfNoneMatch"
         - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 50 } }
       responses:
+        "304": { $ref: "#/components/responses/NotModified" }
         "200":
           description: Safe voucher projection without budgets or usage counters.
           content:
@@ -2143,9 +2161,11 @@ paths:
       summary: Public questions about a product with the seller's answers, newest first
       security: []
       parameters:
+        - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ListPage"
         - $ref: "#/components/parameters/ListLimit"
       responses:
+        "304": { $ref: "#/components/responses/NotModified" }
         "200":
           description: OK
           content:
@@ -3517,6 +3537,13 @@ components:
         A term that is a whole record ID also matches that record. meta.total counts the
         matches. Longer than 100 characters is a 400 validation_error.
       schema: { type: string, maxLength: 100 }
+    IfNoneMatch:
+      name: If-None-Match
+      in: header
+      description: >-
+        An ETag from an earlier response of the same URL. When the response
+        would be the same, the server answers 304 Not Modified without a body.
+      schema: { type: string }
     IdempotencyKey:
       name: Idempotency-Key
       in: header
@@ -3531,6 +3558,15 @@ components:
       bearerFormat: JWT
 
   responses:
+    NotModified:
+      description: >-
+        The response is unchanged since the ETag sent in If-None-Match; no
+        body. Public catalog, product, storefront and flash-sale reads carry
+        an ETag and `Cache-Control: no-cache` (keep the body, revalidate).
+        The server may serve them from a cache for up to PUBLIC_CACHE_TTL_MS
+        (5 s by default), so stock and counts can lag by that much.
+      headers:
+        ETag: { schema: { type: string }, description: The current entity tag }
     AccountRateLimited:
       description: >-
         Too many sign-in, registration or emailed-code requests for this email

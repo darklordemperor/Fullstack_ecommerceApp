@@ -544,3 +544,36 @@ are in [perf-log.md](perf-log.md).
   scenario's login/register moved +50-200% with no code on that path.
 - **Verified:** `go build`, `go vet`, unit tests and the full disposable
   integration suite.
+
+### 7. Caching and ETags
+
+- **Problem:** every shopper product read queried `flash_sales` (27,000-40,000
+  finds per run), and identical public catalog, product and storefront
+  reads each went to MongoDB.
+- **Change:** `CachedFlashSales` serves `ActiveForProducts` from a
+  snapshot of the running sales (`FLASH_SALE_CACHE_TTL_MS`, 3 s). Reads
+  inside a transaction (checkout pricing) skip it, and writes made through
+  this instance drop it. `middleware.ResponseCache` caches the
+  viewer-independent public GETs (catalog, product, reviews, questions,
+  sellers, storefront products/vouchers, flash sales) by URL for
+  `PUBLIC_CACHE_TTL_MS` (5 s, at most `PUBLIC_CACHE_MAX_ENTRIES` = 2000, 512 KB
+  each). Concurrent misses for the same URL share one handler run, only
+  200 responses are stored, and every response carries an ETag with
+  `Cache-Control: no-cache`, so `If-None-Match` gets a 304 (also when the
+  TTL is 0). A successful write under `/products`, `/sellers`, `/seller/`,
+  `/admin/` or `/users/seller-` empties this instance's cache. Other
+  instances catch up within the TTL, so stock and counts on public pages
+  can lag by up to 5 s (checkout re-checks stock in its transaction).
+  `cache_requests_total{cache,result}` is exported. Both are in OpenAPI
+  (`IfNoneMatch`, `NotModified`) and the `.env` examples.
+- **Test:** middleware unit tests (repeat hits, query-keyed, expiry, 304
+  for a matching ETag, revalidation with TTL 0, errors never stored, only
+  catalog writes invalidate, 20 concurrent misses → 1 handler run, entry
+  bound). A flash-sale integration test checks 5 reads → 1 load, a sale
+  starting inside the snapshot window, that a transactional read bypasses
+  the snapshot, that a cancel drops it, and that TTL 0 disables it.
+- **Result:** perf run `task-7-caching` was started; its numbers had not
+  been added to perf-log when this was committed. The load test repeats
+  the same URLs, which makes the cache look better than real traffic would.
+- **Verified:** `go build`, `go vet`, unit tests and the full disposable
+  integration suite.

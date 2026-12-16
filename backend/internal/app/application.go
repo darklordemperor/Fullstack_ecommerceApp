@@ -91,7 +91,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	refundRepo := repository.NewRefundRepository(mongoDB.Database)
 	adminOperationsRepo := repository.NewAdminOperationsRepository(mongoDB.Database)
 	txManager := repository.NewMongoTransactionManager(mongoDB.Client)
-	flashSaleRepo := repository.NewFlashSaleRepository(mongoDB.Database)
+	// Running sales are read on every shopper product read; a short snapshot
+	// serves them (never inside a transaction, so checkout prices are exact).
+	flashSaleRepo := repository.NewCachedFlashSales(repository.NewFlashSaleRepository(mongoDB.Database), cfg.FlashSaleCacheTTL)
 	// Shopper-facing reads see running flash sales; stock, payment, admin
 	// and worker paths keep the stored products.
 	pricedProducts := usecase.NewFlashSaleProducts(productRepo, flashSaleRepo)
@@ -600,7 +602,14 @@ func registerRoutes(
 		float64(cfg.RateLimitRPS),
 		float64(cfg.RateLimitBurst),
 	).WithShared(sharedLimits, "ip")
-	api := router.Group("/api/v1", rateLimiter.Middleware())
+	// Public, viewer-independent reads are cached briefly and carry ETags;
+	// writes that change what they show empty the cache.
+	publicCache := middleware.NewResponseCache(cfg.PublicCacheTTL, cfg.PublicCacheMaxEntries,
+		func(result string) { metrics.RecordCache("public_response", result) })
+	cached := publicCache.Cache()
+	api := router.Group("/api/v1", rateLimiter.Middleware(), publicCache.InvalidateOnWrite(
+		"/api/v1/products", "/api/v1/sellers", "/api/v1/seller/", "/api/v1/admin/", "/api/v1/users/seller-",
+	))
 	authenticated := middleware.Authenticated(cfg.JWTSecret, userRepo)
 	perAccount := perAccountLimit(cfg, sharedLimits)
 	followLimit := userActionLimit(cfg, sharedLimits, "follow")
@@ -649,16 +658,16 @@ func registerRoutes(
 		h.user.SellerApprove,
 	)
 
-	api.GET("/flash-sales", h.flashSale.Active)
+	api.GET("/flash-sales", cached, h.flashSale.Active)
 	products := api.Group("/products")
-	products.GET("", h.product.List)
-	products.GET("/:id/reviews", h.engagement.Reviews)
+	products.GET("", cached, h.product.List)
+	products.GET("/:id/reviews", cached, h.engagement.Reviews)
 	products.GET(
 		"/:id/review-eligibility",
 		authenticated,
 		h.engagement.ReviewEligibility,
 	)
-	products.GET("/:id", h.product.Detail)
+	products.GET("/:id", cached, h.product.Detail)
 	products.POST(
 		"",
 		authenticated,
@@ -686,14 +695,14 @@ func registerRoutes(
 	products.GET("/:id/restock-alert", authenticated, h.restockAlert.Status)
 	products.PUT("/:id/restock-alert", authenticated, h.restockAlert.Subscribe)
 	products.DELETE("/:id/restock-alert", authenticated, h.restockAlert.Unsubscribe)
-	products.GET("/:id/questions", h.productQuestion.List)
+	products.GET("/:id/questions", cached, h.productQuestion.List)
 	products.POST("/:id/questions", authenticated, h.productQuestion.Ask)
 
 	sellers := api.Group("/sellers")
-	sellers.GET("", h.sellerProfile.List)
-	sellers.GET("/:seller", h.sellerProfile.Profile)
-	sellers.GET("/:seller/products", h.sellerProfile.Products)
-	sellers.GET("/:seller/vouchers", h.sellerProfile.Vouchers)
+	sellers.GET("", cached, h.sellerProfile.List)
+	sellers.GET("/:seller", cached, h.sellerProfile.Profile)
+	sellers.GET("/:seller/products", cached, h.sellerProfile.Products)
+	sellers.GET("/:seller/vouchers", cached, h.sellerProfile.Vouchers)
 	sellers.GET(
 		"/:seller/follow-status",
 		authenticated,
