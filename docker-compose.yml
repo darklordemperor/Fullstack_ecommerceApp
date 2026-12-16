@@ -1,6 +1,6 @@
 services:
   mongo:
-    image: mongo:7
+    image: mongo:7.0.50
     container_name: ecommerce_mongo
     ports:
       - "27018:27017"
@@ -17,6 +17,13 @@ services:
       timeout: 5s
       retries: 5
       start_period: 20s
+    # A ceiling so a runaway query cannot take the whole machine; MongoDB
+    # sizes its WiredTiger cache from this limit (about half of it, less 1 GB).
+    deploy:
+      resources:
+        limits:
+          cpus: "${MONGO_CPUS:-2}"
+          memory: ${MONGO_MEMORY:-2g}
 
   backend:
     build: ./backend
@@ -28,6 +35,10 @@ services:
       # Leave empty for ordinary local runs. Set this to
       # http://jaeger:4318/v1/traces when starting the monitoring profile.
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-}
+      # Go does not read the container memory limit: GOMEMLIMIT (about 80% of
+      # it) makes the GC work harder near the limit instead of being OOM-killed.
+      # GOMAXPROCS follows the CPU limit on its own (Go 1.25+).
+      GOMEMLIMIT: ${API_GOMEMLIMIT:-400MiB}
     # Keeps locally stored uploads across container rebuilds.
     volumes:
       - media_data:/app/data/media
@@ -41,10 +52,15 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "${API_CPUS:-1}"
+          memory: ${API_MEMORY:-512m}
 
   # --- Monitoring stack (opt-in): `docker compose --profile monitoring up` ---
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3.5.0
     container_name: ecommerce_prometheus
     profiles: ["monitoring"]
     volumes:
@@ -56,7 +72,7 @@ services:
       - backend
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:12.1.0
     container_name: ecommerce_grafana
     profiles: ["monitoring"]
     environment:
@@ -71,7 +87,7 @@ services:
       - jaeger
 
   jaeger:
-    image: jaegertracing/all-in-one:latest
+    image: jaegertracing/all-in-one:1.70.0
     container_name: ecommerce_jaeger
     profiles: ["monitoring"]
     environment:

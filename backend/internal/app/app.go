@@ -16,6 +16,7 @@ import (
 
 	"ecommerce/backend/internal/adapter/mongodb/db"
 	"ecommerce/backend/internal/adapter/mongodb/repository"
+	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/domain/model"
 	"ecommerce/backend/internal/platform/config"
 	"ecommerce/backend/internal/platform/observability"
@@ -76,7 +77,9 @@ func Run() {
 		slog.Error("failed to build application", "error", err)
 		os.Exit(1)
 	}
-	runServer(application.Handler, mongoDB, cfg, application.Close, application.Workers...)
+	handler, workers := forRole(cfg.AppRole, application)
+	slog.Info("process role", "role", cfg.AppRole, "workers", len(workers))
+	runServer(handler, mongoDB, cfg, application.Close, workers...)
 }
 
 // runServer starts the HTTP server and shuts it down gracefully on SIGINT /
@@ -218,8 +221,42 @@ func seedUser(ctx context.Context, userRepo *repository.UserRepository, user *mo
 	// policy as registration would (marketing off).
 	user.Consents = model.RegistrationConsents(false, time.Now().UTC())
 	if err := userRepo.Create(ctx, user); err != nil {
+		if errors.Is(err, domain.ErrEmailAlreadyExists) {
+			// Another instance starting at the same time seeded it first.
+			return nil
+		}
 		return err
 	}
 	slog.Info("seeded default test user", "email", user.Email)
 	return nil
+}
+
+// forRole returns what a process of this APP_ROLE serves and runs. An "api"
+// process serves the whole API with only its process-local workers; a
+// "worker" process runs every worker and answers only the operational
+// endpoints (health, readiness, metrics), so it can sit outside the load
+// balancer; "all" does both, as a single instance always has.
+func forRole(role string, application *Application) (http.Handler, []func(context.Context)) {
+	all := append(append([]func(context.Context){}, application.Workers...), application.BackgroundWorkers...)
+	switch role {
+	case "api":
+		return application.Handler, application.Workers
+	case "worker":
+		return operationalOnly(application.Handler), all
+	default:
+		return application.Handler, all
+	}
+}
+
+// operationalOnly passes health, readiness and metrics through and answers
+// 404 for everything else.
+func operationalOnly(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/healthz", "/readyz", "/metrics":
+			next.ServeHTTP(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	})
 }

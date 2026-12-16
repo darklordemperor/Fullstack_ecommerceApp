@@ -4,12 +4,18 @@
 FROM golang:1.26.12-alpine AS builder
 WORKDIR /app
 # Download modules in their own layer so source edits don't re-fetch deps.
+# BuildKit cache mounts keep the module and compile caches between builds
+# (outside the image), so a source edit recompiles only the changed
+# packages instead of the whole dependency tree.
 COPY go.mod go.sum ./
-RUN go mod download
+RUN --mount=type=cache,target=/go/pkg/mod \
+    go mod download
 COPY . .
 # Static, stripped binary: CGO off so it needs no libc at runtime; -trimpath
 # for reproducible paths; -s -w to drop the debug/symbol tables.
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /app/server ./cmd/api
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /app/server ./cmd/api
 
 # ---- runtime stage ----
 FROM alpine:3.20

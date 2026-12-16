@@ -272,3 +272,14 @@ func TestLoadMongoClientTuningAndReportBudget(t *testing.T) {
 		t.Fatalf("none must turn compression off: %v", compressors)
 	}
 }
+
+func TestLoadAppRoleDefaultsToAll(t *testing.T) {
+	t.Setenv("APP_ENV", "dev")
+	if role := Load().AppRole; role != "all" {
+		t.Fatalf("default role %q, want all", role)
+	}
+	t.Setenv("APP_ROLE", "Worker")
+	if role := Load().AppRole; role != "worker" {
+		t.Fatalf("role %q, want worker (case-insensitive)", role)
+	}
+}

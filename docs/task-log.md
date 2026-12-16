@@ -620,3 +620,58 @@ are in [perf-log.md](perf-log.md).
 - **Not verified:** whether `maxTimeMS` actually stopped server work on a
   real cancellation was not measured separately (the driver behaviour is
   documented; the suite shows nothing broke with it on).
+
+### 9. Docker: build cache, pinned images, limits, roles and replicas
+
+- **Problem:** every image build recompiled the whole dependency tree;
+  `docker-compose.yml` used `mongo:7` and `:latest` for Prometheus, Grafana
+  and Jaeger; no container had CPU or memory limits (and Go does not read
+  a container's memory limit); and one process type ran HTTP and every
+  background poller, so API replicas would each run all the pollers.
+- **Change:**
+  - `backend/Dockerfile` keeps Go's module and build caches in BuildKit
+    cache mounts.
+  - Compose images are pinned: `mongo:7.0.50`, `prom/prometheus:v3.5.0`,
+    `grafana/grafana:12.1.0`, `jaegertracing/all-in-one:1.70.0`, plus
+    `redis:7.4-alpine` and `nginx:1.28.0-alpine` in the new override. Every
+    tag was checked to exist.
+  - CPU and memory limits: MongoDB 2 CPUs / 2 GiB, API 1 CPU / 512 MiB with
+    `GOMEMLIMIT=400MiB`, all overridable by env. GOMAXPROCS follows the CPU
+    limit on its own since Go 1.25.
+  - `APP_ROLE`: `all` (default, unchanged behaviour), `api` (HTTP plus the
+    process-local chat-stream and email-queue workers) or `worker` (adds the
+    database pollers: fanout, reservation expiry, restock alerts, refund
+    reconciliation, push, backfills; serves only `/healthz`, `/readyz` and
+    `/metrics`). `Application` now separates `Workers` from
+    `BackgroundWorkers`.
+  - `docker-compose.scale.yml` runs `API_REPLICAS` (2) API replicas behind
+    nginx (`loadbalancer/nginx.conf`: re-resolves the replicas every 10 s,
+    retries only safe requests on another replica, unbuffered chat event
+    streams), one worker, and Redis for shared rate limits, chat events and
+    the stream cap.
+- **Start-up races found by the scale check, both fixed:**
+  - Migrations: two replicas applied the same version and the second exited
+    on a duplicate `schema_migrations` record. `RunMigrations` now holds a
+    lease lock (`schema_migration_lock`, 2 min lease, taken over when
+    expired): one instance migrates, the others wait and then find
+    everything applied.
+  - Demo seeding: concurrent demo-user creation treats "email already
+    registered" as done, and the demo catalog seeds only outside the `api`
+    role.
+- **Test:** `forRole` unit test (workers and routes per role); config
+  default and case-insensitivity for `APP_ROLE`. A migration-lock
+  integration test runs three instances' migrations at once on a fresh
+  database: all succeed, each version is recorded once and the lock is
+  released. With the lock removed the same test fails with the duplicate
+  key error. The nginx config passes `nginx -t`, and the compose files pass
+  `docker compose config`.
+- **Result:** see perf-log `task-9-docker`. A rebuild after a Go edit takes
+  6 s instead of 36 s. The scaled stack came up healthy, and requests split
+  evenly across the replicas.
+- **Not verified:** chat streams through nginx (configured, not exercised);
+  Prometheus still scrapes `backend:8080` as one target, so with replicas
+  it sees whichever replica DNS returns (per-replica scraping needs DNS
+  service discovery); the load test still runs one API container (as
+  before, for comparable numbers). Pinning `:latest` to fixed versions may
+  move Prometheus, Grafana and Jaeger to older or newer releases than the
+  last pulled `:latest`.

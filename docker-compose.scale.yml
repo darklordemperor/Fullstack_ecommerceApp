@@ -1,0 +1,90 @@
+# Scale-out topology on top of docker-compose.yml:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.scale.yml up --build
+#
+# - backend: API_REPLICAS (2) API processes (APP_ROLE=api, no host port);
+# - worker: one process running the database pollers (APP_ROLE=worker,
+#   answers only /healthz, /readyz and /metrics);
+# - lb: nginx on host port 8080, spreading requests over the replicas;
+# - redis: shares the rate-limit buckets, chat events and the chat stream cap
+#   across replicas (without it each replica counts on its own).
+# Each replica keeps its own short public response cache, so a write shows on
+# the others within PUBLIC_CACHE_TTL_MS (5 s).
+services:
+  backend:
+    container_name: !reset null
+    ports: !reset []
+    environment:
+      APP_ROLE: api
+      RATE_LIMIT_REDIS_URL: redis://redis:6379/0
+      CHAT_EVENTS_REDIS_URL: redis://redis:6379/0
+    deploy:
+      replicas: ${API_REPLICAS:-2}
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  worker:
+    build: ./backend
+    container_name: ecommerce_worker
+    env_file: ./backend/.env
+    environment:
+      APP_ROLE: worker
+      GOMEMLIMIT: ${WORKER_GOMEMLIMIT:-200MiB}
+      RATE_LIMIT_REDIS_URL: redis://redis:6379/0
+      CHAT_EVENTS_REDIS_URL: redis://redis:6379/0
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-}
+    volumes:
+      - media_data:/app/data/media
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/readyz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "${WORKER_CPUS:-0.5}"
+          memory: ${WORKER_MEMORY:-256m}
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: ecommerce_redis
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128m
+
+  lb:
+    image: nginx:1.28.0-alpine
+    container_name: ecommerce_lb
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./loadbalancer/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 64m

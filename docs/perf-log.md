@@ -624,3 +624,24 @@ most bytes but holds large buffers per pooled connection, so the default
 is snappy, which saves fewer bytes at no memory cost. Use zstd when bandwidth
 between the API and MongoDB is the constraint, and none when they share a
 host.
+
+### task-9-docker
+
+Not a load-test change. Image builds of `backend/` on this desktop (Docker
+Desktop, BuildKit; a throwaway file or a one-line Go edit busts the
+`COPY . .` layer):
+
+| Build | before (no cache mounts) | after (module + build cache mounts) |
+|---|---|---|
+| cold (no build cache at all) | 83 s | 97 s (fills the cache mounts) |
+| after a source change | 36 s | 9 s |
+| after a one-line Go edit | 36 s (same full compile) | 6 s |
+
+Scale-out check (`docker-compose.yml` + `docker-compose.scale.yml`, a
+throwaway project): two `APP_ROLE=api` replicas, one worker, Redis and the
+nginx load balancer all came up healthy. 40 catalog requests through the
+balancer split 20/20 between the replicas. The worker ran its 8 workers,
+answered 404 for `/api/v1/products` and 200 for `/readyz`. Idle memory was
+8 MiB per API replica (limit 512 MiB, `GOMEMLIMIT` 400MiB), 8 MiB for the
+worker, 105 MiB for MongoDB (limit 2 GiB). The first two attempts failed,
+which found two start-up races (see task-log 9).

@@ -1379,7 +1379,7 @@ func newIntegrationServerWithConfig(
 		url:      httpServer.URL,
 		client:   &http.Client{Timeout: 15 * time.Second},
 		database: mongoDB.Database,
-		workers:  application.Workers,
+		workers:  append(application.Workers, application.BackgroundWorkers...),
 		emails:   emails,
 		mediaDir: cfg.MediaLocalDir,
 	}

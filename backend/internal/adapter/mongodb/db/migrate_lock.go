@@ -1,0 +1,68 @@
+package db
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"log/slog"
+	"os"
+	"time"
+
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
+)
+
+const (
+	migrationLockID = "migrations"
+	// migrationLockLease bounds how long a crashed holder blocks the others.
+	migrationLockLease = 2 * time.Minute
+	migrationLockPoll  = 200 * time.Millisecond
+)
+
+// acquireMigrationLock takes the single migration lease, waiting while
+// another instance holds an unexpired one, and returns its release. The
+// upsert only matches a missing or expired lock; against a held one it tries
+// to insert the same _id and gets a duplicate key error, meaning "wait".
+func acquireMigrationLock(ctx context.Context, db *mongo.Database) (func(), error) {
+	locks := db.Collection("schema_migration_lock")
+	owner := migrationLockOwner()
+	waited := false
+	for {
+		now := time.Now().UTC()
+		_, err := locks.UpdateOne(ctx,
+			bson.M{"_id": migrationLockID, "expires_at": bson.M{"$lt": now}},
+			bson.M{"$set": bson.M{"owner": owner, "acquired_at": now, "expires_at": now.Add(migrationLockLease)}},
+			options.UpdateOne().SetUpsert(true),
+		)
+		if err == nil {
+			if waited {
+				slog.Info("migration lock acquired after waiting", "owner", owner)
+			}
+			return func() {
+				releaseCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				defer cancel()
+				_, _ = locks.DeleteOne(releaseCtx, bson.M{"_id": migrationLockID, "owner": owner})
+			}, nil
+		}
+		if !mongo.IsDuplicateKeyError(err) {
+			return nil, err
+		}
+		if !waited {
+			slog.Info("another instance is running migrations; waiting")
+			waited = true
+		}
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(migrationLockPoll):
+		}
+	}
+}
+
+func migrationLockOwner() string {
+	host, _ := os.Hostname()
+	suffix := make([]byte, 6)
+	_, _ = rand.Read(suffix)
+	return host + "-" + hex.EncodeToString(suffix)
+}

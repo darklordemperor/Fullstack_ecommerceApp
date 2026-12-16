@@ -1249,8 +1249,15 @@ type migrationRecord struct {
 }
 
 // RunMigrations applies every migration not yet recorded, in version order,
-// recording each as it succeeds.
+// recording each as it succeeds. Instances starting together (API replicas)
+// take turns through a lease lock: the first migrates, the others wait, then
+// find everything applied.
 func RunMigrations(ctx context.Context, db *mongo.Database) error {
+	release, err := acquireMigrationLock(ctx, db)
+	if err != nil {
+		return fmt.Errorf("migration lock: %w", err)
+	}
+	defer release()
 	coll := db.Collection("schema_migrations")
 	applied, err := appliedVersions(ctx, coll)
 	if err != nil {

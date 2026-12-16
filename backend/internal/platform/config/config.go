@@ -12,7 +12,14 @@ import (
 )
 
 type Config struct {
-	AppEnv       string
+	AppEnv string
+	// AppRole picks what this process runs: "all" (default: HTTP and every
+	// worker), "api" (HTTP and the process-local helpers: chat streams, the
+	// email queue) or "worker" (adds the database pollers: notification
+	// fanout, reservation expiry, restock alerts, refund reconciliation, push,
+	// backfills). Scale "api" replicas behind a load balancer and run one
+	// "worker".
+	AppRole      string
 	MongoURI     string
 	MongoDB      string
 	JWTSecret    string
@@ -163,6 +170,7 @@ func Load() Config {
 		MongoMaxPool:           getEnvUint("MONGO_MAX_POOL_SIZE", 100),
 		MongoMinPool:           getEnvUint("MONGO_MIN_POOL_SIZE", 5),
 		MongoSlowCommand:       time.Duration(getEnvInt("MONGO_SLOW_COMMAND_MS", 100)) * time.Millisecond,
+		AppRole:                strings.ToLower(getEnv("APP_ROLE", "all")),
 		MongoCompressors:       mongoCompressors(getEnvList("MONGO_COMPRESSORS", []string{"snappy"})),
 		MongoMaxConnIdle:       time.Duration(getEnvInt("MONGO_MAX_CONN_IDLE_SECONDS", 300)) * time.Second,
 		MongoMaxConnecting:     getEnvUint("MONGO_MAX_CONNECTING", 4),
@@ -257,6 +265,10 @@ func Load() Config {
 // default secret at boot — rather than silently signing tokens with a public
 // default — turns a silent security hole into a loud, obvious deploy failure.
 func (c Config) validate() {
+	if c.AppRole != "all" && c.AppRole != "api" && c.AppRole != "worker" {
+		slog.Error("invalid APP_ROLE (all, api or worker)", "value", c.AppRole)
+		os.Exit(1)
+	}
 	if c.PaymentProvider != "mock" && c.PaymentProvider != "stripe" {
 		slog.Error("invalid PAYMENT_PROVIDER", "value", c.PaymentProvider)
 		os.Exit(1)

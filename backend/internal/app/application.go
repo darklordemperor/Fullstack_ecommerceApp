@@ -30,7 +30,13 @@ import (
 // the exact same routes and adapters without opening a real TCP listener.
 type Application struct {
 	Handler http.Handler
+	// Workers run in every process: they serve this process's own requests
+	// (chat streams, the email queue).
 	Workers []func(context.Context)
+	// BackgroundWorkers poll the database for work (notification fanout,
+	// reservation expiry, restock alerts, refund reconciliation, push
+	// delivery, backfills). APP_ROLE=api leaves them to a worker process.
+	BackgroundWorkers []func(context.Context)
 	// Close releases connections the application opened (the rate-limit
 	// Redis client); call it after the HTTP server has shut down.
 	Close func()
@@ -329,7 +335,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	)
 	restockAlertHandler := handler.NewRestockAlertHandler(restockAlertUsecase)
 
-	if cfg.SeedDemoCatalog {
+	// API replicas leave the demo catalog to the worker (or the single "all"
+	// instance): two seeders starting together would both see no products.
+	if cfg.SeedDemoCatalog && cfg.AppRole != "api" {
 		seedCtx, cancelSeed := context.WithTimeout(context.Background(), 2*time.Minute)
 		err := demoCatalogSeeder{
 			users:         userRepo,
@@ -468,18 +476,15 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			closeSharedLimits()
 			chatLive.close()
 		},
-		Workers: append([]func(context.Context){
-			chatLive.run,
+		Workers: append([]func(context.Context){chatLive.run}, emailQueueWorkers(emailQueue)...),
+		BackgroundWorkers: append([]func(context.Context){
 			fanoutWorker.Run,
 			reservationWorker.Run,
 			restockAlertWorker.Run,
 			refundWorker.Run,
 			mediaBackfill(cfg, imageUsecase),
 			usecase.PayoutBackfill(payoutUsecase),
-		}, append(
-			pushWorkers(pushSender, notificationRepo, pushTokenRepo, pushPreferenceRepo, cfg),
-			emailQueueWorkers(emailQueue)...,
-		)...),
+		}, pushWorkers(pushSender, notificationRepo, pushTokenRepo, pushPreferenceRepo, cfg)...),
 	}, nil
 }
 
