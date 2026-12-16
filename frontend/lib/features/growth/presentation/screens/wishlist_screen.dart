@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/scroll_insets.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
@@ -65,7 +66,7 @@ class WishlistProductGrid extends ConsumerWidget {
               );
             }
             return GridView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: context.clearBottomInset(const .all(16)),
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 210,
                 childAspectRatio: .64,

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/scroll_insets.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
@@ -68,7 +69,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           child: notifications.when(
             loading: () => const AppSkeletonList(),
             error: (error, _) => ListView(
-              padding: const EdgeInsets.all(16),
+              padding: context.clearBottomInset(const .all(16)),
               children: [
                 PushSettingsToggleHeader(
                   expanded: _showPushSettings,
@@ -84,7 +85,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             data: (page) {
               if (page.items.isEmpty) {
                 return ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: context.clearBottomInset(const .all(16)),
                   children: [
                     PushSettingsToggleHeader(
                       expanded: _showPushSettings,
@@ -100,7 +101,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 );
               }
               return ListView.separated(
-                padding: const EdgeInsets.all(16),
+                padding: context.clearBottomInset(const .all(16)),
                 itemCount: page.items.length + 1,
                 separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (_, index) {

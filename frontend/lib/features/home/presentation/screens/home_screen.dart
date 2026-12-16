@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/scroll_insets.dart';
 import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
@@ -196,6 +197,9 @@ class HomeScreen extends ConsumerWidget {
                         ),
                   orElse: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
                 ),
+                // Slivers never add the bottom inset themselves; keeps the
+                // pagination clear of the floating tab bar.
+                SliverToBoxAdapter(child: SizedBox(height: context.bottomInset)),
               ],
             ),
           ),

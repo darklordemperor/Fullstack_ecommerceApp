@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/scroll_insets.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
@@ -47,7 +48,7 @@ class FollowingSellersList extends ConsumerWidget {
           return RefreshIndicator(
             onRefresh: () => ref.refresh(followingSellersProvider.future),
             child: ListView.separated(
-              padding: const EdgeInsets.all(AppSpace.lg),
+              padding: context.clearBottomInset(const .all(AppSpace.lg)),
               itemCount: page.items.length,
               separatorBuilder: (_, _) => AppSpace.gapMd,
               itemBuilder: (context, index) {

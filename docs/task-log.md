@@ -66,3 +66,30 @@ and testing it.
   deterministic journey pass. Only the new key's lines of the l10n files
   were committed; other uncommitted ARB edits stay in the working tree.
 - **Not verified:** TalkBack on a device.
+
+### 4. Content hidden behind the floating bar
+
+- **Problem:** the shell reports the floating bar as bottom padding in
+  `MediaQuery`, but a `ListView`/`GridView` only adds that padding when it
+  has none of its own, and a `CustomScrollView` never does. Scrolled to the
+  end, the last item of Home (pagination), Wishlist (both tabs),
+  Notifications and Account sat under the bar. Cart was already fine: its
+  checkout footer lifts the list.
+- **Change:** `core/extensions/scroll_insets.dart` adds
+  `context.bottomInset` and `context.clearBottomInset(padding)`. Wishlist's
+  grid, Following list, the three Notifications lists and the Account list
+  add the inset to their padding; Home ends with a spacer sliver of that
+  height.
+- **Test:** `tab_bar_overlay_test.dart` puts each tab's real screen in the
+  shell at 390x844 and 320x640, scrolls its list to the very end (repeating
+  while lazy lists grow) and requires the last visible text to end above the
+  bar. It failed for Home, Wishlist, Notifications and Account before the
+  change; all 10 cases pass after.
+- **Verified:** `dart analyze` clean, 524 Flutter tests and the
+  deterministic journey pass.
+- **Mistake and repair:** a `dart format lib` run reformatted 33 generated
+  `.g.dart` files (AGENTS.md says not to). They were regenerated with
+  build_runner and the nine whose sources match HEAD were restored from
+  HEAD; the generated files now match the starting working tree.
+- **Not verified:** screens pushed on top of the shell are unaffected (they
+  cover the bar); native Android insets are task 9.

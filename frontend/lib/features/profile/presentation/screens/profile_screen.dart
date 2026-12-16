@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/scroll_insets.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/media/image_upload.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
@@ -57,7 +58,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       // The account tab root: no back button, the bottom bar leaves it.
       appBar: AppBar(title: Text(context.l10n.profile)),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpace.lg),
+        padding: context.clearBottomInset(const .all(AppSpace.lg)),
         children: [
           Center(
             child: Stack(
