@@ -706,3 +706,29 @@ are in [perf-log.md](perf-log.md).
   - the relevance-search aggregate when uncached;
   - the sales report at 0.4-0.9 s;
   - a real Stripe/FCM run.
+
+## 2026-12-17 — CI: tab-bar goldens made on Linux
+
+- **Problem:** the frontend workflow failed on every push since the
+  tab-bar goldens (tab bar task 8). The images were made on Windows, and on
+  the Linux runner they differed by 1.09% (light, dark) and 0.78% (Thai at
+  200%), over the 0.5% tolerance. Reproduced with Flutter 3.50.2 on Linux in
+  Docker: the difference is only the left and right edge columns of the
+  test font's blocks (labels and icon squares). Windows and Linux place
+  them at different sub-pixel positions, so the edges anti-alias
+  differently. Layout, colours, gradient, shadow and badges matched.
+- **Change:** the three images are regenerated on Linux, and the tests run
+  only on Linux (skipped elsewhere, with the reason in the file). The
+  tolerance is cut from 0.5% to 0.1% (about 38 pixels), since Linux renders
+  them identically run after run. `frontend/scripts/update-goldens.ps1`
+  regenerates them (or checks them with `-Check`): it runs Flutter on Linux
+  in a throwaway Docker container (Flutter cached in the `flutter-cache`
+  volume) against a copy of the working tree, so the container never
+  writes into the Windows `.dart_tool`, and copies the images back.
+- **Verified:** on Linux (Flutter 3.50.2), against `HEAD` plus this change:
+  the CI format check on the test, `dart analyze` (no issues), 540 unit and
+  widget tests and the deterministic journey pass. The Windows-made images
+  fail `-Check` with exactly CI's numbers. Two regenerations in separate
+  containers, and one from a clean `HEAD` export, produced byte-identical
+  images. On Windows the three tests are skipped. CI itself was not run
+  before committing.

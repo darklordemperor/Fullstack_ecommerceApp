@@ -187,7 +187,9 @@ page whose list sets its own `padding` must add it with
 `context.bottomInset` spacer
 ([`scroll_insets.dart`](../frontend/lib/core/extensions/scroll_insets.dart));
 `test/tab_bar_overlay_test.dart` checks every tab. Golden images live in
-`frontend/test/goldens/` (`tab_bar_golden_test.dart`).
+`frontend/test/goldens/` (`tab_bar_golden_test.dart`). They are made and
+compared on Linux only (Windows anti-aliases the test font's edges
+differently); regenerate them with `frontend/scripts/update-goldens.ps1`.
 
 Only product and seller detail paths are anonymous marketplace exceptions.
 The public API catalog does not make `/home` anonymously navigable. Other
