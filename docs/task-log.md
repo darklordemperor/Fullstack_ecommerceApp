@@ -180,3 +180,21 @@ and testing it.
   deterministic journey pass; the three images were inspected.
 - **Not verified:** the goldens on the Linux CI runner (not pushed); if
   they fail there beyond 0.5%, regenerate them on Linux.
+
+### 9. Native Android run — blocked
+
+- **Attempted:** started the disposable `ecommerce-e2e` fixture (healthy)
+  and the `Pixel_10_Pro_XL` AVD (API 36) with `-gpu host`, once normally
+  and once cold (`-no-snapshot-load`). Both times QEMU's main loop and CPU
+  threads stopped responding during boot ("detected a hanging thread"),
+  the emulator showed its crash dialog and `adb devices` never listed it.
+  The emulator processes this run started were stopped and the fixture was
+  removed.
+- **Not run:** `scripts/test-real-backend-android.sh` (English auth, Thai
+  shopping at font scale 2.0), the gesture versus three-button navigation
+  comparison, and the first real use of `ShoppingTest.tapTab` from task 7.
+  The verification record is unchanged.
+- **Next:** start the emulator outside this app (Android Studio's Device
+  Manager), then run the script from `frontend/` under Git Bash with
+  `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=<path outside AppData>`
+  and `E2E_ARTIFACT_DIR` set.
