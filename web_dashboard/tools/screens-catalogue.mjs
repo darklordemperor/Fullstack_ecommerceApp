@@ -5,11 +5,30 @@
 const GUEST = 'Flutter app — guest';
 const CUSTOMER = 'Flutter app — customer';
 const THAI = 'Flutter app — Thai language';
+const DARK = 'Flutter app — dark mode';
 const SELLER = 'Flutter app — seller';
 const ADMIN = 'Flutter app — admin';
 const DASHBOARD_SIGN_IN = 'Angular dashboard — sign in';
 const DASHBOARD_ADMIN = 'Angular dashboard — admin';
 const DASHBOARD_SELLER = 'Angular dashboard — seller';
+
+/**
+ * The screens `--only` asks for: ids starting with any of the comma-separated
+ * prefixes. A screen without `path` continues from the one before it, so its
+ * whole run back to the last screen with a `path` comes along.
+ */
+export function selectScreens(screens, only) {
+  const prefixes = (only ?? '').split(',').map((prefix) => prefix.trim()).filter(Boolean);
+  if (!prefixes.length) return screens;
+  const wanted = new Set();
+  screens.forEach((screen, index) => {
+    if (!prefixes.some((prefix) => screen.id.startsWith(prefix))) return;
+    let start = index;
+    while (start > 0 && !screens[start].path) start--;
+    for (let at = start; at <= index; at++) wanted.add(at);
+  });
+  return screens.filter((_, index) => wanted.has(index));
+}
 
 /** Flutter routes deliberately left out, with the reason. */
 export const UNCAPTURED_ROUTES = {
@@ -25,6 +44,7 @@ export const UNCAPTURED_ROUTES = {
  *   Without `path` the shot continues from the previous screen.
  * - `actions`: steps the runner applies before the shot.
  * - `lang`: `th` switches the Flutter app to Thai first.
+ * - `theme`: `dark` switches the Flutter app to its dark theme first.
  */
 export const SCREENS = [
   // Flutter, signed out.
@@ -121,6 +141,13 @@ export const SCREENS = [
   { id: 'f55-th-order', app: 'flutter', as: 'customer', lang: 'th', section: THAI, title: 'Order detail (ไทย)', route: '/orders/:id',
     path: (ids) => `/orders/${ids.order.delivered}` },
   { id: 'f56-th-profile', app: 'flutter', as: 'customer', lang: 'th', section: THAI, title: 'Profile (ไทย)', route: '/profile', path: () => '/profile' },
+
+  // Flutter, customer in the dark theme (the floating tab bar on each tab).
+  { id: 'f57-dark-home', app: 'flutter', as: 'customer', theme: 'dark', section: DARK, title: 'Home (dark)', route: '/home', path: () => '/home' },
+  { id: 'f57a-dark-wishlist', app: 'flutter', as: 'customer', theme: 'dark', section: DARK, title: 'Wishlist (dark)', route: '/wishlist', path: () => '/wishlist' },
+  { id: 'f57b-dark-cart', app: 'flutter', as: 'customer', theme: 'dark', section: DARK, title: 'Cart (dark)', route: '/cart', path: () => '/cart' },
+  { id: 'f57c-dark-notifications', app: 'flutter', as: 'customer', theme: 'dark', section: DARK, title: 'Notifications (dark)', route: '/notifications', path: () => '/notifications' },
+  { id: 'f57d-dark-profile', app: 'flutter', as: 'customer', theme: 'dark', section: DARK, title: 'Account (dark)', route: '/profile', path: () => '/profile' },
 
   // Flutter, seller.
   ...[

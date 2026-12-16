@@ -3,10 +3,13 @@
 // web app, reuses or starts the Angular dashboard, captures every entry in
 // SCREENS, and writes PNGs, manifest.json and catalogue.pdf.
 //
-//   npm run screens [-- --keep] [-- --skip-flutter-build]
+//   npm run screens [-- --keep] [-- --skip-flutter-build] [-- --only=f10,f57]
 //
 // --keep leaves the fixture running; --skip-flutter-build reuses
-// frontend/build/web-screens. Output: SCREENS_OUT_DIR or test-results/screens.
+// frontend/build/web-screens; --only captures just the screens whose ids
+// start with those prefixes (plus the screens they continue from) and
+// leaves manifest.json and catalogue.pdf alone.
+// Output: SCREENS_OUT_DIR or test-results/screens.
 import { spawn, spawnSync } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -15,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 import { chromium } from '@playwright/test';
 
-import { SCREENS, buildBookHtml } from './screens-catalogue.mjs';
+import { SCREENS, buildBookHtml, selectScreens } from './screens-catalogue.mjs';
 
 const dashboardRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = resolve(dashboardRoot, '..');
@@ -34,6 +37,9 @@ const PHONE = { width: 412, height: 915 };
 const DESKTOP = { width: 1440, height: 900 };
 
 const args = new Set(process.argv.slice(2));
+const onlyArg = [...args].find((arg) => arg.startsWith('--only='));
+const selected = selectScreens(SCREENS, onlyArg?.slice('--only='.length));
+const partial = selected.length !== SCREENS.length;
 const keepFixture = args.has('--keep');
 const skipFlutterBuild = args.has('--skip-flutter-build');
 const isWindows = process.platform === 'win32';
@@ -258,11 +264,11 @@ async function capture(browser, ids) {
     } else if (screen.as !== 'guest') {
       await loginFlutter(page, ACCOUNTS[screen.as]);
     }
-    session = { key, page, lang: 'en' };
+    session = { key, page, lang: 'en', theme: 'light' };
     return page;
   };
 
-  for (const screen of SCREENS) {
+  for (const screen of selected) {
     try {
       const page = await sessionFor(screen);
       if (screen.app === 'flutter') {
@@ -271,6 +277,11 @@ async function capture(browser, ids) {
           // shared_preferences on the web keeps JSON values under a "flutter." prefix.
           await page.evaluate((code) => localStorage.setItem('flutter.app_language_code', JSON.stringify(code)), lang);
           session.lang = lang;
+        }
+        const theme = screen.theme ?? 'light';
+        if (theme !== session.theme) {
+          await page.evaluate((mode) => localStorage.setItem('flutter.app_theme_mode', JSON.stringify(mode)), theme);
+          session.theme = theme;
         }
         if (screen.path) await goFlutter(page, screen.path(ids));
         for (const action of screen.actions ?? []) await flutterAction(page, action);
@@ -347,7 +358,9 @@ async function writeBook(browser, manifest) {
 
 async function main() {
   mkdirSync(outDir, { recursive: true });
-  for (const name of [...SCREENS.map((screen) => `${screen.id}.png`), 'manifest.json', 'catalogue.pdf', 'catalogue.html']) {
+  const book = partial ? [] : ['manifest.json', 'catalogue.pdf', 'catalogue.html'];
+  if (!selected.length) throw new Error(`--only matched no screen: ${onlyArg}`);
+  for (const name of [...selected.map((screen) => `${screen.id}.png`), ...book]) {
     rmSync(join(outDir, name), { force: true });
   }
 
@@ -367,7 +380,7 @@ async function main() {
     }
     flutterServer = await serveFlutter(flutterBuild);
 
-    if (!(await reachable(DASHBOARD))) {
+    if (selected.some((screen) => screen.app === 'dashboard') && !(await reachable(DASHBOARD))) {
       log('starting the Angular dashboard on :14200');
       angular = spawn('npm', ['run', 'start:e2e'], {
         cwd: dashboardRoot, shell: isWindows, detached: !isWindows, stdio: 'ignore',
@@ -378,9 +391,13 @@ async function main() {
     const ids = await demoIds();
     browser = await chromium.launch();
     const { manifest, failures } = await capture(browser, ids);
-    writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 1));
-    await writeBook(browser, manifest);
-    log(`${manifest.length} of ${SCREENS.length} screens -> ${outDir}`);
+    if (partial) {
+      log('partial run (--only): manifest.json and catalogue.pdf left as they were');
+    } else {
+      writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 1));
+      await writeBook(browser, manifest);
+    }
+    log(`${manifest.length} of ${selected.length} screens -> ${outDir}`);
     if (failures.length) {
       failed = true;
       console.error(`[screens] ${failures.length} screen(s) failed:\n  ${failures.join('\n  ')}`);

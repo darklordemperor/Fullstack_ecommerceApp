@@ -8,6 +8,7 @@ import {
   SCREENS,
   UNCAPTURED_ROUTES,
   buildBookHtml,
+  selectScreens,
   flutterRoutes,
   uncoveredRoutes,
 } from './screens-catalogue.mjs';
@@ -84,4 +85,27 @@ test('the book has one figure per screen and escapes titles', () => {
   assert.ok(html.includes('Cart &lt;script&gt;'));
   assert.ok(!html.includes('<script>'));
   assert.ok(html.includes('3 screens') && html.includes('1 screen<'));
+});
+
+test('--only picks screens by id prefix and keeps the screens they continue from', () => {
+  const screens = [
+    { id: 'a1', path: () => '/a' },
+    { id: 'a2' },
+    { id: 'a3' },
+    { id: 'b1', path: () => '/b' },
+  ];
+  const ids = (only) => selectScreens(screens, only).map((screen) => screen.id);
+  assert.deepEqual(ids(undefined), ['a1', 'a2', 'a3', 'b1']);
+  assert.deepEqual(ids('b'), ['b1']);
+  assert.deepEqual(ids('a3'), ['a1', 'a2', 'a3']);
+  assert.deepEqual(ids('a2, b1'), ['a1', 'a2', 'b1']);
+  assert.deepEqual(ids('zz'), []);
+});
+
+test('the dark-mode section covers every tab of the floating tab bar', () => {
+  const dark = SCREENS.filter((screen) => screen.theme === 'dark');
+  for (const route of ['/home', '/wishlist', '/cart', '/notifications', '/profile']) {
+    assert.ok(dark.some((screen) => screen.route === route), `no dark screenshot of ${route}`);
+  }
+  assert.ok(dark.every((screen) => screen.path), 'dark screens open their page directly');
 });
