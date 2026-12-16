@@ -572,8 +572,16 @@ are in [perf-log.md](perf-log.md).
   bound). A flash-sale integration test checks 5 reads → 1 load, a sale
   starting inside the snapshot window, that a transactional read bypasses
   the snapshot, that a cancel drops it, and that TTL 0 disables it.
-- **Result:** perf run `task-7-caching` was started; its numbers had not
-  been added to perf-log when this was committed. The load test repeats
-  the same URLs, which makes the cache look better than real traffic would.
+- **Result:** see perf-log `task-7-caching` (against task 6). The public
+  cache answered 44,109 requests from memory and missed 281 (99.4% hits).
+  Peak MongoDB CPU dropped from 1,067% to 334%. The stress run went from
+  38% shed (503) requests to none at 745 requests/s, with stress catalog
+  p95 661 → 1.4 ms and checkout p95 10.6 s → 64 ms. Product `aggregate`
+  and `flash_sales` find left the top-ten command list. With browse reads
+  gone from the database, checkout itself became the main load: 29,000
+  aborted transactions (contention), which is not fixed here. The load test
+  repeats a few URLs, so real traffic with more varied searches would hit
+  the cache less. The sales report (admin-only, not cached) is unchanged at
+  about 1.7 s median.
 - **Verified:** `go build`, `go vet`, unit tests and the full disposable
   integration suite.
