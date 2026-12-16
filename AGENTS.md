@@ -255,6 +255,11 @@ product and seller detail links.
   no-store`. Text is shaped with go-text/typesetting and drawn by glyph id so
   Thai marks stack correctly; the embedded Prompt font is OFL (keep
   `fonts/OFL.txt`). They say "not a tax invoice": do not call them one.
+- The Flutter app bundles Inter (Latin) with Noto Sans Thai as its
+  `fontFamilyFallback` (Thai), per character in both languages
+  (`core/theme/app_fonts.dart`, variable fonts in `frontend/assets/fonts/`).
+  Keep their OFL texts there: `AppFonts.registerLicenses` shows them on
+  the licences page. Widget tests and goldens draw with the test font.
 - Customer cancel (`POST /orders/{id}/cancel`) and expiry share one release
   path and cover every order of the checkout. Both cancel the provider payment
   before releasing stock; once the provider is processing or has completed it,

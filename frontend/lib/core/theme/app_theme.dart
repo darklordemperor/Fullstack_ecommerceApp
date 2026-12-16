@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/theme/app_fonts.dart';
 import 'package:ecommerce_frontend/core/theme/app_visuals.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -44,9 +45,16 @@ abstract final class AppTheme {
       onSurface: text,
       onSurfaceVariant: subtext,
     );
-    final baseTextTheme = ThemeData(useMaterial3: true, colorScheme: scheme).textTheme;
+    final baseTextTheme = ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      fontFamily: AppFonts.latin,
+      fontFamilyFallback: AppFonts.fallback,
+    ).textTheme;
     return ThemeData(
       useMaterial3: true,
+      fontFamily: AppFonts.latin,
+      fontFamilyFallback: AppFonts.fallback,
       colorScheme: scheme,
       scaffoldBackgroundColor: background,
       visualDensity: .standard,
@@ -171,6 +179,8 @@ abstract final class AppTheme {
     );
     return ThemeData(
       useMaterial3: true,
+      fontFamily: AppFonts.latin,
+      fontFamilyFallback: AppFonts.fallback,
       colorScheme: scheme,
       scaffoldBackgroundColor: const Color(0xFF0F1218),
       extensions: const [AppVisuals.dark],

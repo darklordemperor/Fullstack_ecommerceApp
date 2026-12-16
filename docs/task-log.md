@@ -256,3 +256,30 @@ and testing it.
   scale 2.0). The cart screenshot shows all five tabs with same-size icons
   and labels. Font scale is back at 1.0; emulator stopped and fixture
   removed.
+
+### 12. App fonts: Inter for Latin, Noto Sans Thai for Thai
+
+- **Before:** the Flutter app bundled no font; text used the platform
+  default (Roboto and the system Thai fallback on Android).
+- **Choice (user):** Inter + Noto Sans Thai, applied per character in both
+  languages, so Thai screens keep English product names in Inter and
+  English screens draw Thai shop names in Noto Sans Thai.
+- **Change:** the variable fonts `Inter[opsz,wght].ttf` (877 KB) and
+  `NotoSansThai[wdth,wght].ttf` (219 KB) and their OFL texts, downloaded
+  from github.com/google/fonts (the repository ships them only as variable
+  fonts), live in `frontend/assets/fonts/` and are declared in
+  `pubspec.yaml`. `AppFonts` sets `fontFamily: 'Inter'` and
+  `fontFamilyFallback: ['NotoSansThai']` in both themes (the light theme's
+  own text theme too) and registers both licences on the licences page.
+- **Test:** `app_fonts_test.dart`: every text style in both themes (and
+  the primary text theme) uses Inter with the Thai fallback, the light
+  theme keeps its heavier titles, and both licences are registered.
+- **Checked on the web build:** Inter renders with its variable weights
+  (regular body, bold and extra-bold headings), Thai text uses Noto Sans
+  Thai, English product names on Thai screens stay in Inter.
+- **Found, not caused by the fonts:** on the web build the Thai "อาหาร"
+  category chip clips its last letter; a build without the new fonts
+  clips it the same way.
+- **Verified:** `dart analyze` clean, 538 Flutter tests and the
+  deterministic journey pass; goldens unchanged (tests use the test font).
+- **Not verified:** the fonts on a native Android or iOS build.

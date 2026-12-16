@@ -5,6 +5,7 @@ import 'package:ecommerce_frontend/core/push/push_gateway.dart';
 import 'package:ecommerce_frontend/core/router/app_router.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
+import 'package:ecommerce_frontend/core/theme/app_fonts.dart';
 import 'package:ecommerce_frontend/core/theme/app_theme.dart';
 import 'package:ecommerce_frontend/core/widget/environment_banner.dart';
 import 'package:ecommerce_frontend/features/push/presentation/widgets/push_bootstrap.dart';
@@ -21,6 +22,7 @@ Future<void> main() async {
   await Crash.init();
   await AnalyticsLog.init();
   await PushSetup.init();
+  AppFonts.registerLicenses();
   // Orientation is declared per device in Info.plist / AndroidManifest, not
   // locked here: a runtime portrait lock fights iPad multitasking.
   runApp(const ProviderScope(child: ShopApp()));

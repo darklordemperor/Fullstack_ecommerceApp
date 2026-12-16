@@ -48,3 +48,15 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  # Inter draws Latin text; Noto Sans Thai is the fallback that draws Thai.
+  # Both are variable fonts (weights 100-900) under the SIL OFL 1.1.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Variable.ttf
+    - family: NotoSansThai
+      fonts:
+        - asset: assets/fonts/NotoSansThai-Variable.ttf
+  assets:
+    - assets/fonts/Inter-OFL.txt
+    - assets/fonts/NotoSansThai-OFL.txt
