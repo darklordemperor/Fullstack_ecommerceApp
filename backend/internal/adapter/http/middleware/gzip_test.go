@@ -135,7 +135,7 @@ func BenchmarkGzipCatalogPage(b *testing.B) {
 		items[i] = gin.H{
 			"id": "6b225dc3db5e592e71928a09", "name": "Wireless Cotton Lamp", "category": "Electronics",
 			"description": strings.Repeat("A volume seed product for load testing. ", 12),
-			"price": 1290.0, "stock": 24, "seller_name": "Demo Seller Shop", "images": []string{},
+			"price":       1290.0, "stock": 24, "seller_name": "Demo Seller Shop", "images": []string{},
 		}
 	}
 	for _, compress := range []bool{false, true} {
