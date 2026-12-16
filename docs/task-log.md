@@ -213,3 +213,18 @@ and testing it.
   shows its pagination above the bar.
 - **Not changed:** `README.md` has other uncommitted edits in the working
   tree and was left alone.
+
+### 9. Native Android run — done (update)
+
+- **Unblocked:** the emulator boots when started from a Terminal-panel tab
+  rather than the agent's own shell.
+- **Result:** `scripts/test-real-backend-android.sh` passed in gesture
+  navigation and again with the three-button bar: English auth and the
+  Thai shopping journey at font scale 2.0, including the first native use
+  of `ShoppingTest.tapTab`. Recorded in
+  `docs/android-shopping-verification.md`.
+- **Finding:** at 200% Thai the tabs shrink independently, so icon and
+  label sizes differ between tabs. A possible follow-up: one shared scale
+  for all five tabs.
+- **Restored:** gesture navigation, font scale 1.0; emulator stopped and
+  fixture removed.

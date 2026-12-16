@@ -717,3 +717,26 @@ workflow: analyze, the format check, the tests and the API 35 Android
 journey on the GPU-less runner (Skia). The dashboard workflow passed; the
 backend workflow passed its tests and lint but failed govulncheck on
 go1.26.11, fixed by moving to go1.26.12.
+
+## 2026-12-16 — floating tab bar
+
+After the floating gradient tab bar and its follow-ups (`92bc8c8` to
+`3d95bf2`), `scripts/test-real-backend-android.sh` ran on the local
+Pixel 10 Pro XL emulator (API 36, `-gpu host`) against the disposable
+fixture, twice:
+
+- **Gesture navigation:** English auth passed; the Thai shopping journey at
+  font scale 2.0 passed every step through account deletion and the
+  screen-reader audit.
+- **Three-button navigation** (`navbar.threebutton` overlay): both passed
+  again. Tab taps go through `ShoppingTest.tapTab`, which brings the bar
+  back when it has slid away on scroll.
+
+The emulator was put back to gesture navigation and font scale 1.0, then
+stopped; the fixture was removed. From the Claude desktop app the emulator
+hangs at boot when started from the agent's own shell; started from a
+Terminal-panel tab it boots normally.
+
+Seen at 200% Thai: each tab shrinks its icon and label on its own to fit
+its circle, so the five tabs come out at different sizes (Home smallest).
+Nothing overflows or fails; it is a look to even out.
