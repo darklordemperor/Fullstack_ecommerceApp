@@ -28,6 +28,8 @@ const (
 	CodeRateLimited  = "rate_limited"
 	// A request body over the server's limit (REQUEST_BODY_LIMIT_BYTES).
 	CodePayloadTooLarge = "payload_too_large"
+	// The instance is at its in-flight request limit; retry after Retry-After.
+	CodeOverloaded = "overloaded"
 	// CodeDeliveryAddressRequired tells clients to send the customer to the
 	// address book instead of showing a generic checkout failure.
 	CodeDeliveryAddressRequired = "delivery_address_required"

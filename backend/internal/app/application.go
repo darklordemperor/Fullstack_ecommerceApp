@@ -362,6 +362,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		middleware.Recovery(),
 		middleware.RequestLogger(),
 		metrics.Middleware(),
+		// Shed before any work: past the in-flight cap a request is refused
+		// fast rather than queued until its timeout.
+		middleware.LoadShed(cfg.MaxInFlightRequests, cfg.LoadShedWait, metrics.RecordShed, loadShedExemptRoutes...),
 		middleware.Timeout(cfg.RequestTimeout),
 		// The image uploads set their own, larger body limit.
 		middleware.BodyLimit(cfg.RequestBodyLimit, imageUploadRoutes...),
@@ -485,6 +488,16 @@ func newPushSender(cfg config.Config) (domain.PushSender, error) {
 // pushWorkers runs push delivery when a provider is configured. Without
 // one, notifications stay pending; once a provider is added, those older
 // than an hour are skipped rather than pushed late.
+// loadShedExemptRoutes keep answering at the in-flight cap: health checks
+// and metrics (an orchestrator must see the instance under load) and the
+// long-lived chat streams, which have their own per-account cap.
+var loadShedExemptRoutes = []string{
+	"/healthz",
+	"/readyz",
+	"/metrics",
+	"/api/v1/conversations/:id/events",
+}
+
 // imageUploadRoutes are the routes that accept image files: they enforce
 // model.MaxImageUploadBytes themselves instead of the general body limit.
 var imageUploadRoutes = []string{

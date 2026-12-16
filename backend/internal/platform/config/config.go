@@ -32,9 +32,14 @@ type Config struct {
 	// their own larger limit; bigger bodies get 413 payload_too_large.
 	RequestBodyLimit int64
 	// Gzip JSON and text responses for clients that accept it.
-	ResponseGzip   bool
-	RateLimitRPS   int
-	RateLimitBurst int
+	ResponseGzip bool
+	// Load shedding: at most MaxInFlightRequests requests are worked on at
+	// once; a request that finds no slot within LoadShedWait gets 503
+	// overloaded. 0 turns shedding off.
+	MaxInFlightRequests int
+	LoadShedWait        time.Duration
+	RateLimitRPS        int
+	RateLimitBurst      int
 	// Per-account limit on auth and emailed-code requests (sign-in,
 	// registration, password reset, email verification). 0 disables it.
 	AuthAccountRatePerHour int
@@ -137,6 +142,8 @@ func Load() Config {
 		MaxHeaderBytes:         getEnvInt("HTTP_MAX_HEADER_BYTES", 1<<20),
 		RequestBodyLimit:       int64(getEnvInt("REQUEST_BODY_LIMIT_BYTES", 1<<20)),
 		ResponseGzip:           getEnvBool("RESPONSE_GZIP", true),
+		MaxInFlightRequests:    getEnvInt("MAX_IN_FLIGHT_REQUESTS", 200),
+		LoadShedWait:           time.Duration(getEnvInt("LOAD_SHED_WAIT_MS", 200)) * time.Millisecond,
 		RateLimitRPS:           getEnvInt("RATE_LIMIT_RPS", 20),
 		RateLimitBurst:         getEnvInt("RATE_LIMIT_BURST", 40),
 		AuthAccountRatePerHour: getEnvInt("AUTH_ACCOUNT_RATE_LIMIT_PER_HOUR", 20),

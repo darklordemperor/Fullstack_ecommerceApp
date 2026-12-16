@@ -19,6 +19,11 @@ info:
     - JSON and text responses of 1 KB or more are gzip-compressed for
       clients that send `Accept-Encoding: gzip` (`Vary: Accept-Encoding`);
       the chat event stream is never compressed.
+    - Under overload an instance works on at most MAX_IN_FLIGHT_REQUESTS
+      requests at once; a request that finds no free slot within
+      LOAD_SHED_WAIT_MS gets 503 with code `overloaded` and a Retry-After
+      header (see Overloaded). Clients retry after that delay. Health checks,
+      metrics and chat event streams are exempt.
 
 servers:
   - url: http://localhost:8080/api/v1
@@ -3548,6 +3553,16 @@ components:
         The request body is larger than the server's limit (1 MB by default,
         REQUEST_BODY_LIMIT_BYTES); code `payload_too_large`. The image
         uploads have their own 10 MB limit (code `image_too_large`).
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    Overloaded:
+      description: >-
+        The instance is at its in-flight request limit (MAX_IN_FLIGHT_REQUESTS,
+        default 200) and no slot freed within LOAD_SHED_WAIT_MS (default
+        200 ms); code `overloaded`. Retry after the Retry-After delay.
+      headers:
+        Retry-After: { schema: { type: integer }, description: Seconds to wait before retrying }
       content:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorResponse" }

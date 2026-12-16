@@ -3,6 +3,7 @@ package metrics
 import (
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -57,5 +58,26 @@ func TestExpositionUsesRouteTemplateNotRawPath(t *testing.T) {
 		if !strings.Contains(body, want) {
 			t.Fatalf("expected %q in the exposition output, got:\n%s", want, body)
 		}
+	}
+}
+
+func TestShedRequestsAreCounted(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	r.GET("/metrics", Handler())
+	scrape := func() string {
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+		return w.Body.String()
+	}
+	mu.Lock()
+	before := shedRequests
+	mu.Unlock()
+	RecordShed()
+	RecordShed()
+	body := scrape()
+	want := "http_requests_shed_total " + strconv.FormatUint(before+2, 10) + "\n"
+	if !strings.Contains(body, "# TYPE http_requests_shed_total counter") || !strings.Contains(body, want) {
+		t.Fatalf("want %q in:\n%s", want, body)
 	}
 }

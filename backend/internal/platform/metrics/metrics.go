@@ -40,6 +40,7 @@ var (
 	counters                    = map[counterKey]uint64{}
 	hists                       = map[routeKey]*histData{}
 	inFlight                    int64
+	shedRequests                uint64
 	fanoutEvents                = map[string]uint64{}
 	fanoutLastPollUnix          int64
 	refundReconcileEvents       = map[string]uint64{}
@@ -57,6 +58,13 @@ func RecordNotificationFanout(result string) {
 	case "completed", "failed", "dead":
 		fanoutEvents[result]++
 	}
+}
+
+// RecordShed counts a request refused by load shedding (503 overloaded).
+func RecordShed() {
+	mu.Lock()
+	defer mu.Unlock()
+	shedRequests++
 }
 
 // RecordRefundReconciliation exposes low-cardinality recovery worker health.
@@ -173,6 +181,12 @@ func Handler() gin.HandlerFunc {
 		b.WriteString("# TYPE http_requests_in_flight gauge\n")
 		b.WriteString("http_requests_in_flight ")
 		b.WriteString(strconv.FormatInt(inFlight, 10))
+		b.WriteByte('\n')
+
+		b.WriteString("# HELP http_requests_shed_total Requests refused with 503 because the instance was at its in-flight limit.\n")
+		b.WriteString("# TYPE http_requests_shed_total counter\n")
+		b.WriteString("http_requests_shed_total ")
+		b.WriteString(strconv.FormatUint(shedRequests, 10))
 		b.WriteByte('\n')
 
 		b.WriteString("# HELP notification_fanout_events_total Notification fanout outcomes.\n")

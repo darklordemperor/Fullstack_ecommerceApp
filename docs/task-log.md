@@ -375,3 +375,30 @@ are in [perf-log.md](perf-log.md).
   repeated runs of task 10.
 - **Verified:** `go build`, `go vet`, all unit tests and the full
   disposable integration suite (MongoDB, S3 mock, Redis) pass.
+
+### 2. Load shedding
+
+- **Change:** `middleware.LoadShed` caps the requests one instance works on
+  at once (`MAX_IN_FLIGHT_REQUESTS`, default 200, sized against the 100
+  connection MongoDB pool). A request that finds no slot waits up to
+  `LOAD_SHED_WAIT_MS` (200 ms) to absorb a burst, then gets 503
+  `overloaded` with Retry-After instead of queuing until its timeout.
+  Health checks, `/metrics` and chat event streams are exempt; refusals are
+  counted in `http_requests_shed_total`. OpenAPI documents the response.
+- **Test:** unit tests that a request past the cap waits the configured
+  time then gets 503 with Retry-After while health checks still answer,
+  that slots come back after the burst, that a waiting request takes a slot
+  freed within the wait, and that 0 turns shedding off; the metric's
+  exposition is tested too.
+- **Result (stress run, 200 browse/s):** instead of queuing everything
+  (task 1: median 2.3 s, checkout at the 15 s timeout), the instance
+  answered in about 200 ms: 77.5% of stress requests were refused fast with
+  503 and the accepted ones were quicker (product p95 −53%, search −37%,
+  cart-add −49%). Throughput rose from 174 to 569 requests per second
+  because refused clients get an answer at once. Checkout still reaches
+  15 s: MongoDB itself is saturated, which tasks 6-8 address. The checkout
+  scenario never reached the cap (0% failed), so its 64% slower p95 is the
+  same machine noise as in task 1 (the read run moved 45% the other way).
+- **Verified:** `go build`, `go vet`, the middleware, metrics, config and
+  architecture tests in a worktree holding only this task; integration
+  tests run with task 3 (integration servers leave shedding off).
