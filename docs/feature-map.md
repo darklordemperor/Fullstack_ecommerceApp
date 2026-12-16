@@ -165,12 +165,29 @@ Signed-in customers move between five tabs of a stateful shell route
 Home `/home`, Wishlist `/wishlist` (with a Following tab for followed shops),
 Cart `/cart` (count badge), Notifications `/notifications` (unread badge) and
 Account `/profile` (orders, refunds, support, seller dashboard, address book,
-privacy, theme and language). Compact and medium windows show a bottom
-`NavigationBar`, expanded windows a `NavigationRail`; there is no drawer. Each
+privacy, theme and language). Compact and medium windows show a floating tab
+bar, expanded windows a `NavigationRail`; there is no drawer. Each
 tab keeps its own navigator. Every other page stays a top-level route on the
 root navigator, so it covers the bar and popping it returns to the tab. Reach
 a tab from outside the shell with `go`, never `push` (a push stacks a second
-shell). Tapping the open tab returns it to its first page.
+shell). Tapping the open tab returns it to its first page and scrolls it to
+the top (`tabReselectProvider`, `ScrollToTopOnReselect` in
+[`tab_reselect.dart`](../frontend/lib/core/router/tab_reselect.dart)).
+
+The floating bar (`MainFloatingNavigationBar`) is a fully rounded card in
+the brand gradient, inset from the screen edges, with one surface circle
+that slides to the open tab (icon and label in the primary colour) and a
+selection haptic on a tab change. It hides while a page scrolls down and
+returns on scroll up, at the top or on a tab change; it never hides for
+screen-reader users, and reduced motion skips its animations. Each tab is
+one screen-reader node ("Cart, 1 item, Tab 3 of 5"). Pages run behind it
+(`extendBody`) and get its height as bottom padding in `MediaQuery`: a tab
+page whose list sets its own `padding` must add it with
+`context.clearBottomInset(...)`, and a sliver page ends with a
+`context.bottomInset` spacer
+([`scroll_insets.dart`](../frontend/lib/core/extensions/scroll_insets.dart));
+`test/tab_bar_overlay_test.dart` checks every tab. Golden images live in
+`frontend/test/goldens/` (`tab_bar_golden_test.dart`).
 
 Only product and seller detail paths are anonymous marketplace exceptions.
 The public API catalog does not make `/home` anonymously navigable. Other

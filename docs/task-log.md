@@ -198,3 +198,18 @@ and testing it.
   Manager), then run the script from `frontend/` under Git Bash with
   `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=<path outside AppData>`
   and `E2E_ARTIFACT_DIR` set.
+
+### 10. Docs
+
+- **Change:** `docs/feature-map.md` describes the floating bar (look,
+  sliding circle, haptic, hide on scroll and its exceptions, screen-reader
+  labels, reselect to top) and the rule for tab pages: a list with its own
+  `padding` adds `context.clearBottomInset(...)`, a sliver page ends with a
+  `context.bottomInset` spacer. `AGENTS.md` adds `npm run screens --
+  --only=...`, the dark `f57*` section, `ShoppingTest.tapTab` and the
+  pending native run; `docs/project-overview.md` notes the new bar.
+- **Verified:** the full `npm run screens` catalogue rebuilt 106 of 106
+  (101 plus the five dark screens) with no failed step; the end of Home now
+  shows its pagination above the bar.
+- **Not changed:** `README.md` has other uncommitted edits in the working
+  tree and was left alone.

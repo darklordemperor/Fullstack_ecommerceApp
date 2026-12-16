@@ -321,6 +321,10 @@ From `web_dashboard/`: `npm run check:architecture`, `npm run check:types`,
 `test-results/screens`) on its own disposable stack (API port 18081, separate
 from the 18080 E2E fixture). A new Flutter page needs an entry in
 `tools/screens-catalogue.mjs`; `npm run test:tools` enforces it.
+`npm run screens -- --only=f57,f10-` captures just the screens whose ids
+start with those prefixes (and the ones they continue from) without
+rebuilding the PDF; `theme: 'dark'` entries (the `f57*` section) render
+the dark theme.
 
 [The project guide](docs/project-overview.md#verification-and-current-results)
 has the opt-in real-backend commands and the locally verified results.
@@ -348,7 +352,12 @@ and MongoDB persistence, and the development mock payment provider. Preserve the
 scrolled catalog-footer checks, wrapping order/reservation content, localized
 stock errors, cleared retry notifications and the five-tab bottom navigation
 (Home, Wishlist, Cart, Notifications, Account; it replaced the drawer on
-2026-12-09 and passed natively on 2026-12-10).
+2026-12-09 and passed natively on 2026-12-10). On 2026-12-16 it became a
+floating gradient bar over the page (see the feature map): tab pages with
+their own list padding add `context.clearBottomInset`, and native journeys
+tap tabs through `ShoppingTest.tapTab`, which reveals the bar when it has
+slid away on scroll. Its native Android run is still pending (the emulator
+hung at boot from this app; see `docs/task-log.md`).
 Widget-test keyboard insets and native keyboard checks are separate evidence.
 
 On 2026-11-30 the password-change and address-book work passed Go unit tests,

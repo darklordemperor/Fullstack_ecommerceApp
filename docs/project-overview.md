@@ -775,7 +775,9 @@ Committed per section and pushed to `origin/main` through `70a4647` on
   IDs (`kind: fid`, sent as `message.fid`); relevance ranking with typo
   correction (`corrected_query`); whole-order returns and exchanges that end
   in the normal refund request (migration v28, export format 10).
-- **Frontend:** five-tab navigation; Flutter 3.50.2 / Dart 3.14.2 with
+- **Frontend:** five-tab navigation, since 2026-12-16 a floating gradient
+  bar with a sliding selected circle that hides on scroll (native Android
+  run pending); Flutter 3.50.2 / Dart 3.14.2 with
   `material_ui` imports, AGP 9.3.1, Gradle 9.5.0 and built-in Kotlin; a
   `dart format` CI check (tall style); the shop's side of chat; report and
   block in chat; screen-reader labels, 48 dp targets and contrast checked on
