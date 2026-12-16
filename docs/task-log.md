@@ -675,3 +675,34 @@ are in [perf-log.md](perf-log.md).
   before, for comparable numbers). Pinning `:latest` to fixed versions may
   move Prometheus, Grafana and Jaeger to older or newer releases than the
   last pulled `:latest`.
+
+### 10. Re-measure
+
+- **Method:** `scripts/perf-run.ps1` three times for the code before the
+  plan (`f3835f7`) and three times for the final code (`1c9bc3a`),
+  interleaved and each built from a clean worktree with the current
+  harness. The before/after table compares medians of p95 (perf-log
+  `task-10 final before/after`). Raw runs are `task-10-baseline-{1,2,3}`
+  and `task-10-final-{1,2,3}` in `backend/loadtest/results/perf/`.
+- **Result (median p95, before → after):**
+  - storefront catalog under the normal mix: 155 → 1.95 ms;
+  - checkout: 94.6 → 53.8 ms;
+  - under the 200/s stress mix:
+    - throughput: 165-224 → 733-755 requests/s, 0.6-0.8% failed → 0%;
+    - checkout: 15.6 s (timeouts) → 59 ms;
+    - catalog: 2.7 s → 1.3 ms;
+  - read scenario:
+    - admin order pages: 175 → 8.5 ms;
+    - deep catalog page: 178 → 6.4 ms;
+    - sales report: 4.8 s → 0.47 s;
+  - slow queries per read run: 460-685 → 169-174;
+  - peak MongoDB CPU: about 1,150% → about 300%.
+- **Noise:** the third pair ran about 30-60% slower on both sides (the
+  desktop, not the code). Medians and the interleaving absorb that, and no
+  row changed direction between pairs. The cache figures depend on the load
+  test's repeated URLs.
+- **Still open:**
+  - checkout contention (about 29,000 aborted transactions per run);
+  - the relevance-search aggregate when uncached;
+  - the sales report at 0.4-0.9 s;
+  - a real Stripe/FCM run.

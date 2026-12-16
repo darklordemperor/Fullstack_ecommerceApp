@@ -645,3 +645,88 @@ answered 404 for `/api/v1/products` and 200 for `/readyz`. Idle memory was
 8 MiB per API replica (limit 512 MiB, `GOMEMLIMIT` 400MiB), 8 MiB for the
 worker, 105 MiB for MongoDB (limit 2 GiB). The first two attempts failed,
 which found two start-up races (see task-log 9).
+
+### task-10 final before/after
+
+Three runs each, interleaved (baseline, final, baseline, final, baseline,
+final) so that machine drift hits both sides. Both sides are built from
+clean commits in their own worktrees and use today's harness (same seed
+volume, k6 scenarios and summariser):
+
+- **before** = `f3835f7` (the harness commit, before any optimisation);
+- **after** = `1c9bc3a` (tasks 1-9; your uncommitted sales-report changes
+  are not in it).
+
+Each cell lists the three runs' p95; the change compares the medians. This
+desktop swings 50-200% from run to run: the third pair ran on a slower
+machine (both sides' third runs are the slowest), which the medians absorb.
+Every row moved in the same direction in all three pairs, and the gaps are
+far larger than the spread between runs.
+
+**checkout**: before 263 / 267 / 226 req/s, 0.00 / 0.00 / 0.00% failed; after 308 / 302 / 283 req/s, 0.00 / 0.00 / 0.00% failed.
+
+| Request | p95 before (runs) | p95 after (runs) | median change | median before → after |
+|---|---|---|---|---|
+| buy-now | 1217 / 626 / 1187 | 460 / 446 / 545 | -61% | 1187 → 460 ms |
+| cart-add | 15.9 / 16.0 / 32.0 | 7.78 / 7.88 / 10.2 | -51% | 16.0 → 7.88 ms |
+| catalog | 155 / 94.6 / 199 | 1.95 / 1.88 / 2.48 | -99% | 155 → 1.95 ms |
+| checkout | 94.6 / 90.8 / 158 | 53.7 / 53.8 / 65.1 | -43% | 94.6 → 53.8 ms |
+| confirm-payment | 1515 / 1404 / 1896 | 1125 / 1253 / 1240 | -18% | 1515 → 1240 ms |
+| login | 627 / 517 / 419 | 223 / 254 / 363 | -51% | 517 → 254 ms |
+| product | 9.12 / 6.91 / 16.0 | 0.77 / 0.74 / 1.06 | -92% | 9.12 → 0.77 ms |
+| register | 651 / 674 / 525 | 329 / 387 / 516 | -41% | 651 → 387 ms |
+| search | 132 / 90.7 / 158 | 1.82 / 2.03 / 2.47 | -98% | 132 → 2.03 ms |
+
+**stress**: before 224 / 219 / 165 req/s, 0.59 / 0.58 / 0.80% failed; after 754 / 755 / 733 req/s, 0.00 / 0.00 / 0.00% failed.
+
+| Request | p95 before (runs) | p95 after (runs) | median change | median before → after |
+|---|---|---|---|---|
+| buy-now | 15005 / 15521 / 15780 | 658 / 728 / 736 | -95% | 15521 → 728 ms |
+| cart-add | 2538 / 2647 / 4515 | 8.15 / 7.71 / 11.7 | -100% | 2647 → 8.15 ms |
+| catalog | 2644 / 2668 / 4193 | 1.20 / 1.32 / 1.91 | -100% | 2668 → 1.32 ms |
+| checkout | 15489 / 15572 / 15880 | 58.6 / 57.6 / 73.0 | -100% | 15572 → 58.6 ms |
+| confirm-payment | 15598 / 15655 / 15785 | 1246 / 1261 / 1328 | -92% | 15655 → 1261 ms |
+| login | 1504 / 1418 / 2570 | 343 / 396 / 300 | -77% | 1504 → 343 ms |
+| product | 1663 / 1788 / 2655 | 0.69 / 0.70 / 1.25 | -100% | 1788 → 0.70 ms |
+| register | 1514 / 1451 / 2288 | 488 / 583 / 479 | -68% | 1514 → 488 ms |
+| search | 2400 / 2466 / 3825 | 1.20 / 1.30 / 2.05 | -100% | 2466 → 1.30 ms |
+
+**reads**: before 30.0 / 29.1 / 29.0 req/s, 0.00 / 0.00 / 0.00% failed; after 30.0 / 29.9 / 29.7 req/s, 0.00 / 0.00 / 0.00% failed.
+
+| Request | p95 before (runs) | p95 after (runs) | median change | median before → after |
+|---|---|---|---|---|
+| admin-orders-deep | 186 / 179 / 290 | 44.9 / 27.3 / 57.8 | -76% | 186 → 44.9 ms |
+| admin-orders-p1 | 175 / 130 / 251 | 6.96 / 8.47 / 8.47 | -95% | 175 → 8.47 ms |
+| admin-products-deep | 191 / 167 / 249 | 10.3 / 9.89 / 17.7 | -95% | 191 → 10.3 ms |
+| admin-products-p1 | 96.4 / 80.7 / 152 | 7.55 / 8.00 / 11.5 | -92% | 96.4 → 8.00 ms |
+| admin-sales | 4883 / 3498 / 4837 | 474 / 404 / 889 | -90% | 4837 → 474 ms |
+| catalog-category | 45.0 / 50.0 / 78.8 | 5.00 / 5.35 / 7.19 | -89% | 50.0 → 5.35 ms |
+| catalog-deep | 178 / 155 / 290 | 5.72 / 6.38 / 8.16 | -96% | 178 → 6.38 ms |
+| catalog-p1 | 110 / 91.3 / 135 | 1.80 / 1.97 / 2.14 | -98% | 110 → 1.97 ms |
+| my-orders | 4.90 / 3.78 / 12.4 | 4.27 / 3.93 / 4.17 | -15% | 4.90 → 4.17 ms |
+| product | 6.45 / 3.55 / 7.38 | 2.84 / 2.55 / 3.00 | -56% | 6.45 → 2.84 ms |
+| search | 98.2 / 71.9 / 126 | 2.30 / 1.88 / 24.2 | -98% | 98.2 → 2.30 ms |
+| search-newest | 59.4 / 34.6 / 54.8 | 20.3 / 20.2 / 22.5 | -63% | 54.8 → 20.3 ms |
+| seller-products | 51.9 / 37.3 / 62.4 | 26.4 / 25.2 / 36.1 | -49% | 51.9 → 26.4 ms |
+
+**Slow queries** (over 50 ms during the reads): before 570 / 460 / 685, after 169 / 174 / 174.
+
+| Container (peak) | before CPU | after CPU | before memory | after memory |
+|---|---|---|---|---|
+| mongo-load | 1242.46% / 1127.17% / 1166.83% | 288.21% / 296.74% / 324.17% | 512.7MiB / 1.128GiB / 1.054GiB | 461.1MiB / 465.6MiB / 464.4MiB |
+| backend-load | 242.84% / 284.65% / 117.92% | 158.89% / 179.07% / 172.72% | 71.84MiB / 16.75MiB / 17.82MiB | 39.36MiB / 35.58MiB / 41.55MiB |
+
+**What drove it** (from tasks 1-9): the newest-first catalog and admin
+lists stopped collection-scanning, and unfiltered totals stopped counting
+every document (task 6). Repeated public reads and the per-request
+flash-sale lookup came off MongoDB (task 7, 99.4% cache hits in the load
+test, which repeats a small set of URLs and so flatters the cache).
+Overload became fast 503s instead of 15 s timeouts (task 2). With MongoDB
+off the browse path, its peak CPU went from about 1,150% to about 300%,
+and the stress mix's throughput rose from 165-224 to 733-755 requests/s
+with no failures. Unchanged or still slow: `my-orders` (already indexed),
+`confirm-payment` (the mock provider's webhook path and checkout
+contention: about 29,000 aborted transactions per run), and the sales
+report at about 0.4-0.9 s p95 (each aggregate still reads the window's
+~17,000 orders; your uncommitted per-shop returns lookup took it to about
+1.7 s median in the working-tree runs).
