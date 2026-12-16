@@ -228,3 +228,25 @@ and testing it.
   for all five tabs.
 - **Restored:** gesture navigation, font scale 1.0; emulator stopped and
   fixture removed.
+
+### 11. Even tab sizes at large text
+
+- **Problem (found on the native run):** at 200% Thai each tab's
+  `FittedBox` shrank its own icon and label to fit its circle, so the five
+  tabs came out at different sizes (Home smallest).
+- **Change:** `MainFloatingNavigationBar.sharedTextScale` measures every
+  label (bold, as when selected) under its icon and finds the largest text
+  scale at which all of them fit a tab circle's content square, refining
+  the estimate because text does not grow exactly in proportion to scale.
+  The bar caps all tabs at it (`MediaQuery.withClampedTextScaling`), so
+  icons keep 24 px and every label has the same size; the per-tab
+  `FittedBox` stays only as a rounding guard. At normal text sizes the
+  real labels already fit, so nothing changes there.
+- **Test:** at 200% Thai on a 320x640 phone all five icons draw at 24 px
+  and all labels at the same height. Without the cap the icons drew at
+  about 8 px and the test failed. The three goldens were regenerated: the
+  test font draws every character as a full square, so in tests all tabs
+  now shrink together.
+- **Verified:** `dart analyze` clean, 536 Flutter tests and the
+  deterministic journey pass; the new images were inspected.
+- **Not verified:** a native Android run after this change.

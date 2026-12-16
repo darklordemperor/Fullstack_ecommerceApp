@@ -491,6 +491,46 @@ void main() {
     });
   });
 
+  // Found on the native Android run: at 200% Thai each tab shrank its own
+  // icon and label to fit, so the five came out at different sizes.
+  testWidgets('large text shrinks all five tabs alike', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpShell(tester, language: 'th', size: const Size(320, 640));
+
+    final tabs = [
+      AppWidgetKeys.navHomeTab,
+      AppWidgetKeys.navWishlistTab,
+      AppWidgetKeys.navCartTab,
+      AppWidgetKeys.navNotificationsTab,
+      AppWidgetKeys.navAccountTab,
+    ];
+    Size drawn(Finder finder) {
+      final box = tester.renderObject<RenderBox>(finder);
+      // Size on screen, after any FittedBox scaling.
+      final corner = box.localToGlobal(Offset(box.size.width, box.size.height));
+      return Size(corner.dx - box.localToGlobal(.zero).dx, corner.dy - box.localToGlobal(.zero).dy);
+    }
+
+    final iconSizes = [
+      for (final tab in tabs)
+        drawn(find.descendant(of: find.byKey(tab), matching: find.byType(Icon))),
+    ];
+    final labelHeights = [
+      for (final tab in tabs)
+        drawn(find.descendant(of: find.byKey(tab), matching: find.byType(Text)).last).height,
+    ];
+    for (final size in iconSizes) {
+      expect(size.width, moreOrLessEquals(iconSizes.first.width, epsilon: .01));
+    }
+    for (final height in labelHeights) {
+      expect(height, moreOrLessEquals(labelHeights.first, epsilon: .01));
+    }
+    // And no tab needed its own extra shrinking: the icon keeps its size.
+    expect(iconSizes.first.width, moreOrLessEquals(MainNavigationTab.iconSize, epsilon: .01));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Thai tab labels fit at 200% text', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

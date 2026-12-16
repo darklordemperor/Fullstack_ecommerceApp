@@ -172,6 +172,7 @@ class MainNavigationShell extends ConsumerWidget {
       body: child,
       tabBar: MainFloatingNavigationBar(
         selectedIndex: currentIndex,
+        labels: [for (final item in items) item.label],
         tabs: [
           for (final (index, item) in items.indexed)
             MainNavigationTab(
@@ -283,13 +284,57 @@ class MainFloatingNavigationBar extends StatelessWidget {
   /// Key of the sliding selected circle.
   static const indicatorKey = AppWidgetKeys.navSelectedIndicator;
 
-  const MainFloatingNavigationBar({super.key, required this.selectedIndex, required this.tabs});
+  const MainFloatingNavigationBar({
+    super.key,
+    required this.selectedIndex,
+    required this.labels,
+    required this.tabs,
+  });
 
   /// Index into [tabs] of the open tab, where the circle sits.
   final int selectedIndex;
 
   /// The tabs, shared out evenly across the bar ([MainNavigationTab]s).
   final List<Widget> tabs;
+
+  /// The tabs' labels, in order, measured for [sharedTextScale].
+  final List<String> labels;
+
+  /// The largest text scale at which every label, under its icon, fits the
+  /// content square of a tab circle [diameter] wide. The bar caps all tabs
+  /// at it, so large text shrinks the five tabs alike instead of each
+  /// fitting its own label (which left them at different sizes).
+  static double sharedTextScale(BuildContext context, List<String> labels, double diameter) {
+    final content = diameter - 2 * MainNavigationTab.contentPadding;
+    final labelHeightRoom = content - MainNavigationTab.iconSize - MainNavigationTab.labelGap;
+    final style = MainNavigationTab.labelStyleOf(context, selected: true);
+    final direction = Directionality.of(context);
+    // How much the labels must shrink at [scale] to fit; 1 or more fits.
+    double fitAt(double scale) {
+      var fit = double.infinity;
+      for (final label in labels) {
+        final painter = TextPainter(
+          text: TextSpan(text: label, style: style),
+          textDirection: direction,
+          textScaler: .linear(scale),
+          maxLines: 1,
+        )..layout();
+        fit = math.min(fit, math.min(content / painter.width, labelHeightRoom / painter.height));
+        painter.dispose();
+      }
+      return fit;
+    }
+
+    // Text does not grow exactly in proportion to its scale (line height
+    // rounding), so refine the first estimate until the labels really fit.
+    var scale = fitAt(1);
+    for (var round = 0; round < 4; round++) {
+      final fit = fitAt(scale);
+      if (fit >= 1) break;
+      scale *= fit;
+    }
+    return scale;
+  }
 
   /// [slide], or no animation when the system asks for reduced motion.
   static Duration motion(BuildContext context) =>
@@ -316,25 +361,29 @@ class MainFloatingNavigationBar extends StatelessWidget {
             // tabs leave less room (small phones), centred on its tab.
             final tabWidth = constraints.maxWidth / tabs.length;
             final diameter = math.min(tabWidth, constraints.maxHeight);
-            return Stack(
-              children: [
-                AnimatedPositioned(
-                  key: indicatorKey,
-                  duration: motion(context),
-                  curve: Curves.easeOutCubic,
-                  left: tabWidth * selectedIndex + (tabWidth - diameter) / 2,
-                  top: (constraints.maxHeight - diameter) / 2,
-                  width: diameter,
-                  height: diameter,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surface,
-                      shape: .circle,
+            final textScaleCap = sharedTextScale(context, labels, diameter);
+            return MediaQuery.withClampedTextScaling(
+              maxScaleFactor: textScaleCap,
+              child: Stack(
+                children: [
+                  AnimatedPositioned(
+                    key: indicatorKey,
+                    duration: motion(context),
+                    curve: Curves.easeOutCubic,
+                    left: tabWidth * selectedIndex + (tabWidth - diameter) / 2,
+                    top: (constraints.maxHeight - diameter) / 2,
+                    width: diameter,
+                    height: diameter,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surface,
+                        shape: .circle,
+                      ),
                     ),
                   ),
-                ),
-                Row(children: [for (final tab in tabs) Expanded(child: tab)]),
-              ],
+                  Row(children: [for (final tab in tabs) Expanded(child: tab)]),
+                ],
+              ),
             );
           },
         ),
@@ -373,6 +422,19 @@ class MainNavigationTab extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  /// Space between the tab circle's edge and its content square.
+  static const contentPadding = AppSpace.sm;
+
+  /// Icon size; icons do not follow the text scale.
+  static const iconSize = 24.0;
+
+  /// Space between the icon and the label.
+  static const labelGap = 2.0;
+
+  /// The label's style; [selected] tabs are bolder (and so wider).
+  static TextStyle? labelStyleOf(BuildContext context, {required bool selected}) =>
+      Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: selected ? .w700 : .w500);
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -381,8 +443,7 @@ class MainNavigationTab extends StatelessWidget {
     // any transparency drops the lightest red under that. The circle and the
     // bolder label tell the selected tab apart.
     final foreground = selected ? scheme.primary : onBrand;
-    final labelStyle = Theme.of(context).textTheme.labelSmall
-        ?.copyWith(fontWeight: selected ? .w700 : .w500);
+    final labelStyle = labelStyleOf(context, selected: selected);
     return Semantics(
       container: true,
       button: true,
@@ -402,8 +463,9 @@ class MainNavigationTab extends StatelessWidget {
               highlightColor: Colors.transparent,
               child: Padding(
                 // Keeps the label's corners inside the circle.
-                padding: const .all(AppSpace.sm),
-                // Large text (200% Thai) shrinks to fit instead of overflowing.
+                padding: const .all(contentPadding),
+                // The bar caps the text scale so every tab fits alike; this
+                // only guards against rounding.
                 child: FittedBox(
                   fit: .scaleDown,
                   // The colour follows the circle in and out of the tab.
@@ -422,7 +484,7 @@ class MainNavigationTab extends StatelessWidget {
                           badgeColor: selected ? null : onBrand,
                           badgeTextColor: selected ? null : scheme.primary,
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: labelGap),
                         Text(label, maxLines: 1, style: labelStyle?.copyWith(color: color)),
                       ],
                     ),
