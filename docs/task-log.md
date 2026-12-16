@@ -137,3 +137,27 @@ and testing it.
   deterministic journey pass. Only the new key's line of
   `app_widget_keys.dart` was committed.
 - **Not verified:** how the tick feels on a device (task 9).
+
+### 7. Hide the bar while scrolling down
+
+- **Change:** `MainHideOnScrollScaffold` listens to the page's vertical
+  `UserScrollNotification`s: scrolling down slides the floating bar away
+  (`AnimatedSlide`), scrolling up or reaching the top brings it back, and so
+  does opening another tab (for example from a push notification). A
+  sideways product rail is ignored. The page keeps the bar's space as bottom
+  padding, so nothing jumps. The bar never hides for screen-reader users
+  (`accessibleNavigation`), and with reduced motion it moves at once.
+- **Harness:** the real-backend shopping journey taps tabs after scrolling
+  pages, so its 14 tab taps go through `ShoppingTest.tapTab`, which drags
+  the page down a little when the bar is off screen, then taps. The auth
+  and deterministic journeys tap tabs before scrolling.
+- **Test:** shell tests: down hides it with the padding kept, up shows it,
+  a sideways rail leaves it, accessible navigation keeps it, and a tab
+  change brings it back.
+- **Found while testing:** the "scrolling down" notification arrives as the
+  drag starts, before the list moves, so it cannot require "not at the
+  top"; only the settled (idle) state checks the top.
+- **Verified:** `dart analyze` clean, 532 Flutter tests and the
+  deterministic journey pass.
+- **Not verified:** `ShoppingTest.tapTab` runs only in the native Android
+  journey (task 9).

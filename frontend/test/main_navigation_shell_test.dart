@@ -405,6 +405,92 @@ void main() {
     expect(haptics, hasLength(1));
   });
 
+  group('the bar hides while the page scrolls down', () {
+    // Test-only keys for widgets this test builds itself.
+    final railKey = GlobalKey();
+    final tabBarKey = GlobalKey();
+    final longList = ListView(
+      children: [
+        SizedBox(
+          height: 120,
+          child: ListView(
+            key: railKey,
+            scrollDirection: .horizontal,
+            children: [for (var i = 0; i < 20; i++) SizedBox(width: 120, child: Text('Card $i'))],
+          ),
+        ),
+        for (var i = 0; i < 60; i++) ListTile(title: Text('Row $i')),
+      ],
+    );
+    bool barShown(WidgetTester tester) =>
+        tester.getRect(find.byType(MainFloatingNavigationBar)).top < 844;
+
+    testWidgets('down hides it, up brings it back', (tester) async {
+      await pumpShell(tester, language: 'en', page: longList);
+      expect(barShown(tester), isTrue);
+
+      await tester.drag(find.text('Row 3'), const Offset(0, -300));
+      await tester.pumpUntilSettled();
+      expect(barShown(tester), isFalse);
+      // Its space stays reserved, so the page does not jump.
+      final page = find.byType(NotificationListener<UserScrollNotification>);
+      expect(MediaQuery.paddingOf(tester.element(page)).bottom, greaterThan(0));
+
+      await tester.drag(find.text('Row 8'), const Offset(0, 80));
+      await tester.pumpUntilSettled();
+      expect(barShown(tester), isTrue);
+    });
+
+    testWidgets('a sideways product rail leaves it alone', (tester) async {
+      await pumpShell(tester, language: 'en', page: longList);
+      await tester.drag(find.byKey(railKey), const Offset(-300, 0));
+      await tester.pumpUntilSettled();
+      expect(barShown(tester), isTrue);
+    });
+
+    testWidgets('screen-reader users always keep it', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        accessibleNavigation: true,
+      );
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await pumpShell(tester, language: 'en', page: longList);
+      await tester.drag(find.text('Row 3'), const Offset(0, -300));
+      await tester.pumpUntilSettled();
+      expect(barShown(tester), isTrue);
+    });
+
+    testWidgets('opening another tab brings it back', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      var tab = 0;
+      late StateSetter rebuild;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: StatefulBuilder(
+            builder: (context, setState) {
+              rebuild = setState;
+              return MainHideOnScrollScaffold(
+                currentIndex: tab,
+                body: longList,
+                tabBar: SizedBox(key: tabBarKey, height: 80),
+              );
+            },
+          ),
+        ),
+      );
+      Rect tabBar() => tester.getRect(find.byKey(tabBarKey));
+      await tester.drag(find.text('Row 3'), const Offset(0, -300));
+      await tester.pumpUntilSettled();
+      expect(tabBar().top, greaterThanOrEqualTo(844));
+
+      // A push notification opens another tab without a tap on the bar.
+      rebuild(() => tab = 3);
+      await tester.pumpUntilSettled();
+      expect(tabBar().bottom, lessThanOrEqualTo(844));
+    });
+  });
+
   testWidgets('Thai tab labels fit at 200% text', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

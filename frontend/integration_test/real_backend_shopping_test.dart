@@ -262,7 +262,7 @@ void main() {
     );
 
     // Verify the new account's email with the code mailed to it over SMTP.
-    await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
+    await ShoppingTest.tapTab(tester, AppWidgetKeys.navAccountTab);
     await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
     final verifyNow = find.byKey(AppWidgetKeys.profileVerifyEmailButton);
     await ShoppingTest.waitFor(tester, verifyNow);
@@ -332,7 +332,7 @@ void main() {
     await ShoppingTest.screenshot(tester, binding, 'profile-photo');
     debugPrint('E2E: profile photo uploaded from a device file, stored and served');
     // The profile is a tab root: leave it through the bottom bar.
-    await tester.tap(find.byKey(AppWidgetKeys.navHomeTab));
+    await ShoppingTest.tapTab(tester, AppWidgetKeys.navHomeTab);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
     debugPrint('E2E: email verified with the code mailed over SMTP');
 
@@ -355,7 +355,7 @@ void main() {
     await ShoppingTest.waitFor(tester, find.text(text('Added to cart', 'เพิ่มลงตะกร้าแล้ว')));
     await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.navCartTab));
-    await tester.tap(find.byKey(AppWidgetKeys.navCartTab));
+    await ShoppingTest.tapTab(tester, AppWidgetKeys.navCartTab);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.cartLineCheckbox('$speakerId:')));
     expect(find.textContaining('967.50'), findsOneWidget);
     expect(find.textContaining('1,290.00'), findsOneWidget);
@@ -371,7 +371,7 @@ void main() {
       final cart = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/cart'));
       return (cart['items'] as List<dynamic>? ?? const []).isEmpty;
     }, 'flash sale line removed');
-    await tester.tap(find.byKey(AppWidgetKeys.navHomeTab));
+    await ShoppingTest.tapTab(tester, AppWidgetKeys.navHomeTab);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
     debugPrint('E2E: flash sale rail, banner and cart price verified');
 
@@ -398,7 +398,7 @@ void main() {
     await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.navNotificationsTab));
-    await tester.tap(find.byKey(AppWidgetKeys.navNotificationsTab));
+    await ShoppingTest.tapTab(tester, AppWidgetKeys.navNotificationsTab);
     // Scoped to the tiles: the home grid behind the route also shows the name.
     final lampNote = find.descendant(
       of: find.byType(NotificationTile),
@@ -411,7 +411,7 @@ void main() {
     await ShoppingTest.screenshot(tester, binding, 'back-in-stock');
     await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
     await ShoppingTest.settle(tester);
-    await tester.tap(find.byKey(AppWidgetKeys.navHomeTab));
+    await ShoppingTest.tapTab(tester, AppWidgetKeys.navHomeTab);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
     debugPrint('E2E: back-in-stock alert notified within the sweep and opened the product');
 
@@ -512,7 +512,7 @@ void main() {
     await ShoppingTest.waitFor(tester, find.text(text('Added to cart', 'เพิ่มลงตะกร้าแล้ว')));
     await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.navCartTab));
-    await tester.tap(find.byKey(AppWidgetKeys.navCartTab));
+    await ShoppingTest.tapTab(tester, AppWidgetKeys.navCartTab);
     final line = find.byKey(AppWidgetKeys.cartLineCheckbox('$productId:'));
     await ShoppingTest.waitFor(tester, line);
     final checkout = find.byKey(AppWidgetKeys.cartCheckoutButton);
@@ -720,7 +720,7 @@ void main() {
     await ShoppingTest.waitFor(tester, find.text(text('My Orders', 'คำสั่งซื้อของฉัน')));
     await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.navAccountTab));
-    await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
+    await ShoppingTest.tapTab(tester, AppWidgetKeys.navAccountTab);
     await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
     await ShoppingTest.tapProfileLogout(tester);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
@@ -732,7 +732,7 @@ void main() {
     await tester.tap(find.byKey(AppWidgetKeys.loginSubmitButton));
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
     await ShoppingTest.waitFor(tester, ShoppingTest.accountBadge('2'));
-    await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
+    await ShoppingTest.tapTab(tester, AppWidgetKeys.navAccountTab);
     await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
     await ShoppingTest.tapProfileRow(tester, AppWidgetKeys.accountShopChatsButton);
     final shopTile = find.byKey(AppWidgetKeys.conversationTile(chatId));
@@ -808,7 +808,7 @@ void main() {
     // The shop's answer waits as one unread message on the Account tab and
     // its Chats row; reading it clears both.
     await ShoppingTest.waitFor(tester, ShoppingTest.accountBadge('1'));
-    await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
+    await ShoppingTest.tapTab(tester, AppWidgetKeys.navAccountTab);
     await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
     await ShoppingTest.waitFor(
       tester,
@@ -873,7 +873,7 @@ void main() {
       () => ShoppingTest.accountBadge('1').evaluate().isEmpty,
       'the chat badge to clear',
     );
-    await tester.tap(find.byKey(AppWidgetKeys.navHomeTab));
+    await ShoppingTest.tapTab(tester, AppWidgetKeys.navHomeTab);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
     debugPrint(
       'E2E: the customer saw the unread reply badge, read the reply and the badge cleared',
@@ -911,7 +911,7 @@ void main() {
     String shortOf(String id) => '#${id.substring(id.length - 8)}';
 
     // Orders sit in the account tab.
-    await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
+    await ShoppingTest.tapTab(tester, AppWidgetKeys.navAccountTab);
     final history = find.byKey(AppWidgetKeys.accountOrdersButton);
     await ShoppingTest.waitFor(tester, history);
     await ShoppingTest.reveal(tester, history);
@@ -995,7 +995,7 @@ void main() {
 
     await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.navAccountTab));
-    await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
+    await ShoppingTest.tapTab(tester, AppWidgetKeys.navAccountTab);
     await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
 
     // Paid orders that have not shipped are open: deleting is refused and
@@ -1170,7 +1170,7 @@ void main() {
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
     final leaverToken = await storage.read(key: StorageKeys.token);
     expect(leaverToken, isNotNull);
-    await tester.tap(find.byKey(AppWidgetKeys.navAccountTab));
+    await ShoppingTest.tapTab(tester, AppWidgetKeys.navAccountTab);
     await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
     await ShoppingTest.deleteAccountFromProfile(tester, 'abc12345');
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
@@ -1245,6 +1245,19 @@ abstract final class ShoppingTest {
 
   static Future<void> waitFor(WidgetTester tester, Finder finder) =>
       waitUntil(tester, () => finder.evaluate().isNotEmpty, finder);
+
+  /// Taps a bottom tab. The floating tab bar slides away while a page
+  /// scrolls down, so a short drag down on the page brings it back first.
+  static Future<void> tapTab(WidgetTester tester, Key tab) async {
+    final finder = find.byKey(tab);
+    await waitFor(tester, finder);
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    if (tester.getRect(finder).bottom > screen.height) {
+      await tester.dragFrom(Offset(screen.width / 2, screen.height / 2), const Offset(0, 120));
+      await settle(tester);
+    }
+    await tester.tap(finder);
+  }
 
   /// Waits until [value] has left the input with [fieldKey] (the dialog
   /// closed or the composer was cleared, which happen only once the server

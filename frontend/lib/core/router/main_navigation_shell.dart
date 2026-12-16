@@ -167,12 +167,10 @@ class MainNavigationShell extends ConsumerWidget {
       materialL10n.tabLabel(tabIndex: index + 1, tabCount: items.length),
     ].join(', ');
 
-    return Scaffold(
-      // The tab bar floats over the branch: content scrolls behind it, and
-      // the body's bottom padding (MediaQuery) still clears the bar.
-      extendBody: true,
+    return MainHideOnScrollScaffold(
+      currentIndex: currentIndex,
       body: child,
-      bottomNavigationBar: MainFloatingNavigationBar(
+      tabBar: MainFloatingNavigationBar(
         selectedIndex: currentIndex,
         tabs: [
           for (final (index, item) in items.indexed)
@@ -187,6 +185,76 @@ class MainNavigationShell extends ConsumerWidget {
               onTap: () => select(index),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// The phone frame: the page runs behind the floating [tabBar], which slides
+/// away while the page scrolls down and comes back as soon as it scrolls
+/// up, reaches the top, or another tab opens.
+///
+/// The page keeps the bar's space as bottom padding either way, so nothing
+/// jumps when it hides. The bar stays put for screen-reader users and with
+/// reduced motion it moves without animating.
+@visibleForTesting
+class MainHideOnScrollScaffold extends StatefulWidget {
+  const MainHideOnScrollScaffold({
+    super.key,
+    required this.currentIndex,
+    required this.body,
+    required this.tabBar,
+  });
+
+  /// The open tab; a change brings the bar back.
+  final int currentIndex;
+  final Widget body;
+  final Widget tabBar;
+
+  @override
+  State<MainHideOnScrollScaffold> createState() => _MainHideOnScrollScaffoldState();
+}
+
+class _MainHideOnScrollScaffoldState extends State<MainHideOnScrollScaffold> {
+  var _hidden = false;
+
+  @override
+  void didUpdateWidget(MainHideOnScrollScaffold oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.currentIndex != widget.currentIndex) _hidden = false;
+  }
+
+  bool _onScroll(UserScrollNotification notification) {
+    // Only the page's own vertical scrolling: not a horizontal product rail.
+    if (notification.metrics.axis != .vertical) return false;
+    final hidden = switch (notification.direction) {
+      // Content moving up: the shopper is reading on. This arrives as the
+      // drag starts, before the list has moved.
+      .reverse => true,
+      .forward => false,
+      // Settled: stay as it was, except back at the top.
+      .idle => _hidden && notification.metrics.pixels > notification.metrics.minScrollExtent,
+    };
+    if (hidden != _hidden) setState(() => _hidden = hidden);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hidden = _hidden && !MediaQuery.accessibleNavigationOf(context);
+    return Scaffold(
+      // The tab bar floats over the branch: content scrolls behind it, and
+      // the body's bottom padding (MediaQuery) still clears the bar.
+      extendBody: true,
+      body: NotificationListener<UserScrollNotification>(
+        onNotification: _onScroll,
+        child: widget.body,
+      ),
+      bottomNavigationBar: AnimatedSlide(
+        offset: hidden ? const Offset(0, 1.2) : .zero,
+        duration: MainFloatingNavigationBar.motion(context),
+        curve: Curves.easeOutCubic,
+        child: widget.tabBar,
       ),
     );
   }
