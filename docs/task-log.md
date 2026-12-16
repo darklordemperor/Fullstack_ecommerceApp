@@ -308,3 +308,37 @@ and testing it.
   deterministic journey pass. Only these lines of `home_screen.dart` were
   committed (the version built from HEAD was analyzed and tested on its
   own); the other uncommitted edits in that file stay in the working tree.
+
+## 2026-12-16 — Backend and database optimization
+
+Plan, smallest to biggest: baseline, server limits and compression, load
+shedding, query metrics, email queue, outbound resilience, query tuning,
+caching, MongoDB client tuning, Docker, re-measure. Numbers for every step
+are in [perf-log.md](perf-log.md).
+
+### 0. Baseline measurement
+
+- **Harness:** `backend/scripts/perf-run.ps1 -Label <name> [-Baseline <name>]`
+  runs the disposable load stack with 50,000 products and later 200,000
+  orders (`loadtest/seed-volume.js` clones documents the API created; that
+  database only), three one-minute k6 scenarios (checkout at its usual rate,
+  stress at 200 browse/s, and the new `loadtest/reads.js` read mix), the
+  MongoDB profiler (queries over 50 ms) and container CPU/memory sampling.
+  `loadtest/summarize.mjs` appends a section with changes against the
+  baseline to `docs/perf-log.md`. `checkout.js` gained per-request-type
+  latency export and a `BROWSE_MAX_VUS` setting.
+- **Baseline findings:** MongoDB is the bottleneck (peak 1,145% CPU, about
+  1 GB) while the API stays at 308% CPU and 17 MB. The admin sales report
+  takes 4.5 s median (orders aggregations up to 2.7 s); 123 order and 118
+  product queries are collection scans; catalog and search answer in about
+  50-70 ms median with 50k products and deep pages cost more than first
+  pages. At 200 browse/s every request queues (median 1.7 s) and checkout
+  and buy-now hit the 15 s request timeout.
+- **Harness bugs found and fixed while making it:** the seed's template
+  lookup passed sort options as a projection (clones lost their seller and
+  returned 404); the read script expected an array where the catalog answers
+  `{items, meta}`; the stress run was capped at 80 virtual users; Windows
+  PowerShell 5.1 aborted on docker's stderr progress and wrote JSON with a
+  byte-order mark. The first two baselines were discarded.
+- **Not committed:** raw k6 exports in `backend/loadtest/results/perf/`
+  (the results folder is ignored); the numbers live in `perf-log.md`.

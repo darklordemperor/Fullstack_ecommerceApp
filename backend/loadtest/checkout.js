@@ -21,6 +21,8 @@ const BROWSE_RATE = Number(__ENV.BROWSE_RATE || 40);
 const CHECKOUT_VUS = Number(__ENV.CHECKOUT_VUS || 15);
 const RACERS = Number(__ENV.RACERS || 40);
 const LIMITED_STOCK = Number(__ENV.LIMITED_STOCK || 25);
+// Browse VU ceiling: raise it with the rate (the stress run uses 400).
+const BROWSE_MAX_VUS = Number(__ENV.BROWSE_MAX_VUS || 80);
 const PRIVACY_POLICY_VERSION = __ENV.PRIVACY_POLICY_VERSION || '2026-11-30';
 const SELLER = { email: 'seller@example.com', password: 'abc12345' };
 const CUSTOMER_PASSWORD = 'LoadTest12345';
@@ -43,7 +45,7 @@ export const options = {
       timeUnit: '1s',
       duration: DURATION,
       preAllocatedVUs: 20,
-      maxVUs: 80,
+      maxVUs: BROWSE_MAX_VUS,
     },
     checkout: {
       executor: 'constant-vus',
@@ -60,7 +62,14 @@ export const options = {
       maxDuration: '1m',
     },
   },
+  summaryTrendStats: ['avg', 'med', 'p(95)', 'p(99)', 'max'],
   thresholds: {
+    // Lenient per-name thresholds: they make k6 export each request type's
+    // own latency for the perf log (scripts/perf-run.ps1).
+    ...Object.fromEntries(
+      ['login', 'register', 'catalog', 'search', 'product', 'cart-add', 'confirm-payment']
+        .map((name) => [`http_req_duration{name:${name}}`, ['p(99)<30000']]),
+    ),
     'http_req_failed{scenario:browse}': ['rate<0.01'],
     'http_req_failed{scenario:checkout}': ['rate<0.01'],
     'http_req_failed{scenario:race}': ['rate<0.01'],
