@@ -329,3 +329,23 @@ Recorded 2026-12-16T10:25:08.677Z.
 |---|---|---|
 | mongo-load | 1354.01% | 1.549GiB |
 | backend-load | 294.18% | 22.27MiB |
+
+### task-4-email-queue
+
+Not a load-test change: the load stack uses the `log` email provider, which
+never waits. Measured instead on the E2E fixture with real SMTP to Mailpit
+(local, about 2-3 ms per message): the fixture's API (queue on) against a
+second container of the same image with `EMAIL_QUEUE_SIZE=0`, 20 password
+resets for fresh accounts and 20 for unknown emails each, run twice.
+
+| Password reset | inline email (before) | queued email (after) |
+|---|---|---|
+| existing account, median | 10.1 / 9.5 ms | 7.6 / 7.3 ms |
+| existing account, p90 | 19.4 / 12.6 ms | 13.1 / 11.9 ms |
+| unknown email, median | 3.9 / 4.0 ms | 4.0 / 3.9 ms |
+| gap existing − unknown, median | about 6 ms | about 3.5 ms |
+
+With a real provider over TLS (100 ms or more per message) the saving and
+the gap the queue removes grow by that much; the unit test shows Send
+returning in under 20 ms against a 300 ms mail server. The remaining
+3.5 ms gap is the database work of storing the new code.

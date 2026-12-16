@@ -433,3 +433,35 @@ are in [perf-log.md](perf-log.md).
   under a microsecond: the machine noise noted in tasks 1-2.
 - **Verified:** `go build`, `go vet`, all unit tests and the full
   disposable integration suite (with task 2) pass.
+
+### 4. Emails through a queue
+
+- **Problem:** account-code emails (password reset, email verification)
+  went out over SMTP inside the request: the request waited on the mail
+  server, and a password reset answered more slowly when the address had
+  an account, which leaked whether it did.
+- **Change:** `email.QueuedSender` wraps the configured sender: `Send`
+  queues the message (keeping the request's trace values, not its
+  cancellation) and returns at once; `EMAIL_QUEUE_WORKERS` (2) deliver
+  with two retries (2 s, 10 s backoff, 20 s per attempt) and log failures
+  without the address or body. A full queue (`EMAIL_QUEUE_SIZE`, 1000)
+  falls back to sending in the request; once shutdown begins messages are
+  sent directly, and Run delivers what is queued for up to 10 s first.
+  The queue is in memory on purpose: code emails carry the code, which is
+  stored only as an HMAC, so it must not be written to the database; a
+  message queued when the process dies is lost and the user asks again. A
+  sender injected by tests stays synchronous.
+- **Behaviour change:** a verification email that cannot be delivered no
+  longer fails the request (it is retried and logged instead).
+- **Test:** Send answers in under 20 ms with a 300 ms mail server and
+  delivery outlives the request's cancellation; retries until success; gives
+  up after the last retry; shutdown delivers what is queued; a full queue
+  and a message after shutdown send directly.
+- **Result:** see perf-log `task-4-email-queue`: with local SMTP the reset
+  for an existing account went from 9.5-10.1 ms to 7.3-7.6 ms median and
+  the existing-vs-unknown gap from about 6 ms to 3.5 ms (the rest is the
+  database write); with a real provider the saving is the provider's whole
+  round trip.
+- **Not done:** the remaining timing gap (storing the code) could be
+  closed by doing equal work for unknown emails; the per-email rate limit
+  already slows enumeration.

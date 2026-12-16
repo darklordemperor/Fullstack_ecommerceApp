@@ -104,6 +104,10 @@ type Config struct {
 	SMTPUsername  string
 	SMTPPassword  string
 	EmailFrom     string
+	// Emails leave the request through an in-memory queue of this size
+	// (0 sends in the request) delivered by EmailQueueWorkers workers.
+	EmailQueueSize    int
+	EmailQueueWorkers int
 	// MediaStorage is "local" (files under MediaLocalDir, served at /media)
 	// or "s3" (an S3-compatible bucket read through MediaPublicBaseURL).
 	MediaStorage       string
@@ -201,6 +205,8 @@ func Load() Config {
 		SMTPUsername:          getEnv("SMTP_USERNAME", ""),
 		SMTPPassword:          getEnv("SMTP_PASSWORD", ""),
 		EmailFrom:             getEnv("EMAIL_FROM", "Marketplace <no-reply@localhost>"),
+		EmailQueueSize:        getEnvInt("EMAIL_QUEUE_SIZE", 1000),
+		EmailQueueWorkers:     getEnvInt("EMAIL_QUEUE_WORKERS", 2),
 		MediaStorage:          getEnv("MEDIA_STORAGE", "local"),
 		MediaLocalDir:         getEnv("MEDIA_LOCAL_DIR", "data/media"),
 		MediaPublicBaseURL:    getEnv("MEDIA_PUBLIC_BASE_URL", ""),

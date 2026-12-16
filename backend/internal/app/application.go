@@ -62,8 +62,15 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		opt(&built)
 	}
 	emailSender := built.emailSender
+	// Delivery leaves the request through an in-memory queue (see
+	// email.QueuedSender); a sender given by tests stays synchronous.
+	var emailQueue *email.QueuedSender
 	if emailSender == nil {
 		emailSender = newEmailSender(cfg)
+		if cfg.EmailQueueSize > 0 {
+			emailQueue = email.NewQueuedSender(emailSender, cfg.EmailQueueSize, cfg.EmailQueueWorkers)
+			emailSender = emailQueue
+		}
 	}
 	userRepo := repository.NewUserRepository(mongoDB.Database)
 	accountCodeRepo := repository.NewAccountCodeRepository(mongoDB.Database)
@@ -465,7 +472,10 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			refundWorker.Run,
 			mediaBackfill(cfg, imageUsecase),
 			usecase.PayoutBackfill(payoutUsecase),
-		}, pushWorkers(pushSender, notificationRepo, pushTokenRepo, pushPreferenceRepo, cfg)...),
+		}, append(
+			pushWorkers(pushSender, notificationRepo, pushTokenRepo, pushPreferenceRepo, cfg),
+			emailQueueWorkers(emailQueue)...,
+		)...),
 	}, nil
 }
 
@@ -866,6 +876,14 @@ func registerRoutes(
 	admin.GET("/refund-requests", h.refund.AdminRequests)
 	admin.PUT("/refund-requests/:id", h.refund.Resolve)
 	admin.POST("/refund-requests/:id/reconcile", h.refund.Reconcile)
+}
+
+// emailQueueWorkers runs the email queue's delivery, when there is a queue.
+func emailQueueWorkers(queue *email.QueuedSender) []func(context.Context) {
+	if queue == nil {
+		return nil
+	}
+	return []func(context.Context){queue.Run}
 }
 
 // newEmailSender picks the configured adapter. Config validation already
