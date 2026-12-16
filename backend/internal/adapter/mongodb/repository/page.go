@@ -63,7 +63,7 @@ func findPage[T any](
 	sort bson.D,
 	page model.PageRequest,
 ) ([]T, model.PageMeta, error) {
-	total, err := collection.CountDocuments(ctx, filter)
+	total, err := countMatching(ctx, collection, filter)
 	if err != nil {
 		return nil, model.PageMeta{}, err
 	}
@@ -80,4 +80,29 @@ func findPage[T any](
 		return nil, model.PageMeta{}, err
 	}
 	return items, model.NewPageMeta(page, total), nil
+}
+
+// countMatching counts the records matching filter. An empty filter (an
+// unfiltered admin list, the whole catalog) reads the collection's document
+// count from its metadata instead: CountDocuments runs an aggregation that
+// scans every document, 200,000 orders per admin page in the load test. The
+// estimate is exact except after an unclean shutdown, which is acceptable for
+// a page total. It cannot run inside a transaction; list reads never do.
+func countMatching(ctx context.Context, collection *mongo.Collection, filter any) (int64, error) {
+	if isEmptyFilter(filter) {
+		return collection.EstimatedDocumentCount(ctx)
+	}
+	return collection.CountDocuments(ctx, filter)
+}
+
+func isEmptyFilter(filter any) bool {
+	switch f := filter.(type) {
+	case nil:
+		return true
+	case bson.M:
+		return len(f) == 0
+	case bson.D:
+		return len(f) == 0
+	}
+	return false
 }

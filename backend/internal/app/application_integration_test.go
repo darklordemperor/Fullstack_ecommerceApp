@@ -92,9 +92,9 @@ func TestDatabaseScaleReadinessMigrationContract(t *testing.T) {
 	wantIndexes := map[string][]string{
 		"checkout_requests":      {"checkout_customer_order"},
 		"inventory_movements":    {"inventory_movement_seller_created", "inventory_movement_reservation_type"},
-		"products":               {"seller_products_updated"},
+		"products":               {"seller_products_updated", "product_catalog_newest", "product_catalog_category"},
 		"notifications":          {"notification_recipient_created"},
-		"orders":                 {"admin_orders_created", "seller_paid_orders_created", "customer_delivered_product", "customer_delivered_at", "sales_orders_paid_at", "sales_orders_cancelled_at"},
+		"orders":                 {"admin_orders_created", "seller_paid_orders_created", "customer_delivered_product", "customer_delivered_at", "sales_orders_paid_created", "sales_orders_cancelled_updated"},
 		"seller_profiles":        {"seller_profiles_status_created", "seller_profiles_status_name"},
 		"support_tickets":        {"support_updated"},
 		"refund_requests":        {"refund_created", "refund_provider_reference", "refund_status_updated", "refund_reconciliation_claim_v2", "refund_status_completed"},

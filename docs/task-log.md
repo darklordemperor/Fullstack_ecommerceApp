@@ -494,3 +494,53 @@ are in [perf-log.md](perf-log.md).
   instead of each waiting.
 - **Not verified:** against the real Stripe and FCM services (no keys
   here); the breaker was exercised with fakes.
+
+### 6. Query tuning
+
+- **Problem:** `explain()` on the load-test volume (50,000 products,
+  200,000 orders) showed the storefront's newest-first page sorting the
+  whole product collection in memory (COLLSCAN: `{created_at: -1}` cannot
+  give the `_id` tiebreak), the same for category pages, every unfiltered
+  page total (`CountDocuments({})`, an aggregation over all documents: the
+  whole catalog, or 200,000 orders per admin order page), and the sales
+  report's "paid in the window, or created in it before `paid_at` existed"
+  match walking all 200,000 orders (774 ms per query; the report runs six).
+- **Change:** migration v31 (`query_tuning`) adds
+  `product_catalog_newest {created_at, _id}`,
+  `product_catalog_category {category, created_at, _id}`,
+  `sales_orders_paid_created {payment_status, paid_at, created_at}` and
+  `sales_orders_cancelled_updated {status, cancelled_at, updated_at}`, and
+  drops the four indexes they extend (prefixes, so nothing loses an index).
+  The report's shared condition (`payment_status`, `status`) is now
+  repeated inside each `$or` branch (`timedMatch`): left beside the `$or`,
+  the planner kept choosing the payment/created index and read every
+  order; per branch it bounds both by the new index (one aggregate 709 ms →
+  137 ms on 200,000 orders). Unfiltered lists (catalog, admin products and
+  orders, the admin order desk) take their total from
+  `EstimatedDocumentCount` (collection metadata); filtered totals still
+  count exactly.
+- **Not changed, on purpose:** keyset paging. With the indexes, MongoDB
+  skips over index keys before fetching, so page 400 of the catalog reads
+  8,000 keys and 20 documents (3 ms); every client pages by number, so a
+  cursor would only add a second contract. Projections were left out too:
+  the list responses are the full product and order objects the clients
+  decode. Capping filtered counts would break `total_pages`.
+- **Test:** an integration test (`TestHotQueriesNeverCollectionScan`) runs
+  19 storefront, admin-list and sales-report reads through the real
+  repositories on a migrated database, records every find, aggregate and
+  count they send and explains each one: none may plan a COLLSCAN. With v31
+  switched off it fails on the catalog and admin product pages. Unit tests
+  cover the empty-filter check and that `timedMatch` repeats the shared
+  condition in both branches.
+- **Result:** see perf-log `task-6-query-tuning` (against task 3, the last
+  full run). Read scenario p95: catalog page 1 422 → 4.3 ms, deep page
+  635 → 9.1 ms, admin order pages 699-839 → 8-47 ms, sales report 15 s
+  (timeout) → 2.7 s; slow queries 706 → 311. Browse-load catalog p95 178 →
+  6 ms. MongoDB's product `find` mean 113 → 12.6 ms. Still slow: the
+  relevance-ranked search aggregate (244 ms mean under stress: it ranks
+  every matching product with regular expressions; caching is task 7) and
+  the sales report under the stress mix (each aggregate still reads the
+  window's ~17,000 orders). One run each, on a noisy desktop: the stress
+  scenario's login/register moved +50-200% with no code on that path.
+- **Verified:** `go build`, `go vet`, unit tests and the full disposable
+  integration suite.

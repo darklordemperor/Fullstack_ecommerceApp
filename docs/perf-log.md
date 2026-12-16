@@ -366,3 +366,83 @@ configured limits:
 
 Unit tests drive both breakers with failing fakes and count that no call
 reaches the provider while open.
+
+### task-6-query-tuning
+
+Recorded 2026-12-16T11:13:26.593Z.
+
+**checkout**: 16870 requests, 276.6/s, 0.00% failed, 15.2 MB received (+5%); overall median 12.6 ms, p95 165 ms (-31%), p99 1263 ms.
+
+| Request | median ms | p95 ms | p99 ms | max ms |
+|---|---|---|---|---|
+| buy-now | 497 | 800 (-0%) | 857 (+2%) | 868 |
+| cart-add | 5.8 | 11.2 (-36%) | 19.6 (-57%) | 292 |
+| catalog | 2.8 | 6.0 (-97%) | 46.7 (-88%) | 191 |
+| checkout | 18.4 | 70.1 (-29%) | 162 (-19%) | 1094 |
+| confirm-payment | 40.9 | 1347 (-13%) | 3656 (-10%) | 7615 |
+| login | 282 | 405 (-10%) | 448 (-3%) | 485 |
+| product | 1.9 | 4.0 (-68%) | 15.9 (-56%) | 118 |
+| register | 246 | 421 (+0%) | 502 (+8%) | 509 |
+| search | 61.2 | 80.3 (-44%) | 155 (-42%) | 302 |
+
+**stress**: 35554 requests, 570.9/s, 37.67% failed, 36.3 MB received (+43%); overall median 444 ms, p95 1322 ms (-23%), p99 1680 ms.
+
+| Request | median ms | p95 ms | p99 ms | max ms |
+|---|---|---|---|---|
+| buy-now | 2179 | 2621 | 2660 | 2670 |
+| cart-add | 209 | 994 (-23%) | 1156 (-19%) | 1235 |
+| catalog | 446 | 661 (-65%) | 771 (-64%) | 1073 |
+| checkout | 404 | 10644 (-30%) | 15409 (-1%) | 15469 |
+| confirm-payment | 5976 | 15415 (-1%) | 15566 (+0%) | 15677 |
+| login | 192 | 513 (+202%) | 515 (+195%) | 516 |
+| product | 404 | 641 (-24%) | 754 (-21%) | 1017 |
+| register | 212 | 316 (+53%) | 572 (+122%) | 586 |
+| search | 802 | 1548 (-1%) | 1790 (-9%) | 2288 |
+
+**reads**: 1804 requests, 29.6/s, 0.00% failed, 3.4 MB received (-3%); overall median 5.5 ms, p95 75.7 ms (-88%), p99 2021 ms.
+
+| Request | median ms | p95 ms | p99 ms | max ms |
+|---|---|---|---|---|
+| admin-orders-deep | 32.4 | 47.0 (-93%) | 78.3 (-93%) | 103 |
+| admin-orders-p1 | 5.4 | 8.1 (-99%) | 9.4 (-99%) | 9.8 |
+| admin-products-deep | 8.4 | 11.8 (-98%) | 14.1 (-98%) | 15.0 |
+| admin-products-p1 | 4.8 | 6.9 (-98%) | 8.6 (-98%) | 9.0 |
+| admin-sales | 1681 | 2693 (-82%) | 2934 (-80%) | 2954 |
+| catalog-category | 6.7 | 9.4 (-96%) | 11.4 (-96%) | 16.8 |
+| catalog-deep | 6.7 | 9.1 (-99%) | 9.7 (-99%) | 10.2 |
+| catalog-p1 | 3.1 | 4.3 (-99%) | 7.2 (-99%) | 9.9 |
+| my-orders | 2.9 | 4.3 (-91%) | 5.9 (-94%) | 6.1 |
+| product | 2.6 | 3.5 (-91%) | 5.3 (-93%) | 12.4 |
+| search | 49.9 | 81.1 (-80%) | 105 (-82%) | 117 |
+| search-newest | 25.3 | 45.5 (-72%) | 71.7 (-68%) | 84.7 |
+| seller-products | 21.6 | 30.1 (-88%) | 41.7 (-91%) | 56.6 |
+
+**Slow queries** (MongoDB profiler, over 50 ms during the read run): 311 (-56%).
+
+| Collection | operation | count | max ms | plan |
+|---|---|---|---|---|
+| orders | command | 284 | 2428 | IXSCAN { payment_status: 1, paid_at: 1, created_at: 1 }, IXSCAN { payment_status: 1, paid_at: 1, created_at: 1 } |
+| products | command | 26 | 95 | IXSCAN { _fts: "text", _ftsx: 1 } |
+| orders | query | 1 | 89 | IXSCAN { created_at: -1, _id: -1 } |
+
+**MongoDB commands** (the API's own timing over all three runs, most total time first):
+
+| Command | collection | count | mean ms | total s |
+|---|---|---|---|---|
+| aggregate | products | 19607 | 244.4 | 4791.3 |
+| find | flash_sales | 39901 | 14.0 | 558.3 |
+| find | products | 30401 | 12.6 | 382.3 |
+| count | products | 10974 | 18.2 | 199.4 |
+| find | users | 26642 | 6.9 | 183.6 |
+| aggregate | orders | 527 | 248.9 | 131.2 |
+| abortTransaction | — | 14789 | 6.5 | 95.6 |
+| commitTransaction | — | 9706 | 4.3 | 41.9 |
+| update | products | 21230 | 1.4 | 29.6 |
+| update | orders | 18340 | 1.1 | 19.8 |
+
+**Containers** (peak sampled during the runs):
+
+| Container | CPU % | memory |
+|---|---|---|
+| mongo-load | 1066.88% | 905.8MiB |
+| backend-load | 170.17% | 21.99MiB |

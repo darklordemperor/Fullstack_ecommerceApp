@@ -100,7 +100,7 @@ func (r *ProductRepository) findPage(ctx context.Context, query model.ProductQue
 	if query.Limit < 1 || query.Limit > 50 {
 		query.Limit = 20
 	}
-	total, err := r.collection.CountDocuments(ctx, filter)
+	total, err := countMatching(ctx, r.collection, filter)
 	if err != nil {
 		return nil, err
 	}

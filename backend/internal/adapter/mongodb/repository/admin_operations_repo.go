@@ -346,7 +346,7 @@ func (r *AdminOperationsRepository) OrderPage(
 	if query.PaymentStatus != "" {
 		filter["payment_status"] = query.PaymentStatus
 	}
-	total, err := r.orders.CountDocuments(ctx, filter)
+	total, err := countMatching(ctx, r.orders, filter)
 	if err != nil {
 		return nil, err
 	}

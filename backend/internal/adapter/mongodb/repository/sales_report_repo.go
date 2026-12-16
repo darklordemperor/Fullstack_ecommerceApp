@@ -31,14 +31,28 @@ func inWindow(window model.SalesWindow) bson.M {
 	return bson.M{"$gte": window.From, "$lt": window.To}
 }
 
-// timedMatch matches documents whose time field is in the window, or, for
-// documents written before that field existed, whose fallback field is.
-// Each $or branch can use its own index.
-func timedMatch(field, fallback string, window model.SalesWindow) bson.A {
-	return bson.A{
-		bson.M{field: inWindow(window)},
-		bson.M{field: nil, fallback: inWindow(window)},
+// timedMatch matches documents that meet common and whose time field is in
+// the window, or, for documents written before that field existed, whose
+// fallback field is. common is repeated inside each $or branch rather than
+// left beside the $or: only then does the planner plan each branch on its
+// own and bound both by one {common..., field, fallback} index. Left outside,
+// it picked an index on the common fields alone and read every paid order
+// (200,000 in the load test, about 0.7 s per report query, against 0.14 s).
+func timedMatch(common bson.M, field, fallback string, window model.SalesWindow) bson.M {
+	branch := func(extra bson.M) bson.M {
+		merged := bson.M{}
+		for key, value := range common {
+			merged[key] = value
+		}
+		for key, value := range extra {
+			merged[key] = value
+		}
+		return merged
 	}
+	return bson.M{"$or": bson.A{
+		branch(bson.M{field: inWindow(window)}),
+		branch(bson.M{field: nil, fallback: inWindow(window)}),
+	}}
 }
 
 // bangkokDay renders a date expression as its Bangkok YYYY-MM-DD day.
@@ -52,10 +66,9 @@ func bangkokDay(date any) bson.M {
 // paid, or paid and later refunded (the refund is reported on its own day).
 // Orders paid before paid_at was recorded fall back to created_at.
 func paidOrders(window model.SalesWindow) bson.D {
-	return bson.D{{Key: "$match", Value: bson.M{
+	return bson.D{{Key: "$match", Value: timedMatch(bson.M{
 		"payment_status": bson.M{"$in": bson.A{model.PaymentStatusPaid, model.PaymentStatusRefunded}},
-		"$or":            timedMatch("paid_at", "created_at", window),
-	}}}
+	}, "paid_at", "created_at", window)}}
 }
 
 func aggregateAll[T any](ctx context.Context, collection *mongo.Collection, pipeline mongo.Pipeline) ([]T, error) {
@@ -194,10 +207,9 @@ func (r *SalesReportRepository) CancelledOrdersByDay(
 		Date  string `bson:"_id"`
 		Count int64  `bson:"count"`
 	}](ctx, r.orders, mongo.Pipeline{
-		bson.D{{Key: "$match", Value: bson.M{
-			"status": model.OrderStatusCancelled,
-			"$or":    timedMatch("cancelled_at", "updated_at", window),
-		}}},
+		bson.D{{Key: "$match", Value: timedMatch(
+			bson.M{"status": model.OrderStatusCancelled}, "cancelled_at", "updated_at", window,
+		)}},
 		bson.D{{Key: "$group", Value: bson.M{
 			"_id":   bangkokDay(bson.M{"$ifNull": bson.A{"$cancelled_at", "$updated_at"}}),
 			"count": bson.M{"$sum": 1},
