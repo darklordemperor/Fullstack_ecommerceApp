@@ -1,6 +1,7 @@
 import 'package:ecommerce_frontend/core/router/main_navigation_shell.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/core/theme/app_visuals.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
@@ -22,6 +23,7 @@ void main() {
     required String language,
     Size size = const Size(390, 844),
     FakeChatRepository? chats,
+    Future<NotificationPageModel> Function()? notifications,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -35,7 +37,9 @@ void main() {
           authProvider.overrideWith(SignedInAuthStub.new),
           chatRepositoryProvider.overrideWithValue(chats ?? FakeChatRepository()),
           notificationsProvider.overrideWith(
-            (ref) async => const NotificationPageModel(items: [], meta: .empty, unreadCount: 3),
+            (ref) =>
+                notifications?.call() ??
+                Future.value(const NotificationPageModel(items: [], meta: .empty, unreadCount: 3)),
           ),
         ],
         child: MaterialApp(
@@ -57,12 +61,13 @@ void main() {
   testWidgets('phones get five bottom tabs with cart and unread badges', (tester) async {
     final selected = await pumpShell(tester, language: 'en');
 
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(MainFloatingNavigationBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
     for (final label in ['Home', 'Wishlist', 'Cart', 'Alerts', 'Account']) {
       expect(find.text(label), findsOneWidget);
     }
-    expect(tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, 2);
+    final tabs = tester.widgetList<MainNavigationTab>(find.byType(MainNavigationTab));
+    expect([for (final tab in tabs) tab.selected], [false, false, true, false, false]);
     // One product in the cart, three unread notifications.
     expect(find.text('1'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
@@ -95,11 +100,41 @@ void main() {
     );
   });
 
+  // Found on the native Android journey: the session keeps the list, so a
+  // back-in-stock alert written after it loaded never showed.
+  testWidgets('opening the Notifications tab shows notifications written since it loaded', (
+    tester,
+  ) async {
+    var fetches = 0;
+    await pumpShell(
+      tester,
+      language: 'en',
+      notifications: () async {
+        fetches++;
+        return NotificationPageModel(
+          items: const [],
+          meta: .empty,
+          unreadCount: fetches > 1 ? 1 : 0,
+        );
+      },
+    );
+    expect(fetches, 1);
+
+    await tester.tap(find.byKey(AppWidgetKeys.navNotificationsTab));
+    await tester.pumpUntilSettled();
+
+    expect(fetches, 2);
+    expect(
+      find.descendant(of: find.byKey(AppWidgetKeys.navNotificationsTab), matching: find.text('1')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('switching tabs clears the message from the tab left behind', (tester) async {
     await pumpShell(tester, language: 'en');
     // An "Added to cart" message would otherwise cover the cart's checkout
     // button after the shopper opens the Cart tab.
-    ScaffoldMessenger.of(tester.element(find.byType(NavigationBar)))
+    ScaffoldMessenger.of(tester.element(find.byType(MainFloatingNavigationBar)))
         .showSnackBar(const SnackBar(content: Text('Added to cart')));
     await tester.pumpUntilSettled();
     expect(find.text('Added to cart'), findsOneWidget);
@@ -107,6 +142,62 @@ void main() {
     await tester.tap(find.byKey(AppWidgetKeys.navCartTab));
     await tester.pumpUntilSettled();
     expect(find.text('Added to cart'), findsNothing);
+  });
+
+  testWidgets('the phone tab bar floats over the content in a rounded gradient card', (
+    tester,
+  ) async {
+    await pumpShell(tester, language: 'en');
+
+    expect(tester.widget<Scaffold>(find.byType(Scaffold).first).extendBody, isTrue);
+    final card = find.descendant(
+      of: find.byType(MainFloatingNavigationBar),
+      matching: find.byType(DecoratedBox),
+    );
+    final decoration = tester.widget<DecoratedBox>(card.first).decoration as BoxDecoration;
+    expect(decoration.borderRadius, MainFloatingNavigationBar.radius);
+    expect(decoration.gradient, AppVisuals.light.brandGradient);
+    expect(decoration.boxShadow, isNotEmpty);
+    // Inset from the screen edges and the bottom, so content shows around it.
+    final tabBar = tester.getRect(card.first);
+    expect(tabBar.left, greaterThan(0));
+    expect(tabBar.right, lessThan(390));
+    expect(tabBar.bottom, lessThan(844));
+  });
+
+  testWidgets('the selected tab is a circle holding icon and label in the primary colour', (
+    tester,
+  ) async {
+    await pumpShell(tester, language: 'en');
+    final primary = Theme.of(tester.element(find.byType(MainFloatingNavigationBar)))
+        .colorScheme
+        .primary;
+
+    final circleFinder = find.descendant(
+      of: find.byKey(AppWidgetKeys.navCartTab),
+      matching: find.byType(AnimatedContainer),
+    );
+    final circle = tester.getRect(circleFinder);
+    final decoration = tester.widget<AnimatedContainer>(circleFinder).decoration as BoxDecoration?;
+    expect(decoration?.shape, BoxShape.circle);
+    expect(circle.width, moreOrLessEquals(circle.height));
+    // Every corner of the label and the icon lies inside the circle.
+    bool inside(Offset point) => (point - circle.center).distance <= circle.width / 2;
+    for (final part in [find.text('Account'), find.text('Cart')]) {
+      final partCircle = tester.getRect(
+        find.ancestor(of: part, matching: find.byType(AnimatedContainer)),
+      );
+      final rect = tester.getRect(part);
+      for (final corner in [rect.topLeft, rect.topRight, rect.bottomLeft, rect.bottomRight]) {
+        expect((corner - partCircle.center).distance, lessThanOrEqualTo(partCircle.width / 2));
+      }
+    }
+    final icon = tester.getRect(find.byIcon(Icons.shopping_bag_rounded));
+    expect([icon.topLeft, icon.topRight, icon.bottomLeft, icon.bottomRight].every(inside), isTrue);
+    expect(tester.widget<Icon>(find.byIcon(Icons.shopping_bag_rounded)).color, primary);
+    expect(tester.widget<Text>(find.text('Cart')).style?.color, primary);
+    // Unselected tabs keep their outlined icon, not the primary colour.
+    expect(tester.widget<Icon>(find.byIcon(Icons.home_outlined)).color, isNot(primary));
   });
 
   testWidgets('Thai tab labels fit at 200% text', (tester) async {
@@ -123,7 +214,7 @@ void main() {
   testWidgets('wide windows get a navigation rail with the same tabs', (tester) async {
     final selected = await pumpShell(tester, language: 'en', size: const Size(1280, 800));
 
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(MainFloatingNavigationBar), findsNothing);
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.text('Account'), findsOneWidget);
 

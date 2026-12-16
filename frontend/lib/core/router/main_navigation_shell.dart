@@ -1,17 +1,22 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The signed-in customer's frame: a bottom navigation bar with the five
+/// The signed-in customer's frame: a floating bottom tab bar with the five
 /// tabs, or a navigation rail on expanded (tablet / desktop) windows.
 /// Branch order matches `MainShellRoute`: home, wishlist, cart,
 /// notifications, account.
 class MainNavigationShell extends ConsumerWidget {
+  /// Index of the Notifications branch, which reloads its list when opened.
+  static const notificationsTabIndex = 3;
+
   /// Index of the Account branch, whose badge counts unread chat messages.
   static const accountTabIndex = 4;
 
@@ -92,6 +97,9 @@ class MainNavigationShell extends ConsumerWidget {
       ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
       // No live connection: opening Account fetches the unread chat count.
       if (index == accountTabIndex) ref.invalidate(chatUnreadProvider);
+      // New notifications may have arrived since the list loaded; the cached
+      // items stay visible while it reloads.
+      if (index == notificationsTabIndex) ref.invalidate(notificationsProvider);
       onSelected(index);
     }
 
@@ -127,19 +135,150 @@ class MainNavigationShell extends ConsumerWidget {
     }
 
     return Scaffold(
+      // The tab bar floats over the branch: content scrolls behind it, and
+      // the body's bottom padding (MediaQuery) still clears the bar.
+      extendBody: true,
       body: child,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: currentIndex,
-        onDestinationSelected: select,
-        destinations: [
-          for (final item in items)
-            NavigationDestination(
+      bottomNavigationBar: MainFloatingNavigationBar(
+        tabs: [
+          for (final (index, item) in items.indexed)
+            MainNavigationTab(
               key: item.key,
-              icon: MainNavigationIcon(icon: item.icon, count: item.count),
-              selectedIcon: MainNavigationIcon(icon: item.selectedIcon, count: item.count),
+              icon: item.icon,
+              selectedIcon: item.selectedIcon,
               label: item.label,
+              count: item.count,
+              selected: index == currentIndex,
+              onTap: () => select(index),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// The phone tab bar: a rounded card in the brand gradient, with a shadow,
+/// floating inset from the screen edges above the system navigation area.
+/// The selected tab sits in a pill that covers its icon and label, both in
+/// the theme's primary colour.
+@visibleForTesting
+class MainFloatingNavigationBar extends StatelessWidget {
+  /// Height of the bar itself, without the outer margin: tall enough for
+  /// the selected circle to hold the icon and its label.
+  static const barHeight = 78.0;
+
+  /// Space between the bar's edge and the selected circle.
+  static const inset = 6.0;
+
+  /// Fully rounded ends, following the selected circle's curve.
+  static const radius = AppRadius.brPill;
+
+  const MainFloatingNavigationBar({super.key, required this.tabs});
+
+  /// The tabs, shared out evenly across the bar ([MainNavigationTab]s).
+  final List<Widget> tabs;
+
+  @override
+  Widget build(BuildContext context) {
+    final visuals = context.visuals;
+    return SafeArea(
+      top: false,
+      minimum: const .only(bottom: AppSpace.md),
+      child: Container(
+        height: barHeight,
+        margin: const .fromLTRB(AppSpace.lg, 0, AppSpace.lg, AppSpace.sm),
+        padding: const .all(inset),
+        decoration: BoxDecoration(
+          gradient: visuals.brandGradient,
+          borderRadius: radius,
+          boxShadow: visuals.raisedShadow,
+        ),
+        child: Row(children: [for (final tab in tabs) Expanded(child: tab)]),
+      ),
+    );
+  }
+}
+
+/// One tab of [MainFloatingNavigationBar]: icon over label, white on the
+/// gradient, or primary-coloured inside a surface circle when [selected].
+/// The circle is as wide as the bar is tall, or narrower when five tabs
+/// leave less room (small phones); the content shrinks to stay inside it.
+@visibleForTesting
+class MainNavigationTab extends StatelessWidget {
+  const MainNavigationTab({
+    super.key,
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+    required this.count,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+
+  /// Badge count; hidden at zero.
+  final int count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final onBrand = context.visuals.onBrand;
+    final foreground = selected ? scheme.primary : onBrand.withValues(alpha: 0.88);
+    final labelStyle = Theme.of(context).textTheme.labelSmall
+        ?.copyWith(color: foreground, fontWeight: selected ? .w700 : .w500);
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      child: Center(
+        child: AspectRatio(
+          aspectRatio: 1,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            decoration: BoxDecoration(
+              color: selected ? scheme.surface : Colors.transparent,
+              shape: .circle,
+            ),
+            child: Material(
+              type: .transparency,
+              child: InkWell(
+                onTap: onTap,
+                customBorder: const CircleBorder(),
+                splashColor: foreground.withValues(alpha: 0.16),
+                highlightColor: Colors.transparent,
+                child: Padding(
+                  // Keeps the label's corners inside the circle.
+                  padding: const .all(AppSpace.sm),
+                  // Large text (200% Thai) shrinks to fit instead of overflowing.
+                  child: FittedBox(
+                    fit: .scaleDown,
+                    child: Column(
+                      mainAxisSize: .min,
+                      children: [
+                        MainNavigationIcon(
+                          icon: selected ? selectedIcon : icon,
+                          count: count,
+                          color: foreground,
+                          // On the gradient a red badge would blend in.
+                          badgeColor: selected ? null : onBrand,
+                          badgeTextColor: selected ? null : scheme.primary,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(label, maxLines: 1, style: labelStyle),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -165,13 +304,33 @@ class MainNavigationItem {
 
 @visibleForTesting
 class MainNavigationIcon extends StatelessWidget {
-  const MainNavigationIcon({super.key, required this.icon, required this.count});
+  const MainNavigationIcon({
+    super.key,
+    required this.icon,
+    required this.count,
+    this.color,
+    this.badgeColor,
+    this.badgeTextColor,
+  });
 
   final IconData icon;
   final int count;
 
+  /// Icon colour; null keeps the ambient icon theme (the navigation rail).
+  final Color? color;
+
+  /// Badge colours; null keeps the theme's error badge.
+  final Color? badgeColor;
+  final Color? badgeTextColor;
+
   @override
   Widget build(BuildContext context) {
-    return Badge.count(count: count, isLabelVisible: count > 0, child: Icon(icon));
+    return Badge.count(
+      count: count,
+      isLabelVisible: count > 0,
+      backgroundColor: badgeColor,
+      textColor: badgeTextColor,
+      child: Icon(icon, color: color),
+    );
   }
 }
