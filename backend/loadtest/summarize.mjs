@@ -48,6 +48,26 @@ function scenario(file) {
   };
 }
 
+// Per (command, collection) MongoDB latency from the API's /metrics
+// snapshot (task 3 onward): the commands that cost the most time in total.
+function mongoCommands(file) {
+  if (!existsSync(join(dir, file))) return null;
+  const text = readFileSync(join(dir, file), 'utf8');
+  const rows = {};
+  for (const line of text.split('\n')) {
+    const match = /^mongodb_command_duration_seconds_(sum|count)\{command="([^"]*)",collection="([^"]*)"\} (\S+)$/.exec(line.trim());
+    if (!match) continue;
+    const key = `${match[2]} ${match[3]}`;
+    rows[key] ??= { command: match[2], collection: match[3], sum: 0, count: 0 };
+    rows[key][match[1]] = Number(match[4]);
+  }
+  return Object.values(rows)
+    .filter((row) => row.count > 0)
+    .sort((a, b) => b.sum - a.sum)
+    .slice(0, 10)
+    .map((row) => ({ ...row, meanMs: (row.sum / row.count) * 1000, totalS: row.sum }));
+}
+
 const run = {
   label,
   at: new Date().toISOString(),
@@ -58,6 +78,7 @@ const run = {
   },
   slowQueries: optional(`${label}-slow-queries.json`),
   resources: optional(`${label}-resources.json`),
+  mongoCommands: mongoCommands(`${label}-metrics.txt`),
 };
 writeFileSync(join(dir, `${label}-run.json`), JSON.stringify(run, null, 1));
 
@@ -105,6 +126,18 @@ if (run.slowQueries) {
     }
     lines.push('');
   }
+}
+if (run.mongoCommands?.length) {
+  lines.push(
+    '**MongoDB commands** (the API\'s own timing over all three runs, most total time first):',
+    '',
+    '| Command | collection | count | mean ms | total s |',
+    '|---|---|---|---|---|',
+  );
+  for (const row of run.mongoCommands) {
+    lines.push(`| ${row.command} | ${row.collection || '—'} | ${row.count} | ${row.meanMs.toFixed(1)} | ${row.totalS.toFixed(1)} |`);
+  }
+  lines.push('');
 }
 if (run.resources) {
   lines.push('**Containers** (peak sampled during the runs):', '', '| Container | CPU % | memory |', '|---|---|---|');

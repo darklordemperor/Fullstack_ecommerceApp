@@ -219,6 +219,8 @@ func Handler() gin.HandlerFunc {
 		b.WriteString(strconv.FormatInt(refundReconcileLastPollUnix, 10))
 		b.WriteByte('\n')
 
+		writeMongo(&b)
+
 		c.Data(http.StatusOK, "text/plain; version=0.0.4; charset=utf-8", []byte(b.String()))
 	}
 }

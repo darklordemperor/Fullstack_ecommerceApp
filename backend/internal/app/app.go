@@ -48,7 +48,10 @@ func Run() {
 		}
 	}()
 
-	mongoDB, err := db.Connect(cfg.MongoURI, cfg.MongoDB, cfg.MongoMaxPool, cfg.MongoMinPool)
+	mongoDB, err := db.Connect(
+		cfg.MongoURI, cfg.MongoDB, cfg.MongoMaxPool, cfg.MongoMinPool,
+		db.WithCommandMonitor(cfg.MongoSlowCommand),
+	)
 	if err != nil {
 		slog.Error("failed to connect to MongoDB", "error", err)
 		os.Exit(1)

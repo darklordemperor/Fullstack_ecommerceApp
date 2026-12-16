@@ -402,3 +402,34 @@ are in [perf-log.md](perf-log.md).
 - **Verified:** `go build`, `go vet`, the middleware, metrics, config and
   architecture tests in a worktree holding only this task; integration
   tests run with task 3 (integration servers leave shedding off).
+
+### 3. MongoDB query metrics, traces and slow-command log
+
+- **Change:** a driver command monitor (`adapter/mongodb/db/monitor.go`,
+  no new dependency) times every application command: a
+  `mongodb_command_duration_seconds` histogram and
+  `mongodb_command_failures_total` per (command, collection) at
+  `/metrics`; a child span under the request's trace (OpenTelemetry, which
+  the API already used for HTTP), so traces show which query was slow; and
+  a `slow mongodb command` warning with the trace context for commands over
+  `MONGO_SLOW_COMMAND_MS` (100). Only command and collection names are
+  kept, never the query (it can hold personal data). `db.Connect` takes
+  `WithCommandMonitor`.
+- **Harness:** each perf run now saves a `/metrics` snapshot and lists the
+  MongoDB commands that cost the most total time.
+- **Test:** collection extraction for find/aggregate/getMore and
+  database-level commands; one test drives start/finish events through the
+  monitor and checks the metric series, failure counts, span names,
+  attributes and error status, the slow log (only the 120 ms command), that
+  housekeeping commands are skipped and that a filter's email never reaches
+  a span or log. A benchmark puts the cost at 0.74 µs per command.
+- **What it showed:** over the three scenarios the product `aggregate`
+  (catalog and search ranking) ran 19,287 times at 198 ms mean (3,810 s in
+  total) and the product `find` 21,761 times at 113 ms (2,454 s); the
+  orders `aggregate` behind the sales report averaged 1.3 s; `flash_sales`
+  was read 27,394 times (once per shopper read, a cache candidate); 13,380
+  transactions aborted (checkout contention). The read run's latency
+  swung up again (sales report at the 15 s timeout) with a monitor costing
+  under a microsecond: the machine noise noted in tasks 1-2.
+- **Verified:** `go build`, `go vet`, all unit tests and the full
+  disposable integration suite (with task 2) pass.

@@ -22,7 +22,18 @@ type Mongo struct {
 // API nodes behind a load balancer and each keeps its own capped pool. The
 // server-selection timeout ensures a request fails fast with an error rather
 // than blocking indefinitely when no healthy node is reachable.
-func Connect(uri, database string, maxPool, minPool uint64) (*Mongo, error) {
+// ConnectOption adjusts the client options, such as WithCommandMonitor.
+type ConnectOption func(*options.ClientOptions)
+
+// WithCommandMonitor times every command (metrics, trace spans and a log of
+// commands slower than slow; see NewCommandMonitor).
+func WithCommandMonitor(slow time.Duration) ConnectOption {
+	return func(opts *options.ClientOptions) {
+		opts.SetMonitor(NewCommandMonitor(slow))
+	}
+}
+
+func Connect(uri, database string, maxPool, minPool uint64, extra ...ConnectOption) (*Mongo, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
@@ -34,6 +45,9 @@ func Connect(uri, database string, maxPool, minPool uint64) (*Mongo, error) {
 		SetMinPoolSize(minPool).
 		SetServerSelectionTimeout(5 * time.Second).
 		SetRetryWrites(true)
+	for _, option := range extra {
+		option(opts)
+	}
 
 	client, err := mongo.Connect(opts)
 	if err != nil {

@@ -115,6 +115,11 @@ const top = db.system.profile.aggregate([
 print(JSON.stringify({ slowms: 50, count: db.system.profile.countDocuments({ ns: { $not: /system\.profile$/ } }), top }));
 '@
     Set-Content -Path (Join-Path $resultsDir "$Label-slow-queries.json") -Value $slow -Encoding utf8
+    # The API's own view: per-command MongoDB latency (since task 3).
+    try {
+        (Invoke-WebRequest -UseBasicParsing -Uri 'http://localhost:18090/metrics').Content |
+            Set-Content -Path (Join-Path $resultsDir "$Label-metrics.txt") -Encoding utf8
+    } catch { Write-Host 'No /metrics snapshot.' }
     $completed = $true
 }
 finally {

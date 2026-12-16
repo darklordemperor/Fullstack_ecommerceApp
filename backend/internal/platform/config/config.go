@@ -12,14 +12,16 @@ import (
 )
 
 type Config struct {
-	AppEnv         string
-	MongoURI       string
-	MongoDB        string
-	JWTSecret      string
-	Port           string
-	MongoMaxPool   uint64
-	MongoMinPool   uint64
-	RequestTimeout time.Duration
+	AppEnv       string
+	MongoURI     string
+	MongoDB      string
+	JWTSecret    string
+	Port         string
+	MongoMaxPool uint64
+	MongoMinPool uint64
+	// MongoDB commands at least this slow are logged (0 turns it off).
+	MongoSlowCommand time.Duration
+	RequestTimeout   time.Duration
 	// HTTP server limits. ReadTimeout covers reading a whole request (image
 	// uploads on slow networks included); WriteTimeout bounds writing the
 	// response (the chat event stream lifts it for itself); IdleTimeout
@@ -136,6 +138,7 @@ func Load() Config {
 		Port:                   getEnv("PORT", "8080"),
 		MongoMaxPool:           getEnvUint("MONGO_MAX_POOL_SIZE", 100),
 		MongoMinPool:           getEnvUint("MONGO_MIN_POOL_SIZE", 5),
+		MongoSlowCommand:       time.Duration(getEnvInt("MONGO_SLOW_COMMAND_MS", 100)) * time.Millisecond,
 		RequestTimeout:         time.Duration(getEnvInt("REQUEST_TIMEOUT_SECONDS", 15)) * time.Second,
 		HTTPReadTimeout:        time.Duration(getEnvInt("HTTP_READ_TIMEOUT_SECONDS", 60)) * time.Second,
 		HTTPIdleTimeout:        time.Duration(getEnvInt("HTTP_IDLE_TIMEOUT_SECONDS", 120)) * time.Second,
