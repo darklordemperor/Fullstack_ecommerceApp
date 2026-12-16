@@ -161,3 +161,22 @@ and testing it.
   deterministic journey pass.
 - **Not verified:** `ShoppingTest.tapTab` runs only in the native Android
   journey (task 9).
+
+### 8. Golden tests
+
+- **Change:** `test/tab_bar_golden_test.dart` keeps reference images of the
+  bar in `test/goldens/`: light theme with Cart open and two badges, dark
+  theme, and Thai at 200% text on a 320x640 phone. Text and icons draw as
+  blocks in Flutter's test font, the same on every machine, so the images
+  pin layout, colours, gradient, shadow, circle and badges.
+- **Tolerance:** a comparator local to that file accepts up to 0.5% of
+  differing pixels, for rasterising differences between Windows (where the
+  images were made) and the Linux CI runner. Moving the bar's inset by
+  2 px differs by 4.8% and fails all three, so real changes still fail.
+- **Also:** the bar sits in its own `RepaintBoundary`, so the page
+  scrolling behind it does not repaint it, and the golden captures the bar
+  alone. `/test/failures/` (diff images of a failing golden) is ignored.
+- **Verified:** `dart analyze` clean, 535 Flutter tests and the
+  deterministic journey pass; the three images were inspected.
+- **Not verified:** the goldens on the Linux CI runner (not pushed); if
+  they fail there beyond 0.5%, regenerate them on Linux.

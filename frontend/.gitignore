@@ -4,3 +4,6 @@
 .packages
 build/
 coverage/
+
+# Diff images written by a failing golden test
+/test/failures/

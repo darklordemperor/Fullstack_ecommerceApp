@@ -254,7 +254,8 @@ class _MainHideOnScrollScaffoldState extends State<MainHideOnScrollScaffold> {
         offset: hidden ? const Offset(0, 1.2) : .zero,
         duration: MainFloatingNavigationBar.motion(context),
         curve: Curves.easeOutCubic,
-        child: widget.tabBar,
+        // Its own layer: the page scrolling behind it does not repaint it.
+        child: RepaintBoundary(child: widget.tabBar),
       ),
     );
   }
