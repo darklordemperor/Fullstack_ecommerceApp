@@ -250,3 +250,9 @@ and testing it.
 - **Verified:** `dart analyze` clean, 536 Flutter tests and the
   deterministic journey pass; the new images were inspected.
 - **Not verified:** a native Android run after this change.
+- **Native re-run (same day):** after `e5dbe69`,
+  `scripts/test-real-backend-android.sh` passed again on the API 36
+  emulator in gesture navigation (English auth, Thai shopping at font
+  scale 2.0). The cart screenshot shows all five tabs with same-size icons
+  and labels. Font scale is back at 1.0; emulator stopped and fixture
+  removed.

@@ -740,3 +740,7 @@ Terminal-panel tab it boots normally.
 Seen at 200% Thai: each tab shrinks its icon and label on its own to fit
 its circle, so the five tabs come out at different sizes (Home smallest).
 Nothing overflows or fails; it is a look to even out.
+
+After `e5dbe69` (one shared text scale for all tabs) the same runner passed
+again in gesture navigation; at 200% Thai the five tabs now show same-size
+icons and labels.
