@@ -106,7 +106,7 @@ func TestCommandMonitorRecordsMetricsSpansAndSlowCommands(t *testing.T) {
 	}
 	for _, span := range spans {
 		for _, attr := range span.Attributes() {
-			if strings.Contains(attr.Value.Emit(), "secret@example.com") {
+			if strings.Contains(attr.Value.String(), "secret@example.com") {
 				t.Fatalf("span %s carries the query: %v", span.Name(), attr)
 			}
 		}
