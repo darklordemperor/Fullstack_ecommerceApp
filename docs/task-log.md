@@ -585,3 +585,38 @@ are in [perf-log.md](perf-log.md).
   about 1.7 s median.
 - **Verified:** `go build`, `go vet`, unit tests and the full disposable
   integration suite.
+
+### 8. MongoDB client tuning
+
+- **Problem:** the client ran on driver defaults: no wire compression,
+  pooled connections never retired, two connections opened at a time, and
+  no client timeout. Without a client timeout the driver does not send
+  `maxTimeMS`, so when a request hit its 15 s deadline MongoDB kept
+  running the abandoned query (the sales report's aggregates under load).
+  The sales report also shared the 15 s budget of ordinary requests.
+- **Change:** `db.WithClientTuning`: `MONGO_COMPRESSORS` (default
+  `snappy`; `none` turns it off), `MONGO_MAX_CONN_IDLE_SECONDS` (300),
+  `MONGO_MAX_CONNECTING` (4) and `MONGO_OPERATION_TIMEOUT_SECONDS` (30).
+  With the timeout set, each command carries its context's remaining time
+  as `maxTimeMS`. `middleware.TimeoutWithOverrides` gives
+  `GET /admin/sales` its own deadline (`REPORT_REQUEST_TIMEOUT_SECONDS`,
+  30; a zero override keeps the default). The HTTP write timeout now
+  outlasts the longer budget. The perf harness records MongoDB's network
+  and compression counters, and the load stack takes
+  `PERF_MONGO_COMPRESSORS`.
+- **Test:** unit tests for the option mapping (and that zero tuning keeps
+  driver defaults), the per-route deadline including a zero override, and
+  the config defaults. The integration suite now connects with the
+  production client options, so transactions and cursors run under the
+  operation timeout and compression. A first suite run caught the
+  zero-override case: the hand-built test config gave `/admin/sales` an
+  already-expired deadline.
+- **Result:** see perf-log `task-8-mongo-client` and its compressor table.
+  snappy carries 28% fewer bytes from MongoDB to the API (14% the other
+  way) at no memory cost. zstd saves 39%/26% but raised the API's peak
+  memory from 36 MiB to 187-358 MiB, which is why it is not the default.
+  Latency is unchanged within noise on one host: the gain is bandwidth when
+  MongoDB is across a network.
+- **Not verified:** whether `maxTimeMS` actually stopped server work on a
+  real cancellation was not measured separately (the driver behaviour is
+  documented; the suite shows nothing broke with it on).

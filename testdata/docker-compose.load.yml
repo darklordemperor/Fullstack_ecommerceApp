@@ -41,6 +41,8 @@ services:
       USER_ACTION_RATE_LIMIT_PER_HOUR: "0"
       # backend/scripts/perf-run.ps1 -MaxInFlight sets this (0 = no shedding).
       MAX_IN_FLIGHT_REQUESTS: ${PERF_MAX_IN_FLIGHT_REQUESTS:-200}
+      # Wire compressors for this run (perf comparisons; the default is the app's).
+      MONGO_COMPRESSORS: ${PERF_MONGO_COMPRESSORS:-snappy}
     depends_on:
       mongo-load:
         condition: service_healthy

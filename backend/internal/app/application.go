@@ -374,7 +374,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		// Shed before any work: past the in-flight cap a request is refused
 		// fast rather than queued until its timeout.
 		middleware.LoadShed(cfg.MaxInFlightRequests, cfg.LoadShedWait, metrics.RecordShed, loadShedExemptRoutes...),
-		middleware.Timeout(cfg.RequestTimeout),
+		middleware.TimeoutWithOverrides(cfg.RequestTimeout, map[string]time.Duration{
+			"/api/v1/admin/sales": cfg.ReportRequestTimeout,
+		}),
 		// The image uploads set their own, larger body limit.
 		middleware.BodyLimit(cfg.RequestBodyLimit, imageUploadRoutes...),
 	)

@@ -525,3 +525,102 @@ Recorded 2026-12-16T11:24:02.960Z.
 |---|---|---|
 | mongo-load | 333.84% | 1.025GiB |
 | backend-load | 159.36% | 36.05MiB |
+
+### task-8-mongo-client
+
+Recorded 2026-12-16T16:18:58.926Z.
+
+**checkout**: 16464 requests, 270.2/s, 0.00% failed, 15.5 MB received (-6%); overall median 5.4 ms, p95 129 ms (-6%), p99 1406 ms.
+
+| Request | median ms | p95 ms | p99 ms | max ms |
+|---|---|---|---|---|
+| buy-now | 248 | 500 (+20%) | 516 (+14%) | 525 |
+| cart-add | 5.7 | 8.6 (+7%) | 12.5 (-34%) | 179 |
+| catalog | 0.7 | 1.2 (-39%) | 6.2 (-51%) | 58.2 |
+| checkout | 17.6 | 60.9 (+9%) | 130 (+8%) | 2276 |
+| confirm-payment | 28.4 | 1615 (+32%) | 4283 (+29%) | 8244 |
+| login | 186 | 231 (-19%) | 286 (-5%) | 292 |
+| product | 0.4 | 0.8 (-2%) | 2.5 (+19%) | 102 |
+| register | 226 | 342 (-9%) | 384 (-11%) | 416 |
+| search | 0.6 | 1.3 (-38%) | 33.5 (-34%) | 110 |
+
+**stress**: 44196 requests, 717.8/s, 0.00% failed, 56.8 MB received (-1%); overall median 0.6 ms, p95 40.5 ms (-5%), p99 345 ms.
+
+| Request | median ms | p95 ms | p99 ms | max ms |
+|---|---|---|---|---|
+| buy-now | 344 | 712 (+4%) | 771 (-6%) | 799 |
+| cart-add | 6.0 | 11.7 (+38%) | 22.4 (+61%) | 127 |
+| catalog | 0.7 | 1.5 (+8%) | 15.6 (+141%) | 186 |
+| checkout | 20.1 | 70.2 (+10%) | 179 (+40%) | 1348 |
+| confirm-payment | 44.9 | 1496 (+14%) | 4520 (+36%) | 12156 |
+| login | 279 | 419 (+19%) | 508 (+15%) | 555 |
+| product | 0.4 | 1.0 (+22%) | 6.0 (+20%) | 153 |
+| register | 240 | 593 (+2%) | 619 (-1%) | 642 |
+| search | 0.6 | 1.6 (+4%) | 43.1 (+6%) | 391 |
+
+**reads**: 1805 requests, 29.5/s, 0.00% failed, 3.4 MB received (-1%); overall median 1.0 ms, p95 38.7 ms (+22%), p99 1917 ms.
+
+| Request | median ms | p95 ms | p99 ms | max ms |
+|---|---|---|---|---|
+| admin-orders-deep | 32.1 | 63.7 (+63%) | 77.0 (+63%) | 86.5 |
+| admin-orders-p1 | 5.1 | 7.2 (-7%) | 9.0 (-7%) | 11.1 |
+| admin-products-deep | 8.6 | 12.5 (+25%) | 27.9 (+170%) | 38.3 |
+| admin-products-p1 | 5.0 | 8.1 (+31%) | 11.6 (+20%) | 16.0 |
+| admin-sales | 1642 | 3161 (+54%) | 3366 (+61%) | 3393 |
+| catalog-category | 0.9 | 6.0 (+13%) | 8.7 (+18%) | 13.5 |
+| catalog-deep | 0.9 | 7.8 (+16%) | 8.4 (-6%) | 8.6 |
+| catalog-p1 | 0.9 | 1.5 (-3%) | 3.7 (+25%) | 6.5 |
+| my-orders | 3.0 | 4.3 (+20%) | 5.0 (+18%) | 7.6 |
+| product | 0.8 | 3.1 (+32%) | 4.4 (+41%) | 13.2 |
+| search | 0.9 | 37.1 (+628%) | 69.1 (+20%) | 117 |
+| search-newest | 0.9 | 21.8 (+1%) | 33.2 (+7%) | 45.6 |
+| seller-products | 22.1 | 32.7 (+29%) | 37.6 (+38%) | 38.4 |
+
+**Slow queries** (MongoDB profiler, over 50 ms during the read run): 252 (+16%).
+
+| Collection | operation | count | max ms | plan |
+|---|---|---|---|---|
+| orders | command | 244 | 2714 | IXSCAN { payment_status: 1, paid_at: 1, created_at: 1 }, IXSCAN { payment_status: 1, paid_at: 1, created_at: 1 } |
+| orders | query | 5 | 79 | IXSCAN { created_at: -1, _id: -1 } |
+| products | command | 3 | 92 | IXSCAN { _fts: "text", _ftsx: 1 } |
+
+**MongoDB commands** (the API's own timing over all three runs, most total time first):
+
+| Command | collection | count | mean ms | total s |
+|---|---|---|---|---|
+| aggregate | orders | 524 | 219.9 | 115.2 |
+| abortTransaction | — | 24608 | 3.8 | 93.0 |
+| commitTransaction | — | 17252 | 3.5 | 60.9 |
+| update | products | 36108 | 0.7 | 26.1 |
+| update | orders | 31981 | 0.8 | 25.0 |
+| find | checkout_requests | 17308 | 1.3 | 23.2 |
+| update | carts | 11398 | 2.0 | 22.6 |
+| update | inventory_movements | 31978 | 0.7 | 20.9 |
+| find | stock_reservations | 26229 | 0.7 | 19.3 |
+| update | checkout_requests | 31978 | 0.6 | 18.6 |
+
+**Containers** (peak sampled during the runs):
+
+| Container | CPU % | memory |
+|---|---|---|
+| mongo-load | 463.14% | 1.03GiB |
+| backend-load | 259.13% | 357.6MiB |
+
+The full run above used zstd, the first default tried. To choose the
+default, three shorter runs (30 s per scenario, same seed volume) changed
+only `MONGO_COMPRESSORS`, read from the server's `network.compression`
+counters:
+
+| Compressor | server → API (logical → wire) | API → server | API peak memory | checkout p95 | stress p95 | reads p95 |
+|---|---|---|---|---|---|---|
+| none | 334.7 MB total, uncompressed | 123.4 MB total | 37.6 MiB | 156 ms | 48.2 ms | 33.6 ms |
+| snappy | 100.7 → 72.0 MB (−28%) | 103.1 → 88.5 MB (−14%) | 34.3 MiB | 158 ms | 44.7 ms | 31.9 ms |
+| zstd | 98.5 → 60.0 MB (−39%) | 100.8 → 74.4 MB (−26%) | 187 MiB (358 MiB in the full run) | 204 ms | 58.0 ms | 29.1 ms |
+
+(The "none" totals include the seed scripts' traffic, which is never
+compressed; the compressor rows count only the API's connections.) On one
+host the latency differences are within run-to-run noise. zstd saves the
+most bytes but holds large buffers per pooled connection, so the default
+is snappy, which saves fewer bytes at no memory cost. Use zstd when bandwidth
+between the API and MongoDB is the constraint, and none when they share a
+host.

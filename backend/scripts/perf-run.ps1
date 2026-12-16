@@ -115,6 +115,10 @@ const top = db.system.profile.aggregate([
 print(JSON.stringify({ slowms: 50, count: db.system.profile.countDocuments({ ns: { $not: /system\.profile$/ } }), top }));
 '@
     Set-Content -Path (Join-Path $resultsDir "$Label-slow-queries.json") -Value $slow -Encoding utf8
+    # Bytes on the API-MongoDB wire over the whole run (logical vs physical
+    # shows what wire compression saved; since task 8).
+    $network = Invoke-Mongo 'const n = db.serverStatus().network; print(JSON.stringify({ bytesIn: n.bytesIn, bytesOut: n.bytesOut, physicalBytesIn: n.physicalBytesIn, physicalBytesOut: n.physicalBytesOut, compression: n.compression }))'
+    Set-Content -Path (Join-Path $resultsDir "$Label-mongo-network.json") -Value $network -Encoding utf8
     # The API's own view: per-command MongoDB latency (since task 3).
     try {
         (Invoke-WebRequest -UseBasicParsing -Uri 'http://localhost:18090/metrics').Content |

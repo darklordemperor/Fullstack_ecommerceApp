@@ -1339,7 +1339,7 @@ func newIntegrationServerWithConfig(
 
 	gin.SetMode(gin.TestMode)
 	databaseName := fmt.Sprintf("ecommerce_it_%d", time.Now().UnixNano())
-	mongoDB, err := db.Connect(uri, databaseName, 20, 1)
+	mongoDB, err := db.Connect(uri, databaseName, 20, 1, integrationClientTuning)
 	if err != nil {
 		t.Fatalf("connect to integration MongoDB: %v", err)
 	}
@@ -1416,7 +1416,7 @@ func restartApplication(t *testing.T, server *integrationServer, configure func(
 	t.Helper()
 	uri := strings.TrimSpace(os.Getenv("MONGO_TEST_URI"))
 	databaseName := server.database.Name()
-	mongoDB, err := db.Connect(uri, databaseName, 20, 1)
+	mongoDB, err := db.Connect(uri, databaseName, 20, 1, integrationClientTuning)
 	if err != nil {
 		t.Fatalf("reconnect to integration MongoDB: %v", err)
 	}
@@ -2407,3 +2407,11 @@ func TestCustomerCancelsAndPaysAgainForUnpaidOrders(t *testing.T) {
 		t.Fatalf("a paid order keeps its units, stock=%d", stock)
 	}
 }
+
+// integrationClientTuning runs the suite with the production client options
+// (compression, idle and connecting limits, client-wide operation timeout), so
+// transactions and cursors are exercised under them.
+var integrationClientTuning = db.WithClientTuning(db.ClientTuning{
+	Compressors: []string{"snappy"}, MaxConnIdle: 5 * time.Minute,
+	MaxConnecting: 4, OperationTimeout: 30 * time.Second,
+})

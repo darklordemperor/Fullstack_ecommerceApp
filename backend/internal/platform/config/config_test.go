@@ -252,3 +252,23 @@ func TestPushConfigValidation(t *testing.T) {
 		t.Fatalf("expected prod to reject log push provider, got %v", prodLog.productionProblems())
 	}
 }
+
+func TestLoadMongoClientTuningAndReportBudget(t *testing.T) {
+	t.Setenv("APP_ENV", "dev")
+	cfg := Load()
+	if len(cfg.MongoCompressors) != 1 || cfg.MongoCompressors[0] != "snappy" {
+		t.Fatalf("compressors default: %v", cfg.MongoCompressors)
+	}
+	if cfg.MongoMaxConnIdle != 5*time.Minute || cfg.MongoMaxConnecting != 4 || cfg.MongoOperationTimeout != 30*time.Second {
+		t.Fatalf("client defaults: idle %s connecting %d timeout %s",
+			cfg.MongoMaxConnIdle, cfg.MongoMaxConnecting, cfg.MongoOperationTimeout)
+	}
+	if cfg.ReportRequestTimeout != 30*time.Second || cfg.HTTPWriteTimeout != 40*time.Second {
+		t.Fatalf("report %s write %s: the write timeout must outlast the report budget",
+			cfg.ReportRequestTimeout, cfg.HTTPWriteTimeout)
+	}
+	t.Setenv("MONGO_COMPRESSORS", "none")
+	if compressors := Load().MongoCompressors; len(compressors) != 0 {
+		t.Fatalf("none must turn compression off: %v", compressors)
+	}
+}

@@ -21,7 +21,19 @@ type Config struct {
 	MongoMinPool uint64
 	// MongoDB commands at least this slow are logged (0 turns it off).
 	MongoSlowCommand time.Duration
-	RequestTimeout   time.Duration
+	// MongoDB client tuning: wire compressors (snappy, zstd, zlib; empty sends
+	// uncompressed), how long a pooled connection may sit idle, how many
+	// connections may be opened at once, and the client-wide operation
+	// timeout. With a timeout set the driver sends each command's remaining
+	// time as maxTimeMS, so the server stops work a request gave up on.
+	MongoCompressors      []string
+	MongoMaxConnIdle      time.Duration
+	MongoMaxConnecting    uint64
+	MongoOperationTimeout time.Duration
+	// ReportRequestTimeout replaces RequestTimeout for the admin reports
+	// (sales), which aggregate a whole date range.
+	ReportRequestTimeout time.Duration
+	RequestTimeout       time.Duration
 	// HTTP server limits. ReadTimeout covers reading a whole request (image
 	// uploads on slow networks included); WriteTimeout bounds writing the
 	// response (the chat event stream lifts it for itself); IdleTimeout
@@ -151,6 +163,11 @@ func Load() Config {
 		MongoMaxPool:           getEnvUint("MONGO_MAX_POOL_SIZE", 100),
 		MongoMinPool:           getEnvUint("MONGO_MIN_POOL_SIZE", 5),
 		MongoSlowCommand:       time.Duration(getEnvInt("MONGO_SLOW_COMMAND_MS", 100)) * time.Millisecond,
+		MongoCompressors:       mongoCompressors(getEnvList("MONGO_COMPRESSORS", []string{"snappy"})),
+		MongoMaxConnIdle:       time.Duration(getEnvInt("MONGO_MAX_CONN_IDLE_SECONDS", 300)) * time.Second,
+		MongoMaxConnecting:     getEnvUint("MONGO_MAX_CONNECTING", 4),
+		MongoOperationTimeout:  time.Duration(getEnvInt("MONGO_OPERATION_TIMEOUT_SECONDS", 30)) * time.Second,
+		ReportRequestTimeout:   time.Duration(getEnvInt("REPORT_REQUEST_TIMEOUT_SECONDS", 30)) * time.Second,
 		RequestTimeout:         time.Duration(getEnvInt("REQUEST_TIMEOUT_SECONDS", 15)) * time.Second,
 		HTTPReadTimeout:        time.Duration(getEnvInt("HTTP_READ_TIMEOUT_SECONDS", 60)) * time.Second,
 		HTTPIdleTimeout:        time.Duration(getEnvInt("HTTP_IDLE_TIMEOUT_SECONDS", 120)) * time.Second,
@@ -230,7 +247,7 @@ func Load() Config {
 		MediaBackfill:         getEnvBool("MEDIA_BACKFILL", true),
 	}
 	cfg.HTTPWriteTimeout = time.Duration(
-		getEnvInt("HTTP_WRITE_TIMEOUT_SECONDS", int(cfg.RequestTimeout/time.Second)+10),
+		getEnvInt("HTTP_WRITE_TIMEOUT_SECONDS", int(max(cfg.RequestTimeout, cfg.ReportRequestTimeout)/time.Second)+10),
 	) * time.Second
 	cfg.validate()
 	return cfg
@@ -479,4 +496,15 @@ func (c Config) pushProblems() []string {
 	default:
 		return []string{"PUSH_PROVIDER must be none, log or fcm"}
 	}
+}
+
+// mongoCompressors drops "none", which turns wire compression off.
+func mongoCompressors(names []string) []string {
+	kept := []string{}
+	for _, name := range names {
+		if !strings.EqualFold(name, "none") {
+			kept = append(kept, strings.ToLower(name))
+		}
+	}
+	return kept
 }
