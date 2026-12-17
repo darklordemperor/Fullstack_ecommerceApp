@@ -1,0 +1,14 @@
+# Local debug override layered on top of docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.debug-mock.yml up -d --build --wait
+# Guarantees mock payment, log email/push, and demo user + catalog seeding
+# without modifying backend/.env.
+services:
+  backend:
+    environment:
+      APP_ENV: dev
+      MONGO_URI: mongodb://mongo:27017/?replicaSet=rs0&directConnection=true
+      PAYMENT_PROVIDER: mock
+      EMAIL_PROVIDER: log
+      PUSH_PROVIDER: log
+      SEED_DEMO_DATA: "true"
+      SEED_DEMO_CATALOG: "true"

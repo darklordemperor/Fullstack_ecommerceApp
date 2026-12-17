@@ -778,3 +778,17 @@ out).
   `flutter test --exclude-tags integration` (537 passed; the three
   tab-bar goldens skip on Windows) pass on the working tree. The
   integration journey and native Android were not rerun.
+
+### 4. One-click debugging in VS Code
+
+- **Change:** `.vscode/launch.json` and `tasks.json` start the Flutter app
+  after `scripts/vscode-debug-prepare.mjs` prepares the stack: it creates
+  `backend/.env` from the example only when absent, creates the
+  `.git/java-sockets` folder the Windows Gradle workaround needs, starts
+  `docker-compose.yml` with `docker-compose.debug-mock.yml` (mock payments,
+  `log` email and push, demo users and catalog) and can reset the database
+  or cold-boot the emulator. Workspace Dart settings and the DevTools options
+  file are included; the README describes it.
+- **Verified:** the script parses (`node --check`) and the layered Compose
+  file validates (`docker compose config`). The launch configurations were
+  not run from VS Code here.

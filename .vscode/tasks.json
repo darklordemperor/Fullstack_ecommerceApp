@@ -1,0 +1,71 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Prepare Backend Docker (Mock Seed) + Cold Boot Device",
+      "type": "shell",
+      "command": "node",
+      "args": ["scripts/vscode-debug-prepare.mjs", "--cold-boot"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Reset & Seed Backend Docker (Fresh Mock DB) + Cold Boot",
+      "type": "shell",
+      "command": "node",
+      "args": ["scripts/vscode-debug-prepare.mjs", "--reset-db", "--cold-boot"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Prepare Backend Docker (Mock Seed, Current Device)",
+      "type": "shell",
+      "command": "node",
+      "args": ["scripts/vscode-debug-prepare.mjs"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Stop Backend Docker",
+      "type": "shell",
+      "command": "docker",
+      "args": [
+        "compose",
+        "-f",
+        "docker-compose.yml",
+        "-f",
+        "docker-compose.debug-mock.yml",
+        "down"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

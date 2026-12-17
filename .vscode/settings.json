@@ -1,3 +1,33 @@
 {
-    "cmake.sourceDirectory": "C:/projects/Fullstack_ecommerceApp/frontend/windows"
+  "cmake.sourceDirectory": "C:/projects/Fullstack_ecommerceApp/frontend/windows",
+  "dart.projectSearchDepth": 3,
+  "dart.enableSnippets": true,
+  "dart.enableCompletionCommitCharacters": false,
+  "dart.maxCompletionItems": 150,
+  "dart.showTodos": true,
+  "dart.analysisExcludedFolders": [
+    "backend",
+    "web_dashboard",
+    "ecommerce",
+    "monitoring",
+    "testdata",
+    "ui-screenshots",
+    "frontend/build",
+    "frontend/.dart_tool"
+  ],
+  "files.watcherExclude": {
+    "**/.dart_tool/**": false
+  },
+  "[dart]": {
+    "editor.quickSuggestions": {
+      "other": "on",
+      "comments": "off",
+      "strings": "on"
+    },
+    "editor.quickSuggestionsDelay": 0,
+    "editor.suggest.snippetsPreventQuickSuggestions": false,
+    "editor.snippetSuggestions": "top",
+    "editor.tabCompletion": "on",
+    "editor.suggestSelection": "first"
+  }
 }

@@ -147,6 +147,23 @@ and a cart. It runs once: restarts skip it while the demo seller has products.
 Use a fresh `MONGO_DB` to try it on a machine that already has data; see
 `backend/internal/app/demo_catalog.go`.
 
+### One-click debugging in VS Code
+
+`docker-compose.debug-mock.yml` layers a seeded development setup over
+`docker-compose.yml` (mock payments, `log` email and push, demo users and
+catalog) without editing `backend/.env`:
+
+~~~powershell
+docker compose -f docker-compose.yml -f docker-compose.debug-mock.yml up -d --build --wait
+~~~
+
+The launch configurations in `.vscode/launch.json` run that through
+`scripts/vscode-debug-prepare.mjs` before starting the Flutter app: it creates
+`backend/.env` from the example only when absent, creates the `.git/java-sockets`
+directory the Windows Gradle workaround needs, starts the stack (`--reset-db`
+removes its volumes first) and, with `--cold-boot`, restarts the first Android
+emulator without its snapshot and waits for it to boot.
+
 ### UI screenshot catalogue
 
 One command rebuilds screenshots of every Flutter page (guest, customer,

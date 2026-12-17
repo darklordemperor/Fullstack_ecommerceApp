@@ -1,0 +1,44 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Frontend + Backend Docker (Mock Seed + Cold Boot)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/frontend",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "args": ["--dart-define-from-file=env/dev.json"],
+      "preLaunchTask": "Prepare Backend Docker (Mock Seed) + Cold Boot Device",
+      "env": {
+        "JAVA_TOOL_OPTIONS": "-Djdk.net.unixdomain.tmpdir=${workspaceFolder}/.git/java-sockets"
+      }
+    },
+    {
+      "name": "Run Frontend + Backend Docker (Fresh Reset + Cold Boot)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/frontend",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "args": ["--dart-define-from-file=env/dev.json"],
+      "preLaunchTask": "Reset & Seed Backend Docker (Fresh Mock DB) + Cold Boot",
+      "env": {
+        "JAVA_TOOL_OPTIONS": "-Djdk.net.unixdomain.tmpdir=${workspaceFolder}/.git/java-sockets"
+      }
+    },
+    {
+      "name": "Run Frontend + Backend Docker (Mock Seed, Current Device)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/frontend",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "args": ["--dart-define-from-file=env/dev.json"],
+      "preLaunchTask": "Prepare Backend Docker (Mock Seed, Current Device)",
+      "env": {
+        "JAVA_TOOL_OPTIONS": "-Djdk.net.unixdomain.tmpdir=${workspaceFolder}/.git/java-sockets"
+      }
+    }
+  ]
+}
