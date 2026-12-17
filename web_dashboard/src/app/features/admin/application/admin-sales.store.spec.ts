@@ -115,10 +115,12 @@ function salesReport(from: string, to: string): AdminSalesReportModel {
       refunds_satang: 0,
       refund_count: 0,
       cancelled_orders: 0,
+      units_returned: 0,
     },
     daily: [],
     top_sellers: [],
     top_products: [],
+    shop_returns: [],
     commission: { sales_satang: 0, reversals_satang: 0, net_satang: 0 },
   };
 }

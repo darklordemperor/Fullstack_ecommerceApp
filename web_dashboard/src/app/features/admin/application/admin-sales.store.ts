@@ -14,6 +14,7 @@ import {
   dailySalesCsv,
   presetRange,
   salesCsvFileName,
+  shopReturnsCsv,
   salesRangeError,
   topListsCsv,
 } from '../domain/sales-report';
@@ -84,6 +85,12 @@ export class AdminSalesStore {
   exportDaily(): void {
     const report = this.report();
     if (report) this.download(salesCsvFileName('daily', report), dailySalesCsv(report));
+  }
+
+  /** Downloads the most returned shops as CSV. */
+  exportShopReturns(): void {
+    const report = this.report();
+    if (report) this.download(salesCsvFileName('returns', report), shopReturnsCsv(report));
   }
 
   /** Downloads the top sellers and products as CSV. */

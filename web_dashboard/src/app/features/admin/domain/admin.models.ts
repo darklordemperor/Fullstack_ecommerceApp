@@ -391,6 +391,21 @@ export interface AdminSalesTotalsModel {
   readonly refunds_satang: number;
   readonly refund_count: number;
   readonly cancelled_orders: number;
+  /** Units of orders paid in the range that came back (every shop). */
+  readonly units_returned: number;
+}
+
+/**
+ * One shop's returns: of the units in its orders paid in the range (refunded
+ * ones included), how many came back in returns not declined or cancelled.
+ */
+export interface AdminSalesShopReturnsModel {
+  readonly seller_id: string;
+  readonly seller_name: string;
+  readonly units_sold: number;
+  readonly units_returned: number;
+  /** Returned units per 10,000 sold, rounded half up. */
+  readonly return_rate_bps: number;
 }
 
 export interface AdminSalesTopSellerModel {
@@ -421,6 +436,8 @@ export interface AdminSalesReportModel {
   readonly daily: readonly AdminSalesDayModel[];
   readonly top_sellers: readonly AdminSalesTopSellerModel[];
   readonly top_products: readonly AdminSalesTopProductModel[];
+  /** The most returned shops first, at most ten. */
+  readonly shop_returns: readonly AdminSalesShopReturnsModel[];
   readonly commission: {
     readonly sales_satang: number;
     /** Refund reversals; zero or negative. */

@@ -139,7 +139,27 @@ export function topListsCsv(report: AdminSalesReportModel): string {
   ]);
 }
 
+/** A rate in basis points as a percentage with one decimal ("7.5%"). */
+export function returnRatePercent(bps: number): string {
+  return `${(bps / 100).toFixed(1)}%`;
+}
+
+/** The most returned shops, with their units and rate (a decimal percent). */
+export function shopReturnsCsv(report: AdminSalesReportModel): string {
+  return toCsv([
+    ['rank', 'seller_id', 'seller', 'units_sold', 'units_returned', 'return_rate_percent'],
+    ...report.shop_returns.map((shop, index) => [
+      index + 1,
+      shop.seller_id,
+      shop.seller_name,
+      shop.units_sold,
+      shop.units_returned,
+      (shop.return_rate_bps / 100).toFixed(2),
+    ]),
+  ]);
+}
+
 /** File name for an export, e.g. `sales-daily-2026-11-10_2026-12-09.csv`. */
-export function salesCsvFileName(kind: 'daily' | 'top', report: SalesRange): string {
+export function salesCsvFileName(kind: 'daily' | 'top' | 'returns', report: SalesRange): string {
   return `sales-${kind}-${report.from}_${report.to}.csv`;
 }

@@ -3,7 +3,12 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { AdminSalesStore } from '../../application/admin-sales.store';
 import { formatBahtExact } from '../../domain/admin-display';
 import { type ChartPoint, barChart } from '../../domain/sales-chart';
-import { SALES_PRESETS, SALES_RANGE_MAX_DAYS, rangeDays } from '../../domain/sales-report';
+import {
+  SALES_PRESETS,
+  SALES_RANGE_MAX_DAYS,
+  rangeDays,
+  returnRatePercent,
+} from '../../domain/sales-report';
 import { formatDay, formatSatang } from '../admin-view';
 
 const compactNumber = new Intl.NumberFormat('en', {
@@ -53,6 +58,7 @@ export class AdminSalesTabComponent {
   readonly formatBaht = formatBahtExact;
   readonly formatDay = formatDay;
   readonly formatCompactBaht = formatCompactBaht;
+  readonly returnRate = returnRatePercent;
 
   private readonly gmvPoints = computed<ChartPoint[]>(
     () =>

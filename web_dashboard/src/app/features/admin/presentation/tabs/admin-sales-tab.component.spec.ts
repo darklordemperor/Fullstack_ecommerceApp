@@ -56,6 +56,13 @@ describe('AdminSalesTabComponent', () => {
     expect(text()).toContain('Chair Shop');
     expect(text()).toContain('Lamp');
     expect(text()).toContain('before order discounts');
+
+    const returns = root().querySelector('[aria-labelledby="sales-shop-returns"]');
+    const rows = returns?.querySelectorAll('tbody tr') ?? [];
+    expect(rows).toHaveLength(1);
+    expect(rows[0].textContent).toContain('Chair Shop');
+    expect(rows[0].textContent).toContain('7.5%');
+    expect(text()).toContain('3 returned');
   });
 
   it('switches presets and validates the custom range', () => {
@@ -88,17 +95,25 @@ describe('AdminSalesTabComponent', () => {
   it('exports CSV from the buttons', () => {
     const daily = vi.spyOn(fixture.componentInstance.store, 'exportDaily').mockReturnValue();
     const top = vi.spyOn(fixture.componentInstance.store, 'exportTopLists').mockReturnValue();
+    const returns = vi
+      .spyOn(fixture.componentInstance.store, 'exportShopReturns')
+      .mockReturnValue();
     button('Export daily CSV').click();
     button('Export top lists CSV').click();
+    button('Export returns CSV').click();
     expect(daily).toHaveBeenCalled();
     expect(top).toHaveBeenCalled();
+    expect(returns).toHaveBeenCalled();
   });
 
   it('shows empty lists and API errors in plain words', () => {
-    api.salesReport.mockReturnValue(of({ ...salesReport(), top_sellers: [], top_products: [] }));
+    api.salesReport.mockReturnValue(
+      of({ ...salesReport(), top_sellers: [], top_products: [], shop_returns: [] }),
+    );
     button('Reload').click();
     fixture.detectChanges();
     expect(text()).toContain('No paid orders in this range.');
+    expect(text()).toContain('No returns from orders paid in this range.');
 
     api.salesReport.mockReturnValue(
       throwError(() => new HttpErrorResponse({ status: 500, error: { error: 'boom' } })),
@@ -151,6 +166,7 @@ function salesReport(): AdminSalesReportModel {
       refunds_satang: 200_000,
       refund_count: 1,
       cancelled_orders: 2,
+      units_returned: 3,
     },
     daily: [
       day('2026-12-01', 100_000, 1),
@@ -168,6 +184,15 @@ function salesReport(): AdminSalesReportModel {
         sales_satang: 130_000,
         units: 5,
         orders: 2,
+      },
+    ],
+    shop_returns: [
+      {
+        seller_id: 'chair',
+        seller_name: 'Chair Shop',
+        units_sold: 40,
+        units_returned: 3,
+        return_rate_bps: 750,
       },
     ],
     commission: { sales_satang: 5_000, reversals_satang: 0, net_satang: 5_000 },

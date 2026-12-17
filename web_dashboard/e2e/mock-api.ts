@@ -121,6 +121,7 @@ export function salesReport(from: string, to: string) {
       refunds_satang: 0,
       refund_count: 0,
       cancelled_orders: 1,
+      units_returned: 1,
     },
     daily,
     top_sellers: [
@@ -140,6 +141,15 @@ export function salesReport(from: string, to: string) {
         sales_satang: 175_000,
         units: 4,
         orders: 3,
+      },
+    ],
+    shop_returns: [
+      {
+        seller_id: 'seller-1',
+        seller_name: 'ร้านโคมไฟ, Lamp Shop',
+        units_sold: 4,
+        units_returned: 1,
+        return_rate_bps: 2_500,
       },
     ],
     commission: { sales_satang: 2_500, reversals_satang: 0, net_satang: 2_500 },

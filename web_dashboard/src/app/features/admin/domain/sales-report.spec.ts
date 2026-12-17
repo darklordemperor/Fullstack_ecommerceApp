@@ -6,9 +6,11 @@ import {
   dailySalesCsv,
   presetRange,
   rangeDays,
+  returnRatePercent,
   salesCsvFileName,
   salesRangeError,
   satangToBahtDecimal,
+  shopReturnsCsv,
   topListsCsv,
 } from './sales-report';
 
@@ -60,6 +62,36 @@ describe('sales report domain', () => {
     expect(csvField('ร้านโคมไฟ')).toBe('ร้านโคมไฟ');
   });
 
+  it('exports the most returned shops with a guarded name and a decimal rate', () => {
+    const report = {
+      ...salesReportFixture(),
+      shop_returns: [
+        {
+          seller_id: 's1',
+          seller_name: '=HYPERLINK("x")',
+          units_sold: 40,
+          units_returned: 3,
+          return_rate_bps: 750,
+        },
+        {
+          seller_id: 's2',
+          seller_name: 'Lamp Co',
+          units_sold: 0,
+          units_returned: 1,
+          return_rate_bps: 0,
+        },
+      ],
+    };
+    expect(shopReturnsCsv(report)).toBe(
+      'rank,seller_id,seller,units_sold,units_returned,return_rate_percent\r\n' +
+        `1,s1,"'=HYPERLINK(""x"")",40,3,7.50\r\n` +
+        '2,s2,Lamp Co,0,1,0.00\r\n',
+    );
+    expect(returnRatePercent(750)).toBe('7.5%');
+    expect(returnRatePercent(10000)).toBe('100.0%');
+    expect(salesCsvFileName('returns', report)).toBe('sales-returns-2026-12-01_2026-12-02.csv');
+  });
+
   it('exports the daily rows and the top lists', () => {
     const report = salesReportFixture();
     expect(dailySalesCsv(report)).toBe(
@@ -90,6 +122,7 @@ function salesReportFixture(): AdminSalesReportModel {
       refunds_satang: 20_000,
       refund_count: 1,
       cancelled_orders: 1,
+      units_returned: 0,
     },
     daily: [
       {
@@ -126,6 +159,7 @@ function salesReportFixture(): AdminSalesReportModel {
         orders: 1,
       },
     ],
+    shop_returns: [],
     commission: { sales_satang: 5_000, reversals_satang: -5_000, net_satang: 0 },
   };
 }

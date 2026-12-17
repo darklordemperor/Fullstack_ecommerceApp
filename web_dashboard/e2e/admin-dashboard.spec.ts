@@ -116,6 +116,14 @@ test('admin reads sales for Bangkok days, switches range and exports CSV', async
   expect(csv).toContain('"ร้านโคมไฟ, Lamp Shop"');
   expect(csv).toContain("'=Desk Lamp");
 
+  // Returns by shop: the rate in the table and a CSV of the same list.
+  const returns = page.getByRole('table').filter({ hasText: 'Return rate' });
+  await expect(returns.getByRole('row').filter({ hasText: 'Lamp Shop' })).toContainText('25.0%');
+  const returnsDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export returns CSV' }).click();
+  const returnsFile = await returnsDownload;
+  expect(returnsFile.suggestedFilename()).toMatch(/^sales-returns-/);
+
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth,
   );

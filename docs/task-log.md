@@ -750,3 +750,12 @@ out).
 - **Verified:** `go build`, `go vet` and `go test ./...` pass; the disposable
   MongoDB integration suite (including the new returns case) passed on the
   working tree earlier the same day.
+
+### 2. Angular Sales tab: returns per shop
+
+- **Change:** the Sales tab shows the returned-units total and a table of the
+  shops with the most returned units (units sold, returned, rate), read from
+  the report's new `shop_returns`. Store, models, mock API and e2e updated.
+- **Verified:** `npm run check:architecture`, `check:types`,
+  `test:coverage` (146 tests), `build` and `e2e:ci` (10 passed, the
+  real-backend case skipped) pass.
