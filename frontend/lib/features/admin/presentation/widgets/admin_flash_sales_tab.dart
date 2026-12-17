@@ -51,7 +51,7 @@ class AdminFlashSalesTab extends ConsumerWidget {
     return sales.when(
       loading: () => const AppSkeletonList(),
       error: (error, _) => AppErrorState(
-        message: friendlyError(error),
+        message: friendlyError(error, l10n),
         onRetry: () => ref.invalidate(adminFlashSalesProvider),
       ),
       data: (page) => AdminModerationList(

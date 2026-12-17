@@ -137,9 +137,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     final l10n = context.l10n;
     setState(() => _busy = true);
     try {
-      await ref
-          .read(authProvider.notifier)
-          .deleteAccount(_password.text, message: l10n.accountDeleted);
+      await ref.read(authProvider.notifier).deleteAccount(_password.text);
       // The router leaves this screen once the session is gone.
     } on DioException catch (error) {
       if (!context.mounted) return;
@@ -156,11 +154,11 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
           case (403, _):
             _refusal = l10n.deleteAccountAdmin;
           default:
-            _refusal = friendlyError(error);
+            _refusal = friendlyError(error, l10n);
         }
       });
     } on Exception catch (error) {
-      if (context.mounted) setState(() => _refusal = friendlyError(error));
+      if (context.mounted) setState(() => _refusal = friendlyError(error, l10n));
     } finally {
       if (context.mounted) setState(() => _busy = false);
     }

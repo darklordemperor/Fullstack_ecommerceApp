@@ -24,8 +24,6 @@ const _pixel =
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
 void main() {
-  tearDown(() => AppLanguage.currentCode = 'en');
-
   test('reviews read their photos, and none when the field is missing', () {
     final review = ReviewModel.fromJson({
       'id': 'r1',
@@ -129,7 +127,6 @@ void main() {
 }
 
 Widget _app({required Widget home, required String language, required double textScale}) {
-  AppLanguage.currentCode = language;
   return MaterialApp(
     locale: Locale(language),
     localizationsDelegates: AppLocalizations.localizationsDelegates,

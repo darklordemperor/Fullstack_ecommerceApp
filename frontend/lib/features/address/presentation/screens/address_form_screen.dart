@@ -72,7 +72,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       body = book.isLoading
           ? const Center(child: CircularProgressIndicator())
           : AppErrorState(
-              message: book.hasError ? friendlyError(book.error!) : l10n.addressEmptyTitle,
+              message: book.hasError ? friendlyError(book.error!, l10n) : l10n.addressEmptyTitle,
               onRetry: () => ref.invalidate(addressBookProvider),
             );
     } else {
@@ -296,11 +296,14 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
             '${error.response?.data}'.contains('address book is full');
         ref
             .read(appMessengerProvider)
-            .show(context, full ? context.l10n.addressBookFull : friendlyError(error));
+            .show(
+              context,
+              full ? context.l10n.addressBookFull : friendlyError(error, context.l10n),
+            );
       }
     } on Exception catch (error) {
       if (context.mounted) {
-        ref.read(appMessengerProvider).show(context, friendlyError(error));
+        ref.read(appMessengerProvider).show(context, friendlyError(error, context.l10n));
       }
     } finally {
       if (context.mounted) setState(() => _saving = false);

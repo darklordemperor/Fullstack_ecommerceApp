@@ -47,7 +47,6 @@ Future<void> _pump(
   tester.view.physicalSize = const Size(360, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  AppLanguage.currentCode = language;
   await tester.pumpWidget(
     ProviderScope(
       overrides: [

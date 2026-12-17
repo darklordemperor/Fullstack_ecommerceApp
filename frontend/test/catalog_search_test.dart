@@ -6,6 +6,7 @@ import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_pro
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/home/presentation/screens/home_screen.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/catalog_sort.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
@@ -44,7 +45,7 @@ void main() {
 
   test('the catalog ranks by relevance unless the shopper picks another sort', () {
     final container = ProviderContainer.test();
-    expect(container.read(productSortProvider), 'relevance');
+    expect(container.read(productSortProvider), CatalogSort.relevance);
   });
 
   Future<void> pumpHome(

@@ -28,11 +28,14 @@ import 'helpers/responsive_fixtures.dart';
 import 'helpers/settle.dart';
 
 void main() {
-  Widget app(Widget home, {String language = 'en'}) => MaterialApp(
-    locale: Locale(language),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(body: home),
+  // Product images read the active API address from a provider.
+  Widget app(Widget home, {String language = 'en'}) => ProviderScope(
+    child: MaterialApp(
+      locale: Locale(language),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: home),
+    ),
   );
 
   test('counts use plural copy in both languages', () {

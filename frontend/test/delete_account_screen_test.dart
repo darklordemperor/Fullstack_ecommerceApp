@@ -5,6 +5,7 @@ import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/storage/session_token_datasource.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_visuals.dart';
+import 'package:ecommerce_frontend/features/auth/domain/entities/sign_out_reason.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/auth/domain/repositories/auth_repository.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
@@ -62,7 +63,7 @@ void main() {
     expect(repository.passwords, ['abc12345']);
     final state = container.read(authProvider);
     expect(state, isA<Unauthenticated>());
-    expect(state.message, 'Your account was deleted.');
+    expect(state.signOutReason, SignOutReason.accountDeleted);
     const storage = FlutterSecureStorage();
     expect(await storage.read(key: StorageKeys.token), isNull);
     expect(await storage.read(key: StorageKeys.refreshToken), isNull);

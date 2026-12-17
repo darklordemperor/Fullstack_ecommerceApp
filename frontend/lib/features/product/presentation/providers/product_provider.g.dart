@@ -56,10 +56,14 @@ final class ProductRepositoryProvider
 
 String _$productRepositoryHash() => r'dc5a488c02d7cff7e6b3e078ab873513cf7d25b9';
 
+/// The catalog category filter; null shows every category.
+
 @ProviderFor(Category)
 final categoryProvider = CategoryProvider._();
 
-final class CategoryProvider extends $NotifierProvider<Category, String> {
+/// The catalog category filter; null shows every category.
+final class CategoryProvider extends $NotifierProvider<Category, String?> {
+  /// The catalog category filter; null shows every category.
   CategoryProvider._()
     : super(
         from: null,
@@ -79,27 +83,29 @@ final class CategoryProvider extends $NotifierProvider<Category, String> {
   Category create() => Category();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(String value) {
+  Override overrideWithValue(String? value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<String>(value),
+      providerOverride: $SyncValueProvider<String?>(value),
     );
   }
 }
 
-String _$categoryHash() => r'00b717bb2bdd2699f47fc2f461191f8cfd86f36e';
+String _$categoryHash() => r'63e9d34bffa14c37d0faa3e8f569576ede352ca7';
 
-abstract class _$Category extends $Notifier<String> {
-  String build();
+/// The catalog category filter; null shows every category.
+
+abstract class _$Category extends $Notifier<String?> {
+  String? build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<String, String>;
+    final ref = this.ref as $Ref<String?, String?>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<String, String>,
-              String,
+              AnyNotifier<String?, String?>,
+              String?,
               Object?,
               Object?
             >;
@@ -158,17 +164,15 @@ abstract class _$Search extends $Notifier<String> {
   }
 }
 
-/// The catalog sort. "relevance" ranks a search by where its words appear;
-/// with no search the server lists the newest first.
+/// The catalog sort.
 
 @ProviderFor(ProductSort)
 final productSortProvider = ProductSortProvider._();
 
-/// The catalog sort. "relevance" ranks a search by where its words appear;
-/// with no search the server lists the newest first.
-final class ProductSortProvider extends $NotifierProvider<ProductSort, String> {
-  /// The catalog sort. "relevance" ranks a search by where its words appear;
-  /// with no search the server lists the newest first.
+/// The catalog sort.
+final class ProductSortProvider
+    extends $NotifierProvider<ProductSort, CatalogSort> {
+  /// The catalog sort.
   ProductSortProvider._()
     : super(
         from: null,
@@ -188,30 +192,29 @@ final class ProductSortProvider extends $NotifierProvider<ProductSort, String> {
   ProductSort create() => ProductSort();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(String value) {
+  Override overrideWithValue(CatalogSort value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<String>(value),
+      providerOverride: $SyncValueProvider<CatalogSort>(value),
     );
   }
 }
 
-String _$productSortHash() => r'4b071614fbf06c9f2a80cd459c641f545458f906';
+String _$productSortHash() => r'd89a9b2c310e060627d44f8a6f4f1d637d1e485e';
 
-/// The catalog sort. "relevance" ranks a search by where its words appear;
-/// with no search the server lists the newest first.
+/// The catalog sort.
 
-abstract class _$ProductSort extends $Notifier<String> {
-  String build();
+abstract class _$ProductSort extends $Notifier<CatalogSort> {
+  CatalogSort build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<String, String>;
+    final ref = this.ref as $Ref<CatalogSort, CatalogSort>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<String, String>,
-              String,
+              AnyNotifier<CatalogSort, CatalogSort>,
+              CatalogSort,
               Object?,
               Object?
             >;
@@ -411,7 +414,7 @@ final class ProductsProvider
   }
 }
 
-String _$productsHash() => r'279867a3715a5f0c25d11b84d70a05e18706ca5b';
+String _$productsHash() => r'8c9be32804409770d25de3c97e9e9381e494dbb6';
 
 @ProviderFor(productDetail)
 final productDetailProvider = ProductDetailFamily._();

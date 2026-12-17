@@ -67,13 +67,19 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
         ref
             .read(appMessengerProvider)
-            .show(context, friendlyError(next.error ?? StateError('Admin action failed')));
+            .show(
+              context,
+              friendlyError(next.error ?? StateError('Admin action failed'), context.l10n),
+            );
       }
     });
     ref.listen(adminModerationProvider, (previous, next) {
       final messenger = ref.read(appMessengerProvider);
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
-        messenger.show(context, friendlyError(next.error ?? StateError('Admin action failed')));
+        messenger.show(
+          context,
+          friendlyError(next.error ?? StateError('Admin action failed'), context.l10n),
+        );
       }
       if (next.successSerial != (previous?.successSerial ?? 0)) {
         final message = switch (next.lastAction) {
@@ -168,7 +174,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   stats.when(
                     loading: () => const LinearProgressIndicator(),
                     error: (error, _) => AppErrorState(
-                      message: friendlyError(error),
+                      message: friendlyError(error, context.l10n),
                       onRetry: () => ref.invalidate(adminStatsProvider),
                     ),
                     data: (value) => Padding(
@@ -224,7 +230,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               users.when(
                 loading: _loading,
                 error: (error, _) => AppErrorState(
-                  message: friendlyError(error),
+                  message: friendlyError(error, context.l10n),
                   onRetry: () => ref.invalidate(adminUsersProvider),
                 ),
                 data: (page) => _usersTab(
@@ -242,7 +248,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               products.when(
                 loading: _loading,
                 error: (error, _) => AppErrorState(
-                  message: friendlyError(error),
+                  message: friendlyError(error, context.l10n),
                   onRetry: () => ref.invalidate(adminProductsProvider),
                 ),
                 data: (page) => _productsTab(
@@ -260,7 +266,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               orders.when(
                 loading: _loading,
                 error: (error, _) => AppErrorState(
-                  message: friendlyError(error),
+                  message: friendlyError(error, context.l10n),
                   onRetry: () => ref.invalidate(adminOrdersProvider),
                 ),
                 data: (page) => _ordersTab(

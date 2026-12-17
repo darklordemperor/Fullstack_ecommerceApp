@@ -9,6 +9,7 @@ import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/flash_sale_widgets.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/catalog_sort.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,9 @@ import 'package:material_ui/material_ui.dart';
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
   static const categories = ['All', 'Electronics', 'Fashion', 'Food', 'Sports', 'Beauty'];
+
+  /// The filter a category chip selects: the first chip, All, clears it.
+  static String? filterFor(int index) => index == 0 ? null : categories[index];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -104,13 +108,13 @@ class HomeScreen extends ConsumerWidget {
                           softWrap: false,
                           overflow: .visible,
                         ),
-                        selected: selected == categories[i],
+                        selected: selected == filterFor(i),
                         showCheckmark: false,
-                        avatar: selected == categories[i]
+                        avatar: selected == filterFor(i)
                             ? const Icon(Icons.check_rounded, size: 16)
                             : null,
                         onSelected: (_) {
-                          ref.read(categoryProvider.notifier).set(categories[i]);
+                          ref.read(categoryProvider.notifier).set(filterFor(i));
                           ref.read(productPageProvider.notifier).set(1);
                         },
                       ),
@@ -188,7 +192,7 @@ class HomeScreen extends ConsumerWidget {
                   loading: () => const SliverFillRemaining(child: AppSkeletonProductGrid()),
                   error: (e, _) => SliverFillRemaining(
                     child: AppErrorState(
-                      message: friendlyError(e),
+                      message: friendlyError(e, context.l10n),
                       onRetry: () => ref.invalidate(productsProvider),
                     ),
                   ),
@@ -287,7 +291,7 @@ class CatalogToolbar extends ConsumerWidget {
       child: Row(
         children: [
           Expanded(
-            child: DropdownButtonFormField<String>(
+            child: DropdownButtonFormField<CatalogSort>(
               isExpanded: true,
               initialValue: sort,
               style: CatalogToolbar.valueStyle(context),
@@ -297,24 +301,24 @@ class CatalogToolbar extends ConsumerWidget {
               ),
               items: [
                 DropdownMenuItem(
-                  value: 'relevance',
+                  value: .relevance,
                   child: CatalogMenuLabel(context.l10n.sortMostRelevant),
                 ),
-                DropdownMenuItem(value: 'newest', child: CatalogMenuLabel(context.l10n.sortNewest)),
+                DropdownMenuItem(value: .newest, child: CatalogMenuLabel(context.l10n.sortNewest)),
                 DropdownMenuItem(
-                  value: 'price_asc',
+                  value: .priceAsc,
                   child: CatalogMenuLabel(context.l10n.sortPriceLowToHigh),
                 ),
                 DropdownMenuItem(
-                  value: 'price_desc',
+                  value: .priceDesc,
                   child: CatalogMenuLabel(context.l10n.sortPriceHighToLow),
                 ),
                 DropdownMenuItem(
-                  value: 'rating',
+                  value: .rating,
                   child: CatalogMenuLabel(context.l10n.sortTopRated),
                 ),
                 DropdownMenuItem(
-                  value: 'popular',
+                  value: .popular,
                   child: CatalogMenuLabel(context.l10n.sortMostPopular),
                 ),
               ],

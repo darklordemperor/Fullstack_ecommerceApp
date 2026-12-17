@@ -29,7 +29,6 @@ class AppSettings extends _$AppSettings {
       final restored = await ref.read(appSettingsRepositoryProvider).load();
       if (revision != _revision) return;
       state = restored;
-      AppLanguage.currentCode = restored.languageCode;
     } catch (_) {
       // Keep safe defaults when local preference storage is unavailable.
     }
@@ -44,7 +43,6 @@ class AppSettings extends _$AppSettings {
   Future<void> toggleLanguage() async {
     _revision++;
     state = state.copyWith(languageCode: state.languageCode == 'en' ? 'th' : 'en');
-    AppLanguage.currentCode = state.languageCode;
     await _persist();
   }
 
@@ -56,11 +54,6 @@ class AppSettings extends _$AppSettings {
       // on the next change if storage becomes available again.
     }
   }
-}
-
-abstract final class AppLanguage {
-  static String currentCode = 'en';
-  static bool get isThai => currentCode == 'th';
 }
 
 bool isThai(WidgetRef ref) => ref.watch(appSettingsProvider).languageCode == 'th';

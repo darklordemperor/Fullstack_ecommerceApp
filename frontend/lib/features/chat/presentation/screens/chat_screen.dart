@@ -102,7 +102,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     ref.listen(provider.select((value) => value.value?.sendErrorSerial ?? 0), (previous, next) {
       if (next <= (previous ?? 0)) return;
       final error = ref.read(provider).value?.sendError;
-      if (error != null) ref.read(appMessengerProvider).show(context, friendlyError(error));
+      if (error != null) ref.read(appMessengerProvider).show(context, friendlyError(error, l10n));
     });
     ref.listen(contentReportMutationProvider, (previous, next) {
       final messenger = ref.read(appMessengerProvider);
@@ -151,7 +151,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               child: thread.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (error, _) => AppErrorState(
-                  message: friendlyError(error),
+                  message: friendlyError(error, l10n),
                   onRetry: () => ref.invalidate(provider),
                 ),
                 data: (state) {

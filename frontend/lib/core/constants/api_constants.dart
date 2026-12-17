@@ -14,14 +14,6 @@ abstract final class ApiConstants {
     return candidateBaseUrls.first;
   }
 
-  static String? _activeBaseUrl;
-
-  /// The API base URL requests currently reach. Development builds fail over
-  /// between candidate hosts; media paths resolve against the one that worked.
-  static String get activeBaseUrl => _activeBaseUrl ?? baseUrl;
-
-  static set activeBaseUrl(String value) => _activeBaseUrl = value;
-
   static List<String> get candidateBaseUrls {
     if (EnvConfig.configuredBaseUrl.isNotEmpty) {
       final configured = _withoutTrailingSlash(EnvConfig.configuredBaseUrl);

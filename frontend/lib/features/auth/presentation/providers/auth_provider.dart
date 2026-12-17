@@ -9,6 +9,7 @@ import 'package:ecommerce_frontend/core/storage/session_token_datasource.dart';
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
 import 'package:ecommerce_frontend/core/utils/jwt.dart';
 import 'package:ecommerce_frontend/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:ecommerce_frontend/features/auth/domain/entities/sign_out_reason.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/auth/domain/repositories/auth_repository.dart';
 import 'package:ecommerce_frontend/features/auth/domain/usecases/auth_usecases.dart';
@@ -41,8 +42,8 @@ sealed class AuthState {
   /// Whether a login/register request is in flight.
   bool get loading => false;
 
-  /// One-shot message to surface on the login screen (e.g. session expired).
-  String? get message => null;
+  /// Why the user was signed out, for the login screen to explain.
+  SignOutReason? get signOutReason => null;
 }
 
 /// Startup: session restore from secure storage has not finished yet.
@@ -72,10 +73,11 @@ class Authenticated extends AuthState {
 /// No valid session; [message] optionally explains why (expired, restore
 /// failure, explicit logout).
 class Unauthenticated extends AuthState {
-  const Unauthenticated({this.message});
+  const Unauthenticated({this.signOutReason});
 
   @override
-  final String? message;
+  @override
+  final SignOutReason? signOutReason;
 }
 
 @Riverpod(keepAlive: true)
@@ -111,7 +113,11 @@ class Auth extends _$Auth {
     final storedMessage = await tokens.takeAuthMessage();
     if (!ref.mounted) return;
     if (token == null) {
-      _finishBootstrap(Unauthenticated(message: storedMessage));
+      // Older app versions stored the sign-out text itself; any left means
+      // the session expired. Reading it also clears it.
+      _finishBootstrap(
+        Unauthenticated(signOutReason: storedMessage == null ? null : .sessionExpired),
+      );
       return;
     }
     // A locally-expired access token is only fatal when there is no refresh
@@ -121,9 +127,7 @@ class Auth extends _$Auth {
     if (isJwtExpired(token) && !hasRefresh) {
       await tokens.clearTokens();
       if (!ref.mounted) return;
-      _finishBootstrap(
-        const Unauthenticated(message: 'Your session expired. Please sign in again.'),
-      );
+      _finishBootstrap(const Unauthenticated(signOutReason: .sessionExpired));
       return;
     }
     try {
@@ -135,9 +139,7 @@ class Auth extends _$Auth {
       log('Auth bootstrap failed', name: 'auth', error: error);
       await tokens.clearTokens();
       if (!ref.mounted) return;
-      _finishBootstrap(
-        const Unauthenticated(message: 'We could not restore your session. Please sign in again.'),
-      );
+      _finishBootstrap(const Unauthenticated(signOutReason: .sessionNotRestored));
     }
   }
 
@@ -242,16 +244,16 @@ class Auth extends _$Auth {
   /// Deletes the account, then drops the local session like a logout. The
   /// server already ended every session, so no logout call is made. Errors
   /// are rethrown with the session untouched.
-  Future<void> deleteAccount(String password, {String? message}) async {
+  Future<void> deleteAccount(String password) async {
     await _deleteAccount(password);
     await _clearTokens();
     if (!ref.mounted) return;
-    state = Unauthenticated(message: message);
+    state = const Unauthenticated(signOutReason: .accountDeleted);
     ref.read(sessionEpochProvider.notifier).advance();
     unawaited(AnalyticsLog.event('account_delete'));
   }
 
-  Future<void> logout({String? message}) async {
+  Future<void> logout({SignOutReason? reason}) async {
     await ref.read(pushLifecycleProvider.notifier).unregisterCurrentDevice();
     if (!ref.mounted) return;
     final refreshToken = await _tokens.readRefreshToken();
@@ -263,7 +265,7 @@ class Auth extends _$Auth {
       }
     }
     await _clearTokens();
-    state = Unauthenticated(message: message);
+    state = Unauthenticated(signOutReason: reason);
     ref.read(sessionEpochProvider.notifier).advance();
   }
 
@@ -281,7 +283,7 @@ class Auth extends _$Auth {
   void handleUnauthorized() {
     if (state is! Authenticated) return;
     unawaited(_clearTokensAfterUnauthorized());
-    state = const Unauthenticated(message: 'Your session expired. Please sign in again.');
+    state = const Unauthenticated(signOutReason: .sessionExpired);
     ref.read(sessionEpochProvider.notifier).advance();
   }
 }

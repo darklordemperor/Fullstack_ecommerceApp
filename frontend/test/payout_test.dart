@@ -19,8 +19,6 @@ import 'helpers/responsive_fixtures.dart';
 import 'helpers/settle.dart';
 
 void main() {
-  tearDown(() => AppLanguage.currentCode = 'en');
-
   group('PayoutRepositoryImpl', () {
     test('reads the summary, ledger and a missing account, and saves one', () async {
       final adapter = _Adapter((options) {
@@ -148,7 +146,6 @@ Future<void> _pump(
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  AppLanguage.currentCode = language;
   await tester.pumpWidget(
     ProviderScope(
       overrides: [

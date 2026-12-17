@@ -23,7 +23,7 @@ class SellerFlashSalesTab extends ConsumerWidget {
     ref.listen(flashSaleEditorProvider, (previous, next) {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
         final error = next.error ?? StateError('Flash sale failed');
-        ref.read(appMessengerProvider).show(context, friendlyError(error));
+        ref.read(appMessengerProvider).show(context, friendlyError(error, l10n));
       }
       if (next.cancelledSerial != (previous?.cancelledSerial ?? 0)) {
         ref.read(appMessengerProvider).show(context, l10n.flashSaleCancelledMessage);
@@ -40,7 +40,7 @@ class SellerFlashSalesTab extends ConsumerWidget {
     return sales.when(
       loading: () => const AppSkeletonList(),
       error: (error, _) => AppErrorState(
-        message: friendlyError(error),
+        message: friendlyError(error, l10n),
         onRetry: () => ref.invalidate(sellerFlashSalesProvider),
       ),
       data: (page) {

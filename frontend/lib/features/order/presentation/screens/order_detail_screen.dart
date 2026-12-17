@@ -42,7 +42,7 @@ class OrderDetailScreen extends ConsumerWidget {
       final error = ref.read(growthMutationProvider).errorFor(.refund);
       ref
           .read(appMessengerProvider)
-          .show(context, friendlyError(error ?? StateError('Request failed')));
+          .show(context, friendlyError(error ?? StateError('Request failed'), context.l10n));
     });
 
     return Scaffold(
@@ -54,7 +54,7 @@ class OrderDetailScreen extends ConsumerWidget {
         child: order.when(
           loading: () => const AppSkeletonDetail(),
           error: (error, _) => AppErrorState(
-            message: friendlyError(error),
+            message: friendlyError(error, context.l10n),
             onRetry: () => ref.invalidate(customerOrderProvider(id)),
           ),
           data: (value) => RefreshIndicator(
@@ -255,7 +255,7 @@ class OrderDetailScreen extends ConsumerWidget {
     if (!context.mounted) return;
     if (!sent) {
       final error = ref.read(returnActionsProvider).error;
-      ref.read(appMessengerProvider).show(context, friendlyError(error ?? ''));
+      ref.read(appMessengerProvider).show(context, friendlyError(error ?? '', context.l10n));
       return;
     }
     ref.read(appMessengerProvider).show(context, context.l10n.returnRequestedMessage);

@@ -23,7 +23,7 @@ class SupportScreen extends ConsumerWidget {
       final error = ref.read(growthMutationProvider).errorFor(.support);
       ref
           .read(appMessengerProvider)
-          .show(context, friendlyError(error ?? StateError('Action failed')));
+          .show(context, friendlyError(error ?? StateError('Action failed'), context.l10n));
     });
     return Scaffold(
       appBar: AppBar(leading: const AppBackButton(), title: Text(context.l10n.customerSupport)),
@@ -40,7 +40,7 @@ class SupportScreen extends ConsumerWidget {
           child: tickets.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, _) => AppErrorState(
-              message: friendlyError(error),
+              message: friendlyError(error, context.l10n),
               onRetry: () => ref.invalidate(supportTicketsProvider),
             ),
             data: (page) {

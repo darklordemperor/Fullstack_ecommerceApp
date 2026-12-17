@@ -26,20 +26,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _obscurePassword = true;
 
   @override
-  void initState() {
-    super.initState();
-    // Signing out (account deleted, session expired) sets the message before
-    // the router opens this screen, so the listener in build never sees it
-    // change. Show the message present on arrival once.
-    final message = ref.read(authProvider).message;
-    if (message == null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!context.mounted) return;
-      ref.read(appMessengerProvider).show(context, message);
-    });
-  }
-
-  @override
   void dispose() {
     email.dispose();
     password.dispose();
@@ -48,11 +34,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(authProvider.select((state) => state.message), (previous, next) {
-      if (next != null && next != previous) {
-        ref.read(appMessengerProvider).show(context, next);
-      }
-    });
+    // Why the user was signed out (account deleted, session expired). It is
+    // set before the router opens this screen, so it is part of the form
+    // rather than a message that would need a frame to show.
+    final signedOutMessage = switch (ref.watch(
+      authProvider.select((state) => state.signOutReason),
+    )) {
+      .sessionExpired => context.l10n.signOutSessionExpired,
+      .sessionNotRestored => context.l10n.signOutSessionNotRestored,
+      .accountDeleted => context.l10n.accountDeleted,
+      null => null,
+    };
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final loading = ref.watch(authProvider).loading;
@@ -87,6 +79,39 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             color: colors.onSurfaceVariant,
                           ),
                         ),
+                        if (signedOutMessage != null) ...[
+                          AppSpace.gapMd,
+                          Semantics(
+                            liveRegion: true,
+                            child: DecoratedBox(
+                              key: AppWidgetKeys.loginSignedOutMessage,
+                              decoration: BoxDecoration(
+                                color: colors.secondaryContainer,
+                                borderRadius: AppRadius.brMd,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(AppSpace.md),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.info_outline_rounded,
+                                      color: colors.onSecondaryContainer,
+                                    ),
+                                    AppSpace.gapSm,
+                                    Expanded(
+                                      child: Text(
+                                        signedOutMessage,
+                                        style: theme.textTheme.bodyMedium?.copyWith(
+                                          color: colors.onSecondaryContainer,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                         AppSpace.gapXl,
                         TextFormField(
                           key: AppWidgetKeys.loginEmailField,

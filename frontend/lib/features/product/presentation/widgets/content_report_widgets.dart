@@ -164,5 +164,5 @@ String contentReportError(AppLocalizations l10n, Object? error) {
         return l10n.reportInvalid;
     }
   }
-  return friendlyError(error ?? StateError('Report failed'));
+  return friendlyError(error ?? StateError('Report failed'), l10n);
 }

@@ -1,46 +1,53 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
-import 'package:ecommerce_frontend/core/constants/api_constants.dart';
 import 'package:ecommerce_frontend/core/media/image_upload.dart';
 import 'package:ecommerce_frontend/core/media/media_url.dart';
+import 'package:ecommerce_frontend/core/network/active_api_base_url.dart';
+import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
+const _api = 'http://10.0.2.2:18080/api/v1';
 const _stored = '/media/images/product/0123456789abcdef0123456789abcdef.jpg';
 
 void main() {
+  _mediaFollowsFailover();
   group('resolveMediaUrl', () {
-    setUp(() => ApiConstants.activeBaseUrl = 'http://10.0.2.2:18080/api/v1');
-
     test('API-relative media paths resolve against the active API origin', () {
-      expect(resolveMediaUrl(_stored), 'http://10.0.2.2:18080$_stored');
+      expect(resolveMediaUrl(_stored, apiBaseUrl: _api), 'http://10.0.2.2:18080$_stored');
     });
 
     test('small slots use the thumbnail of stored images only', () {
       expect(
-        resolveMediaUrl(_stored, thumbnail: true),
+        resolveMediaUrl(_stored, apiBaseUrl: _api, thumbnail: true),
         'http://10.0.2.2:18080/media/images/product/0123456789abcdef0123456789abcdef-thumb.jpg',
       );
       const cdn = 'https://cdn.example.test/images/profile/0123456789abcdef0123456789abcdef.jpg';
       expect(
-        resolveMediaUrl(cdn, thumbnail: true),
+        resolveMediaUrl(cdn, apiBaseUrl: _api, thumbnail: true),
         'https://cdn.example.test/images/profile/0123456789abcdef0123456789abcdef-thumb.jpg',
       );
       // Arbitrary external pictures have no thumbnail sibling.
       const external = 'https://example.test/images/product/photo.jpg';
-      expect(resolveMediaUrl(external, thumbnail: true), external);
+      expect(resolveMediaUrl(external, apiBaseUrl: _api, thumbnail: true), external);
       const review = '/media/images/review/0123456789abcdef0123456789abcdef.jpg';
       expect(
-        resolveMediaUrl(review, thumbnail: true),
+        resolveMediaUrl(review, apiBaseUrl: _api, thumbnail: true),
         endsWith('/review/0123456789abcdef0123456789abcdef-thumb.jpg'),
       );
     });
 
     test('other references pass through unchanged', () {
       const inline = 'data:image/jpeg;base64,AQID';
-      expect(resolveMediaUrl(inline), inline);
-      expect(resolveMediaUrl('https://example.test/a.png'), 'https://example.test/a.png');
+      expect(resolveMediaUrl(inline, apiBaseUrl: _api), inline);
+      expect(
+        resolveMediaUrl('https://example.test/a.png', apiBaseUrl: _api),
+        'https://example.test/a.png',
+      );
     });
   });
 
@@ -106,4 +113,23 @@ class _RecordingAdapter implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+void _mediaFollowsFailover() {
+  testWidgets('product images follow the API host a failover switched to', (tester) async {
+    final container = ProviderContainer.test();
+    container.read(activeApiBaseUrlProvider.notifier).set(_api);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: AppProductImage(image: _stored, width: 300, height: 300)),
+      ),
+    );
+    String shown() => tester.widget<CachedNetworkImage>(find.byType(CachedNetworkImage)).imageUrl;
+    expect(shown(), 'http://10.0.2.2:18080$_stored');
+
+    container.read(activeApiBaseUrlProvider.notifier).set('http://127.0.0.1:8080/api/v1');
+    await tester.pump();
+    expect(shown(), 'http://127.0.0.1:8080$_stored');
+  });
 }

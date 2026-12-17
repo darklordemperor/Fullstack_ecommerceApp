@@ -29,13 +29,13 @@ class SellerStorefrontScreen extends ConsumerWidget {
 
     ref.listen(marketplaceShareControllerProvider, (previous, next) {
       if (!next.hasError || previous?.error == next.error) return;
-      ref.read(appMessengerProvider).show(context, friendlyError(next.error!));
+      ref.read(appMessengerProvider).show(context, friendlyError(next.error!, context.l10n));
     });
     ref.listen(provider.select((value) => value.value?.actionErrorSerial ?? 0), (previous, next) {
       if (next <= (previous ?? 0)) return;
       final error = ref.read(provider).value?.actionError;
       if (error == null) return;
-      ref.read(appMessengerProvider).show(context, friendlyError(error));
+      ref.read(appMessengerProvider).show(context, friendlyError(error, context.l10n));
     });
 
     return Scaffold(
@@ -80,8 +80,10 @@ class SellerStorefrontScreen extends ConsumerWidget {
                   onSort: ref.read(provider.notifier).setSort,
                   onPage: ref.read(provider.notifier).setPage,
                 ),
-          error: (error, stackTrace) =>
-              AppErrorState(message: friendlyError(error), onRetry: () => ref.invalidate(provider)),
+          error: (error, stackTrace) => AppErrorState(
+            message: friendlyError(error, context.l10n),
+            onRetry: () => ref.invalidate(provider),
+          ),
           data: (value) => SellerStorefrontContent(
             sellerKey: sellerKey,
             productsLoading: value.productsLoading,

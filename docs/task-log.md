@@ -759,3 +759,22 @@ out).
 - **Verified:** `npm run check:architecture`, `check:types`,
   `test:coverage` (146 tests), `build` and `e2e:ci` (10 passed, the
   real-backend case skipped) pass.
+
+### 3. Flutter lint backlog: five more rules on
+
+- **Change:** `avoid_global_state`, `avoid_assigning_to_static_field`,
+  `riverpod_read_init_state`, `avoid_frame_deferral` and
+  `l10n_notifier_localized_copy` leave the disabled list in
+  `analysis_options.yaml`. The mutable statics went: the active API address
+  is the `ActiveApiBaseUrl` provider (`resolveMediaUrl` takes it), and the
+  global `AppLanguage` is gone, so `friendlyError` takes the screen's
+  localizations. Sign-out messages are a `SignOutReason` the login screen
+  localizes (new EN/TH strings), and catalog sorting is a `CatalogSort`
+  entity. The Notifications screen no longer reloads after its first
+  frame (the deferral the rule flags), so `notifications_screen_test.dart`
+  is removed: the tab shell already reloads the list when the tab opens,
+  covered by `main_navigation_shell_test.dart`.
+- **Verified:** `dart analyze` (no issues), the CI format check and
+  `flutter test --exclude-tags integration` (537 passed; the three
+  tab-bar goldens skip on Windows) pass on the working tree. The
+  integration journey and native Android were not rerun.

@@ -77,7 +77,7 @@ class _ProductReviewDialogState extends ConsumerState<ProductReviewDialog> {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
         ref
             .read(appMessengerProvider)
-            .show(context, friendlyError(next.error ?? StateError('Upload failed')));
+            .show(context, friendlyError(next.error ?? StateError('Upload failed'), l10n));
       }
     });
     final draft = ref.watch(draftProvider);

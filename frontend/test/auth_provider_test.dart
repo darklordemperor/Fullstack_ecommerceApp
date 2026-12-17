@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/media/image_upload.dart';
 import 'package:ecommerce_frontend/core/storage/session_token_datasource.dart';
+import 'package:ecommerce_frontend/features/auth/domain/entities/sign_out_reason.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/auth/domain/repositories/auth_repository.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
@@ -148,7 +149,7 @@ void main() {
       // A locally-known-expired token must not waste a doomed /me round trip.
       expect(repository.meCalled, isFalse);
       expect(state, isA<Unauthenticated>());
-      expect(state.message, contains('expired'));
+      expect(state.signOutReason, SignOutReason.sessionExpired);
       expect(await storage.read(key: StorageKeys.token), isNull);
     });
 
@@ -163,7 +164,7 @@ void main() {
 
       expect(repository.meCalled, isTrue);
       expect(state, isA<Unauthenticated>());
-      expect(state.message, contains('could not restore'));
+      expect(state.signOutReason, SignOutReason.sessionNotRestored);
       expect(await storage.read(key: StorageKeys.token), isNull);
     });
 
@@ -211,7 +212,7 @@ void main() {
 
       final state = container.read(authProvider);
       expect(state, isA<Unauthenticated>());
-      expect(state.message, contains('expired'));
+      expect(state.signOutReason, SignOutReason.sessionExpired);
       expect(await storage.read(key: StorageKeys.token), isNull);
     });
 
@@ -253,11 +254,11 @@ void main() {
       final notifier = container.read(authProvider.notifier);
       expect(await settle(container), isA<Authenticated>());
 
-      await notifier.logout(message: 'Signed out.');
+      await notifier.logout(reason: .sessionExpired);
 
       final state = container.read(authProvider);
       expect(state, isA<Unauthenticated>());
-      expect(state.message, 'Signed out.');
+      expect(state.signOutReason, SignOutReason.sessionExpired);
       expect(await storage.read(key: StorageKeys.token), isNull);
     });
   });

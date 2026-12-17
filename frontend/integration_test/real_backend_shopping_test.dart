@@ -319,7 +319,7 @@ void main() {
       return storedPhoto?.isNotEmpty ?? false;
     }, 'profile photo stored');
     final served = await api.get<List<int>>(
-      resolveMediaUrl(storedPhoto ?? ''),
+      resolveMediaUrl(storedPhoto ?? '', apiBaseUrl: api.options.baseUrl),
       options: Options(responseType: .bytes),
     );
     expect(served.statusCode, 200);

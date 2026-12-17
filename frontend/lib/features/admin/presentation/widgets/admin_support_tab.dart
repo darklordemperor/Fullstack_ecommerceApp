@@ -35,7 +35,7 @@ class AdminSupportTab extends ConsumerWidget {
     return tickets.when(
       loading: () => const AppSkeletonList(),
       error: (error, _) => AppErrorState(
-        message: friendlyError(error),
+        message: friendlyError(error, l10n),
         onRetry: () => ref.invalidate(adminSupportTicketsProvider),
       ),
       data: (page) => AdminModerationList(

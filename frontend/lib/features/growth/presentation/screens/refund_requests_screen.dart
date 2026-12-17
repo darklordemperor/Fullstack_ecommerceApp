@@ -22,7 +22,7 @@ class RefundRequestsScreen extends ConsumerWidget {
           child: requests.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, _) => AppErrorState(
-              message: friendlyError(error),
+              message: friendlyError(error, context.l10n),
               onRetry: () => ref.invalidate(refundRequestsProvider),
             ),
             data: (page) {

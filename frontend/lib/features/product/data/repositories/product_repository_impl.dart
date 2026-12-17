@@ -22,7 +22,7 @@ class ProductRepositoryImpl implements ProductRepository {
     final response = await _dio.get<Object?>(
       '/products',
       queryParameters: {
-        if (category != null && category != 'All') 'category': category,
+        'category': ?category,
         if (search != null && search.isNotEmpty) 'search': search,
         if (sort != null && sort.isNotEmpty) 'sort': sort,
         'min_price': ?minPrice,

@@ -23,7 +23,7 @@ class SellerPayoutsTab extends ConsumerWidget {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
         ref
             .read(appMessengerProvider)
-            .show(context, friendlyError(next.error ?? StateError('Save failed')));
+            .show(context, friendlyError(next.error ?? StateError('Save failed'), l10n));
       }
       if (next.savedSerial != (previous?.savedSerial ?? 0)) {
         ref.read(appMessengerProvider).show(context, l10n.payoutAccountSaved);
@@ -40,7 +40,7 @@ class SellerPayoutsTab extends ConsumerWidget {
     return summary.when(
       loading: () => const AppSkeletonList(),
       error: (error, _) => AppErrorState(
-        message: friendlyError(error),
+        message: friendlyError(error, l10n),
         onRetry: () => ref.invalidate(payoutSummaryProvider),
       ),
       data: (totals) => RefreshIndicator(
@@ -83,7 +83,7 @@ class SellerPayoutsTab extends ConsumerWidget {
               loading: () => const [Center(child: CircularProgressIndicator())],
               error: (error, _) => [
                 AppErrorState(
-                  message: friendlyError(error),
+                  message: friendlyError(error, l10n),
                   onRetry: () => ref.invalidate(sellerLedgerProvider),
                 ),
               ],

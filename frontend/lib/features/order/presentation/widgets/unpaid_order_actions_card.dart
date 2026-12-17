@@ -82,7 +82,7 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
       final result = await actions.payAgain();
       _show(messenger, result == .paid ? l10n.payAgainSucceeded : l10n.payAgainSheetClosed);
     } on Exception catch (error) {
-      _show(messenger, friendlyError(error));
+      _show(messenger, friendlyError(error, l10n));
     }
   }
 
@@ -121,7 +121,7 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
     try {
       _show(messenger, l10n.ordersCancelled(await actions.cancel()));
     } on Exception catch (error) {
-      _show(messenger, friendlyError(error));
+      _show(messenger, friendlyError(error, l10n));
     }
   }
 

@@ -1087,5 +1087,7 @@
   "@returnedUnits": {"placeholders":{"count":{"type":"int"}}},
   "returnReasonUnits": "{reason}: {units}",
   "@returnReasonUnits": {"placeholders":{"reason":{"type":"String"},"units":{"type":"int"}}},
-  "noReturnsInPeriod": "No returns from orders in this period."
+  "noReturnsInPeriod": "No returns from orders in this period.",
+  "signOutSessionExpired": "Your session expired. Please sign in again.",
+  "signOutSessionNotRestored": "We could not restore your session. Please sign in again."
 }

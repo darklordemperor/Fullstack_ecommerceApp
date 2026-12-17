@@ -29,8 +29,6 @@ import 'helpers/responsive_fixtures.dart';
 import 'helpers/settle.dart';
 
 void main() {
-  tearDown(() => AppLanguage.currentCode = 'en');
-
   group('AdminRepositoryImpl moderation', () {
     test('reads the nested support and refund pages with their filters', () async {
       final adapter = _Adapter((options) {
@@ -315,7 +313,6 @@ Future<void> _pump(
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  AppLanguage.currentCode = language;
   await tester.pumpWidget(
     ProviderScope(
       overrides: [

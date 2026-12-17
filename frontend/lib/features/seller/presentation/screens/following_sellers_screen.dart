@@ -34,7 +34,7 @@ class FollowingSellersList extends ConsumerWidget {
       child: followed.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => AppErrorState(
-          message: friendlyError(error),
+          message: friendlyError(error, l10n),
           onRetry: () => ref.invalidate(followingSellersProvider),
         ),
         data: (page) {

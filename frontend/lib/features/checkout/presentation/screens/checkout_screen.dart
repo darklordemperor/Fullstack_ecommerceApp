@@ -76,7 +76,7 @@ class CheckoutScreen extends ConsumerWidget {
             .show(
               context,
               next.orderIds.isEmpty
-                  ? friendlyError(next.error ?? StateError('Checkout failed'))
+                  ? friendlyError(next.error ?? StateError('Checkout failed'), context.l10n)
                   : context.l10n.paymentDidNotFinishButYour,
               action: next.orderIds.isEmpty
                   ? null
@@ -181,7 +181,7 @@ class CheckoutScreen extends ConsumerWidget {
                   child: Center(child: CircularProgressIndicator()),
                 ),
                 error: (error, _) => AppErrorState(
-                  message: friendlyError(error),
+                  message: friendlyError(error, context.l10n),
                   onRetry: () => ref.invalidate(productDetailProvider(productId!)),
                 ),
                 data: (product) {
@@ -213,7 +213,7 @@ class CheckoutScreen extends ConsumerWidget {
                   child: Center(child: CircularProgressIndicator()),
                 ),
                 error: (error, _) => AppErrorState(
-                  message: friendlyError(error),
+                  message: friendlyError(error, context.l10n),
                   onRetry: () => ref.invalidate(cartProvider),
                 ),
                 data: (_) => CheckoutProductSection(
@@ -485,7 +485,7 @@ class _CheckoutCouponSectionState extends ConsumerState<CheckoutCouponSection> {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  friendlyError(couponStack.error!),
+                  friendlyError(couponStack.error!, context.l10n),
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
+import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/push/domain/entities/push_target.dart';
 import 'package:ecommerce_frontend/features/push/presentation/providers/push_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,6 +44,7 @@ class _PushTargetListenerState extends ConsumerState<PushTargetListener> {
         unawaited(const OrdersRoute().push<void>(context));
       // A tab of this shell: switch to it rather than stacking a second shell.
       case NotificationsPushTarget():
+        ref.invalidate(notificationsProvider);
         const NotificationsRoute().go(context);
     }
   }

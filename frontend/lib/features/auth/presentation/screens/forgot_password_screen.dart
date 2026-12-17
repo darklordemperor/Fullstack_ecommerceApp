@@ -258,6 +258,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   }
 
   void _showError(Object error) {
-    ref.read(appMessengerProvider).show(context, friendlyError(error));
+    ref.read(appMessengerProvider).show(context, friendlyError(error, context.l10n));
   }
 }

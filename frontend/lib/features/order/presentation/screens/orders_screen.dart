@@ -22,7 +22,7 @@ class OrdersScreen extends ConsumerWidget {
       body: orders.when(
         loading: () => const AppSkeletonList(),
         error: (error, _) => AppErrorState(
-          message: friendlyError(error),
+          message: friendlyError(error, context.l10n),
           onRetry: () => ref.invalidate(customerOrdersProvider),
         ),
         data: (page) {

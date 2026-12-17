@@ -141,10 +141,10 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
         });
         _showMessage(context.l10n.codeRecentlySent);
       } else {
-        _showMessage(friendlyError(error));
+        _showMessage(friendlyError(error, context.l10n));
       }
     } on Exception catch (error) {
-      if (context.mounted) _showMessage(friendlyError(error));
+      if (context.mounted) _showMessage(friendlyError(error, context.l10n));
     } finally {
       if (context.mounted) setState(() => _busy = false);
     }
@@ -166,10 +166,10 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       if (error.response?.statusCode == 400) {
         setState(() => _codeError = context.l10n.codeIncorrect);
       } else {
-        _showMessage(friendlyError(error));
+        _showMessage(friendlyError(error, context.l10n));
       }
     } on Exception catch (error) {
-      if (context.mounted) _showMessage(friendlyError(error));
+      if (context.mounted) _showMessage(friendlyError(error, context.l10n));
     } finally {
       if (context.mounted) setState(() => _busy = false);
     }

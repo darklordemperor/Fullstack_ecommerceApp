@@ -21,7 +21,7 @@ class OrderReceiptButton extends ConsumerWidget {
     ref.listen(provider, (_, next) {
       final error = next.error;
       if (!next.isLoading && error != null) {
-        ref.read(appMessengerProvider).show(context, friendlyError(error));
+        ref.read(appMessengerProvider).show(context, friendlyError(error, context.l10n));
       }
     });
     final language = Localizations.localeOf(context).languageCode == 'th' ? 'th' : 'en';

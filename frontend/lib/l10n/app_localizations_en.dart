@@ -3006,4 +3006,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noReturnsInPeriod => 'No returns from orders in this period.';
+
+  @override
+  String get signOutSessionExpired => 'Your session expired. Please sign in again.';
+
+  @override
+  String get signOutSessionNotRestored =>
+      'We could not restore your session. Please sign in again.';
 }

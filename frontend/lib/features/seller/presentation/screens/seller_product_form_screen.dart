@@ -86,7 +86,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
           ? const Center(child: CircularProgressIndicator())
           : product?.hasError == true
           ? AppErrorState(
-              message: friendlyError(product!.error!),
+              message: friendlyError(product!.error!, context.l10n),
               onRetry: () => ref.invalidate(productDetailProvider(widget.productId!)),
             )
           : Form(
@@ -309,7 +309,8 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
     final bytes = await picked.readAsBytes();
     if (!context.mounted) return;
     final messenger = ref.read(appMessengerProvider).of(context);
-    final failed = context.l10n.imageUploadFailed;
+    final l10n = context.l10n;
+    final failed = l10n.imageUploadFailed;
     setState(() => uploadingImage = true);
     try {
       // Photos are uploaded as files right away; the product keeps only
@@ -319,7 +320,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
           .uploadProductImage(bytes, picked.name.isEmpty ? 'product.jpg' : picked.name);
       if (context.mounted) setState(() => images.add(uploaded.url));
     } on DioException catch (error) {
-      messenger.show(friendlyError(error));
+      messenger.show(friendlyError(error, l10n));
     } on Exception {
       messenger.show(failed);
     } finally {
@@ -382,7 +383,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
       }
     } catch (error) {
       if (context.mounted) {
-        ref.read(appMessengerProvider).show(context, friendlyError(error));
+        ref.read(appMessengerProvider).show(context, friendlyError(error, context.l10n));
       }
     }
   }

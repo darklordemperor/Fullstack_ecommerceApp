@@ -5234,6 +5234,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No returns from orders in this period.'**
   String get noReturnsInPeriod;
+
+  /// No description provided for @signOutSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session expired. Please sign in again.'**
+  String get signOutSessionExpired;
+
+  /// No description provided for @signOutSessionNotRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not restore your session. Please sign in again.'**
+  String get signOutSessionNotRestored;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

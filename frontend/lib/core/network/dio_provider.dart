@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/constants/api_constants.dart';
+import 'package:ecommerce_frontend/core/network/active_api_base_url.dart';
 import 'package:ecommerce_frontend/core/network/trace_context.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/storage/session_token_datasource.dart';
@@ -84,7 +85,12 @@ Dio dio(Ref ref) {
     ),
   );
   if (ApiConstants.candidateBaseUrls.length > 1) {
-    dio.interceptors.add(BaseUrlFailoverInterceptor(dio));
+    dio.interceptors.add(
+      BaseUrlFailoverInterceptor(
+        dio,
+        onBaseUrlChanged: (url) => ref.read(activeApiBaseUrlProvider.notifier).set(url),
+      ),
+    );
   }
   // Keep this last so auth refresh and development failover get a chance to
   // recover before telemetry records the final user-visible outcome.
@@ -284,7 +290,11 @@ class AuthTokenInterceptor extends Interceptor {
 /// local backend. Production builds configure a single URL, which disables
 /// this interceptor entirely.
 class BaseUrlFailoverInterceptor extends Interceptor {
-  BaseUrlFailoverInterceptor(this._dio) : _candidates = ApiConstants.candidateBaseUrls;
+  BaseUrlFailoverInterceptor(this._dio, {required this.onBaseUrlChanged})
+    : _candidates = ApiConstants.candidateBaseUrls;
+
+  /// Told the host that answered after a failover, so media paths follow it.
+  final ValueChanged<String> onBaseUrlChanged;
 
   static const _retriedFlag = 'baseUrlFailoverRetried';
 
@@ -312,7 +322,7 @@ class BaseUrlFailoverInterceptor extends Interceptor {
               extra: {...err.requestOptions.extra, _retriedFlag: true},
             ),
           );
-          ApiConstants.activeBaseUrl = nextBaseUrl;
+          onBaseUrlChanged(nextBaseUrl);
           handler.resolve(response);
           return;
         } on DioException catch (nextError) {

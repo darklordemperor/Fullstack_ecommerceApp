@@ -82,7 +82,7 @@ class ProductQuestionsSection extends ConsumerWidget {
               ],
             ),
             AsyncError(:final error) => AppErrorState(
-              message: friendlyError(error),
+              message: friendlyError(error, l10n),
               onRetry: () => ref.invalidate(productQuestionsProvider(productId)),
             ),
             _ => const Padding(

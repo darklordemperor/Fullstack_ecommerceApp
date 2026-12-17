@@ -173,7 +173,7 @@ class _PrivacySettingsScreenState extends ConsumerState<PrivacySettingsScreen> {
       await action();
       if (success != null && context.mounted) _showMessage(context, success);
     } on Exception catch (error) {
-      if (context.mounted) _showMessage(context, friendlyError(error));
+      if (context.mounted) _showMessage(context, friendlyError(error, context.l10n));
     } finally {
       if (context.mounted) setState(() => _saving = false);
     }

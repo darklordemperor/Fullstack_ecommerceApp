@@ -38,7 +38,7 @@ class PushPreferencesCard extends ConsumerWidget {
         final error = ref.read(pushPreferencesSaverProvider).lastError;
         ref
             .read(appMessengerProvider)
-            .show(context, friendlyError(error ?? StateError('Save failed')));
+            .show(context, friendlyError(error ?? StateError('Save failed'), l10n));
       });
 
     void toggle(PushCategory category, {required bool enabled}) {

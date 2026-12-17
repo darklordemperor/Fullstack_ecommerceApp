@@ -100,7 +100,7 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
       const HomeRoute().go(context);
     } on Exception catch (error) {
       if (context.mounted) {
-        ref.read(appMessengerProvider).show(context, friendlyError(error));
+        ref.read(appMessengerProvider).show(context, friendlyError(error, context.l10n));
       }
     } finally {
       if (context.mounted) setState(() => _submitting = false);

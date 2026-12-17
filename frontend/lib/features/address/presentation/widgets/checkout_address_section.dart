@@ -94,7 +94,9 @@ class CheckoutAddressSection extends ConsumerWidget {
                         Text(l10n.checkoutLegacyAddressHint, style: theme.textTheme.bodySmall),
                       ] else
                         Text(
-                          book.hasError ? friendlyError(book.error!) : l10n.checkoutAddressRequired,
+                          book.hasError
+                              ? friendlyError(book.error!, l10n)
+                              : l10n.checkoutAddressRequired,
                           style: TextStyle(color: theme.colorScheme.error),
                         ),
                     ],

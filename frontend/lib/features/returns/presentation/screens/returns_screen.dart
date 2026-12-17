@@ -152,7 +152,7 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
     ref.listen(returnActionsProvider, (previous, next) {
       final messenger = ref.read(appMessengerProvider);
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
-        messenger.show(context, friendlyError(next.error ?? l10n.returnUpdatedMessage));
+        messenger.show(context, friendlyError(next.error ?? l10n.returnUpdatedMessage, l10n));
       }
       if (next.doneSerial != (previous?.doneSerial ?? 0)) {
         messenger.show(context, l10n.returnUpdatedMessage);
@@ -188,7 +188,8 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
             Expanded(
               child: page.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, _) => AppErrorState(message: friendlyError(error), onRetry: reload),
+                error: (error, _) =>
+                    AppErrorState(message: friendlyError(error, l10n), onRetry: reload),
                 data: (list) {
                   if (list.items.isEmpty) {
                     return AppEmptyState(

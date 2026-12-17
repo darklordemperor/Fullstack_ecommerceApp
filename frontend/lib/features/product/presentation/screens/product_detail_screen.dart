@@ -86,14 +86,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           ref.invalidate(productDetailProvider(widget.id));
         }
         final error = mutation.errorFor(operation) ?? StateError('Action failed');
-        ref.read(appMessengerProvider).show(context, friendlyError(error));
+        ref.read(appMessengerProvider).show(context, friendlyError(error, context.l10n));
       },
     );
 
     ref.listen(productQuestionMutationProvider, (previous, next) {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
         final error = next.error ?? StateError('Question failed');
-        ref.read(appMessengerProvider).show(context, friendlyError(error));
+        ref.read(appMessengerProvider).show(context, friendlyError(error, context.l10n));
       }
       if (next.askedSerial != (previous?.askedSerial ?? 0)) {
         ref.read(appMessengerProvider).show(context, context.l10n.questionPosted);
@@ -186,7 +186,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         child: product.when(
           loading: () => const AppSkeletonDetail(),
           error: (error, _) => AppErrorState(
-            message: friendlyError(error),
+            message: friendlyError(error, context.l10n),
             onRetry: () => ref.invalidate(productDetailProvider(widget.id)),
           ),
           data: (_) => ProductDetailBody(
@@ -232,7 +232,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       messenger.show(context.l10n.addedToCart);
     } catch (error) {
       if (!context.mounted) return;
-      messenger.show(friendlyError(error));
+      messenger.show(friendlyError(error, context.l10n));
     }
   }
 
@@ -798,7 +798,7 @@ class ProductSellerCard extends ConsumerWidget {
       if (next <= (previous ?? 0)) return;
       final error = ref.read(provider).value?.actionError;
       if (error == null) return;
-      ref.read(appMessengerProvider).show(context, friendlyError(error));
+      ref.read(appMessengerProvider).show(context, friendlyError(error, context.l10n));
     });
 
     if (summary.hasError && data == null) {
@@ -1041,7 +1041,7 @@ class ProductReviewsSection extends ConsumerWidget {
           reviews.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, _) => AppErrorState(
-              message: friendlyError(error),
+              message: friendlyError(error, context.l10n),
               onRetry: () => ref.invalidate(reviewsProvider(productId)),
             ),
             data: (page) {
@@ -1359,7 +1359,7 @@ class _ProductChatButtonState extends ConsumerState<ProductChatButton> {
     if (!context.mounted) return;
     if (conversation == null) {
       final error = ref.read(chatStartProvider).error;
-      if (error != null) ref.read(appMessengerProvider).show(context, friendlyError(error));
+      if (error != null) ref.read(appMessengerProvider).show(context, friendlyError(error, l10n));
       return;
     }
     unawaited(ChatRoute(id: conversation.id, title: widget.shopName).push<void>(context));

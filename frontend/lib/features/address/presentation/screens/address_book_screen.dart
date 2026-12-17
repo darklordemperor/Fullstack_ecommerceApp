@@ -39,7 +39,7 @@ class AddressBookScreen extends ConsumerWidget {
         child: book.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, _) => AppErrorState(
-            message: friendlyError(error),
+            message: friendlyError(error, l10n),
             onRetry: () => ref.invalidate(addressBookProvider),
           ),
           data: (addresses) {
@@ -139,7 +139,7 @@ class _AddressCardState extends ConsumerState<AddressCard> {
           messenger.show(l10n.addressDeleted);
       }
     } on Exception catch (error) {
-      messenger.show(friendlyError(error));
+      messenger.show(friendlyError(error, l10n));
     }
   }
 

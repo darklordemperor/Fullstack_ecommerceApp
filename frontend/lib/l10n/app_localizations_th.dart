@@ -2897,4 +2897,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get noReturnsInPeriod => 'ไม่มีการคืนสินค้าจากคำสั่งซื้อในช่วงนี้';
+
+  @override
+  String get signOutSessionExpired => 'เซสชันหมดอายุแล้ว กรุณาเข้าสู่ระบบอีกครั้ง';
+
+  @override
+  String get signOutSessionNotRestored => 'กู้คืนเซสชันไม่ได้ กรุณาเข้าสู่ระบบอีกครั้ง';
 }

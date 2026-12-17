@@ -272,7 +272,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final bytes = await picked.readAsBytes();
     if (!context.mounted) return;
     final messenger = ref.read(appMessengerProvider).of(context);
-    final failed = context.l10n.imageUploadFailed;
+    final l10n = context.l10n;
+    final failed = l10n.imageUploadFailed;
     try {
       // The photo is uploaded and applied at once; the profile keeps only
       // its reference.
@@ -282,7 +283,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       await ref.read(authProvider.notifier).refreshMe();
       if (context.mounted) setState(() => profileImage = uploaded.url);
     } on DioException catch (error) {
-      messenger.show(friendlyError(error));
+      messenger.show(friendlyError(error, l10n));
     } on Exception {
       messenger.show(failed);
     }

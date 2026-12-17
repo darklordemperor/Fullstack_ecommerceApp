@@ -22,7 +22,7 @@ class CheckoutReservationStatusCard extends ConsumerWidget {
         child: status.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, _) => AppErrorState(
-            message: friendlyError(error),
+            message: friendlyError(error, l10n),
             onRetry: () => ref.invalidate(customerCheckoutStatusProvider(orderId)),
           ),
           data: (value) {

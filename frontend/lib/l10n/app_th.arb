@@ -857,5 +857,7 @@
   "returnedOfSold": "คืน {returned} จาก {sold} ชิ้น · {rate}",
   "returnedUnits": "คืน {count} ชิ้น",
   "returnReasonUnits": "{reason}: {units}",
-  "noReturnsInPeriod": "ไม่มีการคืนสินค้าจากคำสั่งซื้อในช่วงนี้"
+  "noReturnsInPeriod": "ไม่มีการคืนสินค้าจากคำสั่งซื้อในช่วงนี้",
+  "signOutSessionExpired": "เซสชันหมดอายุแล้ว กรุณาเข้าสู่ระบบอีกครั้ง",
+  "signOutSessionNotRestored": "กู้คืนเซสชันไม่ได้ กรุณาเข้าสู่ระบบอีกครั้ง"
 }

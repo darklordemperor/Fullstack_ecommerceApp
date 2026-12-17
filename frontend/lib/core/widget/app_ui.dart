@@ -6,13 +6,14 @@ import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/media/media_url.dart';
+import 'package:ecommerce_frontend/core/network/active_api_base_url.dart';
 import 'package:ecommerce_frontend/core/network/api_error_reference.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
-import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -467,74 +468,74 @@ class AppInfoPanel extends StatelessWidget {
   }
 }
 
-String friendlyError(Object error) => withApiErrorReference(_friendlyError(error), error);
+/// The message to show for [error], in [l10n]'s language, with the API's
+/// error reference when there is one.
+String friendlyError(Object error, AppLocalizations l10n) =>
+    withApiErrorReference(_friendlyError(error, l10n), error);
 
-String _friendlyError(Object error) {
+String _friendlyError(Object error, AppLocalizations l10n) {
   debugPrint('App error: $error');
   if (error case DioException(response: final response?)) {
     final data = response.data;
     if (response.statusCode == 400 &&
         data is Map &&
         data['error'] == 'quantity is greater than available stock') {
-      final l10n = lookupAppLocalizations(Locale(AppLanguage.currentCode));
       return l10n.insufficientStock;
     }
     if (data is Map && data['code'] == 'email_not_verified') {
-      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).sellerApplyNeedsVerifiedEmail;
+      return l10n.sellerApplyNeedsVerifiedEmail;
     }
     if (data is Map && data['code'] == 'delivery_address_required') {
-      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).checkoutAddressRequired;
+      return l10n.checkoutAddressRequired;
     }
     if (data is Map && data['code'] == 'image_too_large') {
-      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).imageTooLarge;
+      return l10n.imageTooLarge;
     }
     if (data is Map && data['code'] == 'order_not_pending') {
-      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).orderNotPending;
+      return l10n.orderNotPending;
     }
     if (data is Map && data['code'] == 'payment_in_progress') {
-      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).paymentInProgress;
+      return l10n.paymentInProgress;
     }
     if (data is Map && data['code'] == 'product_in_stock') {
-      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).restockAlertInStock;
+      return l10n.restockAlertInStock;
     }
     if (data is Map && data['code'] == 'invalid_question') {
-      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).questionInvalidLength;
+      return l10n.questionInvalidLength;
     }
     if (data is Map && data['code'] == 'own_product_question') {
-      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).ownProductQuestion;
+      return l10n.ownProductQuestion;
     }
     if (data is Map && data['code'] == 'too_many_open_questions') {
-      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).tooManyOpenQuestions;
+      return l10n.tooManyOpenQuestions;
     }
     if (data is Map && data['code'] == 'invalid_payout_account') {
-      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).invalidPayoutAccount;
+      return l10n.invalidPayoutAccount;
     }
     if (data is Map && data['code'] == 'invalid_review_photo') {
-      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).invalidReviewPhoto;
+      return l10n.invalidReviewPhoto;
     }
     if (data is Map && data['code'] == 'flash_sale_limit') {
-      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).flashSaleLimit;
+      return l10n.flashSaleLimit;
     }
     if (data is Map && data['code'] == 'flash_sale_overlap') {
-      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).flashSaleOverlap;
+      return l10n.flashSaleOverlap;
     }
     if (data is Map && data['code'] == 'invalid_flash_sale') {
-      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).invalidFlashSale;
+      return l10n.invalidFlashSale;
     }
     if (data is Map && data['code'] == 'flash_sale_closed') {
-      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).flashSaleClosed;
+      return l10n.flashSaleClosed;
     }
     if (data is Map && data['code'] == 'receipt_unavailable') {
-      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).receiptUnavailable;
+      return l10n.receiptUnavailable;
     }
     if (response.statusCode == 409 &&
         data is Map &&
         data['error'] == 'checkout inventory reservation has expired') {
-      return lookupAppLocalizations(Locale(AppLanguage.currentCode)).reservationExpiredCancelled;
+      return l10n.reservationExpiredCancelled;
     }
   }
-  // friendlyError has no BuildContext; it uses the app's selected language.
-  final l10n = lookupAppLocalizations(Locale(AppLanguage.currentCode));
   final text = error.toString().toLowerCase();
   if (text.contains('401') || text.contains('unauthorized')) {
     return l10n.errorSignInAgain;
@@ -545,7 +546,7 @@ String _friendlyError(Object error) {
   return l10n.errorGeneric;
 }
 
-class AppProductImage extends StatelessWidget {
+class AppProductImage extends ConsumerWidget {
   const AppProductImage({
     super.key,
     required this.image,
@@ -563,8 +564,8 @@ class AppProductImage extends StatelessWidget {
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) {
-    final resolvedImage = _resolveImage();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final resolvedImage = _resolveImage(ref.watch(activeApiBaseUrlProvider));
     final child = width == null && height == null
         ? resolvedImage
         : SizedBox(width: width, height: height, child: resolvedImage);
@@ -572,7 +573,7 @@ class AppProductImage extends StatelessWidget {
     return Semantics(label: semanticLabel, image: true, child: child);
   }
 
-  Widget _resolveImage() {
+  Widget _resolveImage(String apiBaseUrl) {
     if (image.startsWith('data:image')) {
       final commaIndex = image.indexOf(',');
       if (commaIndex != -1) {
@@ -598,7 +599,7 @@ class AppProductImage extends StatelessWidget {
     // Small slots (lists, cart lines, avatars) load the 400 px thumbnail of
     // uploaded images; API-relative /media/ paths resolve to the API origin.
     final small = (width != null && width! <= 200) || (height != null && height! <= 200);
-    final url = resolveMediaUrl(image, thumbnail: small);
+    final url = resolveMediaUrl(image, apiBaseUrl: apiBaseUrl, thumbnail: small);
     if (url.startsWith('http://') || url.startsWith('https://')) {
       return CachedNetworkImage(
         imageUrl: url,

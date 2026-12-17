@@ -66,7 +66,7 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
           ? state.when(
               data: (_) => const SizedBox.shrink(),
               error: (error, _) => AppErrorState(
-                message: friendlyError(error),
+                message: friendlyError(error, context.l10n),
                 onRetry: () => ref.invalidate(sellerProfileEditorProvider),
               ),
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -186,7 +186,7 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                   if (state.hasError) ...[
                     AppSpace.gapMd,
                     Text(
-                      friendlyError(state.error!),
+                      friendlyError(state.error!, context.l10n),
                       style: TextStyle(color: Theme.of(context).colorScheme.error),
                     ),
                   ],

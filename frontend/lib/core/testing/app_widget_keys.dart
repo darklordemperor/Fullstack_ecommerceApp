@@ -5,6 +5,7 @@ abstract final class AppWidgetKeys {
   static const loginEmailField = ValueKey<String>('login-email-field');
   static const loginPasswordField = ValueKey<String>('login-password-field');
   static const loginSubmitButton = ValueKey<String>('login-submit-button');
+  static const loginSignedOutMessage = ValueKey<String>('login-signed-out-message');
   static const homeScreen = ValueKey<String>('home-screen');
   static const searchCorrectionNote = ValueKey<String>('search-correction-note');
   static const loadMoreButton = ValueKey<String>('load-more-button');

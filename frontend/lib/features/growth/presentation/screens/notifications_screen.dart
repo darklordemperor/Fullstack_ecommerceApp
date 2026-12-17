@@ -31,16 +31,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   bool _showPushSettings = false;
 
   @override
-  void initState() {
-    super.initState();
-    // Providers cannot change while the tree builds; reload after the first
-    // frame. The cached items stay visible while it loads.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (context.mounted) ref.invalidate(notificationsProvider);
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final notifications = ref.watch(notificationsProvider);
@@ -77,7 +67,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 ),
                 const SizedBox(height: 16),
                 AppErrorState(
-                  message: friendlyError(error),
+                  message: friendlyError(error, l10n),
                   onRetry: () => ref.invalidate(notificationsProvider),
                 ),
               ],
@@ -278,6 +268,6 @@ void _listenForMutationErrors(BuildContext context, WidgetRef ref) {
     final error = ref.read(growthMutationProvider).errorFor(.notification);
     ref
         .read(appMessengerProvider)
-        .show(context, friendlyError(error ?? StateError('Action failed')));
+        .show(context, friendlyError(error ?? StateError('Action failed'), context.l10n));
   });
 }

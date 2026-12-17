@@ -33,7 +33,10 @@ class SellerDashboardScreen extends ConsumerWidget {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
         ref
             .read(appMessengerProvider)
-            .show(context, friendlyError(next.error ?? StateError('Order update failed')));
+            .show(
+              context,
+              friendlyError(next.error ?? StateError('Order update failed'), context.l10n),
+            );
       }
       if (next.successSerial != (previous?.successSerial ?? 0)) {
         ref.read(appMessengerProvider).show(context, context.l10n.orderUpdated);
@@ -43,7 +46,10 @@ class SellerDashboardScreen extends ConsumerWidget {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
         ref
             .read(appMessengerProvider)
-            .show(context, friendlyError(next.error ?? StateError('Coupon update failed')));
+            .show(
+              context,
+              friendlyError(next.error ?? StateError('Coupon update failed'), context.l10n),
+            );
       }
       if (next.successSerial != (previous?.successSerial ?? 0)) {
         ref.read(appMessengerProvider).show(context, context.l10n.couponUpdated);
@@ -131,7 +137,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                 error: (e, _) => Padding(
                   padding: const EdgeInsets.all(AppSpace.md),
                   child: AppErrorState(
-                    message: friendlyError(e),
+                    message: friendlyError(e, context.l10n),
                     onRetry: () => ref.invalidate(sellerStatsProvider),
                   ),
                 ),
@@ -163,7 +169,7 @@ class SellerDashboardScreen extends ConsumerWidget {
               products.when(
                 loading: () => const AppSkeletonList(),
                 error: (e, _) => AppErrorState(
-                  message: friendlyError(e),
+                  message: friendlyError(e, context.l10n),
                   onRetry: () => ref.invalidate(sellerProductsProvider),
                 ),
                 data: (page) {
@@ -245,7 +251,7 @@ class SellerDashboardScreen extends ConsumerWidget {
               orders.when(
                 loading: () => const AppSkeletonList(),
                 error: (e, _) => AppErrorState(
-                  message: friendlyError(e),
+                  message: friendlyError(e, context.l10n),
                   onRetry: () => ref.invalidate(sellerOrdersProvider),
                 ),
                 data: (page) {
@@ -355,7 +361,10 @@ class SellerDashboardScreen extends ConsumerWidget {
       final error = ref.read(sellerProductMutationProvider).error;
       ref
           .read(appMessengerProvider)
-          .show(context, friendlyError(error ?? StateError('Unable to delete product')));
+          .show(
+            context,
+            friendlyError(error ?? StateError('Unable to delete product'), context.l10n),
+          );
     }
   }
 }
@@ -372,7 +381,7 @@ class SellerCouponsTab extends ConsumerWidget {
     return coupons.when(
       loading: () => const AppSkeletonList(rows: 3),
       error: (error, _) => AppErrorState(
-        message: friendlyError(error),
+        message: friendlyError(error, context.l10n),
         onRetry: () => ref.invalidate(sellerCouponsProvider),
       ),
       data: (items) => RefreshIndicator(
@@ -656,7 +665,7 @@ class SellerAnalyticsTab extends ConsumerWidget {
     return analytics.when(
       loading: () => const AppSkeletonList(rows: 4),
       error: (error, _) => AppErrorState(
-        message: friendlyError(error),
+        message: friendlyError(error, l10n),
         onRetry: () => ref.invalidate(sellerAnalyticsProvider),
       ),
       data: (value) => RefreshIndicator(
@@ -1039,7 +1048,7 @@ class SellerQuestionsTab extends ConsumerWidget {
     ref.listen(productQuestionMutationProvider, (previous, next) {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
         final error = next.error ?? StateError('Answer failed');
-        ref.read(appMessengerProvider).show(context, friendlyError(error));
+        ref.read(appMessengerProvider).show(context, friendlyError(error, l10n));
       }
       if (next.answeredSerial != (previous?.answeredSerial ?? 0)) {
         ref.read(appMessengerProvider).show(context, l10n.answerSaved);
@@ -1050,7 +1059,7 @@ class SellerQuestionsTab extends ConsumerWidget {
     return questions.when(
       loading: () => const AppSkeletonList(),
       error: (error, _) => AppErrorState(
-        message: friendlyError(error),
+        message: friendlyError(error, l10n),
         onRetry: () => ref.invalidate(sellerQuestionsProvider),
       ),
       data: (page) {

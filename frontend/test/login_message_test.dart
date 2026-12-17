@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/login_screen.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
@@ -10,13 +11,22 @@ void main() {
   // the router then opens a new login screen. Only listening for changes
   // missed it, so the user never saw why they were signed out.
   testWidgets('a message set before the login screen opens is shown', (tester) async {
-    await _pumpLogin(tester, const Unauthenticated(message: 'Your account was deleted.'));
+    await _pumpLogin(tester, const Unauthenticated(signOutReason: .accountDeleted));
+    expect(
+      find.descendant(
+        of: find.byKey(AppWidgetKeys.loginSignedOutMessage),
+        matching: find.text('Your account was deleted.'),
+      ),
+      findsOneWidget,
+    );
+    // It stays on the form instead of timing out like a snackbar.
+    await tester.pump(const Duration(seconds: 10));
     expect(find.text('Your account was deleted.'), findsOneWidget);
   });
 
   testWidgets('no message is shown for a plain signed-out start', (tester) async {
     await _pumpLogin(tester, const Unauthenticated());
-    expect(find.byType(SnackBar), findsNothing);
+    expect(find.byKey(AppWidgetKeys.loginSignedOutMessage), findsNothing);
   });
 }
 

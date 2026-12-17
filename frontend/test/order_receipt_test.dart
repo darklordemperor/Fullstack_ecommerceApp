@@ -25,8 +25,6 @@ import 'helpers/scroll_helpers.dart';
 import 'helpers/settle.dart';
 
 void main() {
-  tearDown(() => AppLanguage.currentCode = 'en');
-
   test('only paid and refunded orders have a receipt', () {
     OrderModel order(String paymentStatus) =>
         .fromJson({'id': 'o', 'payment_status': paymentStatus});
@@ -95,7 +93,10 @@ void main() {
         fail('a 409 must throw');
       } on DioException catch (error) {
         expect(error.response?.data, containsPair('code', 'receipt_unavailable'));
-        expect(friendlyError(error), 'A receipt is available once the order is paid.');
+        expect(
+          friendlyError(error, lookupAppLocalizations(const Locale('en'))),
+          'A receipt is available once the order is paid.',
+        );
       }
     });
   });
@@ -107,7 +108,6 @@ Future<void> _pump(
   required _ShareFake share,
   String language = 'en',
 }) async {
-  AppLanguage.currentCode = language;
   await tester.pumpWidget(
     ProviderScope(
       overrides: [

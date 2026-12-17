@@ -1,14 +1,12 @@
 import 'package:dio/dio.dart';
-import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   for (final language in ['en', 'th']) {
     test('stock rejection gives actionable localized copy in $language', () {
-      final previousLanguage = AppLanguage.currentCode;
-      AppLanguage.currentCode = language;
-      addTearDown(() => AppLanguage.currentCode = previousLanguage);
       final options = RequestOptions(path: '/cart/checkout');
       final error = DioException.badResponse(
         statusCode: 400,
@@ -20,7 +18,7 @@ void main() {
         ),
       );
       expect(
-        friendlyError(error),
+        friendlyError(error, lookupAppLocalizations(Locale(language))),
         language == 'en'
             ? 'Not enough stock is available. Reduce the quantity and try again. Reference: stock-request'
             : 'สินค้าในสต็อกไม่เพียงพอ กรุณาลดจำนวนแล้วลองอีกครั้ง Reference: stock-request',

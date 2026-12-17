@@ -34,7 +34,7 @@ class AdminReportsTab extends ConsumerWidget {
     return reports.when(
       loading: () => const AppSkeletonList(),
       error: (error, _) => AppErrorState(
-        message: friendlyError(error),
+        message: friendlyError(error, l10n),
         onRetry: () => ref.invalidate(adminReportsProvider),
       ),
       data: (page) => AdminModerationList(

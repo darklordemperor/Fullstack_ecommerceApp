@@ -27,18 +27,13 @@ plugins:
       build_method_assigns_to_field: false # 2
       notifier_async_init_stale_state_write: false # 2
       riverpod_consumer_state_derived_cache: false # 2
-      riverpod_read_init_state: false # 2
       widget_calls_notifier_teardown_after_await: false # 2
-      avoid_frame_deferral: false # 3
       domain_custom_copy_with: false # 3
-      l10n_notifier_localized_copy: false # 3
       presentation_widget_controller_state: false # 3
       records_map_return: false # 3
       require_atomic_async_updates: false # 3
-      avoid_global_state: false # 2
       avoid_ref_watch_outside_build: false # 4
       network_http_call_in_widget_or_notifier: false # 4
-      avoid_assigning_to_static_field: false # 3
       avoid_incomplete_copy_with: false # 5
       prefer_single_setstate: false # 5
       use_freezed_instead_of_immutable: false # 5

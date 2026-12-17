@@ -16,7 +16,7 @@ class SellerInventoryLedgerTab extends ConsumerWidget {
     return movements.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => AppErrorState(
-        message: friendlyError(error),
+        message: friendlyError(error, l10n),
         onRetry: () => ref.invalidate(sellerInventoryMovementsProvider),
       ),
       data: (page) {

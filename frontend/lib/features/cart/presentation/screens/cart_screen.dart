@@ -61,8 +61,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       body: ResponsiveCenter(
         child: cart.when(
           loading: () => const AppSkeletonList(rows: 4),
-          error: (e, _) =>
-              AppErrorState(message: friendlyError(e), onRetry: () => ref.invalidate(cartProvider)),
+          error: (e, _) => AppErrorState(
+            message: friendlyError(e, context.l10n),
+            onRetry: () => ref.invalidate(cartProvider),
+          ),
           data: (value) {
             if (value.items.isEmpty) {
               return AppEmptyState(
@@ -158,7 +160,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
   void _showActionError(BuildContext context, Object error) {
     if (!context.mounted) return;
-    ref.read(appMessengerProvider).show(context, friendlyError(error));
+    ref.read(appMessengerProvider).show(context, friendlyError(error, context.l10n));
   }
 }
 
