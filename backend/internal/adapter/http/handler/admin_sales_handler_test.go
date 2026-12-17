@@ -38,6 +38,10 @@ func (emptySalesReport) CommissionByDay(context.Context, model.SalesWindow) ([]m
 	return nil, nil
 }
 
+func (emptySalesReport) ShopReturns(context.Context, model.SalesWindow) ([]model.SalesShopReturns, error) {
+	return nil, nil
+}
+
 func TestAdminSalesHandlerReport(t *testing.T) {
 	router := gin.New()
 	router.GET("/admin/sales", NewAdminSalesHandler(usecase.NewAdminSalesUsecase(emptySalesReport{})).Report)

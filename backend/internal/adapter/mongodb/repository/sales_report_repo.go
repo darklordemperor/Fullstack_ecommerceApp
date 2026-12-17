@@ -290,3 +290,45 @@ func (r *SalesReportRepository) CommissionByDay(
 	}
 	return days, nil
 }
+
+func (r *SalesReportRepository) ShopReturns(
+	ctx context.Context,
+	window model.SalesWindow,
+) ([]model.SalesShopReturns, error) {
+	rows, err := aggregateAll[struct {
+		SellerID   model.ID `bson:"_id"`
+		SellerName string   `bson:"seller_name"`
+		Units      int64    `bson:"units"`
+		Returned   int64    `bson:"returned"`
+	}](ctx, r.orders, mongo.Pipeline{
+		paidOrders(window),
+		// One return per order at most; declined and cancelled ones never
+		// came back.
+		bson.D{{Key: "$lookup", Value: bson.M{
+			"from": "return_requests", "localField": "_id", "foreignField": "order_id", "as": "returns",
+			"pipeline": bson.A{
+				bson.M{"$match": bson.M{"status": bson.M{"$nin": bson.A{model.ReturnStatusRejected, model.ReturnStatusCancelled}}}},
+				bson.M{"$project": bson.M{"items.quantity": 1}},
+			},
+		}}},
+		bson.D{{Key: "$group", Value: bson.M{
+			"_id":         "$seller_id",
+			"seller_name": bson.M{"$first": "$seller_name"},
+			"units":       bson.M{"$sum": bson.M{"$sum": "$items.quantity"}},
+			"returned": bson.M{"$sum": bson.M{"$sum": bson.M{"$map": bson.M{
+				"input": "$returns", "in": bson.M{"$sum": "$$this.items.quantity"},
+			}}}},
+		}}},
+		bson.D{{Key: "$match", Value: bson.M{"returned": bson.M{"$gt": 0}}}},
+	})
+	if err != nil {
+		return nil, err
+	}
+	shops := make([]model.SalesShopReturns, len(rows))
+	for i, row := range rows {
+		shops[i] = model.SalesShopReturns{
+			SellerID: row.SellerID, SellerName: row.SellerName, UnitsSold: row.Units, UnitsReturned: row.Returned,
+		}
+	}
+	return shops, nil
+}

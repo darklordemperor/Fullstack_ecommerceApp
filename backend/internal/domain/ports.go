@@ -552,6 +552,10 @@ type SalesReportRepository interface {
 	CompletedRefundsByDay(ctx context.Context, window model.SalesWindow) ([]model.SalesRefundDay, error)
 	// CommissionByDay sums payout ledger commission by the day it was booked.
 	CommissionByDay(ctx context.Context, window model.SalesWindow) ([]model.SalesCommissionDay, error)
+	// ShopReturns gives, per shop with any, the units of orders paid in the
+	// window and how many of them came back in returns not declined or
+	// cancelled. Rates and order are left to the caller.
+	ShopReturns(ctx context.Context, window model.SalesWindow) ([]model.SalesShopReturns, error)
 }
 
 // ContentReportRepository stores user reports of reviews and questions.

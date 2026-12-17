@@ -37,6 +37,9 @@ type AdminSalesReport struct {
 	TopSellers  []SalesTopSeller  `json:"top_sellers"`
 	TopProducts []SalesTopProduct `json:"top_products"`
 	Commission  SalesCommission   `json:"commission"`
+	// ShopReturns lists the shops whose orders paid in the range came back
+	// the most, most returned units first.
+	ShopReturns []SalesShopReturns `json:"shop_returns"`
 }
 
 // SalesTotals sums the report's days.
@@ -49,6 +52,9 @@ type SalesTotals struct {
 	RefundsSatang      int64 `json:"refunds_satang"`
 	RefundCount        int64 `json:"refund_count"`
 	CancelledOrders    int64 `json:"cancelled_orders"`
+	// UnitsReturned counts units of orders paid in the range that came back
+	// in returns not declined or cancelled (every shop, not only the list).
+	UnitsReturned int64 `json:"units_returned"`
 }
 
 // SalesDay is one Bangkok calendar day of the report. Days without activity
@@ -62,6 +68,18 @@ type SalesDay struct {
 	RefundsSatang    int64  `json:"refunds_satang"`
 	RefundCount      int64  `json:"refund_count"`
 	CancelledOrders  int64  `json:"cancelled_orders"`
+}
+
+// SalesShopReturns is one shop's returns for the range: of the units in its
+// orders paid in the range (refunded ones included), how many came back in
+// returns that were not declined or cancelled.
+type SalesShopReturns struct {
+	SellerID      ID     `json:"seller_id"`
+	SellerName    string `json:"seller_name"`
+	UnitsSold     int64  `json:"units_sold"`
+	UnitsReturned int64  `json:"units_returned"`
+	// ReturnRateBps is returned units per 10,000 sold, rounded half up.
+	ReturnRateBps int64 `json:"return_rate_bps"`
 }
 
 // SalesTopSeller ranks a shop by paid order value in the range.

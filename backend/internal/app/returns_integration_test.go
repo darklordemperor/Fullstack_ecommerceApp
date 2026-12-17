@@ -4,6 +4,7 @@ package app_test
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"ecommerce/backend/internal/domain/model"
@@ -240,5 +241,42 @@ func TestReturnsAndExchanges(t *testing.T) {
 	decodeJSON(t, exported.Data, &export)
 	if export.FormatVersion != 10 || len(export.ReturnRequests) != 2 {
 		t.Fatalf("export returns = %d (format %d)", len(export.ReturnRequests), export.FormatVersion)
+	}
+
+	// A declined return and one the customer cancelled were never sent back:
+	// analytics still count only the two returned units and leave both out.
+	declined := decode(request(deliveredOrder(t, server, seller, customer, "return-declined", 60),
+		map[string]any{"kind": "refund", "reason": "changed_mind"}))
+	requireSuccess(t, sellerAct(declined.ID, "reject", map[string]any{"note": "Opened and used, so it cannot come back"}),
+		http.StatusOK)
+	cancelled := decode(request(deliveredOrder(t, server, seller, customer, "return-cancelled", 70),
+		map[string]any{"kind": "refund", "reason": "not_as_described"}))
+	requireSuccess(t, customerAct(cancelled.ID, "cancel", nil), http.StatusOK)
+	stats = server.request(t, http.MethodGet, "/api/v1/seller/analytics", seller.Token, "", nil)
+	requireSuccess(t, stats, http.StatusOK)
+	analytics = model.SellerAnalytics{}
+	decodeJSON(t, stats.Data, &analytics)
+	if analytics.UnitsReturned != 2 || len(analytics.ReturnProducts) != 2 {
+		t.Fatalf("analytics after a declined and a cancelled return = %d units, %+v",
+			analytics.UnitsReturned, analytics.ReturnProducts)
+	}
+	for _, product := range analytics.ReturnProducts {
+		if strings.Contains(product.Name, "declined") || strings.Contains(product.Name, "cancelled") {
+			t.Fatalf("a return that never came back is counted: %+v", product)
+		}
+	}
+
+	// The admin sales report counts the same returns per shop: every order
+	// here was paid today, so the default range holds them.
+	sales := server.request(t, http.MethodGet, "/api/v1/admin/sales", admin.Token, "", nil)
+	requireSuccess(t, sales, http.StatusOK)
+	var report model.AdminSalesReport
+	decodeJSON(t, sales.Data, &report)
+	if report.Totals.UnitsReturned != 2 || len(report.ShopReturns) != 1 {
+		t.Fatalf("sales returns = %d units, %+v", report.Totals.UnitsReturned, report.ShopReturns)
+	}
+	shop := report.ShopReturns[0]
+	if shop.UnitsReturned != 2 || shop.UnitsSold != 4 || shop.ReturnRateBps != 5000 || shop.SellerName == "" {
+		t.Fatalf("shop returns = %+v, want 2 of the 4 units bought (50%%)", shop)
 	}
 }

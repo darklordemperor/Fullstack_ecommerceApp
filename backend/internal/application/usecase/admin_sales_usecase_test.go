@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -19,6 +20,7 @@ type fakeSalesReport struct {
 	commission  []model.SalesCommissionDay
 	topSellers  []model.SalesTopSeller
 	topProducts []model.SalesTopProduct
+	shopReturns []model.SalesShopReturns
 	err         error
 }
 
@@ -46,6 +48,10 @@ func (f *fakeSalesReport) CompletedRefundsByDay(context.Context, model.SalesWind
 
 func (f *fakeSalesReport) CommissionByDay(context.Context, model.SalesWindow) ([]model.SalesCommissionDay, error) {
 	return f.commission, nil
+}
+
+func (f *fakeSalesReport) ShopReturns(context.Context, model.SalesWindow) ([]model.SalesShopReturns, error) {
+	return append([]model.SalesShopReturns(nil), f.shopReturns...), nil
 }
 
 func TestParseSalesRangeDefaultsToThirtyBangkokDays(t *testing.T) {
@@ -180,5 +186,33 @@ func TestAdminSalesReportEmptyRangeAndErrors(t *testing.T) {
 	repo.err = errors.New("boom")
 	if _, err := usecase.Report(context.Background(), "", ""); err == nil || errors.Is(err, domain.ErrInvalidSalesRange) {
 		t.Fatalf("repository error: %v", err)
+	}
+}
+
+func TestAdminSalesReportRanksShopReturns(t *testing.T) {
+	shops := []model.SalesShopReturns{
+		{SellerName: "Mug Co", UnitsSold: 40, UnitsReturned: 3},
+		{SellerName: "Lamp Co", UnitsSold: 3, UnitsReturned: 3},
+		{SellerName: "Tiny Co", UnitsSold: 8, UnitsReturned: 1},
+	}
+	for i := range 10 {
+		shops = append(shops, model.SalesShopReturns{SellerName: fmt.Sprintf("Shop %02d", i), UnitsSold: 100, UnitsReturned: 1})
+	}
+	sales := NewAdminSalesUsecase(&fakeSalesReport{shopReturns: shops})
+	report, err := sales.Report(context.Background(), "2026-12-01", "2026-12-10")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := report.ShopReturns
+	if len(got) != model.SalesReportTopLimit {
+		t.Fatalf("listed %d shops, want the top %d", len(got), model.SalesReportTopLimit)
+	}
+	if got[0].SellerName != "Lamp Co" || got[0].ReturnRateBps != 10000 ||
+		got[1].SellerName != "Mug Co" || got[1].ReturnRateBps != 750 ||
+		got[2].SellerName != "Tiny Co" || got[2].ReturnRateBps != 1250 {
+		t.Fatalf("order = %+v, want most returned first, then the higher rate", got[:3])
+	}
+	if report.Totals.UnitsReturned != 17 {
+		t.Fatalf("units returned = %d, want 17 from every shop, listed or not", report.Totals.UnitsReturned)
 	}
 }

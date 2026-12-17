@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 	"fmt"
+	"sort"
 	"time"
 
 	"ecommerce/backend/internal/domain"
@@ -151,6 +152,9 @@ func (u *AdminSalesUsecase) Report(ctx context.Context, from, to string) (*model
 	if report.TopProducts, err = u.sales.TopProducts(ctx, window, model.SalesReportTopLimit); err != nil {
 		return nil, fmt.Errorf("top products: %w", err)
 	}
+	if report.ShopReturns, err = u.shopReturns(ctx, window, &report.Totals); err != nil {
+		return nil, err
+	}
 	if report.TopSellers == nil {
 		report.TopSellers = []model.SalesTopSeller{}
 	}
@@ -173,4 +177,38 @@ func (u *AdminSalesUsecase) Report(ctx context.Context, from, to string) (*model
 		totals.AverageOrderSatang = (totals.GMVSatang + totals.Orders/2) / totals.Orders
 	}
 	return report, nil
+}
+
+// shopReturns ranks shops by units returned (then rate, then name), keeps
+// the top list and adds every shop's returned units to the totals.
+func (u *AdminSalesUsecase) shopReturns(
+	ctx context.Context,
+	window model.SalesWindow,
+	totals *model.SalesTotals,
+) ([]model.SalesShopReturns, error) {
+	shops, err := u.sales.ShopReturns(ctx, window)
+	if err != nil {
+		return nil, fmt.Errorf("shop returns: %w", err)
+	}
+	for i := range shops {
+		shops[i].ReturnRateBps = returnRateBps(shops[i].UnitsReturned, shops[i].UnitsSold)
+		totals.UnitsReturned += shops[i].UnitsReturned
+	}
+	sort.SliceStable(shops, func(i, j int) bool {
+		a, b := shops[i], shops[j]
+		if a.UnitsReturned != b.UnitsReturned {
+			return a.UnitsReturned > b.UnitsReturned
+		}
+		if a.ReturnRateBps != b.ReturnRateBps {
+			return a.ReturnRateBps > b.ReturnRateBps
+		}
+		return a.SellerName < b.SellerName
+	})
+	if len(shops) > model.SalesReportTopLimit {
+		shops = shops[:model.SalesReportTopLimit]
+	}
+	if shops == nil {
+		shops = []model.SalesShopReturns{}
+	}
+	return shops, nil
 }

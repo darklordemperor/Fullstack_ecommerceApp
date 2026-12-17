@@ -732,3 +732,21 @@ are in [perf-log.md](perf-log.md).
   containers, and one from a clean `HEAD` export, produced byte-identical
   images. On Windows the three tests are skipped. CI itself was not run
   before committing.
+
+## 2026-12-17 — Local work committed per section
+
+Uncommitted work from the working tree, committed one section at a time
+(the UI screenshot dump, `.sonar-config.json` and the handoff notes stay
+out).
+
+### 1. Admin sales report: returns per shop
+
+- **Change:** `GET /admin/sales` adds `totals.units_returned` and
+  `shop_returns` (up to 10 shops, most returned units first): of the units in
+  a shop's orders paid in the range (refunded ones included), how many came
+  back in returns not declined or cancelled, with the rate in basis points
+  (half up). Returns count by their order's paid date, like seller analytics.
+  New `SalesReportRepository.ShopReturns`; OpenAPI updated.
+- **Verified:** `go build`, `go vet` and `go test ./...` pass; the disposable
+  MongoDB integration suite (including the new returns case) passed on the
+  working tree earlier the same day.
