@@ -36,6 +36,8 @@ type QueuedSender struct {
 	AttemptTimeout time.Duration
 	// DrainTimeout bounds delivering the queue at shutdown.
 	DrainTimeout time.Duration
+	// OnResult (may be nil) hears each message's end: delivered or failed.
+	OnResult func(result string)
 }
 
 type queuedEmail struct {
@@ -69,6 +71,15 @@ func (q *QueuedSender) Send(ctx context.Context, message model.EmailMessage) err
 	default:
 		slog.WarnContext(ctx, "email queue full: sending in the request")
 		return q.next.Send(ctx, message)
+	}
+}
+
+// Depth is how many messages wait in the queue.
+func (q *QueuedSender) Depth() int { return len(q.jobs) }
+
+func (q *QueuedSender) report(result string) {
+	if q.OnResult != nil {
+		q.OnResult(result)
 	}
 }
 
@@ -120,6 +131,7 @@ func (q *QueuedSender) deliver(stop context.Context, job queuedEmail) {
 		err = q.next.Send(ctx, job.message)
 		cancel()
 		if err == nil {
+			q.report("delivered")
 			return
 		}
 		if attempt >= len(q.Backoff) {
@@ -134,12 +146,15 @@ func (q *QueuedSender) deliver(stop context.Context, job queuedEmail) {
 			err = q.next.Send(ctx, job.message)
 			cancel()
 			if err == nil {
+				q.report("delivered")
 				return
 			}
+			q.report("failed")
 			slog.ErrorContext(job.ctx, "email not delivered", "subject", job.message.Subject, "error", err)
 			return
 		}
 	}
+	q.report("failed")
 	// The address is personal data and the body may hold a code: log neither.
 	slog.ErrorContext(job.ctx, "email not delivered", "subject", job.message.Subject, "error", err)
 }

@@ -23,6 +23,7 @@ type NotificationFanoutWorker struct {
 	sellers       SellerFinder
 	workerID      string
 	observer      func(string)
+	work          WorkObserver
 }
 
 // WishlisterLister pages the customers who wishlisted a product.
@@ -72,6 +73,7 @@ func NewNotificationFanoutWorker(
 		products:      products,
 		coupons:       coupons,
 		workerID:      workerID,
+		work:          unobserved{},
 	}
 }
 
@@ -79,6 +81,12 @@ func (w *NotificationFanoutWorker) WithObserver(
 	observer func(result string),
 ) *NotificationFanoutWorker {
 	w.observer = observer
+	return w
+}
+
+// WithWorkObserver reports each delivered event to metrics and traces.
+func (w *NotificationFanoutWorker) WithWorkObserver(observer WorkObserver) *NotificationFanoutWorker {
+	w.work = observer
 	return w
 }
 
@@ -104,26 +112,35 @@ func (w *NotificationFanoutWorker) Run(ctx context.Context) {
 			delay = 5 * time.Second
 		} else {
 			w.observe("poll")
+			w.work.Polled(WorkerNotificationFanout)
 		}
 		if err == nil && event != nil {
 			delay = 0
-			if err := w.deliver(ctx, event); err != nil {
-				w.recordFailure(ctx, event, err)
-			} else if err := w.outbox.Complete(
-				ctx, event.ID, w.workerID,
-			); err != nil {
-				slog.ErrorContext(ctx, "notification fanout completion failed",
-					"event_key", event.EventKey, "error", err)
-			} else {
-				w.observe("completed")
-				slog.InfoContext(ctx, "notification fanout completed",
-					"event_key", event.EventKey,
-					"seller_id", event.SellerID.Hex(),
-					"attempt", event.Attempts)
-			}
+			w.handle(ctx, event)
 		}
 		timer.Reset(delay)
 	}
+}
+
+// handle delivers one claimed event and completes it or schedules a retry.
+func (w *NotificationFanoutWorker) handle(ctx context.Context, event *model.NotificationOutboxEvent) {
+	ctx, done := w.work.Started(ctx, WorkerNotificationFanout)
+	err := w.deliver(ctx, event)
+	defer func() { done(err) }()
+	if err != nil {
+		w.recordFailure(ctx, event, err)
+		return
+	}
+	if err = w.outbox.Complete(ctx, event.ID, w.workerID); err != nil {
+		slog.ErrorContext(ctx, "notification fanout completion failed",
+			"event_key", event.EventKey, "error", err)
+		return
+	}
+	w.observe("completed")
+	slog.InfoContext(ctx, "notification fanout completed",
+		"event_key", event.EventKey,
+		"seller_id", event.SellerID.Hex(),
+		"attempt", event.Attempts)
 }
 
 // notificationOutboxMaxAttempts is how many deliveries an event gets before

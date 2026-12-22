@@ -83,6 +83,13 @@ type PushDelivery struct {
 	preferences domain.NotificationPreferenceRepository
 	sender      domain.PushSender
 	now         func() time.Time
+	work        WorkObserver
+}
+
+// WithWorkObserver reports each delivery to metrics and traces.
+func (d *PushDelivery) WithWorkObserver(observer WorkObserver) *PushDelivery {
+	d.work = observer
+	return d
 }
 
 func NewPushDelivery(
@@ -93,9 +100,12 @@ func NewPushDelivery(
 ) *PushDelivery {
 	return &PushDelivery{
 		queue: queue, tokens: tokens, preferences: preferences, sender: sender,
-		now: func() time.Time { return time.Now().UTC() },
+		now: func() time.Time { return time.Now().UTC() }, work: unobserved{},
 	}
 }
+
+// errPushNotDelivered marks a push given up after its last attempt.
+var errPushNotDelivered = errors.New("push not delivered after its last attempt")
 
 // DeliverPending pushes up to limit waiting notifications and reports how
 // many it handled.
@@ -107,27 +117,43 @@ func (d *PushDelivery) DeliverPending(ctx context.Context, limit int) (int, erro
 		if err != nil {
 			return handled, fmt.Errorf("claim push: %w", err)
 		}
+		d.work.Polled(WorkerPushDelivery)
 		if notification == nil {
 			return handled, nil
 		}
 		handled++
-		state, err := d.deliver(ctx, notification)
-		if err != nil {
+		if err := d.handle(ctx, notification, now); err != nil {
 			return handled, err
-		}
-		if state == model.PushStatePending {
-			// Back off a little more on each attempt.
-			retryAt := now.Add(time.Duration(notification.PushAttempts) * pushLease)
-			if err := d.queue.RetryPush(ctx, notification.ID, retryAt); err != nil {
-				return handled, fmt.Errorf("retry push: %w", err)
-			}
-			continue
-		}
-		if err := d.queue.FinishPush(ctx, notification.ID, state); err != nil {
-			return handled, fmt.Errorf("finish push: %w", err)
 		}
 	}
 	return handled, nil
+}
+
+// handle delivers one claimed notification and records its next state.
+func (d *PushDelivery) handle(ctx context.Context, notification *model.AppNotification, now time.Time) (err error) {
+	ctx, done := d.work.Started(ctx, WorkerPushDelivery)
+	outcome := error(nil)
+	defer func() { done(errors.Join(err, outcome)) }()
+
+	state, err := d.deliver(ctx, notification)
+	if err != nil {
+		return err
+	}
+	if state == model.PushStatePending {
+		// Back off a little more on each attempt.
+		retryAt := now.Add(time.Duration(notification.PushAttempts) * pushLease)
+		if err := d.queue.RetryPush(ctx, notification.ID, retryAt); err != nil {
+			return fmt.Errorf("retry push: %w", err)
+		}
+		return nil
+	}
+	if state == model.PushStateFailed {
+		outcome = errPushNotDelivered
+	}
+	if err := d.queue.FinishPush(ctx, notification.ID, state); err != nil {
+		return fmt.Errorf("finish push: %w", err)
+	}
+	return nil
 }
 
 // deliver returns the notification's next state: sent, skipped (nothing to

@@ -222,6 +222,7 @@ func Handler() gin.HandlerFunc {
 		writeMongo(&b)
 		writeBreakers(&b)
 		writeCaches(&b)
+		writeBusiness(&b)
 
 		c.Data(http.StatusOK, "text/plain; version=0.0.4; charset=utf-8", []byte(b.String()))
 	}

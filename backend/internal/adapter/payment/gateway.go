@@ -13,6 +13,7 @@ import (
 	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/domain/model"
 	"ecommerce/backend/internal/platform/metrics"
+	"ecommerce/backend/internal/platform/observability"
 	"github.com/stripe/stripe-go/v85"
 	"github.com/stripe/stripe-go/v85/webhook"
 )
@@ -63,23 +64,30 @@ func NewStripeGateway(secretKey, publishableKey, webhookSecret string) *StripeGa
 // gateway answers ErrPaymentProviderUnavailable at once instead of waiting
 // on a failing provider.
 func (g *StripeGateway) guard(breaker *resilience.Breaker) {
-	g.createIntent = guarded(breaker, g.createIntent)
-	g.getIntent = guardedByID(breaker, g.getIntent)
-	g.cancelIntent = guardedByID(breaker, g.cancelIntent)
-	g.createRefund = guarded(breaker, g.createRefund)
-	g.getRefund = guardedByID(breaker, g.getRefund)
+	g.createIntent = guarded(breaker, "create_payment_intent", g.createIntent)
+	g.getIntent = guardedByID(breaker, "get_payment_intent", g.getIntent)
+	g.cancelIntent = guardedByID(breaker, "cancel_payment_intent", g.cancelIntent)
+	g.createRefund = guarded(breaker, "create_refund", g.createRefund)
+	g.getRefund = guardedByID(breaker, "get_refund", g.getRefund)
 }
+
+// stripeProvider records the calls that reach Stripe; those the open breaker
+// refuses do not.
+var stripeProvider = observability.Provider{Name: "stripe", IsFailure: providerFailure}
 
 func guarded[P, R any](
 	breaker *resilience.Breaker,
+	operation string,
 	call func(context.Context, P) (R, error),
 ) func(context.Context, P) (R, error) {
 	return func(ctx context.Context, params P) (R, error) {
 		var result R
 		err := breaker.Do(func() error {
-			var err error
-			result, err = call(ctx, params)
-			return err
+			return stripeProvider.Call(ctx, operation, func(ctx context.Context) error {
+				var err error
+				result, err = call(ctx, params)
+				return err
+			})
 		}, providerFailure)
 		return result, unavailableWhenOpen(err)
 	}
@@ -87,14 +95,17 @@ func guarded[P, R any](
 
 func guardedByID[P, R any](
 	breaker *resilience.Breaker,
+	operation string,
 	call func(context.Context, string, P) (R, error),
 ) func(context.Context, string, P) (R, error) {
 	return func(ctx context.Context, id string, params P) (R, error) {
 		var result R
 		err := breaker.Do(func() error {
-			var err error
-			result, err = call(ctx, id, params)
-			return err
+			return stripeProvider.Call(ctx, operation, func(ctx context.Context) error {
+				var err error
+				result, err = call(ctx, id, params)
+				return err
+			})
 		}, providerFailure)
 		return result, unavailableWhenOpen(err)
 	}

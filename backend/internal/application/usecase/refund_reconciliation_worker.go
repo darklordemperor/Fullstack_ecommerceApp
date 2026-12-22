@@ -24,6 +24,13 @@ type RefundReconciliationWorker struct {
 	interval time.Duration
 	lease    time.Duration
 	observe  func(string)
+	work     WorkObserver
+}
+
+// WithWorkObserver reports each reconciled refund to metrics and traces.
+func (w *RefundReconciliationWorker) WithWorkObserver(observer WorkObserver) *RefundReconciliationWorker {
+	w.work = observer
+	return w
 }
 
 func NewRefundReconciliationWorker(
@@ -42,7 +49,7 @@ func NewRefundReconciliationWorker(
 	}
 	return &RefundReconciliationWorker{
 		refunds: refunds, gateway: gateway, usecase: refundUsecase, tx: tx,
-		workerID: workerID, interval: interval, lease: lease,
+		workerID: workerID, interval: interval, lease: lease, work: unobserved{},
 	}
 }
 
@@ -80,18 +87,27 @@ func (w *RefundReconciliationWorker) processOne(ctx context.Context) bool {
 		slog.ErrorContext(ctx, "claim refund reconciliation", "error", err)
 		return false
 	}
+	w.work.Polled(WorkerRefundReconcile)
 	if request == nil {
 		return false
 	}
+	itemCtx, done := w.work.Started(ctx, WorkerRefundReconcile)
+	done(w.reconcile(itemCtx, request))
+	return true
+}
 
+// reconcile applies the provider's state of one claimed refund, or schedules
+// the next attempt and returns why.
+func (w *RefundReconciliationWorker) reconcile(ctx context.Context, request *model.RefundRequest) error {
 	result, err := w.gateway.GetRefund(ctx, request.ProviderRefundID)
 	if err != nil {
-		w.reschedule(ctx, request, fmt.Errorf("retrieve provider refund: %w", err))
-		return true
+		err = fmt.Errorf("retrieve provider refund: %w", err)
+		w.reschedule(ctx, request, err)
+		return err
 	}
 	if result == nil {
 		w.reschedule(ctx, request, domain.ErrRefundProviderMismatch)
-		return true
+		return domain.ErrRefundProviderMismatch
 	}
 
 	event := domain.RefundEvent{
@@ -105,7 +121,7 @@ func (w *RefundReconciliationWorker) processOne(ctx context.Context) bool {
 	})
 	if err != nil {
 		w.reschedule(ctx, request, err)
-		return true
+		return err
 	}
 
 	switch result.Status {
@@ -116,13 +132,13 @@ func (w *RefundReconciliationWorker) processOne(ctx context.Context) bool {
 		); err != nil {
 			w.record("failed")
 			slog.ErrorContext(ctx, "schedule pending refund reconciliation", "refund_id", request.ID.Hex(), "error", err)
-			return true
+			return err
 		}
 		w.record("pending")
 	default:
 		w.record("completed")
 	}
-	return true
+	return nil
 }
 
 func (w *RefundReconciliationWorker) reschedule(

@@ -17,6 +17,7 @@ import (
 	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/domain/model"
 	"ecommerce/backend/internal/platform/metrics"
+	"ecommerce/backend/internal/platform/observability"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
 )
@@ -108,8 +109,14 @@ type fcmError struct {
 }
 
 func (s *FCMSender) Send(ctx context.Context, device model.PushToken, message model.PushMessage) error {
-	return s.breaker.Do(func() error { return s.send(ctx, device, message) }, fcmFailure)
+	return s.breaker.Do(func() error {
+		return fcmProvider.Call(ctx, "send", func(ctx context.Context) error {
+			return s.send(ctx, device, message)
+		})
+	}, fcmFailure)
 }
+
+var fcmProvider = observability.Provider{Name: "fcm", IsFailure: fcmFailure}
 
 // fcmStatusError is an FCM answer other than success or a rejected token.
 type fcmStatusError struct {

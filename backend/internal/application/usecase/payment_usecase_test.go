@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"slices"
 	"testing"
 	"time"
 
@@ -95,8 +96,13 @@ func TestWebhookRejectsAmountMismatch(t *testing.T) {
 		)},
 		receipts, &checkoutOrderRepo{}, checkoutTx{},
 	)
+	results := []string{}
+	uc.WithResultObserver(func(result string) { results = append(results, result) })
 	if err := uc.HandleWebhook(context.Background(), []byte("{}"), "signature"); err != ErrPaymentMismatch {
 		t.Fatalf("expected payment mismatch, got %v", err)
+	}
+	if !slices.Equal(results, []string{PaymentResultMismatch}) {
+		t.Fatalf("reported results = %v", results)
 	}
 }
 
@@ -139,6 +145,8 @@ func TestFailedWebhookReleasesStockExactlyOnce(t *testing.T) {
 	uc := NewPaymentUsecase(gateway, receipts, orders, checkoutTx{}).
 		WithCoupons(coupons).
 		WithInventoryReconciliation(inventory, events, 24*time.Hour)
+	results := []string{}
+	uc.WithResultObserver(func(result string) { results = append(results, result) })
 
 	for attempt := 0; attempt < 2; attempt++ {
 		if err := uc.HandleWebhook(
@@ -146,6 +154,9 @@ func TestFailedWebhookReleasesStockExactlyOnce(t *testing.T) {
 		); err != nil {
 			t.Fatalf("failed webhook attempt %d: %v", attempt+1, err)
 		}
+	}
+	if !slices.Equal(results, []string{PaymentResultFailed}) {
+		t.Fatalf("a repeated event must count once, got %v", results)
 	}
 	if products.products[productID].Stock != 1 {
 		t.Fatalf("stock restored more than once or not at all: %d", products.products[productID].Stock)
@@ -209,6 +220,8 @@ func TestPaidWebhookCommitsReservationExactlyOnce(t *testing.T) {
 	uc := NewPaymentUsecase(gateway, receipts, orders, checkoutTx{}).
 		WithCoupons(coupons).
 		WithInventoryReconciliation(inventory, events, 24*time.Hour)
+	results := []string{}
+	uc.WithResultObserver(func(result string) { results = append(results, result) })
 
 	for attempt := 0; attempt < 2; attempt++ {
 		if err := uc.HandleWebhook(
@@ -216,6 +229,9 @@ func TestPaidWebhookCommitsReservationExactlyOnce(t *testing.T) {
 		); err != nil {
 			t.Fatalf("paid webhook attempt %d: %v", attempt+1, err)
 		}
+	}
+	if !slices.Equal(results, []string{PaymentResultPaid}) {
+		t.Fatalf("a repeated event must count once, got %v", results)
 	}
 	if reservations.items[0].Status != model.StockReservationCommitted ||
 		reservations.items[0].Reason != "payment_confirmed" {

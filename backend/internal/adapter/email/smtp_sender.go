@@ -18,6 +18,7 @@ import (
 
 	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/domain/model"
+	"ecommerce/backend/internal/platform/observability"
 )
 
 var _ domain.EmailSender = (*SMTPSender)(nil)
@@ -53,6 +54,17 @@ func (s *SMTPSender) Send(ctx context.Context, message model.EmailMessage) error
 		ctx, cancel = context.WithTimeout(ctx, defaultSMTPTimeout)
 		defer cancel()
 	}
+	return smtpProvider.Call(ctx, "send", func(ctx context.Context) error {
+		return s.deliver(ctx, message.To, payload)
+	})
+}
+
+var smtpProvider = observability.Provider{Name: "smtp", IsFailure: func(err error) bool {
+	return !errors.Is(err, context.Canceled)
+}}
+
+// deliver hands one message to the mail server.
+func (s *SMTPSender) deliver(ctx context.Context, to string, payload []byte) error {
 	address := net.JoinHostPort(s.Host, fmt.Sprint(s.Port))
 	conn, err := (&net.Dialer{}).DialContext(ctx, "tcp", address)
 	if err != nil {
@@ -85,7 +97,7 @@ func (s *SMTPSender) Send(ctx context.Context, message model.EmailMessage) error
 	if err := client.Mail(from.Address); err != nil {
 		return fmt.Errorf("SMTP MAIL FROM: %w", err)
 	}
-	if err := client.Rcpt(message.To); err != nil {
+	if err := client.Rcpt(to); err != nil {
 		return fmt.Errorf("SMTP RCPT TO: %w", err)
 	}
 	writer, err := client.Data()

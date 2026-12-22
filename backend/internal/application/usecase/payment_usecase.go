@@ -46,6 +46,51 @@ type PaymentUsecase struct {
 	refunds        RefundEventReconciler
 	orderCheckouts domain.CheckoutStatusRepository
 	eventRetention time.Duration
+	observeResult  func(result string)
+}
+
+// Payment results reported to WithResultObserver.
+const (
+	PaymentResultPaid     = "paid"
+	PaymentResultFailed   = "failed"
+	PaymentResultMismatch = "mismatch"
+	PaymentResultError    = "error"
+)
+
+// WithResultObserver counts settled payments and refused provider events,
+// once each: only after their transaction committed.
+func (u *PaymentUsecase) WithResultObserver(observe func(result string)) *PaymentUsecase {
+	u.observeResult = observe
+	return u
+}
+
+func (u *PaymentUsecase) reportResult(settled string, err error) {
+	if u.observeResult == nil {
+		return
+	}
+	switch {
+	case errors.Is(err, ErrPaymentMismatch):
+		u.observeResult(PaymentResultMismatch)
+	case err != nil:
+		u.observeResult(PaymentResultError)
+	case settled != "":
+		u.observeResult(settled)
+	}
+}
+
+// settledBy is the result an applied status reports: none when the checkout
+// was settled before (a repeated event) or the status settles nothing.
+func settledBy(before, status string) string {
+	if before != model.PaymentStatusPending {
+		return ""
+	}
+	switch status {
+	case model.PaymentStatusPaid:
+		return PaymentResultPaid
+	case model.PaymentStatusFailed:
+		return PaymentResultFailed
+	}
+	return ""
 }
 
 // WithOrderCheckouts enables the customer's per-order cancel and pay-again
@@ -280,7 +325,10 @@ func (u *PaymentUsecase) ConfirmMock(
 	if !checkout.ExpiresAt.IsZero() && !time.Now().UTC().Before(checkout.ExpiresAt) {
 		return u.expire(ctx, checkout)
 	}
-	return u.applyPaymentStatus(ctx, checkout, model.PaymentStatusPaid)
+	before := checkout.PaymentStatus
+	err = u.applyPaymentStatus(ctx, checkout, model.PaymentStatusPaid)
+	u.reportResult(settledBy(before, model.PaymentStatusPaid), err)
+	return err
 }
 
 func (u *PaymentUsecase) HandleWebhook(ctx context.Context, payload []byte, signature string) error {
@@ -314,7 +362,10 @@ func (u *PaymentUsecase) HandleWebhook(ctx context.Context, payload []byte, sign
 	if reference == "" || status == "" {
 		return nil
 	}
-	return u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
+	settled := ""
+	err = u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
+		// The transaction may run again after a write conflict.
+		settled = ""
 		if u.events != nil {
 			recorded, err := u.events.Record(txCtx, model.PaymentWebhookEvent{
 				ID: event.ID, Provider: u.gateway.Provider(),
@@ -349,8 +400,13 @@ func (u *PaymentUsecase) HandleWebhook(ctx context.Context, payload []byte, sign
 			event.Payment.Currency != "thb" {
 			return ErrPaymentMismatch
 		}
+		settled = settledBy(checkout.PaymentStatus, event.Payment.Status)
 		return u.applyPaymentStatusInTransaction(txCtx, checkout, event.Payment.Status)
 	})
+	if event.Kind == domain.ProviderWebhookKindPayment {
+		u.reportResult(settled, err)
+	}
+	return err
 }
 
 func (u *PaymentUsecase) applyPaymentStatus(

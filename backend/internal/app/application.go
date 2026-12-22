@@ -20,6 +20,7 @@ import (
 	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/platform/config"
 	"ecommerce/backend/internal/platform/metrics"
+	"ecommerce/backend/internal/platform/observability"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
@@ -75,6 +76,8 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		emailSender = newEmailSender(cfg)
 		if cfg.EmailQueueSize > 0 {
 			emailQueue = email.NewQueuedSender(emailSender, cfg.EmailQueueSize, cfg.EmailQueueWorkers)
+			emailQueue.OnResult = metrics.RecordEmail
+			metrics.ObserveEmailQueue(emailQueue.Depth)
 			emailSender = emailQueue
 		}
 	}
@@ -125,7 +128,8 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		couponRepo,
 		txManager,
 		reservationRetention,
-	).WithInventoryMovements(inventoryMovementRepo).WithFlashSales(flashSaleRepo)
+	).WithInventoryMovements(inventoryMovementRepo).WithFlashSales(flashSaleRepo).
+		WithWorkObserver(observability.Workers{})
 
 	var paymentGateway domain.PaymentGateway
 	var refundGateway domain.RefundGateway
@@ -174,7 +178,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		paymentWebhookEventRepo,
 		paymentEventRetention,
 	).WithRefundReconciliation(refundUsecase)
-	paymentUsecase.WithOrderCheckouts(checkoutRequestRepo)
+	paymentUsecase.WithOrderCheckouts(checkoutRequestRepo).WithResultObserver(metrics.RecordPayment)
 
 	if cfg.SeedDemoData {
 		if err := seedDefaultTestUser(userRepo); err != nil {
@@ -454,12 +458,15 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		couponRepo,
 		host+"-"+cfg.ServiceVersion,
 	).WithObserver(metrics.RecordNotificationFanout).
+		WithWorkObserver(observability.Workers{}).
 		WithWishlistAudience(engagementRepo, flashSaleRepo, userRepo)
 	reservationWorker := usecase.NewStockReservationExpiryWorker(
 		stockReservationUsecase,
 		cfg.ReservationSweepInterval,
 	)
-	restockAlertWorker := usecase.NewRestockAlertWorker(restockAlertUsecase, cfg.RestockAlertSweepInterval)
+	restockAlertWorker := usecase.NewRestockAlertWorker(
+		restockAlertUsecase.WithWorkObserver(observability.Workers{}), cfg.RestockAlertSweepInterval,
+	)
 	refundWorker := usecase.NewRefundReconciliationWorker(
 		refundRepo,
 		refundGateway,
@@ -468,7 +475,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		host+"-"+cfg.ServiceVersion,
 		cfg.RefundReconcileInterval,
 		cfg.RefundReconcileLease,
-	).WithObserver(metrics.RecordRefundReconciliation)
+	).WithObserver(metrics.RecordRefundReconciliation).WithWorkObserver(observability.Workers{})
 
 	return &Application{
 		Handler: router,
@@ -535,7 +542,8 @@ func pushWorkers(
 	if sender == nil {
 		return nil
 	}
-	delivery := usecase.NewPushDelivery(queue, tokens, preferences, sender)
+	delivery := usecase.NewPushDelivery(queue, tokens, preferences, sender).
+		WithWorkObserver(observability.Workers{})
 	return []func(context.Context){usecase.NewPushWorker(delivery, cfg.PushSweepInterval).Run}
 }
 

@@ -113,6 +113,8 @@ func TestDeliverPendingOutcomes(t *testing.T) {
 			sender := &pushSenderFake{errs: test.sendErr}
 			delivery := NewPushDelivery(queue, tokens, &pushPreferencesFake{prefs: test.prefs}, sender)
 			delivery.now = func() time.Time { return now }
+			work := &workObserverFake{}
+			delivery.WithWorkObserver(work)
 
 			handled, err := delivery.DeliverPending(context.Background(), 10)
 			if err != nil || handled != 1 {
@@ -127,6 +129,9 @@ func TestDeliverPendingOutcomes(t *testing.T) {
 			}
 			if state != test.wantState {
 				t.Fatalf("state = %q, want %q", state, test.wantState)
+			}
+			if work.items != 1 || work.polls == 0 || (work.failed == 1) != (test.wantState == model.PushStateFailed) {
+				t.Fatalf("observed %+v for state %q", work, test.wantState)
 			}
 			if len(sender.sent) != test.wantSent {
 				t.Fatalf("sent %d, want %d", len(sender.sent), test.wantSent)

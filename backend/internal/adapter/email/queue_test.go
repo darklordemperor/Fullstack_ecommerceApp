@@ -83,6 +83,8 @@ func TestQueuedSenderRetriesFailedDeliveries(t *testing.T) {
 	flaky := &fakeSender{failFirst: 2}
 	queue := NewQueuedSender(flaky, 10, 1)
 	queue.Backoff = []time.Duration{time.Millisecond, time.Millisecond}
+	results := make(chan string, 1)
+	queue.OnResult = func(result string) { results <- result }
 	ctx, stop := context.WithCancel(context.Background())
 	defer stop()
 	go queue.Run(ctx)
@@ -92,12 +94,17 @@ func TestQueuedSenderRetriesFailedDeliveries(t *testing.T) {
 	if attempts := flaky.attempts.Load(); attempts != 3 {
 		t.Fatalf("%d attempts, want 3", attempts)
 	}
+	if result := <-results; result != "delivered" {
+		t.Fatalf("reported %q", result)
+	}
 }
 
 func TestQueuedSenderGivesUpAfterTheLastRetry(t *testing.T) {
 	down := &fakeSender{failFirst: 100}
 	queue := NewQueuedSender(down, 10, 1)
 	queue.Backoff = []time.Duration{time.Millisecond}
+	results := make(chan string, 1)
+	queue.OnResult = func(result string) { results <- result }
 	ctx, stop := context.WithCancel(context.Background())
 	defer stop()
 	go queue.Run(ctx)
@@ -107,6 +114,9 @@ func TestQueuedSenderGivesUpAfterTheLastRetry(t *testing.T) {
 	time.Sleep(20 * time.Millisecond)
 	if attempts := down.attempts.Load(); attempts != 2 {
 		t.Fatalf("%d attempts, want exactly 2 (one retry)", attempts)
+	}
+	if result := <-results; result != "failed" {
+		t.Fatalf("reported %q", result)
 	}
 }
 

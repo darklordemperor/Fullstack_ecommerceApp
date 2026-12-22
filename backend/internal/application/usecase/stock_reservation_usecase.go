@@ -27,6 +27,13 @@ type StockReservationUsecase struct {
 	tx           domain.TransactionManager
 	payments     domain.PaymentIntentCanceller
 	retention    time.Duration
+	work         WorkObserver
+}
+
+// WithWorkObserver reports each expiry to metrics and traces.
+func (u *StockReservationUsecase) WithWorkObserver(observer WorkObserver) *StockReservationUsecase {
+	u.work = observer
+	return u
 }
 
 // WithPaymentCancellation makes expiry cancel the checkout's provider payment
@@ -73,6 +80,7 @@ func NewStockReservationUsecase(
 		coupons:      coupons,
 		tx:           tx,
 		retention:    retention,
+		work:         unobserved{},
 	}
 }
 
@@ -325,13 +333,16 @@ func (u *StockReservationUsecase) ExpireDue(
 	if err != nil {
 		return 0, fmt.Errorf("find expired stock reservations: %w", err)
 	}
+	u.work.Polled(WorkerReservationExpiry)
 	processed := 0
 	var expirationErrors []error
 	for _, checkoutID := range checkoutIDs {
 		if err := ctx.Err(); err != nil {
 			return processed, errors.Join(append(expirationErrors, err)...)
 		}
-		expired, err := u.ExpireCheckout(ctx, checkoutID, now)
+		itemCtx, done := u.work.Started(ctx, WorkerReservationExpiry)
+		expired, err := u.ExpireCheckout(itemCtx, checkoutID, now)
+		done(err)
 		if err != nil {
 			expirationErrors = append(
 				expirationErrors,

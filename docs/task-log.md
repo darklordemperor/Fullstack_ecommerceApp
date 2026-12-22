@@ -886,3 +886,23 @@ Prometheus, Grafana and Jaeger services already in the `monitoring` profile.
   groups and wrapped errors.
 - **Not covered:** a phone number or street address inside free text, and
   fields of a struct logged as a whole.
+
+### 8. Worker, payment, email and provider metrics
+
+- **Problem:** `/metrics` covered HTTP, MongoDB and two of the five workers. A
+  payment event that could not be applied, an email that was given up or a
+  slow Stripe call was visible only to someone reading the logs.
+- **Change:** `worker_last_poll_unixtime` and `worker_items_total` for all
+  five workers, `payments_total` (paid, failed, mismatch, error; counted once,
+  after the commit), `emails_total`, `email_queue_depth`, and
+  `provider_request_duration_seconds` with `provider_request_failures_total`
+  for Stripe, FCM and SMTP. Workers report through a `WorkObserver` port, so
+  the application layer still knows nothing about Prometheus. Labels are fixed
+  names, never ids. Checkout results were already in `http_requests_total`.
+- **Done before task 7**, whose dashboard shows these numbers.
+- **Verified:** unit tests for every package, `go vet`, golangci-lint 0
+  issues; the metrics of all five workers and of a sent email on the
+  disposable stack. Integration suite: every package passes except one test,
+  `TestWishlistPriceDropsAndFlashSalesNotifyWishlisters`, whose MongoDB was
+  stopped mid-test when Docker was shut down on this computer; the Stripe
+  test skips without keys. That one test has to be repeated.

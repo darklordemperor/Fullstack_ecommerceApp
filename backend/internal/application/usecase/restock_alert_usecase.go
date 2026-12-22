@@ -26,6 +26,13 @@ type RestockAlertUsecase struct {
 	products      restockProducts
 	notifications domain.NotificationRepository
 	now           func() time.Time
+	work          WorkObserver
+}
+
+// WithWorkObserver reports each notified alert to metrics and traces.
+func (u *RestockAlertUsecase) WithWorkObserver(observer WorkObserver) *RestockAlertUsecase {
+	u.work = observer
+	return u
 }
 
 func NewRestockAlertUsecase(
@@ -38,6 +45,7 @@ func NewRestockAlertUsecase(
 		products:      products,
 		notifications: notifications,
 		now:           func() time.Time { return time.Now().UTC() },
+		work:          unobserved{},
 	}
 }
 
@@ -110,8 +118,12 @@ func (u *RestockAlertUsecase) SellerDemand(
 // crash in between neither loses nor repeats it.
 func (u *RestockAlertUsecase) NotifyRestocked(ctx context.Context, limit int) (int, error) {
 	due, err := u.alerts.Due(ctx, limit)
-	if err != nil || len(due) == 0 {
+	if err != nil {
 		return 0, err
+	}
+	u.work.Polled(WorkerRestockNotification)
+	if len(due) == 0 {
+		return 0, nil
 	}
 	ids := make([]model.ID, 0, len(due))
 	for _, alert := range due {
@@ -137,10 +149,13 @@ func (u *RestockAlertUsecase) NotifyRestocked(ctx context.Context, limit int) (i
 			DedupeKey: "back_in_stock:" + alert.ID.Hex() + ":" +
 				strconv.FormatInt(alert.SubscribedAt.UnixNano(), 10),
 		}
-		if err := u.notifications.CreateMany(ctx, []model.AppNotification{notification}); err != nil {
-			return notified, err
+		itemCtx, done := u.work.Started(ctx, WorkerRestockNotification)
+		err := u.notifications.CreateMany(itemCtx, []model.AppNotification{notification})
+		if err == nil {
+			err = u.alerts.MarkNotified(itemCtx, alert.ID, alert.SubscribedAt, u.now())
 		}
-		if err := u.alerts.MarkNotified(ctx, alert.ID, alert.SubscribedAt, u.now()); err != nil {
+		done(err)
+		if err != nil {
 			return notified, err
 		}
 		notified++
