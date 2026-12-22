@@ -2,6 +2,7 @@ package db
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"sync"
 	"time"
@@ -14,6 +15,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 
 	"ecommerce/backend/internal/platform/metrics"
+	"ecommerce/backend/internal/platform/observability"
 )
 
 // unmonitored are driver housekeeping commands, not application queries.
@@ -78,7 +80,8 @@ func (m *commandMonitor) finish(ctx context.Context, e *event.CommandFinishedEve
 	command := value.(*startedCommand)
 	metrics.RecordMongoCommand(e.CommandName, command.collection, e.Duration, failure != nil)
 	if failure != nil {
-		command.span.RecordError(failure)
+		// The message can quote a document's values (duplicate key).
+		command.span.RecordError(errors.New(observability.MaskText(failure.Error())))
 		command.span.SetStatus(codes.Error, "mongodb command failed")
 	}
 	command.span.End()

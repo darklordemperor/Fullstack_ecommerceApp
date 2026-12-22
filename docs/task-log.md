@@ -869,3 +869,20 @@ Prometheus, Grafana and Jaeger services already in the `monitoring` profile.
   (sampling).
 - **Verified:** both links are provisioned, and the queries behind them return
   the request's line from Loki and its HTTP and MongoDB spans from Jaeger.
+
+### 6. No secrets or addresses in logs
+
+- **Problem:** stored logs are searchable for days, and errors carry personal
+  data: MongoDB's duplicate-key error quotes the email, a mail server's
+  refusal quotes the recipient, a failed dial can quote a URI's password.
+- **Change:** the JSON handler masks every line, whichever call wrote it.
+  Emails become `t***@example.com`; URI credentials, Stripe keys and client
+  secrets, JWTs and bearer tokens become `[REDACTED]`, as do attributes
+  named password, token, secret, phone or address. The error text on
+  MongoDB spans is masked the same way. Only the development `log` email
+  provider writes its message as it is (that is its purpose; production
+  rejects it).
+- **Verified:** unit tests per pattern and for a whole line, including nested
+  groups and wrapped errors.
+- **Not covered:** a phone number or street address inside free text, and
+  fields of a struct logged as a whole.

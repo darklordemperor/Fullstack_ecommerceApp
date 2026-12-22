@@ -7,6 +7,7 @@ import (
 
 	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/domain/model"
+	"ecommerce/backend/internal/platform/observability"
 )
 
 var _ domain.EmailSender = LogSender{}
@@ -21,9 +22,9 @@ func (LogSender) Send(ctx context.Context, message model.EmailMessage) error {
 	slog.InfoContext(
 		ctx,
 		"email not sent: development log provider",
-		"to", message.To,
+		"to", observability.Unmasked(message.To),
 		"subject", message.Subject,
-		"body", message.Text,
+		"body", observability.Unmasked(message.Text),
 	)
 	return nil
 }

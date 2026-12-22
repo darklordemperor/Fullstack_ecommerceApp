@@ -30,9 +30,12 @@ func Setup(level slog.Level) *slog.Logger {
 	return logger
 }
 
-// NewLogger returns the JSON logger Setup installs, writing to w.
+// NewLogger returns the JSON logger Setup installs, writing to w. Secrets and
+// contact details are masked (see maskAttr).
 func NewLogger(w io.Writer, level slog.Level) *slog.Logger {
-	return slog.New(contextHandler{slog.NewJSONHandler(w, &slog.HandlerOptions{Level: level})})
+	return slog.New(contextHandler{slog.NewJSONHandler(w, &slog.HandlerOptions{
+		Level: level, ReplaceAttr: maskAttr,
+	})})
 }
 
 // contextHandler adds the request, trace and span ids found on the context
