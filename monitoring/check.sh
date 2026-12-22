@@ -26,6 +26,15 @@ docker run --rm -e COMPOSE_PROJECT=check -v "$dir/alloy:/etc/alloy:ro" "$(image 
 docker run --rm -v "$dir/alloy:/etc/alloy:ro" "$(image grafana/alloy)" \
   fmt --test /etc/alloy/config.alloy
 
+echo "== Alertmanager configuration"
+docker run --rm --entrypoint amtool -v "$dir/alertmanager:/etc/alertmanager:ro" "$(image prom/alertmanager)" \
+  check-config /etc/alertmanager/alertmanager.yml
+
+echo "== Every alert has a runbook section"
+for alert in $(sed -n 's/^ *- alert: //p' alerts.yml | tr -d '\r'); do
+  grep -q "^### $alert" ../docs/observability-runbook.md || { echo "missing: $alert"; exit 1; }
+done
+
 echo "== Dashboards"
 for file in grafana/provisioning/dashboards/*.json; do
   node -e '

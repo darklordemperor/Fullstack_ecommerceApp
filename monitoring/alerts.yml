@@ -11,6 +11,7 @@ groups:
         annotations:
           summary: E-commerce API is unreachable
           description: Prometheus has been unable to scrape any API instance for more than one minute.
+          runbook: docs/observability-runbook.md#ecommercebackenddown
 
       - alert: EcommerceInstanceUnreachable
         expr: up{job="ecommerce-backend"} == 0
@@ -20,6 +21,7 @@ groups:
         annotations:
           summary: One {{ $labels.service }} instance does not answer
           description: "{{ $labels.instance }} is running but has not answered /metrics for more than one minute."
+          runbook: docs/observability-runbook.md#ecommerceinstanceunreachable
 
       - alert: EcommerceHighServerErrorRate
         expr: |
@@ -34,6 +36,7 @@ groups:
         annotations:
           summary: E-commerce API 5xx rate is above 5%
           description: Inspect the affected route, then pivot to logs and traces using trace_id.
+          runbook: docs/observability-runbook.md#ecommercehighservererrorrate
 
       - alert: EcommerceSlowAPI
         expr: |
@@ -47,6 +50,7 @@ groups:
         annotations:
           summary: E-commerce API p95 latency is above two seconds
           description: Use the route metrics and a sampled trace to identify the slow dependency.
+          runbook: docs/observability-runbook.md#ecommerceslowapi
 
       - alert: EcommerceNotificationFanoutFailing
         expr: increase(notification_fanout_events_total{job="ecommerce-backend",result="failed"}[10m]) > 5
@@ -56,6 +60,7 @@ groups:
         annotations:
           summary: Follower notification fan-out is repeatedly failing
           description: Search structured logs by event_key and seller_id, then inspect the recorded retry_at and attempt.
+          runbook: docs/observability-runbook.md#ecommercenotificationfanoutfailing
 
       - alert: EcommerceNotificationFanoutDeadLetter
         expr: increase(notification_fanout_events_total{job="ecommerce-backend",result="dead"}[15m]) > 0
@@ -64,6 +69,7 @@ groups:
         annotations:
           summary: A notification fan-out event was dead-lettered after 10 failed deliveries
           description: Open the dashboard Operations tab, fix the cause shown as the last error, then replay the event.
+          runbook: docs/observability-runbook.md#ecommercenotificationfanoutdeadletter
 
       - alert: EcommerceNotificationFanoutWorkerStalled
         # The newest poll of any instance: API replicas (APP_ROLE=api) do not
@@ -75,6 +81,7 @@ groups:
         annotations:
           summary: Follower notification worker has stopped polling
           description: No instance has completed an outbox poll for more than two minutes. In the scaled stack, check that the worker process runs.
+          runbook: docs/observability-runbook.md#ecommercenotificationfanoutworkerstalled
 
       - alert: EcommerceRefundReconciliationFailing
         expr: increase(refund_reconciliation_events_total{job="ecommerce-backend",result="failed"}[10m]) > 5
@@ -84,6 +91,7 @@ groups:
         annotations:
           summary: Refund reconciliation is repeatedly failing
           description: Inspect provider connectivity and the leased refund request retry metadata before manually requeuing it.
+          runbook: docs/observability-runbook.md#ecommercerefundreconciliationfailing
 
       - alert: EcommerceRefundReconciliationWorkerStalled
         expr: time() - max(refund_reconciliation_worker_last_poll_unixtime{job="ecommerce-backend"}) > 120
@@ -93,3 +101,90 @@ groups:
         annotations:
           summary: Refund reconciliation worker has stopped polling
           description: No instance has polled for provider refunds for more than two minutes. In the scaled stack, check that the worker process runs.
+          runbook: docs/observability-runbook.md#ecommercerefundreconciliationworkerstalled
+
+      - alert: EcommercePaymentNotApplied
+        expr: |
+          sum by (result) (increase(payments_total{job="ecommerce-backend",result=~"mismatch|error"}[15m])) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "A provider payment event could not be applied ({{ $labels.result }})"
+          description: "Money may have moved without a paid order. Compare the payment at the provider with its checkout."
+          runbook: docs/observability-runbook.md#ecommercepaymentnotapplied
+
+      - alert: EcommerceProviderFailing
+        expr: |
+          max by (provider) (circuit_breaker_open{job="ecommerce-backend"}) == 1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.provider }} is failing and is not being called"
+          description: "Five calls in a row failed, so calls are refused except one probe every 30 seconds. For stripe, customers cannot pay."
+          runbook: docs/observability-runbook.md#ecommerceproviderfailing
+
+      - alert: EcommerceEmailsNotDelivered
+        expr: |
+          sum(increase(emails_total{job="ecommerce-backend",result="failed"}[15m])) > 3
+        labels:
+          severity: warning
+        annotations:
+          summary: "Account emails are not being delivered"
+          description: "Each was given up after its retries, so customers wait for a reset or verification code that never comes."
+          runbook: docs/observability-runbook.md#ecommerceemailsnotdelivered
+
+      - alert: EcommerceWorkerStalled
+        expr: |
+          time() - max by (worker) (worker_last_poll_unixtime{job="ecommerce-backend",worker!~"notification_fanout|refund_reconciliation"}) > 300
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "The {{ $labels.worker }} worker has stopped looking for work"
+          description: "It normally polls at least every 30 seconds. Pushes, expired reservations or restock notices are not being handled."
+          runbook: docs/observability-runbook.md#ecommerceworkerstalled
+
+      - alert: EcommerceWorkerItemsFailing
+        expr: |
+          sum by (worker) (increase(worker_items_total{job="ecommerce-backend",result="error",worker!~"notification_fanout|refund_reconciliation"}[15m])) > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The {{ $labels.worker }} worker keeps failing"
+          description: "More than ten items failed in 15 minutes. Most are retried, so a lasting rise means a common cause."
+          runbook: docs/observability-runbook.md#ecommerceworkeritemsfailing
+
+      - alert: EcommerceRequestsRefused
+        expr: |
+          sum(increase(http_requests_shed_total{job="ecommerce-backend"}[5m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The API is refusing requests because it is full"
+          description: "Instances are at MAX_IN_FLIGHT_REQUESTS and answer 503 overloaded."
+          runbook: docs/observability-runbook.md#ecommercerequestsrefused
+
+      - alert: EcommerceSlowDatabase
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(mongodb_command_duration_seconds_bucket{job="ecommerce-backend"}[5m]))) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "MongoDB p95 command latency is above half a second"
+          description: "Every page depends on it; API latency follows."
+          runbook: docs/observability-runbook.md#ecommerceslowdatabase
+
+      - alert: EcommerceMonitoringDown
+        expr: |
+          up{job="monitoring"} == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.instance }} is down"
+          description: "Logs or alert delivery are incomplete until it is back."
+          runbook: docs/observability-runbook.md#ecommercemonitoringdown

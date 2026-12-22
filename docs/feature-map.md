@@ -14,7 +14,8 @@ the [README](../README.md) contains startup commands.
 
 The repository contains three application roots. Root Compose starts the Go API
 and MongoDB; Flutter and Angular are launched separately. Its optional
-`monitoring` profile adds Prometheus, Grafana, Jaeger, Loki (logs) and Alloy.
+`monitoring` profile adds Prometheus, Grafana, Jaeger, Loki (logs), Alloy,
+Alertmanager and Mailpit (the local mailbox that receives alerts).
 
 | Location | Responsibility and important files |
 | --- | --- |

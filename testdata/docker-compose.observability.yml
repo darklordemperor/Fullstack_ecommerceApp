@@ -6,7 +6,7 @@
 #     up -d --build --wait
 #
 # API 18100, Grafana 18101 (admin / observability), Prometheus 18102,
-# Jaeger 18103. Remove it with the same files and `down --volumes`.
+# Jaeger 18103, Alertmanager 18104, alert mailbox 18105. Remove it with the same files and `down --volumes`.
 name: ecommerce-observability
 
 x-backend-env: &backend-env
@@ -18,7 +18,10 @@ x-backend-env: &backend-env
   SEED_DEMO_DATA: "true"
   SEED_DEMO_CATALOG: "true"
   PAYMENT_PROVIDER: mock
-  EMAIL_PROVIDER: log
+  EMAIL_PROVIDER: smtp
+  SMTP_HOST: mailpit
+  SMTP_PORT: "1025"
+  EMAIL_FROM: Marketplace <no-reply@ecommerce.localhost>
   PUSH_PROVIDER: log
   APP_VERSION: observability
   OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://jaeger:4318/v1/traces
@@ -59,3 +62,9 @@ services:
     container_name: !reset null
   alloy:
     container_name: !reset null
+  alertmanager:
+    container_name: !reset null
+    ports: !override ["127.0.0.1:18104:9093"]
+  mailpit:
+    container_name: !reset null
+    ports: !override ["127.0.0.1:18105:8025"]

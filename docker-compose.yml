@@ -138,6 +138,7 @@ services:
       - run
       - --disable-reporting
       - --storage.path=/var/lib/alloy/data
+      - --server.http.listen-addr=0.0.0.0:12345
       - /etc/alloy/config.alloy
     environment:
       COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME}
@@ -147,6 +148,28 @@ services:
       - alloy_data:/var/lib/alloy/data
     depends_on:
       - loki
+
+  # Groups firing alerts and sends them (monitoring/alertmanager).
+  alertmanager:
+    logging: *logging
+    image: prom/alertmanager:v0.28.1
+    container_name: ecommerce_alertmanager
+    profiles: ["monitoring"]
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    depends_on:
+      - mailpit
+
+  # Local mailbox that receives the alert emails; nothing leaves the machine.
+  mailpit:
+    logging: *logging
+    image: axllent/mailpit:v1.34.1
+    container_name: ecommerce_mailpit
+    profiles: ["monitoring"]
+    ports:
+      - "8025:8025"
 
 volumes:
   mongo_data:

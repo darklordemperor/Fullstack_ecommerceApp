@@ -918,3 +918,19 @@ Prometheus, Grafana and Jaeger services already in the `monitoring` profile.
 - **Verified:** opened in a browser on the disposable stack: no panel reports
   an error, and the health, MongoDB, worker, log and process panels show data.
 - **Not verified:** the payment and checkout panels with a real order.
+
+### 9. Alert delivery, new alerts and a step for each
+
+- **Problem:** alerts were evaluated, and nobody was told.
+- **Change:** Alertmanager joins the `monitoring` profile, groups by alert,
+  repeats critical ones hourly and keeps the follow-on alerts quiet when the
+  whole API is down. Eight new alerts: payment not applied, provider
+  failing, emails not delivered, worker stalled, worker items failing,
+  requests refused, slow MongoDB, monitoring down. All 17 link to their own
+  runbook section, and `check.sh` fails when one has none.
+- **Open:** the receiver is a local mailbox (Mailpit). The team's real Slack,
+  Discord or email address goes in `monitoring/alertmanager/alertmanager.yml`.
+- **Verified:** all validators (`monitoring/check.sh`) and rule tests; with
+  one API replica paused, the alert email arrived in the mailbox after 158 s.
+- **Not verified:** the eight new alerts have not fired on a running
+  stack; three of them have rule tests.

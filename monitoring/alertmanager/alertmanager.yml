@@ -1,0 +1,40 @@
+# Where alerts go. This file mails them to Mailpit, the local mailbox at
+# http://localhost:8025, so delivery can be tried without an account anywhere.
+#
+# For a real destination, keep the routing and replace email_configs, for
+# example (secrets stay in mounted files, never here):
+#
+#   slack_configs:
+#     - api_url_file: /run/secrets/slack_webhook
+#       channel: "#alerts"
+#       send_resolved: true
+#   discord_configs:
+#     - webhook_url_file: /run/secrets/discord_webhook
+global:
+  smtp_smarthost: mailpit:1025
+  smtp_from: alerts@ecommerce.localhost
+  # Mailpit only; a real mail server needs TLS and smtp_auth_password_file.
+  smtp_require_tls: false
+
+route:
+  receiver: team
+  # One message per problem, not one per instance.
+  group_by: [alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 12h
+  routes:
+    - matchers: [severity="critical"]
+      receiver: team
+      repeat_interval: 1h
+
+# When the whole API is down, the alerts that follow from it stay quiet.
+inhibit_rules:
+  - source_matchers: [alertname="EcommerceBackendDown"]
+    target_matchers: [alertname=~"EcommerceInstanceUnreachable|EcommerceSlowAPI|EcommerceHighServerErrorRate"]
+
+receivers:
+  - name: team
+    email_configs:
+      - to: team@ecommerce.localhost
+        send_resolved: true

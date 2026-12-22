@@ -5,7 +5,17 @@ global:
 rule_files:
   - /etc/prometheus/alerts.yml
 
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: [alertmanager:9093]
+
 scrape_configs:
+  # The log pipeline and alert delivery themselves.
+  - job_name: monitoring
+    static_configs:
+      - targets: [loki:3100, alloy:12345, alertmanager:9093]
+
   # RED, MongoDB and worker metrics from every API replica and, in the scaled
   # stack, the worker process. Docker's DNS lists one address per container,
   # so replicas are found as they come and go; "worker" simply resolves to

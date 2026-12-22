@@ -32,10 +32,20 @@ OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://jaeger:4318/v1/traces \
 - Prometheus alerts: `http://localhost:9090/alerts`
 - Grafana (dashboards, metrics, logs): `http://localhost:3001`
 - Jaeger traces: `http://localhost:16686`
+- Alertmanager: `http://localhost:9093`
+- Mailbox that receives the alert emails: `http://localhost:8025`
 
-Configure an Alertmanager/Grafana contact point in the deployment platform
-before launch; this repository cannot choose the team's PagerDuty, Slack, or
-email destination safely.
+Before launch, replace the receiver in `monitoring/alertmanager/alertmanager.yml`
+with the team's Slack, Discord, PagerDuty or email address. Until then alerts
+only reach the local mailbox.
+
+After changing anything in `monitoring/`, run `bash monitoring/check.sh`. To
+try the whole setup without touching the development data, use the
+disposable stack: `bash monitoring/stack.sh up -d --build --wait` (addresses in
+`testdata/docker-compose.observability.yml`), then
+`bash monitoring/stack.sh down --volumes`. On that stack
+`node monitoring/drill.mjs` stops MongoDB and one API replica on purpose and
+checks that the logs, the traces and the alert email lead to the cause.
 
 ## Diagnose an API failure without a blind search
 
@@ -71,6 +81,107 @@ docker compose logs backend --no-color | Select-String '"trace_id":"<value>"'
 ```bash
 docker compose logs backend --no-color | grep -F '"trace_id":"<value>"'
 ```
+
+## What to do for each alert
+
+Panel names are those of the Grafana dashboard "E-commerce overview".
+
+### EcommerceBackendDown
+
+- `docker compose ps`: did the containers exit? Their last log lines say why (`{service="backend"}` in Loki still has them).
+- "failed to run database migrations" or "failed to connect to MongoDB": check MongoDB first.
+- Containers run but do not answer: check memory and restart one instance.
+
+### EcommerceInstanceUnreachable
+
+- The other instances still serve. Look at this instance's memory, goroutines and last log lines.
+- Restart it if it hangs; keep its log.
+
+### EcommerceHighServerErrorRate
+
+- "Server errors by route" names the route.
+- Logs: `{service="backend", level="ERROR"} | json | route="<route>"`; the `errors` field has the cause, the trace the failing call.
+- Started with a release? Roll it back first.
+
+### EcommerceSlowAPI
+
+- "Slowest routes", then a trace of that route: the longest span is the cause.
+- Compare with the MongoDB and provider panels.
+
+### EcommerceNotificationFanoutFailing
+
+- Logs: `{service=~"backend|worker"} |= "notification fanout"`; the line has `event_key`, `seller_id` and the error.
+- Events are retried for about 15 minutes before they are dead-lettered.
+
+### EcommerceNotificationFanoutDeadLetter
+
+- Dashboard (Angular admin), Operations tab: the event shows its last error.
+- Fix the cause, then replay the event there.
+
+### EcommerceNotificationFanoutWorkerStalled
+
+- In the scaled stack, check that the `worker` process runs: API replicas do not run it.
+- Otherwise MongoDB is usually unreachable; see the logs.
+
+### EcommerceRefundReconciliationFailing
+
+- Logs: `{service=~"backend|worker"} |= "refund reconciliation"`.
+- Check the provider ("Provider failures"). Refunds are retried by themselves; do not pay out by hand before the provider shows the state.
+
+### EcommerceRefundReconciliationWorkerStalled
+
+- As for EcommerceNotificationFanoutWorkerStalled. Refunds wait and none is lost.
+
+### EcommercePaymentNotApplied
+
+The amount or currency differs from the checkout (`mismatch`), or applying the event failed (`error`), for example because the order had already expired.
+
+- Logs: `{service="backend", level=~"ERROR|WARN"} | json | path="/api/v1/payments/stripe/webhook"`, then the lines of that request.
+- Look the payment up in the Stripe dashboard. If it succeeded and the order is cancelled, refund it there.
+- Stripe repeats an event that got an error, so a short outage heals itself: check that the order is paid now.
+
+### EcommerceProviderFailing
+
+The breaker closes by itself on the first successful probe.
+
+- Check the provider's status page, then "Provider failures" and "Provider latency" on the dashboard.
+- Trace a failed checkout: the provider span holds the error.
+- If only this deployment fails, check the API key and outgoing network access.
+
+### EcommerceEmailsNotDelivered
+
+- Logs: `{service="backend"} |= "email not delivered"` shows the mail server's answer.
+- Check SMTP credentials, the sending quota and whether the sender address is still verified.
+- Failed messages are not kept (they hold codes): customers ask for a new code once mail works.
+
+### EcommerceWorkerStalled
+
+- Logs: `{service=~"backend|worker", level="ERROR"}` around the time it stopped; usually MongoDB is unreachable.
+- A stalled `reservation_expiry` keeps unpaid stock locked, so treat it first.
+- Restarting the worker process is safe: work is claimed with leases.
+
+### EcommerceWorkerItemsFailing
+
+- "Worker failures" on the dashboard shows since when.
+- Logs: `{service=~"backend|worker", level=~"ERROR|WARN"}`; follow a line's trace to the failing call.
+
+### EcommerceRequestsRefused
+
+- Check "Requests in progress" and "Slowest commands": slow MongoDB fills the slots as surely as traffic does.
+- With healthy latency it is real load: add API replicas (`API_REPLICAS`).
+- With one abusive client, lower `RATE_LIMIT_RPS`.
+
+### EcommerceSlowDatabase
+
+- "Slowest commands" and "Most time spent" on the dashboard name the command and collection.
+- Logs: `{service=~"backend|worker"} |= "slow mongodb command"`.
+- A command that became slow after a release usually misses an index; all commands slow at once means CPU, memory or disk.
+
+### EcommerceMonitoringDown
+
+- `docker compose --profile monitoring ps`, then that container's own log with `docker compose logs`.
+- Alloy remembers where it stopped and sends what Docker still has once it is back.
+- Nothing here notices that Prometheus or Alertmanager themselves are gone: have an outside uptime check watch both.
 
 ## Required production values
 

@@ -43,6 +43,7 @@ tests:
             exp_annotations:
               summary: Follower notification worker has stopped polling
               description: No instance has completed an outbox poll for more than two minutes. In the scaled stack, check that the worker process runs.
+              runbook: docs/observability-runbook.md#ecommercenotificationfanoutworkerstalled
       - eval_time: 20m
         alertname: EcommerceRefundReconciliationWorkerStalled
         exp_alerts:
@@ -50,6 +51,7 @@ tests:
             exp_annotations:
               summary: Refund reconciliation worker has stopped polling
               description: No instance has polled for provider refunds for more than two minutes. In the scaled stack, check that the worker process runs.
+              runbook: docs/observability-runbook.md#ecommercerefundreconciliationworkerstalled
 
   - name: every API container stopped - no series left, still an alert
     interval: 30s
@@ -64,3 +66,50 @@ tests:
             exp_annotations:
               summary: E-commerce API is unreachable
               description: Prometheus has been unable to scrape any API instance for more than one minute.
+              runbook: docs/observability-runbook.md#ecommercebackenddown
+
+  - name: a payment event that cannot be applied alerts on the first one
+    interval: 30s
+    input_series:
+      - series: payments_total{job="ecommerce-backend",instance="a",result="mismatch"}
+        values: 0x10 1x40
+      - series: payments_total{job="ecommerce-backend",instance="a",result="error"}
+        values: 0x50
+      - series: payments_total{job="ecommerce-backend",instance="a",result="failed"}
+        values: 0+1x50
+    promql_expr_test:
+      - expr: ALERTS{alertname="EcommercePaymentNotApplied"}
+        eval_time: 8m
+        exp_samples:
+          - labels: ALERTS{alertname="EcommercePaymentNotApplied",alertstate="firing",result="mismatch",severity="critical"}
+            value: 1
+
+  - name: one worker stops, the others and the ones with their own alert stay quiet
+    interval: 30s
+    input_series:
+      - series: worker_last_poll_unixtime{job="ecommerce-backend",instance="w",worker="reservation_expiry"}
+        values: 0+30x10 300x40
+      - series: worker_last_poll_unixtime{job="ecommerce-backend",instance="w",worker="push_delivery"}
+        values: 0+30x50
+      - series: worker_last_poll_unixtime{job="ecommerce-backend",instance="w",worker="notification_fanout"}
+        values: 0x50
+    promql_expr_test:
+      - expr: ALERTS{alertname="EcommerceWorkerStalled",alertstate="firing"}
+        eval_time: 15m
+        exp_samples:
+          - labels: ALERTS{alertname="EcommerceWorkerStalled",alertstate="firing",severity="critical",worker="reservation_expiry"}
+            value: 1
+
+  - name: an open breaker alerts once it stays open
+    interval: 30s
+    input_series:
+      - series: circuit_breaker_open{job="ecommerce-backend",instance="a",provider="stripe"}
+        values: 0x4 1x20
+      - series: circuit_breaker_open{job="ecommerce-backend",instance="a",provider="fcm"}
+        values: 1 0x24
+    promql_expr_test:
+      - expr: ALERTS{alertname="EcommerceProviderFailing",alertstate="firing"}
+        eval_time: 8m
+        exp_samples:
+          - labels: ALERTS{alertname="EcommerceProviderFailing",alertstate="firing",provider="stripe",severity="critical"}
+            value: 1
