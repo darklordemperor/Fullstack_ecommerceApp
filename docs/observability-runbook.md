@@ -30,7 +30,7 @@ OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://jaeger:4318/v1/traces \
 ```
 
 - Prometheus alerts: `http://localhost:9090/alerts`
-- Grafana metrics: `http://localhost:3001`
+- Grafana (dashboards, metrics, logs): `http://localhost:3001`
 - Jaeger traces: `http://localhost:16686`
 
 Configure an Alertmanager/Grafana contact point in the deployment platform
@@ -41,10 +41,21 @@ email destination safely.
 
 1. Copy the reference from the Flutter error or admin dashboard. Prefer
    `trace_id`; `request_id` also works.
-2. Query the production log store by the exact JSON field:
-   `trace_id="<value>"` or `request_id="<value>"`.
-3. Open the same `trace_id` in the configured OTLP trace backend. Check the
-   server span status, route, duration, and failing child dependency.
+2. In Grafana, Explore, data source Loki, search for it:
+
+   ```logql
+   {service=~"backend|worker"} | trace_id="<value>"
+   {service=~"backend|worker"} | request_id="<value>"
+   {service=~"backend|worker", level="ERROR"} | json
+   ```
+
+   Logs are kept for 14 days.
+3. Open the line and follow "Open trace" to Jaeger; "All logs of this request"
+   lists the request's other lines. From a span, "Logs for this span" leads
+   back. Check the server span status, route, duration, and failing child
+   dependency. Only sampled requests have a trace
+   (`OTEL_TRACES_SAMPLER_ARG`, 10% by default), though every line has a
+   `trace_id`; use 1 locally to keep all of them.
 4. Use Prometheus to determine blast radius:
    `sum by (route, status) (rate(http_requests_total{status=~"5.."}[5m]))`.
 5. If no server log or trace exists, the request never reached the API. Check

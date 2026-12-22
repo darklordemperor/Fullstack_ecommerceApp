@@ -859,3 +859,13 @@ Prometheus, Grafana and Jaeger services already in the `monitoring` profile.
   Grafana. The retention settings load, but no log has reached 14 days here.
 - **Note:** Alloy needs the Docker socket, which gives control of Docker even
   mounted read-only. A production platform should use its own collector.
+
+### 5. Links between logs and traces
+
+- **Change:** in Grafana an opened log line links to its Jaeger trace and to
+  the other lines of its request, and a span links to the logs of its trace.
+  The data sources have fixed uids so dashboards can name them. The runbook
+  has the Loki queries and explains why a `trace_id` can lead to no trace
+  (sampling).
+- **Verified:** both links are provisioned, and the queries behind them return
+  the request's line from Loki and its HTTP and MongoDB spans from Jaeger.
