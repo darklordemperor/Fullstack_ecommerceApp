@@ -842,3 +842,20 @@ Prometheus, Grafana and Jaeger services already in the `monitoring` profile.
   `backend/.env`.
 - **Verified:** the rule tests, and on the running disposable stack all three
   processes are scraped, the API replicas report 0 and no alert fires.
+
+### 4. Log store: Loki and Alloy
+
+- **Change:** the `monitoring` profile gains Loki (one process, local
+  storage, 14-day retention) and Alloy, which reads container logs from the
+  Docker API. Labels are `service`, `level` and `instance`; `request_id`
+  and `trace_id` are structured metadata, since a label per request would
+  give Loki a stream per request. Only this Compose project's API, worker,
+  load balancer and Redis are collected. MongoDB is left out on purpose: its
+  slow-query lines contain whole queries with personal data. Loki has no
+  login, so it publishes no port and is read through Grafana, which now has
+  a health check. The `monitoring` workflow runs `monitoring/check.sh`.
+- **Verified:** Loki's and Alloy's own validators; on the disposable stack a
+  request's line is found by its `trace_id` and by its `request_id` through
+  Grafana. The retention settings load, but no log has reached 14 days here.
+- **Note:** Alloy needs the Docker socket, which gives control of Docker even
+  mounted read-only. A production platform should use its own collector.

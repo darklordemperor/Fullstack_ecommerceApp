@@ -15,3 +15,13 @@ docker run --rm --entrypoint promtool -v "$dir:/etc/prometheus:ro" "$prometheus"
   check config /etc/prometheus/prometheus.yml
 docker run --rm --entrypoint promtool -v "$dir:/etc/prometheus:ro" "$prometheus" \
   test rules /etc/prometheus/alerts.test.yml
+
+echo "== Loki configuration"
+docker run --rm -v "$dir/loki:/etc/loki:ro" "$(image grafana/loki)" \
+  -config.file=/etc/loki/loki.yml -verify-config
+
+echo "== Alloy configuration"
+docker run --rm -e COMPOSE_PROJECT=check -v "$dir/alloy:/etc/alloy:ro" "$(image grafana/alloy)" \
+  validate /etc/alloy/config.alloy
+docker run --rm -v "$dir/alloy:/etc/alloy:ro" "$(image grafana/alloy)" \
+  fmt --test /etc/alloy/config.alloy

@@ -94,6 +94,11 @@ services:
       - "3001:3000"
     volumes:
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
     depends_on:
       - prometheus
       - jaeger
@@ -109,6 +114,42 @@ services:
       - "16686:16686"
       - "4318:4318"
 
+  # Log store: read it in Grafana (Explore, Loki). No port is published
+  # because Loki itself has no login.
+  loki:
+    logging: *logging
+    image: grafana/loki:3.7.11
+    container_name: ecommerce_loki
+    profiles: ["monitoring"]
+    command: ["-config.file=/etc/loki/loki.yml"]
+    volumes:
+      - ./monitoring/loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki_data:/loki
+
+  # Reads container logs from the Docker API and sends them to Loki. The
+  # socket gives control of Docker even mounted read-only: keep Alloy off
+  # public networks.
+  alloy:
+    logging: *logging
+    image: grafana/alloy:v1.23.0
+    container_name: ecommerce_alloy
+    profiles: ["monitoring"]
+    command:
+      - run
+      - --disable-reporting
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    environment:
+      COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME}
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy_data:/var/lib/alloy/data
+    depends_on:
+      - loki
+
 volumes:
   mongo_data:
   media_data:
+  loki_data:
+  alloy_data:

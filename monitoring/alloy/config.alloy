@@ -1,0 +1,78 @@
+// Ships this Compose project's container logs to Loki.
+//
+// Labels (service, level, instance) stay few and low-cardinality because
+// Loki keeps one stream per combination. request_id and trace_id differ on
+// every request, so they are structured metadata: searchable, not indexed.
+
+discovery.docker "containers" {
+	host             = "unix:///var/run/docker.sock"
+	refresh_interval = "10s"
+}
+
+discovery.relabel "ecommerce" {
+	targets = discovery.docker.containers.targets
+
+	// Other projects on this Docker host are not ours to collect.
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+		regex         = sys.env("COMPOSE_PROJECT")
+		action        = "keep"
+	}
+
+	// MongoDB stays out: its slow-query lines contain whole queries, with
+	// emails and other personal data. The API logs slow commands without them.
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+		regex         = "backend|worker|lb|redis"
+		action        = "keep"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+		target_label  = "service"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_name"]
+		regex         = "/(.*)"
+		target_label  = "instance"
+	}
+}
+
+loki.source.docker "ecommerce" {
+	host       = "unix:///var/run/docker.sock"
+	targets    = discovery.relabel.ecommerce.output
+	forward_to = [loki.process.backend_json.receiver]
+}
+
+loki.process "backend_json" {
+	forward_to = [loki.write.loki.receiver]
+
+	// Lines that are not JSON (nginx, Redis) pass through unchanged.
+	stage.json {
+		expressions = {
+			level      = "level",
+			request_id = "request_id",
+			trace_id   = "trace_id",
+		}
+	}
+
+	stage.labels {
+		values = {
+			level = "",
+		}
+	}
+
+	stage.structured_metadata {
+		values = {
+			request_id = "",
+			trace_id   = "",
+		}
+	}
+}
+
+loki.write "loki" {
+	endpoint {
+		url = "http://loki:3100/loki/api/v1/push"
+	}
+}

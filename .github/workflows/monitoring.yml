@@ -1,0 +1,19 @@
+name: monitoring
+
+on:
+  push:
+    branches: [main]
+    paths: ['monitoring/**', 'docker-compose*.yml', '.github/workflows/monitoring.yml']
+  pull_request:
+    paths: ['monitoring/**', 'docker-compose*.yml', '.github/workflows/monitoring.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  # The tools' own validators and the alert rule tests; starts no stack.
+  config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash monitoring/check.sh
