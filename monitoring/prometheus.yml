@@ -6,8 +6,17 @@ rule_files:
   - /etc/prometheus/alerts.yml
 
 scrape_configs:
-  # Scrapes the RED metrics the backend exposes at /metrics.
+  # RED, MongoDB and worker metrics from every API replica and, in the scaled
+  # stack, the worker process. Docker's DNS lists one address per container,
+  # so replicas are found as they come and go; "worker" simply resolves to
+  # nothing when one process does everything.
   - job_name: ecommerce-backend
     metrics_path: /metrics
-    static_configs:
-      - targets: ['backend:8080']
+    dns_sd_configs:
+      - names: [backend, worker]
+        type: A
+        port: 8080
+        refresh_interval: 10s
+    relabel_configs:
+      - source_labels: [__meta_dns_name]
+        target_label: service

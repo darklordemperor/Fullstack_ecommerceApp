@@ -1,0 +1,66 @@
+# promtool unit tests for alerts.yml (see monitoring/check.sh).
+rule_files: [alerts.yml]
+evaluation_interval: 30s
+
+tests:
+  - name: scaled stack, healthy worker - API replicas that run no worker do not alert
+    interval: 30s
+    input_series:
+      - series: up{job="ecommerce-backend",service="backend",instance="a"}
+        values: 1x40
+      - series: up{job="ecommerce-backend",service="worker",instance="w"}
+        values: 1x40
+      - series: notification_fanout_worker_last_poll_unixtime{job="ecommerce-backend",service="backend",instance="a"}
+        values: 0x40
+      - series: notification_fanout_worker_last_poll_unixtime{job="ecommerce-backend",service="worker",instance="w"}
+        values: 0+30x40
+      - series: refund_reconciliation_worker_last_poll_unixtime{job="ecommerce-backend",service="backend",instance="a"}
+        values: 0x40
+      - series: refund_reconciliation_worker_last_poll_unixtime{job="ecommerce-backend",service="worker",instance="w"}
+        values: 0+30x40
+    alert_rule_test:
+      - {eval_time: 15m, alertname: EcommerceBackendDown}
+      - {eval_time: 15m, alertname: EcommerceInstanceUnreachable}
+      - {eval_time: 15m, alertname: EcommerceNotificationFanoutWorkerStalled}
+      - {eval_time: 15m, alertname: EcommerceRefundReconciliationWorkerStalled}
+
+  - name: worker process gone - its series end and both stalled alerts fire
+    interval: 30s
+    input_series:
+      - series: up{job="ecommerce-backend",service="backend",instance="a"}
+        values: 1x60
+      - series: notification_fanout_worker_last_poll_unixtime{job="ecommerce-backend",service="backend",instance="a"}
+        values: 0x60
+      - series: notification_fanout_worker_last_poll_unixtime{job="ecommerce-backend",service="worker",instance="w"}
+        values: 0+30x10 stale
+      - series: refund_reconciliation_worker_last_poll_unixtime{job="ecommerce-backend",service="backend",instance="a"}
+        values: 0x60
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: EcommerceNotificationFanoutWorkerStalled
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: Follower notification worker has stopped polling
+              description: No instance has completed an outbox poll for more than two minutes. In the scaled stack, check that the worker process runs.
+      - eval_time: 20m
+        alertname: EcommerceRefundReconciliationWorkerStalled
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: Refund reconciliation worker has stopped polling
+              description: No instance has polled for provider refunds for more than two minutes. In the scaled stack, check that the worker process runs.
+
+  - name: every API container stopped - no series left, still an alert
+    interval: 30s
+    input_series:
+      - series: up{job="ecommerce-backend",service="backend",instance="a"}
+        values: 1x4 stale
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: EcommerceBackendDown
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: E-commerce API is unreachable
+              description: Prometheus has been unable to scrape any API instance for more than one minute.

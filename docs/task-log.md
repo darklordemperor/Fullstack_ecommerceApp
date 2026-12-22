@@ -823,3 +823,22 @@ Prometheus, Grafana and Jaeger services already in the `monitoring` profile.
   fails on new ones.
 - **Verified:** handler unit tests, `go test ./...`, `go vet` and
   golangci-lint (0 issues).
+
+### 3. Scraping every replica and the worker
+
+- **Problem:** Prometheus scraped the one address `backend:8080`. In the
+  scaled stack that is a random API replica, and the worker process was not
+  scraped at all. API replicas run no fanout worker and report its last poll
+  as 0, so the "worker stalled" alert was bound to fire on a healthy stack.
+  `up == 0` also never fires for a stopped container: it leaves Docker's DNS
+  and its series ends.
+- **Change:** DNS discovery of `backend` and `worker` with a `service`
+  label. The stalled alerts take the newest poll of any instance, "backend
+  down" is the absence of an answering API, and a new
+  `EcommerceInstanceUnreachable` names a single hanging instance.
+  `monitoring/check.sh` runs the validators and the new rule tests
+  (`alerts.test.yml`). `monitoring/stack.sh` runs the scaled stack plus
+  monitoring as a disposable project on ports 18100-18103, without reading
+  `backend/.env`.
+- **Verified:** the rule tests, and on the running disposable stack all three
+  processes are scraped, the API replicas report 0 and no alert fires.
