@@ -25,3 +25,14 @@ docker run --rm -e COMPOSE_PROJECT=check -v "$dir/alloy:/etc/alloy:ro" "$(image 
   validate /etc/alloy/config.alloy
 docker run --rm -v "$dir/alloy:/etc/alloy:ro" "$(image grafana/alloy)" \
   fmt --test /etc/alloy/config.alloy
+
+echo "== Dashboards"
+for file in grafana/provisioning/dashboards/*.json; do
+  node -e '
+    const d = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+    const ids = d.panels.map((p) => p.id);
+    const uids = d.panels.flatMap((p) => [p, ...(p.targets ?? [])]).map((x) => x.datasource?.uid).filter(Boolean);
+    if (!d.uid || new Set(ids).size !== ids.length || uids.some((u) => !["prometheus", "loki", "jaeger"].includes(u))) process.exit(1);
+    console.log(`${process.argv[1]}: ${ids.length} panels`);
+  ' "$file" || { echo "invalid: $file"; exit 1; }
+done

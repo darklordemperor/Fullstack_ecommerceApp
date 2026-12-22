@@ -906,3 +906,15 @@ Prometheus, Grafana and Jaeger services already in the `monitoring` profile.
   `TestWishlistPriceDropsAndFlashSalesNotifyWishlisters`, whose MongoDB was
   stopped mid-test when Docker was shut down on this computer; the Stripe
   test skips without keys. That one test has to be repeated.
+
+### 7. Grafana dashboard in the repository
+
+- **Change:** "E-commerce overview" is provisioned from
+  `monitoring/grafana/provisioning/dashboards/overview.json`: current health,
+  API, MongoDB, sales, workers and providers, logs, and process panels. One
+  colour per series everywhere; red and orange thresholds match the alerts.
+  It is read-only in Grafana so that the file stays the only source.
+  `check.sh` checks its JSON, panel ids and data sources.
+- **Verified:** opened in a browser on the disposable stack: no panel reports
+  an error, and the health, MongoDB, worker, log and process panels show data.
+- **Not verified:** the payment and checkout panels with a real order.

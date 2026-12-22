@@ -1,0 +1,10 @@
+apiVersion: 1
+
+# To change a dashboard: edit it in Grafana, export its JSON and replace the
+# file here. Changes saved only in Grafana are lost with its container.
+providers:
+  - name: ecommerce
+    type: file
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/provisioning/dashboards
