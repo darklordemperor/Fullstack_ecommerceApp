@@ -31,7 +31,7 @@ notification delivery, auditability, and recovery after a process restart.
 | Flutter | Customer journeys, seller tools, localized UI, Flutter admin screens | Generated Riverpod providers coordinate state; repositories own HTTP |
 | Angular | Admin operations and a seller inventory-ledger surface | It is not a second full customer shopping application |
 | MongoDB | Marketplace data, transactions, indexes, validators, durable receipts/outbox | Transactional checkout needs a replica set |
-| Monitoring | Prometheus metrics/alerts, Grafana data sources, Jaeger trace collector | Configuration exists; runtime monitoring was not exercised |
+| Monitoring | Prometheus metrics/alerts, Alertmanager, Loki logs, Grafana dashboard, Jaeger traces | Exercised locally with a failure drill on 2026-12-23; no real alert receiver is configured |
 
 ## Roles and implemented capabilities
 
@@ -118,7 +118,7 @@ migrations, HTTP server lifecycle, and coordinated worker shutdown.
 | `web_dashboard/tools/check-architecture.mjs` | Angular dependency-boundary enforcement |
 | `web_dashboard/e2e/` | Intercepted browser smoke and opt-in real-backend journey |
 | `testdata/docker-compose.e2e.yml` | Shared disposable API and MongoDB fixture |
-| `monitoring/` | Prometheus targets/alerts and Grafana data-source provisioning |
+| `monitoring/` | Prometheus, Alertmanager, Loki, Alloy and Grafana configuration, `check.sh` validators, `drill.mjs` failure drill |
 | `.github/workflows/` | Stack-specific CI, including real-backend journeys |
 | `docs/` | Cross-stack product, deployment, operations and verification records |
 

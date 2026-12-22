@@ -934,3 +934,21 @@ Prometheus, Grafana and Jaeger services already in the `monitoring` profile.
   one API replica paused, the alert email arrived in the mailbox after 158 s.
 - **Not verified:** the eight new alerts have not fired on a running
   stack; three of them have rule tests.
+
+### 10. Traces for workers and providers, and a failure drill
+
+- **Change:** each worker item is its own trace, so its log lines share a
+  `trace_id`; each Stripe, FCM and SMTP call is a span in the trace that
+  caused it. Error text on spans is masked like log lines. Empty polls get no
+  trace. `node monitoring/drill.mjs` breaks the disposable stack on purpose
+  and checks that the monitoring leads to the cause.
+- **Verified:** unit tests for the spans (parent, own trace per item, shared
+  `trace_id`, masked errors). In the drill a password-reset email appears in
+  its request's trace; with MongoDB paused, the `trace_id` of the failed
+  response finds the error line in Loki and the 15 s MongoDB span in
+  Jaeger, the API recovers by itself, and customers are served with one
+  replica paused.
+- **Open:** no complete pass yet. The purchase step read the product list
+  wrongly (fixed, not run again), and the address check found lines written
+  by the image from before task 6 (the new image masks them). Run it once
+  on a fresh stack. A trace of a real Stripe or FCM call was not made.
