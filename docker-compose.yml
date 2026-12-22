@@ -1,5 +1,14 @@
+# Docker keeps container logs without a limit by default; this caps each
+# container at 5 files of 10 MB. Longer history belongs in the log store.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   mongo:
+    logging: *logging
     image: mongo:7.0.50
     container_name: ecommerce_mongo
     ports:
@@ -26,6 +35,7 @@ services:
           memory: ${MONGO_MEMORY:-2g}
 
   backend:
+    logging: *logging
     build: ./backend
     container_name: ecommerce_backend
     ports:
@@ -60,6 +70,7 @@ services:
 
   # --- Monitoring stack (opt-in): `docker compose --profile monitoring up` ---
   prometheus:
+    logging: *logging
     image: prom/prometheus:v3.5.0
     container_name: ecommerce_prometheus
     profiles: ["monitoring"]
@@ -72,6 +83,7 @@ services:
       - backend
 
   grafana:
+    logging: *logging
     image: grafana/grafana:12.1.0
     container_name: ecommerce_grafana
     profiles: ["monitoring"]
@@ -87,6 +99,7 @@ services:
       - jaeger
 
   jaeger:
+    logging: *logging
     image: jaegertracing/all-in-one:1.70.0
     container_name: ecommerce_jaeger
     profiles: ["monitoring"]

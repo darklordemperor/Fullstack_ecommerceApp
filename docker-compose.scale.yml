@@ -10,6 +10,14 @@
 #   across replicas (without it each replica counts on its own).
 # Each replica keeps its own short public response cache, so a write shows on
 # the others within PUBLIC_CACHE_TTL_MS (5 s).
+# Docker keeps container logs without a limit by default; this caps each
+# container at 5 files of 10 MB. Longer history belongs in the log store.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   backend:
     container_name: !reset null
@@ -25,6 +33,7 @@ services:
         condition: service_healthy
 
   worker:
+    logging: *logging
     build: ./backend
     container_name: ecommerce_worker
     env_file: ./backend/.env
@@ -54,6 +63,7 @@ services:
           memory: ${WORKER_MEMORY:-256m}
 
   redis:
+    logging: *logging
     image: redis:7.4-alpine
     container_name: ecommerce_redis
     command: ["redis-server", "--save", "", "--appendonly", "no"]
@@ -69,6 +79,7 @@ services:
           memory: 128m
 
   lb:
+    logging: *logging
     image: nginx:1.28.0-alpine
     container_name: ecommerce_lb
     ports:

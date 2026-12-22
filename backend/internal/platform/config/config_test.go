@@ -1,6 +1,7 @@
 package config
 
 import (
+	"log/slog"
 	"slices"
 	"strings"
 	"testing"
@@ -78,6 +79,28 @@ func TestLoadRejectsInvalidTraceSampleRatio(t *testing.T) {
 	cfg := Load()
 	if cfg.TraceSampleRatio != 0.1 {
 		t.Fatalf("expected safe trace sample fallback, got %v", cfg.TraceSampleRatio)
+	}
+}
+
+func TestLoadReadsLogLevel(t *testing.T) {
+	tests := []struct {
+		value string
+		want  slog.Level
+	}{
+		{value: "", want: slog.LevelInfo},
+		{value: "debug", want: slog.LevelDebug},
+		{value: "WARN", want: slog.LevelWarn},
+		{value: " error ", want: slog.LevelError},
+		{value: "verbose", want: slog.LevelInfo},
+	}
+	for _, tt := range tests {
+		t.Run(tt.value, func(t *testing.T) {
+			t.Setenv("APP_ENV", "dev")
+			t.Setenv("LOG_LEVEL", tt.value)
+			if got := Load().LogLevel; got != tt.want {
+				t.Fatalf("LOG_LEVEL=%q gave %v, want %v", tt.value, got, tt.want)
+			}
+		})
 	}
 }
 

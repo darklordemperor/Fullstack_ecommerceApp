@@ -99,12 +99,14 @@ type Config struct {
 	// SeedDemoCatalog fills an empty development database with a demo store
 	// (products, orders, coupons) through the use cases. Needs SeedDemoData
 	// and the mock payment provider.
-	SeedDemoCatalog           bool
-	AllowedOrigins            []string
-	PaymentProvider           string
-	StripeSecretKey           string
-	StripePublishableKey      string
-	StripeWebhookSecret       string
+	SeedDemoCatalog      bool
+	AllowedOrigins       []string
+	PaymentProvider      string
+	StripeSecretKey      string
+	StripePublishableKey string
+	StripeWebhookSecret  string
+	// LogLevel is the lowest level written to the log.
+	LogLevel                  slog.Level
 	ServiceName               string
 	ServiceVersion            string
 	OTLPTracesEndpoint        string
@@ -213,6 +215,7 @@ func Load() Config {
 		StripeSecretKey:           getEnv("STRIPE_SECRET_KEY", ""),
 		StripePublishableKey:      getEnv("STRIPE_PUBLISHABLE_KEY", ""),
 		StripeWebhookSecret:       getEnv("STRIPE_WEBHOOK_SECRET", ""),
+		LogLevel:                  getEnvLogLevel("LOG_LEVEL", slog.LevelInfo),
 		ServiceName:               getEnv("OTEL_SERVICE_NAME", "ecommerce-backend"),
 		ServiceVersion:            getEnv("APP_VERSION", "dev"),
 		OTLPTracesEndpoint:        getEnv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", ""),
@@ -441,6 +444,18 @@ func getEnvInt(key string, fallback int) int {
 			return parsed
 		}
 		slog.Warn("invalid integer env var; using fallback", "key", key, "value", value, "fallback", fallback)
+	}
+	return fallback
+}
+
+// getEnvLogLevel reads debug, info, warn or error in any case.
+func getEnvLogLevel(key string, fallback slog.Level) slog.Level {
+	if value := os.Getenv(key); value != "" {
+		var level slog.Level
+		if err := level.UnmarshalText([]byte(strings.TrimSpace(value))); err == nil {
+			return level
+		}
+		slog.Warn("invalid log level env var; using fallback", "key", key, "value", value, "fallback", fallback.String())
 	}
 	return fallback
 }

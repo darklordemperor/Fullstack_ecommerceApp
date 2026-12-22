@@ -28,6 +28,8 @@ func Run() {
 	observability.Setup(slog.LevelInfo)
 
 	cfg := config.Load()
+	// Configuration problems are always logged; LOG_LEVEL applies from here.
+	observability.Setup(cfg.LogLevel)
 
 	shutdownTracing, err := observability.SetupTracing(
 		context.Background(),

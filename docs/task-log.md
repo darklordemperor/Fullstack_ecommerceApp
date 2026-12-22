@@ -792,3 +792,21 @@ out).
 - **Verified:** the script parses (`node --check`) and the layered Compose
   file validates (`docker compose config`). The launch configurations were
   not run from VS Code here.
+
+## 2026-12-23 — Observability: logs, dashboards and alerts
+
+Ten tasks, small to big. The log store is Grafana Loki with Grafana Alloy as
+the collector (Promtail reached end of life in March 2026), next to the
+Prometheus, Grafana and Jaeger services already in the `monitoring` profile.
+
+### 1. Log level and log rotation
+
+- **Problem:** the log level was fixed at info, and Docker kept container
+  logs without a size limit.
+- **Change:** `LOG_LEVEL` (debug, info, warn, error; default info; an unknown
+  value warns and falls back). It applies once the configuration has loaded,
+  so configuration problems always show. Every service in
+  `docker-compose.yml` and `docker-compose.scale.yml` keeps at most 5 log
+  files of 10 MB.
+- **Verified:** config unit tests, and `docker compose config` shows the
+  limit on all eight services of the scaled stack.
