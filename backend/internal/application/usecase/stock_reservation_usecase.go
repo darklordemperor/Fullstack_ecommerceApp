@@ -395,7 +395,7 @@ func (w *StockReservationExpiryWorker) Run(ctx context.Context) {
 			reservationExpiryBatchSize,
 		)
 		if err != nil && ctx.Err() == nil {
-			slog.Error("stock reservation expiration failed", "error", err)
+			slog.ErrorContext(ctx, "stock reservation expiration failed", "error", err)
 		}
 		delay := w.interval
 		if processed == reservationExpiryBatchSize {

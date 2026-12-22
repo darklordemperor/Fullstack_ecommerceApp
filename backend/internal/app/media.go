@@ -69,12 +69,12 @@ func mediaBackfill(cfg config.Config, images *usecase.ImageUsecase) func(context
 		}
 		result, err := images.BackfillInlineImages(ctx, 20)
 		if err != nil && ctx.Err() == nil {
-			slog.Error("inline image backfill failed", "error", err,
+			slog.ErrorContext(ctx, "inline image backfill failed", "error", err,
 				"images", result.Images, "documents", result.Documents)
 			return
 		}
 		if result.Images > 0 || result.Failed > 0 {
-			slog.Info("inline images moved to media storage",
+			slog.InfoContext(ctx, "inline images moved to media storage",
 				"images", result.Images, "documents", result.Documents, "failed", result.Failed)
 		}
 	}

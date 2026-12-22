@@ -100,7 +100,7 @@ func (w *NotificationFanoutWorker) Run(ctx context.Context) {
 		delay := 2 * time.Second
 		event, err := w.outbox.Claim(ctx, w.workerID, 2*time.Minute)
 		if err != nil {
-			slog.Error("notification fanout claim failed", "error", err)
+			slog.ErrorContext(ctx, "notification fanout claim failed", "error", err)
 			delay = 5 * time.Second
 		} else {
 			w.observe("poll")
@@ -112,11 +112,11 @@ func (w *NotificationFanoutWorker) Run(ctx context.Context) {
 			} else if err := w.outbox.Complete(
 				ctx, event.ID, w.workerID,
 			); err != nil {
-				slog.Error("notification fanout completion failed",
+				slog.ErrorContext(ctx, "notification fanout completion failed",
 					"event_key", event.EventKey, "error", err)
 			} else {
 				w.observe("completed")
-				slog.Info("notification fanout completed",
+				slog.InfoContext(ctx, "notification fanout completed",
 					"event_key", event.EventKey,
 					"seller_id", event.SellerID.Hex(),
 					"attempt", event.Attempts)
@@ -141,13 +141,13 @@ func (w *NotificationFanoutWorker) recordFailure(
 ) {
 	if event.Attempts >= notificationOutboxMaxAttempts {
 		w.observe("dead")
-		slog.Error("notification fanout event dead-lettered",
+		slog.ErrorContext(ctx, "notification fanout event dead-lettered",
 			"event_key", event.EventKey,
 			"seller_id", event.SellerID.Hex(),
 			"attempt", event.Attempts,
 			"error", cause)
 		if err := w.outbox.DeadLetter(ctx, event.ID, w.workerID, cause.Error()); err != nil {
-			slog.Error("notification fanout dead-lettering failed",
+			slog.ErrorContext(ctx, "notification fanout dead-lettering failed",
 				"event_key", event.EventKey, "error", err)
 		}
 		return
@@ -155,14 +155,14 @@ func (w *NotificationFanoutWorker) recordFailure(
 	w.observe("failed")
 	retrySeconds := math.Min(math.Pow(2, float64(event.Attempts)), 300)
 	retryAt := time.Now().UTC().Add(time.Duration(retrySeconds) * time.Second)
-	slog.Warn("notification fanout delivery failed",
+	slog.WarnContext(ctx, "notification fanout delivery failed",
 		"event_key", event.EventKey,
 		"seller_id", event.SellerID.Hex(),
 		"attempt", event.Attempts,
 		"retry_at", retryAt,
 		"error", cause)
 	if err := w.outbox.Fail(ctx, event.ID, w.workerID, cause.Error(), retryAt); err != nil {
-		slog.Error("notification fanout retry scheduling failed",
+		slog.ErrorContext(ctx, "notification fanout retry scheduling failed",
 			"event_key", event.EventKey, "error", err)
 	}
 }

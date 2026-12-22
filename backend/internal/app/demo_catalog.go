@@ -116,7 +116,7 @@ func (s demoCatalogSeeder) seed(ctx context.Context) error {
 		return fmt.Errorf("demo catalog: check existing products: %w", err)
 	}
 	if existing.Total > 0 {
-		slog.Info("demo catalog already present", "products", existing.Total)
+		slog.InfoContext(ctx, "demo catalog already present", "products", existing.Total)
 		return nil
 	}
 
@@ -381,7 +381,7 @@ func (s demoCatalogSeeder) seed(ctx context.Context) error {
 			return fmt.Errorf("demo catalog: recently viewed %s: %w", name, err)
 		}
 	}
-	slog.Info("seeded demo catalog", "products", len(demoProducts), "orders", len(checkouts))
+	slog.InfoContext(ctx, "seeded demo catalog", "products", len(demoProducts), "orders", len(checkouts))
 	return nil
 }
 

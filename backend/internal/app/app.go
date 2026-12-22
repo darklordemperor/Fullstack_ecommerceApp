@@ -208,9 +208,9 @@ func seedUser(ctx context.Context, userRepo *repository.UserRepository, user *mo
 					return err
 				}
 			}
-			slog.Info("recorded demo user consents", "email", user.Email)
+			slog.InfoContext(ctx, "recorded demo user consents", "email", user.Email)
 		}
-		slog.Info("default test user ready", "email", user.Email)
+		slog.InfoContext(ctx, "default test user ready", "email", user.Email)
 		return nil
 	}
 
@@ -229,7 +229,7 @@ func seedUser(ctx context.Context, userRepo *repository.UserRepository, user *mo
 		}
 		return err
 	}
-	slog.Info("seeded default test user", "email", user.Email)
+	slog.InfoContext(ctx, "seeded default test user", "email", user.Email)
 	return nil
 }
 

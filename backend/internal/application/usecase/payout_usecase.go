@@ -297,11 +297,11 @@ func PayoutBackfill(payouts *SellerPayoutUsecase) func(context.Context) {
 	return func(ctx context.Context) {
 		booked, err := payouts.Backfill(ctx)
 		if err != nil && ctx.Err() == nil {
-			slog.Error("payout ledger backfill failed", "error", err, "booked", booked)
+			slog.ErrorContext(ctx, "payout ledger backfill failed", "error", err, "booked", booked)
 			return
 		}
 		if booked > 0 {
-			slog.Info("payout ledger backfilled", "sales", booked)
+			slog.InfoContext(ctx, "payout ledger backfilled", "sales", booked)
 		}
 	}
 }

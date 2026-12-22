@@ -104,7 +104,7 @@ func (s *RedisSlots) Acquire(ctx context.Context, userID model.ID) (func(), bool
 		s.limit, member,
 	).Int()
 	if err != nil {
-		slog.Warn("chat stream slot check in Redis failed; counting on this instance", "error", err)
+		slog.WarnContext(ctx, "chat stream slot check in Redis failed; counting on this instance", "error", err)
 		return s.fallback.Acquire(ctx, userID)
 	}
 	if taken == 0 {
@@ -117,7 +117,7 @@ func (s *RedisSlots) Acquire(ctx context.Context, userID model.ID) (func(), bool
 			releaseCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
 			defer cancel()
 			if err := s.client.ZRem(releaseCtx, key, member).Err(); err != nil {
-				slog.Warn("chat stream slot release failed; its lease will expire", "error", err)
+				slog.WarnContext(ctx, "chat stream slot release failed; its lease will expire", "error", err)
 			}
 		})
 	}, true

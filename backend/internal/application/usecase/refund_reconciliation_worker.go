@@ -77,7 +77,7 @@ func (w *RefundReconciliationWorker) processOne(ctx context.Context) bool {
 	)
 	if err != nil {
 		w.record("failed")
-		slog.Error("claim refund reconciliation", "error", err)
+		slog.ErrorContext(ctx, "claim refund reconciliation", "error", err)
 		return false
 	}
 	if request == nil {
@@ -115,7 +115,7 @@ func (w *RefundReconciliationWorker) processOne(ctx context.Context) bool {
 			ctx, request.ID, w.workerID, retryAt, "",
 		); err != nil {
 			w.record("failed")
-			slog.Error("schedule pending refund reconciliation", "refund_id", request.ID.Hex(), "error", err)
+			slog.ErrorContext(ctx, "schedule pending refund reconciliation", "refund_id", request.ID.Hex(), "error", err)
 			return true
 		}
 		w.record("pending")
@@ -134,10 +134,10 @@ func (w *RefundReconciliationWorker) reschedule(
 	if err := w.refunds.ScheduleProviderReconciliation(
 		ctx, request.ID, w.workerID, retryAt, cause.Error(),
 	); err != nil {
-		slog.Error("schedule failed refund reconciliation", "refund_id", request.ID.Hex(), "error", err)
+		slog.ErrorContext(ctx, "schedule failed refund reconciliation", "refund_id", request.ID.Hex(), "error", err)
 	}
 	w.record("failed")
-	slog.Warn(
+	slog.WarnContext(ctx,
 		"refund reconciliation deferred",
 		"refund_id", request.ID.Hex(),
 		"attempt", request.ReconcileAttempts,

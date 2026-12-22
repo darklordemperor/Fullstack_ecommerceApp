@@ -810,3 +810,16 @@ Prometheus, Grafana and Jaeger services already in the `monitoring` profile.
   files of 10 MB.
 - **Verified:** config unit tests, and `docker compose config` shows the
   limit on all eight services of the scaled stack.
+
+### 2. Request and trace ids on every log line
+
+- **Problem:** only three log calls attached `request_id` and `trace_id`; the
+  other ones (slow MongoDB commands, email retries, workers) used plain
+  `slog`, so searching for the reference a user quotes missed them.
+- **Change:** the JSON handler adds `request_id`, `trace_id` and `span_id`
+  from the context itself, so every `slog.…Context(ctx, …)` call has them;
+  `observability.Logger` is gone. The 32 calls that had a context but did
+  not pass it now do, and golangci-lint's `sloglint` (`context: scope`)
+  fails on new ones.
+- **Verified:** handler unit tests, `go test ./...`, `go vet` and
+  golangci-lint (0 issues).

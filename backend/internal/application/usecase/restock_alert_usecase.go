@@ -175,7 +175,7 @@ func (w *RestockAlertWorker) Run(ctx context.Context) {
 		}
 		notified, err := w.alerts.NotifyRestocked(ctx, restockAlertBatchSize)
 		if err != nil && ctx.Err() == nil {
-			slog.Error("restock alert sweep failed", "error", err)
+			slog.ErrorContext(ctx, "restock alert sweep failed", "error", err)
 		}
 		delay := w.interval
 		if notified == restockAlertBatchSize {

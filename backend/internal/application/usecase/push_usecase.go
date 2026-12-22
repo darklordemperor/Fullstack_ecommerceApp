@@ -160,7 +160,7 @@ func (d *PushDelivery) deliver(ctx context.Context, notification *model.AppNotif
 			}
 		default:
 			transient++
-			slog.Warn("push send failed", "notification_id", notification.ID.Hex(),
+			slog.WarnContext(ctx, "push send failed", "notification_id", notification.ID.Hex(),
 				"attempt", notification.PushAttempts, "error", err)
 		}
 	}
@@ -215,7 +215,7 @@ func (w *PushWorker) Run(ctx context.Context) {
 		}
 		handled, err := w.delivery.DeliverPending(ctx, pushBatchSize)
 		if err != nil && ctx.Err() == nil {
-			slog.Error("push delivery failed", "error", err)
+			slog.ErrorContext(ctx, "push delivery failed", "error", err)
 		}
 		delay := w.interval
 		if handled == pushBatchSize {

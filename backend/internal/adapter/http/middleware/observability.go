@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"log/slog"
 	"net/http"
 	"regexp"
 	"runtime/debug"
@@ -75,15 +76,14 @@ func RequestLogger() gin.HandlerFunc {
 			attrs = append(attrs, "errors", c.Errors.String())
 		}
 
-		logger := observability.Logger(c.Request.Context())
+		level := slog.LevelInfo
 		switch {
 		case status >= http.StatusInternalServerError:
-			logger.Error("http_request", attrs...)
+			level = slog.LevelError
 		case status >= http.StatusBadRequest:
-			logger.Warn("http_request", attrs...)
-		default:
-			logger.Info("http_request", attrs...)
+			level = slog.LevelWarn
 		}
+		slog.Log(c.Request.Context(), level, "http_request", attrs...)
 	}
 }
 
@@ -94,7 +94,7 @@ func Recovery() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		defer func() {
 			if r := recover(); r != nil {
-				observability.Logger(c.Request.Context()).Error("panic_recovered",
+				slog.ErrorContext(c.Request.Context(), "panic_recovered",
 					"panic", r,
 					"path", c.Request.URL.Path,
 					"stack", string(debug.Stack()),

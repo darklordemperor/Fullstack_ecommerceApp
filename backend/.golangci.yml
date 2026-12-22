@@ -6,7 +6,13 @@ version: "2"
 linters:
   enable:
     - misspell
+    # A log call with a context in scope must pass it: that is what puts
+    # request_id and trace_id on the line.
+    - sloglint
     - unconvert
+  settings:
+    sloglint:
+      context: scope
   exclusions:
     generated: lax
     presets:

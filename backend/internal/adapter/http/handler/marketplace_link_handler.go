@@ -3,6 +3,7 @@ package handler
 import (
 	"errors"
 	"html/template"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"strings"
@@ -11,7 +12,6 @@ import (
 	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/domain/model"
 	"ecommerce/backend/internal/platform/config"
-	"ecommerce/backend/internal/platform/observability"
 	"github.com/gin-gonic/gin"
 )
 
@@ -163,7 +163,7 @@ func (h *MarketplaceLinkHandler) renderInternal(
 ) {
 	requestID := c.GetString("request_id")
 	traceID := c.GetString("trace_id")
-	observability.Logger(c.Request.Context()).Error(
+	slog.ErrorContext(c.Request.Context(),
 		"marketplace_share_page_failed",
 		"path", c.Request.URL.Path,
 		"error", err,

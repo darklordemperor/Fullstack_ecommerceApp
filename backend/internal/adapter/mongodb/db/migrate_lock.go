@@ -37,7 +37,7 @@ func acquireMigrationLock(ctx context.Context, db *mongo.Database) (func(), erro
 		)
 		if err == nil {
 			if waited {
-				slog.Info("migration lock acquired after waiting", "owner", owner)
+				slog.InfoContext(ctx, "migration lock acquired after waiting", "owner", owner)
 			}
 			return func() {
 				releaseCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -49,7 +49,7 @@ func acquireMigrationLock(ctx context.Context, db *mongo.Database) (func(), erro
 			return nil, err
 		}
 		if !waited {
-			slog.Info("another instance is running migrations; waiting")
+			slog.InfoContext(ctx, "another instance is running migrations; waiting")
 			waited = true
 		}
 		select {

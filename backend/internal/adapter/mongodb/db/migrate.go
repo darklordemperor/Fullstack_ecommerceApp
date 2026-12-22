@@ -1274,7 +1274,7 @@ func RunMigrations(ctx context.Context, db *mongo.Database) error {
 		}); err != nil {
 			return err
 		}
-		slog.Info("applied migration", "version", m.Version, "name", m.Name)
+		slog.InfoContext(ctx, "applied migration", "version", m.Version, "name", m.Name)
 	}
 	return nil
 }

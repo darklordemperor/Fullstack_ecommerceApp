@@ -29,7 +29,7 @@ func NewRedis(client redis.UniversalClient, prefix string) *Redis {
 func (r *Redis) Publish(ctx context.Context, conversationID model.ID) {
 	if err := r.client.Publish(ctx, r.prefix+conversationID.Hex(), "changed").Err(); err != nil {
 		// Redis is down: this instance's chats still hear about it.
-		slog.Warn("chat event publish failed; delivering on this instance only", "error", err)
+		slog.WarnContext(ctx, "chat event publish failed; delivering on this instance only", "error", err)
 		r.hub.notify(conversationID)
 	}
 }
@@ -45,7 +45,7 @@ func (r *Redis) Run(ctx context.Context) {
 		pubsub := r.client.PSubscribe(ctx, r.prefix+"*")
 		r.forward(ctx, pubsub.Channel())
 		if err := pubsub.Close(); err != nil {
-			slog.Warn("chat event subscription close failed", "error", err)
+			slog.WarnContext(ctx, "chat event subscription close failed", "error", err)
 		}
 		select {
 		case <-ctx.Done():
