@@ -11,6 +11,7 @@ import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/flas
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/catalog_sort.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/catalog_search_field.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_rail.dart';
 import 'package:ecommerce_frontend/features/recommendation/presentation/providers/recommendation_provider.dart';
@@ -76,18 +77,8 @@ class HomeScreen extends ConsumerWidget {
                               ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
                         ),
                         const SizedBox(height: 16),
-                        TextField(
-                          decoration: InputDecoration(
-                            prefixIcon: const Icon(Icons.search_rounded),
-                            hintText: context.l10n.searchProducts,
-                            filled: true,
-                          ),
-                          textInputAction: .search,
-                          onSubmitted: (value) {
-                            ref.read(searchProvider.notifier).set(value.trim());
-                            ref.read(productPageProvider.notifier).set(1);
-                          },
-                        ),
+                        // The first chip, All, is not a category.
+                        CatalogSearchField(categories: categories.sublist(1)),
                       ],
                     ),
                   ),

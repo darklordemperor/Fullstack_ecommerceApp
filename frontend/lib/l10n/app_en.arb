@@ -1169,5 +1169,9 @@
   "shopHolidayEnd": "Open the shop now",
   "shopHolidayReturnDate": "First day you take orders again",
   "shopHolidayMessageTitle": "Message for customers",
-  "shopHolidayMessageLabel": "Message (optional)"
+  "shopHolidayMessageLabel": "Message (optional)",
+  "clearSearch": "Clear search",
+  "clearRecentSearches": "Clear recent searches",
+  "searchKindCategory": "Category",
+  "searchKindShop": "Shop"
 }

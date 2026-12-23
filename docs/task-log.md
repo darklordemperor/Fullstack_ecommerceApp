@@ -1458,3 +1458,17 @@ Ten follow-ups to the observability work.
   the same checkout after opening), golangci-lint, `dart analyze`, all Flutter
   tests and the deterministic journey.
 - **Not verified:** on a real Android device or emulator.
+
+### 8. Search suggestions while typing
+
+- **Change:** the catalog search completes what is typed with categories,
+  products and shops, in Thai and English. An empty field offers the last 8
+  searches, which stay on the phone and are forgotten at sign-out. The field
+  also has a clear button. Migration v36 (an index on product names).
+- **Speed:** the app asks only after a 300 ms pause; answers are cached and
+  read names from an index.
+- **Verified:** Go unit tests, the integration suite (Thai, brackets, query
+  plans), golangci-lint, `dart analyze`, all Flutter tests and the
+  deterministic journey.
+- **Not verified:** on a real Android device or emulator, and with a large
+  catalog.

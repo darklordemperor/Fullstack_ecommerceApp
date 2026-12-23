@@ -177,6 +177,13 @@ type ProductRepository interface {
 	RecordPaidSales(ctx context.Context, checkoutID model.ID, orderIDs []model.ID) error
 }
 
+// SearchSuggestionRepository finds names containing the text typed so far:
+// those starting with it first, then the most popular.
+type SearchSuggestionRepository interface {
+	Products(ctx context.Context, text string, limit int) ([]model.ProductSuggestion, error)
+	Shops(ctx context.Context, text string, limit int) ([]model.ShopSuggestion, error)
+}
+
 // ReviewReplyRepository keeps sellers' replies to reviews.
 type ReviewReplyRepository interface {
 	// PageForSeller lists reviews of the seller's products, newest first.

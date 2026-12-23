@@ -3168,4 +3168,16 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get shopHolidayMessageLabel => 'ข้อความ (ไม่บังคับ)';
+
+  @override
+  String get clearSearch => 'ล้างคำค้นหา';
+
+  @override
+  String get clearRecentSearches => 'ล้างประวัติการค้นหา';
+
+  @override
+  String get searchKindCategory => 'หมวดหมู่';
+
+  @override
+  String get searchKindShop => 'ร้านค้า';
 }

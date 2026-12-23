@@ -938,6 +938,27 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /products/suggestions:
+    get:
+      tags: [products]
+      summary: Complete a product search while it is typed
+      description: >-
+        Up to 6 products and 3 shops whose name contains the text, in any
+        language: names starting with it first, then the most popular. Empty
+        for fewer than 2 or more than 60 characters.
+      security: []
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, maxLength: 60 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/SearchSuggestions" } }
+
   /orders/{id}/buy-again:
     post:
       tags: [cart]
@@ -5427,6 +5448,27 @@ components:
         price: { type: number, exclusiveMinimum: true, minimum: 0 }
         stock: { type: integer, minimum: 0, maximum: 1000000 }
         active: { type: boolean, default: true }
+
+    SearchSuggestions:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              name: { type: string }
+              image: { type: string }
+        shops:
+          type: array
+          items:
+            type: object
+            properties:
+              seller_id: { type: string }
+              slug: { type: string }
+              shop_name: { type: string }
+              logo_url: { type: string }
 
     BuyAgainResult:
       type: object

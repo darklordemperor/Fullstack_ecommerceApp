@@ -927,5 +927,9 @@
   "shopHolidayEnd": "เปิดร้านตอนนี้",
   "shopHolidayReturnDate": "วันแรกที่เปิดรับคำสั่งซื้ออีกครั้ง",
   "shopHolidayMessageTitle": "ข้อความถึงลูกค้า",
-  "shopHolidayMessageLabel": "ข้อความ (ไม่บังคับ)"
+  "shopHolidayMessageLabel": "ข้อความ (ไม่บังคับ)",
+  "clearSearch": "ล้างคำค้นหา",
+  "clearRecentSearches": "ล้างประวัติการค้นหา",
+  "searchKindCategory": "หมวดหมู่",
+  "searchKindShop": "ร้านค้า"
 }

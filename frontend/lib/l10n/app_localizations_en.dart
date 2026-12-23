@@ -3286,4 +3286,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopHolidayMessageLabel => 'Message (optional)';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get clearRecentSearches => 'Clear recent searches';
+
+  @override
+  String get searchKindCategory => 'Category';
+
+  @override
+  String get searchKindShop => 'Shop';
 }

@@ -342,6 +342,8 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	reviewReplyHandler := handler.NewReviewReplyHandler(usecase.NewReviewReplyUsecase(
 		repository.NewReviewReplyRepository(mongoDB.Database), engagementRepo, productRepo, userRepo, notificationRepo,
 	))
+	searchSuggestionHandler := handler.NewSearchSuggestionHandler(
+		usecase.NewSearchSuggestionUsecase(repository.NewSearchSuggestionRepository(mongoDB.Database)))
 	recommendationHandler := handler.NewRecommendationHandler(usecase.NewRecommendationUsecase(
 		repository.NewRecommendationRepository(mongoDB.Database), pricedProducts, engagementRepo,
 	))
@@ -445,6 +447,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		product:         productHandler,
 		productImport:   productImportHandler,
 		recommendation:  recommendationHandler,
+		suggestion:      searchSuggestionHandler,
 		reviewReply:     reviewReplyHandler,
 		cart:            cartHandler,
 		payment:         paymentHandler,
@@ -612,6 +615,7 @@ type routeHandlers struct {
 	product         *handler.ProductHandler
 	productImport   *handler.ProductImportHandler
 	recommendation  *handler.RecommendationHandler
+	suggestion      *handler.SearchSuggestionHandler
 	reviewReply     *handler.ReviewReplyHandler
 	cart            *handler.CartHandler
 	payment         *handler.PaymentHandler
@@ -744,6 +748,7 @@ func registerRoutes(
 		authenticated,
 		h.engagement.ReviewEligibility,
 	)
+	products.GET("/suggestions", cached, h.suggestion.Suggest)
 	products.GET("/:id", cached, h.product.Detail)
 	products.GET("/:id/related", cached, h.recommendation.Related)
 	products.POST(

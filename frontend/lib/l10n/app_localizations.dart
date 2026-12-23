@@ -5654,6 +5654,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message (optional)'**
   String get shopHolidayMessageLabel;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @clearRecentSearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear recent searches'**
+  String get clearRecentSearches;
+
+  /// No description provided for @searchKindCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get searchKindCategory;
+
+  /// No description provided for @searchKindShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get searchKindShop;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

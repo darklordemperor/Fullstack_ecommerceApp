@@ -171,6 +171,12 @@ product and seller detail links.
   answer 409 `shop_on_holiday`, read with the shipping rates inside the
   checkout transaction. Placed orders can still be paid. A holiday that is
   over is never returned (dropped when a profile is read), so no job ends it.
+- Search suggestions (`GET /products/suggestions?q=`, public, cached): up to 6
+  products and 3 shops whose name contains the text literally (2-60
+  characters, Thai included), names starting with it first, then the most
+  popular. The app asks after a 300 ms pause and matches categories itself, by
+  their English and Thai names. Recent searches (8) stay on the device and are
+  forgotten at sign-out; never send them to the server. Migration v36.
 - Recommendations use only our own database. `/products/{id}/related` (public,
   cached, the same for everyone) lists what was paid for in the same checkouts
   during the last year, and similar products by category and price;

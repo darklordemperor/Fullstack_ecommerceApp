@@ -218,6 +218,7 @@ This groups the registered surface without replacing request/response schemas.
 | Provider verification | `POST /payments/stripe/webhook` | Signature-verified payment/refund delivery |
 | Authenticated, mock provider only | `POST /payments/mock/confirm` | Explicit development payment confirmation |
 | Public | `GET /products`, `/products/{id}`, `/products/{id}/reviews` | Catalog, detail and reviews |
+| Public | `GET /products/suggestions` (`q`) | Products and shops completing a search while it is typed |
 | Authenticated | `GET /products/{id}/review-eligibility`; `PUT /products/{id}/reviews`; `POST /products/{id}/reviews/photos` | Delivered-purchase review access and review photos |
 | Authenticated | `GET`, `PUT`, `DELETE /products/{id}/restock-alert` | Back-in-stock subscription on sold-out products |
 | Authenticated | `POST /reports` | Report a review or question to the admins |
