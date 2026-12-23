@@ -17,6 +17,7 @@ type SalesReportRepository struct {
 	orders  *mongo.Collection
 	refunds *mongo.Collection
 	ledger  *mongo.Collection
+	returns *mongo.Collection
 }
 
 func NewSalesReportRepository(db *mongo.Database) *SalesReportRepository {
@@ -24,6 +25,7 @@ func NewSalesReportRepository(db *mongo.Database) *SalesReportRepository {
 		orders:  db.Collection("orders"),
 		refunds: db.Collection("refund_requests"),
 		ledger:  db.Collection("seller_ledger"),
+		returns: db.Collection("return_requests"),
 	}
 }
 
@@ -163,25 +165,24 @@ func (r *SalesReportRepository) TopProducts(
 		Orders      int64    `bson:"orders"`
 	}](ctx, r.orders, mongo.Pipeline{
 		paidOrders(window),
-		bson.D{{Key: "$unwind", Value: "$items"}},
-		// One row per order and product first, so an order with two
-		// variants of a product counts once.
+		bson.D{{Key: "$project", Value: bson.M{
+			"seller_name": 1, "products": "$items.product_id",
+			"items.product_id": 1, "items.name": 1, "items.quantity": 1, "items.price_satang": 1,
+		}}},
+		bson.D{{Key: "$unwind", Value: bson.M{"path": "$items", "includeArrayIndex": "line"}}},
 		bson.D{{Key: "$group", Value: bson.M{
-			"_id":         bson.M{"order": "$_id", "product": "$items.product_id"},
+			"_id":         "$items.product_id",
 			"name":        bson.M{"$first": "$items.name"},
 			"seller_name": bson.M{"$first": "$seller_name"},
 			"units":       bson.M{"$sum": "$items.quantity"},
 			"sales_satang": bson.M{"$sum": bson.M{"$multiply": bson.A{
 				"$items.price_satang", "$items.quantity",
 			}}},
-		}}},
-		bson.D{{Key: "$group", Value: bson.M{
-			"_id":          "$_id.product",
-			"name":         bson.M{"$first": "$name"},
-			"seller_name":  bson.M{"$first": "$seller_name"},
-			"units":        bson.M{"$sum": "$units"},
-			"sales_satang": bson.M{"$sum": "$sales_satang"},
-			"orders":       bson.M{"$sum": 1},
+			// Only a product's first line counts its order, so an order with
+			// two variants of it counts once.
+			"orders": bson.M{"$sum": bson.M{"$cond": bson.A{
+				bson.M{"$eq": bson.A{"$line", bson.M{"$indexOfArray": bson.A{"$products", "$items.product_id"}}}}, 1, 0,
+			}}},
 		}}},
 		bson.D{{Key: "$sort", Value: bson.D{{Key: "sales_satang", Value: -1}, {Key: "_id", Value: 1}}}},
 		bson.D{{Key: "$limit", Value: limit}},
@@ -291,43 +292,67 @@ func (r *SalesReportRepository) CommissionByDay(
 	return days, nil
 }
 
+// ShopReturns starts from the returns, which are few, and not from every paid
+// order: looking for a return of each of those took over 20 seconds for a year
+// of 166,000 orders.
 func (r *SalesReportRepository) ShopReturns(
 	ctx context.Context,
 	window model.SalesWindow,
 ) ([]model.SalesShopReturns, error) {
-	rows, err := aggregateAll[struct {
+	returned, err := aggregateAll[struct {
+		SellerID model.ID `bson:"_id"`
+		Units    int64    `bson:"units"`
+	}](ctx, r.returns, mongo.Pipeline{
+		// Declined and cancelled returns never came back. A return is always
+		// asked for after its order was paid.
+		bson.D{{Key: "$match", Value: bson.M{
+			"created_at": bson.M{"$gte": window.From},
+			"status":     bson.M{"$nin": bson.A{model.ReturnStatusRejected, model.ReturnStatusCancelled}},
+		}}},
+		bson.D{{Key: "$lookup", Value: bson.M{
+			"from": "orders", "localField": "order_id", "foreignField": "_id", "as": "order",
+			"pipeline": mongo.Pipeline{
+				paidOrders(window),
+				bson.D{{Key: "$project", Value: bson.M{"seller_id": 1}}},
+			},
+		}}},
+		bson.D{{Key: "$unwind", Value: "$order"}},
+		bson.D{{Key: "$group", Value: bson.M{
+			"_id":   "$order.seller_id",
+			"units": bson.M{"$sum": bson.M{"$sum": "$items.quantity"}},
+		}}},
+		bson.D{{Key: "$match", Value: bson.M{"units": bson.M{"$gt": 0}}}},
+	})
+	if err != nil || len(returned) == 0 {
+		return []model.SalesShopReturns{}, err
+	}
+	unitsReturned := make(map[model.ID]int64, len(returned))
+	sellers := make([]model.ID, len(returned))
+	for i, row := range returned {
+		unitsReturned[row.SellerID] = row.Units
+		sellers[i] = row.SellerID
+	}
+	sold, err := aggregateAll[struct {
 		SellerID   model.ID `bson:"_id"`
 		SellerName string   `bson:"seller_name"`
 		Units      int64    `bson:"units"`
-		Returned   int64    `bson:"returned"`
 	}](ctx, r.orders, mongo.Pipeline{
 		paidOrders(window),
-		// One return per order at most; declined and cancelled ones never
-		// came back.
-		bson.D{{Key: "$lookup", Value: bson.M{
-			"from": "return_requests", "localField": "_id", "foreignField": "order_id", "as": "returns",
-			"pipeline": bson.A{
-				bson.M{"$match": bson.M{"status": bson.M{"$nin": bson.A{model.ReturnStatusRejected, model.ReturnStatusCancelled}}}},
-				bson.M{"$project": bson.M{"items.quantity": 1}},
-			},
-		}}},
+		bson.D{{Key: "$match", Value: bson.M{"seller_id": bson.M{"$in": sellers}}}},
 		bson.D{{Key: "$group", Value: bson.M{
 			"_id":         "$seller_id",
 			"seller_name": bson.M{"$first": "$seller_name"},
 			"units":       bson.M{"$sum": bson.M{"$sum": "$items.quantity"}},
-			"returned": bson.M{"$sum": bson.M{"$sum": bson.M{"$map": bson.M{
-				"input": "$returns", "in": bson.M{"$sum": "$$this.items.quantity"},
-			}}}},
 		}}},
-		bson.D{{Key: "$match", Value: bson.M{"returned": bson.M{"$gt": 0}}}},
 	})
 	if err != nil {
 		return nil, err
 	}
-	shops := make([]model.SalesShopReturns, len(rows))
-	for i, row := range rows {
+	shops := make([]model.SalesShopReturns, len(sold))
+	for i, row := range sold {
 		shops[i] = model.SalesShopReturns{
-			SellerID: row.SellerID, SellerName: row.SellerName, UnitsSold: row.Units, UnitsReturned: row.Returned,
+			SellerID: row.SellerID, SellerName: row.SellerName,
+			UnitsSold: row.Units, UnitsReturned: unitsReturned[row.SellerID],
 		}
 	}
 	return shops, nil

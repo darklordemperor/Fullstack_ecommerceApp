@@ -774,3 +774,24 @@ Three API instances on the previous version: 706 aborted transactions in 25 s
 against 23 with one, but 902 orders against 762 and checkout p95 863 against
 930 ms. Collisions between instances cost retries, not sales; stock was exact
 in every run. A shared queue across instances is not worth its complexity yet.
+
+## 2026-12-23 — Sales report, and search left alone
+
+One API and one database with 200,071 orders (16,511 paid in the last 30
+days), 50,003 products; seven requests each, on a PC in use. Median, ms:
+
+| | before (no returns) | now (4,000 returns) |
+|---|---|---|
+| sales report, 30 days | 2096 | 607 |
+| sales report, 1 year | 21182, and some failed at the 30 s limit | 1999 |
+
+The "returns by shop" part looked for a return of every paid order. It now
+starts from the returns. The seven parts run together, and top products are
+grouped once instead of twice.
+
+Uncached search by relevance, before any change: "Lamp" 43-47 ms, "Lamp desk"
+81-96 ms, a word that is in every product 311-337 ms. Tried and dropped:
+counting while the page is read, and sorting only ids and scores. Neither was
+measurably faster. About 250 of the 280 ms of the worst query is scoring all
+50,000 matches; avoiding that needs a search engine or scores for only some
+of the matches.

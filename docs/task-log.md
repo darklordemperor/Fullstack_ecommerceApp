@@ -1298,3 +1298,21 @@ Ten follow-ups to the observability work.
   database.
 - **Not verified:** a replica set with several members, where waiting for a
   majority includes the network.
+
+### 6. Sales report that finishes, search measured
+
+- **Problem:** with 200,000 orders the admin sales report took 2 s for 30 days
+  and over 20 s for a year, where some requests failed at the 30-second limit.
+- **Cause:** the returns-by-shop part looked up a return for every paid order,
+  and the seven parts of the report ran one after the other.
+- **Change:** it starts from the returns, which are few; the parts run at the
+  same time (`inParallel`); top products are grouped once. Now 0.6 s and 2 s
+  ([perf log](perf-log.md)). The numbers in the report stay the same.
+- **Search:** no change. Two ideas for relevance search were measured and
+  dropped because they did not help; usual searches take under 0.1 s uncached.
+- **Also:** the transaction count that `load-test.ps1` prints (task 5) failed
+  on a quoting mistake; fixed, and that command was tried on its own.
+- **Verified:** unit tests, the integration suite (report totals, top lists
+  and returns by shop), golangci-lint.
+- **Not verified:** the whole `load-test.ps1` after the quoting fix; many
+  administrators opening the report at once.

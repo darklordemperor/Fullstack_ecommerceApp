@@ -40,7 +40,7 @@ try {
         throw "Load test failed with exit code $LASTEXITCODE (a threshold or check did not pass)."
     }
     # Aborted transactions show how often checkouts collided.
-    docker exec "${projectName}-mongo-load-1" mongosh --quiet --eval 'const t = db.serverStatus().transactions; print("transactions committed " + t.totalCommitted + ", aborted " + t.totalAborted)'
+    docker exec "${projectName}-mongo-load-1" mongosh --quiet --eval "const t = db.serverStatus().transactions; print('transactions committed', t.totalCommitted, 'aborted', t.totalAborted)"
 }
 finally {
     if (-not $KeepStack) {

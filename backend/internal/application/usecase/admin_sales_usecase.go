@@ -106,36 +106,61 @@ func (u *AdminSalesUsecase) Report(ctx context.Context, from, to string) (*model
 		return nil
 	}
 
-	orders, err := u.sales.OrderSalesByDay(ctx, window)
-	if err != nil {
-		return nil, fmt.Errorf("sales by day: %w", err)
+	var (
+		orders     []model.SalesOrderDay
+		cancelled  []model.SalesCountDay
+		refunds    []model.SalesRefundDay
+		commission []model.SalesCommissionDay
+		returns    []model.SalesShopReturns
+	)
+	// The parts do not depend on each other: together they take as long as
+	// the slowest one.
+	if err := inParallel(ctx,
+		func(ctx context.Context) (err error) {
+			orders, err = u.sales.OrderSalesByDay(ctx, window)
+			return wrapped("sales by day", err)
+		},
+		func(ctx context.Context) (err error) {
+			cancelled, err = u.sales.CancelledOrdersByDay(ctx, window)
+			return wrapped("cancelled orders by day", err)
+		},
+		func(ctx context.Context) (err error) {
+			refunds, err = u.sales.CompletedRefundsByDay(ctx, window)
+			return wrapped("refunds by day", err)
+		},
+		func(ctx context.Context) (err error) {
+			commission, err = u.sales.CommissionByDay(ctx, window)
+			return wrapped("commission by day", err)
+		},
+		func(ctx context.Context) (err error) {
+			report.TopSellers, err = u.sales.TopSellers(ctx, window, model.SalesReportTopLimit)
+			return wrapped("top sellers", err)
+		},
+		func(ctx context.Context) (err error) {
+			report.TopProducts, err = u.sales.TopProducts(ctx, window, model.SalesReportTopLimit)
+			return wrapped("top products", err)
+		},
+		func(ctx context.Context) (err error) {
+			returns, err = u.sales.ShopReturns(ctx, window)
+			return wrapped("shop returns", err)
+		},
+	); err != nil {
+		return nil, err
 	}
 	for _, row := range orders {
 		if day := dayOf(row.Date); day != nil {
 			day.GMVSatang, day.Orders, day.Units = row.GMVSatang, row.Orders, row.Units
 		}
 	}
-	cancelled, err := u.sales.CancelledOrdersByDay(ctx, window)
-	if err != nil {
-		return nil, fmt.Errorf("cancelled orders by day: %w", err)
-	}
 	for _, row := range cancelled {
 		if day := dayOf(row.Date); day != nil {
 			day.CancelledOrders = row.Count
 		}
 	}
-	refunds, err := u.sales.CompletedRefundsByDay(ctx, window)
-	if err != nil {
-		return nil, fmt.Errorf("refunds by day: %w", err)
-	}
 	for _, row := range refunds {
 		if day := dayOf(row.Date); day != nil {
 			day.RefundsSatang, day.RefundCount = row.AmountSatang, row.Count
 		}
-	}
-	commission, err := u.sales.CommissionByDay(ctx, window)
-	if err != nil {
-		return nil, fmt.Errorf("commission by day: %w", err)
 	}
 	for _, row := range commission {
 		report.Commission.SalesSatang += row.SalesSatang
@@ -145,16 +170,7 @@ func (u *AdminSalesUsecase) Report(ctx context.Context, from, to string) (*model
 		}
 	}
 	report.Commission.NetSatang = report.Commission.SalesSatang + report.Commission.ReversalsSatang
-
-	if report.TopSellers, err = u.sales.TopSellers(ctx, window, model.SalesReportTopLimit); err != nil {
-		return nil, fmt.Errorf("top sellers: %w", err)
-	}
-	if report.TopProducts, err = u.sales.TopProducts(ctx, window, model.SalesReportTopLimit); err != nil {
-		return nil, fmt.Errorf("top products: %w", err)
-	}
-	if report.ShopReturns, err = u.shopReturns(ctx, window, &report.Totals); err != nil {
-		return nil, err
-	}
+	report.ShopReturns = rankShopReturns(returns, &report.Totals)
 	if report.TopSellers == nil {
 		report.TopSellers = []model.SalesTopSeller{}
 	}
@@ -179,17 +195,16 @@ func (u *AdminSalesUsecase) Report(ctx context.Context, from, to string) (*model
 	return report, nil
 }
 
-// shopReturns ranks shops by units returned (then rate, then name), keeps
-// the top list and adds every shop's returned units to the totals.
-func (u *AdminSalesUsecase) shopReturns(
-	ctx context.Context,
-	window model.SalesWindow,
-	totals *model.SalesTotals,
-) ([]model.SalesShopReturns, error) {
-	shops, err := u.sales.ShopReturns(ctx, window)
+func wrapped(what string, err error) error {
 	if err != nil {
-		return nil, fmt.Errorf("shop returns: %w", err)
+		return fmt.Errorf("%s: %w", what, err)
 	}
+	return nil
+}
+
+// rankShopReturns ranks shops by units returned (then rate, then name), keeps
+// the top list and adds every shop's returned units to the totals.
+func rankShopReturns(shops []model.SalesShopReturns, totals *model.SalesTotals) []model.SalesShopReturns {
 	for i := range shops {
 		shops[i].ReturnRateBps = returnRateBps(shops[i].UnitsReturned, shops[i].UnitsSold)
 		totals.UnitsReturned += shops[i].UnitsReturned
@@ -210,5 +225,5 @@ func (u *AdminSalesUsecase) shopReturns(
 	if shops == nil {
 		shops = []model.SalesShopReturns{}
 	}
-	return shops, nil
+	return shops
 }
