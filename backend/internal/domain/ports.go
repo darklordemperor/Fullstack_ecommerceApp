@@ -177,6 +177,15 @@ type ProductRepository interface {
 	RecordPaidSales(ctx context.Context, checkoutID model.ID, orderIDs []model.ID) error
 }
 
+// RecommendationRepository finds products worth suggesting.
+type RecommendationRepository interface {
+	// BoughtTogether returns products that several customers paid for in the
+	// same checkouts as any of these, those of most customers first.
+	BoughtTogether(ctx context.Context, productIDs []model.ID, limit int) ([]model.ID, error)
+	// InCategory returns products in stock, best sellers first.
+	InCategory(ctx context.Context, picks model.CategoryPicks) ([]model.ID, error)
+}
+
 // ProductImportRepository supports adding many products from a file.
 type ProductImportRepository interface {
 	// LockImports makes imports of one shop take turns: a second one conflicts

@@ -1359,3 +1359,23 @@ Ten follow-ups to the observability work.
 - **Not verified:** choosing a file with the real Android, iPhone or browser
   file picker.
 - **New package:** `file_selector`, from the Flutter team.
+
+### 9. Product suggestions
+
+- **Product page:** "Often bought together" and "Similar products".
+- **Home:** "Recommended for you", from what the customer viewed and
+  wishlisted last. Hidden while searching or filtering, and for someone new.
+- **Where it comes from:** our own paid orders, wishlists and views. No
+  outside service, package or key.
+- **Privacy:** a product counts as bought together only when at least two
+  customers bought both, so nobody's basket can be read from it. When the real
+  privacy policy is written, it should mention suggestions.
+- **Correct by construction:** sold-out products and a seller's own are left
+  out; prices follow running flash sales like everywhere else.
+- **Speed:** two new indexes (migration v33); at most the last 1,000 orders of
+  a product are read; the product page's part is cached.
+- **Verified:** Go unit tests, the integration suite (two customers, one
+  private basket, query plans without full scans), golangci-lint,
+  `dart analyze`, all 552 Flutter tests and the customer journey.
+- **Not verified:** how good the suggestions are with real customers; the
+  speed with 200,000 orders.

@@ -24,6 +24,7 @@ import 'package:ecommerce_frontend/features/product/presentation/providers/produ
 import 'package:ecommerce_frontend/features/product/presentation/widgets/content_report_widgets.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/review_photo_widgets.dart';
+import 'package:ecommerce_frontend/features/recommendation/presentation/widgets/recommendation_sections.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
@@ -564,6 +565,8 @@ class ProductDetailBody extends ConsumerWidget {
                           onAskQuestion: onAskQuestion,
                           onReport: onReportQuestion,
                         ),
+                        const SizedBox(height: 18),
+                        RelatedProductsSection(productId: item.id),
                       ],
                     ),
                   ),

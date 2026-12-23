@@ -3032,4 +3032,13 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get productImportTooManyRows => 'ไฟล์ใหญ่เกินไป ใส่ได้ไม่เกิน 200 รายการต่อไฟล์';
+
+  @override
+  String get recommendedForYou => 'แนะนำสำหรับคุณ';
+
+  @override
+  String get boughtTogether => 'มักซื้อด้วยกัน';
+
+  @override
+  String get similarProducts => 'สินค้าที่คล้ายกัน';
 }

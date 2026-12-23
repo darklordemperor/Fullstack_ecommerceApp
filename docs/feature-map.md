@@ -233,7 +233,8 @@ This groups the registered surface without replacing request/response schemas.
 | Authenticated | `POST /cart/shipping-quote` | Per-shop delivery charges for selected lines |
 | Authenticated | `POST /users/me/profile-image`; approved seller `POST /seller/images` (multipart `file`) | Image uploads stored outside MongoDB |
 | Authenticated owner | `GET /orders`, `/orders/{id}`, `/orders/{id}/checkout-status`, `/orders/{id}/receipt` (PDF, `lang`); `POST /orders/{id}/payment`, `/orders/{id}/cancel`, `/orders/{id}/refund-requests`; `GET /refund-requests` | Orders, holds, pay-again/cancel of unpaid checkouts, refunds |
-| Authenticated | `GET /wishlist`, `/wishlist/{product_id}`; `PUT`, `DELETE /wishlist/{product_id}`; `GET /recently-viewed`; `PUT /recently-viewed/{product_id}` | Engagement |
+| Public | `GET /products/{id}/related` | Bought together and similar products |
+| Authenticated | `GET /wishlist`, `/wishlist/{product_id}`; `PUT`, `DELETE /wishlist/{product_id}`; `GET /recently-viewed`; `PUT /recently-viewed/{product_id}`; `GET /recommendations` | Engagement |
 | Authenticated | `POST /promotions/quote`, `/promotions/stack-quote` | Server-priced promotion quotes |
 | Authenticated | `GET /notifications`; `PUT /notifications/read-all`, `/notifications/{id}/read` | Inbox |
 | Authenticated owner | `GET`, `POST /support/tickets`; `POST /support/tickets/{id}/messages` | Customer tickets |

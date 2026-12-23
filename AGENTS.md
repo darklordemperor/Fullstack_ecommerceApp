@@ -152,6 +152,15 @@ product and seller detail links.
   and then deletes files no other review shows (`ImageStore.Delete`, best
   effort); the export (format 6) includes them. Admins remove a single
   photo from the report queue (below).
+- Recommendations use only our own database. `/products/{id}/related` (public,
+  cached, the same for everyone) lists what was paid for in the same checkouts
+  during the last year, and similar products by category and price;
+  `/recommendations` (signed in) starts from the user's viewed and wishlisted
+  products. "Bought together" needs at least 2 customers
+  (`togetherCustomers`): do not lower it, one person's basket would show.
+  Read the products through `FlashSaleProducts`; never suggest sold-out
+  products or the user's own (the app hides own ones in the public list).
+  Migration v33.
 - Product files (`POST /seller/products/import`, Flutter `/seller/import`): a
   CSV of at most 200 rows. The app always sends `dry_run` first and shows the
   result. Rows with a refused cell are never added; the others go in one

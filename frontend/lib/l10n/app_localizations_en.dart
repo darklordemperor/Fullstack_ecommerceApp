@@ -3150,4 +3150,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get productImportTooManyRows =>
       'The file is too large. Use at most 200 products per file.';
+
+  @override
+  String get recommendedForYou => 'Recommended for you';
+
+  @override
+  String get boughtTogether => 'Often bought together';
+
+  @override
+  String get similarProducts => 'Similar products';
 }

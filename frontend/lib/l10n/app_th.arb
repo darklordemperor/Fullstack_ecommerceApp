@@ -885,5 +885,8 @@
   "productImportUnreadable": "อ่านไฟล์นี้ไม่ได้ กรุณาบันทึกเป็น CSV แล้วลองอีกครั้ง",
   "productImportEmpty": "ไม่มีสินค้าในไฟล์",
   "productImportColumns": "บรรทัดแรกต้องมีหัวคอลัมน์เหมือนไฟล์ตัวอย่าง",
-  "productImportTooManyRows": "ไฟล์ใหญ่เกินไป ใส่ได้ไม่เกิน 200 รายการต่อไฟล์"
+  "productImportTooManyRows": "ไฟล์ใหญ่เกินไป ใส่ได้ไม่เกิน 200 รายการต่อไฟล์",
+  "recommendedForYou": "แนะนำสำหรับคุณ",
+  "boughtTogether": "มักซื้อด้วยกัน",
+  "similarProducts": "สินค้าที่คล้ายกัน"
 }

@@ -2293,6 +2293,38 @@ paths:
       responses:
         "200": { description: Product removed from wishlist }
 
+  /products/{id}/related:
+    get:
+      operationId: relatedProducts
+      tags: [products]
+      summary: Products bought together with this one, and similar ones
+      description: >-
+        Public and cached. `bought_together` comes from paid checkouts of the
+        last year and lists a product only when at least two customers bought
+        both. `similar` has the same category, about the same price first.
+        Both leave out sold-out products and have at most 10.
+      security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - $ref: "#/components/parameters/IfNoneMatch"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: object
+                        required: [bought_together, similar]
+                        properties:
+                          bought_together: { type: array, items: { $ref: "#/components/schemas/Product" } }
+                          similar: { type: array, items: { $ref: "#/components/schemas/Product" } }
+        "304": { $ref: "#/components/responses/NotModified" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /products/{id}/questions:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string } }
@@ -2402,6 +2434,27 @@ paths:
                 allOf:
                   - $ref: "#/components/schemas/Envelope"
                   - properties: { data: { $ref: "#/components/schemas/RestockAlertStatus" } }
+        "401": { $ref: "#/components/responses/Error" }
+
+  /recommendations:
+    get:
+      operationId: recommendations
+      tags: [engagement]
+      summary: Products suggested to the signed-in user
+      description: >-
+        At most 12, from the products the user viewed and wishlisted last:
+        what others bought with them, and best sellers of the same categories
+        at about the same price. Empty without either. Leaves out sold-out
+        products, those already seen, and the user's own.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: array, items: { $ref: "#/components/schemas/Product" } } }
         "401": { $ref: "#/components/responses/Error" }
 
   /recently-viewed:

@@ -5402,6 +5402,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The file is too large. Use at most 200 products per file.'**
   String get productImportTooManyRows;
+
+  /// No description provided for @recommendedForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended for you'**
+  String get recommendedForYou;
+
+  /// No description provided for @boughtTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Often bought together'**
+  String get boughtTogether;
+
+  /// No description provided for @similarProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar products'**
+  String get similarProducts;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

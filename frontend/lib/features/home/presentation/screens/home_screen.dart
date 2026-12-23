@@ -12,6 +12,9 @@ import 'package:ecommerce_frontend/features/growth/presentation/providers/growth
 import 'package:ecommerce_frontend/features/product/domain/entities/catalog_sort.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/product_rail.dart';
+import 'package:ecommerce_frontend/features/recommendation/presentation/providers/recommendation_provider.dart';
+import 'package:ecommerce_frontend/features/recommendation/presentation/widgets/recommendation_sections.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,7 +50,9 @@ class HomeScreen extends ConsumerWidget {
           constraints: BoxConstraints(maxWidth: context.contentMaxWidth),
           child: RefreshIndicator(
             onRefresh: () async {
-              ref.invalidate(productsProvider);
+              ref
+                ..invalidate(productsProvider)
+                ..invalidate(recommendationsProvider);
             },
             child: CustomScrollView(
               slivers: [
@@ -124,6 +129,8 @@ class HomeScreen extends ConsumerWidget {
                 const SliverToBoxAdapter(child: CatalogToolbar()),
                 const SliverToBoxAdapter(child: FlashSaleRail()),
                 const SliverToBoxAdapter(child: RecentlyViewedSection()),
+                if (selected == null && ref.watch(searchProvider).isEmpty)
+                  const SliverToBoxAdapter(child: RecommendedForYouSection()),
                 products.when(
                   data: (page) {
                     final items = page.items;
@@ -376,53 +383,9 @@ class RecentlyViewedSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final recent = ref.watch(recentlyViewedProvider);
-    return recent.maybeWhen(
-      data: (items) {
-        if (items.isEmpty) return const SizedBox.shrink();
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 18),
-          child: Column(
-            crossAxisAlignment: .start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  context.l10n.recentlyViewed,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
-                ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                height: 340 + 120 * (MediaQuery.textScalerOf(context).scale(1) - 1),
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  scrollDirection: .horizontal,
-                  itemCount: items.take(10).length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (_, index) => SizedBox(
-                    width: 168,
-                    child: ProductCard(
-                      productId: items[index].id,
-                      name: items[index].name,
-                      image: items[index].mainImage,
-                      category: items[index].category,
-                      price: items[index].price,
-                      salePrice: items[index].flashSale?.salePrice,
-                      saleDiscountPercent: items[index].flashSale?.discountPercent,
-                      sellerName: items[index].sellerName,
-                      onTap: () => ProductDetailRoute(id: items[index].id).push<void>(context),
-                      onSellerTap: () =>
-                          SellerProfileRoute(seller: items[index].sellerId).push<void>(context),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-      orElse: () => const SizedBox.shrink(),
+    return ProductRail(
+      title: context.l10n.recentlyViewed,
+      products: ref.watch(recentlyViewedProvider).value ?? const [],
     );
   }
 }

@@ -333,6 +333,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		txManager,
 	).WithReviewPhotos(imageUsecase)
 	engagementHandler := handler.NewEngagementHandler(engagementUsecase)
+	recommendationHandler := handler.NewRecommendationHandler(usecase.NewRecommendationUsecase(
+		repository.NewRecommendationRepository(mongoDB.Database), pricedProducts, engagementRepo,
+	))
 	couponHandler := handler.NewCouponHandler(couponUsecase)
 	notificationHandler := handler.NewNotificationHandler(
 		usecase.NewNotificationUsecase(notificationRepo),
@@ -432,6 +435,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		privacy:         privacyHandler,
 		product:         productHandler,
 		productImport:   productImportHandler,
+		recommendation:  recommendationHandler,
 		cart:            cartHandler,
 		payment:         paymentHandler,
 		order:           orderHandler,
@@ -571,6 +575,7 @@ type routeHandlers struct {
 	privacy         *handler.PrivacyHandler
 	product         *handler.ProductHandler
 	productImport   *handler.ProductImportHandler
+	recommendation  *handler.RecommendationHandler
 	cart            *handler.CartHandler
 	payment         *handler.PaymentHandler
 	order           *handler.OrderHandler
@@ -703,6 +708,7 @@ func registerRoutes(
 		h.engagement.ReviewEligibility,
 	)
 	products.GET("/:id", cached, h.product.Detail)
+	products.GET("/:id/related", cached, h.recommendation.Related)
 	products.POST(
 		"",
 		authenticated,
@@ -796,6 +802,7 @@ func registerRoutes(
 	wishlist.PUT("/:product_id", h.engagement.AddWishlist)
 	wishlist.DELETE("/:product_id", h.engagement.RemoveWishlist)
 
+	api.GET("/recommendations", authenticated, h.recommendation.ForUser)
 	recent := api.Group("/recently-viewed", authenticated)
 	recent.GET("", h.engagement.RecentlyViewed)
 	recent.PUT("/:product_id", h.engagement.RecordView)

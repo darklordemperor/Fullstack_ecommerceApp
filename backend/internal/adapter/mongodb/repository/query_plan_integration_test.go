@@ -85,6 +85,7 @@ func TestHotQueriesNeverCollectionScan(t *testing.T) {
 	orders := NewOrderRepository(database)
 	ops := NewAdminOperationsRepository(database)
 	sales := NewSalesReportRepository(database)
+	picks := NewRecommendationRepository(database)
 	page := model.NewPageRequest(2, 20)
 	window := model.SalesWindow{From: time.Now().AddDate(0, 0, -30), To: time.Now()}
 	reads := map[string]func() error{
@@ -137,6 +138,14 @@ func TestHotQueriesNeverCollectionScan(t *testing.T) {
 		"cancellations": func() error { _, err := sales.CancelledOrdersByDay(ctx, window); return err },
 		"refunds":       func() error { _, err := sales.CompletedRefundsByDay(ctx, window); return err },
 		"commission":    func() error { _, err := sales.CommissionByDay(ctx, window); return err },
+		"bought together": func() error {
+			_, err := picks.BoughtTogether(ctx, []model.ID{model.NewID()}, 10)
+			return err
+		},
+		"similar products": func() error {
+			_, err := picks.InCategory(ctx, model.CategoryPicks{Category: "Fashion", MinSatang: 1, MaxSatang: 9_000_000, Limit: 10})
+			return err
+		},
 	}
 	for name, read := range reads {
 		if err := read(); err != nil {

@@ -1124,5 +1124,8 @@
   "productImportUnreadable": "This file cannot be read. Save it as CSV and try again.",
   "productImportEmpty": "The file has no products.",
   "productImportColumns": "The first line must have the column titles of the template.",
-  "productImportTooManyRows": "The file is too large. Use at most 200 products per file."
+  "productImportTooManyRows": "The file is too large. Use at most 200 products per file.",
+  "recommendedForYou": "Recommended for you",
+  "boughtTogether": "Often bought together",
+  "similarProducts": "Similar products"
 }
