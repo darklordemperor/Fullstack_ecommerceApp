@@ -23,6 +23,11 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
+// migrationTimeout covers building an index on a large order history, and an
+// instance waiting for the one that builds it. Giving up sooner would make
+// every restart fail the same way.
+const migrationTimeout = 10 * time.Minute
+
 // Run starts the API process and blocks until it receives a shutdown signal.
 func Run() {
 	observability.Setup(slog.LevelInfo)
@@ -65,7 +70,7 @@ func Run() {
 	}
 
 	{
-		migCtx, migCancel := context.WithTimeout(context.Background(), 30*time.Second)
+		migCtx, migCancel := context.WithTimeout(context.Background(), migrationTimeout)
 		err := db.RunMigrations(migCtx, mongoDB.Database)
 		migCancel()
 		if err != nil {

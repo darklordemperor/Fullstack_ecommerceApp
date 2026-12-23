@@ -212,7 +212,7 @@ go build ./...
 ./scripts/test-integration.ps1
 ~~~
 
-`./scripts/load-test.ps1` (Docker only; `-Duration 5m`, `-KeepStack`) runs the
+`./scripts/load-test.ps1` (Docker only; `-Duration 5m`, `-ApiInstances 3`, `-KeepStack`) runs the
 k6 script `backend/loadtest/checkout.js` against its own disposable stack
 (`testdata/docker-compose.load.yml`, API port 18090, mock payments, rate limits
 lifted): catalog browsing at a fixed request rate, cart → checkout → mock

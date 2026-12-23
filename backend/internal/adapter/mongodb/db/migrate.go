@@ -1254,7 +1254,7 @@ type migrationRecord struct {
 // take turns through a lease lock: the first migrates, the others wait, then
 // find everything applied.
 func RunMigrations(ctx context.Context, db *mongo.Database) error {
-	release, err := acquireMigrationLock(ctx, db)
+	release, err := acquireMigrationLock(ctx, db, migrationLockLease)
 	if err != nil {
 		return fmt.Errorf("migration lock: %w", err)
 	}

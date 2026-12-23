@@ -750,3 +750,27 @@ ms): the 15 customers used to wait at payment and now meet at checkout, twice
 as often. One product is limited to roughly 70 checkouts a second per API
 process; different products do not wait for each other. Not measured: several
 API instances, whose checkouts can still collide.
+
+## 2026-12-23 — Checkout turns end at the commit
+
+`checkout.js`, 15 customers without pauses buying one product and 40 racing
+for a limited one. Old and new version on one database, alternating, six runs
+of 14-18 s each, on a PC in use (so the numbers are high and only comparable
+with each other). Median of the six runs, ms:
+
+| | before | now |
+|---|---|---|
+| checkout, median | 415 | 233 |
+| checkout, p95 | 1745 | 514 |
+| buy-now (race), p95 | 2162 | 708 |
+| confirm-payment, p95 | 164 | 221 |
+| orders paid, all six runs | 2558 | 3564 |
+
+A commit took 16 ms, 14 of them waiting for the disk, and the next customer
+waited for that too. Payment confirmation is a little slower because more of
+them arrive.
+
+Three API instances on the previous version: 706 aborted transactions in 25 s
+against 23 with one, but 902 orders against 762 and checkout p95 863 against
+930 ms. Collisions between instances cost retries, not sales; stock was exact
+in every run. A shared queue across instances is not worth its complexity yet.

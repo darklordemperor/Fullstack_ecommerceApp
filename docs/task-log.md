@@ -1275,3 +1275,26 @@ Ten follow-ups to the observability work.
   editing, instead of its own copy of the account.
 - **Verified:** `dart analyze`, 543 Flutter tests (two new; the category one
   fails on the old code) and the customer journey.
+
+### 5. Checkout on several API servers, and a faster queue
+
+- **Measured:** three API servers on one database sell more than one, not
+  less, although their checkouts of one product sometimes collide and retry.
+  Stock was exact in every run. `load-test.ps1 -ApiInstances 3` repeats it.
+- **Problem 1:** customers buying the same product waited for each other's
+  disk writes (14 of the 16 ms of a commit).
+- **Change:** the next customer goes on once the commit is applied; the answer
+  to the customer still waits until a majority has stored the order. Checkout
+  p95 1745 → 514 ms and 39% more orders on the same busy PC
+  ([perf log](perf-log.md)).
+- **Problem 2, found on the way:** all start-up migrations shared one
+  30-second deadline. On a slow disk the servers gave up and exited, also the
+  ones only waiting for their turn; a long index build on real data would
+  have failed the same way at every restart.
+- **Change:** ten minutes, and the migration lock is extended while the work
+  runs (it lasted two minutes, after which a second server could join in).
+- **Verified:** unit tests, the integration suite (with a new test of the
+  lock), golangci-lint, and three servers starting together on an empty
+  database.
+- **Not verified:** a replica set with several members, where waiting for a
+  majority includes the network.

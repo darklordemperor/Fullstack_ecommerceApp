@@ -265,7 +265,7 @@ func (u *CartUsecase) CheckoutCoupons(
 	defer giveBack()
 
 	var result *model.CheckoutRequest
-	err = u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
+	err = u.tx.WithinTransactionThen(ctx, func(txCtx context.Context) error {
 		user, err := u.users.FindByID(txCtx, userID)
 		if err != nil {
 			return err
@@ -335,7 +335,7 @@ func (u *CartUsecase) CheckoutCoupons(
 			ExpiresAt:     expiresAt,
 		}
 		return u.checkouts.Create(txCtx, result)
-	})
+	}, giveBack)
 	if err != nil {
 		if receipt, replayErr := u.replayedCheckout(ctx, userID, idempotencyKey, fingerprint); receipt != nil || replayErr != nil {
 			if replayErr != nil {
@@ -418,7 +418,7 @@ func (u *CartUsecase) BuyNowCoupons(
 	defer giveBack()
 
 	var result *model.CheckoutRequest
-	err = u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
+	err = u.tx.WithinTransactionThen(ctx, func(txCtx context.Context) error {
 		user, err := u.users.FindByID(txCtx, userID)
 		if err != nil {
 			return err
@@ -490,7 +490,7 @@ func (u *CartUsecase) BuyNowCoupons(
 			ExpiresAt: expiresAt,
 		}
 		return u.checkouts.Create(txCtx, result)
-	})
+	}, giveBack)
 	if err != nil {
 		if receipt, replayErr := u.replayedCheckout(ctx, userID, idempotencyKey, fingerprint); receipt != nil || replayErr != nil {
 			if replayErr != nil {

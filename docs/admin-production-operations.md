@@ -88,8 +88,8 @@ idempotency key or verified provider state.
 ## Deployment checks
 
 1. Test migration 9 against a production-sized database snapshot.
-2. Verify the deployment migration completes within the server's current
-   30-second startup migration deadline. Pre-create the new indexes during a
+2. Verify the deployment migration completes within the server's
+   10-minute startup migration deadline. Pre-create the new indexes during a
    maintenance window if the collections are large.
 3. Log in again after migration so the dashboard receives the updated
    `admin_manager` role in its user payload.
@@ -158,7 +158,7 @@ skip-scan features are not applicable.
 - Existing coupon records that cannot be attributed are marked
   `legacy_unknown`; attribution is never fabricated.
 - Index build duration must be measured on a production-sized snapshot because
-  startup migrations currently have a 30-second deadline.
+  startup migrations have a 10-minute deadline.
 
 **Verified At:** 2026-07-23
 <!-- DATABASE_ARCHITECTURE:END -->

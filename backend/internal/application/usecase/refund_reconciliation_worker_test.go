@@ -122,3 +122,11 @@ func (immediateTransaction) WithinTransaction(
 ) error {
 	return fn(ctx)
 }
+
+func (t immediateTransaction) WithinTransactionThen(ctx context.Context, fn func(context.Context) error, applied func()) error {
+	if err := t.WithinTransaction(ctx, fn); err != nil {
+		return err
+	}
+	applied()
+	return nil
+}

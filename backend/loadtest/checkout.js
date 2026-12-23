@@ -7,7 +7,8 @@
 // afterwards. Never point it at a shared or production API: it registers
 // customers and creates products and orders.
 //
-// Environment: BASE_URL (default http://localhost:18090), DURATION (1m),
+// Environment: BASE_URL (default http://localhost:18090; several with commas
+// share the customers between them), DURATION (1m),
 // BROWSE_RATE (requests per second, 40), CHECKOUT_VUS (15), RACERS (40),
 // LIMITED_STOCK (25).
 import { check, fail } from 'k6';
@@ -15,7 +16,9 @@ import exec from 'k6/execution';
 import http from './http-gzip.js';
 import { Counter } from 'k6/metrics';
 
-const API = `${__ENV.BASE_URL || 'http://localhost:18090'}/api/v1`;
+// Several API instances: each virtual user stays on one of them.
+const INSTANCES = (__ENV.BASE_URL || 'http://localhost:18090').split(',');
+const API = `${INSTANCES[__VU % INSTANCES.length]}/api/v1`;
 const DURATION = __ENV.DURATION || '1m';
 const BROWSE_RATE = Number(__ENV.BROWSE_RATE || 40);
 const CHECKOUT_VUS = Number(__ENV.CHECKOUT_VUS || 15);

@@ -52,3 +52,12 @@ services:
       timeout: 5s
       retries: 30
       start_period: 5s
+
+  # More API instances on the same database (load-test.ps1 -ApiInstances 2 or 3).
+  backend-load-2: &another
+    extends: { service: backend-load }
+    ports: !reset []
+    profiles: [instances-2, instances-3]
+  backend-load-3:
+    <<: *another
+    profiles: [instances-3]

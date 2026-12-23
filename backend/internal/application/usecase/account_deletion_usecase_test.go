@@ -154,3 +154,11 @@ type deletionRefunds struct {
 func (d *deletionRefunds) FindByCustomer(context.Context, model.ID) ([]model.RefundRequest, error) {
 	return d.refunds, nil
 }
+
+func (c *countingTx) WithinTransactionThen(ctx context.Context, fn func(context.Context) error, applied func()) error {
+	if err := c.WithinTransaction(ctx, fn); err != nil {
+		return err
+	}
+	applied()
+	return nil
+}

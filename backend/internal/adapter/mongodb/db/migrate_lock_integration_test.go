@@ -63,3 +63,35 @@ func TestRunMigrationsFromConcurrentInstances(t *testing.T) {
 		t.Fatalf("the lock must be released, %d left", held)
 	}
 }
+
+// A migration longer than the lease keeps its lock, and others keep waiting.
+func TestMigrationLockOutlivesItsLease(t *testing.T) {
+	uri := strings.TrimSpace(os.Getenv("MONGO_TEST_URI"))
+	if uri == "" {
+		t.Skip("MONGO_TEST_URI is not set; use scripts/test-integration.ps1")
+	}
+	conn, err := Connect(uri, fmt.Sprintf("ecommerce_migrate_lease_it_%d", time.Now().UnixNano()), 5, 1)
+	if err != nil {
+		t.Fatalf("connect: %v", err)
+	}
+	t.Cleanup(func() {
+		_ = conn.Database.Drop(context.Background())
+		_ = conn.Client.Disconnect(context.Background())
+	})
+	const lease = 2 * time.Second
+	release, err := acquireMigrationLock(context.Background(), conn.Database, lease)
+	if err != nil {
+		t.Fatalf("first lock: %v", err)
+	}
+	waiting, cancel := context.WithTimeout(context.Background(), 2*lease)
+	defer cancel()
+	if _, err := acquireMigrationLock(waiting, conn.Database, lease); err == nil {
+		t.Fatal("a second instance took the lock of a running migration")
+	}
+	release()
+	again, err := acquireMigrationLock(context.Background(), conn.Database, lease)
+	if err != nil {
+		t.Fatalf("lock after release: %v", err)
+	}
+	again()
+}

@@ -540,6 +540,11 @@ type RefundGateway interface {
 
 type TransactionManager interface {
 	WithinTransaction(ctx context.Context, fn func(context.Context) error) error
+	// WithinTransactionThen is WithinTransaction for work others queue for: it
+	// calls applied as soon as they can build on the changes, then waits, like
+	// WithinTransaction, until the changes are safely stored. An error may come
+	// before or after that call; success always means stored.
+	WithinTransactionThen(ctx context.Context, fn func(context.Context) error, applied func()) error
 }
 
 // AdminOperationsRepository owns the bounded read models and immutable audit

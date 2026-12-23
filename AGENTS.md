@@ -99,7 +99,9 @@ product and seller detail links.
   `sold_count` within seconds. Writing it at payment made customers of one
   popular product restart each other's payments. Migration v32. Checkouts of
   the same product also take turns inside one API process (`productTurns`);
-  that only avoids retries, the transaction still decides about stock.
+  that only avoids retries, the transaction still decides about stock. The
+  turn passes on once the checkout is committed (`WithinTransactionThen`);
+  the customer's answer still waits until it is stored by a majority.
 - Preserve idempotency keys, webhook receipts, reservation release semantics,
   inventory-ledger writes, and leased refund reconciliation.
 - Orders keep an immutable `shipping_address` snapshot; an explicit checkout

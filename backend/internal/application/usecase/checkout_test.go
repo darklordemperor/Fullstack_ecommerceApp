@@ -816,3 +816,11 @@ func (*checkoutProductRepo) PageAdmin(context.Context, model.PageRequest, string
 func (*checkoutProductRepo) PageBySeller(context.Context, model.ID, model.PageRequest) ([]model.Product, model.PageMeta, error) {
 	return nil, model.PageMeta{}, nil
 }
+
+func (t checkoutTx) WithinTransactionThen(ctx context.Context, fn func(context.Context) error, applied func()) error {
+	if err := t.WithinTransaction(ctx, fn); err != nil {
+		return err
+	}
+	applied()
+	return nil
+}
