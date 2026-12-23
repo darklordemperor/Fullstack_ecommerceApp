@@ -1398,3 +1398,15 @@ Ten follow-ups to the observability work.
   tests and the customer journey.
 - **Not verified:** a real carrier; the native Android journey after tasks 3
   to 10. Return and exchange parcels are not followed.
+
+## 2026-12-24 — Ten more tasks (after the push of `337ae82`)
+
+### 2. Redis 8
+
+- **Change:** Redis 7.4 to 8.12 in the multi-server setup, the integration
+  tests and the chat load test. Nothing is stored in it that must survive:
+  rate limits, chat streams and events only.
+- **Verified:** the integration suite (shared limits, two servers) and the
+  chat load test with 200 chats over two servers: every reply arrived, half
+  within 47 ms and 95 % within 99 ms (limit 1 s).
+- **Note:** Redis 8 can also be used under the AGPL; 7.4 could not.

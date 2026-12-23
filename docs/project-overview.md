@@ -616,7 +616,7 @@ Without it the buckets stay in memory per instance, as before.
 | Area | Result and scope |
 | --- | --- |
 | Go unit | Shared store decides, namespacing by limiter, fallback on errors, nil store stays local, per-account middleware through the shared store; key hashing, TTL, bad URL, unreachable server |
-| Redis integration (`redis:7.4-alpine`) | Burst, refill, separate clients, TTL, no IPs in keys; two clients share one bucket |
+| Redis integration (`redis:8.12-alpine`) | Burst, refill, separate clients, TTL, no IPs in keys; two clients share one bucket |
 | App integration | Two API instances on one database and Redis: one wrong login on each spends the shared burst, then both answer 429; with Redis unreachable the API starts and limits per instance |
 | Checks | gofmt, vet, unit and full integration suites, `go test -race` for the HTTP, Redis and app packages in `golang:1.26.11`, golangci-lint 0 issues, govulncheck nothing reachable |
 

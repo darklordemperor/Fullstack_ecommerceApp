@@ -25,7 +25,7 @@ services:
       - "9095:9090"
   redis-integration:
     # Shared rate-limit buckets for the Redis integration tests.
-    image: redis:7.4-alpine
+    image: redis:8.12-alpine
     ports:
       # Not 6380: other local projects use it.
       - "16380:6379"
