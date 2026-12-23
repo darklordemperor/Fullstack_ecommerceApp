@@ -1,6 +1,7 @@
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'seller_product_mutation_provider.g.dart';
@@ -48,7 +49,7 @@ class SellerProductMutation extends _$SellerProductMutation {
     }, productId: productId);
   }
 
-  Future<bool> _run(String operation, Future<void> Function() action, {String? productId}) async {
+  Future<bool> _run(String operation, AsyncCallback action, {String? productId}) async {
     if (state.operation != null) return false;
     final sessionEpoch = ref.read(sessionEpochProvider);
     state = SellerProductMutationState(

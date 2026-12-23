@@ -216,6 +216,7 @@ Future<void> _pump(
       $verifyEmailRoute,
     ],
   );
+  addTearDown(router.dispose);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [

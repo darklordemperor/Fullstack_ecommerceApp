@@ -158,6 +158,7 @@ void main() {
           authProvider.overrideWith(() => _SignedInAs(user)),
         ],
       );
+      addTearDown(container.dispose);
       container.listen(chatUnreadTotalProvider, (_, _) {});
       await container.read(chatUnreadProvider(.customer).future);
       await container.read(chatUnreadProvider(.seller).future);

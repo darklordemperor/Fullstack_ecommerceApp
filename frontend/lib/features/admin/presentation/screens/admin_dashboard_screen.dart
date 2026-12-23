@@ -21,6 +21,7 @@ import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -202,7 +203,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    padding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
                     child: TextField(
                       controller: searchController,
                       onChanged: _searchChanged,
@@ -396,7 +397,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           return Card(
             child: ListTile(
               leading: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: const BorderRadius.all(.circular(8)),
                 child: AppProductImage(image: product.mainImage, width: 56, height: 56),
               ),
               title: Text(product.name, maxLines: 1, overflow: .ellipsis),
@@ -460,19 +461,14 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     );
   }
 
-  Widget _emptyList(
-    String title,
-    Future<void> Function() onRefresh,
-    Widget footer, {
-    Widget? header,
-  }) {
+  Widget _emptyList(String title, AsyncCallback onRefresh, Widget footer, {Widget? header}) {
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           if (header != null)
-            Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 0), child: header),
+            Padding(padding: const EdgeInsets.only(left: 12, top: 4, right: 12), child: header),
           SizedBox(
             height: 360,
             child: AppEmptyState(
@@ -502,9 +498,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           ),
           FilledButton(
             // Banning is destructive; restoring access is not.
-            style: user.banned ? null : context.visuals.dangerButtonStyle,
+            style: user.banned ? null : dialogContext.visuals.dangerButtonStyle,
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(user.banned ? context.l10n.unban : context.l10n.ban),
+            child: Text(user.banned ? l10n.unban : l10n.ban),
           ),
         ],
       ),
@@ -527,7 +523,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             child: Text(l10n.cancel),
           ),
           FilledButton(
-            style: context.visuals.dangerButtonStyle,
+            style: dialogContext.visuals.dangerButtonStyle,
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(l10n.delete),
           ),

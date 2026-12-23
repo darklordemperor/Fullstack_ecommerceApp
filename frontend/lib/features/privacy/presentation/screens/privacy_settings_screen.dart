@@ -7,6 +7,7 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/privacy/domain/entities/consent_state.dart';
 import 'package:ecommerce_frontend/features/privacy/presentation/providers/privacy_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -166,7 +167,7 @@ class _PrivacySettingsScreenState extends ConsumerState<PrivacySettingsScreen> {
     await _run(() => ref.read(consentSettingsProvider.notifier).acceptPolicy());
   }
 
-  Future<void> _run(Future<void> Function() action, {String? success}) async {
+  Future<void> _run(AsyncCallback action, {String? success}) async {
     final context = this.context;
     setState(() => _saving = true);
     try {

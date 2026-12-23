@@ -199,13 +199,13 @@ class CartShopSection extends StatelessWidget {
                   value: shopSelected,
                   semanticLabel: context.l10n.cartSelectShop(sellerName),
                   onChanged: (value) => onShopSelected(value ?? false),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(.circular(5))),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.primary,
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: const BorderRadius.all(.circular(3)),
                   ),
                   child: Text(
                     context.l10n.mallBadge,
@@ -295,10 +295,10 @@ class CartItemCard extends ConsumerWidget {
             value: selected,
             semanticLabel: l10n.cartSelectItem(name),
             onChanged: (value) => onSelected(value ?? false),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(.circular(5))),
           ),
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: const BorderRadius.all(.circular(10)),
             child: AppProductImage(image: image, width: 84, height: 84),
           ),
           const SizedBox(width: 12),
@@ -408,9 +408,8 @@ class CartQuantityButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 48,
-      height: 48,
+    return SizedBox.square(
+      dimension: 48,
       child: IconButton(
         tooltip: tooltip,
         padding: EdgeInsets.zero,

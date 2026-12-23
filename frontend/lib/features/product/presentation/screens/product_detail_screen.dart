@@ -116,8 +116,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       }
     });
     ref.listen(marketplaceShareControllerProvider, (previous, next) {
-      if (!next.hasError || previous?.error == next.error) return;
-      final message = next.error.toString().replaceFirst('Bad state: ', '');
+      final error = next.error;
+      if (error == null || previous?.error == error) return;
+      final message = error.toString().replaceFirst('Bad state: ', '');
       ref.read(appMessengerProvider).show(context, message);
     });
 
@@ -661,7 +662,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
     return Stack(
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: const BorderRadius.all(.circular(26)),
           child: AspectRatio(
             aspectRatio: 4 / 3,
             child: PageView.builder(
@@ -704,7 +705,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: .6),
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: AppRadius.brPill,
             ),
             child: Text(
               '${page + 1}/${images.length}',
@@ -862,7 +863,7 @@ class ProductSellerCard extends ConsumerWidget {
                 clipBehavior: .antiAlias,
                 decoration: BoxDecoration(
                   color: colors.primaryContainer,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: const BorderRadius.all(.circular(18)),
                 ),
                 child: profile.logoUrl == null
                     ? Center(
@@ -1223,8 +1224,8 @@ class ProductMetaChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
         color: highlighted ? colors.primary.withValues(alpha: .1) : colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: colors.outlineVariant),
+        borderRadius: AppRadius.brPill,
+        border: Border.fromBorderSide(BorderSide(color: colors.outlineVariant)),
       ),
       child: Row(
         mainAxisSize: .min,
@@ -1303,7 +1304,7 @@ class ProductQuantityStepper extends StatelessWidget {
 /// "Chat with shop": asks for the first message, writes it with this
 /// product attached and opens the conversation. Signed-out shoppers go to
 /// sign-in first.
-class ProductChatButton extends ConsumerStatefulWidget {
+class ProductChatButton extends ConsumerWidget {
   const ProductChatButton({
     super.key,
     required this.productId,
@@ -1316,28 +1317,22 @@ class ProductChatButton extends ConsumerStatefulWidget {
   final String shopName;
 
   @override
-  ConsumerState<ProductChatButton> createState() => _ProductChatButtonState();
-}
-
-class _ProductChatButtonState extends ConsumerState<ProductChatButton> {
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final starting = ref.watch(chatStartProvider.select((state) => state.running));
     return SizedBox(
       width: .infinity,
       child: TextButton.icon(
         key: AppWidgetKeys.productChatWithShopButton,
-        onPressed: starting ? null : () => unawaited(_start()),
+        onPressed: starting ? null : () => unawaited(_start(context, ref)),
         icon: const Icon(Icons.chat_bubble_outline_rounded),
         label: Text(context.l10n.chatWithShop),
       ),
     );
   }
 
-  Future<void> _start() async {
-    final context = this.context;
+  Future<void> _start(BuildContext context, WidgetRef ref) async {
     if (!ref.read(authProvider).isLoggedIn) {
-      LoginRoute(next: ProductDetailRoute(id: widget.productId).location).go(context);
+      LoginRoute(next: ProductDetailRoute(id: productId).location).go(context);
       return;
     }
     final l10n = context.l10n;
@@ -1345,7 +1340,7 @@ class _ProductChatButtonState extends ConsumerState<ProductChatButton> {
       context: context,
       routeSettings: const RouteSettings(name: 'start-shop-chat'),
       builder: (_) => ProductTextEntryDialog(
-        title: l10n.chatMessageShop(widget.shopName),
+        title: l10n.chatMessageShop(shopName),
         label: l10n.chatMessageLabel,
         hint: l10n.chatMessageHint,
         minLength: 1,
@@ -1355,13 +1350,13 @@ class _ProductChatButtonState extends ConsumerState<ProductChatButton> {
     if (body == null || !context.mounted) return;
     final conversation = await ref
         .read(chatStartProvider.notifier)
-        .start(sellerId: widget.sellerId, body: body, productId: widget.productId);
+        .start(sellerId: sellerId, body: body, productId: productId);
     if (!context.mounted) return;
     if (conversation == null) {
       final error = ref.read(chatStartProvider).error;
       if (error != null) ref.read(appMessengerProvider).show(context, friendlyError(error, l10n));
       return;
     }
-    unawaited(ChatRoute(id: conversation.id, title: widget.shopName).push<void>(context));
+    unawaited(ChatRoute(id: conversation.id, title: shopName).push<void>(context));
   }
 }

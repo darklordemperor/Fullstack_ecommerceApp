@@ -28,13 +28,16 @@ Future<ProviderContainer> _pump(WidgetTester tester, PushLifecycleState initial)
       ),
       GoRoute(
         path: '/products/:id',
-        builder: (_, state) => Text('product ${state.pathParameters['id']}'),
+        builder: (_, state) => Text('product ${state.pathParameters['id'] ?? ''}'),
       ),
       GoRoute(
         path: '/orders',
         builder: (_, _) => const Text('orders'),
         routes: [
-          GoRoute(path: ':id', builder: (_, state) => Text('order ${state.pathParameters['id']}')),
+          GoRoute(
+            path: ':id',
+            builder: (_, state) => Text('order ${state.pathParameters['id'] ?? ''}'),
+          ),
         ],
       ),
     ],

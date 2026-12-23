@@ -175,7 +175,11 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
           children: [
             if (widget.seller)
               Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpace.md, AppSpace.sm, AppSpace.md, 0),
+                padding: const EdgeInsets.only(
+                  left: AppSpace.md,
+                  top: AppSpace.sm,
+                  right: AppSpace.md,
+                ),
                 child: SegmentedButton<ReturnQueue>(
                   segments: [
                     ButtonSegment(value: ReturnQueue.open, label: Text(l10n.returnShowWaiting)),

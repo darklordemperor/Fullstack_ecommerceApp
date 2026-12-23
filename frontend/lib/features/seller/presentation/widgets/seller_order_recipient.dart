@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
@@ -18,6 +20,17 @@ class SellerOrderRecipient extends StatelessWidget {
   final String phone;
   final String address;
 
+  Future<void> _copy(BuildContext context, String details) async {
+    final messenger = const AppMessenger().of(context);
+    final copied = context.l10n.deliveryDetailsCopied;
+    try {
+      await Clipboard.setData(ClipboardData(text: details));
+      messenger.show(copied);
+    } on PlatformException catch (error) {
+      debugPrint('Delivery details not copied: $error');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -27,7 +40,7 @@ class SellerOrderRecipient extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: const BorderRadius.all(.circular(8)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.sm),
@@ -41,11 +54,7 @@ class SellerOrderRecipient extends StatelessWidget {
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: TextButton.icon(
-                onPressed: () async {
-                  final messenger = const AppMessenger().of(context);
-                  await Clipboard.setData(ClipboardData(text: details));
-                  messenger.show(l10n.deliveryDetailsCopied);
-                },
+                onPressed: () => unawaited(_copy(context, details)),
                 icon: const Icon(Icons.copy_rounded, size: 18),
                 label: Text(l10n.copyDeliveryDetails),
               ),

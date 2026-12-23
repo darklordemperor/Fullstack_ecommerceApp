@@ -53,7 +53,7 @@ class AdminQuestionsTab extends ConsumerWidget {
             Card(
               key: AppWidgetKeys.adminQuestionCard(question.id),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 10, 8, 0),
+                padding: const EdgeInsets.only(left: 14, top: 10, right: 8),
                 child: Column(
                   crossAxisAlignment: .start,
                   children: [

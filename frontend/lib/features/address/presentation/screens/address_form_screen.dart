@@ -45,18 +45,14 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
 
   @override
   void dispose() {
-    for (final controller in [
-      _recipient,
-      _phone,
-      _line1,
-      _line2,
-      _subdistrict,
-      _district,
-      _province,
-      _postalCode,
-    ]) {
-      controller.dispose();
-    }
+    _recipient.dispose();
+    _phone.dispose();
+    _line1.dispose();
+    _line2.dispose();
+    _subdistrict.dispose();
+    _district.dispose();
+    _province.dispose();
+    _postalCode.dispose();
     super.dispose();
   }
 

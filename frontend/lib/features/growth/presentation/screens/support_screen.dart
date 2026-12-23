@@ -147,7 +147,7 @@ class SupportTicketCard extends StatelessWidget {
         ),
         title: Text(subject, style: const TextStyle(fontWeight: .w900)),
         subtitle: Text('$category • $status'),
-        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        childrenPadding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
         children: [
           ...messages,
           const SizedBox(height: 12),
@@ -184,7 +184,7 @@ class SupportMessageBubble extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: fromCustomer ? colors.primaryContainer : colors.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: const BorderRadius.all(.circular(16)),
         ),
         child: Text(body),
       ),

@@ -71,7 +71,8 @@ void main() {
     final presenter = _PaymentPresenterFake()
       ..error = const StripeException(error: LocalizedErrorMessage(code: .Canceled));
     final cart = _CartRepositoryFake();
-    await _pump(tester, orders: orders, presenter: presenter, cart: cart, mock: false);
+    orders.mockPayments = false;
+    await _pump(tester, orders: orders, presenter: presenter, cart: cart);
 
     await tapInList(tester, find.byKey(AppWidgetKeys.orderPayAgainButton));
 
@@ -201,11 +202,9 @@ Future<void> _pump(
   required _OrderRepositoryFake orders,
   _PaymentPresenterFake? presenter,
   _CartRepositoryFake? cart,
-  bool mock = true,
   String language = 'en',
   double textScale = 1,
 }) async {
-  orders.mockPayments = mock;
   await tester.pumpWidget(
     ProviderScope(
       overrides: [

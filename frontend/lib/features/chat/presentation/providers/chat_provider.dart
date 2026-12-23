@@ -9,6 +9,7 @@ import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_pro
 import 'package:ecommerce_frontend/features/chat/data/repositories/chat_repository_impl.dart';
 import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
 import 'package:ecommerce_frontend/features/chat/domain/repositories/chat_repository.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -217,8 +218,9 @@ class ChatThread extends _$ChatThread {
       state = AsyncData(latest.copyWith(messages: merged).withBlock(page.blockedBy));
       // New replies arrived and were marked read by this poll.
       if (merged.length > latest.messages.length) ref.invalidate(chatUnreadProvider);
-    } catch (_) {
+    } catch (error) {
       // A failed poll keeps what is shown; the next one tries again.
+      debugPrint('Chat refresh failed: $error');
     }
   }
 

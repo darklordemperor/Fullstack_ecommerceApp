@@ -174,6 +174,7 @@ void main() {
     );
     await tester.pumpUntilSettled();
 
+    expect(find.text('TH1'), findsOneWidget, reason: 'no "null:" for a missing carrier');
     expect(find.text('#order-2'), findsOneWidget);
     expect(find.text('#order-3'), findsNothing);
     await tester.scrollUntilVisible(find.byKey(AppWidgetKeys.loadMoreButton), 200);
@@ -187,7 +188,9 @@ void main() {
   });
 }
 
-OrderModel _order(int n) => .fromJson({'id': 'order-$n', 'status': 'delivered'});
+/// Its parcel has a number but no carrier.
+OrderModel _order(int n) =>
+    .fromJson({'id': 'order-$n', 'status': 'delivered', 'tracking_number': 'TH$n'});
 
 /// Serves delivered orders in fixed pages, so no background refresh starts.
 class _PagedOrderRepository implements OrderRepository {

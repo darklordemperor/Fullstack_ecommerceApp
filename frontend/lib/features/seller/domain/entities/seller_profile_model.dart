@@ -103,7 +103,8 @@ class SellerProfileModel {
   }
 
   static String? _optionalText(Object? value) {
-    final text = value?.toString().trim() ?? '';
+    if (value == null) return null;
+    final text = value.toString().trim();
     return text.isEmpty ? null : text;
   }
 }

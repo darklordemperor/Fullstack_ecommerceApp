@@ -8,6 +8,7 @@ import 'package:ecommerce_frontend/features/growth/data/repositories/growth_repo
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/domain/repositories/growth_repository.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'growth_provider.g.dart';
@@ -101,11 +102,13 @@ class RefundRequests extends _$RefundRequests with PagedListNotifierMixin<Refund
   void _scheduleRefresh(PagedList<RefundRequestModel> requests) {
     _refreshTimer?.cancel();
     if (!requests.items.any((request) => request.isProcessing)) return;
-    _refreshTimer = Timer(const Duration(seconds: 10), () async {
-      await reloadLoadedPages();
-      final current = ref.mounted ? state.value : null;
-      if (current != null) _scheduleRefresh(current);
-    });
+    _refreshTimer = Timer(const Duration(seconds: 10), () => unawaited(_refresh()));
+  }
+
+  Future<void> _refresh() async {
+    await reloadLoadedPages();
+    final current = ref.mounted ? state.value : null;
+    if (current != null) _scheduleRefresh(current);
   }
 }
 
@@ -171,8 +174,9 @@ class GrowthMutation extends _$GrowthMutation {
     try {
       await ref.read(growthRepositoryProvider).recordView(productId);
       ref.invalidate(recentlyViewedProvider);
-    } catch (_) {
+    } catch (error) {
       // Product detail remains usable if history telemetry is unavailable.
+      debugPrint('Product view not recorded: $error');
     }
   }
 
@@ -226,7 +230,7 @@ class GrowthMutation extends _$GrowthMutation {
     });
   }
 
-  Future<void> _run(GrowthOperation operation, Future<void> Function() action) async {
+  Future<void> _run(GrowthOperation operation, AsyncCallback action) async {
     if (state.isRunning(operation)) return;
     state = GrowthMutationState(
       running: {...state.running, operation},

@@ -95,7 +95,12 @@ class OrdersScreen extends ConsumerWidget {
                                 ),
                                 if (order.trackingNumber?.isNotEmpty == true) ...[
                                   AppSpace.gapSm,
-                                  Text('${order.trackingCarrier}: ${order.trackingNumber}'),
+                                  Text(
+                                    [
+                                      order.trackingCarrier ?? '',
+                                      order.trackingNumber ?? '',
+                                    ].where((part) => part.isNotEmpty).join(': '),
+                                  ),
                                 ],
                               ],
                             ),

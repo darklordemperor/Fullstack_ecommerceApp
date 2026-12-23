@@ -85,10 +85,13 @@ void main() {
 
   for (final MapEntry(key: location, value: expectations) in matrix.entries) {
     for (final MapEntry(key: session, value: expected) in expectations.entries) {
-      test('${names[session]} opening $location goes to ${expected ?? 'the page itself'}', () {
-        final uri = Uri.parse(location);
-        expect(resolveRedirect(session, matchedLocation: uri.path, location: uri), expected);
-      });
+      test(
+        '${names[session] ?? 'someone'} opening $location goes to ${expected ?? 'the page itself'}',
+        () {
+          final uri = Uri.parse(location);
+          expect(resolveRedirect(session, matchedLocation: uri.path, location: uri), expected);
+        },
+      );
     }
   }
 

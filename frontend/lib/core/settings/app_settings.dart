@@ -27,10 +27,11 @@ class AppSettings extends _$AppSettings {
     final revision = _revision;
     try {
       final restored = await ref.read(appSettingsRepositoryProvider).load();
-      if (revision != _revision) return;
+      if (!ref.mounted || revision != _revision) return;
       state = restored;
-    } catch (_) {
+    } catch (error) {
       // Keep safe defaults when local preference storage is unavailable.
+      debugPrint('Settings not restored: $error');
     }
   }
 
@@ -49,9 +50,10 @@ class AppSettings extends _$AppSettings {
   Future<void> _persist() async {
     try {
       await ref.read(appSettingsRepositoryProvider).save(state);
-    } catch (_) {
+    } catch (error) {
       // The selected setting remains active for this session and can be saved
       // on the next change if storage becomes available again.
+      debugPrint('Settings not saved: $error');
     }
   }
 }

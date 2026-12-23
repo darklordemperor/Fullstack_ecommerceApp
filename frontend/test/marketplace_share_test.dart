@@ -39,7 +39,7 @@ void main() {
   test('ordinary in-app route does not emit deep-link attribution', () {
     expect(
       MarketplaceRouteTelemetry.parameters(.parse('/products/p1'), resource: 'product', id: 'p1'),
-      isNull,
+      isEmpty,
     );
   });
 

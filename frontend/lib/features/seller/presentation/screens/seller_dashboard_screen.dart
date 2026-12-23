@@ -202,7 +202,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                             child: ListTile(
                               contentPadding: const EdgeInsets.all(10),
                               leading: ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: const BorderRadius.all(.circular(8)),
                                 child: AppProductImage(
                                   image: items[i].mainImage,
                                   width: 60,
@@ -615,14 +615,9 @@ Future<SellerCouponDraft?> _showCouponDialog(BuildContext context, WidgetRef ref
               final value = int.tryParse(discountValue.text.trim()) ?? 0;
               final minimum = int.tryParse(minSpend.text.trim()) ?? -1;
               final limit = int.tryParse(maxUses.text.trim()) ?? 0;
-              if (code.text.trim().isEmpty ||
-                  description.text.trim().isEmpty ||
-                  value <= 0 ||
-                  minimum < 0 ||
-                  limit <= 0 ||
-                  (discountType == 'percent' && value > 100)) {
-                return;
-              }
+              final named = code.text.trim().isNotEmpty && description.text.trim().isNotEmpty;
+              final validValue = value > 0 && (discountType != 'percent' || value <= 100);
+              if (!named || !validValue || minimum < 0 || limit <= 0) return;
               Navigator.pop(
                 dialogContext,
                 SellerCouponDraft(
@@ -889,25 +884,25 @@ class SellerFulfillmentAction extends ConsumerWidget {
       context: context,
       routeSettings: const RouteSettings(name: 'seller-shipping-details'),
       builder: (dialogContext) => AlertDialog(
-        title: Text(context.l10n.shippingDetails),
+        title: Text(dialogContext.l10n.shippingDetails),
         content: Column(
           mainAxisSize: .min,
           children: [
             TextField(
               controller: carrier,
-              decoration: InputDecoration(labelText: context.l10n.carrier),
+              decoration: InputDecoration(labelText: dialogContext.l10n.carrier),
             ),
             AppSpace.gapSm,
             TextField(
               controller: tracking,
-              decoration: InputDecoration(labelText: context.l10n.trackingNumber),
+              decoration: InputDecoration(labelText: dialogContext.l10n.trackingNumber),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: Text(context.l10n.cancel),
+            child: Text(dialogContext.l10n.cancel),
           ),
           FilledButton(
             onPressed: () {
@@ -916,7 +911,7 @@ class SellerFulfillmentAction extends ConsumerWidget {
               if (carrierValue.isEmpty || trackingValue.isEmpty) return;
               Navigator.pop(dialogContext, (carrierValue, trackingValue));
             },
-            child: Text(context.l10n.shipOrder),
+            child: Text(dialogContext.l10n.shipOrder),
           ),
         ],
       ),
@@ -1076,7 +1071,7 @@ class SellerQuestionsTab extends ConsumerWidget {
             for (final question in page.items)
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 10, 8, 0),
+                  padding: const EdgeInsets.only(left: 14, top: 10, right: 8),
                   child: Column(
                     crossAxisAlignment: .start,
                     children: [

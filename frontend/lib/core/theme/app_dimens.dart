@@ -17,11 +17,11 @@ abstract final class AppSpace {
 
   /// Square gaps usable in both Column and Row (the cross-axis size is ignored
   /// by the parent), so `AppSpace.gapMd` replaces `SizedBox(height: 12)`.
-  static const gapXs = SizedBox(height: xs, width: xs);
-  static const gapSm = SizedBox(height: sm, width: sm);
-  static const gapMd = SizedBox(height: md, width: md);
-  static const gapLg = SizedBox(height: lg, width: lg);
-  static const gapXl = SizedBox(height: xl, width: xl);
+  static const gapXs = SizedBox.square(dimension: xs);
+  static const gapSm = SizedBox.square(dimension: sm);
+  static const gapMd = SizedBox.square(dimension: md);
+  static const gapLg = SizedBox.square(dimension: lg);
+  static const gapXl = SizedBox.square(dimension: xl);
 }
 
 /// Corner-radius scale. Keeping these in one place stops the 14/16/18/20 drift

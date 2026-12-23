@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
@@ -109,6 +111,12 @@ class ConversationTile extends ConsumerWidget {
   final DateTime? lastMessageAt;
   final bool seller;
 
+  Future<void> _open(BuildContext context, WidgetRef ref) async {
+    await ChatRoute(id: conversationId, title: name, seller: seller).push<void>(context);
+    // Opening the chat marked it read on the server.
+    if (context.mounted) ref.invalidate(conversationsProvider(seller ? .seller : .customer));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -117,11 +125,7 @@ class ConversationTile extends ConsumerWidget {
     return Card(
       key: AppWidgetKeys.conversationTile(conversationId),
       child: ListTile(
-        onTap: () async {
-          await ChatRoute(id: conversationId, title: name, seller: seller).push<void>(context);
-          // Opening the chat marked it read on the server.
-          ref.invalidate(conversationsProvider(seller ? .seller : .customer));
-        },
+        onTap: () => unawaited(_open(context, ref)),
         leading: CircleAvatar(
           child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase()),
         ),

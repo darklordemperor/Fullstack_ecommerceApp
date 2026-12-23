@@ -36,7 +36,7 @@ class OrderReceiptButton extends ConsumerWidget {
         icon: downloading
             ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
             : const Icon(Icons.receipt_long_outlined),
-        label: Text(context.l10n.downloadReceipt),
+        label: Text(buttonContext.l10n.downloadReceipt),
       ),
     );
   }

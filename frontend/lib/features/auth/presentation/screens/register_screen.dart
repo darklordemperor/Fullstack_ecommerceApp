@@ -84,7 +84,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       decoration: BoxDecoration(
                         color: colors.primary.withValues(alpha: .10),
                         borderRadius: AppRadius.brXl,
-                        border: Border.all(color: colors.primary.withValues(alpha: .16)),
+                        border: Border.fromBorderSide(
+                          BorderSide(color: colors.primary.withValues(alpha: .16)),
+                        ),
                       ),
                       child: Row(
                         children: [
@@ -372,9 +374,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ElevatedButton.icon(
                       onPressed: loading ? null : submit,
                       icon: loading
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
+                          ? const SizedBox.square(
+                              dimension: 18,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.arrow_forward_rounded),
@@ -428,12 +429,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         // The server requires a newer policy than this build shows.
         final policyOutdated =
             responseError is Map && responseError.containsKey('privacy_policy_version');
-        _showError(
-          context,
-          policyOutdated
-              ? context.l10n.privacyPolicyOutdated
-              : responseError?.toString() ?? context.l10n.registrationFailed,
-        );
+        _showError(context, switch (responseError) {
+          _ when policyOutdated => context.l10n.privacyPolicyOutdated,
+          final Object error => error.toString(),
+          null => context.l10n.registrationFailed,
+        });
       }
     }
   }

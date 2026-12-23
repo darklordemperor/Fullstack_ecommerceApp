@@ -110,6 +110,7 @@ Future<ProviderContainer> _pump(
     initialLocation: const DeleteAccountRoute().location,
     routes: [$deleteAccountRoute],
   );
+  addTearDown(router.dispose);
   final container = ProviderContainer(
     overrides: [
       authRepositoryProvider.overrideWithValue(repository),

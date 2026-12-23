@@ -65,6 +65,7 @@ void main() {
         recentlyViewedProvider.overrideWith((ref) async => const <ProductModel>[]),
       ],
     );
+    addTearDown(container.dispose);
     // searchProvider disposes itself without listeners; keep it alive so the
     // search set here is still there when the screen reads it.
     container

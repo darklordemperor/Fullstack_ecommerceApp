@@ -166,7 +166,10 @@ class AdminReportCard extends ConsumerWidget {
               for (final reason in ContentReportReason.values)
                 if ((item.reasons[reason] ?? 0) > 0) reason,
             ]..sort((a, b) => (item.reasons[b] ?? 0).compareTo(item.reasons[a] ?? 0)))
-            .map((reason) => '${item.reasons[reason]} × ${contentReportReasonLabel(l10n, reason)}')
+            .map(
+              (reason) =>
+                  '${item.reasons[reason] ?? 0} × ${contentReportReasonLabel(l10n, reason)}',
+            )
             .join(' · ');
     return Card(
       child: Padding(

@@ -34,7 +34,10 @@ void main() {
     expect(token, isNotEmpty);
 
     final verificationClient = Dio(
-      BaseOptions(baseUrl: ApiConstants.baseUrl, headers: {'Authorization': 'Bearer $token'}),
+      BaseOptions(
+        baseUrl: ApiConstants.baseUrl,
+        headers: {'Authorization': 'Bearer ${token ?? ''}'},
+      ),
     );
     addTearDown(verificationClient.close);
     final meResponse = await verificationClient.get<Object?>('/users/me');

@@ -280,7 +280,10 @@ class AppNotificationModel {
     title: json['title'] as String? ?? '',
     body: json['body'] as String? ?? '',
     data: (json['data'] as Map<String, dynamic>? ?? const <String, Object?>{}).map(
-      (key, value) => MapEntry(key, value.toString()),
+      (key, value) => MapEntry(key, switch (value) {
+        final Object v => v.toString(),
+        null => '',
+      }),
     ),
     readAt: .tryParse(json['read_at'] as String? ?? ''),
     createdAt: .tryParse(json['created_at'] as String? ?? ''),

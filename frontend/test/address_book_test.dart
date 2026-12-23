@@ -279,6 +279,7 @@ Future<void> _pumpRoute(
       $addressBookRoute,
     ],
   );
+  addTearDown(router.dispose);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [addressRepositoryProvider.overrideWithValue(repository)],

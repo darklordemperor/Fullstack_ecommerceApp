@@ -206,6 +206,7 @@ Future<ProviderContainer> _pump(
     initialLocation: initialLocation ?? const PrivacySettingsRoute().location,
     routes: [$privacySettingsRoute, $privacyPolicyRoute],
   );
+  addTearDown(router.dispose);
   final container = ProviderContainer(
     overrides: [
       privacyRepositoryProvider.overrideWithValue(repository),

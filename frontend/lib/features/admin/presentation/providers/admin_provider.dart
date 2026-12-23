@@ -161,7 +161,7 @@ class AdminMutation extends _$AdminMutation {
   Future<void> deleteProduct(String productId) =>
       _run(() => ref.read(adminRepositoryProvider).deleteProduct(productId));
 
-  Future<void> _run(Future<void> Function() request) async {
+  Future<void> _run(AsyncCallback request) async {
     if (state.isRunning) return;
     state = AdminMutationState(
       isRunning: true,
@@ -514,7 +514,7 @@ class AdminModeration extends _$AdminModeration {
   Future<void> _run(
     String id,
     AdminModerationAction action,
-    Future<void> Function() request,
+    AsyncCallback request,
     VoidCallback refresh,
   ) async {
     if (state.isRunning) return;

@@ -54,6 +54,7 @@ Future<void> _pump(WidgetTester tester, FakeReturns returns, {bool seller = fals
       returnRepositoryProvider.overrideWithValue(returns),
     ],
   );
+  addTearDown(container.dispose);
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,

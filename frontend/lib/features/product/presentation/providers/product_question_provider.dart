@@ -5,6 +5,7 @@ import 'package:ecommerce_frontend/core/session/session_epoch.dart';
 import 'package:ecommerce_frontend/features/product/data/repositories/product_question_repository_impl.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_question_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/repositories/product_question_repository.dart';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'product_question_provider.g.dart';
@@ -82,7 +83,7 @@ class ProductQuestionMutation extends _$ProductQuestionMutation {
     ref.invalidate(sellerQuestionsProvider);
   }, asked: false);
 
-  Future<void> _run(Future<void> Function() action, {required bool asked}) async {
+  Future<void> _run(AsyncCallback action, {required bool asked}) async {
     if (state.running) return;
     state = ProductQuestionMutationState(
       running: true,

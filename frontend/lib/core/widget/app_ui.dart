@@ -203,7 +203,7 @@ class AppStatTile extends StatelessWidget {
     return AppBrandSurface(
       accent: accent,
       borderRadius: AppRadius.brLg,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.md),
+      padding: const EdgeInsets.all(AppSpace.md),
       child: Column(
         crossAxisAlignment: centered ? .center : .start,
         children: [
@@ -231,7 +231,7 @@ class AppActionBar extends StatelessWidget {
   const AppActionBar({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.md, AppSpace.lg, AppSpace.md),
+    this.padding = const EdgeInsets.symmetric(horizontal: AppSpace.lg, vertical: AppSpace.md),
   });
 
   final Widget child;
@@ -411,7 +411,7 @@ class AppSegmentedTabBar extends StatelessWidget implements PreferredSizeWidget 
         decoration: BoxDecoration(
           color: colors.surfaceContainerHighest,
           borderRadius: AppRadius.brLg,
-          border: Border.all(color: colors.outlineVariant),
+          border: Border.fromBorderSide(BorderSide(color: colors.outlineVariant)),
         ),
         child: TabBar(
           isScrollable: true,
@@ -458,7 +458,7 @@ class AppInfoPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: AppRadius.brXl,
-        border: Border.all(color: colors.outlineVariant),
+        border: Border.fromBorderSide(BorderSide(color: colors.outlineVariant)),
         boxShadow: const [
           BoxShadow(color: Color(0x0F111827), blurRadius: 18, offset: Offset(0, 10)),
         ],

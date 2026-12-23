@@ -73,6 +73,7 @@ Future<void> _pumpSellerApply(WidgetTester tester, {required bool verified}) asy
       ),
     ],
   );
+  addTearDown(router.dispose);
 
   await tester.pumpWidget(
     ProviderScope(

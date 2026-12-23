@@ -235,7 +235,7 @@ class SearchCorrectionNote extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Padding(
       key: AppWidgetKeys.searchCorrectionNote,
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      padding: const EdgeInsets.only(left: 16, right: 16, bottom: 10),
       child: Row(
         children: [
           Icon(Icons.spellcheck_rounded, color: colors.primary),
@@ -272,7 +272,7 @@ class CatalogToolbar extends ConsumerWidget {
         labelText: label,
         prefixIcon: Icon(icon, size: 20),
         prefixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: 48),
-        contentPadding: const EdgeInsets.fromLTRB(0, 16, 8, 16),
+        contentPadding: const EdgeInsets.only(top: 16, right: 8, bottom: 16),
       );
 
   @override
@@ -447,7 +447,7 @@ class CatalogPagination extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+      padding: const EdgeInsets.only(left: 16, right: 16, bottom: 28),
       child: Row(
         mainAxisAlignment: .center,
         children: [

@@ -108,7 +108,7 @@ class AppOrderStatusBadge extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: AppRadius.brPill,
-        border: Border.all(color: theme.colorScheme.outline),
+        border: Border.fromBorderSide(BorderSide(color: theme.colorScheme.outline)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.xs),

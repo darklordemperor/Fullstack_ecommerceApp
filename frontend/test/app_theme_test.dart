@@ -4,24 +4,24 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('light and dark themes animate without text style assertions', (tester) async {
-    var themeMode = ThemeMode.light;
-    late StateSetter updateTheme;
+    final themeMode = ValueNotifier(ThemeMode.light);
+    addTearDown(themeMode.dispose);
 
     await tester.pumpWidget(
-      StatefulBuilder(
-        builder: (context, setState) {
-          updateTheme = setState;
+      ValueListenableBuilder(
+        valueListenable: themeMode,
+        builder: (context, mode, _) {
           return MaterialApp(
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
-            themeMode: themeMode,
+            themeMode: mode,
             home: const Scaffold(body: Center(child: Text('Theme transition'))),
           );
         },
       ),
     );
 
-    updateTheme(() => themeMode = .dark);
+    themeMode.value = .dark;
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 100));

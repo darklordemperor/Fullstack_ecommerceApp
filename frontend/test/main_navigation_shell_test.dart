@@ -231,7 +231,7 @@ void main() {
 
       void expectReadable(Color foreground, Color background, String what) {
         final drawn = Color.alphaBlend(foreground, background);
-        expect(contrastRatio(drawn, background), greaterThanOrEqualTo(4.5), reason: what);
+        expect(_contrastRatio(drawn, background), greaterThanOrEqualTo(4.5), reason: what);
       }
 
       // Unselected tabs sit on the gradient, wherever it lands.
@@ -555,7 +555,7 @@ void main() {
 }
 
 /// WCAG contrast ratio of two opaque colours.
-double contrastRatio(Color first, Color second) {
+double _contrastRatio(Color first, Color second) {
   final a = first.computeLuminance();
   final b = second.computeLuminance();
   return (math.max(a, b) + .05) / (math.min(a, b) + .05);

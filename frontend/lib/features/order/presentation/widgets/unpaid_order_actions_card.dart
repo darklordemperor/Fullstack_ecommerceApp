@@ -109,7 +109,7 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
           ),
           FilledButton(
             key: AppWidgetKeys.orderCancelConfirmButton,
-            style: context.visuals.dangerButtonStyle,
+            style: dialogContext.visuals.dangerButtonStyle,
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(l10n.cancelOrderButton),
           ),

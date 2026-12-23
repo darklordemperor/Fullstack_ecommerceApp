@@ -270,7 +270,7 @@ class SellerStorefront extends _$SellerStorefront {
             category: nextCategory,
             sort: nextSort,
           );
-      if (_disposed || request != _productRequest) return;
+      if (!ref.mounted || request != _productRequest) return;
       final latest = state.value ?? current;
       state = AsyncData(
         latest.copyWith(
@@ -282,7 +282,7 @@ class SellerStorefront extends _$SellerStorefront {
         ),
       );
     } catch (error) {
-      if (_disposed || request != _productRequest) return;
+      if (!ref.mounted || request != _productRequest) return;
       final latest = state.value ?? current;
       state = AsyncData(
         latest.copyWith(

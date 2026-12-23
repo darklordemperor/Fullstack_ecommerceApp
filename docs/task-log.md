@@ -1177,3 +1177,22 @@ Ten follow-ups to the observability work.
   with four workers at once counts each sale once; 67 integration tests, unit
   tests, a race check of the turns, lint and the alert rules pass.
 - **Not verified:** several API instances under this load.
+
+### 10. Eighteen more Flutter lint rules on
+
+- **Change:** the rules about leaks, stale state, nulls in text, dialogs using
+  the wrong context and some shorthand are now enforced; 99 → 81 still off.
+- **Bugs found and fixed:** an order with a tracking number but no carrier
+  showed "null: TH123"; an order screen closed while loading started a refresh
+  timer nobody stopped; opening a chat could use the list after it was gone;
+  a request retried after signing out was sent as "Bearer null"; the client
+  used for each token refresh was never closed.
+- **Also:** failures that were skipped in silence (background refresh,
+  settings, sign-out) now leave a line in the debug log.
+- **Kept off on purpose:** `avoid_passing_async_when_sync_expected` (in tests
+  two other rules ask for the opposite) and
+  `avoid_top_level_members_in_tests` (one shared journey); their findings in
+  the app itself are fixed.
+- **Verified:** `dart analyze` clean, 541 tests and the customer journey. The
+  "null:" fix has a check; the other bug fixes do not have one of their own.
+- **Not verified:** native Android.

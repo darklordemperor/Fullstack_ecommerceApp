@@ -63,7 +63,7 @@ abstract final class Crash {
         stack,
         fatal: fatal,
         reason: reason,
-        information: [for (final entry in information.entries) '${entry.key}=${entry.value}'],
+        information: [for (final entry in information.entries) '${entry.key}=${entry.value ?? ''}'],
       ),
     );
   }

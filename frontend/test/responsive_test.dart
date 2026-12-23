@@ -7,19 +7,13 @@ void main() {
   // Responsive extension reports — this is exactly the value the app sees when
   // the OS shrinks the window in split view.
   Future<T> readAt<T>(WidgetTester tester, double width, T Function(BuildContext) read) async {
-    late T value;
     await tester.pumpWidget(
       MediaQuery(
         data: MediaQueryData(size: Size(width, 800)),
-        child: Builder(
-          builder: (context) {
-            value = read(context);
-            return const SizedBox();
-          },
-        ),
+        child: const SizedBox(),
       ),
     );
-    return value;
+    return read(tester.element(find.byType(SizedBox)));
   }
 
   testWidgets('window class follows the pane width', (tester) async {

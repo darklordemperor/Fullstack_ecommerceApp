@@ -1181,7 +1181,7 @@ void main() {
     final oldToken = await public.get<Object?>(
       '/users/me',
       options: Options(
-        headers: {'Authorization': 'Bearer $leaverToken'},
+        headers: {'Authorization': 'Bearer ${leaverToken ?? ''}'},
         validateStatus: (_) => true,
       ),
     );
@@ -1520,8 +1520,8 @@ abstract final class ShoppingTest {
       for (final guideline in [labeledTapTargetGuideline, androidTapTargetGuideline]) {
         final result = await guideline.evaluate(tester);
         if (!result.passed) {
-          screenReaderFindings.add('$name: ${result.reason}');
-          debugPrint('E2E screen reader finding on $name: ${result.reason}');
+          screenReaderFindings.add('$name: ${result.reason ?? ''}');
+          debugPrint('E2E screen reader finding on $name: ${result.reason ?? ''}');
         }
       }
     } finally {

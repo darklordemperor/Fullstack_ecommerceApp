@@ -248,7 +248,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                         itemBuilder: (_, i) => Stack(
                           children: [
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: const BorderRadius.all(.circular(8)),
                               child: AppProductImage(image: images[i], width: 112, height: 112),
                             ),
                             Positioned(
@@ -369,7 +369,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
         final error = ref.read(sellerProductMutationProvider).error;
         if (error is Exception) throw error;
         if (error is Error) throw error;
-        throw StateError(error?.toString() ?? 'Unable to save product');
+        throw StateError(error == null ? 'Unable to save product' : error.toString());
       }
       if (context.mounted) goBack(context, fallback: const SellerDashboardRoute());
     } on DioException catch (error) {
@@ -378,7 +378,9 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
         final responseError = responseData is Map<String, dynamic>
             ? responseData['error'] as Object?
             : null;
-        final message = responseError?.toString() ?? context.l10n.unableToSaveProductPleaseCheck;
+        final message = responseError == null
+            ? context.l10n.unableToSaveProductPleaseCheck
+            : responseError.toString();
         ref.read(appMessengerProvider).show(context, message);
       }
     } catch (error) {
@@ -404,7 +406,7 @@ class SellerVariantDraft {
        size = TextEditingController(text: size),
        color = TextEditingController(text: color),
        price = TextEditingController(text: price == null ? '' : price.toStringAsFixed(2)),
-       stock = TextEditingController(text: stock?.toString() ?? '');
+       stock = TextEditingController(text: stock == null ? '' : stock.toString());
 
   factory SellerVariantDraft.empty() => SellerVariantDraft(
     id: '',

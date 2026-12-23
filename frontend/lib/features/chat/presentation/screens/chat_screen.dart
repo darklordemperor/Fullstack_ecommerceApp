@@ -297,7 +297,7 @@ class ChatBubble extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.sm),
         decoration: BoxDecoration(
           color: mine ? colors.primaryContainer : colors.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: AppRadius.brLg,
         ),
         child: Column(
           crossAxisAlignment: mine ? .end : .start,
@@ -376,7 +376,7 @@ class ChatBlockedBanner extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.md),
         decoration: BoxDecoration(
           color: colors.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: AppRadius.brLg,
         ),
         child: Wrap(
           alignment: .spaceBetween,

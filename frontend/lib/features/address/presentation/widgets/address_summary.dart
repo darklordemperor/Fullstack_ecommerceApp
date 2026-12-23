@@ -43,8 +43,8 @@ class AddressSummary extends ConsumerWidget {
             if (showDefaultBadge && address.isDefault)
               DecoratedBox(
                 decoration: BoxDecoration(
-                  border: Border.all(color: theme.colorScheme.primary),
-                  borderRadius: BorderRadius.circular(6),
+                  border: Border.fromBorderSide(BorderSide(color: theme.colorScheme.primary)),
+                  borderRadius: const BorderRadius.all(.circular(6)),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),

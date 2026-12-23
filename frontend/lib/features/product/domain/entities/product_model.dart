@@ -112,7 +112,10 @@ class ProductVariantModel {
     sku: json['sku'] as String? ?? '',
     name: json['name'] as String? ?? '',
     options: (json['options'] as Map<String, dynamic>? ?? const <String, Object?>{}).map(
-      (key, value) => MapEntry(key, value.toString()),
+      (key, value) => MapEntry(key, switch (value) {
+        final Object v => v.toString(),
+        null => '',
+      }),
     ),
     price: switch (json['price_satang']) {
       final num satang => satang.toDouble() / 100,

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:developer';
-import 'dart:typed_data';
 
 import 'package:ecommerce_frontend/core/media/image_upload.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
@@ -14,6 +13,7 @@ import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart
 import 'package:ecommerce_frontend/features/auth/domain/repositories/auth_repository.dart';
 import 'package:ecommerce_frontend/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:ecommerce_frontend/features/push/presentation/providers/push_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'auth_provider.g.dart';
@@ -260,8 +260,9 @@ class Auth extends _$Auth {
     if (refreshToken != null && refreshToken.isNotEmpty) {
       try {
         await _repository.logout(refreshToken);
-      } catch (_) {
+      } catch (error) {
         // Best-effort: always clear local state even if the server call fails.
+        debugPrint('Sign-out not sent: $error');
       }
     }
     await _clearTokens();

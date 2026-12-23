@@ -182,11 +182,10 @@ class OrderDetailScreen extends ConsumerWidget {
                       ),
                       if (value.refundedSatang > 0 && value.status != 'refunded')
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpace.lg,
-                            0,
-                            AppSpace.lg,
-                            AppSpace.md,
+                          padding: const EdgeInsets.only(
+                            left: AppSpace.lg,
+                            right: AppSpace.lg,
+                            bottom: AppSpace.md,
                           ),
                           child: Text(
                             context.l10n.orderPartlyRefunded(

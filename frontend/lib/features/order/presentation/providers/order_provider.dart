@@ -50,11 +50,13 @@ class CustomerOrders extends _$CustomerOrders with PagedListNotifierMixin<OrderM
   void _scheduleRefresh(PagedList<OrderModel> orders) {
     _refreshTimer?.cancel();
     if (!orders.items.any(_isActive)) return;
-    _refreshTimer = Timer(const Duration(seconds: 12), () async {
-      await reloadLoadedPages();
-      final current = ref.mounted ? state.value : null;
-      if (current != null) _scheduleRefresh(current);
-    });
+    _refreshTimer = Timer(const Duration(seconds: 12), () => unawaited(_refresh()));
+  }
+
+  Future<void> _refresh() async {
+    await reloadLoadedPages();
+    final current = ref.mounted ? state.value : null;
+    if (current != null) _scheduleRefresh(current);
   }
 }
 
@@ -67,7 +69,8 @@ class CustomerOrder extends _$CustomerOrder {
     ref.watch(sessionEpochProvider);
     ref.onDispose(() => _refreshTimer?.cancel());
     final order = await ref.read(orderRepositoryProvider).detail(id);
-    if (_isActive(order)) {
+    // Closed while loading: a timer started now would outlive the provider.
+    if (ref.mounted && _isActive(order)) {
       final delay = order.paymentStatus == 'pending'
           ? const Duration(seconds: 5)
           : const Duration(seconds: 12);

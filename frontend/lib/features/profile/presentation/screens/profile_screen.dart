@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/extensions/scroll_insets.dart';
@@ -38,6 +40,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     lastname.dispose();
     age.dispose();
     super.dispose();
+  }
+
+  Future<void> _logout() async {
+    final context = this.context;
+    await ref.read(authProvider.notifier).logout();
+    if (context.mounted) const LoginRoute().go(context);
   }
 
   @override
@@ -242,10 +250,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           AppSpace.gapSm,
           OutlinedButton(
             key: AppWidgetKeys.profileLogoutButton,
-            onPressed: () async {
-              await ref.read(authProvider.notifier).logout();
-              if (context.mounted) const LoginRoute().go(context);
-            },
+            onPressed: () => unawaited(_logout()),
             child: Text(context.l10n.logout),
           ),
           // Customer self-service deletion; sellers and admins are told by the

@@ -63,9 +63,9 @@ void main() {
       final chipLabels = find.descendant(of: find.byType(ChoiceChip), matching: find.byType(Text));
       expect(chipLabels, findsWidgets);
       for (final label in tester.widgetList<Text>(chipLabels)) {
-        expect(label.maxLines, 1, reason: '${label.data}');
-        expect(label.softWrap, isFalse, reason: '${label.data}');
-        expect(label.overflow, TextOverflow.visible, reason: '${label.data}');
+        expect(label.maxLines, 1, reason: label.data);
+        expect(label.softWrap, isFalse, reason: label.data);
+        expect(label.overflow, TextOverflow.visible, reason: label.data);
       }
 
       // The chosen sort and price values: one line, at body size.

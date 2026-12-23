@@ -190,7 +190,7 @@ class ReviewPhotoPickerRow extends StatelessWidget {
                 clipBehavior: .none,
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: const BorderRadius.all(.circular(10)),
                     child: AppProductImage(
                       image: thumbnails[index],
                       width: 72,
@@ -262,7 +262,7 @@ class ReviewPhotoStrip extends StatelessWidget {
               borderRadius: .circular(10),
               onTap: () => ReviewPhotoViewer.open(context, photoUrls, index),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: const BorderRadius.all(.circular(10)),
                 child: AppProductImage(image: thumbnailUrls[index], width: 76, height: 76),
               ),
             ),

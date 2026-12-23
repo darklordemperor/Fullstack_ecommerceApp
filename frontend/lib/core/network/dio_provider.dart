@@ -236,6 +236,11 @@ class AuthTokenInterceptor extends Interceptor {
 
     try {
       final token = await tokens.readToken();
+      // Signed out while the refresh ran: keep the original 401.
+      if (token == null) {
+        handler.next(err);
+        return;
+      }
       final options = err.requestOptions
         ..headers['Authorization'] = 'Bearer $token'
         ..extra[_retriedFlag] = true;
@@ -259,15 +264,15 @@ class AuthTokenInterceptor extends Interceptor {
   Future<bool> _performRefresh() async {
     final refreshToken = await tokens.readRefreshToken();
     if (refreshToken == null || refreshToken.isEmpty) return false;
+    final client = Dio(
+      BaseOptions(
+        baseUrl: _dio.options.baseUrl,
+        connectTimeout: _dio.options.connectTimeout,
+        receiveTimeout: _dio.options.receiveTimeout,
+      ),
+    );
+    client.interceptors.add(ObservabilityInterceptor());
     try {
-      final client = Dio(
-        BaseOptions(
-          baseUrl: _dio.options.baseUrl,
-          connectTimeout: _dio.options.connectTimeout,
-          receiveTimeout: _dio.options.receiveTimeout,
-        ),
-      );
-      client.interceptors.add(ObservabilityInterceptor());
       final response = await client.post<Object?>(
         '/auth/refresh',
         data: {'refresh_token': refreshToken},
@@ -280,6 +285,8 @@ class AuthTokenInterceptor extends Interceptor {
       return true;
     } on DioException {
       return false;
+    } finally {
+      client.close();
     }
   }
 }

@@ -435,7 +435,7 @@ class ReturnCard extends StatelessWidget {
             DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: AppRadius.brPill,
-                border: Border.all(color: colors.outlineVariant),
+                border: Border.fromBorderSide(BorderSide(color: colors.outlineVariant)),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.xs),

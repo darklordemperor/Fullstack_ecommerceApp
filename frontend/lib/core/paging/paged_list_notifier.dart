@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 /// Load-more behaviour for an annotated async notifier of a [PagedList].
@@ -44,8 +45,9 @@ mixin PagedListNotifierMixin<T> on AnyNotifier<AsyncValue<PagedList<T>>, PagedLi
         merged = merged.append(await fetchPage(page), keyOf);
       }
       if (_stillShowing(current)) state = AsyncData(merged);
-    } on Object {
+    } catch (error) {
       // A missed background refresh is retried on the next one.
+      debugPrint('Background refresh failed: $error');
     }
   }
 

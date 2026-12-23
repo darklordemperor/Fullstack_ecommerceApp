@@ -131,6 +131,7 @@ Future<void> _pumpFromProfile(
       $changePasswordRoute,
     ],
   );
+  addTearDown(router.dispose);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [authRepositoryProvider.overrideWithValue(repository)],

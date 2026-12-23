@@ -711,7 +711,7 @@ class SellerLogo extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.primaryContainer,
         borderRadius: AppRadius.brLg,
-        border: Border.all(color: colors.surface, width: 3),
+        border: Border.fromBorderSide(BorderSide(color: colors.surface, width: 3)),
       ),
       child: logoUrl != null
           ? AppProductImage(image: logoUrl!, semanticLabel: context.l10n.shopLogoLabel(shopName))
@@ -772,7 +772,11 @@ class SellerPolicies extends StatelessWidget {
         child: ExpansionTile(
           leading: const Icon(Icons.policy_outlined),
           title: Text(context.l10n.shopPolicies),
-          childrenPadding: const EdgeInsets.fromLTRB(AppSpace.lg, 0, AppSpace.lg, AppSpace.lg),
+          childrenPadding: const EdgeInsets.only(
+            left: AppSpace.lg,
+            right: AppSpace.lg,
+            bottom: AppSpace.lg,
+          ),
           children: [
             if (shippingPolicy.isNotEmpty)
               ListTile(

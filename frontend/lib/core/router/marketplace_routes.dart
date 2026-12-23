@@ -67,9 +67,9 @@ class SellerProfileRoute extends GoRouteData with $SellerProfileRoute {
 }
 
 abstract final class MarketplaceRouteTelemetry {
-  static Map<String, Object>? parameters(Uri uri, {required String resource, required String id}) {
+  static Map<String, Object> parameters(Uri uri, {required String resource, required String id}) {
     final source = uri.queryParameters['utm_source'];
-    if (source == null || source.isEmpty) return null;
+    if (source == null || source.isEmpty) return const {};
     return {
       'resource': resource,
       'resource_id': id,
@@ -80,7 +80,7 @@ abstract final class MarketplaceRouteTelemetry {
 
   static void record(Uri uri, {required String resource, required String id}) {
     final eventParameters = parameters(uri, resource: resource, id: id);
-    if (eventParameters == null) return;
+    if (eventParameters.isEmpty) return;
     unawaited(AnalyticsLog.event('marketplace_deep_link_open', parameters: eventParameters));
   }
 }

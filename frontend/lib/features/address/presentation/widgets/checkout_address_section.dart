@@ -166,7 +166,7 @@ class CheckoutAddressSheet extends ConsumerWidget {
       maxChildSize: 0.95,
       builder: (context, controller) => ListView(
         controller: controller,
-        padding: const EdgeInsets.fromLTRB(AppSpace.lg, 0, AppSpace.lg, AppSpace.lg),
+        padding: const EdgeInsets.only(left: AppSpace.lg, right: AppSpace.lg, bottom: AppSpace.lg),
         children: [
           Text(
             l10n.checkoutChooseAddress,

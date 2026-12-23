@@ -6,6 +6,7 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/content_report_widgets.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Chips that narrow an admin queue; the server filters before paging.
@@ -63,7 +64,7 @@ class AdminModerationList extends StatelessWidget {
   final List<Widget> children;
   final String emptyTitle;
   final Widget footer;
-  final Future<void> Function() onRefresh;
+  final AsyncCallback onRefresh;
 
   @override
   Widget build(BuildContext context) {

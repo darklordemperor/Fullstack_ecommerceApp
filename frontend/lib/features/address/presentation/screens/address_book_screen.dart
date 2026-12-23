@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
@@ -74,19 +76,14 @@ class AddressBookScreen extends ConsumerWidget {
 enum AddressAction { makeDefault, edit, delete }
 
 /// One saved address with its action menu.
-class AddressCard extends ConsumerStatefulWidget {
+class AddressCard extends ConsumerWidget {
   const AddressCard({super.key, required this.addressId});
 
   final String addressId;
 
   @override
-  ConsumerState<AddressCard> createState() => _AddressCardState();
-}
-
-class _AddressCardState extends ConsumerState<AddressCard> {
-  @override
-  Widget build(BuildContext context) {
-    final address = ref.watch(addressByIdProvider(widget.addressId));
+  Widget build(BuildContext context, WidgetRef ref) {
+    final address = ref.watch(addressByIdProvider(addressId));
     if (address == null) return const SizedBox.shrink();
     final l10n = context.l10n;
     return Card(
@@ -105,7 +102,7 @@ class _AddressCardState extends ConsumerState<AddressCard> {
             PopupMenuButton<AddressAction>(
               key: AppWidgetKeys.addressMenu(address.id),
               tooltip: l10n.addressActions,
-              onSelected: _onAction,
+              onSelected: (action) => unawaited(_onAction(context, ref, action)),
               itemBuilder: (context) => [
                 if (!address.isDefault)
                   PopupMenuItem(
@@ -122,20 +119,19 @@ class _AddressCardState extends ConsumerState<AddressCard> {
     );
   }
 
-  Future<void> _onAction(AddressAction action) async {
-    final context = this.context;
+  Future<void> _onAction(BuildContext context, WidgetRef ref, AddressAction action) async {
     final notifier = ref.read(addressBookProvider.notifier);
     final l10n = context.l10n;
     final messenger = ref.read(appMessengerProvider).of(context);
     try {
       switch (action) {
         case .edit:
-          await AddressFormRoute(id: widget.addressId).push<void>(context);
+          await AddressFormRoute(id: addressId).push<void>(context);
         case .makeDefault:
-          await notifier.makeDefault(widget.addressId);
+          await notifier.makeDefault(addressId);
         case .delete:
-          if (!await _confirmDelete()) return;
-          await notifier.delete(widget.addressId);
+          if (!await _confirmDelete(context)) return;
+          await notifier.delete(addressId);
           messenger.show(l10n.addressDeleted);
       }
     } on Exception catch (error) {
@@ -143,7 +139,7 @@ class _AddressCardState extends ConsumerState<AddressCard> {
     }
   }
 
-  Future<bool> _confirmDelete() async {
+  Future<bool> _confirmDelete(BuildContext context) async {
     final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
