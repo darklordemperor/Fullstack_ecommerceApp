@@ -902,10 +902,11 @@ Prometheus, Grafana and Jaeger services already in the `monitoring` profile.
 - **Done before task 7**, whose dashboard shows these numbers.
 - **Verified:** unit tests for every package, `go vet`, golangci-lint 0
   issues; the metrics of all five workers and of a sent email on the
-  disposable stack. Integration suite: every package passes except one test,
-  `TestWishlistPriceDropsAndFlashSalesNotifyWishlisters`, whose MongoDB was
-  stopped mid-test when Docker was shut down on this computer; the Stripe
-  test skips without keys. That one test has to be repeated.
+  disposable stack. The full integration suite passes; only the Stripe test
+  skips without keys.
+- **Seen once:** in an earlier full run `TestSellerPayoutsFromDeliveryToRefund`
+  got a 403 for a signed-in seller. It then passed 36 repeats and the next
+  full run, so the cause is unknown; see the finding under task 10.
 
 ### 7. Grafana dashboard in the repository
 
@@ -917,7 +918,10 @@ Prometheus, Grafana and Jaeger services already in the `monitoring` profile.
   `check.sh` checks its JSON, panel ids and data sources.
 - **Verified:** opened in a browser on the disposable stack: no panel reports
   an error, and the health, MongoDB, worker, log and process panels show data.
-- **Not verified:** the payment and checkout panels with a real order.
+  A demo order appears under payments, work done and emails.
+- **Limit:** the first checkout with a new status after a start draws as 0:
+  the counter appears with its first request, and Prometheus measures growth
+  only from the second sample on.
 
 ### 9. Alert delivery, new alerts and a step for each
 
@@ -948,7 +952,11 @@ Prometheus, Grafana and Jaeger services already in the `monitoring` profile.
   response finds the error line in Loki and the 15 s MongoDB span in
   Jaeger, the API recovers by itself, and customers are served with one
   replica paused.
-- **Open:** no complete pass yet. The purchase step read the product list
-  wrongly (fixed, not run again), and the address check found lines written
-  by the image from before task 6 (the new image masks them). Run it once
-  on a fresh stack. A trace of a real Stripe or FCM call was not made.
+  The complete drill passes on a fresh stack, including a demo purchase, the
+  alert email (140 s) and no whole address of a demo user in the logs.
+- **Not verified:** a trace of a real Stripe or FCM call.
+- **Found, not fixed:** while MongoDB hangs, signed-in requests answer 403
+  "account is not allowed to perform this action" instead of 500, because
+  `middleware/auth.go` treats a failed account lookup as a banned account (a
+  unit test expects this). The error is not logged, and the 5xx alert does
+  not count these requests.
