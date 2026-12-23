@@ -909,6 +909,8 @@ func registerRoutes(
 	seller.GET("/analytics", h.seller.Analytics)
 	seller.GET("/profile", h.sellerProfile.MyProfile)
 	seller.PUT("/profile", h.sellerProfile.UpdateMine)
+	seller.PUT("/holiday", h.sellerProfile.SetHoliday)
+	seller.DELETE("/holiday", h.sellerProfile.EndHoliday)
 	seller.GET("/coupons", h.coupon.SellerList)
 	seller.POST("/coupons", h.coupon.SellerCreate)
 	seller.PATCH("/coupons/:id/status", h.coupon.SellerUpdateStatus)

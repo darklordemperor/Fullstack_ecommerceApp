@@ -23,6 +23,7 @@ import 'package:ecommerce_frontend/features/order/presentation/providers/order_p
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_holiday_banner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -158,12 +159,13 @@ class CheckoutScreen extends ConsumerWidget {
     );
     final shippingBaht = (shipping.value?.shippingSatang ?? 0) / 100;
     final total = (quote?.totalBaht ?? subtotal) + shippingBaht;
+    final closedShops = shipping.value?.closedShops ?? const [];
 
     return Scaffold(
       appBar: AppBar(leading: const AppBackButton(), title: Text(context.l10n.checkout)),
       bottomNavigationBar: CheckoutFooter(
         total: total,
-        enabled: directIsValid && !shipping.isLoading,
+        enabled: directIsValid && !shipping.isLoading && closedShops.isEmpty,
         onPlaceOrder: () => _placeOrder(context, ref, subtotalSatang),
         isSubmitting: checkoutFlow.isSubmitting,
       ),
@@ -171,6 +173,15 @@ class CheckoutScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(12),
           children: [
+            for (final shop in closedShops)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: ShopHolidayBanner(
+                  until: shop.holidayUntil!,
+                  shopName: shop.sellerName,
+                  message: context.l10n.shopHolidayCheckoutHelp,
+                ),
+              ),
             const CheckoutAddressSection(),
             const SizedBox(height: 10),
             if (_isBuyNow)

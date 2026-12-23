@@ -117,6 +117,17 @@ void main() {
     expect(cart.addressIds, ['addr-legacy']);
   });
 
+  testWidgets('a shop on holiday blocks the order and says when it is back', (tester) async {
+    await _pumpCheckout(tester, _ShippingRepositoryFake(0, holidayUntil: '2999-01-05'));
+
+    expect(
+      find.text('Shop is on holiday and takes orders again on January 5, 2999.'),
+      findsOneWidget,
+    );
+    final placeOrder = find.byKey(AppWidgetKeys.checkoutPlaceOrderButton);
+    expect(tester.widget<ButtonStyleButton>(placeOrder).onPressed, isNull);
+  });
+
   testWidgets('checkout shows free shipping when no shop charges', (tester) async {
     await _pumpCheckout(tester, _ShippingRepositoryFake(0));
 
@@ -174,7 +185,9 @@ class _RecordingCart extends CartStub {
 }
 
 class _ShippingRepositoryFake implements ShippingRepository {
-  _ShippingRepositoryFake(this.shippingSatang);
+  _ShippingRepositoryFake(this.shippingSatang, {this.holidayUntil});
+
+  final String? holidayUntil;
 
   final int shippingSatang;
   final requests = <List<ShippingQuoteLine>>[];
@@ -190,6 +203,7 @@ class _ShippingRepositoryFake implements ShippingRepository {
           subtotalSatang: 99999999,
           shippingSatang: shippingSatang,
           freeShippingMinSatang: 0,
+          holidayUntil: holidayUntil,
         ),
       ],
       shippingSatang: shippingSatang,

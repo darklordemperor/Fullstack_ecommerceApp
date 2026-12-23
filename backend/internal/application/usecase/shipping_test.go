@@ -179,3 +179,17 @@ func TestSellerProfileShippingRateBounds(t *testing.T) {
 		t.Fatalf("a normal rate should be accepted: %v", err)
 	}
 }
+
+func TestCheckoutRefusesAShopOnHoliday(t *testing.T) {
+	f := newTwoShopCheckout(t, 1)
+	f.uc.WithShippingRates(shippingRatesFake{rates: map[model.ID]model.ShippingRate{
+		f.freeShop: {HolidayUntil: "2999-01-01"},
+	}})
+	if _, _, err := f.uc.Checkout(context.Background(), f.userID, nil, "holiday-checkout-001", ""); !errors.Is(err, domain.ErrShopOnHoliday) {
+		t.Fatalf("checkout with a closed shop = %v, want ErrShopOnHoliday", err)
+	}
+	quote, err := f.uc.QuoteShipping(context.Background(), []model.CouponQuoteLineRequest{{ProductID: f.mug.ID.Hex(), Quantity: 1}})
+	if err != nil || quote.Sellers[0].HolidayUntil != "2999-01-01" {
+		t.Fatalf("the quote must name the return date: %+v, %v", quote, err)
+	}
+}

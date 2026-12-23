@@ -27,15 +27,19 @@ type SellerProfile struct {
 	ReturnPolicy   string `json:"return_policy,omitempty"`
 	// ShippingFeeSatang is charged once per order from this shop; orders whose
 	// merchandise subtotal reaches FreeShippingMinSatang (when set) ship free.
-	ShippingFeeSatang     int64     `json:"shipping_fee_satang"`
-	FreeShippingMinSatang int64     `json:"free_shipping_min_satang"`
-	Status                string    `json:"status"`
-	Verified              bool      `json:"verified"`
-	Preferred             bool      `json:"preferred"`
-	FollowerCount         int64     `json:"follower_count"`
-	JoinedAt              time.Time `json:"joined_at"`
-	CreatedAt             time.Time `json:"created_at"`
-	UpdatedAt             time.Time `json:"updated_at"`
+	ShippingFeeSatang     int64 `json:"shipping_fee_satang"`
+	FreeShippingMinSatang int64 `json:"free_shipping_min_satang"`
+	// HolidayUntil is the Bangkok day the shop takes orders again; empty
+	// while it is open.
+	HolidayUntil   string    `json:"holiday_until,omitempty"`
+	HolidayMessage string    `json:"holiday_message,omitempty"`
+	Status         string    `json:"status"`
+	Verified       bool      `json:"verified"`
+	Preferred      bool      `json:"preferred"`
+	FollowerCount  int64     `json:"follower_count"`
+	JoinedAt       time.Time `json:"joined_at"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at"`
 }
 
 type SellerProfileView struct {
@@ -157,6 +161,8 @@ const (
 type ShippingRate struct {
 	FeeSatang             int64
 	FreeShippingMinSatang int64
+	// HolidayUntil is set while the shop takes no orders.
+	HolidayUntil string
 }
 
 // FeeFor returns the charge for an order whose merchandise subtotal (before
@@ -178,6 +184,8 @@ type SellerShippingQuote struct {
 	SubtotalSatang        int64  `json:"subtotal_satang"`
 	ShippingSatang        int64  `json:"shipping_satang"`
 	FreeShippingMinSatang int64  `json:"free_shipping_min_satang"`
+	// HolidayUntil is set while the shop takes no orders.
+	HolidayUntil string `json:"holiday_until,omitempty"`
 }
 
 // ShippingQuote is the delivery charge for a prospective checkout.

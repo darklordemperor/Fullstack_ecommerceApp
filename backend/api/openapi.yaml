@@ -1389,6 +1389,49 @@ paths:
         "400": { $ref: "#/components/responses/ValidationError" }
         "403": { $ref: "#/components/responses/Error" }
 
+  /seller/holiday:
+    put:
+      tags: [seller]
+      summary: Close the shop until its return date
+      description: >-
+        The shop and its products stay visible, but checkout and buy now
+        refuse its products with 409 `shop_on_holiday`. Orders already placed
+        can still be paid. From the return date (Bangkok) on it is open again.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [until]
+              properties:
+                until: { type: string, format: date, description: "Return date, from tomorrow to 90 days ahead (400 `invalid_shop_holiday`)" }
+                message: { type: string, maxLength: 200 }
+      responses:
+        "200":
+          description: The shop's profile
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/SellerProfile" } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [seller]
+      summary: Open the shop again now
+      responses:
+        "200":
+          description: The shop's profile
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/SellerProfile" } }
+        "403": { $ref: "#/components/responses/Error" }
+
   /seller/coupons:
     get:
       tags: [seller, promotions]
@@ -5207,6 +5250,7 @@ components:
               subtotal_satang: { type: integer, format: int64 }
               shipping_satang: { type: integer, format: int64 }
               free_shipping_min_satang: { type: integer, format: int64, description: "0 when the shop has no free-shipping threshold" }
+              holiday_until: { type: string, format: date, description: "Set while the shop takes no orders" }
 
     SellerProfile:
       type: object
@@ -5226,6 +5270,8 @@ components:
         return_policy: { type: string, maxLength: 2000 }
         shipping_fee_satang: { type: integer, format: int64, minimum: 0, maximum: 100000, description: "Charged once per order from this shop; 0 ships free" }
         free_shipping_min_satang: { type: integer, format: int64, minimum: 0, maximum: 100000000, description: "Orders with at least this merchandise subtotal ship free; 0 disables it" }
+        holiday_until: { type: string, format: date, description: "The day the shop takes orders again; absent while it is open" }
+        holiday_message: { type: string }
         categories:
           type: array
           items: { type: string }

@@ -3129,4 +3129,43 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get close => 'ปิด';
+
+  @override
+  String shopOnHolidayUntil(String date) {
+    return 'ร้านนี้หยุดพัก จะเปิดรับคำสั่งซื้ออีกครั้งวันที่ $date';
+  }
+
+  @override
+  String namedShopOnHolidayUntil(String shop, String date) {
+    return '$shop หยุดพัก จะเปิดรับคำสั่งซื้ออีกครั้งวันที่ $date';
+  }
+
+  @override
+  String get shopHolidayCheckoutHelp => 'กลับไปนำสินค้าของร้านนี้ออก เพื่อสั่งซื้อรายการอื่นตอนนี้';
+
+  @override
+  String get shopOnHolidayError =>
+      'มีร้านในคำสั่งซื้อนี้หยุดพัก จะรับคำสั่งซื้อเมื่อร้านกลับมาเปิด';
+
+  @override
+  String get shopHolidayTitle => 'หยุดร้าน';
+
+  @override
+  String get shopHolidayHelp =>
+      'ร้านและสินค้ายังแสดงอยู่ แต่จะสั่งซื้อไม่ได้จนกว่าร้านจะกลับมาเปิด คำสั่งซื้อที่มีอยู่แล้วยังต้องจัดส่ง';
+
+  @override
+  String get shopHolidayStart => 'ปิดร้านชั่วคราว';
+
+  @override
+  String get shopHolidayEnd => 'เปิดร้านตอนนี้';
+
+  @override
+  String get shopHolidayReturnDate => 'วันแรกที่เปิดรับคำสั่งซื้ออีกครั้ง';
+
+  @override
+  String get shopHolidayMessageTitle => 'ข้อความถึงลูกค้า';
+
+  @override
+  String get shopHolidayMessageLabel => 'ข้อความ (ไม่บังคับ)';
 }

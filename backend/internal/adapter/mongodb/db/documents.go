@@ -575,6 +575,8 @@ type sellerProfileDocument struct {
 	ReturnPolicy          string    `bson:"return_policy,omitempty"`
 	ShippingFeeSatang     int64     `bson:"shipping_fee_satang,omitempty"`
 	FreeShippingMinSatang int64     `bson:"free_shipping_min_satang,omitempty"`
+	HolidayUntil          string    `bson:"holiday_until,omitempty"`
+	HolidayMessage        string    `bson:"holiday_message,omitempty"`
 	Status                string    `bson:"status"`
 	Verified              bool      `bson:"verified"`
 	Preferred             bool      `bson:"preferred"`
@@ -735,7 +737,9 @@ func registerDocumentCodecs(registry *bson.Registry) {
 	registerDocumentCodec(registry, func(value model.SupportTicket) supportTicketDocument { return supportTicketDocument(value) }, func(value supportTicketDocument) model.SupportTicket { return model.SupportTicket(value) })
 	registerDocumentCodec(registry, func(value model.RefundRequest) refundRequestDocument { return refundRequestDocument(value) }, func(value refundRequestDocument) model.RefundRequest { return model.RefundRequest(value) })
 	registerDocumentCodec(registry, func(value model.RefreshToken) refreshTokenDocument { return refreshTokenDocument(value) }, func(value refreshTokenDocument) model.RefreshToken { return model.RefreshToken(value) })
-	registerDocumentCodec(registry, func(value model.SellerProfile) sellerProfileDocument { return sellerProfileDocument(value) }, func(value sellerProfileDocument) model.SellerProfile { return model.SellerProfile(value) })
+	registerDocumentCodec(registry, func(value model.SellerProfile) sellerProfileDocument { return sellerProfileDocument(value) }, func(value sellerProfileDocument) model.SellerProfile {
+		return model.SellerProfile(value).WithCurrentHoliday(time.Now())
+	})
 	registerDocumentCodec(registry, func(value model.SellerFollow) sellerFollowDocument { return sellerFollowDocument(value) }, func(value sellerFollowDocument) model.SellerFollow { return model.SellerFollow(value) })
 	registerDocumentCodec(registry, func(value model.SellerFollowReward) sellerFollowRewardDocument {
 		return sellerFollowRewardDocument(value)

@@ -527,6 +527,9 @@ String _friendlyError(Object error, AppLocalizations l10n) {
     if (data is Map && data['code'] == 'invalid_review_photo') {
       return l10n.invalidReviewPhoto;
     }
+    if (data is Map && data['code'] == 'shop_on_holiday') {
+      return l10n.shopOnHolidayError;
+    }
     if (data is Map && data['code'] == 'flash_sale_limit') {
       return l10n.flashSaleLimit;
     }

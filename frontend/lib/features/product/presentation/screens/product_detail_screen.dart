@@ -26,6 +26,7 @@ import 'package:ecommerce_frontend/features/product/presentation/widgets/product
 import 'package:ecommerce_frontend/features/product/presentation/widgets/review_photo_widgets.dart';
 import 'package:ecommerce_frontend/features/recommendation/presentation/widgets/recommendation_sections.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_holiday_banner.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -180,6 +181,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       bottomNavigationBar: item == null
           ? null
           : ProductPurchaseBar(
+              sellerId: item.sellerId,
               enabled: canPurchase,
               needsSelection: requiresVariant && selectedVariant == null,
               onAdd: () => _addToCart(selectedVariant),
@@ -726,12 +728,14 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
 class ProductPurchaseBar extends ConsumerWidget {
   const ProductPurchaseBar({
     super.key,
+    required this.sellerId,
     required this.enabled,
     required this.needsSelection,
     required this.onAdd,
     required this.onBuy,
   });
 
+  final String sellerId;
   final bool enabled;
   final bool needsSelection;
   final VoidCallback onAdd;
@@ -739,6 +743,13 @@ class ProductPurchaseBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Adding to the cart stays possible: the shop may be back before checkout.
+    final (until, message) = ref.watch(
+      productSellerSummaryProvider(sellerId).select(
+        (summary) =>
+            (summary.value?.profile.holidayUntil, summary.value?.profile.holidayMessage ?? ''),
+      ),
+    );
     return SafeArea(
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -752,6 +763,11 @@ class ProductPurchaseBar extends ConsumerWidget {
         child: Column(
           mainAxisSize: .min,
           children: [
+            if (until != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: ShopHolidayBanner(until: until, message: message),
+              ),
             if (needsSelection)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -772,7 +788,7 @@ class ProductPurchaseBar extends ConsumerWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton(
-                    onPressed: enabled ? onBuy : null,
+                    onPressed: enabled && until == null ? onBuy : null,
                     child: Text(context.l10n.buyNow),
                   ),
                 ),

@@ -5,6 +5,8 @@ import (
 	"net/url"
 	"sort"
 	"strings"
+	"time"
+	"unicode/utf8"
 
 	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/domain/model"
@@ -138,6 +140,44 @@ func (u *SellerProfileUsecase) UpdateMine(
 		return nil, err
 	}
 	if err := u.profiles.Update(ctx, sellerID, canonical); err != nil {
+		return nil, err
+	}
+	return u.MyProfile(ctx, sellerID)
+}
+
+// SetHoliday closes the seller's shop until its return date. The shop and its
+// products stay visible; checkout refuses its products until then.
+func (u *SellerProfileUsecase) SetHoliday(
+	ctx context.Context,
+	sellerID model.ID,
+	req model.ShopHolidayRequest,
+) (*model.SellerProfileView, error) {
+	message := strings.TrimSpace(req.Message)
+	if !model.ValidHolidayUntil(req.Until, time.Now()) ||
+		utf8.RuneCountInString(message) > model.MaxShopHolidayMessage {
+		return nil, domain.ErrInvalidShopHoliday
+	}
+	return u.setHoliday(ctx, sellerID, req.Until, message)
+}
+
+// EndHoliday opens the shop again; an open shop stays open.
+func (u *SellerProfileUsecase) EndHoliday(ctx context.Context, sellerID model.ID) (*model.SellerProfileView, error) {
+	return u.setHoliday(ctx, sellerID, "", "")
+}
+
+func (u *SellerProfileUsecase) setHoliday(
+	ctx context.Context,
+	sellerID model.ID,
+	until, message string,
+) (*model.SellerProfileView, error) {
+	user, err := u.approvedSeller(ctx, sellerID)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := u.profiles.EnsureFromUser(ctx, user); err != nil {
+		return nil, err
+	}
+	if err := u.profiles.SetHoliday(ctx, sellerID, until, message); err != nil {
 		return nil, err
 	}
 	return u.MyProfile(ctx, sellerID)

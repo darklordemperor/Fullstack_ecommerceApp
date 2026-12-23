@@ -20,6 +20,8 @@ class SellerProfileModel {
     this.returnPolicy = '',
     this.shippingFeeSatang = 0,
     this.freeShippingMinSatang = 0,
+    this.holidayUntil,
+    this.holidayMessage = '',
     this.categories = const [],
     this.metrics = const SellerPublicMetricsModel(),
   });
@@ -40,6 +42,10 @@ class SellerProfileModel {
 
   /// Orders reaching this merchandise subtotal ship free; 0 disables it.
   final int freeShippingMinSatang;
+
+  /// The day the shop takes orders again (`YYYY-MM-DD`); null while it is open.
+  final String? holidayUntil;
+  final String holidayMessage;
   final List<String> categories;
   final SellerPublicMetricsModel metrics;
   final String status;
@@ -63,6 +69,8 @@ class SellerProfileModel {
       returnPolicy: json['return_policy'] as String? ?? '',
       shippingFeeSatang: (json['shipping_fee_satang'] as num? ?? 0).toInt(),
       freeShippingMinSatang: (json['free_shipping_min_satang'] as num? ?? 0).toInt(),
+      holidayUntil: _optionalText(json['holiday_until']),
+      holidayMessage: json['holiday_message'] as String? ?? '',
       categories: (json['categories'] as List<dynamic>? ?? const [])
           .map((value) => value.toString())
           .where((value) => value.isNotEmpty)
@@ -91,6 +99,8 @@ class SellerProfileModel {
       returnPolicy: returnPolicy,
       shippingFeeSatang: shippingFeeSatang,
       freeShippingMinSatang: freeShippingMinSatang,
+      holidayUntil: holidayUntil,
+      holidayMessage: holidayMessage,
       categories: categories,
       metrics: metrics,
       status: status,

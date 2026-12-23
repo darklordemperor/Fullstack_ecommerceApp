@@ -135,6 +135,9 @@ var (
 	ErrIdempotencyConflict     = errors.New("idempotency key was already used for a different checkout")
 	ErrStockReservationExpired = errors.New("checkout inventory reservation has expired")
 	ErrStockReservationState   = errors.New("checkout inventory reservation state changed")
+	// ErrShopOnHoliday refuses a checkout with products of a closed shop.
+	ErrShopOnHoliday      = errors.New("this shop is on holiday and takes no orders until it is back")
+	ErrInvalidShopHoliday = errors.New("the return date must be from tomorrow to 90 days ahead, and the message at most 200 characters")
 	// ErrCheckoutClosed answers a retried checkout whose orders were
 	// cancelled or expired: it can never be paid, so buying needs a new key.
 	ErrCheckoutClosed = errors.New("this checkout was cancelled or has expired; start a new one")

@@ -3247,4 +3247,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get close => 'Close';
+
+  @override
+  String shopOnHolidayUntil(String date) {
+    return 'This shop is on holiday and takes orders again on $date.';
+  }
+
+  @override
+  String namedShopOnHolidayUntil(String shop, String date) {
+    return '$shop is on holiday and takes orders again on $date.';
+  }
+
+  @override
+  String get shopHolidayCheckoutHelp => 'Go back and leave out its products to order the rest now.';
+
+  @override
+  String get shopOnHolidayError =>
+      'A shop in this order is on holiday and takes no orders until it is back.';
+
+  @override
+  String get shopHolidayTitle => 'Holiday';
+
+  @override
+  String get shopHolidayHelp =>
+      'Your shop and products stay visible, but nobody can order until you are back. Orders you already have still need to be sent.';
+
+  @override
+  String get shopHolidayStart => 'Close for a holiday';
+
+  @override
+  String get shopHolidayEnd => 'Open the shop now';
+
+  @override
+  String get shopHolidayReturnDate => 'First day you take orders again';
+
+  @override
+  String get shopHolidayMessageTitle => 'Message for customers';
+
+  @override
+  String get shopHolidayMessageLabel => 'Message (optional)';
 }

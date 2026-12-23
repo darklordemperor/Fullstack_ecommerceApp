@@ -89,6 +89,8 @@ const (
 	// Chat refusals.
 	CodeInvalidChatMessage = "invalid_chat_message"
 	CodeOwnShopChat        = "own_shop_chat"
+	CodeShopOnHoliday      = "shop_on_holiday"
+	CodeInvalidShopHoliday = "invalid_shop_holiday"
 	CodeChatBlocked        = "chat_blocked"
 	// Return refusals.
 	CodeInvalidReturn      = "invalid_return"

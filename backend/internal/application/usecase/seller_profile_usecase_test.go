@@ -502,3 +502,5 @@ func (*sellerUserFake) UpdatePassword(context.Context, model.ID, string, time.Ti
 func (*sellerUserFake) Page(context.Context, model.PageRequest, model.UserListFilter) ([]model.User, model.PageMeta, error) {
 	return nil, model.PageMeta{}, nil
 }
+
+func (*sellerProfileFake) SetHoliday(context.Context, model.ID, string, string) error { return nil }

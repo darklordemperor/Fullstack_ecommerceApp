@@ -1444,3 +1444,17 @@ Ten follow-ups to the observability work.
   product, another person's order), golangci-lint, `dart analyze`, 559 Flutter
   tests and the deterministic journey.
 - **Not verified:** the button on a real Android device or emulator.
+
+### 7. Shops can go on holiday
+
+- **Change:** a seller sets the day the shop takes orders again and an optional
+  message (shop profile page). Until then the shop page, its product pages and
+  the checkout say so, and nobody can order. Products can still go into the
+  cart. The shop opens by itself on that day, or earlier by hand.
+- **Correct by construction:** the check is part of the checkout transaction,
+  so an order cannot slip through while the shop closes. Orders placed before
+  can still be paid.
+- **Verified:** Go unit tests, the integration suite (refused checkout, then
+  the same checkout after opening), golangci-lint, `dart analyze`, all Flutter
+  tests and the deterministic journey.
+- **Not verified:** on a real Android device or emulator.

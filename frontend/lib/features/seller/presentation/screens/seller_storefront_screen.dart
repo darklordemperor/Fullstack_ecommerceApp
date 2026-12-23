@@ -11,6 +11,7 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_holiday_banner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -633,6 +634,10 @@ class SellerProfileHeader extends ConsumerWidget {
                     ],
                   ],
                 ),
+                if (profile.holidayUntil case final until?) ...[
+                  AppSpace.gapLg,
+                  ShopHolidayBanner(until: until, message: profile.holidayMessage),
+                ],
                 if (profile.description.isNotEmpty) ...[
                   AppSpace.gapLg,
                   Align(alignment: Alignment.centerLeft, child: Text(profile.description)),

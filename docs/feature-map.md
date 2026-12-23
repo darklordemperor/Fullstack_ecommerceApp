@@ -245,6 +245,7 @@ This groups the registered surface without replacing request/response schemas.
 | Admin | `GET /admin/stats`, `/admin/users` (`search`, `status`), `/admin/products` (`search`), `/admin/orders` (`search`) | Basic administration |
 | Admin | `GET /admin/sales` (`from`, `to`: inclusive Bangkok dates) | Sales dashboard |
 | Authenticated | `POST /orders/{id}/buy-again` | A past order's products back in the cart at today's price, with what could not be added |
+| Seller | `PUT`, `DELETE /seller/holiday` | Close the shop until its return date, or open it again |
 | Seller | `GET /seller/reviews` (`status` all or unreplied); `PUT`, `DELETE /seller/reviews/{id}/reply` | The shop's one public reply to each review of its products |
 | Admin | `GET /admin/reports` (`status`, `type`); `POST /admin/reports/{type}/{id}/dismiss`; `DELETE /admin/reviews/{id}`, `/admin/reviews/{id}/photos` (`url`), `/admin/reviews/{id}/reply`, `/admin/questions/{id}` (all with `reason`) | Report queue and audited content removal |
 | Admin | `GET /admin/operations/summary`, `/admin/operations/orders`, `/admin/operations/reservations`, `/admin/audit-logs`, `/admin/coupons/{id}/redemptions` | Operations and audit |

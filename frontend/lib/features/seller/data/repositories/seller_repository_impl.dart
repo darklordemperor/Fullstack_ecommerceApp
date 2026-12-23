@@ -87,6 +87,21 @@ class SellerRepositoryImpl implements SellerRepository {
   }
 
   @override
+  Future<SellerProfileModel> startHoliday(DateTime until, String message) async {
+    final response = await _dio.put<Object?>(
+      '/seller/holiday',
+      data: {'until': until.toIso8601String().substring(0, 10), 'message': message},
+    );
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
+  }
+
+  @override
+  Future<SellerProfileModel> endHoliday() async {
+    final response = await _dio.delete<Object?>('/seller/holiday');
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
+  }
+
+  @override
   Future<SellerCouponModel> createCoupon(SellerCouponDraft draft) async {
     final response = await _dio.post<Object?>('/seller/coupons', data: draft.toJson());
     return .fromJson(apiPayload<Map<String, dynamic>>(response));

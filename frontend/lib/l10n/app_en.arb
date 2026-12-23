@@ -1156,5 +1156,18 @@
   "buyAgainFewerLeft": "Only {added} of {requested} added: no more in stock.",
   "@buyAgainFewerLeft": {"placeholders":{"added":{"type":"int"},"requested":{"type":"int"}}},
   "buyAgainOpenCart": "Open cart",
-  "close": "Close"
+  "close": "Close",
+  "shopOnHolidayUntil": "This shop is on holiday and takes orders again on {date}.",
+  "@shopOnHolidayUntil": {"placeholders":{"date":{"type":"String"}}},
+  "namedShopOnHolidayUntil": "{shop} is on holiday and takes orders again on {date}.",
+  "@namedShopOnHolidayUntil": {"placeholders":{"shop":{"type":"String"},"date":{"type":"String"}}},
+  "shopHolidayCheckoutHelp": "Go back and leave out its products to order the rest now.",
+  "shopOnHolidayError": "A shop in this order is on holiday and takes no orders until it is back.",
+  "shopHolidayTitle": "Holiday",
+  "shopHolidayHelp": "Your shop and products stay visible, but nobody can order until you are back. Orders you already have still need to be sent.",
+  "shopHolidayStart": "Close for a holiday",
+  "shopHolidayEnd": "Open the shop now",
+  "shopHolidayReturnDate": "First day you take orders again",
+  "shopHolidayMessageTitle": "Message for customers",
+  "shopHolidayMessageLabel": "Message (optional)"
 }

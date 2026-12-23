@@ -22,6 +22,10 @@ abstract interface class SellerRepository {
   Future<PagedList<RestockDemandModel>> restockDemand({int page = 1});
   Future<SellerProfileModel> profile();
   Future<SellerProfileModel> updateProfile(SellerProfileDraft draft);
+
+  /// Closes the shop until [until], the day it takes orders again.
+  Future<SellerProfileModel> startHoliday(DateTime until, String message);
+  Future<SellerProfileModel> endHoliday();
   Future<SellerCouponModel> createCoupon(SellerCouponDraft draft);
   Future<SellerCouponModel> updateCouponStatus(String couponId, String status);
 

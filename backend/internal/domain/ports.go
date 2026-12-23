@@ -236,6 +236,7 @@ type SellerProfileRepository interface {
 	FindBySlug(ctx context.Context, slug string) (*model.SellerProfile, error)
 	List(ctx context.Context, query model.SellerProfileQuery) (*model.SellerProfilePage, error)
 	Update(ctx context.Context, sellerID model.ID, req model.SellerProfileRequest) error
+	SetHoliday(ctx context.Context, sellerID model.ID, until, message string) error
 	AddFollow(ctx context.Context, userID, sellerID model.ID) (bool, error)
 	RemoveFollow(ctx context.Context, userID, sellerID model.ID) (bool, error)
 	FollowStatus(ctx context.Context, userID, sellerID model.ID) (bool, bool, error)

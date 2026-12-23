@@ -178,6 +178,12 @@ class _FakeSellerRepository implements SellerRepository {
   }
 
   @override
+  Future<SellerProfileModel> startHoliday(DateTime until, String message) async => _profile;
+
+  @override
+  Future<SellerProfileModel> endHoliday() async => _profile;
+
+  @override
   Future<SellerCouponModel> createCoupon(SellerCouponDraft draft) async {
     createdCouponCode = draft.code;
     return _coupon;

@@ -119,6 +119,31 @@ func (h *SellerProfileHandler) UpdateMine(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": profile, "message": "seller profile updated"})
 }
 
+// SetHoliday closes the seller's shop until its return date.
+func (h *SellerProfileHandler) SetHoliday(c *gin.Context) {
+	var req model.ShopHolidayRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
+		return
+	}
+	profile, err := h.profiles.SetHoliday(c.Request.Context(), c.MustGet("user_id").(model.ID), req)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": profile, "message": "shop holiday saved"})
+}
+
+// EndHoliday opens the seller's shop again.
+func (h *SellerProfileHandler) EndHoliday(c *gin.Context) {
+	profile, err := h.profiles.EndHoliday(c.Request.Context(), c.MustGet("user_id").(model.ID))
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": profile, "message": "shop open again"})
+}
+
 func (h *SellerProfileHandler) Follow(c *gin.Context) {
 	status, err := h.profiles.Follow(
 		c.Request.Context(),

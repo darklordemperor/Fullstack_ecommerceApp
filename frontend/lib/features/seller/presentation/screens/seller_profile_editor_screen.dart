@@ -6,6 +6,7 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_profile_editor_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_holiday_section.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -88,6 +89,8 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                     style: Theme.of(context).textTheme.bodyMedium
                         ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
+                  AppSpace.gapXl,
+                  ShopHolidaySection(profile: profile),
                   AppSpace.gapXl,
                   TextFormField(
                     controller: _description,

@@ -34,7 +34,7 @@ final class SellerProfileEditorProvider
 }
 
 String _$sellerProfileEditorHash() =>
-    r'eac20c3ad9eb18c063133cb613901fa9c8d85579';
+    r'f582b46c67877660e844c09ab81e43f04927b426';
 
 abstract class _$SellerProfileEditor
     extends $AsyncNotifier<SellerProfileModel> {

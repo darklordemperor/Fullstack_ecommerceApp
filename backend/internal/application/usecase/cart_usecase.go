@@ -1016,7 +1016,8 @@ func withAddressFingerprint(fingerprint string, addressID model.ID) string {
 	return hashFingerprint(fingerprint + ":address:" + addressID.Hex())
 }
 
-// applyShipping adds each shop's delivery fee to its order. Coupons discount
+// applyShipping adds each shop's delivery fee to its order, and refuses the
+// checkout when one of the shops is on holiday. Coupons discount
 // merchandise only, so the fee is added after them; the free-shipping
 // threshold compares the subtotal before discounts.
 func (u *CartUsecase) applyShipping(ctx context.Context, orders []model.Order) error {
@@ -1025,7 +1026,11 @@ func (u *CartUsecase) applyShipping(ctx context.Context, orders []model.Order) e
 		return err
 	}
 	for i := range orders {
-		fee := rates[orders[i].SellerID].FeeFor(orders[i].SubtotalSatang)
+		rate := rates[orders[i].SellerID]
+		if rate.HolidayUntil != "" {
+			return domain.ErrShopOnHoliday
+		}
+		fee := rate.FeeFor(orders[i].SubtotalSatang)
 		orders[i].ShippingCostSatang = fee
 		orders[i].TotalSatang += fee
 		orders[i].Total = satangToBaht(orders[i].TotalSatang)
@@ -1097,6 +1102,7 @@ func (u *CartUsecase) QuoteShipping(
 		rate := rates[sellerID]
 		quote.ShippingSatang = rate.FeeFor(quote.SubtotalSatang)
 		quote.FreeShippingMinSatang = rate.FreeShippingMinSatang
+		quote.HolidayUntil = rate.HolidayUntil
 		result.ShippingSatang += quote.ShippingSatang
 		result.Sellers = append(result.Sellers, *quote)
 	}

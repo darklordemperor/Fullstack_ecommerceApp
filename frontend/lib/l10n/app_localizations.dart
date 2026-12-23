@@ -5588,6 +5588,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get close;
+
+  /// No description provided for @shopOnHolidayUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop is on holiday and takes orders again on {date}.'**
+  String shopOnHolidayUntil(String date);
+
+  /// No description provided for @namedShopOnHolidayUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop} is on holiday and takes orders again on {date}.'**
+  String namedShopOnHolidayUntil(String shop, String date);
+
+  /// No description provided for @shopHolidayCheckoutHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back and leave out its products to order the rest now.'**
+  String get shopHolidayCheckoutHelp;
+
+  /// No description provided for @shopOnHolidayError.
+  ///
+  /// In en, this message translates to:
+  /// **'A shop in this order is on holiday and takes no orders until it is back.'**
+  String get shopOnHolidayError;
+
+  /// No description provided for @shopHolidayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday'**
+  String get shopHolidayTitle;
+
+  /// No description provided for @shopHolidayHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop and products stay visible, but nobody can order until you are back. Orders you already have still need to be sent.'**
+  String get shopHolidayHelp;
+
+  /// No description provided for @shopHolidayStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Close for a holiday'**
+  String get shopHolidayStart;
+
+  /// No description provided for @shopHolidayEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the shop now'**
+  String get shopHolidayEnd;
+
+  /// No description provided for @shopHolidayReturnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'First day you take orders again'**
+  String get shopHolidayReturnDate;
+
+  /// No description provided for @shopHolidayMessageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Message for customers'**
+  String get shopHolidayMessageTitle;
+
+  /// No description provided for @shopHolidayMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message (optional)'**
+  String get shopHolidayMessageLabel;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

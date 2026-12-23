@@ -916,5 +916,16 @@
   "buyAgainUnavailable": "เลิกขายแล้ว",
   "buyAgainFewerLeft": "เพิ่มได้ {added} จาก {requested} ชิ้น เพราะสินค้าเหลือไม่พอ",
   "buyAgainOpenCart": "เปิดตะกร้า",
-  "close": "ปิด"
+  "close": "ปิด",
+  "shopOnHolidayUntil": "ร้านนี้หยุดพัก จะเปิดรับคำสั่งซื้ออีกครั้งวันที่ {date}",
+  "namedShopOnHolidayUntil": "{shop} หยุดพัก จะเปิดรับคำสั่งซื้ออีกครั้งวันที่ {date}",
+  "shopHolidayCheckoutHelp": "กลับไปนำสินค้าของร้านนี้ออก เพื่อสั่งซื้อรายการอื่นตอนนี้",
+  "shopOnHolidayError": "มีร้านในคำสั่งซื้อนี้หยุดพัก จะรับคำสั่งซื้อเมื่อร้านกลับมาเปิด",
+  "shopHolidayTitle": "หยุดร้าน",
+  "shopHolidayHelp": "ร้านและสินค้ายังแสดงอยู่ แต่จะสั่งซื้อไม่ได้จนกว่าร้านจะกลับมาเปิด คำสั่งซื้อที่มีอยู่แล้วยังต้องจัดส่ง",
+  "shopHolidayStart": "ปิดร้านชั่วคราว",
+  "shopHolidayEnd": "เปิดร้านตอนนี้",
+  "shopHolidayReturnDate": "วันแรกที่เปิดรับคำสั่งซื้ออีกครั้ง",
+  "shopHolidayMessageTitle": "ข้อความถึงลูกค้า",
+  "shopHolidayMessageLabel": "ข้อความ (ไม่บังคับ)"
 }

@@ -6,6 +6,7 @@ final class SellerShippingQuote {
     required this.subtotalSatang,
     required this.shippingSatang,
     required this.freeShippingMinSatang,
+    this.holidayUntil,
   });
 
   factory SellerShippingQuote.fromJson(Map<String, dynamic> json) => SellerShippingQuote(
@@ -14,6 +15,7 @@ final class SellerShippingQuote {
     subtotalSatang: (json['subtotal_satang'] as num? ?? 0).toInt(),
     shippingSatang: (json['shipping_satang'] as num? ?? 0).toInt(),
     freeShippingMinSatang: (json['free_shipping_min_satang'] as num? ?? 0).toInt(),
+    holidayUntil: json['holiday_until'] as String?,
   );
 
   final String sellerId;
@@ -23,6 +25,9 @@ final class SellerShippingQuote {
 
   /// 0 when the shop has no free-shipping threshold.
   final int freeShippingMinSatang;
+
+  /// The day the shop takes orders again (`YYYY-MM-DD`); null while it is open.
+  final String? holidayUntil;
 }
 
 /// Delivery charges for a prospective checkout, one entry per shop.
@@ -38,6 +43,12 @@ final class ShippingQuote {
 
   final List<SellerShippingQuote> sellers;
   final int shippingSatang;
+
+  /// Shops that take no orders now: their products block the checkout.
+  List<SellerShippingQuote> get closedShops => [
+    for (final shop in sellers)
+      if (shop.holidayUntil != null) shop,
+  ];
 }
 
 /// One checkout line for quoting.

@@ -198,6 +198,26 @@ func (r *SellerProfileRepository) Update(
 	return nil
 }
 
+// SetHoliday closes the shop until the given day; an empty day opens it.
+func (r *SellerProfileRepository) SetHoliday(ctx context.Context, sellerID model.ID, until, message string) error {
+	now := time.Now().UTC()
+	update := bson.M{"$set": bson.M{"holiday_until": until, "holiday_message": message, "updated_at": now}}
+	if until == "" {
+		update = bson.M{
+			"$unset": bson.M{"holiday_until": "", "holiday_message": ""},
+			"$set":   bson.M{"updated_at": now},
+		}
+	}
+	result, err := r.profiles.UpdateOne(ctx, bson.M{"seller_id": sellerID, "status": model.SellerProfileStatusActive}, update)
+	if err != nil {
+		return err
+	}
+	if result.MatchedCount == 0 {
+		return domain.ErrNotFound
+	}
+	return nil
+}
+
 func (r *SellerProfileRepository) SetNotifications(
 	ctx context.Context,
 	userID, sellerID model.ID,
@@ -444,10 +464,14 @@ func (r *SellerProfileRepository) ShippingRates(
 	if len(sellerIDs) == 0 {
 		return rates, nil
 	}
+	today := model.BangkokDay(time.Now())
 	cursor, err := r.profiles.Find(ctx,
-		bson.M{"seller_id": bson.M{"$in": sellerIDs}, "shipping_fee_satang": bson.M{"$gt": 0}},
+		bson.M{"seller_id": bson.M{"$in": sellerIDs}, "$or": bson.A{
+			bson.M{"shipping_fee_satang": bson.M{"$gt": 0}},
+			bson.M{"holiday_until": bson.M{"$gt": today}},
+		}},
 		options.Find().SetProjection(bson.M{
-			"seller_id": 1, "shipping_fee_satang": 1, "free_shipping_min_satang": 1,
+			"seller_id": 1, "shipping_fee_satang": 1, "free_shipping_min_satang": 1, "holiday_until": 1,
 		}),
 	)
 	if err != nil {
@@ -459,13 +483,18 @@ func (r *SellerProfileRepository) ShippingRates(
 			SellerID              model.ID `bson:"seller_id"`
 			ShippingFeeSatang     int64    `bson:"shipping_fee_satang"`
 			FreeShippingMinSatang int64    `bson:"free_shipping_min_satang"`
+			HolidayUntil          string   `bson:"holiday_until"`
 		}
 		if err := cursor.Decode(&row); err != nil {
 			return nil, err
 		}
-		rates[row.SellerID] = model.ShippingRate{
+		rate := model.ShippingRate{
 			FeeSatang: row.ShippingFeeSatang, FreeShippingMinSatang: row.FreeShippingMinSatang,
 		}
+		if row.HolidayUntil > today {
+			rate.HolidayUntil = row.HolidayUntil
+		}
+		rates[row.SellerID] = rate
 	}
 	return rates, cursor.Err()
 }

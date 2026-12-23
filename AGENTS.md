@@ -164,6 +164,13 @@ product and seller detail links.
   the cart in one write, at today's price and up to the stock left (units
   already in the cart count). What is missing is reported per line
   (`unavailable`, `sold_out`, `fewer_left`), never refused.
+- Shop holiday (`PUT`/`DELETE /seller/holiday`): `holiday_until` is the Bangkok
+  day the shop takes orders again (tomorrow to 90 days ahead, 400
+  `invalid_shop_holiday`), with an optional message of 200 characters. The shop
+  and its products stay visible and can go into a cart; checkout and buy now
+  answer 409 `shop_on_holiday`, read with the shipping rates inside the
+  checkout transaction. Placed orders can still be paid. A holiday that is
+  over is never returned (dropped when a profile is read), so no job ends it.
 - Recommendations use only our own database. `/products/{id}/related` (public,
   cached, the same for everyone) lists what was paid for in the same checkouts
   during the last year, and similar products by category and price;
