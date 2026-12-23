@@ -198,6 +198,22 @@ func (g *StripeGateway) CancelIntent(ctx context.Context, reference string) erro
 	return nil
 }
 
+// FindPayment reads the intent with the secret key, for a webhook that never
+// arrived. Only a completed payment is an outcome: expiry cancels the rest.
+func (g *StripeGateway) FindPayment(ctx context.Context, reference string) (*domain.PaymentEvent, error) {
+	intent, err := g.getIntent(ctx, reference, nil)
+	if err != nil {
+		return nil, fmt.Errorf("retrieve stripe payment intent: %w", err)
+	}
+	if intent.Status != stripe.PaymentIntentStatusSucceeded {
+		return nil, nil
+	}
+	return &domain.PaymentEvent{
+		Reference: intent.ID, Status: model.PaymentStatusPaid,
+		AmountSatang: intent.AmountReceived, Currency: string(intent.Currency),
+	}, nil
+}
+
 func (g *StripeGateway) CreateRefund(
 	ctx context.Context,
 	paymentReference string,
@@ -314,6 +330,11 @@ func (*MockGateway) CreateIntent(
 // CancelIntent has nothing to stop: mock payments only complete through the
 // explicit development confirm endpoint.
 func (*MockGateway) CancelIntent(context.Context, string) error { return nil }
+
+// FindPayment knows nothing: the confirm endpoint settles mock payments.
+func (*MockGateway) FindPayment(context.Context, string) (*domain.PaymentEvent, error) {
+	return nil, nil
+}
 
 func (g *MockGateway) CreateRefund(
 	_ context.Context,

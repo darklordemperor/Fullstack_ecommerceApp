@@ -85,6 +85,8 @@ product and seller detail links.
   cancelled or expired one is 409 `checkout_closed`, and only then does the app
   send a new key.
 - Payment success comes from verified provider events, not a client callback.
+  When a payment's webhook never arrives, expiry, cancel and pay-again ask the
+  provider for it (`FindPayment`) and settle it with the webhook's own checks.
   Production rejects the development mock provider.
 - Preserve idempotency keys, webhook receipts, reservation release semantics,
   inventory-ledger writes, and leased refund reconciliation.

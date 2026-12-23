@@ -140,6 +140,14 @@ The amount or currency differs from the checkout (`mismatch`), or applying the e
 - Look the payment up in the Stripe dashboard. If it succeeded and the order is cancelled, refund it there.
 - Stripe repeats an event that got an error, so a short outage heals itself: check that the order is paid now.
 
+### EcommercePaymentWebhooksMissing
+
+The order is paid; only the notice was lost. The customer waited until the reservation time ran out (or until they tapped pay or cancel).
+
+- Stripe dashboard, Developers, Webhooks: is the endpoint enabled, and what did it get as an answer?
+- A changed signing secret shows as 400 answers of `/api/v1/payments/stripe/webhook` in the logs.
+- No deliveries at all: the public address, its certificate or a firewall.
+
 ### EcommerceProviderFailing
 
 The breaker closes by itself on the first successful probe.

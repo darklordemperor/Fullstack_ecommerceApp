@@ -113,6 +113,16 @@ groups:
           description: "Money may have moved without a paid order. Compare the payment at the provider with its checkout."
           runbook: docs/observability-runbook.md#ecommercepaymentnotapplied
 
+      - alert: EcommercePaymentWebhooksMissing
+        expr: |
+          sum(increase(payments_total{job="ecommerce-backend",result="recovered"}[1h])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Paid orders are found only by asking the provider"
+          description: "At least one payment webhook never arrived. Orders are still settled, but only after their reservation time."
+          runbook: docs/observability-runbook.md#ecommercepaymentwebhooksmissing
+
       - alert: EcommerceProviderFailing
         expr: |
           max by (provider) (circuit_breaker_open{job="ecommerce-backend"}) == 1

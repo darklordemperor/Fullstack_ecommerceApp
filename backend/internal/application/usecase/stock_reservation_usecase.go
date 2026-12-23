@@ -26,8 +26,10 @@ type StockReservationUsecase struct {
 	flashSales   flashSaleSettler
 	tx           domain.TransactionManager
 	payments     domain.PaymentIntentCanceller
-	retention    time.Duration
-	work         WorkObserver
+	// Settles a payment the provider completed but never told us about.
+	recoverPayment func(ctx context.Context, reference string) (bool, error)
+	retention      time.Duration
+	work           WorkObserver
 }
 
 // WithWorkObserver reports each expiry to metrics and traces.
@@ -243,8 +245,13 @@ func (u *StockReservationUsecase) ExpireCheckout(
 			// succeeds the intent cannot be paid, so releasing is safe.
 			err := u.payments.CancelIntent(ctx, checkout.PaymentReference)
 			if errors.Is(err, domain.ErrPaymentInProgress) {
-				// The provider is taking the money; its webhook decides the
-				// order, and the stock stays reserved until then.
+				if u.recoverPayment != nil {
+					if settled, err := u.recoverPayment(ctx, checkout.PaymentReference); err != nil || settled {
+						return false, err
+					}
+				}
+				// The provider is still taking the money: the stock stays
+				// reserved until its webhook or the next look here decides.
 				slog.InfoContext(ctx, "checkout expiry deferred while its payment is in progress",
 					"checkout_id", checkout.ID.Hex())
 				return false, nil

@@ -1091,3 +1091,21 @@ Ten follow-ups to the observability work.
 - **Left:** keys live in memory. If the app is closed while a buy-now answer
   is outstanding, buying again makes a second, unpaid order, which expires by
   itself. Not tried through the load balancer or on a device.
+
+### 7. Payments whose webhook never arrives
+
+- **Problem:** an order became paid only through Stripe's webhook. If that
+  notice was lost, the customer had paid but the order stayed unpaid and its
+  stock reserved, for ever.
+- **Change:** when Stripe refuses to cancel an intent because it has the money,
+  the API now asks for the payment itself and settles the order, with the
+  webhook's own checks (amount, currency, one transaction). This happens when
+  the reservation runs out, and at once when the customer taps pay again,
+  cancel, or repeats the checkout. Such a payment is counted as `recovered`,
+  and a new warning alert says that webhooks are not arriving.
+- **Verified:** unit tests for all four ways in, each followed by the late
+  webhook (one settlement); a wrong amount settles nothing; the adapter
+  against stubbed intents; the complete integration suite; lint; the alert's
+  rule test.
+- **Not verified:** against Stripe itself (no test keys here). A payment that
+  stays "processing" at Stripe still waits, as before.

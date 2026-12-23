@@ -17,7 +17,7 @@ type providerKey struct{ provider, operation string }
 var (
 	workerLastPoll   = map[string]int64{}
 	workerItems      = map[itemKey]uint64{}
-	paymentResults   = map[string]uint64{"paid": 0, "failed": 0, "mismatch": 0, "error": 0}
+	paymentResults   = map[string]uint64{"paid": 0, "failed": 0, "mismatch": 0, "error": 0, "recovered": 0}
 	emailResults     = map[string]uint64{"delivered": 0, "failed": 0}
 	emailQueueDepth  func() int
 	providerHists    = map[providerKey]*histData{}
@@ -121,7 +121,7 @@ func writeBusiness(b *strings.Builder) {
 		sample(b, "worker_items_total", formatCount(workerItems[key]), "worker", key.worker, "result", key.result)
 	}
 
-	header(b, "payments_total", "counter", "Payments settled (paid, failed) and webhooks refused (mismatch, error).")
+	header(b, "payments_total", "counter", "Payments settled (paid, failed, or recovered: paid without a webhook) and refused (mismatch, error).")
 	for _, result := range sortedKeys(paymentResults) {
 		sample(b, "payments_total", formatCount(paymentResults[result]), "result", result)
 	}

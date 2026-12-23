@@ -306,6 +306,7 @@ type fakePaymentGateway struct {
 	mock      bool
 	event     *domain.ProviderWebhookEvent
 	cancelErr error
+	payment   *domain.PaymentEvent
 	cancelled []string
 	created   int
 }
@@ -316,6 +317,10 @@ func (g *fakePaymentGateway) CancelIntent(_ context.Context, reference string) e
 	}
 	g.cancelled = append(g.cancelled, reference)
 	return nil
+}
+
+func (g *fakePaymentGateway) FindPayment(context.Context, string) (*domain.PaymentEvent, error) {
+	return g.payment, nil
 }
 
 func (g *fakePaymentGateway) Provider() string       { return "mock" }

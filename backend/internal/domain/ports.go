@@ -499,6 +499,9 @@ type PaymentGateway interface {
 	IsMock() bool
 	CreateIntent(ctx context.Context, amountSatang int64, checkoutID, idempotencyKey string) (*PaymentIntent, error)
 	PaymentIntentCanceller
+	// FindPayment asks the provider for a payment's outcome, in the form its
+	// webhook would report it, or nil while there is none.
+	FindPayment(ctx context.Context, reference string) (*PaymentEvent, error)
 	ParseWebhook(payload []byte, signature string) (*ProviderWebhookEvent, error)
 }
 

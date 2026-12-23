@@ -113,3 +113,17 @@ tests:
         exp_samples:
           - labels: ALERTS{alertname="EcommerceProviderFailing",alertstate="firing",provider="stripe",severity="critical"}
             value: 1
+
+  - name: a payment settled without its webhook warns
+    interval: 30s
+    input_series:
+      - series: payments_total{job="ecommerce-backend",instance="a",result="recovered"}
+        values: 0x10 1x40
+      - series: payments_total{job="ecommerce-backend",instance="a",result="paid"}
+        values: 0+1x50
+    promql_expr_test:
+      - expr: ALERTS{alertname="EcommercePaymentWebhooksMissing"}
+        eval_time: 8m
+        exp_samples:
+          - labels: ALERTS{alertname="EcommercePaymentWebhooksMissing",alertstate="firing",severity="warning"}
+            value: 1

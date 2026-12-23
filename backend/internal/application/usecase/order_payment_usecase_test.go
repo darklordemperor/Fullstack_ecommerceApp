@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -290,6 +291,84 @@ func TestExpiryWaitsForAPaymentInProgress(t *testing.T) {
 		f.reservations.items[0].Status != model.StockReservationCommitted {
 		t.Fatalf("the provider's success should still pay the order")
 	}
+}
+
+// The provider has the money but its webhook never came: whoever looks next
+// settles the order, and the late webhook changes nothing.
+func TestAPaymentWithoutItsWebhookIsRecovered(t *testing.T) {
+	ctx := context.Background()
+	paid := &domain.PaymentEvent{
+		Reference: "pi_lost_webhook", Status: model.PaymentStatusPaid, AmountSatang: 39800, Currency: "thb",
+	}
+	for name, look := range map[string]func(*unpaidCheckout) error{
+		"expiry": func(f *unpaidCheckout) error {
+			_, err := f.inventory.ExpireDue(ctx, time.Now().UTC(), 10)
+			return err
+		},
+		"pay again": func(f *unpaidCheckout) error {
+			_, err := f.payments.PrepareOrder(ctx, f.userID, f.orderIDs[0])
+			return expectError(err, domain.ErrOrderNotPending)
+		},
+		"cancel": func(f *unpaidCheckout) error {
+			_, err := f.payments.CancelOrder(ctx, f.userID, f.orderIDs[0])
+			return expectError(err, domain.ErrOrderNotPending)
+		},
+		"checkout retry": func(f *unpaidCheckout) error {
+			session, err := f.payments.Prepare(ctx, f.userID, "unpaid-checkout-key")
+			if err == nil && session.Status != model.PaymentStatusPaid {
+				return errors.New("retry should report the payment, got " + session.Status)
+			}
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newUnpaidCheckout(t, time.Now().UTC().Add(-time.Minute))
+			var results []string
+			f.payments.WithResultObserver(func(result string) { results = append(results, result) })
+			f.inventory.WithPaymentCancellation(f.gateway)
+			f.checkout().PaymentReference = "pi_lost_webhook"
+			f.gateway.cancelErr, f.gateway.payment = domain.ErrPaymentInProgress, paid
+
+			if err := look(f); err != nil {
+				t.Fatal(err)
+			}
+			f.gateway.event = paymentProviderEvent("evt_late", "pi_lost_webhook", model.PaymentStatusPaid, 39800)
+			if err := f.payments.HandleWebhook(ctx, nil, ""); err != nil {
+				t.Fatalf("late webhook: %v", err)
+			}
+			if f.checkout().PaymentStatus != model.PaymentStatusPaid ||
+				f.orders.orders[0].Status != model.OrderStatusPaid ||
+				f.reservations.items[0].Status != model.StockReservationCommitted {
+				t.Fatalf("the order should be paid: %+v", f.checkout())
+			}
+			if len(results) != 1 || results[0] != PaymentResultRecovered {
+				t.Fatalf("results = %v, want one recovery", results)
+			}
+		})
+	}
+}
+
+func TestARecoveredPaymentMustMatchItsCheckout(t *testing.T) {
+	f := newUnpaidCheckout(t, time.Now().UTC().Add(-time.Minute))
+	f.inventory.WithPaymentCancellation(f.gateway)
+	f.checkout().PaymentReference = "pi_short"
+	f.gateway.cancelErr = domain.ErrPaymentInProgress
+	f.gateway.payment = &domain.PaymentEvent{
+		Reference: "pi_short", Status: model.PaymentStatusPaid, AmountSatang: 100, Currency: "thb",
+	}
+	if _, err := f.inventory.ExpireDue(context.Background(), time.Now().UTC(), 10); !errors.Is(err, ErrPaymentMismatch) {
+		t.Fatalf("error = %v, want a mismatch", err)
+	}
+	if f.checkout().PaymentStatus != model.PaymentStatusPending {
+		t.Fatal("a wrong amount must not pay or cancel the order")
+	}
+}
+
+func expectError(got, want error) error {
+	if errors.Is(got, want) {
+		return nil
+	}
+	return fmt.Errorf("error = %w, want %w", got, want)
 }
 
 func TestExpiryRetriesAfterAProviderError(t *testing.T) {

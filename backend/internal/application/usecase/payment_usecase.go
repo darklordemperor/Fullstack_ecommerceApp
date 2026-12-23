@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"time"
 
 	"ecommerce/backend/internal/domain"
@@ -55,6 +56,8 @@ const (
 	PaymentResultFailed   = "failed"
 	PaymentResultMismatch = "mismatch"
 	PaymentResultError    = "error"
+	// Paid, but learned by asking the provider: its webhook never arrived.
+	PaymentResultRecovered = "recovered"
 )
 
 // WithResultObserver counts settled payments and refused provider events,
@@ -113,6 +116,9 @@ func (u *PaymentUsecase) WithInventoryReconciliation(
 	u.inventory = inventory
 	u.events = events
 	u.eventRetention = eventRetention
+	if inventory != nil {
+		inventory.recoverPayment = u.recoverPayment
+	}
 	return u
 }
 
@@ -188,8 +194,16 @@ func (u *PaymentUsecase) Prepare(
 		return u.session(checkout), nil
 	}
 	session, err := u.prepare(ctx, checkout)
-	if errors.Is(err, domain.ErrStockReservationExpired) {
+	switch {
+	case errors.Is(err, domain.ErrStockReservationExpired):
 		return nil, domain.ErrCheckoutClosed
+	case errors.Is(err, domain.ErrOrderNotPending):
+		// Expiry just learned that it was paid.
+		checkout, err := u.checkouts.Find(ctx, userID, idempotencyKey)
+		if err != nil || checkout == nil {
+			return nil, err
+		}
+		return u.session(checkout), nil
 	}
 	return session, err
 }
@@ -236,7 +250,16 @@ func (u *PaymentUsecase) CancelOrder(
 		return nil, domain.ErrOrderNotPending
 	}
 	if checkout.PaymentReference != "" {
-		if err := u.gateway.CancelIntent(ctx, checkout.PaymentReference); err != nil {
+		err := u.gateway.CancelIntent(ctx, checkout.PaymentReference)
+		if errors.Is(err, domain.ErrPaymentInProgress) {
+			settled, recoverErr := u.recoverPayment(ctx, checkout.PaymentReference)
+			if recoverErr != nil {
+				slog.ErrorContext(ctx, "payment recovery failed", "error", recoverErr)
+			} else if settled {
+				return nil, domain.ErrOrderNotPending
+			}
+		}
+		if err != nil {
 			return nil, err
 		}
 	}
@@ -403,22 +426,9 @@ func (u *PaymentUsecase) HandleWebhook(ctx context.Context, payload []byte, sign
 			}
 			return u.refunds.ReconcileProviderRefund(txCtx, *event.Refund)
 		}
-		checkout, err := u.checkouts.FindByPaymentReference(
-			txCtx,
-			event.Payment.Reference,
-		)
-		if err != nil {
-			return err
-		}
-		if checkout == nil {
-			return ErrPaymentNotFound
-		}
-		if event.Payment.AmountSatang != checkout.TotalSatang ||
-			event.Payment.Currency != "thb" {
-			return ErrPaymentMismatch
-		}
-		settled = settledBy(checkout.PaymentStatus, event.Payment.Status)
-		return u.applyPaymentStatusInTransaction(txCtx, checkout, event.Payment.Status)
+		var err error
+		settled, err = u.applyPaymentEvent(txCtx, event.Payment)
+		return err
 	})
 	if event.Kind == domain.ProviderWebhookKindPayment {
 		u.reportResult(settled, err)
@@ -554,6 +564,9 @@ func (u *PaymentUsecase) expire(ctx context.Context, checkout *model.CheckoutReq
 		}
 		if latest != nil && latest.PaymentStatus == model.PaymentStatusPending {
 			return domain.ErrPaymentInProgress
+		}
+		if latest != nil && latest.PaymentStatus != model.PaymentStatusFailed {
+			return domain.ErrOrderNotPending
 		}
 	}
 	return domain.ErrStockReservationExpired

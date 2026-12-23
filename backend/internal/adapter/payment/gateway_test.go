@@ -280,3 +280,26 @@ func TestStripeDeclinesAndCancellationsDoNotOpenTheCircuit(t *testing.T) {
 		t.Fatal("5xx, rate limiting and timeouts must count")
 	}
 }
+
+func TestStripeGatewayFindPaymentReportsOnlyCompletedPayments(t *testing.T) {
+	for status, found := range map[stripe.PaymentIntentStatus]bool{
+		stripe.PaymentIntentStatusSucceeded:             true,
+		stripe.PaymentIntentStatusProcessing:            false,
+		stripe.PaymentIntentStatusRequiresPaymentMethod: false,
+		stripe.PaymentIntentStatusCanceled:              false,
+	} {
+		gateway := NewStripeGateway("sk_test_x", "pk_test_x", "whsec_x")
+		gateway.getIntent = func(_ context.Context, id string, _ *stripe.PaymentIntentRetrieveParams) (*stripe.PaymentIntent, error) {
+			return &stripe.PaymentIntent{
+				ID: id, Status: status, Amount: 39800, AmountReceived: 39800, Currency: stripe.CurrencyTHB,
+			}, nil
+		}
+		payment, err := gateway.FindPayment(context.Background(), "pi_test")
+		if err != nil || (payment != nil) != found {
+			t.Fatalf("%s: payment=%+v err=%v", status, payment, err)
+		}
+		if found && (payment.Status != "paid" || payment.AmountSatang != 39800 || payment.Currency != "thb") {
+			t.Fatalf("payment = %+v", payment)
+		}
+	}
+}
