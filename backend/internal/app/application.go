@@ -73,8 +73,11 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	// Delivery leaves the request through an in-memory queue (see
 	// email.QueuedSender); a sender given by tests stays synchronous.
 	var emailQueue *email.QueuedSender
+	// Order emails have their own durable queue and are sent by a worker.
+	orderEmailSender := emailSender
 	if emailSender == nil {
 		emailSender = newEmailSender(cfg)
+		orderEmailSender = emailSender
 		if cfg.EmailQueueSize > 0 {
 			emailQueue = email.NewQueuedSender(emailSender, cfg.EmailQueueSize, cfg.EmailQueueWorkers)
 			emailQueue.OnResult = metrics.RecordEmail
@@ -524,6 +527,10 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			refundWorker.Run,
 			mediaBackfill(cfg, imageUsecase),
 			usecase.PayoutBackfill(payoutUsecase),
+			usecase.NewOrderEmailWorker(usecase.NewOrderEmailDelivery(
+				notificationRepo, userRepo, orderRepo, checkoutRequestRepo, pushPreferenceRepo,
+				orderEmailSender, observability.Workers{},
+			), cfg.OrderEmailInterval).Run,
 		}, append(
 			parcelWorkers(parcelTracker, repository.NewParcelRepository(mongoDB.Database), orderUsecase, cfg),
 			pushWorkers(pushSender, notificationRepo, pushTokenRepo, pushPreferenceRepo, cfg)...,

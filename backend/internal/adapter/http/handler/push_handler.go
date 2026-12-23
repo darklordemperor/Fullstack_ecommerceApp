@@ -52,16 +52,17 @@ func (h *PushHandler) Preferences(c *gin.Context) {
 }
 
 // SavePreferences replaces the categories. orders, stock_alerts, questions
-// and shops are required; wishlist_deals, added later, keeps its stored
-// value when an older app leaves it out.
+// and shops are required; wishlist_deals and order_emails, added later, keep
+// their stored values when an older app leaves them out.
 func (h *PushHandler) SavePreferences(c *gin.Context) {
 	var req struct {
 		Orders      *bool `json:"orders"`
 		StockAlerts *bool `json:"stock_alerts"`
 		Questions   *bool `json:"questions"`
 		Shops       *bool `json:"shops"`
-		// WishlistDeals is optional for apps released before it existed.
+		// Optional for apps released before they existed.
 		WishlistDeals *bool `json:"wishlist_deals"`
+		OrderEmails   *bool `json:"order_emails"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
@@ -74,19 +75,24 @@ func (h *PushHandler) SavePreferences(c *gin.Context) {
 		return
 	}
 	userID := c.MustGet("user_id").(model.ID)
-	wishlistDeals := req.WishlistDeals
-	if wishlistDeals == nil {
+	wishlistDeals, orderEmails := req.WishlistDeals, req.OrderEmails
+	if wishlistDeals == nil || orderEmails == nil {
 		current, err := h.settings.Preferences(c.Request.Context(), userID)
 		if err != nil {
 			respondError(c, err)
 			return
 		}
-		wishlistDeals = &current.WishlistDeals
+		if wishlistDeals == nil {
+			wishlistDeals = &current.WishlistDeals
+		}
+		if orderEmails == nil {
+			orderEmails = &current.OrderEmails
+		}
 	}
 	prefs, err := h.settings.SavePreferences(c.Request.Context(), userID,
 		model.NotificationPreferences{
 			Orders: *req.Orders, StockAlerts: *req.StockAlerts, Questions: *req.Questions, Shops: *req.Shops,
-			WishlistDeals: *wishlistDeals,
+			WishlistDeals: *wishlistDeals, OrderEmails: *orderEmails,
 		})
 	if err != nil {
 		respondError(c, err)

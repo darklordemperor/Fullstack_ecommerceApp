@@ -469,7 +469,7 @@ func (u *CartUsecase) BuyNowCoupons(
 		if err := u.appendReservedMovements(txCtx, stockReservations); err != nil {
 			return err
 		}
-		order := newPendingOrder(user, shipping, product.SellerID, []model.CartItem{item}, idempotencyKey)
+		order := newPendingOrder(clientLanguage(ctx), user, shipping, product.SellerID, []model.CartItem{item}, idempotencyKey)
 		orders := []model.Order{order}
 		if err := u.applyCouponStack(
 			txCtx, userID, idempotencyKey, couponSelection, orders,
@@ -551,7 +551,7 @@ func (u *CartUsecase) buildAndReserveOrders(
 
 	orders := make([]model.Order, 0, len(grouped))
 	for sellerID, groupedItems := range grouped {
-		orders = append(orders, newPendingOrder(user, shipping, sellerID, groupedItems, idempotencyKey))
+		orders = append(orders, newPendingOrder(clientLanguage(ctx), user, shipping, sellerID, groupedItems, idempotencyKey))
 	}
 	sort.Slice(orders, func(i, j int) bool {
 		return orders[i].SellerID.Hex() < orders[j].SellerID.Hex()
@@ -611,6 +611,7 @@ func (u *CartUsecase) persist(ctx context.Context, cart *model.Cart) (*model.Car
 }
 
 func newPendingOrder(
+	language string,
 	user *model.User,
 	shipping model.ShippingAddress,
 	sellerID model.ID,
@@ -630,7 +631,7 @@ func newPendingOrder(
 		Status:             model.OrderStatusPendingPayment, PaymentStatus: model.PaymentStatusPending,
 		DeliveryAddress: shipping.Formatted(), ShippingAddress: &shipping,
 		ShippingMethod:     "standard",
-		ShippingCostSatang: 0, IdempotencyKey: idempotencyKey,
+		ShippingCostSatang: 0, IdempotencyKey: idempotencyKey, Language: language,
 	}
 }
 

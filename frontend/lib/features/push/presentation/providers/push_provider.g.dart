@@ -78,13 +78,11 @@ final class PushPreferencesControllerProvider
   PushPreferencesController create() => PushPreferencesController();
 }
 
-String _$pushPreferencesControllerHash() =>
-    r'3120d6d633f699ae5347daa5bc4334c5b52d50a6';
+String _$pushPreferencesControllerHash() => r'3120d6d633f699ae5347daa5bc4334c5b52d50a6';
 
 /// The signed-in user's per-category push notification switches.
 
-abstract class _$PushPreferencesController
-    extends $AsyncNotifier<PushPreferences> {
+abstract class _$PushPreferencesController extends $AsyncNotifier<PushPreferences> {
   FutureOr<PushPreferences> build();
   @$mustCallSuper
   @override
@@ -141,20 +139,17 @@ final class PushPreferencesSaverProvider
   }
 }
 
-String _$pushPreferencesSaverHash() =>
-    r'fe8f856e5d743eec414205666e07f1a9049f936c';
+String _$pushPreferencesSaverHash() => r'fe8f856e5d743eec414205666e07f1a9049f936c';
 
 /// Persists changes to push notification categories and surfaces save/error
 /// serials for UI snackbars.
 
-abstract class _$PushPreferencesSaver
-    extends $Notifier<PushPreferencesSaveState> {
+abstract class _$PushPreferencesSaver extends $Notifier<PushPreferencesSaveState> {
   PushPreferencesSaveState build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref =
-        this.ref as $Ref<PushPreferencesSaveState, PushPreferencesSaveState>;
+    final ref = this.ref as $Ref<PushPreferencesSaveState, PushPreferencesSaveState>;
     final element =
         ref.element
             as $ClassProviderElement<
@@ -177,8 +172,7 @@ final pushLifecycleProvider = PushLifecycleProvider._();
 /// Coordinates FCM permission, device-token registration/refresh/removal, and
 /// incoming push events while a user is signed in. No-op when
 /// [PushGateway.isAvailable] is false.
-final class PushLifecycleProvider
-    extends $NotifierProvider<PushLifecycle, PushLifecycleState> {
+final class PushLifecycleProvider extends $NotifierProvider<PushLifecycle, PushLifecycleState> {
   /// Coordinates FCM permission, device-token registration/refresh/removal, and
   /// incoming push events while a user is signed in. No-op when
   /// [PushGateway.isAvailable] is false.

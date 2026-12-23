@@ -490,6 +490,14 @@ type PushQueue interface {
 	RetryPush(ctx context.Context, notificationID model.ID, availableAt time.Time) error
 }
 
+// OrderEmailQueue hands stored notifications waiting to be mailed to one
+// worker at a time, like PushQueue.
+type OrderEmailQueue interface {
+	ClaimOrderEmail(ctx context.Context, now, leaseUntil time.Time) (*model.AppNotification, error)
+	FinishOrderEmail(ctx context.Context, notificationID model.ID, state string) error
+	RetryOrderEmail(ctx context.Context, notificationID model.ID, availableAt time.Time) error
+}
+
 // PushSender delivers one message to one device, by registration token or
 // installation ID (device.Kind). It returns ErrPushTokenRejected when the
 // provider no longer knows the device.

@@ -239,7 +239,7 @@ func TestReturnsAndExchanges(t *testing.T) {
 	requireSuccess(t, exported, http.StatusOK)
 	var export model.PersonalDataExport
 	decodeJSON(t, exported.Data, &export)
-	if export.FormatVersion != 10 || len(export.ReturnRequests) != 2 {
+	if export.FormatVersion != model.DataExportFormatVersion || len(export.ReturnRequests) != 2 {
 		t.Fatalf("export returns = %d (format %d)", len(export.ReturnRequests), export.FormatVersion)
 	}
 

@@ -3368,4 +3368,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String productUpdateStockMoved(String stock) {
     return 'The stock is $stock now: something was sold or restocked since the download';
   }
+
+  @override
+  String get orderEmailsTitle => 'Order emails';
+
+  @override
+  String get orderEmailsBody =>
+      'An email when your order is paid, shipped, delivered or refunded. Sent once your email address is verified.';
 }

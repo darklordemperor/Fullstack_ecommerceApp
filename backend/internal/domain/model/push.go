@@ -89,7 +89,8 @@ func (r PushTokenRequest) Valid() bool {
 	return token != "" && len(token) <= PushTokenMaxLength
 }
 
-// NotificationPreferences says which categories a customer wants pushed.
+// NotificationPreferences says which categories a customer wants pushed, and
+// whether orders are also mailed.
 // The in-app inbox always receives every notification.
 type NotificationPreferences struct {
 	Orders        bool `json:"orders"`
@@ -97,11 +98,16 @@ type NotificationPreferences struct {
 	Questions     bool `json:"questions"`
 	Shops         bool `json:"shops"`
 	WishlistDeals bool `json:"wishlist_deals"`
+	// OrderEmails is about emails, not pushes: paid, shipped, delivered and
+	// refunded orders.
+	OrderEmails bool `json:"order_emails"`
 }
 
-// DefaultNotificationPreferences pushes every category.
+// DefaultNotificationPreferences pushes every category and mails orders.
 func DefaultNotificationPreferences() NotificationPreferences {
-	return NotificationPreferences{Orders: true, StockAlerts: true, Questions: true, Shops: true, WishlistDeals: true}
+	return NotificationPreferences{
+		Orders: true, StockAlerts: true, Questions: true, Shops: true, WishlistDeals: true, OrderEmails: true,
+	}
 }
 
 // PushCategory maps a notification type to the category that controls its

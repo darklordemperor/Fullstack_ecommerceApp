@@ -3242,4 +3242,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String productUpdateStockMoved(String stock) {
     return 'ตอนนี้สต็อกคือ $stock เพราะมีการขายหรือเติมสินค้าหลังดาวน์โหลด';
   }
+
+  @override
+  String get orderEmailsTitle => 'อีเมลคำสั่งซื้อ';
+
+  @override
+  String get orderEmailsBody =>
+      'อีเมลเมื่อคำสั่งซื้อชำระเงิน จัดส่ง ส่งถึง หรือคืนเงินแล้ว ส่งเมื่อคุณยืนยันอีเมลแล้ว';
 }

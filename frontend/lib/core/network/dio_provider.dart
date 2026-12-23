@@ -5,6 +5,7 @@ import 'package:ecommerce_frontend/core/constants/api_constants.dart';
 import 'package:ecommerce_frontend/core/network/active_api_base_url.dart';
 import 'package:ecommerce_frontend/core/network/trace_context.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
+import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/storage/session_token_datasource.dart';
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
@@ -75,6 +76,7 @@ Dio dio(Ref ref) {
       receiveTimeout: ApiConstants.transferTimeout,
     ),
   );
+  dio.interceptors.add(LanguageInterceptor(() => ref.read(appSettingsProvider).languageCode));
   dio.interceptors.add(
     AuthTokenInterceptor(
       tokens: ref.read(sessionTokenDatasourceProvider),
@@ -96,6 +98,20 @@ Dio dio(Ref ref) {
   // recover before telemetry records the final user-visible outcome.
   dio.interceptors.add(ObservabilityInterceptor());
   return dio;
+}
+
+/// Tells the API the app's language: an order's emails are written in the
+/// language it was placed in.
+class LanguageInterceptor extends Interceptor {
+  LanguageInterceptor(this._language);
+
+  final String Function() _language;
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    options.headers['Accept-Language'] = _language();
+    handler.next(options);
+  }
 }
 
 class ObservabilityInterceptor extends Interceptor {

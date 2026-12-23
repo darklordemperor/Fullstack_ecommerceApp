@@ -120,6 +120,10 @@ void main() {
     final noDeals = defaults.withCategory(.wishlistDeals, enabled: false);
     expect(noDeals.toJson()['wishlist_deals'], equals(false));
     expect(noDeals, isNot(equals(defaults)));
+    final noEmails = defaults.withCategory(.orderEmails, enabled: false);
+    expect(noEmails.toJson()['order_emails'], equals(false));
+    expect(noEmails, isNot(equals(defaults)));
+    expect(PushPreferences.fromJson(const {}).orderEmails, isTrue);
     // An API without the field (older backend) keeps the switch on.
     expect(
       PushPreferences.fromJson(const {'orders': true, 'stock_alerts': true}).wishlistDeals,
@@ -272,6 +276,16 @@ void main() {
     await tester.pumpUntilSettled();
     expect(repo.savedPreferences.last.wishlistDeals, isFalse);
     expect(repo.savedPreferences.last.stockAlerts, isFalse);
+
+    // So do order emails.
+    ScaffoldMessenger.of(tester.element(find.byKey(AppWidgetKeys.pushPreferencesCard)))
+        .hideCurrentSnackBar();
+    await tester.pumpUntilSettled();
+    await tester.ensureVisible(find.byKey(AppWidgetKeys.orderEmailsSwitch));
+    await tester.tap(find.byKey(AppWidgetKeys.orderEmailsSwitch));
+    await tester.pumpUntilSettled();
+    expect(repo.savedPreferences.last.orderEmails, isFalse);
+    expect(repo.savedPreferences.last.orders, isTrue);
   });
 
   testWidgets('PushPreferencesCard fits at 320px Thai 200% text scale without overflow', (

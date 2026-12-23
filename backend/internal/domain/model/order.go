@@ -42,11 +42,13 @@ type Order struct {
 	// RefundedSatang is what a partial refund paid back (the order stays
 	// delivered); RefundedItemsSatang is the value of the items it covered,
 	// before discounts, for the seller ledger.
-	RefundedSatang      int64     `json:"refunded_satang,omitempty"`
-	RefundedItemsSatang int64     `json:"-"`
-	IdempotencyKey      string    `json:"-"`
-	CreatedAt           time.Time `json:"created_at"`
-	UpdatedAt           time.Time `json:"updated_at"`
+	RefundedSatang      int64  `json:"refunded_satang,omitempty"`
+	RefundedItemsSatang int64  `json:"-"`
+	IdempotencyKey      string `json:"-"`
+	// Language is the app's language at checkout, for the order's emails.
+	Language  string    `json:"-"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 type OrderCouponApplication struct {

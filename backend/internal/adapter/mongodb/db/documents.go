@@ -220,6 +220,7 @@ type orderDocument struct {
 	RefundedSatang         int64                          `bson:"refunded_satang,omitempty"`
 	RefundedItemsSatang    int64                          `bson:"refunded_items_satang,omitempty"`
 	IdempotencyKey         string                         `bson:"idempotency_key"`
+	Language               string                         `bson:"language,omitempty"`
 	CreatedAt              time.Time                      `bson:"created_at"`
 	UpdatedAt              time.Time                      `bson:"updated_at"`
 }
@@ -440,6 +441,10 @@ type appNotificationDocument struct {
 	PushState       string            `bson:"push_state,omitempty"`
 	PushAttempts    int               `bson:"push_attempts,omitempty"`
 	PushAvailableAt *time.Time        `bson:"push_available_at,omitempty"`
+
+	EmailState       string     `bson:"email_state,omitempty"`
+	EmailAttempts    int        `bson:"email_attempts,omitempty"`
+	EmailAvailableAt *time.Time `bson:"email_available_at,omitempty"`
 }
 
 type sellerLedgerEntryDocument struct {

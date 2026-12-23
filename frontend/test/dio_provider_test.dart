@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,5 +22,19 @@ void main() {
 
     final dio = container.read(dioProvider);
     expect(dio.interceptors.whereType<AuthTokenInterceptor>(), hasLength(1));
+  });
+
+  test('requests carry the language the app shows at that moment', () {
+    var language = 'en';
+    final interceptor = LanguageInterceptor(() => language);
+    String sent() {
+      final options = RequestOptions(path: '/cart/checkout');
+      interceptor.onRequest(options, RequestInterceptorHandler());
+      return options.headers['Accept-Language'] as String;
+    }
+
+    expect(sent(), 'en');
+    language = 'th';
+    expect(sent(), 'th');
   });
 }

@@ -262,7 +262,7 @@ This groups the registered surface without replacing request/response schemas.
 | Public | `GET /flash-sales` | Products on sale now, ending soonest first |
 | Approved seller owner | `GET`, `POST /seller/flash-sales`; `POST /seller/flash-sales/{id}/cancel` | Seller flash sales |
 | Admin | `GET /admin/flash-sales` (`status`); `POST /admin/flash-sales/{id}/cancel` | Flash sale oversight (cancel audited) |
-| Authenticated | `PUT /users/me/push-tokens`; `DELETE /users/me/push-tokens/{token}`; `GET`, `PUT /users/me/notification-preferences` | Device push token registration and per-category push preferences |
+| Authenticated | `PUT /users/me/push-tokens`; `DELETE /users/me/push-tokens/{token}`; `GET`, `PUT /users/me/notification-preferences` | Device push token registration, per-category push preferences and the order-email switch (`order_emails`; paid, shipped, delivered, refunded) |
 
 Outside the API prefix, `GET /healthz`, `/readyz`, `/metrics` expose operations.
 `GET /products/:id` and `/sellers/:seller` serve share landing pages;

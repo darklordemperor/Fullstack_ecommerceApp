@@ -9,8 +9,8 @@ import "time"
 // 6 added photos to each review, 7 added wishlist_deals to push_preferences,
 // 8 added content_reports (reviews and questions the user reported),
 // 9 added conversations and chat_messages (the user's chats with shops),
-// 10 added return_requests.
-const DataExportFormatVersion = 10
+// 10 added return_requests, 11 added order_emails to push_preferences.
+const DataExportFormatVersion = 11
 
 // PersonalDataExport is everything the marketplace stores about a user that
 // the user can take with them (GET /users/me/export). Lists are never null.

@@ -518,8 +518,8 @@ paths:
       summary: Save the current user's push notification category preferences
       description: >-
         Replaces the category switches. orders, stock_alerts, questions and
-        shops are required; wishlist_deals is optional and keeps its stored
-        value when left out (apps released before it send four fields).
+        shops are required; wishlist_deals and order_emails are optional and
+        keep their stored values when left out (older apps do not send them).
       requestBody:
         required: true
         content:
@@ -1067,6 +1067,7 @@ paths:
       description: Atomically reserves stock and creates pending-payment orders.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AcceptLanguage"
       requestBody:
         content:
           application/json:
@@ -1105,6 +1106,7 @@ paths:
       description: Atomically reserves stock and creates a pending-payment order.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AcceptLanguage"
       requestBody:
         required: true
         content:
@@ -4000,6 +4002,14 @@ components:
         An ETag from an earlier response of the same URL. When the response
         would be the same, the server answers 304 Not Modified without a body.
       schema: { type: string }
+    AcceptLanguage:
+      name: Accept-Language
+      in: header
+      required: false
+      description: >-
+        The app's language, en or th. The order's emails use it; without it
+        they are written in both.
+      schema: { type: string }
     IdempotencyKey:
       name: Idempotency-Key
       in: header
@@ -4245,6 +4255,12 @@ components:
           description: >-
             Push for price_drop and wishlist_flash_sale notifications. Always
             present in responses (default true); optional in the PUT body.
+        order_emails:
+          type: boolean
+          description: >-
+            Emails, not pushes, when an order is paid, shipped, delivered or
+            refunded, sent only to a verified address. Always present in
+            responses (default true); optional in the PUT body.
 
     PersonalDataExport:
       type: object

@@ -272,6 +272,11 @@ type AppNotification struct {
 	PushState       string     `json:"-"`
 	PushAttempts    int        `json:"-"`
 	PushAvailableAt *time.Time `json:"-"`
+	// The same for the order email that goes with the notification; empty when
+	// there is none.
+	EmailState       string     `json:"-"`
+	EmailAttempts    int        `json:"-"`
+	EmailAvailableAt *time.Time `json:"-"`
 }
 
 const (

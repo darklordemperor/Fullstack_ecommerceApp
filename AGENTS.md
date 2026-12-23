@@ -210,6 +210,14 @@ product and seller detail links.
   download: never overwrite the stock blindly, it would undo sales. One
   transaction under the per-shop import lock; price drops alert wishlisters as
   usual. Names are guarded against spreadsheet formulas.
+- Order emails (paid, shipped, delivered, refund completed): the notification
+  stored with the order's change also carries `email_state`, and a worker
+  (`ORDER_EMAIL_SWEEP_SECONDS`) mails it through `EmailSender`; never send one
+  from a request. Only to a verified address, while `order_emails` is on
+  (default on, optional in the PUT, export format 11) and for at most a day.
+  They use the language the order was placed in (`Accept-Language`, which the
+  app sends; both languages when missing) and never carry the address. A crash
+  right after sending can repeat one. Migration v37.
 - Product questions (`/products/{id}/questions`) are public once asked and
   need sign-in to ask: 10-500 characters (400 `invalid_question`), never on
   your own product (403 `own_product_question`), at most 3 unanswered per

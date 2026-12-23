@@ -130,6 +130,8 @@ type Config struct {
 	FCMProjectID       string
 	FCMCredentialsFile string
 	PushSweepInterval  time.Duration
+	// OrderEmailInterval is how often waiting order emails are sent.
+	OrderEmailInterval time.Duration
 	// PlatformCommissionBPS is the marketplace commission on a delivered
 	// order's items, in basis points (500 = 5%). PayoutHoldDays is how long
 	// a sale stays pending before it can be paid out.
@@ -249,6 +251,7 @@ func Load() Config {
 		FCMProjectID:          getEnv("FCM_PROJECT_ID", ""),
 		FCMCredentialsFile:    getEnv("FCM_CREDENTIALS_FILE", ""),
 		PushSweepInterval:     time.Duration(getEnvInt("PUSH_SWEEP_SECONDS", 2)) * time.Second,
+		OrderEmailInterval:    time.Duration(getEnvInt("ORDER_EMAIL_SWEEP_SECONDS", 5)) * time.Second,
 		PlatformCommissionBPS: getEnvInt("PLATFORM_COMMISSION_BPS", 500),
 		PayoutHoldDays:        getEnvInt("PAYOUT_HOLD_DAYS", 7),
 		EmailProvider:         getEnv("EMAIL_PROVIDER", "log"),

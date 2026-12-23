@@ -231,6 +231,17 @@ func NewPushWorker(delivery *PushDelivery, interval time.Duration) *PushWorker {
 }
 
 func (w *PushWorker) Run(ctx context.Context) {
+	deliverEvery(ctx, "push", w.interval, pushBatchSize, w.delivery.DeliverPending)
+}
+
+// deliverEvery hands out batches every interval, sooner while they are full.
+func deliverEvery(
+	ctx context.Context,
+	what string,
+	interval time.Duration,
+	batch int,
+	deliver func(context.Context, int) (int, error),
+) {
 	timer := time.NewTimer(0)
 	defer timer.Stop()
 	for {
@@ -239,12 +250,12 @@ func (w *PushWorker) Run(ctx context.Context) {
 			return
 		case <-timer.C:
 		}
-		handled, err := w.delivery.DeliverPending(ctx, pushBatchSize)
+		handled, err := deliver(ctx, batch)
 		if err != nil && ctx.Err() == nil {
-			slog.ErrorContext(ctx, "push delivery failed", "error", err)
+			slog.ErrorContext(ctx, what+" delivery failed", "error", err)
 		}
-		delay := w.interval
-		if handled == pushBatchSize {
+		delay := interval
+		if handled == batch {
 			delay = 0
 		}
 		timer.Reset(delay)

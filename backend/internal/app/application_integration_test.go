@@ -40,6 +40,8 @@ const (
 )
 
 type integrationServer struct {
+	// language is sent as Accept-Language when set.
+	language string
 	url      string
 	client   *http.Client
 	database *mongo.Database
@@ -1561,6 +1563,9 @@ func (s *integrationServer) request(
 	}
 	if idempotencyKey != "" {
 		req.Header.Set("Idempotency-Key", idempotencyKey)
+	}
+	if s.language != "" {
+		req.Header.Set("Accept-Language", s.language)
 	}
 	response, err := s.client.Do(req)
 	if err != nil {

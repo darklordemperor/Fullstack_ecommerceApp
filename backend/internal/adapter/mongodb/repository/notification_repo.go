@@ -44,6 +44,10 @@ func (r *NotificationRepository) CreateMany(
 		notifications[i].PushState = model.PushStatePending
 		notifications[i].PushAttempts = 0
 		notifications[i].PushAvailableAt = &now
+		if notifications[i].OrderEmailEvent() != "" {
+			notifications[i].EmailState = model.PushStatePending
+			notifications[i].EmailAvailableAt = &now
+		}
 		if notifications[i].DedupeKey != "" {
 			_, err := r.collection.UpdateOne(
 				ctx,
@@ -155,7 +159,10 @@ func (r *NotificationRepository) MarkAllRead(ctx context.Context, userID model.I
 	return err
 }
 
-var _ domain.PushQueue = (*NotificationRepository)(nil)
+var (
+	_ domain.PushQueue       = (*NotificationRepository)(nil)
+	_ domain.OrderEmailQueue = (*NotificationRepository)(nil)
+)
 
 // ClaimPush leases the oldest notification waiting for push and counts the
 // attempt. Concurrent workers never get the same one.
@@ -163,12 +170,50 @@ func (r *NotificationRepository) ClaimPush(
 	ctx context.Context,
 	now, leaseUntil time.Time,
 ) (*model.AppNotification, error) {
+	return r.claim(ctx, "push", now, leaseUntil)
+}
+
+// FinishPush records the outcome (sent, skipped or failed).
+func (r *NotificationRepository) FinishPush(ctx context.Context, notificationID model.ID, state string) error {
+	return r.finish(ctx, "push", notificationID, state)
+}
+
+// RetryPush leaves the notification pending until availableAt.
+func (r *NotificationRepository) RetryPush(ctx context.Context, notificationID model.ID, availableAt time.Time) error {
+	return r.retry(ctx, "push", notificationID, availableAt)
+}
+
+// ClaimOrderEmail leases the oldest notification waiting to be mailed.
+func (r *NotificationRepository) ClaimOrderEmail(
+	ctx context.Context,
+	now, leaseUntil time.Time,
+) (*model.AppNotification, error) {
+	return r.claim(ctx, "email", now, leaseUntil)
+}
+
+// FinishOrderEmail records the outcome (sent, skipped or failed).
+func (r *NotificationRepository) FinishOrderEmail(ctx context.Context, notificationID model.ID, state string) error {
+	return r.finish(ctx, "email", notificationID, state)
+}
+
+// RetryOrderEmail leaves the email pending until availableAt.
+func (r *NotificationRepository) RetryOrderEmail(ctx context.Context, notificationID model.ID, availableAt time.Time) error {
+	return r.retry(ctx, "email", notificationID, availableAt)
+}
+
+// claim, finish and retry work on one channel's fields: push or email.
+func (r *NotificationRepository) claim(
+	ctx context.Context,
+	channel string,
+	now, leaseUntil time.Time,
+) (*model.AppNotification, error) {
+	available := channel + "_available_at"
 	var claimed model.AppNotification
 	err := r.collection.FindOneAndUpdate(ctx,
-		bson.M{"push_state": model.PushStatePending, "push_available_at": bson.M{"$lte": now}},
-		bson.M{"$set": bson.M{"push_available_at": leaseUntil}, "$inc": bson.M{"push_attempts": 1}},
+		bson.M{channel + "_state": model.PushStatePending, available: bson.M{"$lte": now}},
+		bson.M{"$set": bson.M{available: leaseUntil}, "$inc": bson.M{channel + "_attempts": 1}},
 		options.FindOneAndUpdate().
-			SetSort(bson.D{{Key: "push_available_at", Value: 1}, {Key: "_id", Value: 1}}).
+			SetSort(bson.D{{Key: available, Value: 1}, {Key: "_id", Value: 1}}).
 			SetReturnDocument(options.After),
 	).Decode(&claimed)
 	if errors.Is(err, mongo.ErrNoDocuments) {
@@ -180,17 +225,15 @@ func (r *NotificationRepository) ClaimPush(
 	return &claimed, nil
 }
 
-// FinishPush records the outcome (sent, skipped or failed).
-func (r *NotificationRepository) FinishPush(ctx context.Context, notificationID model.ID, state string) error {
+func (r *NotificationRepository) finish(ctx context.Context, channel string, notificationID model.ID, state string) error {
 	_, err := r.collection.UpdateOne(ctx, bson.M{"_id": notificationID},
-		bson.M{"$set": bson.M{"push_state": state}, "$unset": bson.M{"push_available_at": ""}})
+		bson.M{"$set": bson.M{channel + "_state": state}, "$unset": bson.M{channel + "_available_at": ""}})
 	return err
 }
 
-// RetryPush leaves the notification pending until availableAt.
-func (r *NotificationRepository) RetryPush(ctx context.Context, notificationID model.ID, availableAt time.Time) error {
+func (r *NotificationRepository) retry(ctx context.Context, channel string, notificationID model.ID, availableAt time.Time) error {
 	_, err := r.collection.UpdateOne(ctx,
-		bson.M{"_id": notificationID, "push_state": model.PushStatePending},
-		bson.M{"$set": bson.M{"push_available_at": availableAt}})
+		bson.M{"_id": notificationID, channel + "_state": model.PushStatePending},
+		bson.M{"$set": bson.M{channel + "_available_at": availableAt}})
 	return err
 }

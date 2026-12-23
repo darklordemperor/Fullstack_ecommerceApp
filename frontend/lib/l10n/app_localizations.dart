@@ -5750,6 +5750,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The stock is {stock} now: something was sold or restocked since the download'**
   String productUpdateStockMoved(String stock);
+
+  /// No description provided for @orderEmailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order emails'**
+  String get orderEmailsTitle;
+
+  /// No description provided for @orderEmailsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'An email when your order is paid, shipped, delivered or refunded. Sent once your email address is verified.'**
+  String get orderEmailsBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

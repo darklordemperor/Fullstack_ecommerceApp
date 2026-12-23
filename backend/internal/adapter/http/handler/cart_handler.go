@@ -113,7 +113,7 @@ func (h *CartHandler) Checkout(c *gin.Context) {
 		return
 	}
 	count, cart, err := h.cart.CheckoutCoupons(
-		c.Request.Context(), c.MustGet("user_id").(model.ID),
+		usecase.WithClientLanguage(c.Request.Context(), c.GetHeader("Accept-Language")), c.MustGet("user_id").(model.ID),
 		selected, idempotencyKey, coupons, addressID,
 	)
 	if err != nil {
@@ -146,7 +146,7 @@ func (h *CartHandler) BuyNow(c *gin.Context) {
 		return
 	}
 	count, err := h.cart.BuyNowCoupons(
-		c.Request.Context(), c.MustGet("user_id").(model.ID), productID,
+		usecase.WithClientLanguage(c.Request.Context(), c.GetHeader("Accept-Language")), c.MustGet("user_id").(model.ID), productID,
 		strings.TrimSpace(req.VariantID), req.Quantity, idempotencyKey,
 		model.CouponSelection{
 			LegacyCode:   strings.TrimSpace(req.CouponCode),

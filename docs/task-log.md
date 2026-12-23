@@ -1487,3 +1487,20 @@ Ten follow-ups to the observability work.
   screenshot catalogue's tool tests.
 - **Not verified:** a round trip through real Excel or Google Sheets, and on
   a real Android device or emulator.
+
+### 10. Order emails
+
+- **Change:** customers get an email when an order is paid, shipped (with the
+  parcel number), delivered or refunded. It is written in the language the
+  order was placed in, or in both when an older app did not say. "Order
+  emails" in the notification settings turns them off.
+- **Safe by design:** the email waits in the same transaction as the order's
+  change, and a worker sends it with retries, so a mail server outage never
+  holds up a payment. Only verified addresses get one, and it never contains
+  the delivery address. A crash right after sending can repeat an email.
+- **Verified:** Go unit tests, the integration suite, golangci-lint,
+  `dart analyze`, all Flutter tests and the deterministic journey. On the
+  disposable stack, the paid, shipped and delivered emails of a real purchase
+  arrived in Mailpit over SMTP, in Thai.
+- **Not verified:** a real mail provider (including spam filtering), the
+  refund email end to end (unit-tested only), and the Android app.
