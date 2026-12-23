@@ -18,6 +18,7 @@ if [[ "${E2E_NO_IMPELLER:-}" == true ]]; then
 fi
 saved_font_scale=$(adb -s "$device" shell settings get system font_scale | tr -d '\r')
 saved_ime_setting=$(adb -s "$device" shell settings get secure show_ime_with_hard_keyboard | tr -d '\r')
+saved_error_dialogs=$(adb -s "$device" shell settings get global hide_error_dialogs | tr -d '\r')
 
 # adb waits forever for a device that went offline (an emulator that died
 # mid-run did that on CI), so every call after the tests is bounded.
@@ -50,11 +51,27 @@ cleanup() {
   device_adb logcat -d > "$E2E_ARTIFACT_DIR/logcat.txt" 2>&1
   restore_setting system font_scale "$saved_font_scale"
   restore_setting secure show_ime_with_hard_keyboard "$saved_ime_setting"
+  restore_setting global hide_error_dialogs "$saved_error_dialogs"
   device_adb shell am force-stop com.example.ecommerce_frontend
   exit "$status"
 }
 trap cleanup EXIT
 
+# On a slow boot the launcher can freeze, and Android's "isn't responding" box
+# then keeps the window focus: the app gets no native keyboard (seen on CI).
+# Stopping the frozen app closes its box; later boxes are never shown.
+adb -s "$device" shell settings put global hide_error_dialogs 1
+close_frozen_app_dialogs() {
+  local app
+  adb -s "$device" shell dumpsys window windows | tr -d '\r' |
+    sed -n 's/.*Application Not Responding: \([A-Za-z0-9_.]*\).*/\1/p' | sort -u |
+    while read -r app; do
+      echo "Closing the \"isn't responding\" box of $app"
+      adb -s "$device" shell am force-stop "$app" < /dev/null
+    done
+}
+
+close_frozen_app_dialogs
 adb -s "$device" shell settings put system font_scale 1.0
 # A stalled run fails with its logs instead of holding CI until the job limit.
 timeout 10m flutter test -d "$device" "${renderer_args[@]}" \
@@ -62,6 +79,7 @@ timeout 10m flutter test -d "$device" "${renderer_args[@]}" \
   "--dart-define=API_BASE_URL=$api_base_url" --reporter expanded \
   2>&1 | tee "$E2E_ARTIFACT_DIR/auth.log"
 
+close_frozen_app_dialogs
 adb -s "$device" shell settings put system font_scale 2.0
 adb -s "$device" shell settings put secure show_ime_with_hard_keyboard 1
 # The journey uploads a profile photo. The system permission dialog is

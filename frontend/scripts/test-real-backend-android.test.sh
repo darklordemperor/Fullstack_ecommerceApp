@@ -13,6 +13,9 @@ printf '%s\n' "$*" >> "$COMMAND_LOG"
 case "$*" in
   *'settings get system font_scale') printf '1.25\r\n' ;;
   *'settings get secure show_ime_with_hard_keyboard') printf '%s\r\n' "$INITIAL_IME" ;;
+  *'settings get global hide_error_dialogs') printf 'null\r\n' ;;
+  *'dumpsys window windows')
+    printf '  Window #3 Window{5c3126f u0 %s}:\r\n' "$FROZEN" 'com.example/.Main' ;;
   *'logcat -d') printf 'device logs\n' ;;
 esac
 STUB
@@ -37,11 +40,14 @@ for scenario in success auth-failure shopping-failure no-impeller; do
   export COMMAND_LOG="$test_root/$scenario.commands"
   export E2E_ARTIFACT_DIR="$test_root/$scenario evidence"
   export EMULATOR_PORT=5580 INITIAL_IME=null FAIL_PHASE=none E2E_NO_IMPELLER=
+  export FROZEN='StatusBar'
   expected_status=0
   case "$scenario" in
     auth-failure) FAIL_PHASE=test; expected_status=23 ;;
     shopping-failure) FAIL_PHASE=drive; INITIAL_IME=0; expected_status=23 ;;
-    no-impeller) E2E_NO_IMPELLER=true ;;
+    no-impeller)
+      E2E_NO_IMPELLER=true
+      FROZEN='Application Not Responding: com.android.launcher3' ;;
   esac
   set +e
   bash "$runner"
@@ -68,6 +74,15 @@ for scenario in success auth-failure shopping-failure no-impeller; do
     require_line '-s emulator-5580 shell settings delete secure show_ime_with_hard_keyboard'
   else
     require_line '-s emulator-5580 shell settings put secure show_ime_with_hard_keyboard 0'
+  fi
+  require_line '-s emulator-5580 shell settings put global hide_error_dialogs 1'
+  require_line '-s emulator-5580 shell settings delete global hide_error_dialogs'
+  stopped=$(grep -cF 'am force-stop' "$COMMAND_LOG")
+  if [[ "$scenario" == no-impeller ]]; then
+    require_line '-s emulator-5580 shell am force-stop com.android.launcher3'
+  elif [[ "$stopped" -ne 1 ]]; then
+    printf 'Only the app itself may be stopped when nothing is frozen.\n' >&2
+    exit 1
   fi
   test -s "$E2E_ARTIFACT_DIR/auth.log"
   test -s "$E2E_ARTIFACT_DIR/logcat.txt"

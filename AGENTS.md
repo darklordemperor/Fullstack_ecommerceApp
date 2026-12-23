@@ -379,8 +379,8 @@ stock errors, cleared retry notifications and the five-tab bottom navigation
 floating gradient bar over the page (see the feature map): tab pages with
 their own list padding add `context.clearBottomInset`, and native journeys
 tap tabs through `ShoppingTest.tapTab`, which reveals the bar when it has
-slid away on scroll. Its native Android run is still pending (the emulator
-hung at boot from this app; see `docs/task-log.md`).
+slid away on scroll. It passed the full native
+Android journey on 2026-12-23 (API 36, Thai at font scale 2.0).
 Widget-test keyboard insets and native keyboard checks are separate evidence.
 
 On 2026-11-30 the password-change and address-book work passed Go unit tests,

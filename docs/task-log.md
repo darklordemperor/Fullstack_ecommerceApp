@@ -1225,3 +1225,20 @@ Ten follow-ups to the observability work.
 - **Verified:** the old test failed 2 of 3 runs here with the same message;
   the new one passed 3 of 3 under the same load.
 - **Not verified:** on GitHub, until the next push.
+
+### 2. The Android journey could not open the keyboard on GitHub
+
+- **Problem:** "Timed out waiting for native keyboard after 3 requests".
+- **Cause:** the runner's own home screen froze during a slow boot (the log
+  has `ANR in com.google.android.apps.nexuslauncher`). Android's "isn't
+  responding" box then kept the window focus, and Android gives no keyboard
+  to a window without focus. The app was fine.
+- **Change:** `test-real-backend-android.sh` closes such a box before each
+  part by stopping the frozen app, and turns later boxes off for the run
+  (the setting is put back afterwards).
+- **Verified:** on a local API 36 emulator, with an app frozen on purpose:
+  the box had the focus, the script's function removed it. Then the whole
+  journey passed there (English sign-in, Thai shopping at font scale 2.0),
+  including the stock check of the previous list's 11 and the floating tab
+  bar, which had no native run yet. The contract test covers both cases.
+- **Not verified:** on GitHub, until the next push.
