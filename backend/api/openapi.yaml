@@ -29,6 +29,10 @@ info:
       payment endpoints answer 503 `payment_provider_unavailable` with
       Retry-After: 30 for 30 seconds without calling the provider, then try
       again (see PaymentProviderUnavailable).
+    - Behind the load balancer a request the API never answered gets the same
+      error envelope with 502 `service_unavailable` (no instance could be
+      reached) or 504 `gateway_timeout` (no answer in time). A write may
+      still have happened then: repeat it only with its Idempotency-Key.
 
 servers:
   - url: http://localhost:8080/api/v1

@@ -3,9 +3,9 @@ name: monitoring
 on:
   push:
     branches: [main]
-    paths: ['monitoring/**', 'docker-compose*.yml', '.github/workflows/monitoring.yml']
+    paths: ['monitoring/**', 'loadbalancer/**', 'docker-compose*.yml', '.github/workflows/monitoring.yml']
   pull_request:
-    paths: ['monitoring/**', 'docker-compose*.yml', '.github/workflows/monitoring.yml']
+    paths: ['monitoring/**', 'loadbalancer/**', 'docker-compose*.yml', '.github/workflows/monitoring.yml']
 
 permissions:
   contents: read
@@ -17,3 +17,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash monitoring/check.sh
+
+  # What customers get when the load balancer itself refuses a request.
+  loadbalancer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash loadbalancer/test.sh

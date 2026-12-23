@@ -995,3 +995,23 @@ Prometheus, Grafana and Jaeger services already in the `monitoring` profile.
   replica; a POST such as a checkout gets a 504 after 20 s, and the
   customer has to try again. The 3 s and 35 s limits were not triggered in a
   test.
+
+## 2026-12-23 — Reliability, recovery and security
+
+Ten follow-ups to the observability work.
+
+### 1. The load balancer answers errors like the API
+
+- **Problem:** when no API instance answered, customers got nginx's HTML
+  page instead of the API's `error`/`code`/`request_id`. nginx also replaced
+  the `X-Request-ID` the apps send, so the reference a customer quotes found
+  nothing in the logs, and it logged no failed request itself.
+- **Change:** 413, 502 and 504 made by nginx use the API's envelope
+  (`payload_too_large`, `service_unavailable`, `gateway_timeout`). A valid
+  client id is kept, by the API's own rule. Requests without an answer are
+  logged as JSON with that id; the API's own answers pass through unchanged.
+- **Verified:** `loadbalancer/test.sh` (new, also in CI) against a frozen
+  and a missing API: envelope, content type, reference in the log, unsafe
+  id replaced.
+- **Not covered:** these answers carry no CORS headers, so a dashboard on
+  another origin still sees only a network error.
