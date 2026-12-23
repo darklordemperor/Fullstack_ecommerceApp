@@ -165,7 +165,7 @@ final class SellerProductsProvider
   SellerProducts create() => SellerProducts();
 }
 
-String _$sellerProductsHash() => r'905d79ab01af94e2f136e0bd224534d56f60b268';
+String _$sellerProductsHash() => r'bcee1ff3585f5d9bb9770ad242d335e27fef6bca';
 
 /// The signed-in seller's products, a page at a time.
 
@@ -224,7 +224,7 @@ final class SellerOrdersProvider
   SellerOrders create() => SellerOrders();
 }
 
-String _$sellerOrdersHash() => r'70d358c9ad8da50dce83faed2481e084a12f2943';
+String _$sellerOrdersHash() => r'a6f47bb72e95481c9194c3004e88f8c88d48200a';
 
 /// Orders for the signed-in seller's shop, a page at a time.
 

@@ -170,7 +170,7 @@ final class SellerLedgerProvider
   SellerLedger create() => SellerLedger();
 }
 
-String _$sellerLedgerHash() => r'0e5c9d8bacb465d3268fc893990e5c4b0cdff10b';
+String _$sellerLedgerHash() => r'76dd351f89171d37a1687f1c775d4abdf8bb88ac';
 
 /// The seller's ledger, a page at a time, newest first.
 

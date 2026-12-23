@@ -62,9 +62,14 @@ var (
 	// Product
 	ErrProductNotOwned = errors.New("product not found or not owned by seller")
 	ErrInvalidProduct  = errors.New("product or variant data is invalid")
-	ErrVariantRequired = errors.New("select a product variant")
-	ErrVariantNotFound = errors.New("product variant is unavailable")
-	ErrProductInStock  = errors.New("the product is in stock; restock alerts are for sold-out products")
+	// Files of products that cannot be used as a whole.
+	ErrImportUnreadable  = errors.New("the file is not a CSV file in UTF-8")
+	ErrImportEmpty       = errors.New("the file has no products")
+	ErrImportColumns     = errors.New("the first line must name the columns name, description, category, price and stock")
+	ErrImportTooManyRows = errors.New("a file may hold at most 200 products and 1 MB")
+	ErrVariantRequired   = errors.New("select a product variant")
+	ErrVariantNotFound   = errors.New("product variant is unavailable")
+	ErrProductInStock    = errors.New("the product is in stock; restock alerts are for sold-out products")
 
 	ErrInvalidQuestion      = errors.New("questions are 10-500 characters and answers 2-1000 characters")
 	ErrOwnProductQuestion   = errors.New("sellers cannot ask about their own products")

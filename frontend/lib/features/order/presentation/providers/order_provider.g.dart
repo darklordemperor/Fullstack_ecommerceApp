@@ -13,7 +13,8 @@ part of 'order_provider.dart';
 final orderRepositoryProvider = OrderRepositoryProvider._();
 
 final class OrderRepositoryProvider
-    extends $FunctionalProvider<OrderRepository, OrderRepository, OrderRepository>
+    extends
+        $FunctionalProvider<OrderRepository, OrderRepository, OrderRepository>
     with $Provider<OrderRepository> {
   OrderRepositoryProvider._()
     : super(
@@ -84,7 +85,7 @@ final class CustomerOrdersProvider
   CustomerOrders create() => CustomerOrders();
 }
 
-String _$customerOrdersHash() => r'00e73114b33c19948917fee4498990eb591306fb';
+String _$customerOrdersHash() => r'c93d3e772010b10a24c220c22784cd13a63f8686';
 
 /// The customer's orders, a page at a time. While a loaded order is still
 /// active the loaded pages are re-fetched every 12 seconds, so status changes
@@ -95,11 +96,16 @@ abstract class _$CustomerOrders extends $AsyncNotifier<PagedList<OrderModel>> {
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>;
+    final ref =
+        this.ref
+            as $Ref<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<PagedList<OrderModel>>, PagedList<OrderModel>>,
+              AnyNotifier<
+                AsyncValue<PagedList<OrderModel>>,
+                PagedList<OrderModel>
+              >,
               AsyncValue<PagedList<OrderModel>>,
               Object?,
               Object?
@@ -111,15 +117,18 @@ abstract class _$CustomerOrders extends $AsyncNotifier<PagedList<OrderModel>> {
 @ProviderFor(CustomerOrder)
 final customerOrderProvider = CustomerOrderFamily._();
 
-final class CustomerOrderProvider extends $AsyncNotifierProvider<CustomerOrder, OrderModel> {
-  CustomerOrderProvider._({required CustomerOrderFamily super.from, required String super.argument})
-    : super(
-        retry: null,
-        name: r'customerOrderProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
+final class CustomerOrderProvider
+    extends $AsyncNotifierProvider<CustomerOrder, OrderModel> {
+  CustomerOrderProvider._({
+    required CustomerOrderFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'customerOrderProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
   String debugGetCreateSourceHash() => _$customerOrderHash();
@@ -146,7 +155,7 @@ final class CustomerOrderProvider extends $AsyncNotifierProvider<CustomerOrder, 
   }
 }
 
-String _$customerOrderHash() => r'bba626e04e05a22a116123caa59b365e9635d02d';
+String _$customerOrderHash() => r'dc3ab5efa01a7107a6b7dcefe4e0923fd53ac1a3';
 
 final class CustomerOrderFamily extends $Family
     with
@@ -166,7 +175,8 @@ final class CustomerOrderFamily extends $Family
         isAutoDispose: true,
       );
 
-  CustomerOrderProvider call(String id) => CustomerOrderProvider._(argument: id, from: this);
+  CustomerOrderProvider call(String id) =>
+      CustomerOrderProvider._(argument: id, from: this);
 
   @override
   String toString() => r'customerOrderProvider';
@@ -203,7 +213,9 @@ final class CustomerCheckoutStatusProvider
           CheckoutInventoryStatus,
           FutureOr<CheckoutInventoryStatus>
         >
-    with $FutureModifier<CheckoutInventoryStatus>, $FutureProvider<CheckoutInventoryStatus> {
+    with
+        $FutureModifier<CheckoutInventoryStatus>,
+        $FutureProvider<CheckoutInventoryStatus> {
   CustomerCheckoutStatusProvider._({
     required CustomerCheckoutStatusFamily super.from,
     required String super.argument,
@@ -227,8 +239,9 @@ final class CustomerCheckoutStatusProvider
 
   @$internal
   @override
-  $FutureProviderElement<CheckoutInventoryStatus> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+  $FutureProviderElement<CheckoutInventoryStatus> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
 
   @override
   FutureOr<CheckoutInventoryStatus> create(Ref ref) {
@@ -238,7 +251,8 @@ final class CustomerCheckoutStatusProvider
 
   @override
   bool operator ==(Object other) {
-    return other is CustomerCheckoutStatusProvider && other.argument == argument;
+    return other is CustomerCheckoutStatusProvider &&
+        other.argument == argument;
   }
 
   @override
@@ -247,7 +261,8 @@ final class CustomerCheckoutStatusProvider
   }
 }
 
-String _$customerCheckoutStatusHash() => r'bbe1e81ced75c8819a346626a61abf8fd83b99ce';
+String _$customerCheckoutStatusHash() =>
+    r'bbe1e81ced75c8819a346626a61abf8fd83b99ce';
 
 final class CustomerCheckoutStatusFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<CheckoutInventoryStatus>, String> {
@@ -326,7 +341,8 @@ final class UnpaidOrderActionsProvider
   }
 }
 
-String _$unpaidOrderActionsHash() => r'f19a10ea694973833e426ba065102d625a59e4b4';
+String _$unpaidOrderActionsHash() =>
+    r'114959bb06cbc440e4b12cc7d64b940d6fc44507';
 
 /// Pay-again and cancel for one unpaid order. Both act on every order of the
 /// checkout that created it. The running action disables both buttons;
@@ -428,7 +444,8 @@ final class OrderReceiptDownloaderProvider
 
   @override
   bool operator ==(Object other) {
-    return other is OrderReceiptDownloaderProvider && other.argument == argument;
+    return other is OrderReceiptDownloaderProvider &&
+        other.argument == argument;
   }
 
   @override
@@ -437,7 +454,8 @@ final class OrderReceiptDownloaderProvider
   }
 }
 
-String _$orderReceiptDownloaderHash() => r'c3d47b3a8f0a38db1b251a633966660d499de39a';
+String _$orderReceiptDownloaderHash() =>
+    r'c3d47b3a8f0a38db1b251a633966660d499de39a';
 
 /// Downloads an order's PDF receipt and hands it to the share sheet, where
 /// the customer saves or sends it. The state is loading while it runs and

@@ -100,7 +100,7 @@ final class ProductSellerSummaryProvider
 }
 
 String _$productSellerSummaryHash() =>
-    r'efd3793fdbf23050833bdfd827c63b5e97b426b5';
+    r'e8bb2ab7052bc715645a841aabf9bfdf130a6f4b';
 
 final class ProductSellerSummaryFamily extends $Family
     with
@@ -191,7 +191,7 @@ final class SellerStorefrontProvider
   }
 }
 
-String _$sellerStorefrontHash() => r'7fa56a42e94158475737fae142a83c389e841583';
+String _$sellerStorefrontHash() => r'8a34c0b45428c28256047619e4c098a749078998';
 
 final class SellerStorefrontFamily extends $Family
     with

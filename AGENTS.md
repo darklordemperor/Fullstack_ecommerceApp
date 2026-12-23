@@ -152,6 +152,13 @@ product and seller detail links.
   and then deletes files no other review shows (`ImageStore.Delete`, best
   effort); the export (format 6) includes them. Admins remove a single
   photo from the report queue (below).
+- Product files (`POST /seller/products/import`, Flutter `/seller/import`): a
+  CSV of at most 200 rows. The app always sends `dry_run` first and shows the
+  result. Rows with a refused cell are never added; the others go in one
+  transaction, under a per-shop lock (`product_imports`), and a name the shop
+  already uses is refused, so a file sent twice adds nothing twice. Followers
+  get one notification per file. No photos or variants. The categories are
+  `model.ProductCategories`: keep them equal to the app's lists.
 - Product questions (`/products/{id}/questions`) are public once asked and
   need sign-in to ask: 10-500 characters (400 `invalid_question`), never on
   your own product (403 `own_product_question`), at most 3 unanswered per

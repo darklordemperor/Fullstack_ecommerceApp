@@ -491,6 +491,18 @@ String _friendlyError(Object error, AppLocalizations l10n) {
     if (data is Map && data['code'] == 'image_too_large') {
       return l10n.imageTooLarge;
     }
+    if (data is Map && data['code'] == 'import_unreadable') {
+      return l10n.productImportUnreadable;
+    }
+    if (data is Map && data['code'] == 'import_empty') {
+      return l10n.productImportEmpty;
+    }
+    if (data is Map && data['code'] == 'import_columns') {
+      return l10n.productImportColumns;
+    }
+    if (data is Map && data['code'] == 'import_too_many_rows') {
+      return l10n.productImportTooManyRows;
+    }
     if (data is Map && data['code'] == 'order_not_pending') {
       return l10n.orderNotPending;
     }

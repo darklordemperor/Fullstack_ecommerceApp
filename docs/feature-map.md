@@ -157,7 +157,7 @@ Route sources:
 | `/privacy-policy` | Privacy policy text (typed route; public for signed-in and signed-out users, linked from registration) |
 | `/privacy` | Signed-in Privacy & data: policy acceptance, marketing consent, personal-data download (typed route from profile) |
 | `/addresses`, `/addresses/form` | Address book and create/edit form (`id` query); typed routes opened from profile and checkout |
-| `/seller`, `/seller/product`, `/seller/profile` | Seller dashboard, product create/edit (`id` query), storefront editor |
+| `/seller`, `/seller/product`, `/seller/import`, `/seller/profile` | Seller dashboard, product create/edit (`id` query), products from a CSV file, storefront editor |
 | `/admin` | Flutter admin dashboard |
 
 Signed-in customers move between five tabs of a stateful shell route
@@ -238,6 +238,7 @@ This groups the registered surface without replacing request/response schemas.
 | Authenticated | `GET /notifications`; `PUT /notifications/read-all`, `/notifications/{id}/read` | Inbox |
 | Authenticated owner | `GET`, `POST /support/tickets`; `POST /support/tickets/{id}/messages` | Customer tickets |
 | Approved seller | `GET /seller/products`, `/seller/orders`, `/seller/inventory-movements`, `/seller/restock-demand`, `/seller/stats`, `/seller/analytics` | Seller reads/reporting |
+| Approved seller | `POST /seller/products/import` | Check (`dry_run`) or add products from a CSV file |
 | Approved seller owner | `PUT /seller/orders/{id}/fulfillment`; `GET`, `PUT /seller/profile`; `GET`, `POST /seller/coupons`; `PATCH /seller/coupons/{id}/status` | Seller operations |
 | Admin | `GET /admin/stats`, `/admin/users` (`search`, `status`), `/admin/products` (`search`), `/admin/orders` (`search`) | Basic administration |
 | Admin | `GET /admin/sales` (`from`, `to`: inclusive Bangkok dates) | Sales dashboard |

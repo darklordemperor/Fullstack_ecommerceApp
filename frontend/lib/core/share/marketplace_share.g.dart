@@ -55,7 +55,7 @@ final class MarketplaceLinkBuilderProvider
 }
 
 String _$marketplaceLinkBuilderHash() =>
-    r'e96ca33ef222f6483372f65badb490723e96aa15';
+    r'4df682037724f89337b02618dd6feb6f51ed421a';
 
 @ProviderFor(marketplaceShareGateway)
 final marketplaceShareGatewayProvider = MarketplaceShareGatewayProvider._();
@@ -139,7 +139,7 @@ final class MarketplaceShareControllerProvider
 }
 
 String _$marketplaceShareControllerHash() =>
-    r'7e4bea9ecc1291ddf7cb9a7bb2ae6d5b834bdd86';
+    r'ec29a904128f9b3055dfbf5054183f22e1c9c006';
 
 abstract class _$MarketplaceShareController
     extends $Notifier<AsyncValue<void>> {

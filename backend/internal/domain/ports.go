@@ -177,6 +177,15 @@ type ProductRepository interface {
 	RecordPaidSales(ctx context.Context, checkoutID model.ID, orderIDs []model.ID) error
 }
 
+// ProductImportRepository supports adding many products from a file.
+type ProductImportRepository interface {
+	// LockImports makes imports of one shop take turns: a second one conflicts
+	// with a transaction that has called it, and starts again after it.
+	LockImports(ctx context.Context, sellerID model.ID) error
+	// NamesInShop returns those of the names that the shop's products use.
+	NamesInShop(ctx context.Context, sellerID model.ID, names []string) ([]string, error)
+}
+
 // PaidSalesProjection moves recorded sales into the products' sold_count.
 type PaidSalesProjection interface {
 	PendingPaidSales(ctx context.Context, limit int) (model.PaidSales, error)

@@ -1433,6 +1433,44 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /seller/products/import:
+    post:
+      operationId: importProducts
+      tags: [seller]
+      summary: Check or add up to 200 products from a CSV file
+      description: >-
+        The first line names the columns name, description, category, price and
+        stock, in any order; Thai titles, semicolons and tabs work too. A row
+        with a refused cell is listed in `errors` and never added; the other
+        rows are added together or not at all. Send `dry_run` first to show
+        what would happen. A name that the shop already uses is refused, so
+        sending a file twice adds nothing twice. Photos and variants are added
+        to each product afterwards. Limited per account like other actions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductImportRequest" }
+      responses:
+        "200":
+          description: Checked, or nothing to add
+          content: &productImportResult
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ProductImportResult" } }
+        "201":
+          description: Products added
+          content: *productImportResult
+        "400":
+          description: >-
+            The whole file is unusable; code `import_unreadable`,
+            `import_empty`, `import_columns` or `import_too_many_rows`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+
   /seller/images:
     post:
       operationId: uploadProductImage
@@ -5084,6 +5122,43 @@ components:
           type: string
           description: Present only when this user owns the seller's once-ever follow reward.
 
+    ProductImportRequest:
+      type: object
+      required: [csv]
+      properties:
+        csv: { type: string, description: The text of the file (UTF-8) }
+        dry_run: { type: boolean, default: false, description: Only check; store nothing }
+    ProductImportResult:
+      type: object
+      required: [dry_run, rows, created, products, errors]
+      properties:
+        dry_run: { type: boolean }
+        rows: { type: integer, description: Rows read, empty ones left out }
+        created: { type: integer }
+        products:
+          type: array
+          description: Rows that can be added, or were
+          items:
+            type: object
+            required: [row, name, category, price_satang, stock]
+            properties:
+              row: { type: integer, description: Line in the spreadsheet; the titles are line 1 }
+              name: { type: string }
+              category: { type: string }
+              price_satang: { type: integer }
+              stock: { type: integer }
+        errors:
+          type: array
+          items:
+            type: object
+            required: [row, column, code, value]
+            properties:
+              row: { type: integer }
+              column: { type: string, enum: [name, description, category, price, stock] }
+              code:
+                type: string
+                enum: [required, too_long, unknown_category, invalid_price, invalid_stock, duplicate_in_file, already_in_shop]
+              value: { type: string, description: The refused text, shortened }
     ProductRequest:
       type: object
       required: [name, description, category]

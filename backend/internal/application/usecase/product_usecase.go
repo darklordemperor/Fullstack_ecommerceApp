@@ -78,10 +78,7 @@ func (u *ProductUsecase) Create(ctx context.Context, sellerID model.ID, req mode
 		return nil, err
 	}
 
-	sellerName := user.ShopName
-	if sellerName == "" {
-		sellerName = user.Name + " " + user.Lastname
-	}
+	sellerName := sellerDisplayName(user)
 	product := &model.Product{
 		ID:          model.NewID(),
 		SellerID:    sellerID,
@@ -102,17 +99,7 @@ func (u *ProductUsecase) Create(ctx context.Context, sellerID model.ID, req mode
 		if u.outbox == nil {
 			return nil
 		}
-		return u.outbox.Enqueue(writeCtx, &model.NotificationOutboxEvent{
-			EventKey: "product:" + product.ID.Hex() + ":published",
-			SellerID: sellerID,
-			Type:     model.NotificationTypeProduct,
-			Title:    "New product from " + sellerName,
-			Body:     product.Name,
-			Data: map[string]string{
-				"seller_id":  sellerID.Hex(),
-				"product_id": product.ID.Hex(),
-			},
-		})
+		return u.outbox.Enqueue(writeCtx, productPublishedEvent(product, product.Name))
 	}
 	if u.tx != nil {
 		if err := u.tx.WithinTransaction(ctx, create); err != nil {
@@ -122,6 +109,29 @@ func (u *ProductUsecase) Create(ctx context.Context, sellerID model.ID, req mode
 		return nil, err
 	}
 	return product, nil
+}
+
+// sellerDisplayName is the shop's name, or the seller's own without one.
+func sellerDisplayName(seller *model.User) string {
+	if seller.ShopName != "" {
+		return seller.ShopName
+	}
+	return seller.Name + " " + seller.Lastname
+}
+
+// productPublishedEvent tells the shop's followers about a new product.
+func productPublishedEvent(product *model.Product, body string) *model.NotificationOutboxEvent {
+	return &model.NotificationOutboxEvent{
+		EventKey: "product:" + product.ID.Hex() + ":published",
+		SellerID: product.SellerID,
+		Type:     model.NotificationTypeProduct,
+		Title:    "New product from " + product.SellerName,
+		Body:     body,
+		Data: map[string]string{
+			"seller_id":  product.SellerID.Hex(),
+			"product_id": product.ID.Hex(),
+		},
+	}
 }
 
 // Update edits a product the seller owns, returning the fresh record or

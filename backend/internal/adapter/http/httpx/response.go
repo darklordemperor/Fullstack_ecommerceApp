@@ -76,6 +76,11 @@ const (
 	CodeInvalidReport   = "invalid_report"
 	CodeOwnContent      = "own_content"
 	CodeAlreadyReported = "already_reported"
+	// The CodeImport codes refuse a whole file of products.
+	CodeImportUnreadable  = "import_unreadable"
+	CodeImportEmpty       = "import_empty"
+	CodeImportColumns     = "import_columns"
+	CodeImportTooManyRows = "import_too_many_rows"
 	// CodeInvalidSalesRange refuses a malformed or too long sales report range.
 	CodeInvalidSalesRange = "invalid_sales_range"
 	// CodeReceiptUnavailable refuses a receipt for an unpaid order.

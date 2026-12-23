@@ -31,6 +31,7 @@ import 'package:ecommerce_frontend/features/profile/presentation/screens/seller_
 import 'package:ecommerce_frontend/features/push/presentation/widgets/push_target_listener.dart';
 import 'package:ecommerce_frontend/features/returns/presentation/screens/returns_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/following_sellers_screen.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/screens/product_import_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_dashboard_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_product_form_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_profile_editor_screen.dart';
@@ -487,6 +488,15 @@ class SellerProductFormRoute extends GoRouteData with $SellerProductFormRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => SellerProductFormScreen(productId: id);
+}
+
+/// Adds many products from a CSV file.
+@TypedGoRoute<ProductImportRoute>(path: '/seller/import')
+class ProductImportRoute extends GoRouteData with $ProductImportRoute {
+  const ProductImportRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const ProductImportScreen();
 }
 
 @TypedGoRoute<SellerProfileEditorRoute>(path: '/seller/profile')

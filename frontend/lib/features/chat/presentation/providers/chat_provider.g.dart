@@ -96,7 +96,7 @@ final class ConversationsProvider
   }
 }
 
-String _$conversationsHash() => r'e17dfd1bf448458f2f8fb0a6314a8c462a5086c9';
+String _$conversationsHash() => r'afc35e6f76c41e0ea91d8da08530413cb8c5449c';
 
 /// The user's conversations as a customer or as a shop, a page at a time.
 
@@ -293,7 +293,7 @@ final class ChatUnreadTotalProvider extends $FunctionalProvider<int, int, int>
   }
 }
 
-String _$chatUnreadTotalHash() => r'6ea1eb6d3806d3b6615db8770ca130fd9361c5ac';
+String _$chatUnreadTotalHash() => r'f01095957019c3ca82bb941a252e3dc5d97168f2';
 
 @ProviderFor(ChatThread)
 final chatThreadProvider = ChatThreadFamily._();
@@ -336,7 +336,7 @@ final class ChatThreadProvider
   }
 }
 
-String _$chatThreadHash() => r'4ea41594c63dc88eae43c371fbd0a4ab68dc98b4';
+String _$chatThreadHash() => r'e5c732344b03c4a051230ad93ca5772161d5df4e';
 
 final class ChatThreadFamily extends $Family
     with
@@ -416,7 +416,7 @@ final class ChatStartProvider
   }
 }
 
-String _$chatStartHash() => r'c1dd7c3573e7a728a8e42f76d09923cd33ac566d';
+String _$chatStartHash() => r'8974e508ddf9fd165f3f87216db40518eaf9d520';
 
 abstract class _$ChatStart extends $Notifier<ChatStartState> {
   ChatStartState build();

@@ -138,7 +138,7 @@ final class CartProvider extends $AsyncNotifierProvider<Cart, CartModel> {
   Cart create() => Cart();
 }
 
-String _$cartHash() => r'31a040997ed880f2ffb9aa251cb0c10cac4ed5dc';
+String _$cartHash() => r'cb879d1688ead32dae875e009b47d185faf0ec26';
 
 /// Owns all cart mutations so widgets never talk to the repository directly.
 ///

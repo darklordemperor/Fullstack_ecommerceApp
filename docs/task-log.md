@@ -1338,3 +1338,24 @@ Ten follow-ups to the observability work.
 - **Not verified:** the Mac build itself, which first runs after a push; the
   app on an iPhone. Push notifications on iOS also need an Apple developer
   account.
+
+### 8. Sellers add many products from a file
+
+- **Before:** one product at a time.
+- **Now:** seller dashboard, "Add products from a file": get a template, fill
+  it in with Excel or Google Sheets, choose the CSV. The app first shows what
+  would be added and every cell that needs a fix, with its line number; then
+  one button adds the good lines, all of them or none.
+- **Made for real files:** Thai or English titles and categories, prices like
+  1,290.50 (12,50 is refused, not read as 1250), semicolons and tabs, and the
+  Thai encoding that Excel uses for plain CSV.
+- **Safe to repeat:** a name the shop already has is refused, so sending the
+  file again, or from two devices at once, adds nothing twice. Followers get
+  one notification per file instead of up to 200.
+- **Limits:** 200 products a file. Photos and options are added afterwards.
+- **Verified:** Go unit tests, the integration suite (with two imports at the
+  same moment), golangci-lint, `dart analyze`, all Flutter tests, and the page
+  in the screenshot catalogue.
+- **Not verified:** choosing a file with the real Android, iPhone or browser
+  file picker.
+- **New package:** `file_selector`, from the Flutter team.

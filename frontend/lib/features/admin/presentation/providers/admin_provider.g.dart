@@ -408,7 +408,7 @@ final class AdminMutationProvider
   }
 }
 
-String _$adminMutationHash() => r'a06d6ac6851f84b43cfb43ed5019d0743d77fb59';
+String _$adminMutationHash() => r'862a3f2feb93ee3c1d4cfc88ac7d7188e79888e0';
 
 abstract class _$AdminMutation extends $Notifier<AdminMutationState> {
   AdminMutationState build();
@@ -1131,7 +1131,7 @@ final class AdminModerationProvider
   }
 }
 
-String _$adminModerationHash() => r'b141e8902c3ba3293de2bb74a623faf9a7ede6bd';
+String _$adminModerationHash() => r'e5ad3c17d235e8a2800a5e462fc8cf858e324e31';
 
 /// Support, refund, question and flash sale actions. One runs at a time;
 /// each refreshes its list and bumps a serial the tabs listen to.

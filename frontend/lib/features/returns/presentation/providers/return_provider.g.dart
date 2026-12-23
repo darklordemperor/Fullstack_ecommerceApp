@@ -13,7 +13,12 @@ part of 'return_provider.dart';
 final returnRepositoryProvider = ReturnRepositoryProvider._();
 
 final class ReturnRepositoryProvider
-    extends $FunctionalProvider<ReturnRepository, ReturnRepository, ReturnRepository>
+    extends
+        $FunctionalProvider<
+          ReturnRepository,
+          ReturnRepository,
+          ReturnRepository
+        >
     with $Provider<ReturnRepository> {
   ReturnRepositoryProvider._()
     : super(
@@ -57,7 +62,8 @@ final customerReturnsProvider = CustomerReturnsProvider._();
 
 /// The customer's returns, newest first.
 final class CustomerReturnsProvider
-    extends $AsyncNotifierProvider<CustomerReturns, PagedList<ReturnRequestModel>> {
+    extends
+        $AsyncNotifierProvider<CustomerReturns, PagedList<ReturnRequestModel>> {
   /// The customer's returns, newest first.
   CustomerReturnsProvider._()
     : super(
@@ -78,21 +84,29 @@ final class CustomerReturnsProvider
   CustomerReturns create() => CustomerReturns();
 }
 
-String _$customerReturnsHash() => r'f78e22c5206e7b20412c4e5b09c253f2c7cc500b';
+String _$customerReturnsHash() => r'80927164d52e97d0a3b42c121007c6390560f18c';
 
 /// The customer's returns, newest first.
 
-abstract class _$CustomerReturns extends $AsyncNotifier<PagedList<ReturnRequestModel>> {
+abstract class _$CustomerReturns
+    extends $AsyncNotifier<PagedList<ReturnRequestModel>> {
   FutureOr<PagedList<ReturnRequestModel>> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
     final ref =
-        this.ref as $Ref<AsyncValue<PagedList<ReturnRequestModel>>, PagedList<ReturnRequestModel>>;
+        this.ref
+            as $Ref<
+              AsyncValue<PagedList<ReturnRequestModel>>,
+              PagedList<ReturnRequestModel>
+            >;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<PagedList<ReturnRequestModel>>, PagedList<ReturnRequestModel>>,
+              AnyNotifier<
+                AsyncValue<PagedList<ReturnRequestModel>>,
+                PagedList<ReturnRequestModel>
+              >,
               AsyncValue<PagedList<ReturnRequestModel>>,
               Object?,
               Object?
@@ -108,7 +122,8 @@ final sellerReturnsProvider = SellerReturnsFamily._();
 
 /// The shop's returns: the open ones (oldest first) or every one.
 final class SellerReturnsProvider
-    extends $AsyncNotifierProvider<SellerReturns, PagedList<ReturnRequestModel>> {
+    extends
+        $AsyncNotifierProvider<SellerReturns, PagedList<ReturnRequestModel>> {
   /// The shop's returns: the open ones (oldest first) or every one.
   SellerReturnsProvider._({
     required SellerReturnsFamily super.from,
@@ -146,7 +161,7 @@ final class SellerReturnsProvider
   }
 }
 
-String _$sellerReturnsHash() => r'0173e318a9dc3b28b3978e921467cbac9165a7e4';
+String _$sellerReturnsHash() => r'7f93619e9d8a7593af5362e468df28178a93e3e0';
 
 /// The shop's returns: the open ones (oldest first) or every one.
 
@@ -179,7 +194,8 @@ final class SellerReturnsFamily extends $Family
 
 /// The shop's returns: the open ones (oldest first) or every one.
 
-abstract class _$SellerReturns extends $AsyncNotifier<PagedList<ReturnRequestModel>> {
+abstract class _$SellerReturns
+    extends $AsyncNotifier<PagedList<ReturnRequestModel>> {
   late final _$args = ref.$arg as ReturnQueue;
   ReturnQueue get queue => _$args;
 
@@ -188,11 +204,18 @@ abstract class _$SellerReturns extends $AsyncNotifier<PagedList<ReturnRequestMod
   @override
   WhenComplete runBuild() {
     final ref =
-        this.ref as $Ref<AsyncValue<PagedList<ReturnRequestModel>>, PagedList<ReturnRequestModel>>;
+        this.ref
+            as $Ref<
+              AsyncValue<PagedList<ReturnRequestModel>>,
+              PagedList<ReturnRequestModel>
+            >;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<PagedList<ReturnRequestModel>>, PagedList<ReturnRequestModel>>,
+              AnyNotifier<
+                AsyncValue<PagedList<ReturnRequestModel>>,
+                PagedList<ReturnRequestModel>
+              >,
               AsyncValue<PagedList<ReturnRequestModel>>,
               Object?,
               Object?
@@ -207,7 +230,8 @@ abstract class _$SellerReturns extends $AsyncNotifier<PagedList<ReturnRequestMod
 final returnActionsProvider = ReturnActionsProvider._();
 
 /// Runs return steps one at a time and refreshes both lists after each.
-final class ReturnActionsProvider extends $NotifierProvider<ReturnActions, ReturnActionState> {
+final class ReturnActionsProvider
+    extends $NotifierProvider<ReturnActions, ReturnActionState> {
   /// Runs return steps one at a time and refreshes both lists after each.
   ReturnActionsProvider._()
     : super(
@@ -236,7 +260,7 @@ final class ReturnActionsProvider extends $NotifierProvider<ReturnActions, Retur
   }
 }
 
-String _$returnActionsHash() => r'5ee1c83430cea4cf9eab35aaeaeed65682b6fea4';
+String _$returnActionsHash() => r'83d3c04e892cc3ae5c92ae3932726c8fe644ea30';
 
 /// Runs return steps one at a time and refreshes both lists after each.
 

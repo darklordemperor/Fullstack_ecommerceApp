@@ -230,6 +230,10 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	productUsecase := usecase.NewProductUsecase(pricedProducts, userRepo).
 		WithFollowerFanout(notificationOutboxRepo, txManager)
 	productHandler := handler.NewProductHandler(productUsecase)
+	productImportHandler := handler.NewProductImportHandler(usecase.NewProductImportUsecase(
+		repository.NewProductImportRepository(mongoDB.Database),
+		pricedProducts, userRepo, notificationOutboxRepo, txManager,
+	))
 	cartUsecase := usecase.NewCartUsecase(
 		cartRepo,
 		pricedProducts,
@@ -427,6 +431,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		accountDeletion: accountDeletionHandler,
 		privacy:         privacyHandler,
 		product:         productHandler,
+		productImport:   productImportHandler,
 		cart:            cartHandler,
 		payment:         paymentHandler,
 		order:           orderHandler,
@@ -565,6 +570,7 @@ type routeHandlers struct {
 	accountDeletion *handler.AccountDeletionHandler
 	privacy         *handler.PrivacyHandler
 	product         *handler.ProductHandler
+	productImport   *handler.ProductImportHandler
 	cart            *handler.CartHandler
 	payment         *handler.PaymentHandler
 	order           *handler.OrderHandler
@@ -828,6 +834,7 @@ func registerRoutes(
 	)
 	seller.GET("/products", h.seller.Products)
 	seller.POST("/images", h.image.UploadProductImage)
+	seller.POST("/products/import", userActionLimit(cfg, sharedLimits, "product-import"), h.productImport.Import)
 	seller.GET("/orders", h.seller.Orders)
 	seller.GET("/inventory-movements", h.seller.InventoryMovements)
 	seller.GET("/restock-demand", h.restockAlert.SellerDemand)

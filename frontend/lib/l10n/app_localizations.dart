@@ -5264,6 +5264,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We could not restore your session. Please sign in again.'**
   String get signOutSessionNotRestored;
+
+  /// No description provided for @productImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add products from a file'**
+  String get productImportTitle;
+
+  /// No description provided for @productImportHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the template in Excel or Google Sheets, one product per line, and save it as CSV. You see everything before it is added. Photos and options are added to each product afterwards.'**
+  String get productImportHelp;
+
+  /// No description provided for @productImportGetTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the template'**
+  String get productImportGetTemplate;
+
+  /// No description provided for @productImportChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file'**
+  String get productImportChooseFile;
+
+  /// No description provided for @productImportTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'name,description,category,price,stock\nCanvas tote bag,Strong cotton with an inside pocket,Fashion,290,25\nDesk lamp,\"Warm light, three levels\",Electronics,\"1,290.50\",10\n'**
+  String get productImportTemplate;
+
+  /// No description provided for @productImportReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No product can be added yet} one{1 product can be added} other{{count} products can be added}}'**
+  String productImportReady(int count);
+
+  /// No description provided for @productImportAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No product was added} one{1 product added} other{{count} products added}}'**
+  String productImportAdded(int count);
+
+  /// No description provided for @productImportAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Add 1 product} other{Add {count} products}}'**
+  String productImportAdd(int count);
+
+  /// No description provided for @productImportRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 line needs a fix and is left out. Fix it in your file and choose the file again.} other{{count} lines need a fix and are left out. Fix them in your file and choose the file again.}}'**
+  String productImportRefused(int count);
+
+  /// No description provided for @productImportRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {row}'**
+  String productImportRow(int row);
+
+  /// No description provided for @productImportColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'{column, select, name{name} description{description} category{category} price{price} stock{stock} other{{column}}}'**
+  String productImportColumn(String column);
+
+  /// No description provided for @productImportRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'The {column} is missing'**
+  String productImportRequired(String column);
+
+  /// No description provided for @productImportTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The {column} is too long'**
+  String productImportTooLong(String column);
+
+  /// No description provided for @productImportOther.
+  ///
+  /// In en, this message translates to:
+  /// **'The {column} was not accepted'**
+  String productImportOther(String column);
+
+  /// No description provided for @productImportUnknownCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Electronics, Fashion, Food, Sports or Beauty as the category'**
+  String get productImportUnknownCategory;
+
+  /// No description provided for @productImportInvalidPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the price as a number from 1 to 1,000,000, like 1290.50'**
+  String get productImportInvalidPrice;
+
+  /// No description provided for @productImportInvalidStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the stock as a whole number from 0 to 1,000,000'**
+  String get productImportInvalidStock;
+
+  /// No description provided for @productImportDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is already on an earlier line'**
+  String get productImportDuplicate;
+
+  /// No description provided for @productImportAlreadyInShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop already has a product with this name'**
+  String get productImportAlreadyInShop;
+
+  /// No description provided for @productImportUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This file cannot be read. Save it as CSV and try again.'**
+  String get productImportUnreadable;
+
+  /// No description provided for @productImportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The file has no products.'**
+  String get productImportEmpty;
+
+  /// No description provided for @productImportColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'The first line must have the column titles of the template.'**
+  String get productImportColumns;
+
+  /// No description provided for @productImportTooManyRows.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is too large. Use at most 200 products per file.'**
+  String get productImportTooManyRows;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

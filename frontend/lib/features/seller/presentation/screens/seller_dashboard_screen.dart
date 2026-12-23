@@ -73,6 +73,11 @@ class SellerDashboardScreen extends ConsumerWidget {
               icon: const Icon(Icons.refresh_rounded),
             ),
             IconButton(
+              tooltip: context.l10n.productImportTitle,
+              onPressed: () => const ProductImportRoute().push<void>(context),
+              icon: const Icon(Icons.upload_file_outlined),
+            ),
+            IconButton(
               tooltip: context.l10n.editStorefront,
               onPressed: () => const SellerProfileEditorRoute().push<void>(context),
               icon: const Icon(Icons.storefront_outlined),

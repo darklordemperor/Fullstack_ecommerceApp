@@ -3023,4 +3023,131 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get signOutSessionNotRestored =>
       'We could not restore your session. Please sign in again.';
+
+  @override
+  String get productImportTitle => 'Add products from a file';
+
+  @override
+  String get productImportHelp =>
+      'Fill in the template in Excel or Google Sheets, one product per line, and save it as CSV. You see everything before it is added. Photos and options are added to each product afterwards.';
+
+  @override
+  String get productImportGetTemplate => 'Get the template';
+
+  @override
+  String get productImportChooseFile => 'Choose a file';
+
+  @override
+  String get productImportTemplate =>
+      'name,description,category,price,stock\nCanvas tote bag,Strong cotton with an inside pocket,Fashion,290,25\nDesk lamp,\"Warm light, three levels\",Electronics,\"1,290.50\",10\n';
+
+  @override
+  String productImportReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products can be added',
+      one: '1 product can be added',
+      zero: 'No product can be added yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productImportAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products added',
+      one: '1 product added',
+      zero: 'No product was added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productImportAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count products',
+      one: 'Add 1 product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productImportRefused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count lines need a fix and are left out. Fix them in your file and choose the file again.',
+      one: '1 line needs a fix and is left out. Fix it in your file and choose the file again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productImportRow(int row) {
+    return 'Line $row';
+  }
+
+  @override
+  String productImportColumn(String column) {
+    String _temp0 = intl.Intl.selectLogic(column, {
+      'name': 'name',
+      'description': 'description',
+      'category': 'category',
+      'price': 'price',
+      'stock': 'stock',
+      'other': '$column',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String productImportRequired(String column) {
+    return 'The $column is missing';
+  }
+
+  @override
+  String productImportTooLong(String column) {
+    return 'The $column is too long';
+  }
+
+  @override
+  String productImportOther(String column) {
+    return 'The $column was not accepted';
+  }
+
+  @override
+  String get productImportUnknownCategory =>
+      'Use Electronics, Fashion, Food, Sports or Beauty as the category';
+
+  @override
+  String get productImportInvalidPrice =>
+      'Write the price as a number from 1 to 1,000,000, like 1290.50';
+
+  @override
+  String get productImportInvalidStock => 'Write the stock as a whole number from 0 to 1,000,000';
+
+  @override
+  String get productImportDuplicate => 'This name is already on an earlier line';
+
+  @override
+  String get productImportAlreadyInShop => 'Your shop already has a product with this name';
+
+  @override
+  String get productImportUnreadable => 'This file cannot be read. Save it as CSV and try again.';
+
+  @override
+  String get productImportEmpty => 'The file has no products.';
+
+  @override
+  String get productImportColumns => 'The first line must have the column titles of the template.';
+
+  @override
+  String get productImportTooManyRows =>
+      'The file is too large. Use at most 200 products per file.';
 }

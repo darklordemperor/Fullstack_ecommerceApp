@@ -167,6 +167,7 @@ export const SCREENS = [
     path: (ids) => `/seller/product?id=${ids.product.tee}` },
   { id: 'f83-seller-product-edit-2', app: 'flutter', as: 'seller', section: SELLER, title: 'Edit product — variants', route: '/seller/product',
     actions: [{ scroll: 900 }] },
+  { id: 'f83a-seller-import', app: 'flutter', as: 'seller', section: SELLER, title: 'Add products from a file', route: '/seller/import', path: () => '/seller/import' },
   { id: 'f84-seller-profile-editor', app: 'flutter', as: 'seller', section: SELLER, title: 'Storefront profile editor', route: '/seller/profile', path: () => '/seller/profile' },
   { id: 'f85-seller-profile-editor-2', app: 'flutter', as: 'seller', section: SELLER, title: 'Storefront profile — shipping fee and policies', route: '/seller/profile',
     actions: [{ scroll: 900 }] },

@@ -132,7 +132,7 @@ final class SellerFlashSalesProvider
   SellerFlashSales create() => SellerFlashSales();
 }
 
-String _$sellerFlashSalesHash() => r'3c9182ebc430742c990eb1bbee1b2be2f6af7d36';
+String _$sellerFlashSalesHash() => r'4551f8499e2667b3c228c41c65d38f619e391f53';
 
 /// The seller's sales, a page at a time, newest start first.
 

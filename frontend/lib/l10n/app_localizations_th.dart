@@ -2912,4 +2912,124 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get signOutSessionNotRestored => 'กู้คืนเซสชันไม่ได้ กรุณาเข้าสู่ระบบอีกครั้ง';
+
+  @override
+  String get productImportTitle => 'เพิ่มสินค้าจากไฟล์';
+
+  @override
+  String get productImportHelp =>
+      'กรอกข้อมูลในไฟล์ตัวอย่างด้วย Excel หรือ Google ชีต บรรทัดละหนึ่งสินค้า แล้วบันทึกเป็น CSV คุณจะเห็นทุกรายการก่อนเพิ่มจริง ส่วนรูปและตัวเลือกสินค้าเพิ่มภายหลังได้ทีละรายการ';
+
+  @override
+  String get productImportGetTemplate => 'รับไฟล์ตัวอย่าง';
+
+  @override
+  String get productImportChooseFile => 'เลือกไฟล์';
+
+  @override
+  String get productImportTemplate =>
+      'ชื่อสินค้า,รายละเอียด,หมวดหมู่,ราคา,สต็อก\nกระเป๋าผ้า,ผ้าฝ้ายหนา มีช่องด้านใน,แฟชั่น,290,25\nโคมไฟตั้งโต๊ะ,\"แสงอุ่น ปรับได้ 3 ระดับ\",อิเล็กทรอนิกส์,\"1,290.50\",10\n';
+
+  @override
+  String productImportReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'เพิ่มได้ $count รายการ',
+      zero: 'ยังไม่มีสินค้าที่เพิ่มได้',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productImportAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'เพิ่มสินค้าแล้ว $count รายการ',
+      zero: 'ไม่มีสินค้าที่ถูกเพิ่ม',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productImportAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'เพิ่มสินค้า $count รายการ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productImportRefused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'มี $count บรรทัดที่ต้องแก้ไขและจะไม่ถูกเพิ่ม แก้ในไฟล์แล้วเลือกไฟล์อีกครั้ง',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productImportRow(int row) {
+    return 'บรรทัดที่ $row';
+  }
+
+  @override
+  String productImportColumn(String column) {
+    String _temp0 = intl.Intl.selectLogic(column, {
+      'name': 'ชื่อสินค้า',
+      'description': 'รายละเอียด',
+      'category': 'หมวดหมู่',
+      'price': 'ราคา',
+      'stock': 'สต็อก',
+      'other': '$column',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String productImportRequired(String column) {
+    return 'ไม่ได้กรอก$column';
+  }
+
+  @override
+  String productImportTooLong(String column) {
+    return '$columnยาวเกินไป';
+  }
+
+  @override
+  String productImportOther(String column) {
+    return 'ใช้$columnนี้ไม่ได้';
+  }
+
+  @override
+  String get productImportUnknownCategory =>
+      'หมวดหมู่ต้องเป็น อิเล็กทรอนิกส์ แฟชั่น อาหาร กีฬา หรือความงาม';
+
+  @override
+  String get productImportInvalidPrice => 'กรอกราคาเป็นตัวเลขตั้งแต่ 1 ถึง 1,000,000 เช่น 1290.50';
+
+  @override
+  String get productImportInvalidStock => 'กรอกสต็อกเป็นจำนวนเต็มตั้งแต่ 0 ถึง 1,000,000';
+
+  @override
+  String get productImportDuplicate => 'ชื่อนี้ซ้ำกับบรรทัดก่อนหน้า';
+
+  @override
+  String get productImportAlreadyInShop => 'ร้านของคุณมีสินค้าชื่อนี้แล้ว';
+
+  @override
+  String get productImportUnreadable => 'อ่านไฟล์นี้ไม่ได้ กรุณาบันทึกเป็น CSV แล้วลองอีกครั้ง';
+
+  @override
+  String get productImportEmpty => 'ไม่มีสินค้าในไฟล์';
+
+  @override
+  String get productImportColumns => 'บรรทัดแรกต้องมีหัวคอลัมน์เหมือนไฟล์ตัวอย่าง';
+
+  @override
+  String get productImportTooManyRows => 'ไฟล์ใหญ่เกินไป ใส่ได้ไม่เกิน 200 รายการต่อไฟล์';
 }
