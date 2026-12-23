@@ -239,6 +239,7 @@ This groups the registered surface without replacing request/response schemas.
 | Authenticated | `GET /notifications`; `PUT /notifications/read-all`, `/notifications/{id}/read` | Inbox |
 | Authenticated owner | `GET`, `POST /support/tickets`; `POST /support/tickets/{id}/messages` | Customer tickets |
 | Approved seller | `GET /seller/products`, `/seller/orders`, `/seller/inventory-movements`, `/seller/restock-demand`, `/seller/stats`, `/seller/analytics` | Seller reads/reporting |
+| Approved seller | `GET /seller/parcel-carriers` | Carriers whose parcels are followed automatically |
 | Approved seller | `POST /seller/products/import` | Check (`dry_run`) or add products from a CSV file |
 | Approved seller owner | `PUT /seller/orders/{id}/fulfillment`; `GET`, `PUT /seller/profile`; `GET`, `POST /seller/coupons`; `PATCH /seller/coupons/{id}/status` | Seller operations |
 | Admin | `GET /admin/stats`, `/admin/users` (`search`, `status`), `/admin/products` (`search`), `/admin/orders` (`search`) | Basic administration |
@@ -336,7 +337,8 @@ contracts are owned by the handlers and `httpx/response.go`.
 
 The composition root starts notification fanout, reservation expiry,
 restock-alert sweep, sales projection, refund reconciliation and startup media-backfill workers,
-plus a push-delivery worker when `PUSH_PROVIDER` is configured (`log` or `fcm`).
+plus a push-delivery worker when `PUSH_PROVIDER` is configured (`log` or `fcm`)
+and a parcel-tracking worker when `PARCEL_TRACKER` is (`fake`, development only).
 Fanout uses a durable outbox for follower events.
 Refund reconciliation leases due requests, checks immutable provider identity,
 reconciles transactionally and backs off failed lookups. Admin recheck schedules

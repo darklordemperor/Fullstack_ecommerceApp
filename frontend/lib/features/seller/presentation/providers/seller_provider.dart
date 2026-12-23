@@ -30,6 +30,13 @@ Future<SellerAnalyticsModel> sellerAnalytics(Ref ref) {
   return ref.watch(sellerRepositoryProvider).analytics();
 }
 
+/// Carriers whose parcels are followed automatically; the server decides.
+@Riverpod(keepAlive: true)
+Future<List<String>> parcelCarriers(Ref ref) {
+  ref.watch(sessionEpochProvider);
+  return ref.watch(sellerRepositoryProvider).parcelCarriers();
+}
+
 /// The signed-in seller's products, a page at a time.
 @Riverpod(keepAlive: true)
 class SellerProducts extends _$SellerProducts with PagedListNotifierMixin<ProductModel> {

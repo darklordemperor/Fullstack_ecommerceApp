@@ -137,6 +137,50 @@ final class SellerAnalyticsProvider
 
 String _$sellerAnalyticsHash() => r'ba9c887105d23d7fd4bb511ba96a72702dd6b619';
 
+/// Carriers whose parcels are followed automatically; the server decides.
+
+@ProviderFor(parcelCarriers)
+final parcelCarriersProvider = ParcelCarriersProvider._();
+
+/// Carriers whose parcels are followed automatically; the server decides.
+
+final class ParcelCarriersProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<String>>,
+          List<String>,
+          FutureOr<List<String>>
+        >
+    with $FutureModifier<List<String>>, $FutureProvider<List<String>> {
+  /// Carriers whose parcels are followed automatically; the server decides.
+  ParcelCarriersProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'parcelCarriersProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$parcelCarriersHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<String>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<String>> create(Ref ref) {
+    return parcelCarriers(ref);
+  }
+}
+
+String _$parcelCarriersHash() => r'9bceaed1130986f2a4989c9422e8bd44e1012ea7';
+
 /// The signed-in seller's products, a page at a time.
 
 @ProviderFor(SellerProducts)

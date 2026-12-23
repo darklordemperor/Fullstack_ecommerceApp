@@ -1760,6 +1760,27 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { description: Not a question on this seller's products. }
 
+  /seller/parcel-carriers:
+    get:
+      operationId: listParcelCarriers
+      tags: [seller]
+      summary: Carriers whose parcels are followed automatically
+      description: >-
+        An order shipped with one of these names (in any case) gets
+        `parcel_events` and becomes delivered by itself. Empty when parcel
+        tracking is off; then, and for every other carrier, the seller marks
+        the order delivered.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: array, items: { type: string } } }
+        "403": { $ref: "#/components/responses/Error" }
+
   /seller/restock-demand:
     get:
       operationId: listSellerRestockDemand
@@ -4613,6 +4634,15 @@ components:
         shipping_cost_satang: { type: integer, format: int64 }
         tracking_carrier: { type: string }
         tracking_number: { type: string }
+        parcel_events:
+          type: array
+          description: Steps of an automatically followed parcel, oldest first. Ignore a status you do not know.
+          items:
+            type: object
+            required: [status, at]
+            properties:
+              status: { type: string, example: in_transit, description: "picked_up, in_transit or out_for_delivery" }
+              at: { type: string, format: date-time }
         paid_at: { type: string, format: date-time, description: "When payment was confirmed; absent on older orders" }
         processing_at: { type: string, format: date-time }
         shipped_at: { type: string, format: date-time }

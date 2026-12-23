@@ -3,6 +3,7 @@ import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_timeline.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/parcel_event.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
@@ -90,6 +91,13 @@ class OrderTimelineCard extends ConsumerWidget {
                                 ),
                               ],
                             ),
+                          if (step.stage == .shipped)
+                            for (final event in order.parcelEvents)
+                              Text(
+                                '${_parcelLabel(l10n, event.status)} · '
+                                '${timeFormat.format(event.at.toLocal())}',
+                                style: theme.textTheme.bodySmall,
+                              ),
                         ],
                       ),
                     ),
@@ -120,4 +128,10 @@ String _stageLabel(AppLocalizations l10n, OrderTimelineStage stage) => switch (s
   .delivered => l10n.orderTimelineDelivered,
   .cancelled => l10n.orderTimelineCancelled,
   .refunded => l10n.orderTimelineRefunded,
+};
+
+String _parcelLabel(AppLocalizations l10n, ParcelStatus status) => switch (status) {
+  .pickedUp => l10n.parcelPickedUp,
+  .inTransit => l10n.parcelInTransit,
+  .outForDelivery => l10n.parcelOutForDelivery,
 };

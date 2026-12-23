@@ -84,3 +84,8 @@ func (h *OrderHandler) UpdateFulfillment(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, gin.H{"data": gin.H{"status": req.Status}, "message": "order updated"})
 }
+
+// ParcelCarriers lists the carriers whose parcels are followed automatically.
+func (h *OrderHandler) ParcelCarriers(c *gin.Context) {
+	c.JSON(http.StatusOK, gin.H{"data": h.orders.ParcelCarriers(), "message": "parcel carriers loaded"})
+}

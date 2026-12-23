@@ -24,6 +24,9 @@ abstract interface class SellerRepository {
   Future<SellerProfileModel> updateProfile(SellerProfileDraft draft);
   Future<SellerCouponModel> createCoupon(SellerCouponDraft draft);
   Future<SellerCouponModel> updateCouponStatus(String couponId, String status);
+
+  /// Carriers whose parcels are followed automatically.
+  Future<List<String>> parcelCarriers();
   Future<void> updateFulfillment(
     String orderId,
     String status, {

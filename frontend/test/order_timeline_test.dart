@@ -94,7 +94,13 @@ void main() {
       'shipped_at': '2026-12-01T04:00:00Z',
       'tracking_carrier': 'Thailand Post',
       'tracking_number': 'EF123456789TH',
+      'parcel_events': [
+        {'status': 'picked_up', 'at': '2026-12-01T05:00:00Z'},
+        {'status': 'out_for_delivery', 'at': '2026-12-02T05:00:00Z'},
+        {'status': 'something_newer', 'at': '2026-12-02T06:00:00Z'},
+      ],
     });
+    expect(order.parcelEvents, hasLength(2), reason: 'an unknown step is left out');
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -114,6 +120,8 @@ void main() {
     expect(find.text('Order progress'), findsOneWidget);
     expect(find.text('Shipped'), findsOneWidget);
     expect(find.text('Thailand Post EF123456789TH'), findsOneWidget);
+    expect(find.textContaining('Picked up by the carrier'), findsOneWidget);
+    expect(find.textContaining('Out for delivery'), findsOneWidget);
     await tester.tap(find.byKey(AppWidgetKeys.orderCopyTrackingButton));
     await tester.pumpUntilSettled();
     expect(copied, ['EF123456789TH']);

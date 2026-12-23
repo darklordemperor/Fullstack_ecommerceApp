@@ -161,6 +161,14 @@ product and seller detail links.
   Read the products through `FlashSaleProducts`; never suggest sold-out
   products or the user's own (the app hides own ones in the public list).
   Migration v33.
+- Parcel tracking (`PARCEL_TRACKER`: `none`, or `fake` for development, which
+  production rejects) goes through the `ParcelTracker` port; a real carrier is
+  a new adapter in `adapter/parcel`. A worker claims shipped orders of the
+  tracker's carriers (the fake's is "Demo Express"; migration v34), keeps the
+  steps in `parcel_events` and delivers through
+  `OrderUsecase.UpdateFulfillment`, never by writing the order, so the seller
+  ledger and notification stay the same. Other carriers stay manual, and
+  return and exchange parcels are not followed.
 - Product files (`POST /seller/products/import`, Flutter `/seller/import`): a
   CSV of at most 200 rows. The app always sends `dry_run` first and shows the
   result. Rows with a refused cell are never added; the others go in one

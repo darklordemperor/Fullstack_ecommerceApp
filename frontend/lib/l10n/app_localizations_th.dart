@@ -3041,4 +3041,17 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get similarProducts => 'สินค้าที่คล้ายกัน';
+
+  @override
+  String get parcelPickedUp => 'ขนส่งรับพัสดุแล้ว';
+
+  @override
+  String get parcelInTransit => 'อยู่ระหว่างขนส่ง';
+
+  @override
+  String get parcelOutForDelivery => 'กำลังนำส่ง';
+
+  @override
+  String get parcelFollowedAutomatically =>
+      'ติดตามอัตโนมัติ: คำสั่งซื้อจะเปลี่ยนเป็นได้รับสินค้าแล้วเอง';
 }

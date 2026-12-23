@@ -10,5 +10,6 @@ services:
       PAYMENT_PROVIDER: mock
       EMAIL_PROVIDER: log
       PUSH_PROVIDER: log
+      PARCEL_TRACKER: fake
       SEED_DEMO_DATA: "true"
       SEED_DEMO_CATALOG: "true"

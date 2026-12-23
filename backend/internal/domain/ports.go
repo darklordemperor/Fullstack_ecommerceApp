@@ -177,6 +177,23 @@ type ProductRepository interface {
 	RecordPaidSales(ctx context.Context, checkoutID model.ID, orderIDs []model.ID) error
 }
 
+// ParcelTracker asks carriers where parcels are.
+type ParcelTracker interface {
+	// Carriers are the names, as shown to sellers, it can ask.
+	Carriers() []string
+	// Track returns the steps a parcel has reached, oldest first.
+	Track(ctx context.Context, parcel model.Parcel) ([]model.ParcelEvent, error)
+}
+
+// ParcelRepository keeps where the parcels of shipped orders are.
+type ParcelRepository interface {
+	// ClaimShippedParcel takes the shipped order of these carriers that was
+	// checked longest ago, before the given time; nil when none is due.
+	ClaimShippedParcel(ctx context.Context, carriers []string, checkedBefore time.Time) (*model.Order, error)
+	// SaveParcelEvents replaces the steps of an order that is still shipped.
+	SaveParcelEvents(ctx context.Context, orderID model.ID, events []model.ParcelEvent) error
+}
+
 // RecommendationRepository finds products worth suggesting.
 type RecommendationRepository interface {
 	// BoughtTogether returns products that several customers paid for in the

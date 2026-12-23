@@ -5420,6 +5420,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Similar products'**
   String get similarProducts;
+
+  /// No description provided for @parcelPickedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up by the carrier'**
+  String get parcelPickedUp;
+
+  /// No description provided for @parcelInTransit.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get parcelInTransit;
+
+  /// No description provided for @parcelOutForDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Out for delivery'**
+  String get parcelOutForDelivery;
+
+  /// No description provided for @parcelFollowedAutomatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Followed automatically: the order becomes delivered by itself.'**
+  String get parcelFollowedAutomatically;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

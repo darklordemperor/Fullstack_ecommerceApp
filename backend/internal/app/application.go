@@ -13,6 +13,7 @@ import (
 	"ecommerce/backend/internal/adapter/imaging"
 	"ecommerce/backend/internal/adapter/mongodb/db"
 	"ecommerce/backend/internal/adapter/mongodb/repository"
+	"ecommerce/backend/internal/adapter/parcel"
 	"ecommerce/backend/internal/adapter/payment"
 	"ecommerce/backend/internal/adapter/push"
 	"ecommerce/backend/internal/adapter/receipt"
@@ -252,6 +253,10 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		notificationRepo,
 		txManager,
 	).WithCheckoutStatus(checkoutRequestRepo, stockReservationRepo).WithPayouts(payoutUsecase)
+	parcelTracker := newParcelTracker(cfg)
+	if parcelTracker != nil {
+		orderUsecase.WithParcelCarriers(parcelTracker.Carriers())
+	}
 	orderHandler := handler.NewOrderHandler(orderUsecase)
 	receiptRenderer, err := receipt.NewRenderer(receiptStoreName)
 	if err != nil {
@@ -509,8 +514,34 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			refundWorker.Run,
 			mediaBackfill(cfg, imageUsecase),
 			usecase.PayoutBackfill(payoutUsecase),
-		}, pushWorkers(pushSender, notificationRepo, pushTokenRepo, pushPreferenceRepo, cfg)...),
+		}, append(
+			parcelWorkers(parcelTracker, repository.NewParcelRepository(mongoDB.Database), orderUsecase, cfg),
+			pushWorkers(pushSender, notificationRepo, pushTokenRepo, pushPreferenceRepo, cfg)...,
+		)...),
 	}, nil
+}
+
+// newParcelTracker picks who is asked about shipped parcels; nil means
+// sellers mark every order as delivered themselves.
+func newParcelTracker(cfg config.Config) domain.ParcelTracker {
+	if cfg.ParcelTracker == "fake" {
+		return parcel.NewFake(cfg.ParcelFakeDelivery)
+	}
+	return nil
+}
+
+func parcelWorkers(
+	tracker domain.ParcelTracker,
+	parcels domain.ParcelRepository,
+	orders *usecase.OrderUsecase,
+	cfg config.Config,
+) []func(context.Context) {
+	if tracker == nil {
+		return nil
+	}
+	return []func(context.Context){
+		usecase.NewParcelTrackingWorker(parcels, tracker, orders, cfg.ParcelSweepInterval, observability.Workers{}).Run,
+	}
 }
 
 // newPushSender picks the push provider; nil means pushes stay off.
@@ -863,6 +894,7 @@ func registerRoutes(
 	seller.POST("/flash-sales/:id/cancel", h.flashSale.SellerCancel)
 	seller.PUT("/questions/:id/answer", h.productQuestion.Answer)
 	seller.PUT("/orders/:id/fulfillment", h.order.UpdateFulfillment)
+	seller.GET("/parcel-carriers", h.order.ParcelCarriers)
 	seller.GET("/stats", h.seller.Stats)
 	seller.GET("/analytics", h.seller.Analytics)
 	seller.GET("/profile", h.sellerProfile.MyProfile)

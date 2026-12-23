@@ -1,3 +1,5 @@
+import 'package:ecommerce_frontend/features/order/domain/entities/parcel_event.dart';
+
 class OrderItemModel {
   const OrderItemModel({
     required this.name,
@@ -56,6 +58,7 @@ class OrderModel {
     required this.createdAt,
     this.trackingCarrier,
     this.trackingNumber,
+    this.parcelEvents = const [],
     this.paidAt,
     this.processingAt,
     this.shippedAt,
@@ -91,6 +94,9 @@ class OrderModel {
   final String shippingMethod;
   final String? trackingCarrier;
   final String? trackingNumber;
+
+  /// Steps of an automatically followed parcel, oldest first.
+  final List<ParcelEvent> parcelEvents;
   final DateTime createdAt;
 
   /// Status times for the timeline; null when not reached or when the order
@@ -131,6 +137,7 @@ class OrderModel {
       shippingMethod: json['shipping_method'] as String? ?? 'standard',
       trackingCarrier: json['tracking_carrier'] as String?,
       trackingNumber: json['tracking_number'] as String?,
+      parcelEvents: ParcelEvent.listFrom(json['parcel_events']),
       createdAt:
           DateTime.tryParse(json['created_at'] as String? ?? '') ?? .fromMillisecondsSinceEpoch(0),
       paidAt: _time(json['paid_at']),

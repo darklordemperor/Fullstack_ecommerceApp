@@ -13,12 +13,13 @@ import (
 var ErrInvalidOrderTransition = errors.New("invalid order status transition")
 
 type OrderUsecase struct {
-	orders        domain.OrderRepository
-	checkouts     domain.CheckoutStatusRepository
-	reservations  domain.StockReservationReader
-	notifications domain.NotificationRepository
-	sales         saleRecorder
-	tx            domain.TransactionManager
+	orders         domain.OrderRepository
+	checkouts      domain.CheckoutStatusRepository
+	reservations   domain.StockReservationReader
+	notifications  domain.NotificationRepository
+	sales          saleRecorder
+	parcelCarriers []string
+	tx             domain.TransactionManager
 }
 
 type saleRecorder interface {
@@ -126,6 +127,18 @@ func aggregateReservationStatus(reservations []model.StockReservation) string {
 	return status
 }
 
+// WithParcelCarriers names the carriers whose parcels are followed
+// automatically. Orders keep these spellings, whatever the seller typed.
+func (u *OrderUsecase) WithParcelCarriers(carriers []string) *OrderUsecase {
+	u.parcelCarriers = carriers
+	return u
+}
+
+// ParcelCarriers returns the carriers whose parcels are followed automatically.
+func (u *OrderUsecase) ParcelCarriers() []string {
+	return append([]string{}, u.parcelCarriers...)
+}
+
 func (u *OrderUsecase) UpdateFulfillment(
 	ctx context.Context,
 	sellerID, orderID model.ID,
@@ -134,6 +147,11 @@ func (u *OrderUsecase) UpdateFulfillment(
 	req.Status = strings.TrimSpace(req.Status)
 	req.TrackingCarrier = strings.TrimSpace(req.TrackingCarrier)
 	req.TrackingNumber = strings.TrimSpace(req.TrackingNumber)
+	for _, carrier := range u.parcelCarriers {
+		if strings.EqualFold(carrier, req.TrackingCarrier) {
+			req.TrackingCarrier = carrier
+		}
+	}
 	fromStatus := ""
 	switch req.Status {
 	case model.OrderStatusProcessing:

@@ -18,6 +18,7 @@ import 'package:ecommerce_frontend/features/returns/presentation/widgets/return_
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_product_mutation_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/parcel_carrier_field.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_inventory_ledger_tab.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_order_recipient.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -889,14 +890,12 @@ class SellerFulfillmentAction extends ConsumerWidget {
       context: context,
       routeSettings: const RouteSettings(name: 'seller-shipping-details'),
       builder: (dialogContext) => AlertDialog(
+        scrollable: true,
         title: Text(dialogContext.l10n.shippingDetails),
         content: Column(
           mainAxisSize: .min,
           children: [
-            TextField(
-              controller: carrier,
-              decoration: InputDecoration(labelText: dialogContext.l10n.carrier),
-            ),
+            ParcelCarrierField(controller: carrier),
             AppSpace.gapSm,
             TextField(
               controller: tracking,

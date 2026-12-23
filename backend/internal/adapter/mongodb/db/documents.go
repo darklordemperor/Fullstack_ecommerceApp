@@ -180,6 +180,11 @@ type paymentWebhookEventDocument struct {
 	PurgeAt    time.Time `bson:"purge_at"`
 }
 
+type parcelEventDocument struct {
+	Status string    `bson:"status"`
+	At     time.Time `bson:"at"`
+}
+
 type orderDocument struct {
 	ID                     model.ID                       `bson:"_id,omitempty"`
 	CustomerID             model.ID                       `bson:"customer_id"`
@@ -205,6 +210,7 @@ type orderDocument struct {
 	ShippingCostSatang     int64                          `bson:"shipping_cost_satang"`
 	TrackingCarrier        string                         `bson:"tracking_carrier,omitempty"`
 	TrackingNumber         string                         `bson:"tracking_number,omitempty"`
+	ParcelEvents           []model.ParcelEvent            `bson:"parcel_events,omitempty"`
 	PaidAt                 *time.Time                     `bson:"paid_at,omitempty"`
 	ProcessingAt           *time.Time                     `bson:"processing_at,omitempty"`
 	ShippedAt              *time.Time                     `bson:"shipped_at,omitempty"`
@@ -676,6 +682,7 @@ func registerDocumentCodecs(registry *bson.Registry) {
 	}, func(value paymentWebhookEventDocument) model.PaymentWebhookEvent {
 		return model.PaymentWebhookEvent(value)
 	})
+	registerDocumentCodec(registry, func(value model.ParcelEvent) parcelEventDocument { return parcelEventDocument(value) }, func(value parcelEventDocument) model.ParcelEvent { return model.ParcelEvent(value) })
 	registerDocumentCodec(registry, func(value model.Order) orderDocument { return orderDocument(value) }, func(value orderDocument) model.Order {
 		order := model.Order(value)
 		order.CouponApplications = nonNilCouponApplications(order.CouponApplications)

@@ -162,6 +162,7 @@ push-delivery worker when `PUSH_PROVIDER` is configured (`log` or `fcm`):
 | Reservation expiry | Cancel unpaid provider intents, release overdue holds and reconcile stock/checkout state |
 | Restock-alert sweep | Notify waiting subscribers once when a sold-out product regains stock |
 | Sales projection | Add paid checkouts to `sold_count` (the popularity sort), one write per product and sweep (`SALES_PROJECTION_SWEEP_SECONDS`, 5) |
+| Parcel tracking (when `PARCEL_TRACKER` is set) | Ask the carrier about shipped parcels, keep their steps, deliver the order (`PARCEL_SWEEP_SECONDS`, 30) |
 | Refund reconciliation | Lease due refunds, check provider identity/state, retry with backoff and reconcile orders |
 | Media backfill | Idempotently migrate legacy inline base64 images to `ImageStore` references on startup |
 | Push delivery (when `PUSH_PROVIDER` is `log`/`fcm`) | Lease pending `notifications`, enforce category preferences, deliver to registered device tokens, and prune rejected tokens |

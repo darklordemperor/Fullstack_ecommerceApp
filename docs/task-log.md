@@ -1379,3 +1379,22 @@ Ten follow-ups to the observability work.
   `dart analyze`, all 552 Flutter tests and the customer journey.
 - **Not verified:** how good the suggestions are with real customers; the
   speed with 200,000 orders.
+
+### 10. Parcels that report themselves
+
+- **Problem:** an order stayed "shipped" until its seller marked it delivered.
+- **Change:** a worker asks the carrier about shipped parcels, shows each step
+  in the customer's order progress, and marks the order delivered through the
+  seller's own path (ledger and notification included).
+- **Carrier:** only a built-in fake, "Demo Express", for development
+  (`PARCEL_TRACKER=fake`; parcels arrive after 2 minutes). Production rejects
+  it. A real carrier is one new adapter behind `ParcelTracker`.
+- **Seller app:** followed carriers are offered in the shipping dialog. Any
+  other carrier still works, marked delivered by hand.
+- **Safe with several servers:** each parcel is claimed first; a silent
+  carrier does not hold up the others. Migration v34.
+- **Verified:** Go unit tests, the integration suite (two sets of workers, one
+  delivery, one sale booked), golangci-lint, `dart analyze`, all 554 Flutter
+  tests and the customer journey.
+- **Not verified:** a real carrier; the native Android journey after tasks 3
+  to 10. Return and exchange parcels are not followed.

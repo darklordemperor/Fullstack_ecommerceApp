@@ -29,6 +29,8 @@ type Order struct {
 	ShippingCostSatang     int64                    `json:"shipping_cost_satang"`
 	TrackingCarrier        string                   `json:"tracking_carrier,omitempty"`
 	TrackingNumber         string                   `json:"tracking_number,omitempty"`
+	// ParcelEvents are the steps an automatically followed parcel reached.
+	ParcelEvents []ParcelEvent `json:"parcel_events,omitempty"`
 	// Status times for the customer timeline. Orders placed before these
 	// were recorded leave them empty.
 	PaidAt       *time.Time `json:"paid_at,omitempty"`

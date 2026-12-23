@@ -3159,4 +3159,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get similarProducts => 'Similar products';
+
+  @override
+  String get parcelPickedUp => 'Picked up by the carrier';
+
+  @override
+  String get parcelInTransit => 'On the way';
+
+  @override
+  String get parcelOutForDelivery => 'Out for delivery';
+
+  @override
+  String get parcelFollowedAutomatically =>
+      'Followed automatically: the order becomes delivered by itself.';
 }

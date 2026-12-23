@@ -276,6 +276,16 @@ func TestPushConfigValidation(t *testing.T) {
 	}
 }
 
+func TestProductionRejectsTheFakeCarrier(t *testing.T) {
+	const problem = "PARCEL_TRACKER must not be fake in production"
+	for tracker, rejected := range map[string]bool{"fake": true, "none": false} {
+		cfg := Config{AppEnv: "prod", ParcelTracker: tracker}
+		if slices.Contains(cfg.productionProblems(), problem) != rejected {
+			t.Errorf("%s: rejected should be %v", tracker, rejected)
+		}
+	}
+}
+
 func TestLoadMongoClientTuningAndReportBudget(t *testing.T) {
 	t.Setenv("APP_ENV", "dev")
 	cfg := Load()

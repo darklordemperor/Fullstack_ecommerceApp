@@ -92,6 +92,12 @@ type Config struct {
 	// RestockAlertSweepInterval is how often waiting back-in-stock alerts
 	// are checked against product stock.
 	RestockAlertSweepInterval time.Duration
+	// ParcelTracker is "none" (default; sellers mark orders delivered) or
+	// "fake" (development: "Demo Express" parcels arrive by themselves
+	// ParcelFakeDelivery after shipping).
+	ParcelTracker       string
+	ParcelSweepInterval time.Duration
+	ParcelFakeDelivery  time.Duration
 	// SalesProjectionInterval is how often paid sales are added to the
 	// products' sold_count (the popularity sort).
 	SalesProjectionInterval time.Duration
@@ -209,6 +215,9 @@ func Load() Config {
 		ReservationRetention:      time.Duration(getEnvInt("STOCK_RESERVATION_RETENTION_HOURS", 720)) * time.Hour,
 		ReservationSweepInterval:  time.Duration(getEnvInt("STOCK_RESERVATION_SWEEP_SECONDS", 15)) * time.Second,
 		RestockAlertSweepInterval: time.Duration(getEnvInt("RESTOCK_ALERT_SWEEP_SECONDS", 30)) * time.Second,
+		ParcelTracker:             getEnv("PARCEL_TRACKER", "none"),
+		ParcelSweepInterval:       time.Duration(getEnvInt("PARCEL_SWEEP_SECONDS", 30)) * time.Second,
+		ParcelFakeDelivery:        time.Duration(getEnvInt("PARCEL_FAKE_DELIVERY_SECONDS", 120)) * time.Second,
 		SalesProjectionInterval:   time.Duration(getEnvInt("SALES_PROJECTION_SWEEP_SECONDS", 5)) * time.Second,
 		PaymentEventRetention:     time.Duration(getEnvInt("PAYMENT_EVENT_RETENTION_HOURS", 2160)) * time.Hour,
 		RefundReconcileInterval:   time.Duration(getEnvInt("REFUND_RECONCILE_INTERVAL_SECONDS", 15)) * time.Second,
@@ -278,6 +287,10 @@ func (c Config) validate() {
 	}
 	if c.PaymentProvider != "mock" && c.PaymentProvider != "stripe" {
 		slog.Error("invalid PAYMENT_PROVIDER", "value", c.PaymentProvider)
+		os.Exit(1)
+	}
+	if c.ParcelTracker != "none" && c.ParcelTracker != "fake" {
+		slog.Error("invalid PARCEL_TRACKER", "value", c.ParcelTracker)
 		os.Exit(1)
 	}
 	if c.EmailProvider != "log" && c.EmailProvider != "smtp" {
@@ -361,6 +374,10 @@ func (c Config) productionProblems() []string {
 	// The log provider would write notification text into the logs.
 	if c.PushProvider == "log" {
 		problems = append(problems, "PUSH_PROVIDER must be none or fcm in production")
+	}
+	// The fake carrier would mark real orders as delivered.
+	if c.ParcelTracker == "fake" {
+		problems = append(problems, "PARCEL_TRACKER must not be fake in production")
 	}
 	// The log provider would write live password-reset codes into the logs.
 	if c.EmailProvider != "smtp" {

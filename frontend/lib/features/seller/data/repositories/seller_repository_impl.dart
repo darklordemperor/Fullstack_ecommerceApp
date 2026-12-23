@@ -102,6 +102,12 @@ class SellerRepositoryImpl implements SellerRepository {
   }
 
   @override
+  Future<List<String>> parcelCarriers() async {
+    final response = await _dio.get<Object?>('/seller/parcel-carriers');
+    return .from(apiPayload<List<dynamic>>(response));
+  }
+
+  @override
   Future<void> updateFulfillment(
     String orderId,
     String status, {

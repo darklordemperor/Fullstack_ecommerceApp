@@ -1127,5 +1127,9 @@
   "productImportTooManyRows": "The file is too large. Use at most 200 products per file.",
   "recommendedForYou": "Recommended for you",
   "boughtTogether": "Often bought together",
-  "similarProducts": "Similar products"
+  "similarProducts": "Similar products",
+  "parcelPickedUp": "Picked up by the carrier",
+  "parcelInTransit": "On the way",
+  "parcelOutForDelivery": "Out for delivery",
+  "parcelFollowedAutomatically": "Followed automatically: the order becomes delivered by itself."
 }

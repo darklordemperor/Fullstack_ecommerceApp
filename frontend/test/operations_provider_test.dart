@@ -130,6 +130,9 @@ class _FakeSellerRepository implements SellerRepository {
   SellerProfileDraft? updatedProfile;
 
   @override
+  Future<List<String>> parcelCarriers() async => const [];
+
+  @override
   Future<SellerAnalyticsModel> analytics() async => const SellerAnalyticsModel(
     from: null,
     to: null,

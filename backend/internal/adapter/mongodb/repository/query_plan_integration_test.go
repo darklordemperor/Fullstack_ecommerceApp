@@ -47,7 +47,7 @@ func TestHotQueriesNeverCollectionScan(t *testing.T) {
 	)
 	monitor := &event.CommandMonitor{Started: func(_ context.Context, started *event.CommandStartedEvent) {
 		switch started.CommandName {
-		case "find", "aggregate", "count":
+		case "find", "aggregate", "count", "findAndModify":
 		default:
 			return
 		}
@@ -86,6 +86,7 @@ func TestHotQueriesNeverCollectionScan(t *testing.T) {
 	ops := NewAdminOperationsRepository(database)
 	sales := NewSalesReportRepository(database)
 	picks := NewRecommendationRepository(database)
+	parcels := NewParcelRepository(database)
 	page := model.NewPageRequest(2, 20)
 	window := model.SalesWindow{From: time.Now().AddDate(0, 0, -30), To: time.Now()}
 	reads := map[string]func() error{
@@ -140,6 +141,10 @@ func TestHotQueriesNeverCollectionScan(t *testing.T) {
 		"commission":    func() error { _, err := sales.CommissionByDay(ctx, window); return err },
 		"bought together": func() error {
 			_, err := picks.BoughtTogether(ctx, []model.ID{model.NewID()}, 10)
+			return err
+		},
+		"parcels to check": func() error {
+			_, err := parcels.ClaimShippedParcel(ctx, []string{"Demo Express"}, time.Now())
 			return err
 		},
 		"similar products": func() error {

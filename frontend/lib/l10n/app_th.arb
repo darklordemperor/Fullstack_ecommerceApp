@@ -888,5 +888,9 @@
   "productImportTooManyRows": "ไฟล์ใหญ่เกินไป ใส่ได้ไม่เกิน 200 รายการต่อไฟล์",
   "recommendedForYou": "แนะนำสำหรับคุณ",
   "boughtTogether": "มักซื้อด้วยกัน",
-  "similarProducts": "สินค้าที่คล้ายกัน"
+  "similarProducts": "สินค้าที่คล้ายกัน",
+  "parcelPickedUp": "ขนส่งรับพัสดุแล้ว",
+  "parcelInTransit": "อยู่ระหว่างขนส่ง",
+  "parcelOutForDelivery": "กำลังนำส่ง",
+  "parcelFollowedAutomatically": "ติดตามอัตโนมัติ: คำสั่งซื้อจะเปลี่ยนเป็นได้รับสินค้าแล้วเอง"
 }
