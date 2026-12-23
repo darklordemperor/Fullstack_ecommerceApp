@@ -1109,3 +1109,16 @@ Ten follow-ups to the observability work.
   rule test.
 - **Not verified:** against Stripe itself (no test keys here). A payment that
   stays "processing" at Stripe still waits, as before.
+
+### 7b. An API that says "busy" no longer takes the whole shop offline
+
+- **Found by the alert drill (step 2):** the API answers 503 when it is
+  overloaded or when Stripe is down. nginx counted each 503 as a broken
+  replica; after a few, all replicas were "down" and every request, payment
+  webhooks included, got 502 for ten seconds, again and again.
+- **Change:** nginx passes the API's 503 on as the answer it is. It still
+  tries another replica when one cannot be reached or hangs (reads only).
+- **Verified:** `loadbalancer/test.sh` has two replicas that answer 503: the
+  old configuration turned 7 of 12 answers into 502, the new one none.
+- **Trade-off:** a read refused by one busy replica is no longer tried on
+  another; the customer gets the 503 with `Retry-After`.
