@@ -1,0 +1,13 @@
+# Secret scan (scripts/security-scan.sh): gitleaks' own rules. Only made-up
+# values from tests are excepted, each by its exact text.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up values in tests and disposable stacks"
+regexTarget = "line"
+regexes = [
+  '''Wrong123456789''',
+  '''sk_live_abc123DEF456''',
+  '''(sk_test|pk_test|whsec)_alert_drill_only''',
+]

@@ -1032,3 +1032,23 @@ Ten follow-ups to the observability work.
   setup, not the application.
 - **Verified:** two complete runs in a row pass, 46 s and 44 s with starting
   and removing the containers; the Stripe test skips without keys.
+
+### 3. Security scans in CI
+
+- **Problem:** CI scanned Go and npm packages, but nothing looked for leaked
+  secrets or at the Docker images, and nothing proposed updates. The API
+  image was built on Alpine 3.20, which gets no more fixes.
+- **Change:** a `security` workflow runs `scripts/security-scan.sh`: secrets
+  in the whole git history, and the API image (blocks on high or critical
+  holes that an update fixes). Every Monday it also reports on the images
+  the stack only runs. Scanners are pinned by digest. Dependabot opens
+  grouped weekly update pull requests for Go, npm, Flutter, Docker and
+  Actions. The API image is on Alpine 3.24 and installs package fixes when
+  built; nginx moved from 1.28.0 to 1.30.9.
+- **Found and fixed:** even Alpine 3.24 as published carried known high
+  severity holes in OpenSSL and BusyBox.
+- **Verified:** both blocking scans pass here: 211 commits, no real secret
+  (two made-up test values are excepted by their exact text), no fixable
+  hole in the API image. The disposable stack runs on both new images.
+- **Not verified:** the workflow and Dependabot on GitHub, which start after
+  a push. The report on the service images was not run here.
