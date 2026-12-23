@@ -1207,3 +1207,21 @@ Ten follow-ups to the observability work.
 - **Verified:** the log's times, the cache's key (the full address) and
   `dart analyze`.
 - **Not verified:** the journey itself; it runs on GitHub with the next push.
+
+## 2026-12-23 — Ten more tasks (after the push of `512d0e9`)
+
+### 1. The backup check failed on GitHub
+
+- **Problem:** "restored data: 20000 false 2": sales and stock differed after
+  a restore.
+- **Cause:** the test, not the backups. It stopped its shop with
+  `pkill -f 'sales.insertOne'`, but mongosh renames its process, so nothing
+  matched and the shop kept selling into the database being restored. The
+  instructions already say to stop the API and worker before a restore.
+- **Change:** the shop is stopped by its process id, and the test fails if
+  sales still move. It also waits for the first sale instead of one second,
+  and checks that the backup holds only part of the sales, which proves they
+  overlapped.
+- **Verified:** the old test failed 2 of 3 runs here with the same message;
+  the new one passed 3 of 3 under the same load.
+- **Not verified:** on GitHub, until the next push.
