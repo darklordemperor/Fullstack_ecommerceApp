@@ -646,7 +646,7 @@ void main() {
     );
     await ShoppingTest.waitCartQuantity(tester, api, 2);
     final rejectedProduct = apiPayload<Map<String, dynamic>>(
-      await api.get<Object?>('/products/$productId'),
+      await ShoppingTest.productNow(api, productId),
     );
     expect(rejectedProduct['stock'], 1);
     debugPrint('E2E: stock rejection created no orders and preserved cart');
@@ -678,7 +678,7 @@ void main() {
     expect((items.single as Map)['quantity'], 2);
     expect((items.single as Map)['product_id'], productId);
     final finalProduct = apiPayload<Map<String, dynamic>>(
-      await api.get<Object?>('/products/$productId'),
+      await ShoppingTest.productNow(api, productId),
     );
     expect(finalProduct['stock'], 1);
     final cart = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/cart'));
@@ -904,9 +904,10 @@ void main() {
       expect(unpaid['shipping_cost_satang'], shippingFeeSatang);
     }
     Future<int> stock() async =>
-        (apiPayload<Map<String, dynamic>>(await api.get<Object?>('/products/$productId'))['stock']
+        (apiPayload<Map<String, dynamic>>(await ShoppingTest.productNow(api, productId))['stock']
                 as num)
             .toInt();
+
     final reservedStock = await stock();
     String shortOf(String id) => '#${id.substring(id.length - 8)}';
 
@@ -1036,7 +1037,7 @@ void main() {
       await api.put<Object?>('/seller/orders/$payLaterId/fulfillment', data: step, options: shop);
     }
     final stockBeforeReturn =
-        apiPayload<Map<String, dynamic>>(await api.get<Object?>('/products/$productId'))['stock']
+        apiPayload<Map<String, dynamic>>(await ShoppingTest.productNow(api, productId))['stock']
             as int;
     // The account tab is still scrolled to Delete account at its bottom, and
     // its rows are built lazily: scroll back up to Orders.
@@ -1121,7 +1122,7 @@ void main() {
     );
     expect(restockAgain.statusCode, 409, reason: 'a return is restocked once');
     final stockAfterReturn =
-        apiPayload<Map<String, dynamic>>(await api.get<Object?>('/products/$productId'))['stock']
+        apiPayload<Map<String, dynamic>>(await ShoppingTest.productNow(api, productId))['stock']
             as int;
     expect(stockAfterReturn, stockBeforeReturn + 1, reason: 'the returned unit is sellable');
     await tester.drag(find.byType(RefreshIndicator).first, const Offset(0, 400));
@@ -1473,6 +1474,13 @@ abstract final class ShoppingTest {
     await tester.tap(row);
     await waitFor(tester, find.byType(RefreshIndicator));
   }
+
+  /// The product as it is now. The API keeps a public answer for 5 seconds per
+  /// address, so a repeated read could still show the stock before a change.
+  static Future<Response<Object?>> productNow(Dio api, String productId) => api.get<Object?>(
+    '/products/$productId',
+    queryParameters: {'read': DateTime.now().microsecondsSinceEpoch},
+  );
 
   static Future<void> waitOrder(
     WidgetTester tester,

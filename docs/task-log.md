@@ -1196,3 +1196,14 @@ Ten follow-ups to the observability work.
 - **Verified:** `dart analyze` clean, 541 tests and the customer journey. The
   "null:" fix has a check; the other bug fixes do not have one of their own.
 - **Not verified:** native Android.
+
+### 11. The Android journey no longer reads an old stock
+
+- **Problem:** the frontend run of the last push failed on GitHub: "cancelling
+  releases the reserved unit", expected 4, got 3. The API keeps public product
+  answers for 5 seconds, and the test read the stock twice 3.3 seconds apart.
+  The stock itself was released; the test depended on timing.
+- **Change:** the journey's stock checks read past that cache.
+- **Verified:** the log's times, the cache's key (the full address) and
+  `dart analyze`.
+- **Not verified:** the journey itself; it runs on GitHub with the next push.
