@@ -1410,3 +1410,14 @@ Ten follow-ups to the observability work.
   chat load test with 200 chats over two servers: every reply arrived, half
   within 47 ms and 95 % within 99 ms (limit 1 s).
 - **Note:** Redis 8 can also be used under the AGPL; 7.4 could not.
+
+### 1. After the last push
+
+- **Checked:** the backend, app, monitoring and security runs on GitHub all
+  passed on `337ae82`, including the Android journey there.
+- **Change:** the iOS build only starts by hand now; iOS is on hold.
+- **Local Android build:** failed at first with "cannot find symbol" for three
+  Firebase plugins. The output of earlier package versions was still in
+  `frontend/build/`; deleting `build/firebase_*` fixed it. No code was wrong.
+  The result of the native run is under "Native Android" at the end of this
+  list.

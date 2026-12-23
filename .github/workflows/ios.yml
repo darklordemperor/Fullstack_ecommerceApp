@@ -2,20 +2,10 @@ name: ios
 
 # Proves that the iOS app still compiles. It is not signed, so it cannot be
 # installed on a phone or sent to the App Store: that needs an Apple developer
-# account. Mac runners are free for public repositories and cost about ten
-# times a Linux runner for private ones, so this runs only when something
-# changes that only a Mac can check.
+# account. Started by hand only: iOS is on hold while the app is developed on
+# Windows. Actions tab > ios > Run workflow.
 
 on:
-  push:
-    branches: [main]
-    paths: &paths
-      - 'frontend/ios/**'
-      - 'frontend/pubspec.yaml'
-      - 'frontend/pubspec.lock'
-      - '.github/workflows/ios.yml'
-  pull_request:
-    paths: *paths
   workflow_dispatch:
 
 permissions:

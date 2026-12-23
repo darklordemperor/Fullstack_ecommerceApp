@@ -385,8 +385,8 @@ The Android CI definition invokes `frontend/scripts/test-real-backend-android.sh
 from `frontend/`: English auth, then Thai shopping at native 200% font scale,
 with settings restoration and evidence upload. Its orchestration contract test
 uses command stubs; this is separate from native end-to-end evidence.
-`.github/workflows/ios.yml` compiles the iOS app unsigned on a Mac runner when
-`ios/` or the packages change; `test/ios_project_test.dart` checks the minimum
+`.github/workflows/ios.yml` compiles the iOS app unsigned on a Mac runner, started
+by hand only (iOS is on hold); `test/ios_project_test.dart` checks the minimum
 iOS version and the permission texts (`{en,th}.lproj/InfoPlist.strings`) anywhere.
 Do not claim Stripe external execution, signed releases, iOS, or production
 readiness from passing mock/backend/client tests.
