@@ -83,10 +83,11 @@ const post = async (path, body, headers = {}) => {
   return (await response.json()).data;
 };
 const paidBefore = (await metric('sum(payments_total{result="paid"})')) ?? 0;
+let signedIn;
 await step('a demo customer buys and pays', 1, async () => {
   // The demo account of SEED_DEMO_DATA, which production refuses to start with.
   const { token } = await post('/auth/login', { email: 'test@example.com', password: 'abc12345' });
-  const signedIn = { authorization: `Bearer ${token}` };
+  signedIn = { authorization: `Bearer ${token}` };
   const { items: products } = (await json(`${api}/api/v1/products?limit=50`)).data;
   const product = products.find((candidate) => candidate.stock > 1 && !candidate.variants?.length);
   const bought = await post('/cart/buy-now', { product_id: product.id, quantity: 1 },
@@ -109,9 +110,13 @@ console.log('2. MongoDB hangs');
 docker('pause', 'mongo-1');
 let traceId;
 try {
-  const response = await fetch(`${api}/api/v1/products?search=drill-${Date.now()}`);
+  const [response, cart] = await Promise.all([
+    fetch(`${api}/api/v1/products?search=drill-${Date.now()}`),
+    fetch(`${api}/api/v1/cart`, { headers: signedIn }),
+  ]);
   traceId = response.headers.get('x-trace-id');
   await step('the request fails with a reference to quote', 1, () => response.status >= 500 && `${response.status}, trace ${traceId}`);
+  await step('a signed-in customer gets a server error too, not "account not allowed"', 1, () => cart.status >= 500 && `${cart.status}`);
 } finally {
   docker('unpause', 'mongo-1');
 }

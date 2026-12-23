@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -167,9 +168,9 @@ func TestAuthenticatedChecksCurrentAccountStatus(t *testing.T) {
 			wantStatus: http.StatusForbidden,
 		},
 		{
-			name:       "repository failure is forbidden",
+			name:       "repository failure is a server error",
 			repository: &roleUserRepo{err: errors.New("database unavailable")},
-			wantStatus: http.StatusForbidden,
+			wantStatus: http.StatusInternalServerError,
 		},
 	}
 
@@ -258,4 +259,45 @@ func TestAuthenticatedRejectsDeletedAccount(t *testing.T) {
 
 func (*roleUserRepo) Page(context.Context, model.PageRequest, model.UserListFilter) ([]model.User, model.PageMeta, error) {
 	return nil, model.PageMeta{}, nil
+}
+
+func TestFailedAccountLookupIsLoggedAndLeaksNothing(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	outage := errors.New("database unavailable")
+	userID := model.NewID()
+	token, err := GenerateToken("secret", userID.Hex(), "user@example.com", []string{"seller"}, time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	broken := &roleUserRepo{err: outage}
+	for name, guards := range map[string][]gin.HandlerFunc{
+		"authentication": {Authenticated("secret", broken)},
+		"role check":     {Auth("secret"), RequireRole("seller", broken)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var logged []*gin.Error
+			router := gin.New()
+			router.Use(func(c *gin.Context) {
+				c.Next()
+				logged = c.Errors
+			})
+			router.Use(guards...)
+			router.GET("/protected", func(*gin.Context) { t.Error("the handler must not run") })
+
+			req := httptest.NewRequest(http.MethodGet, "/protected", nil)
+			req.Header.Set("Authorization", "Bearer "+token)
+			rec := httptest.NewRecorder()
+			router.ServeHTTP(rec, req)
+
+			if rec.Code != http.StatusInternalServerError {
+				t.Fatalf("status = %d, want 500: %s", rec.Code, rec.Body.String())
+			}
+			if strings.Contains(rec.Body.String(), outage.Error()) {
+				t.Errorf("the response leaks the cause: %s", rec.Body.String())
+			}
+			if len(logged) != 1 || !errors.Is(logged[0].Err, outage) {
+				t.Errorf("errors for the request log = %v, want the outage", logged)
+			}
+		})
+	}
 }

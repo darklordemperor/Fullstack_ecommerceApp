@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -73,7 +74,11 @@ func authenticate(secret string, users domain.UserRepository) gin.HandlerFunc {
 		c.Set("role", claims.Role)
 		if users != nil {
 			user, err := users.FindByID(c.Request.Context(), userID)
-			if err != nil || user == nil || user.Banned {
+			if err != nil {
+				abortLookupFailed(c, err)
+				return
+			}
+			if user == nil || user.Banned {
 				abortError(
 					c,
 					http.StatusForbidden,
@@ -118,7 +123,11 @@ func RequireRole(role string, users domain.UserRepository) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		userID := c.MustGet("user_id").(model.ID)
 		user, err := users.FindByID(c.Request.Context(), userID)
-		if err != nil || user == nil || user.Banned {
+		if err != nil {
+			abortLookupFailed(c, err)
+			return
+		}
+		if user == nil || user.Banned {
 			abortError(
 				c,
 				http.StatusForbidden,
@@ -132,13 +141,21 @@ func RequireRole(role string, users domain.UserRepository) gin.HandlerFunc {
 			return
 		}
 		if role == "seller" {
-			if err != nil || user == nil || user.SellerStatus != "approved" {
+			if user.SellerStatus != "approved" {
 				abortError(c, http.StatusForbidden, httpx.CodeForbidden, "seller approval required")
 				return
 			}
 		}
 		c.Next()
 	}
+}
+
+// abortLookupFailed refuses a request whose account could not be read. That is
+// our fault, not the account's: a 403 would tell customers they are banned
+// during a database outage and hide it from the error rate.
+func abortLookupFailed(c *gin.Context, err error) {
+	_ = c.Error(fmt.Errorf("load account for authorization: %w", err))
+	abortError(c, http.StatusInternalServerError, httpx.CodeInternal, "internal server error")
 }
 
 func abortError(c *gin.Context, status int, code, message string) {

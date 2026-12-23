@@ -955,8 +955,27 @@ Prometheus, Grafana and Jaeger services already in the `monitoring` profile.
   The complete drill passes on a fresh stack, including a demo purchase, the
   alert email (140 s) and no whole address of a demo user in the logs.
 - **Not verified:** a trace of a real Stripe or FCM call.
-- **Found, not fixed:** while MongoDB hangs, signed-in requests answer 403
+- **Found (fixed next):** while MongoDB hangs, signed-in requests answer 403
   "account is not allowed to perform this action" instead of 500, because
   `middleware/auth.go` treats a failed account lookup as a banned account (a
   unit test expects this). The error is not logged, and the 5xx alert does
   not count these requests.
+
+### 11. A failed account lookup is a server error, not a ban
+
+- **Problem:** `Authenticated` and `RequireRole` answered 403 "account is not
+  allowed to perform this action" for any error from the account lookup. In a
+  database outage every signed-in customer looked banned, nothing was
+  logged, and the 5xx alert stayed quiet.
+- **Change:** the lookup error is attached to the request log and answered
+  with the generic 500. Banned, missing and deleted accounts answer as
+  before, and access is still refused either way.
+- **Verified:** unit tests for both guards (status, logged cause, nothing
+  leaked), `go vet`, golangci-lint 0 issues, the full integration suite
+  (the Stripe test skips without keys), and the complete drill, which now
+  also sends a signed-in request while MongoDB hangs: 500.
+- **Found, not fixed:** when an API replica hangs without closing its
+  connections, a request sent to it waits 60 s before nginx tries the other
+  one (`proxy_read_timeout` in `loadbalancer/nginx.conf`). In this drill run
+  "customers are still served" took 60 s; in the earlier runs the request
+  happened to reach the healthy replica.
