@@ -715,6 +715,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signingIn => 'Signing in...';
 
   @override
+  String get twoFactorCode => 'Authenticator or recovery code';
+
+  @override
+  String get twoFactorCodeHelp => 'Your account uses two-step sign-in';
+
+  @override
+  String get twoFactorCodeInvalid =>
+      'That code is wrong or was already used. Wait for the next one.';
+
+  @override
   String get login => 'Login';
 
   @override

@@ -6,10 +6,11 @@ import type { UserModel } from '../../../../shared/domain/user.model';
 import { AdminDashboardStore } from '../../application/admin-dashboard.store';
 import type { AdminAccessLevel } from '../../domain/admin.models';
 import { userInitials } from '../admin-view';
+import { AdminTwoFactorPanelComponent } from './admin-two-factor-panel.component';
 
 @Component({
   selector: 'app-admin-users-tab',
-  imports: [FormsModule, NgClass],
+  imports: [AdminTwoFactorPanelComponent, FormsModule, NgClass],
   templateUrl: './admin-users-tab.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

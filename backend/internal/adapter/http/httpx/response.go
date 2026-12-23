@@ -42,6 +42,9 @@ const (
 	// provider is processing a payment that can no longer be cancelled.
 	CodeOrderNotPending   = "order_not_pending"
 	CodePaymentInProgress = "payment_in_progress"
+	// Two-step sign-in: a code is needed, or the given one was refused.
+	CodeTwoFactorRequired = "two_factor_required"
+	CodeTwoFactorInvalid  = "two_factor_invalid"
 	// A retried checkout whose orders were cancelled or expired.
 	CodeCheckoutClosed = "checkout_closed"
 	// The payment provider is failing and not being called for a short while.

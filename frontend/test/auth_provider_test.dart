@@ -280,8 +280,9 @@ class _FakeAuthRepository implements AuthRepository {
   @override
   Future<({String token, String refreshToken, UserModel user})> login(
     String email,
-    String password,
-  ) => throw UnimplementedError();
+    String password, {
+    String? twoFactorCode,
+  }) => throw UnimplementedError();
 
   @override
   Future<UserModel> register(Map<String, dynamic> body) => throw UnimplementedError();
@@ -346,8 +347,9 @@ class _FailingAuthRepository extends _FakeAuthRepository {
   @override
   Future<({String token, String refreshToken, UserModel user})> login(
     String email,
-    String password,
-  ) {
+    String password, {
+    String? twoFactorCode,
+  }) {
     throw DioException.connectionTimeout(
       timeout: const Duration(seconds: 20),
       requestOptions: RequestOptions(path: '/auth/login'),
@@ -369,8 +371,9 @@ class _RegisterThenLoginAuthRepository extends _FakeAuthRepository {
   @override
   Future<({String token, String refreshToken, UserModel user})> login(
     String email,
-    String password,
-  ) async {
+    String password, {
+    String? twoFactorCode,
+  }) async {
     loginEmail = email;
     loginPassword = password;
     return (token: 'token', refreshToken: 'refresh-token', user: _user(email));

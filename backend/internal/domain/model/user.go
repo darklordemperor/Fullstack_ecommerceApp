@@ -72,6 +72,9 @@ type RegisterRequest struct {
 type LoginRequest struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
+	// TwoFactorCode is an authenticator or recovery code, for accounts that
+	// answered two_factor_required.
+	TwoFactorCode string `json:"two_factor_code"`
 }
 
 type UpdateProfileRequest struct {

@@ -39,6 +39,8 @@ import type {
   SellerPayoutBalanceModel,
   SellerPayoutModel,
   SupportTicketModel,
+  TwoFactorSetupModel,
+  TwoFactorStatusModel,
 } from '../domain/admin.models';
 
 /** Admin users and products are requested this many at a time. */
@@ -357,6 +359,43 @@ export class AdminApiService {
         draft,
       )
       .pipe(map((response) => response.data));
+  }
+
+  twoFactor(): Observable<TwoFactorStatusModel> {
+    return this.http
+      .get<ApiEnvelope<TwoFactorStatusModel>>(`${this.baseUrl}/users/me/two-factor`)
+      .pipe(map((response) => response.data));
+  }
+
+  setUpTwoFactor(password: string): Observable<TwoFactorSetupModel> {
+    return this.http
+      .post<ApiEnvelope<TwoFactorSetupModel>>(`${this.baseUrl}/users/me/two-factor/setup`, {
+        current_password: password,
+      })
+      .pipe(map((response) => response.data));
+  }
+
+  enableTwoFactor(code: string): Observable<string[]> {
+    return this.http
+      .post<ApiEnvelope<{ recovery_codes: string[] }>>(
+        `${this.baseUrl}/users/me/two-factor/enable`,
+        { code },
+      )
+      .pipe(map((response) => response.data.recovery_codes));
+  }
+
+  disableTwoFactor(password: string, code: string): Observable<unknown> {
+    return this.http.post(`${this.baseUrl}/users/me/two-factor/disable`, {
+      current_password: password,
+      code,
+    });
+  }
+
+  resetTwoFactor(userId: string, reason: string, password: string): Observable<unknown> {
+    return this.http.post(`${this.baseUrl}/admin/admin-accounts/${userId}/two-factor/reset`, {
+      reason,
+      current_password: password,
+    });
   }
 
   supportTickets(): Observable<SupportTicketModel[]> {

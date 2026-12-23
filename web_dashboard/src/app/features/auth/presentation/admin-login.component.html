@@ -64,6 +64,24 @@
           />
         </label>
 
+        @if (needsCode()) {
+          <label class="mt-4 block">
+            <span class="text-sm font-bold text-ink">Authenticator or recovery code</span>
+            <input
+              name="code"
+              type="text"
+              autocomplete="one-time-code"
+              autocapitalize="none"
+              [ngModel]="code()"
+              (ngModelChange)="code.set($event)"
+              class="mt-2 w-full rounded-2xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10"
+            />
+            <span class="mt-1 block text-xs font-semibold text-muted">
+              Your account uses two-step sign-in. Enter the code and sign in again.
+            </span>
+          </label>
+        }
+
         @if (error()) {
           <p
             class="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700"

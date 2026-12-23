@@ -165,8 +165,9 @@ class _JourneyAuthRepository implements AuthRepository {
   @override
   Future<({String refreshToken, String token, UserModel user})> login(
     String email,
-    String password,
-  ) async => (token: 'test-token', refreshToken: 'test-refresh-token', user: _customer);
+    String password, {
+    String? twoFactorCode,
+  }) async => (token: 'test-token', refreshToken: 'test-refresh-token', user: _customer);
 
   @override
   Future<UserModel> me() async => _customer;

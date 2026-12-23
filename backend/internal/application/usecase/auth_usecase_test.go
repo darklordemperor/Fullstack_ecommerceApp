@@ -60,7 +60,7 @@ func TestLoginRejectsWrongPassword(t *testing.T) {
 	repo := &fakeUserRepo{existing: &model.User{ID: model.NewID(), Email: "a@b.com", Password: string(hash)}}
 	uc := newAuthUsecase(repo, newFakeRefreshRepo())
 
-	_, _, err := uc.Login(context.Background(), "a@b.com", "wrong-password")
+	_, _, err := uc.Login(context.Background(), "a@b.com", "wrong-password", "")
 	if !errors.Is(err, domain.ErrInvalidCredentials) {
 		t.Fatalf("expected ErrInvalidCredentials, got %v", err)
 	}
@@ -71,7 +71,7 @@ func TestLoginRejectsBannedAccount(t *testing.T) {
 	repo := &fakeUserRepo{existing: &model.User{ID: model.NewID(), Email: "a@b.com", Password: string(hash), Banned: true}}
 	uc := newAuthUsecase(repo, newFakeRefreshRepo())
 
-	_, _, err := uc.Login(context.Background(), "a@b.com", "abc12345")
+	_, _, err := uc.Login(context.Background(), "a@b.com", "abc12345", "")
 	if !errors.Is(err, domain.ErrAccountBanned) {
 		t.Fatalf("expected ErrAccountBanned, got %v", err)
 	}
@@ -82,7 +82,7 @@ func TestLoginIssuesAccessAndRefreshTokens(t *testing.T) {
 	repo := &fakeUserRepo{existing: &model.User{ID: model.NewID(), Email: "a@b.com", Password: string(hash), Role: []string{"customer"}}}
 	uc := newAuthUsecase(repo, newFakeRefreshRepo())
 
-	tokens, user, err := uc.Login(context.Background(), "a@b.com", "abc12345")
+	tokens, user, err := uc.Login(context.Background(), "a@b.com", "abc12345", "")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -103,7 +103,7 @@ func TestRefreshRotatesTokenAndDetectsReuse(t *testing.T) {
 	refresh := newFakeRefreshRepo()
 	uc := newAuthUsecase(repo, refresh)
 
-	tokens, _, err := uc.Login(context.Background(), "a@b.com", "abc12345")
+	tokens, _, err := uc.Login(context.Background(), "a@b.com", "abc12345", "")
 	if err != nil {
 		t.Fatalf("login failed: %v", err)
 	}
@@ -132,7 +132,7 @@ func TestRefreshRejectsExpiredToken(t *testing.T) {
 	// Negative refresh TTL makes the issued token already expired.
 	uc := NewAuthUsecase(repo, newFakeRefreshRepo(), stubIssuer, 15*time.Minute, -time.Hour)
 
-	tokens, _, _ := uc.Login(context.Background(), "a@b.com", "abc12345")
+	tokens, _, _ := uc.Login(context.Background(), "a@b.com", "abc12345", "")
 	_, _, err := uc.Refresh(context.Background(), tokens.Refresh)
 	if !errors.Is(err, domain.ErrInvalidRefreshToken) {
 		t.Fatalf("expected ErrInvalidRefreshToken for expired token, got %v", err)
@@ -144,7 +144,7 @@ func TestLogoutRevokesRefreshToken(t *testing.T) {
 	repo := &fakeUserRepo{existing: &model.User{ID: model.NewID(), Email: "a@b.com", Password: string(hash), Role: []string{"customer"}}}
 	uc := newAuthUsecase(repo, newFakeRefreshRepo())
 
-	tokens, _, _ := uc.Login(context.Background(), "a@b.com", "abc12345")
+	tokens, _, _ := uc.Login(context.Background(), "a@b.com", "abc12345", "")
 	if err := uc.Logout(context.Background(), tokens.Refresh); err != nil {
 		t.Fatalf("logout failed: %v", err)
 	}
@@ -180,7 +180,7 @@ func TestChangePasswordStoresHashRevokesSessionsAndIssuesTokens(t *testing.T) {
 	repo := &fakeUserRepo{existing: user}
 	refresh := newFakeRefreshRepo()
 	uc := newAuthUsecase(repo, refresh)
-	otherDevice, _, err := uc.Login(context.Background(), "a@b.com", "abc12345")
+	otherDevice, _, err := uc.Login(context.Background(), "a@b.com", "abc12345", "")
 	if err != nil {
 		t.Fatal(err)
 	}

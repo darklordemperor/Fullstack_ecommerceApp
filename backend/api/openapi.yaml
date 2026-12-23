@@ -102,7 +102,8 @@ paths:
                 allOf:
                   - $ref: "#/components/schemas/Envelope"
                   - properties: { data: { $ref: "#/components/schemas/AuthTokens" } }
-        "401": { $ref: "#/components/responses/Error" }
+        "400": { description: "Code `two_factor_invalid`: the second-step code is wrong, expired or was used.", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "401": { description: "Wrong email or password, or code `two_factor_required`: they were right, now send `two_factor_code` with them.", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
         "403": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/AccountRateLimited" }
 
@@ -242,6 +243,90 @@ paths:
         "409":
           description: Open orders or refunds, or a seller account.
           content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+
+  /users/me/two-factor:
+    get:
+      tags: [users]
+      summary: Two-step sign-in status
+      description: Always off for accounts that never were administrators.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/TwoFactorStatus" } }
+        "401": { $ref: "#/components/responses/Error" }
+
+  /users/me/two-factor/setup:
+    post:
+      tags: [users]
+      summary: Start two-step sign-in (administrators)
+      description: Returns a new authenticator key, shown only here. Sign-in asks for codes only after `enable`.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [current_password], properties: { current_password: { type: string } } } } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: object, properties: { secret: { type: string }, otpauth_uri: { type: string } } } }
+        "400": { description: "Code `two_factor_invalid` (wrong, expired or used), or `validation_error` (wrong password).", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/AccountRateLimited" }
+
+  /users/me/two-factor/enable:
+    post:
+      tags: [users]
+      summary: Finish two-step sign-in with the first code
+      description: Returns ten one-time recovery codes, shown only here. Audited.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [code], properties: { code: { type: string } } } } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: object, properties: { recovery_codes: { type: array, items: { type: string } } } } }
+        "400": { description: "Code `two_factor_invalid` (wrong, expired or used), or `validation_error` (wrong password).", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/AccountRateLimited" }
+
+  /users/me/two-factor/disable:
+    post:
+      tags: [users]
+      summary: Turn two-step sign-in off
+      description: Needs the password and an authenticator or recovery code. Audited.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [current_password, code], properties: { current_password: { type: string }, code: { type: string } } } } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/TwoFactorStatus" } }
+        "400": { description: "Code `two_factor_invalid` (wrong, expired or used), or `validation_error` (wrong password).", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/AccountRateLimited" }
 
   /users/me/password:
     put:
@@ -3165,6 +3250,31 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
 
+  /admin/admin-accounts/{id}/two-factor/reset:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [admin]
+      summary: Turn another admin's two-step sign-in off
+      description: For a colleague who lost their authenticator and recovery codes. Requires the admin_manager role, the manager's password and a reason (10-500 characters), never for the own account. Audited as `two_factor.reset`.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [current_password, reason], properties: { current_password: { type: string }, reason: { type: string } } } } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: object, properties: { user_id: { type: string } } } }
+        "400": { description: "Code `two_factor_invalid` (wrong, expired or used), or `validation_error` (wrong password).", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/AccountRateLimited" }
+
   /admin/admin-accounts/{id}/access:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string } }
@@ -4826,6 +4936,16 @@ components:
       properties:
         email: { type: string, format: email }
         password: { type: string }
+        two_factor_code:
+          type: string
+          description: Authenticator or recovery code; needed after a `two_factor_required` answer.
+
+    TwoFactorStatus:
+      type: object
+      properties:
+        enabled: { type: boolean }
+        enabled_at: { type: string, format: date-time }
+        recovery_codes_left: { type: integer }
 
     UpdateProfileRequest:
       type: object

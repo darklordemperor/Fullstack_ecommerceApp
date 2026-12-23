@@ -12,8 +12,9 @@ class LoginUseCase {
 
   Future<({String token, String refreshToken, UserModel user})> call(
     String email,
-    String password,
-  ) => _repository.login(email, password);
+    String password, {
+    String? twoFactorCode,
+  }) => _repository.login(email, password, twoFactorCode: twoFactorCode);
 }
 
 /// Creates a new customer account.

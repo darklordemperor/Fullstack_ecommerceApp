@@ -75,6 +75,11 @@ func (r *AccountErasureRepository) EraseAccount(
 		}
 	}
 
+	// Left over when an account was an administrator once.
+	if _, err := r.db.Collection("two_factor").DeleteOne(ctx, bson.M{"_id": userID}); err != nil {
+		return fmt.Errorf("delete two_factor: %w", err)
+	}
+
 	// Reports the user filed are theirs; reports about their content stay
 	// with that content (kept as "Deleted user").
 	if _, err := r.db.Collection("content_reports").DeleteMany(ctx, bson.M{"reporter_id": userID}); err != nil {

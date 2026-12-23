@@ -19,11 +19,12 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<({String token, String refreshToken, UserModel user})> login(
     String email,
-    String password,
-  ) async {
+    String password, {
+    String? twoFactorCode,
+  }) async {
     final response = await _dio.post<Object?>(
       '/auth/login',
-      data: {'email': email, 'password': password},
+      data: {'email': email, 'password': password, 'two_factor_code': ?twoFactorCode},
     );
     final data = apiPayload<Map<String, dynamic>>(response);
     return (

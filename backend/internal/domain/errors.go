@@ -21,7 +21,14 @@ var (
 	ErrInvalidAdminQuery   = errors.New("admin query filter is invalid")
 
 	// Account security
-	ErrWeakPassword             = errors.New("password must be 8-72 characters and include a letter and a number")
+	ErrWeakPassword = errors.New("password must be 8-72 characters and include a letter and a number")
+	// ErrTwoFactorRequired answers a right password alone when the account
+	// also needs a code.
+	ErrTwoFactorRequired = errors.New("enter the code from your authenticator app")
+	ErrTwoFactorInvalid  = errors.New("the code is wrong, expired or was already used")
+	ErrTwoFactorAttempts = errors.New("too many codes were tried; wait 15 minutes")
+	ErrTwoFactorEnabled  = errors.New("two-step sign-in is already on")
+
 	ErrCurrentPasswordIncorrect = errors.New("current password is incorrect")
 	ErrPasswordUnchanged        = errors.New("new password must be different from the current password")
 

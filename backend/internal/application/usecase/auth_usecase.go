@@ -35,6 +35,15 @@ type AuthUsecase struct {
 	issue      TokenIssuer
 	accessTTL  time.Duration
 	refreshTTL time.Duration
+	secondStep func(ctx context.Context, userID model.ID, code string) error
+}
+
+// WithSecondStep adds a check between the right password and the tokens.
+func (u *AuthUsecase) WithSecondStep(
+	check func(ctx context.Context, userID model.ID, code string) error,
+) *AuthUsecase {
+	u.secondStep = check
+	return u
 }
 
 func NewAuthUsecase(
@@ -109,7 +118,7 @@ func (u *AuthUsecase) Register(ctx context.Context, req model.RegisterRequest) (
 // Login verifies credentials and returns a fresh access + refresh token pair.
 // It returns domain.ErrInvalidCredentials for both an unknown email and a wrong
 // password, so the response never reveals which accounts exist.
-func (u *AuthUsecase) Login(ctx context.Context, email, password string) (Tokens, *model.User, error) {
+func (u *AuthUsecase) Login(ctx context.Context, email, password, code string) (Tokens, *model.User, error) {
 	user, err := u.users.FindByEmail(ctx, email)
 	if err != nil {
 		return Tokens{}, nil, err
@@ -119,6 +128,11 @@ func (u *AuthUsecase) Login(ctx context.Context, email, password string) (Tokens
 	}
 	if user.Banned {
 		return Tokens{}, nil, domain.ErrAccountBanned
+	}
+	if u.secondStep != nil {
+		if err := u.secondStep(ctx, user.ID, code); err != nil {
+			return Tokens{}, nil, err
+		}
 	}
 	return u.issueTokens(ctx, user)
 }

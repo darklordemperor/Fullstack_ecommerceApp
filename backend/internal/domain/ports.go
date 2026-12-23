@@ -83,6 +83,22 @@ type AccountCodeRepository interface {
 	Consume(ctx context.Context, id model.ID) (bool, error)
 }
 
+// TwoFactorRepository keeps administrators' two-step sign-in. The boolean
+// results are false when the condition did not hold, so concurrent requests
+// cannot use a code twice.
+type TwoFactorRepository interface {
+	Find(ctx context.Context, userID model.ID) (*model.TwoFactor, error)
+	SavePending(ctx context.Context, userID model.ID, secret string) error
+	// Enable makes the pending secret the active one if it is still pending.
+	Enable(ctx context.Context, userID model.ID, pending string, step int64, recoveryHashes []string, now time.Time) (bool, error)
+	// ClaimAttempt counts one attempt, at most maxAttempts per window. An
+	// accepted code starts the count again.
+	ClaimAttempt(ctx context.Context, userID model.ID, maxAttempts int, window time.Duration, now time.Time) (bool, error)
+	AcceptStep(ctx context.Context, userID model.ID, step int64) (bool, error)
+	UseRecoveryCode(ctx context.Context, userID model.ID, hash string) (bool, error)
+	Delete(ctx context.Context, userID model.ID) error
+}
+
 // AccountErasureRepository removes a deleted account's personal data across
 // collections. Callers run it inside a transaction so the account is either
 // fully erased or untouched.

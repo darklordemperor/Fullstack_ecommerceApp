@@ -41,6 +41,15 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeInlineImage, err.Error())
 	case errors.Is(err, domain.ErrInvalidImage):
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, err.Error())
+	case errors.Is(err, domain.ErrTwoFactorRequired):
+		httpx.Error(c, http.StatusUnauthorized, httpx.CodeTwoFactorRequired, err.Error())
+	case errors.Is(err, domain.ErrTwoFactorInvalid):
+		// Not 401: a signed-in client would take that for an ended session.
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeTwoFactorInvalid, err.Error())
+	case errors.Is(err, domain.ErrTwoFactorAttempts):
+		httpx.Error(c, http.StatusTooManyRequests, httpx.CodeRateLimited, err.Error())
+	case errors.Is(err, domain.ErrTwoFactorEnabled):
+		httpx.Error(c, http.StatusConflict, httpx.CodeConflict, err.Error())
 	case errors.Is(err, domain.ErrInvalidCredentials),
 		errors.Is(err, domain.ErrInvalidRefreshToken):
 		httpx.Error(c, http.StatusUnauthorized, httpx.CodeUnauthorized, err.Error())

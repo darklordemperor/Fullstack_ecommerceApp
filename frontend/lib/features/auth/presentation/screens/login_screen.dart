@@ -22,6 +22,10 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final email = TextEditingController();
   final password = TextEditingController();
+  final _twoFactorCode = TextEditingController();
+
+  /// The API asked for the second step after a right password.
+  bool _needsCode = false;
   final formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
 
@@ -29,6 +33,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void dispose() {
     email.dispose();
     password.dispose();
+    _twoFactorCode.dispose();
     super.dispose();
   }
 
@@ -150,6 +155,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                           validator: (value) => requiredField(value, context.l10n.required),
                         ),
+                        if (_needsCode) ...[
+                          AppSpace.gapMd,
+                          TextFormField(
+                            key: AppWidgetKeys.loginTwoFactorField,
+                            controller: _twoFactorCode,
+                            autofocus: true,
+                            autocorrect: false,
+                            enableSuggestions: false,
+                            textInputAction: .done,
+                            autofillHints: const [AutofillHints.oneTimeCode],
+                            onFieldSubmitted: loading ? null : (_) => submit(),
+                            decoration: InputDecoration(
+                              labelText: context.l10n.twoFactorCode,
+                              helperText: context.l10n.twoFactorCodeHelp,
+                              helperMaxLines: 3,
+                              prefixIcon: const Icon(Icons.verified_user_outlined),
+                            ),
+                            validator: (value) => requiredField(value, context.l10n.required),
+                          ),
+                        ],
                         Align(
                           alignment: AlignmentDirectional.centerEnd,
                           child: TextButton(
@@ -189,13 +214,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final context = this.context;
     if (!formKey.currentState!.validate()) return;
     try {
-      await ref.read(authProvider.notifier).login(email.text.trim(), password.text);
+      await ref
+          .read(authProvider.notifier)
+          .login(
+            email.text.trim(),
+            password.text,
+            twoFactorCode: _needsCode ? _twoFactorCode.text.trim() : null,
+          );
       if (context.mounted) {
         final next = GoRouterState.of(context).uri.queryParameters['next'];
         continueAfterSignIn(context, next);
       }
     } on DioException catch (e) {
-      if (context.mounted) {
+      if (!context.mounted) return;
+      final data = e.response?.data;
+      final code = data is Map ? data['code'] : null;
+      if (code == 'two_factor_required') {
+        setState(() => _needsCode = true);
+      } else if (code == 'two_factor_invalid') {
+        _twoFactorCode.clear();
+        showError(context, context.l10n.twoFactorCodeInvalid);
+      } else {
         showError(
           context,
           loginErrorMessage(e, thai: ref.read(appSettingsProvider).languageCode == 'th'),

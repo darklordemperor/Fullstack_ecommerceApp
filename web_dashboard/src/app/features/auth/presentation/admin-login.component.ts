@@ -14,10 +14,12 @@ export class AdminLoginComponent {
 
   readonly email = signal('admin@example.com');
   readonly password = signal('abc12345');
+  readonly code = signal('');
+  readonly needsCode = this.auth.needsCode;
   readonly loading = this.auth.loading;
   readonly error = this.auth.error;
 
   login(): void {
-    this.auth.login(this.email(), this.password());
+    this.auth.login(this.email(), this.password(), this.needsCode() ? this.code().trim() : '');
   }
 }

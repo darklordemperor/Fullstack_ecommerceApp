@@ -707,6 +707,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String get signingIn => 'กำลังเข้าสู่ระบบ...';
 
   @override
+  String get twoFactorCode => 'รหัสจากแอปยืนยันตัวตนหรือรหัสกู้คืน';
+
+  @override
+  String get twoFactorCodeHelp => 'บัญชีของคุณเปิดใช้การเข้าสู่ระบบสองขั้นตอน';
+
+  @override
+  String get twoFactorCodeInvalid => 'รหัสไม่ถูกต้องหรือถูกใช้ไปแล้ว โปรดรอรหัสถัดไป';
+
+  @override
   String get login => 'เข้าสู่ระบบ';
 
   @override

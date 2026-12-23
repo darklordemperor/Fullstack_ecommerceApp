@@ -50,6 +50,22 @@ describe('AuthStore', () => {
     expect(store.isAdmin()).toBe(false);
   });
 
+  it('asks for a code when the account uses two-step sign-in', () => {
+    loginResult = throwError(
+      () => new HttpErrorResponse({ status: 401, error: { code: 'two_factor_required' } }),
+    );
+    const store = TestBed.inject(AuthStore);
+
+    store.login('admin@example.com', 'password');
+    expect(store.needsCode()).toBe(true);
+    expect(store.error()).toBe('');
+
+    loginResult = of(resultFor(['admin']));
+    store.login('admin@example.com', 'password', '123456');
+    expect(store.isLoggedIn()).toBe(true);
+    expect(store.needsCode()).toBe(false);
+  });
+
   it('rejects a valid account without an operations role', () => {
     loginResult = of(resultFor(['customer']));
     const store = TestBed.inject(AuthStore);

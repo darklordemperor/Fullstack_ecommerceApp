@@ -214,8 +214,9 @@ class _ChangePasswordRepository implements AuthRepository {
   @override
   Future<({String token, String refreshToken, UserModel user})> login(
     String email,
-    String password,
-  ) => throw UnimplementedError();
+    String password, {
+    String? twoFactorCode,
+  }) => throw UnimplementedError();
 
   @override
   Future<UserModel> register(Map<String, dynamic> body) => throw UnimplementedError();

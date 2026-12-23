@@ -194,13 +194,17 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	) (string, error) {
 		return middleware.GenerateToken(cfg.JWTSecret, userID, email, role, ttl)
 	}
+	twoFactorUsecase := usecase.NewTwoFactorUsecase(
+		userRepo, repository.NewTwoFactorRepository(mongoDB.Database),
+		adminOperationsRepo, txManager, cfg.JWTSecret,
+	)
 	authHandler := handler.NewAuthHandler(usecase.NewAuthUsecase(
 		userRepo,
 		refreshTokenRepo,
 		tokenIssuer,
 		cfg.AccessTokenTTL,
 		cfg.RefreshTokenTTL,
-	))
+	).WithSecondStep(twoFactorUsecase.Check))
 	accountHandler := handler.NewAccountHandler(usecase.NewAccountUsecase(
 		userRepo, accountCodeRepo, refreshTokenRepo, emailSender, cfg.JWTSecret,
 	))
@@ -416,6 +420,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	}
 	registerRoutes(router, cfg, sharedLimits, routeHandlers{
 		auth:            authHandler,
+		twoFactor:       handler.NewTwoFactorHandler(twoFactorUsecase),
 		user:            userHandler,
 		address:         addressHandler,
 		account:         accountHandler,
@@ -549,6 +554,7 @@ func pushWorkers(
 
 type routeHandlers struct {
 	auth            *handler.AuthHandler
+	twoFactor       *handler.TwoFactorHandler
 	user            *handler.UserHandler
 	address         *handler.AddressHandler
 	account         *handler.AccountHandler
@@ -650,6 +656,10 @@ func registerRoutes(
 	users.PUT("/me", h.user.UpdateMe)
 	users.DELETE("/me", h.accountDeletion.DeleteMe)
 	users.PUT("/me/password", h.auth.ChangePassword)
+	users.GET("/me/two-factor", h.twoFactor.Status)
+	users.POST("/me/two-factor/setup", perAccount, h.twoFactor.Setup)
+	users.POST("/me/two-factor/enable", perAccount, h.twoFactor.Enable)
+	users.POST("/me/two-factor/disable", perAccount, h.twoFactor.Disable)
 	users.GET("/me/consents", h.privacy.Consents)
 	users.POST("/me/profile-image", h.image.UploadProfileImage)
 	users.PUT("/me/consents", h.privacy.UpdateConsents)
@@ -878,6 +888,12 @@ func registerRoutes(
 		middleware.RequireRole("admin_manager", userRepo),
 		perAccount,
 		h.admin.ChangeAdminAccess,
+	)
+	admin.POST(
+		"/admin-accounts/:id/two-factor/reset",
+		middleware.RequireRole("admin_manager", userRepo),
+		perAccount,
+		h.twoFactor.Reset,
 	)
 	admin.PUT("/seller-applications/:id/approve", h.admin.ApproveSeller)
 	admin.PUT("/users/:id/ban", h.admin.SetUserBanned)

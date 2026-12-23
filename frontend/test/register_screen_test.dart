@@ -158,8 +158,11 @@ class _RegisterRepository implements AuthRepository {
   }
 
   @override
-  Future<({String token, String refreshToken, UserModel user})> login(String e, String p) async =>
-      (token: 'token', refreshToken: 'refresh', user: _user);
+  Future<({String token, String refreshToken, UserModel user})> login(
+    String e,
+    String p, {
+    String? twoFactorCode,
+  }) async => (token: 'token', refreshToken: 'refresh', user: _user);
 
   @override
   Future<UserModel> me() => throw UnimplementedError();

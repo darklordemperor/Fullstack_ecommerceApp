@@ -546,3 +546,14 @@ export interface ReportedContentModel {
   readonly first_reported_at: string;
   readonly last_reported_at: string;
 }
+
+export interface TwoFactorStatusModel {
+  enabled: boolean;
+  enabled_at?: string;
+  recovery_codes_left: number;
+}
+
+export interface TwoFactorSetupModel {
+  secret: string;
+  otpauth_uri: string;
+}

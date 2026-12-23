@@ -84,6 +84,12 @@ product and seller detail links.
   comes back with `payment.status` `paid` (even after its reservation time), a
   cancelled or expired one is 409 `checkout_closed`, and only then does the app
   send a new key.
+- Two-step sign-in is optional per administrator (`/users/me/two-factor`,
+  collection `two_factor`, no migration). After a right password, login answers
+  401 `two_factor_required` until `two_factor_code` comes along; a code works
+  once, 10 tries per 15 minutes. Keys are encrypted with a key derived from
+  `JWT_SECRET`: changing it leaves only the recovery codes, or a reset by an
+  `admin_manager` (password and reason, audited). Never log or export any of it.
 - Payment success comes from verified provider events, not a client callback.
   When a payment's webhook never arrives, expiry, cancel and pay-again ask the
   provider for it (`FindPayment`) and settle it with the webhook's own checks.

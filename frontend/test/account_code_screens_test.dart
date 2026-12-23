@@ -336,8 +336,11 @@ class _AccountRepository implements AuthRepository {
   }
 
   @override
-  Future<({String token, String refreshToken, UserModel user})> login(String e, String p) =>
-      throw UnimplementedError();
+  Future<({String token, String refreshToken, UserModel user})> login(
+    String e,
+    String p, {
+    String? twoFactorCode,
+  }) => throw UnimplementedError();
 
   @override
   Future<UserModel> register(Map<String, dynamic> body) => throw UnimplementedError();

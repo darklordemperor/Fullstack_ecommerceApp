@@ -11,9 +11,13 @@ export class AuthApiService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = inject(API_BASE_URL);
 
-  login(email: string, password: string): Observable<LoginResult> {
+  login(email: string, password: string, code = ''): Observable<LoginResult> {
     return this.http
-      .post<ApiEnvelope<LoginResult>>(`${this.baseUrl}/auth/login`, { email, password })
+      .post<ApiEnvelope<LoginResult>>(`${this.baseUrl}/auth/login`, {
+        email,
+        password,
+        ...(code && { two_factor_code: code }),
+      })
       .pipe(map((response) => response.data));
   }
 }

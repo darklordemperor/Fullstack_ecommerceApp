@@ -50,7 +50,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
-	tokens, user, err := h.auth.Login(c.Request.Context(), req.Email, req.Password)
+	tokens, user, err := h.auth.Login(c.Request.Context(), req.Email, req.Password, req.TwoFactorCode)
 	if err != nil {
 		respondError(c, err)
 		return

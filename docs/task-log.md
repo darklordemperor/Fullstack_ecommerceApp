@@ -1122,3 +1122,23 @@ Ten follow-ups to the observability work.
   old configuration turned 7 of 12 answers into 502, the new one none.
 - **Trade-off:** a read refused by one busy replica is no longer tried on
   another; the customer gets the 503 with `Retry-After`.
+
+### 8. Two-step sign-in for administrators
+
+- **Problem:** a stolen admin password was enough to refund, ban, record
+  payouts and manage other admins.
+- **Change:** an administrator can add an authenticator app in the dashboard's
+  Users tab. Signing in to the dashboard or the app then also needs its
+  6-digit code or one of ten one-time recovery codes. An admin manager can
+  reset a colleague who lost both, with their own password and a reason.
+  Turning it on, off or resetting it is audited.
+- **Safety:** a code works once, even when sent several times at once; ten
+  tries per 15 minutes; the key is encrypted and recovery codes are hashed in
+  the database; an unfinished setup locks nobody out.
+- **Verified:** RFC 6238 test values; integration tests with an independent
+  authenticator (whole life cycle, reuse, guessing, reset); 66 integration
+  tests, 541 Flutter tests plus the journey, 148 Angular tests, build and
+  browser tests; lint.
+- **Left:** it is voluntary, not enforced. The key is typed in, there is no QR
+  code. Sessions from before it was turned on stay signed in. Not tried with
+  a real authenticator app or on a device, and no browser test covers it.

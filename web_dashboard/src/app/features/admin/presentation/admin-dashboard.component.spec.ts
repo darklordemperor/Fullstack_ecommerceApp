@@ -246,6 +246,7 @@ function emptyDashboardApi(): Partial<AdminApiService> {
       }),
     deleteQuestion: () => of({ data: null }),
     reports: () => of({ items: [], meta }),
+    twoFactor: () => of({ enabled: false, recovery_codes_left: 0 }),
     returns: () => of({ items: [], meta }),
     flashSales: () =>
       of({

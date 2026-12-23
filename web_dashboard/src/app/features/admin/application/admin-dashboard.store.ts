@@ -594,6 +594,38 @@ export class AdminDashboardStore {
     this.accessPassword.set('');
   }
 
+  /** Turns two-step sign-in off for an admin who lost their authenticator. */
+  resetTwoFactor(): void {
+    const target = this.accessTarget();
+    if (!target) return;
+    const reason = this.accessReason().trim();
+    const password = this.accessPassword();
+    if ([...reason].length < 10 || [...reason].length > 500 || !password) {
+      this.accessError.set('Give a reason of 10-500 characters and your current password.');
+      return;
+    }
+    this.actionLoading.set('admin-access');
+    this.accessError.set('');
+    this.api
+      .resetTwoFactor(target.id, reason, password)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.actionLoading.set('');
+          this.closeAdminAccess();
+          this.loadAuditLogs();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.accessError.set(
+            error.status === 404
+              ? 'This admin does not use two-step sign-in.'
+              : apiErrorMessage(error, 'Unable to reset two-step sign-in.'),
+          );
+          this.actionLoading.set('');
+        },
+      });
+  }
+
   changeAdminAccess(): void {
     const target = this.accessTarget();
     if (!target) return;

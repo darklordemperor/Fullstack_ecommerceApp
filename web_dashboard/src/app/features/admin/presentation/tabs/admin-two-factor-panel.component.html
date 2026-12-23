@@ -1,0 +1,109 @@
+@if (status(); as current) {
+  <section
+    class="mt-5 rounded-[28px] border border-line bg-surface p-5 shadow-card"
+    aria-labelledby="two-factor-title"
+  >
+    <h2 id="two-factor-title" class="text-lg font-black text-ink">Your two-step sign-in</h2>
+    <p class="mt-1 text-sm font-semibold text-muted">
+      @if (current.enabled) {
+        On. Signing in needs a code from your authenticator app.
+        {{ current.recovery_codes_left }} recovery codes left.
+      } @else {
+        Off. Add a code from an authenticator app, so that a stolen password is not enough.
+      }
+    </p>
+
+    @if (recoveryCodes().length) {
+      <div class="mt-4 rounded-2xl bg-subtle p-4" role="status">
+        <p class="text-sm font-black text-ink">
+          Save these recovery codes now. Each signs you in once if you lose your phone, and they are
+          not shown again.
+        </p>
+        <ul class="mt-3 grid gap-1 font-mono text-sm text-ink sm:grid-cols-2">
+          @for (recovery of recoveryCodes(); track recovery) {
+            <li>{{ recovery }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (setup(); as started) {
+      <p class="mt-4 text-sm font-semibold text-ink">
+        In your authenticator app choose "Enter a setup key", type this key (time based), then enter
+        the code it shows.
+      </p>
+      <p class="mt-2 break-all rounded-2xl bg-subtle p-4 font-mono text-sm text-ink">
+        {{ started.secret }}
+      </p>
+      <a
+        [href]="started.otpauth_uri"
+        class="mt-2 inline-block text-sm font-bold text-brand underline"
+        >Open in an authenticator app on this device</a
+      >
+      <form class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end" (ngSubmit)="enable()">
+        <label class="block grow">
+          <span class="text-sm font-bold text-ink">Code from the app</span>
+          <input
+            name="two-factor-code"
+            type="text"
+            autocomplete="one-time-code"
+            required
+            [ngModel]="code()"
+            (ngModelChange)="code.set($event)"
+            class="mt-2 w-full rounded-2xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10"
+          />
+        </label>
+        <button
+          type="submit"
+          [disabled]="busy()"
+          class="rounded-2xl bg-accent-gradient px-4 py-3 text-sm font-black text-white shadow-raised disabled:opacity-60"
+        >
+          Turn on
+        </button>
+      </form>
+    } @else {
+      <form
+        class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
+        (ngSubmit)="current.enabled ? disable() : start()"
+      >
+        <label class="block grow">
+          <span class="text-sm font-bold text-ink">Current password</span>
+          <input
+            name="two-factor-password"
+            type="password"
+            autocomplete="current-password"
+            required
+            [ngModel]="password()"
+            (ngModelChange)="password.set($event)"
+            class="mt-2 w-full rounded-2xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10"
+          />
+        </label>
+        @if (current.enabled) {
+          <label class="block grow">
+            <span class="text-sm font-bold text-ink">Authenticator or recovery code</span>
+            <input
+              name="two-factor-code"
+              type="text"
+              autocomplete="one-time-code"
+              required
+              [ngModel]="code()"
+              (ngModelChange)="code.set($event)"
+              class="mt-2 w-full rounded-2xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/10"
+            />
+          </label>
+        }
+        <button
+          type="submit"
+          [disabled]="busy()"
+          class="rounded-2xl bg-accent-gradient px-4 py-3 text-sm font-black text-white shadow-raised disabled:opacity-60"
+        >
+          {{ current.enabled ? 'Turn off' : 'Set up' }}
+        </button>
+      </form>
+    }
+
+    @if (error()) {
+      <p class="mt-3 text-sm font-bold text-red-700" role="alert">{{ error() }}</p>
+    }
+  </section>
+}

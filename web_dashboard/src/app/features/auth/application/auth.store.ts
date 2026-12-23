@@ -19,15 +19,17 @@ export class AuthStore {
   readonly user = signal<UserModel | null>(this.storage.user());
   readonly loading = signal(false);
   readonly error = signal('');
+  /** The password was right and the account also needs a code. */
+  readonly needsCode = signal(false);
   readonly isLoggedIn = computed(() => Boolean(this.token()));
   readonly isAdmin = computed(() => this.user()?.role.includes('admin') ?? false);
   readonly isSeller = computed(() => this.user()?.role.includes('seller') ?? false);
 
-  login(email: string, password: string): void {
+  login(email: string, password: string, code = ''): void {
     this.error.set('');
     this.loading.set(true);
     this.api
-      .login(email, password)
+      .login(email, password, code)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {
@@ -39,10 +41,13 @@ export class AuthStore {
           this.storage.save(result);
           this.token.set(result.token);
           this.user.set(result.user);
+          this.needsCode.set(false);
           this.loading.set(false);
         },
         error: (error: HttpErrorResponse) => {
-          this.error.set(apiErrorMessage(error, 'Unable to sign in.'));
+          const body = error.error as { code?: string } | null;
+          if (body?.code === 'two_factor_required') this.needsCode.set(true);
+          else this.error.set(apiErrorMessage(error, 'Unable to sign in.'));
           this.loading.set(false);
         },
       });

@@ -10,8 +10,9 @@ abstract interface class AuthRepository {
   Future<UserModel> register(Map<String, dynamic> body);
   Future<({String token, String refreshToken, UserModel user})> login(
     String email,
-    String password,
-  );
+    String password, {
+    String? twoFactorCode,
+  });
   Future<UserModel> me();
   Future<UserModel> updateProfile(Map<String, dynamic> body);
   Future<void> applySeller(String shopName, String shopLocation, String taxPayerNumber);

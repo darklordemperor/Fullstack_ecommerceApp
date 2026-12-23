@@ -153,11 +153,11 @@ class Auth extends _$Auth {
 
   Future<void> _clearTokens() => _tokens.clearTokens();
 
-  Future<void> login(String email, String password) async {
+  Future<void> login(String email, String password, {String? twoFactorCode}) async {
     final previous = state;
     state = const Authenticating();
     try {
-      final result = await _login(email, password);
+      final result = await _login(email, password, twoFactorCode: twoFactorCode);
       await _persistTokens(result.token, result.refreshToken);
       state = Authenticated(result.user);
       ref.read(sessionEpochProvider.notifier).advance();

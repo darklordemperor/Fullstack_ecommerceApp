@@ -1347,6 +1347,24 @@ abstract class AppLocalizations {
   /// **'Signing in...'**
   String get signingIn;
 
+  /// No description provided for @twoFactorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator or recovery code'**
+  String get twoFactorCode;
+
+  /// No description provided for @twoFactorCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account uses two-step sign-in'**
+  String get twoFactorCodeHelp;
+
+  /// No description provided for @twoFactorCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is wrong or was already used. Wait for the next one.'**
+  String get twoFactorCodeInvalid;
+
   /// No description provided for @login.
   ///
   /// In en, this message translates to:
