@@ -1338,7 +1338,9 @@ func newIntegrationServerWithConfig(
 	}
 
 	gin.SetMode(gin.TestMode)
-	databaseName := fmt.Sprintf("ecommerce_it_%d", time.Now().UnixNano())
+	// Not the clock: parts of the suite running side by side got equal names
+	// and dropped each other's database.
+	databaseName := "ecommerce_it_" + model.NewID().Hex()
 	mongoDB, err := db.Connect(uri, databaseName, 20, 1, integrationClientTuning)
 	if err != nil {
 		t.Fatalf("connect to integration MongoDB: %v", err)

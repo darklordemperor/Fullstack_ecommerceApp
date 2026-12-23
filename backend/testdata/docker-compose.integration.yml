@@ -1,6 +1,9 @@
 services:
   mongo-integration:
     image: mongo:7
+    # In memory: every test creates its own database, and on a busy disk that
+    # took most of the run.
+    tmpfs: [/data/db, /data/configdb]
     ports:
       - "27019:27017"
     command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]

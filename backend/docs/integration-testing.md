@@ -15,6 +15,8 @@ Docker Desktop must be running. From the backend directory:
 
 The script starts the disposable database, waits for replica-set readiness,
 runs the build-tagged tests, and removes the container even when a test fails.
+The `internal/app` tests run in three parallel parts (`-Parts 1` runs them one
+after another); a failed run prints where its full output is kept.
 Use `-KeepDatabase` only when investigating a failed test locally.
 
 To run the tagged tests against an already-running compatible replica set:

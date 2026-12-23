@@ -1015,3 +1015,20 @@ Ten follow-ups to the observability work.
   id replaced.
 - **Not covered:** these answers carry no CORS headers, so a dashboard on
   another origin still sees only a network error.
+
+### 4. The integration suite in under a minute
+
+- **Problem:** `scripts/test-integration.ps1` ran the 63 `internal/app` tests
+  one after another on a disk database; on this busy computer it hit Go's
+  10-minute limit, and a failure lost its output in a pipeline.
+- **Change:** those tests run in three parallel parts beside the other
+  packages, with the disposable MongoDB in memory (in CI too). The script
+  checks that every listed test reported a result, and keeps the full
+  output of a failed run.
+- **Found and fixed:** test databases were named by the clock, and parallel
+  parts could get the same name and drop each other's database. This also
+  explains the single 403 of `TestSellerPayoutsFromDeliveryToRefund` noted in
+  the observability work: its account had been dropped. It was the test
+  setup, not the application.
+- **Verified:** two complete runs in a row pass, 46 s and 44 s with starting
+  and removing the containers; the Stripe test skips without keys.
