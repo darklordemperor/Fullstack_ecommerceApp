@@ -14,4 +14,14 @@ void main() {
     expect(ApiConstants.candidateBaseUrls, isNotEmpty);
     expect(ApiConstants.baseUrl, anyOf(contains('localhost'), contains('10.0.2.2')));
   });
+
+  test('a build names its environment; anything unknown is development', () {
+    expect(AppEnvironment.named('prod'), AppEnvironment.prod);
+    expect(AppEnvironment.named('production'), AppEnvironment.prod);
+    for (final name in ['staging', 'test', 'uat']) {
+      expect(AppEnvironment.named(name), AppEnvironment.staging);
+    }
+    expect(AppEnvironment.named('dev'), AppEnvironment.dev);
+    expect(AppEnvironment.named(''), AppEnvironment.dev);
+  });
 }

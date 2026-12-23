@@ -52,14 +52,12 @@ Future<int> chatUnread(Ref ref, ChatSide side) {
 /// an approved seller, the shop's.
 @riverpod
 int chatUnreadTotal(Ref ref) {
-  int count(ChatSide side) => switch (ref.watch(chatUnreadProvider(side)).value) {
-    final value? => value,
-    null => 0,
-  };
   final approvedSeller = ref.watch(
     authProvider.select((auth) => auth.user?.isApprovedSeller == true),
   );
-  return count(.customer) + (approvedSeller ? count(.seller) : 0);
+  final asCustomer = ref.watch(chatUnreadProvider(.customer)).value ?? 0;
+  if (!approvedSeller) return asCustomer;
+  return asCustomer + (ref.watch(chatUnreadProvider(.seller)).value ?? 0);
 }
 
 /// The messages of one open conversation, oldest first.

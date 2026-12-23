@@ -147,7 +147,7 @@ Future<void> _reveal(WidgetTester tester, Finder finder) async {
     return rect.top >= 0 && rect.bottom <= window.height;
   }
 
-  for (var attempt = 0; attempt < 30 && !onScreen(); attempt++) {
+  for (int attempt = 0; attempt < 30 && !onScreen(); attempt++) {
     await tester.drag(find.byType(ListView).last, const Offset(0, -120));
     await tester.pumpUntilSettled();
   }

@@ -15,7 +15,7 @@ part 'app_settings.g.dart';
 
 @Riverpod(keepAlive: true)
 class AppSettings extends _$AppSettings {
-  var _revision = 0;
+  int _revision = 0;
 
   @override
   AppSettingsState build() {
@@ -58,9 +58,12 @@ class AppSettings extends _$AppSettings {
   }
 }
 
-bool isThai(WidgetRef ref) => ref.watch(appSettingsProvider).languageCode == 'th';
-
-String moneyLocale(WidgetRef ref) => isThai(ref) ? 'th_TH' : 'en_US';
+/// The locale for amounts and dates in the chosen language.
+@riverpod
+String moneyLocale(Ref ref) =>
+    ref.watch(appSettingsProvider.select((settings) => settings.languageCode)) == 'th'
+    ? 'th_TH'
+    : 'en_US';
 
 // Display labels for API values. Unknown values fall back to the raw value.
 String categoryLabel(BuildContext context, String category) => context.l10n.categoryName(category);

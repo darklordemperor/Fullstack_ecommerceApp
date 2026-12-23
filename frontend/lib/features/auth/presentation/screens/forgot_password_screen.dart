@@ -224,13 +224,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   Future<void> _reset() async {
     if (_busy) return;
+    final valid = _resetForm.currentState?.validate() ?? false;
     setState(() {
       _codeError = null;
       _passwordError = null;
+      _busy = valid;
     });
-    if (!(_resetForm.currentState?.validate() ?? false)) return;
+    if (!valid) return;
     final context = this.context;
-    setState(() => _busy = true);
     try {
       await ref
           .read(authProvider.notifier)

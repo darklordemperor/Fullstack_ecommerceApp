@@ -58,7 +58,7 @@ void main() {
   });
 
   testWidgets('the product section shows answers and unanswered questions', (tester) async {
-    var askRequests = 0;
+    int askRequests = 0;
     final container = ProviderContainer.test(
       overrides: [
         productQuestionRepositoryProvider.overrideWithValue(

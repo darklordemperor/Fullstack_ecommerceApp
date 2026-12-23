@@ -128,14 +128,15 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
 
   Future<void> _delete() async {
     if (_busy) return;
+    final valid = _formKey.currentState?.validate() ?? false;
     setState(() {
       _passwordError = null;
       _refusal = null;
+      _busy = valid;
     });
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!valid) return;
     final context = this.context;
     final l10n = context.l10n;
-    setState(() => _busy = true);
     try {
       await ref.read(authProvider.notifier).deleteAccount(_password.text);
       // The router leaves this screen once the session is gone.

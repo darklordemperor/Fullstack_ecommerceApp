@@ -88,7 +88,7 @@ void main() {
       final sub = container.listen(customerOrdersProvider, (_, _) {});
       addTearDown(sub.close);
 
-      var list = await container.read(customerOrdersProvider.future);
+      PagedList<OrderModel> list = await container.read(customerOrdersProvider.future);
       expect(list.items.map((order) => order.id), ['order-1', 'order-2']);
       expect(list.hasMore, isTrue);
 
@@ -112,7 +112,7 @@ void main() {
 
       repository.failNext = true;
       await container.read(customerOrdersProvider.notifier).loadMore();
-      var list = container.read(customerOrdersProvider).requireValue;
+      PagedList<OrderModel> list = container.read(customerOrdersProvider).requireValue;
       expect(list.items, hasLength(2));
       expect(list.loadMoreFailed, isTrue);
       expect(list.loadingMore, isFalse);
@@ -213,7 +213,7 @@ class _PagedOrderRepository implements OrderRepository {
     }
     final first = (page - 1) * perPage + 1;
     return PagedList(
-      [for (var n = first; n < first + perPage; n++) _order(n)],
+      [for (int n = first; n < first + perPage; n++) _order(n)],
       page: page,
       hasMore: page < pages,
       total: pages * perPage,

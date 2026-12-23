@@ -62,19 +62,18 @@ class CustomerOrders extends _$CustomerOrders with PagedListNotifierMixin<OrderM
 
 @riverpod
 class CustomerOrder extends _$CustomerOrder {
-  Timer? _refreshTimer;
-
   @override
   Future<OrderModel> build(String id) async {
     ref.watch(sessionEpochProvider);
-    ref.onDispose(() => _refreshTimer?.cancel());
+    Timer? refresh;
+    ref.onDispose(() => refresh?.cancel());
     final order = await ref.read(orderRepositoryProvider).detail(id);
     // Closed while loading: a timer started now would outlive the provider.
     if (ref.mounted && _isActive(order)) {
       final delay = order.paymentStatus == 'pending'
           ? const Duration(seconds: 5)
           : const Duration(seconds: 12);
-      _refreshTimer = Timer(delay, () {
+      refresh = Timer(delay, () {
         ref.invalidateSelf();
         ref.invalidate(customerCheckoutStatusProvider(id));
       });

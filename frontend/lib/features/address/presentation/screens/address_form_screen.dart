@@ -254,8 +254,12 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
 
   Future<void> _save() async {
     if (_saving) return;
-    setState(_serverErrors.clear);
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final valid = _formKey.currentState?.validate() ?? false;
+    setState(() {
+      _serverErrors.clear();
+      _saving = valid;
+    });
+    if (!valid) return;
 
     final context = this.context;
     final draft = AddressDraft(
@@ -270,7 +274,6 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       isDefault: _makeDefault,
     );
     final notifier = ref.read(addressBookProvider.notifier);
-    setState(() => _saving = true);
     try {
       if (_editing) {
         await notifier.save(widget.addressId!, draft);

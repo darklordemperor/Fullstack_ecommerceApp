@@ -98,7 +98,7 @@ class _ProductReviewDialogState extends ConsumerState<ProductReviewDialog> {
                   isExpanded: true,
                   decoration: InputDecoration(labelText: l10n.reviewRatingLabel),
                   items: [
-                    for (var value = 5; value >= 1; value--)
+                    for (int value = 5; value >= 1; value--)
                       DropdownMenuItem(value: value, child: Text(l10n.reviewStars(value))),
                   ],
                   onChanged: (value) => setState(() => rating = value ?? 5),
@@ -184,7 +184,7 @@ class ReviewPhotoPickerRow extends StatelessWidget {
           runSpacing: 8,
           crossAxisAlignment: .center,
           children: [
-            for (var index = 0; index < thumbnails.length; index++)
+            for (int index = 0; index < thumbnails.length; index++)
               Stack(
                 key: AppWidgetKeys.reviewDraftPhoto(index),
                 clipBehavior: .none,
@@ -252,7 +252,7 @@ class ReviewPhotoStrip extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
-        for (var index = 0; index < thumbnailUrls.length; index++)
+        for (int index = 0; index < thumbnailUrls.length; index++)
           Semantics(
             button: true,
             label: l10n.reviewPhotoLabel(index + 1, thumbnailUrls.length),

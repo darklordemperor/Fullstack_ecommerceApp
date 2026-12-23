@@ -152,10 +152,13 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
 
   Future<void> _verify() async {
     if (_busy) return;
-    setState(() => _codeError = null);
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final valid = _formKey.currentState?.validate() ?? false;
+    setState(() {
+      _codeError = null;
+      _busy = valid;
+    });
+    if (!valid) return;
     final context = this.context;
-    setState(() => _busy = true);
     try {
       await ref.read(authProvider.notifier).verifyEmail(_code.text);
       if (!context.mounted) return;

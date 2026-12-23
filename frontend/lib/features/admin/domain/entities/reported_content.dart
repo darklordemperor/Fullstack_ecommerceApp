@@ -83,8 +83,8 @@ class ReportedContentModel {
   /// The most reported reason (display order breaks ties): the default
   /// reason an admin gives on removal.
   ContentReportReason get topReason {
-    var best = ContentReportReason.other;
-    var count = 0;
+    ContentReportReason best = .other;
+    int count = 0;
     for (final reason in ContentReportReason.values) {
       final reported = reasons[reason] ?? 0;
       if (reported > count) {

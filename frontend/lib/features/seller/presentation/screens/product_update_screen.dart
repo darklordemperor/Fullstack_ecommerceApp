@@ -108,7 +108,7 @@ class ProductUpdateReview extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final locale = moneyLocale(ref);
+    final locale = ref.watch(moneyLocaleProvider);
     return SliverMainAxisGroup(
       slivers: [
         SliverPadding(

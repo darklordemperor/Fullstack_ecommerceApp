@@ -43,8 +43,8 @@ abstract final class TraceContext {
   static String _nonZeroHex(Random random, int byteCount) {
     while (true) {
       final buffer = StringBuffer();
-      var hasNonZeroByte = false;
-      for (var i = 0; i < byteCount; i++) {
+      bool hasNonZeroByte = false;
+      for (int i = 0; i < byteCount; i++) {
         final byte = random.nextInt(256);
         hasNonZeroByte = hasNonZeroByte || byte != 0;
         buffer.write(byte.toRadixString(16).padLeft(2, '0'));

@@ -36,7 +36,7 @@ class CheckoutAddressSection extends ConsumerWidget {
       );
     } else if (resolved != null) {
       content = InkWell(
-        onTap: () => _openSheet(context),
+        onTap: () => _openSheet(context, resolved.id),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.md, AppSpace.sm, AppSpace.md),
           child: Row(
@@ -59,7 +59,7 @@ class CheckoutAddressSection extends ConsumerWidget {
                 ),
               ),
               TextButton(
-                onPressed: () => _openSheet(context),
+                onPressed: () => _openSheet(context, resolved.id),
                 child: Text(l10n.checkoutChangeAddress),
               ),
             ],
@@ -125,14 +125,14 @@ class CheckoutAddressSection extends ConsumerWidget {
     return Card(key: AppWidgetKeys.checkoutAddressCard, child: content);
   }
 
-  Future<void> _openSheet(BuildContext context) async {
+  Future<void> _openSheet(BuildContext context, String selectedId) async {
     final next = await showModalBottomSheet<CheckoutAddressNext>(
       context: context,
       routeSettings: const RouteSettings(name: 'checkout-address-picker'),
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (_) => const CheckoutAddressSheet(),
+      builder: (_) => CheckoutAddressSheet(selectedId: selectedId),
     );
     // The sheet has closed; open the page it asked for from checkout.
     if (next == null || !context.mounted) return;
@@ -151,14 +151,16 @@ enum CheckoutAddressNext { manage, add }
 /// Bottom sheet listing the address book for checkout. Tapping an entry
 /// selects it for this checkout only; the default is changed in the book.
 class CheckoutAddressSheet extends ConsumerWidget {
-  const CheckoutAddressSheet({super.key});
+  const CheckoutAddressSheet({required this.selectedId, super.key});
+
+  /// The address chosen when the sheet opened; choosing another closes it.
+  final String selectedId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final book = ref.watch(addressBookProvider).value ?? const [];
-    final selected = resolveCheckoutAddress(book, ref.watch(checkoutAddressSelectionProvider));
     return DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.6,
@@ -187,7 +189,7 @@ class CheckoutAddressSheet extends ConsumerWidget {
                     crossAxisAlignment: .start,
                     children: [
                       Icon(
-                        address.id == selected?.id
+                        address.id == selectedId
                             ? Icons.radio_button_checked
                             : Icons.radio_button_unchecked,
                         color: theme.colorScheme.primary,

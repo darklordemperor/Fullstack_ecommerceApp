@@ -41,7 +41,7 @@ final class AppSettingsProvider
   }
 }
 
-String _$appSettingsHash() => r'7b830ecf99c95e92c96233c1f2438880d1ed326e';
+String _$appSettingsHash() => r'4b461b2d36f04df810dbc15b06c991136e0b5d0a';
 
 abstract class _$AppSettings extends $Notifier<AppSettingsState> {
   AppSettingsState build();
@@ -60,3 +60,49 @@ abstract class _$AppSettings extends $Notifier<AppSettingsState> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// The locale for amounts and dates in the chosen language.
+
+@ProviderFor(moneyLocale)
+final moneyLocaleProvider = MoneyLocaleProvider._();
+
+/// The locale for amounts and dates in the chosen language.
+
+final class MoneyLocaleProvider
+    extends $FunctionalProvider<String, String, String>
+    with $Provider<String> {
+  /// The locale for amounts and dates in the chosen language.
+  MoneyLocaleProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'moneyLocaleProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$moneyLocaleHash();
+
+  @$internal
+  @override
+  $ProviderElement<String> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  String create(Ref ref) {
+    return moneyLocale(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String>(value),
+    );
+  }
+}
+
+String _$moneyLocaleHash() => r'2008b0eaeb2927575a1c11758a8738576757273c';

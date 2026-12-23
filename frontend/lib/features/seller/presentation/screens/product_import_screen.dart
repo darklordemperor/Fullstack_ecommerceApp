@@ -111,7 +111,7 @@ class ProductImportReview extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final titles = Theme.of(context).textTheme.titleMedium;
-    final locale = moneyLocale(ref);
+    final locale = ref.watch(moneyLocaleProvider);
     return SliverMainAxisGroup(
       slivers: [
         SliverPadding(

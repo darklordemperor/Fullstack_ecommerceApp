@@ -186,7 +186,7 @@ void main() {
       });
 
       expect(product.mainImage, 'https://example.com/main.png');
-      expect(product.toRequest()['category'], 'Fashion');
+      expect(product.toJson()['category'], 'Fashion');
     });
 
     test('falls back to deterministic image URL when product has no images', () {

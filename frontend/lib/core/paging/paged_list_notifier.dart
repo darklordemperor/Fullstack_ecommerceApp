@@ -40,8 +40,8 @@ mixin PagedListNotifierMixin<T> on AnyNotifier<AsyncValue<PagedList<T>>, PagedLi
     final current = state.value;
     if (current == null) return;
     try {
-      var merged = await fetchPage(1);
-      for (var page = 2; page <= current.page && merged.hasMore; page++) {
+      PagedList<T> merged = await fetchPage(1);
+      for (int page = 2; page <= current.page && merged.hasMore; page++) {
         merged = merged.append(await fetchPage(page), keyOf);
       }
       if (_stillShowing(current)) state = AsyncData(merged);

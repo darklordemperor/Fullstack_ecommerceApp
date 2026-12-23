@@ -63,6 +63,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final locale = ref.watch(moneyLocaleProvider);
     final l10n = AppLocalizations.of(context);
     ref.listen(adminMutationProvider, (previous, next) {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
@@ -194,9 +195,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                           AdminStat(label: l10n.orders, value: '${value['total_orders'] ?? 0}'),
                           AdminStat(
                             label: context.l10n.revenue,
-                            value: ((value['total_revenue'] ?? 0) as num).asCurrency(
-                              moneyLocale(ref),
-                            ),
+                            value: ((value['total_revenue'] ?? 0) as num).asCurrency(locale),
                             accent: true,
                           ),
                         ],
@@ -254,6 +253,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   onRetry: () => ref.invalidate(adminProductsProvider),
                 ),
                 data: (page) => _productsTab(
+                  locale,
                   context,
                   page.items,
                   mutation,
@@ -272,6 +272,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   onRetry: () => ref.invalidate(adminOrdersProvider),
                 ),
                 data: (page) => _ordersTab(
+                  locale,
                   page.items,
                   AppLoadMoreFooter(
                     hasMore: page.hasMore,
@@ -371,6 +372,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   }
 
   Widget _productsTab(
+    String locale,
     BuildContext context,
     List<ProductModel> items,
     AdminMutationState mutation,
@@ -402,7 +404,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               title: Text(product.name, maxLines: 1, overflow: .ellipsis),
               subtitle: Text(
                 '${product.sellerName} - '
-                '${product.price.asCurrency(moneyLocale(ref))}',
+                '${product.price.asCurrency(locale)}',
                 maxLines: 2,
                 overflow: .ellipsis,
               ),
@@ -420,7 +422,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     );
   }
 
-  Widget _ordersTab(List<OrderModel> items, Widget footer) {
+  Widget _ordersTab(String locale, List<OrderModel> items, Widget footer) {
     final l10n = AppLocalizations.of(context);
     if (items.isEmpty) {
       return _emptyList(
@@ -447,7 +449,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   Text(order.customerName),
                   Text(
                     '${context.l10n.itemCount(order.items.length)} · '
-                    '${order.totalBaht.asCurrency(moneyLocale(ref))}',
+                    '${order.totalBaht.asCurrency(locale)}',
                   ),
                   AppSpace.gapXs,
                   AppOrderStatusBadge(status: order.status),

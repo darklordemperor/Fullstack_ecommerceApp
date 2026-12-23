@@ -293,7 +293,7 @@ final class ChatUnreadTotalProvider extends $FunctionalProvider<int, int, int>
   }
 }
 
-String _$chatUnreadTotalHash() => r'f01095957019c3ca82bb941a252e3dc5d97168f2';
+String _$chatUnreadTotalHash() => r'6688a5bb762a1be6526685d07f047784feb5b42e';
 
 @ProviderFor(ChatThread)
 final chatThreadProvider = ChatThreadFamily._();

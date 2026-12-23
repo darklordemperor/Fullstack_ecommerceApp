@@ -155,7 +155,7 @@ final class CustomerOrderProvider
   }
 }
 
-String _$customerOrderHash() => r'dc3ab5efa01a7107a6b7dcefe4e0923fd53ac1a3';
+String _$customerOrderHash() => r'1866c3300f0283398dfdeea702c53cbe2474abdb';
 
 final class CustomerOrderFamily extends $Family
     with

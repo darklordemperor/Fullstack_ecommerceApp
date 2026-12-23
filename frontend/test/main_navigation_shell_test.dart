@@ -117,7 +117,7 @@ void main() {
   testWidgets('opening the Notifications tab shows notifications written since it loaded', (
     tester,
   ) async {
-    var fetches = 0;
+    int fetches = 0;
     await pumpShell(
       tester,
       language: 'en',
@@ -321,7 +321,7 @@ void main() {
       language: 'en',
       page: ScrollToTopOnReselect(
         tab: 2,
-        child: ListView(children: [for (var i = 0; i < 60; i++) ListTile(title: Text('Row $i'))]),
+        child: ListView(children: [for (int i = 0; i < 60; i++) ListTile(title: Text('Row $i'))]),
       ),
     );
     final position = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
@@ -416,10 +416,10 @@ void main() {
           child: ListView(
             key: railKey,
             scrollDirection: .horizontal,
-            children: [for (var i = 0; i < 20; i++) SizedBox(width: 120, child: Text('Card $i'))],
+            children: [for (int i = 0; i < 20; i++) SizedBox(width: 120, child: Text('Card $i'))],
           ),
         ),
-        for (var i = 0; i < 60; i++) ListTile(title: Text('Row $i')),
+        for (int i = 0; i < 60; i++) ListTile(title: Text('Row $i')),
       ],
     );
     bool barShown(WidgetTester tester) =>
@@ -463,7 +463,7 @@ void main() {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      var tab = 0;
+      int tab = 0;
       late StateSetter rebuild;
       await tester.pumpWidget(
         MaterialApp(

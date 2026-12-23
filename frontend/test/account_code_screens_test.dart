@@ -272,7 +272,7 @@ Future<void> _scrollTo(WidgetTester tester, Finder finder, {bool up = false}) as
     return rect.top >= 0 && rect.bottom <= window.height;
   }
 
-  for (var attempt = 0; attempt < 30 && !onScreen(); attempt++) {
+  for (int attempt = 0; attempt < 30 && !onScreen(); attempt++) {
     // Drag the page list, not a text field's internal scrollable.
     await tester.drag(find.byType(ListView).last, Offset(0, up ? 120 : -120));
     await tester.pumpUntilSettled();

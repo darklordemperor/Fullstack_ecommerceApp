@@ -32,7 +32,7 @@ class SellerPayoutsTab extends ConsumerWidget {
     final summary = ref.watch(payoutSummaryProvider);
     final account = ref.watch(payoutAccountProvider).value;
     final ledger = ref.watch(sellerLedgerProvider);
-    final locale = moneyLocale(ref);
+    final locale = ref.watch(moneyLocaleProvider);
     final money = NumberFormat.currency(locale: locale, symbol: '฿');
     String baht(int satang) => money.format(satang / 100);
     final dates = DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag());

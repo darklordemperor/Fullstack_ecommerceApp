@@ -19,7 +19,7 @@ void main() {
 
     final plugins = jsonDecode(File('.flutter-plugins-dependencies').readAsStringSync()) as Map;
     final tooNew = <String>[];
-    var read = 0;
+    int read = 0;
     for (final plugin in (plugins['plugins'] as Map)['ios'] as List) {
       final {'name': String name, 'path': String path} = plugin as Map;
       for (final folder in ['ios', 'darwin']) {

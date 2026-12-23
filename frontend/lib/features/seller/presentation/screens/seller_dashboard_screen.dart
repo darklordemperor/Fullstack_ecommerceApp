@@ -31,6 +31,7 @@ class SellerDashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(moneyLocaleProvider);
     ref.listen(sellerFulfillmentProvider, (previous, next) {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
         ref
@@ -175,7 +176,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                       ),
                       SellerStatCard(
                         label: context.l10n.revenue,
-                        value: ((s['total_revenue'] ?? 0) as num).asCurrency(moneyLocale(ref)),
+                        value: ((s['total_revenue'] ?? 0) as num).asCurrency(locale),
                       ),
                     ],
                   ),
@@ -234,7 +235,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                                 mainAxisSize: .min,
                                 children: [
                                   Text(
-                                    '${items[i].price.asCurrency(moneyLocale(ref))} - ${context.l10n.stock} ${items[i].stock}',
+                                    '${items[i].price.asCurrency(locale)} - ${context.l10n.stock} ${items[i].stock}',
                                   ),
                                   SellerRestockWaitingLabel(productId: items[i].id),
                                 ],
@@ -323,7 +324,7 @@ class SellerDashboardScreen extends ConsumerWidget {
                                         : order.customerName,
                                   ),
                                   Text(
-                                    '${context.l10n.itemCount(order.items.length)} · ${order.totalBaht.asCurrency(moneyLocale(ref))}',
+                                    '${context.l10n.itemCount(order.items.length)} · ${order.totalBaht.asCurrency(locale)}',
                                   ),
                                 ],
                               ),
@@ -397,6 +398,7 @@ class SellerCouponsTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(moneyLocaleProvider);
     final mutation = ref.watch(sellerCouponMutationProvider);
     return coupons.when(
       loading: () => const AppSkeletonList(rows: 3),
@@ -465,7 +467,7 @@ class SellerCouponsTab extends ConsumerWidget {
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            Chip(label: Text(_discountLabel(context, ref, coupon))),
+                            Chip(label: Text(_discountLabel(context, locale, coupon))),
                             Chip(
                               label: Text(
                                 '${coupon.usedCount}/${coupon.maxUses == 0 ? '∞' : coupon.maxUses} ${context.l10n.used}',
@@ -516,11 +518,11 @@ class SellerCouponsTab extends ConsumerWidget {
     );
   }
 
-  String _discountLabel(BuildContext context, WidgetRef ref, SellerCouponModel coupon) {
+  String _discountLabel(BuildContext context, String locale, SellerCouponModel coupon) {
     if (coupon.discountType == 'percent') {
       return '${coupon.discountValue}% ${context.l10n.off}';
     }
-    return (coupon.discountValue / 100).asCurrency(moneyLocale(ref));
+    return (coupon.discountValue / 100).asCurrency(locale);
   }
 
   Future<void> _createCoupon(BuildContext context, WidgetRef ref) async {
@@ -536,8 +538,8 @@ Future<SellerCouponDraft?> _showCouponDialog(BuildContext context, WidgetRef ref
   final discountValue = TextEditingController(text: '10');
   final minSpend = TextEditingController(text: '0');
   final maxUses = TextEditingController(text: '100');
-  var discountType = 'percent';
-  var visibility = 'public';
+  String discountType = 'percent';
+  String visibility = 'public';
   final now = DateTime.now().toUtc();
   final result = await showDialog<SellerCouponDraft>(
     context: context,
@@ -673,9 +675,10 @@ class SellerAnalyticsTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(moneyLocaleProvider);
     final l10n = context.l10n;
-    final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
-    final percent = NumberFormat.decimalPercentPattern(locale: moneyLocale(ref), decimalDigits: 1);
+    final money = NumberFormat.currency(locale: locale, symbol: '\u0E3F');
+    final percent = NumberFormat.decimalPercentPattern(locale: locale, decimalDigits: 1);
     final analytics = ref.watch(sellerAnalyticsProvider);
     return analytics.when(
       loading: () => const AppSkeletonList(rows: 4),

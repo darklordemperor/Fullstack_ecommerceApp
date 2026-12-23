@@ -44,7 +44,7 @@ class AdminRefundsTab extends ConsumerWidget {
     final refunds = ref.watch(adminRefundsProvider);
     final filter = ref.watch(adminRefundStatusFilterProvider);
     final busy = ref.watch(adminModerationProvider.select((state) => state.isRunning));
-    final locale = moneyLocale(ref);
+    final locale = ref.watch(moneyLocaleProvider);
     final header = Column(
       crossAxisAlignment: .stretch,
       children: [

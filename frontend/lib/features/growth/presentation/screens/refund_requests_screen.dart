@@ -12,8 +12,9 @@ class RefundRequestsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(moneyLocaleProvider);
     final requests = ref.watch(refundRequestsProvider);
-    final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
+    final money = NumberFormat.currency(locale: locale, symbol: '\u0E3F');
     return Scaffold(
       appBar: AppBar(leading: const AppBackButton(), title: Text(context.l10n.refundRequests)),
       body: ResponsiveCenter(
@@ -128,7 +129,7 @@ class RefundRequestsScreen extends ConsumerWidget {
                               const SizedBox(height: 8),
                               Text(
                                 '${context.l10n.nextStatusCheck}: '
-                                '${DateFormat.yMMMd(moneyLocale(ref)).add_jm().format(next.toLocal())}',
+                                '${DateFormat.yMMMd(locale).add_jm().format(next.toLocal())}',
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                             ],

@@ -148,7 +148,7 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
     final provider = widget.seller ? sellerReturnsProvider(queue) : null;
     final page = provider == null ? ref.watch(customerReturnsProvider) : ref.watch(provider);
     final busy = ref.watch(returnActionsProvider.select((state) => state.runningId != null));
-    final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '฿');
+    final money = NumberFormat.currency(locale: ref.watch(moneyLocaleProvider), symbol: '฿');
     ref.listen(returnActionsProvider, (previous, next) {
       final messenger = ref.read(appMessengerProvider);
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {

@@ -41,7 +41,7 @@ void main() {
     ReviewDraft? draft;
     await _pumpForm(tester, uploads, (value) => draft = value);
 
-    for (var i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; i++) {
       await tester.ensureVisible(find.byKey(AppWidgetKeys.reviewAddPhotoButton));
       await tester.tap(find.byKey(AppWidgetKeys.reviewAddPhotoButton));
       await tester.pumpUntilSettled();
@@ -115,7 +115,7 @@ void main() {
       size: const Size(360, 800),
       textScale: 2,
     );
-    for (var i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; i++) {
       await tester.ensureVisible(find.byKey(AppWidgetKeys.reviewAddPhotoButton));
       await tester.tap(find.byKey(AppWidgetKeys.reviewAddPhotoButton));
       await tester.pumpUntilSettled();

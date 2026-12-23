@@ -166,14 +166,15 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
 
   Future<void> _submit() async {
     if (_submitting) return;
+    final valid = _formKey.currentState?.validate() ?? false;
     setState(() {
       _currentError = null;
       _nextError = null;
+      _submitting = valid;
     });
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!valid) return;
 
     final context = this.context;
-    setState(() => _submitting = true);
     try {
       await ref.read(authProvider.notifier).changePassword(_current.text, _next.text);
       if (!context.mounted) return;

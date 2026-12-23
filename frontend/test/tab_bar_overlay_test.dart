@@ -44,7 +44,7 @@ void main() {
 
   // Enough of each list to scroll well past one screen.
   final products = [
-    for (var index = 0; index < 12; index++)
+    for (int index = 0; index < 12; index++)
       ProductModel(
         id: 'p$index',
         sellerId: product.sellerId,
@@ -58,7 +58,7 @@ void main() {
       ),
   ];
   final notifications = [
-    for (var index = 0; index < 20; index++)
+    for (int index = 0; index < 20; index++)
       AppNotificationModel(
         id: 'n$index',
         type: 'back_in_stock',
@@ -123,7 +123,7 @@ void main() {
         final position = tester.state<ScrollableState>(list).position;
         // Lazy lists only estimate their length until the end is built, so
         // keep jumping until the end stops moving.
-        for (var jumps = 0; jumps < 10; jumps++) {
+        for (int jumps = 0; jumps < 10; jumps++) {
           final end = position.maxScrollExtent;
           position.jumpTo(end);
           await tester.pumpUntilSettled();

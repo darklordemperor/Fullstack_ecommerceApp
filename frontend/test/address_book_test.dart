@@ -333,7 +333,7 @@ Future<void> _scrollTo(WidgetTester tester, Finder finder, {bool up = false}) as
     of: find.byType(AddressFormScreen),
     matching: find.byType(Scrollable),
   );
-  for (var attempt = 0; attempt < 30 && !_onScreen(tester, finder); attempt++) {
+  for (int attempt = 0; attempt < 30 && !_onScreen(tester, finder); attempt++) {
     await tester.drag(form.first, Offset(0, up ? 120 : -120));
     await tester.pumpUntilSettled();
   }

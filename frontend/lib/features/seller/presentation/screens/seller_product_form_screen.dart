@@ -183,7 +183,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                 },
               ),
               if (useVariants) ...[
-                for (var i = 0; i < variants.length; i++) ...[
+                for (int i = 0; i < variants.length; i++) ...[
                   SellerVariantEditor(
                     index: i,
                     sku: variants[i].sku,
@@ -358,7 +358,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
       'category': category,
       'images': images,
       'variants': useVariants
-          ? variants.map((variant) => variant.toRequest()).toList()
+          ? variants.map((variant) => variant.toJson()).toList()
           : const <Map<String, dynamic>>[],
     };
     try {
@@ -439,7 +439,7 @@ class SellerVariantDraft {
   final TextEditingController stock;
   bool active;
 
-  Map<String, dynamic> toRequest() => {
+  Map<String, dynamic> toJson() => {
     if (id.isNotEmpty) 'id': id,
     'sku': sku.text.trim().toUpperCase(),
     'name': name.text.trim(),
@@ -604,8 +604,8 @@ class _PriceInputFormatter extends TextInputFormatter {
     }
 
     final dotIndex = text.indexOf('.');
-    var whole = dotIndex == -1 ? text : text.substring(0, dotIndex);
-    var decimal = dotIndex == -1 ? '' : text.substring(dotIndex + 1);
+    String whole = dotIndex == -1 ? text : text.substring(0, dotIndex);
+    String decimal = dotIndex == -1 ? '' : text.substring(dotIndex + 1);
 
     whole = whole.length > 7 ? whole.substring(0, 7) : whole;
     decimal = decimal.replaceAll('.', '');

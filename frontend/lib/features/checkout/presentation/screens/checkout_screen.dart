@@ -415,7 +415,7 @@ class CheckoutLineTile extends ConsumerWidget {
         if (sellerName.isEmpty) context.l10n.seller else sellerName,
         if (variantName.isNotEmpty) variantName,
       ].join(' • '),
-      price: price.asCurrency(moneyLocale(ref)),
+      price: price.asCurrency(ref.watch(moneyLocaleProvider)),
       quantity: quantity,
     );
   }
@@ -578,7 +578,7 @@ class CheckoutSummary extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
+    final money = NumberFormat.currency(locale: ref.watch(moneyLocaleProvider), symbol: '\u0E3F');
     return CheckoutSection(
       child: Column(
         children: [
@@ -644,7 +644,10 @@ class CheckoutFooter extends ConsumerWidget {
         mainAxisSize: .min,
         crossAxisAlignment: .stretch,
         children: [
-          AppTotalRow(label: context.l10n.total, amount: total.asCurrency(moneyLocale(ref))),
+          AppTotalRow(
+            label: context.l10n.total,
+            amount: total.asCurrency(ref.watch(moneyLocaleProvider)),
+          ),
           const SizedBox(height: 12),
           FilledButton(
             key: AppWidgetKeys.checkoutPlaceOrderButton,

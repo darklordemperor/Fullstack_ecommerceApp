@@ -964,7 +964,7 @@ void main() {
     // journey's first orders move to page 2 until Load more fetches it.
     await api.put<Object?>('/products/$productId', data: productBody(40), options: seller);
     final newerIds = <String>[];
-    for (var i = 0; i < ApiConstants.listPageSize; i++) {
+    for (int i = 0; i < ApiConstants.listPageSize; i++) {
       newerIds.add(await unpaidOrder('page-$i'));
       await Future<void>.delayed(const Duration(milliseconds: 60));
     }
@@ -1219,7 +1219,7 @@ abstract final class ShoppingTest {
   /// screen that never goes still, such as a loading image's spinner on a
   /// slow CI emulator, which held the journey for 20 minutes there.
   static Future<void> settle(WidgetTester tester) async {
-    for (var frame = 0; frame < 30; frame++) {
+    for (int frame = 0; frame < 30; frame++) {
       await tester.pump(const Duration(milliseconds: 100));
       if (!tester.binding.hasScheduledFrame) return;
     }
@@ -1232,7 +1232,7 @@ abstract final class ShoppingTest {
     // whose elements may be gone once a route above them was pushed.
     Object description,
   ) async {
-    for (var attempt = 0; attempt < 400; attempt++) {
+    for (int attempt = 0; attempt < 400; attempt++) {
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.takeException(), isNull);
       if (condition()) {
@@ -1357,7 +1357,7 @@ abstract final class ShoppingTest {
     Future<bool> Function() check,
     String description,
   ) async {
-    for (var attempt = 0; attempt < 100; attempt++) {
+    for (int attempt = 0; attempt < 100; attempt++) {
       await tester.pump(const Duration(milliseconds: 200));
       if (await check()) {
         expect(tester.takeException(), isNull);
@@ -1392,7 +1392,7 @@ abstract final class ShoppingTest {
     expect(mailbox, isNotEmpty, reason: 'pass E2E_MAILBOX_URL, the fixture mailbox');
     final client = Dio(httpOptions(mailbox));
     try {
-      for (var attempt = 0; attempt < 75; attempt++) {
+      for (int attempt = 0; attempt < 75; attempt++) {
         await tester.pump(const Duration(milliseconds: 200));
         final search = await client.get<Map<String, dynamic>>(
           '/api/v1/search',
@@ -1433,8 +1433,8 @@ abstract final class ShoppingTest {
 
   static Future<void> waitForKeyboard(WidgetTester tester, Finder field, String description) async {
     const requests = 3;
-    for (var request = 1; request <= requests; request++) {
-      for (var tick = 0; tick < 150; tick++) {
+    for (int request = 1; request <= requests; request++) {
+      for (int tick = 0; tick < 150; tick++) {
         await tester.pump(const Duration(milliseconds: 100));
         expect(tester.takeException(), isNull);
         if (tester.view.viewInsets.bottom > 0) {
@@ -1489,7 +1489,7 @@ abstract final class ShoppingTest {
     bool Function(Map<String, dynamic> order) reached,
     String description,
   ) async {
-    for (var attempt = 0; attempt < 100; attempt++) {
+    for (int attempt = 0; attempt < 100; attempt++) {
       await tester.pump(const Duration(milliseconds: 200));
       final order = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/orders/$orderId'));
       if (reached(order)) {
@@ -1501,7 +1501,7 @@ abstract final class ShoppingTest {
   }
 
   static Future<void> waitCartQuantity(WidgetTester tester, Dio api, int expected) async {
-    for (var attempt = 0; attempt < 100; attempt++) {
+    for (int attempt = 0; attempt < 100; attempt++) {
       await tester.pump(const Duration(milliseconds: 100));
       final cart = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/cart'));
       final items = cart['items'] as List<dynamic>;

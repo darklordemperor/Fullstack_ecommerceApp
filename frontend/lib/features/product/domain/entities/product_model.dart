@@ -75,14 +75,14 @@ class ProductModel {
     flashSale: .fromJson(json['flash_sale']),
   );
 
-  Map<String, dynamic> toRequest() => {
+  Map<String, dynamic> toJson() => {
     'name': name,
     'description': description,
     'price': price,
     'stock': stock,
     'category': category,
     'images': images,
-    'variants': variants.map((variant) => variant.toRequest()).toList(),
+    'variants': variants.map((variant) => variant.toJson()).toList(),
   };
 }
 
@@ -125,7 +125,7 @@ class ProductVariantModel {
     active: json['active'] as bool? ?? true,
   );
 
-  Map<String, dynamic> toRequest() => <String, dynamic>{
+  Map<String, dynamic> toJson() => <String, dynamic>{
     if (id.isNotEmpty) 'id': id,
     'sku': sku,
     'name': name,

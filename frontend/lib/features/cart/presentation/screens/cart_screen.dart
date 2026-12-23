@@ -283,7 +283,7 @@ class CartItemCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
+    final money = NumberFormat.currency(locale: ref.watch(moneyLocaleProvider), symbol: '\u0E3F');
     final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(6, 12, 10, 12),
@@ -440,7 +440,7 @@ class CartFooter extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
+    final money = NumberFormat.currency(locale: ref.watch(moneyLocaleProvider), symbol: '\u0E3F');
     return AppActionBar(
       child: Column(
         mainAxisSize: .min,

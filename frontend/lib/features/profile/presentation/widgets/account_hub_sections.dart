@@ -4,7 +4,6 @@ import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
-import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,10 +19,6 @@ class AccountShoppingSection extends ConsumerWidget {
     final approvedSeller = ref.watch(
       authProvider.select((auth) => auth.user?.isApprovedSeller == true),
     );
-    int unread(ChatSide side) => switch (ref.watch(chatUnreadProvider(side)).value) {
-      final value? => value,
-      null => 0,
-    };
     return Column(
       crossAxisAlignment: .stretch,
       children: [
@@ -52,7 +47,7 @@ class AccountShoppingSection extends ConsumerWidget {
           key: AppWidgetKeys.accountChatsButton,
           leading: const Icon(Icons.chat_bubble_outline_rounded),
           title: Text(l10n.chatsTitle),
-          trailing: UnreadChevron(count: unread(.customer)),
+          trailing: UnreadChevron(count: ref.watch(chatUnreadProvider(.customer)).value ?? 0),
           onTap: () => const ChatsRoute().push<void>(context),
         ),
         ListTile(
@@ -66,7 +61,7 @@ class AccountShoppingSection extends ConsumerWidget {
             key: AppWidgetKeys.accountShopChatsButton,
             leading: const Icon(Icons.forum_outlined),
             title: Text(l10n.shopChatsTitle),
-            trailing: UnreadChevron(count: unread(.seller)),
+            trailing: UnreadChevron(count: ref.watch(chatUnreadProvider(.seller)).value ?? 0),
             onTap: () => const ChatsRoute(seller: true).push<void>(context),
           ),
         if (approvedSeller)

@@ -30,7 +30,7 @@ void main() {
   // Reading the provider kicks off the async startup bootstrap. Pump the event
   // loop until it settles out of the AuthInitial state.
   Future<AuthState> settle(ProviderContainer container) async {
-    for (var i = 0; i < 50; i++) {
+    for (int i = 0; i < 50; i++) {
       if (container.read(authProvider) is! AuthInitial) break;
       await Future<void>.delayed(.zero);
     }

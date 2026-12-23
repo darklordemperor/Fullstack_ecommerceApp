@@ -174,7 +174,7 @@ void main() {
         }
         if (screen == 'admin' || screen == 'seller-dashboard') {
           final tabCount = screen == 'admin' ? 3 : 6;
-          for (var index = 1; index < tabCount; index++) {
+          for (int index = 1; index < tabCount; index++) {
             final tab = find.byType(Tab).at(index);
             await tester.ensureVisible(tab);
             await tester.tap(tab);
@@ -188,7 +188,7 @@ void main() {
         } else {
           final scrollables = find.byType(Scrollable);
           if (scrollables.evaluate().isNotEmpty) {
-            for (var step = 0; step < 4; step++) {
+            for (int step = 0; step < 4; step++) {
               await tester.drag(scrollables.first, const Offset(0, -500));
               await tester.pumpUntilSettled();
               expect(

@@ -183,7 +183,7 @@ void main() {
 
   testWidgets('a guest asking for a restock alert is sent to sign in', (tester) async {
     final repository = RestockGrowthRepository();
-    var signInRequests = 0;
+    int signInRequests = 0;
     await pumpRestockControl(
       tester,
       signedIn: false,

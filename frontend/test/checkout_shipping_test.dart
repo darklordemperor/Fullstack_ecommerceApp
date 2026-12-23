@@ -103,7 +103,7 @@ void main() {
     // Scroll on toward the order summary until the list really drops the
     // card: kept in the cache area it is only offstage, and still watching.
     final builtCard = find.byKey(AppWidgetKeys.checkoutAddressCard, skipOffstage: false);
-    for (var drag = 0; drag < 40 && builtCard.evaluate().isNotEmpty; drag++) {
+    for (int drag = 0; drag < 40 && builtCard.evaluate().isNotEmpty; drag++) {
       await tester.drag(find.byType(ListView).first, const Offset(0, -300));
       await tester.pumpUntilSettled();
     }

@@ -217,7 +217,7 @@ class MainHideOnScrollScaffold extends StatefulWidget {
 }
 
 class _MainHideOnScrollScaffoldState extends State<MainHideOnScrollScaffold> {
-  var _hidden = false;
+  bool _hidden = false;
 
   @override
   void didUpdateWidget(MainHideOnScrollScaffold oldWidget) {
@@ -311,7 +311,7 @@ class MainFloatingNavigationBar extends StatelessWidget {
     final direction = Directionality.of(context);
     // How much the labels must shrink at [scale] to fit; 1 or more fits.
     double fitAt(double scale) {
-      var fit = double.infinity;
+      double fit = .infinity;
       for (final label in labels) {
         final painter = TextPainter(
           text: TextSpan(text: label, style: style),
@@ -327,8 +327,8 @@ class MainFloatingNavigationBar extends StatelessWidget {
 
     // Text does not grow exactly in proportion to its scale (line height
     // rounding), so refine the first estimate until the labels really fit.
-    var scale = fitAt(1);
-    for (var round = 0; round < 4; round++) {
+    double scale = fitAt(1);
+    for (int round = 0; round < 4; round++) {
       final fit = fitAt(scale);
       if (fit >= 1) break;
       scale *= fit;

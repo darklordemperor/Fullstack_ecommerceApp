@@ -1520,3 +1520,21 @@ Ten follow-ups to the observability work.
   privacy-related Flutter tests.
 - **Not verified:** the text is still a draft; the operator needs a legal
   review before release.
+
+### 4. Next batch of Flutter lint rules
+
+- **Change:** seven more `flutter_skill_lints` rules are on (75 off before, 68
+  now): `avoid_constant_switches`, `avoid_ref_watch_outside_build`,
+  `build_method_assigns_to_field`,
+  `dialog_widget_subscribes_to_mutable_provider`, `prefer_single_setstate`,
+  `prefer_type_over_var` and `records_map_return`. The code changed, no rule
+  was silenced.
+- **What it found:** the money-format helper hid subscriptions made inside
+  nested builders. It is now the `moneyLocale` provider, watched at the top of
+  each `build`. The address sheet at checkout gets the chosen address passed
+  in instead of watching what it changes itself.
+- **Left off on purpose:** `require_atomic_async_updates` and
+  `network_http_call_in_widget_or_notifier` flag the normal
+  loading-then-result pattern and calls that already go through a repository.
+- **Verified:** `dart analyze` clean, all Flutter tests and the deterministic
+  journey.

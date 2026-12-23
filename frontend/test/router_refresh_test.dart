@@ -13,7 +13,7 @@ void main() {
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
     addTearDown(router.dispose);
-    var refreshes = 0;
+    int refreshes = 0;
     router.routeInformationProvider.addListener(() => refreshes++);
     final auth = container.read(authProvider.notifier) as _AuthDriver;
     Future<void> settle() => .delayed(.zero);

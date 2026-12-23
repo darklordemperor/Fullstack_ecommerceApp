@@ -119,7 +119,7 @@ void main() {
 
   testWidgets('the dialog needs a reason, and a note for "something else"', (tester) async {
     ContentReportDraft? result;
-    var closed = false;
+    bool closed = false;
     await tester.pumpWidget(
       _app(
         Builder(

@@ -14,7 +14,7 @@ void main() {
   testWidgets('locks review form when no delivered purchase exists', (tester) async {
     await tester.binding.setSurfaceSize(const Size(320, 640));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    var openedReviewForm = false;
+    bool openedReviewForm = false;
     await tester.pumpWidget(
       ProviderScope(
         overrides: [

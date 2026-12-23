@@ -355,7 +355,7 @@ class ProductDetailBody extends ConsumerWidget {
     final displayPrice = item.priceNow(selectedVariant);
     final sale = item.flashSale;
     final displayStock = selectedVariant?.stock ?? item.stock;
-    final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
+    final money = NumberFormat.currency(locale: ref.watch(moneyLocaleProvider), symbol: '\u0E3F');
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -1200,7 +1200,7 @@ class ProductReviewTile extends StatelessWidget {
           ),
           Row(
             children: [
-              for (var star = 0; star < 5; star++)
+              for (int star = 0; star < 5; star++)
                 Icon(
                   star < rating ? Icons.star_rounded : Icons.star_border_rounded,
                   size: 18,

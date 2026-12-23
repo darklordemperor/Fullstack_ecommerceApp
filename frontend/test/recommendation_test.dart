@@ -56,7 +56,7 @@ void main() {
   });
 }
 
-Map<String, dynamic> _product(String name, {String seller = 'shop'}) => {
+Map<String, Object> _product(String name, {String seller = 'shop'}) => {
   'id': name,
   'name': name,
   'seller_id': seller,

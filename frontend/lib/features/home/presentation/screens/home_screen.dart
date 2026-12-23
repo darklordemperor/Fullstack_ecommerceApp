@@ -30,6 +30,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final products = ref.watch(productsProvider);
     final selected = ref.watch(categoryProvider);
+    final search = ref.watch(searchProvider);
     final visuals = context.visuals;
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
@@ -120,12 +121,11 @@ class HomeScreen extends ConsumerWidget {
                 const SliverToBoxAdapter(child: CatalogToolbar()),
                 const SliverToBoxAdapter(child: FlashSaleRail()),
                 const SliverToBoxAdapter(child: RecentlyViewedSection()),
-                if (selected == null && ref.watch(searchProvider).isEmpty)
+                if (selected == null && search.isEmpty)
                   const SliverToBoxAdapter(child: RecommendedForYouSection()),
                 products.when(
                   data: (page) {
                     final items = page.items;
-                    final search = ref.watch(searchProvider);
                     if (items.isEmpty) {
                       return SliverFillRemaining(
                         child: AppEmptyState(

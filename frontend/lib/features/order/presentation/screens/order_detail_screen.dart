@@ -34,7 +34,7 @@ class OrderDetailScreen extends ConsumerWidget {
     final submitting = ref.watch(
       growthMutationProvider.select((state) => state.isRunning(.refund)),
     );
-    final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
+    final money = NumberFormat.currency(locale: ref.watch(moneyLocaleProvider), symbol: '\u0E3F');
     ref.listen(growthMutationProvider.select((state) => state.errorSerialFor(.refund)), (
       previous,
       next,

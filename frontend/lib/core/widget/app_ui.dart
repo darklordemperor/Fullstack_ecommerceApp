@@ -651,7 +651,7 @@ class AppImageFallback extends StatelessWidget {
 Future<bool> ensureImagePermission(BuildContext context, ImageSource source) async {
   try {
     final permission = source == .camera ? Permission.camera : Permission.photos;
-    var status = await permission.status;
+    PermissionStatus status = await permission.status;
     if (!status.isGranted && !status.isLimited) {
       status = await permission.request();
     }

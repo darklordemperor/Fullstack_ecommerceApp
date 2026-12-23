@@ -16,7 +16,7 @@ class OrdersScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final orders = ref.watch(customerOrdersProvider);
-    final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '\u0E3F');
+    final money = NumberFormat.currency(locale: ref.watch(moneyLocaleProvider), symbol: '\u0E3F');
     return Scaffold(
       appBar: AppBar(leading: const AppBackButton(), title: Text(context.l10n.myOrders)),
       body: orders.when(

@@ -25,7 +25,7 @@ void main() {
   });
 
   test('requests carry the language the app shows at that moment', () {
-    var language = 'en';
+    String language = 'en';
     final interceptor = LanguageInterceptor(() => language);
     String sent() {
       final options = RequestOptions(path: '/cart/checkout');

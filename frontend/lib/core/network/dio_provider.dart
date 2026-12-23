@@ -333,7 +333,7 @@ class BaseUrlFailoverInterceptor extends Interceptor {
       return;
     }
     final previousBaseUrl = _dio.options.baseUrl;
-    for (var attempts = 1; attempts < _candidates.length; attempts++) {
+    for (int attempts = 1; attempts < _candidates.length; attempts++) {
       _activeIndex = (_activeIndex + 1) % _candidates.length;
       final nextBaseUrl = _candidates[_activeIndex];
       if (nextBaseUrl != previousBaseUrl) {

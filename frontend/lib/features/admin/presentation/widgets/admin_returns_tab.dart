@@ -29,7 +29,7 @@ class AdminReturnsTab extends ConsumerWidget {
     final l10n = context.l10n;
     final returns = ref.watch(adminReturnsProvider);
     final filter = ref.watch(adminReturnStatusFilterProvider);
-    final money = NumberFormat.currency(locale: moneyLocale(ref), symbol: '฿');
+    final money = NumberFormat.currency(locale: ref.watch(moneyLocaleProvider), symbol: '฿');
     final header = AdminFilterChips(
       options: AdminReturnFilter.values,
       keyPrefix: 'admin-return-filter',

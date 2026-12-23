@@ -80,7 +80,7 @@ void main() {
 }
 
 Future<void> _pumpUntilFound(WidgetTester tester, Finder finder, {int maxPumps = 160}) async {
-  for (var pump = 0; pump < maxPumps; pump++) {
+  for (int pump = 0; pump < maxPumps; pump++) {
     await tester.pump(const Duration(milliseconds: 100));
     if (finder.evaluate().isNotEmpty) {
       await tester.pump(const Duration(milliseconds: 300));

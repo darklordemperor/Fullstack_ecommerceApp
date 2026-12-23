@@ -9,7 +9,18 @@
 ///
 /// Only `dev` may run without an explicit `API_BASE_URL`; staging and prod
 /// builds fail fast at startup instead of silently talking to localhost.
-enum AppEnvironment { dev, staging, prod }
+enum AppEnvironment {
+  dev,
+  staging,
+  prod;
+
+  /// The environment a build names; anything unknown is a development build.
+  static AppEnvironment named(String name) => switch (name) {
+    'prod' || 'production' => prod,
+    'staging' || 'test' || 'uat' => staging,
+    _ => dev,
+  };
+}
 
 abstract final class EnvConfig {
   static const _envName = String.fromEnvironment('APP_ENV', defaultValue: 'dev');
@@ -20,11 +31,7 @@ abstract final class EnvConfig {
   /// Public website origin used for product and seller share links.
   static const configuredShareBaseUrl = String.fromEnvironment('APP_SHARE_BASE_URL');
 
-  static AppEnvironment get current => switch (_envName) {
-    'prod' || 'production' => .prod,
-    'staging' || 'test' || 'uat' => .staging,
-    _ => .dev,
-  };
+  static AppEnvironment get current => .named(_envName);
 
   static bool get isProd => current == .prod;
 
