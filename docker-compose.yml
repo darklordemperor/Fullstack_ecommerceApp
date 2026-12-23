@@ -84,7 +84,7 @@ services:
 
   grafana:
     logging: *logging
-    image: grafana/grafana:12.1.0
+    image: grafana/grafana:13.4.0
     container_name: ecommerce_grafana
     profiles: ["monitoring"]
     environment:
