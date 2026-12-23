@@ -3180,4 +3180,66 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get searchKindShop => 'ร้านค้า';
+
+  @override
+  String get productFilesMenu => 'ไฟล์สินค้า';
+
+  @override
+  String get productUpdateTitle => 'แก้ราคาและสต็อกจากไฟล์';
+
+  @override
+  String get productUpdateHelp =>
+      'ดาวน์โหลดสินค้าของคุณ แก้คอลัมน์ price และ stock ใน Excel หรือ Google Sheets แล้วบันทึกเป็น CSV อย่าแก้คอลัมน์อื่น คุณจะเห็นทุกการเปลี่ยนแปลงก่อนบันทึก';
+
+  @override
+  String get productUpdateDownload => 'ดาวน์โหลดสินค้าของฉัน';
+
+  @override
+  String get productUpdateChooseFile => 'เลือกไฟล์ที่แก้แล้ว';
+
+  @override
+  String productUpdateReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count รายการเปลี่ยน ยังไม่ได้บันทึก',
+      zero: 'ไม่มีอะไรเปลี่ยน',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productUpdateSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'บันทึกแล้ว $count รายการ',
+      zero: 'ไม่มีอะไรเปลี่ยน',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productUpdateSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'บันทึก $count รายการ');
+    return '$_temp0';
+  }
+
+  @override
+  String productUpdatePriceChange(String from, String to) {
+    return 'ราคา $from → $to';
+  }
+
+  @override
+  String productUpdateStockChange(int from, int to) {
+    return 'สต็อก $from → $to';
+  }
+
+  @override
+  String get productUpdateUnknownProduct => 'ร้านของคุณไม่มีสินค้านี้ อย่าแก้คอลัมน์รหัส';
+
+  @override
+  String productUpdateStockMoved(String stock) {
+    return 'ตอนนี้สต็อกคือ $stock เพราะมีการขายหรือเติมสินค้าหลังดาวน์โหลด';
+  }
 }

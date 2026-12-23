@@ -3298,4 +3298,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchKindShop => 'Shop';
+
+  @override
+  String get productFilesMenu => 'Product files';
+
+  @override
+  String get productUpdateTitle => 'Change prices and stock from a file';
+
+  @override
+  String get productUpdateHelp =>
+      'Download your products, change the price and stock columns in Excel or Google Sheets, and save as CSV. Leave the other columns as they are. You see every change before it is saved.';
+
+  @override
+  String get productUpdateDownload => 'Download my products';
+
+  @override
+  String get productUpdateChooseFile => 'Choose the edited file';
+
+  @override
+  String productUpdateReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes, not saved yet',
+      one: '1 change, not saved yet',
+      zero: 'Nothing to change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productUpdateSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes saved',
+      one: '1 change saved',
+      zero: 'Nothing was changed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productUpdateSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Save $count changes',
+      one: 'Save 1 change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productUpdatePriceChange(String from, String to) {
+    return 'Price $from → $to';
+  }
+
+  @override
+  String productUpdateStockChange(int from, int to) {
+    return 'Stock $from → $to';
+  }
+
+  @override
+  String get productUpdateUnknownProduct =>
+      'Your shop has no such product. Do not change the ID columns.';
+
+  @override
+  String productUpdateStockMoved(String stock) {
+    return 'The stock is $stock now: something was sold or restocked since the download';
+  }
 }

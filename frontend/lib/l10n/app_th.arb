@@ -931,5 +931,17 @@
   "clearSearch": "ล้างคำค้นหา",
   "clearRecentSearches": "ล้างประวัติการค้นหา",
   "searchKindCategory": "หมวดหมู่",
-  "searchKindShop": "ร้านค้า"
+  "searchKindShop": "ร้านค้า",
+  "productFilesMenu": "ไฟล์สินค้า",
+  "productUpdateTitle": "แก้ราคาและสต็อกจากไฟล์",
+  "productUpdateHelp": "ดาวน์โหลดสินค้าของคุณ แก้คอลัมน์ price และ stock ใน Excel หรือ Google Sheets แล้วบันทึกเป็น CSV อย่าแก้คอลัมน์อื่น คุณจะเห็นทุกการเปลี่ยนแปลงก่อนบันทึก",
+  "productUpdateDownload": "ดาวน์โหลดสินค้าของฉัน",
+  "productUpdateChooseFile": "เลือกไฟล์ที่แก้แล้ว",
+  "productUpdateReady": "{count, plural, =0{ไม่มีอะไรเปลี่ยน} other{{count} รายการเปลี่ยน ยังไม่ได้บันทึก}}",
+  "productUpdateSaved": "{count, plural, =0{ไม่มีอะไรเปลี่ยน} other{บันทึกแล้ว {count} รายการ}}",
+  "productUpdateSave": "{count, plural, other{บันทึก {count} รายการ}}",
+  "productUpdatePriceChange": "ราคา {from} → {to}",
+  "productUpdateStockChange": "สต็อก {from} → {to}",
+  "productUpdateUnknownProduct": "ร้านของคุณไม่มีสินค้านี้ อย่าแก้คอลัมน์รหัส",
+  "productUpdateStockMoved": "ตอนนี้สต็อกคือ {stock} เพราะมีการขายหรือเติมสินค้าหลังดาวน์โหลด"
 }

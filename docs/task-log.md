@@ -1472,3 +1472,18 @@ Ten follow-ups to the observability work.
   deterministic journey.
 - **Not verified:** on a real Android device or emulator, and with a large
   catalog.
+
+### 9. Change prices and stock from a file
+
+- **Change:** a seller downloads all products as a CSV file, edits the price
+  and stock columns, and sees every change (old and new) before saving. Lines
+  that need a fix are listed and left out. "Product files" in the seller
+  dashboard opens this and the earlier "add products" page.
+- **Correct by construction:** a stock number the seller did not touch never
+  overwrites sales made in the meantime, and an edited one is refused when the
+  stock moved since the download. Sending a file twice changes nothing twice.
+- **Verified:** Go unit tests, the integration suite, golangci-lint,
+  `dart analyze`, all Flutter tests, the deterministic journey and the
+  screenshot catalogue's tool tests.
+- **Not verified:** a round trip through real Excel or Google Sheets, and on
+  a real Android device or emulator.

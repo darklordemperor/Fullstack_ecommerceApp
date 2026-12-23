@@ -44,9 +44,36 @@ func init() {
 // readProductImport reads the rows of a CSV file and refuses single cells. An
 // error means that the file as a whole cannot be used.
 func readProductImport(text string) (*model.ProductImportResult, error) {
+	result := &model.ProductImportResult{Products: []model.ProductImportRow{}, Errors: []model.ProductImportError{}}
+	names := map[string]bool{}
+	rows, err := readCSVRows(text, importHeaders, len(importColumns), model.ProductImportMaxRows,
+		func(row int, cell func(string) string) {
+			product, refused := readImportRow(row, cell, names)
+			if len(refused) > 0 {
+				result.Errors = append(result.Errors, refused...)
+				return
+			}
+			result.Products = append(result.Products, product)
+		})
+	if err != nil {
+		return nil, err
+	}
+	result.Rows = rows
+	return result, nil
+}
+
+// readCSVRows calls read for every row that is not empty, with its line in a
+// spreadsheet and its cells by column. headers maps the titles in lower case
+// to columns, all of which the file must have.
+func readCSVRows(
+	text string,
+	headers map[string]string,
+	columns, maxRows int,
+	read func(row int, cell func(column string) string),
+) (int, error) {
 	text = strings.TrimPrefix(text, "\ufeff")
 	if !utf8.ValidString(text) || strings.ContainsRune(text, 0) {
-		return nil, domain.ErrImportUnreadable
+		return 0, domain.ErrImportUnreadable
 	}
 	reader := csv.NewReader(strings.NewReader(text))
 	reader.Comma = importSeparator(text)
@@ -55,25 +82,24 @@ func readProductImport(text string) (*model.ProductImportResult, error) {
 
 	header, err := reader.Read()
 	if errors.Is(err, io.EOF) {
-		return nil, domain.ErrImportEmpty
+		return 0, domain.ErrImportEmpty
 	}
 	if err != nil {
-		return nil, domain.ErrImportUnreadable
+		return 0, domain.ErrImportUnreadable
 	}
 	position := map[string]int{}
 	for i, title := range header {
-		if column, ok := importHeaders[strings.ToLower(strings.TrimSpace(title))]; ok {
+		if column, ok := headers[strings.ToLower(strings.TrimSpace(title))]; ok {
 			if _, seen := position[column]; !seen {
 				position[column] = i
 			}
 		}
 	}
-	if len(position) != len(importColumns) {
-		return nil, domain.ErrImportColumns
+	if len(position) != columns {
+		return 0, domain.ErrImportColumns
 	}
 
-	result := &model.ProductImportResult{Products: []model.ProductImportRow{}, Errors: []model.ProductImportError{}}
-	names := map[string]bool{}
+	rows := 0
 	row, nextLine := 1, lineAfter(reader, header)
 	for {
 		record, err := reader.Read()
@@ -81,7 +107,7 @@ func readProductImport(text string) (*model.ProductImportResult, error) {
 			break
 		}
 		if err != nil {
-			return nil, domain.ErrImportUnreadable
+			return 0, domain.ErrImportUnreadable
 		}
 		// The reader skips empty lines, a spreadsheet counts them.
 		line, _ := reader.FieldPos(0)
@@ -90,26 +116,20 @@ func readProductImport(text string) (*model.ProductImportResult, error) {
 		if strings.TrimSpace(strings.Join(record, "")) == "" {
 			continue
 		}
-		if result.Rows++; result.Rows > model.ProductImportMaxRows {
-			return nil, domain.ErrImportTooManyRows
+		if rows++; rows > maxRows {
+			return 0, domain.ErrImportTooManyRows
 		}
-		cell := func(column string) string {
+		read(row, func(column string) string {
 			if i := position[column]; i < len(record) {
 				return strings.TrimSpace(record[i])
 			}
 			return ""
-		}
-		product, refused := readImportRow(row, cell, names)
-		if len(refused) > 0 {
-			result.Errors = append(result.Errors, refused...)
-			continue
-		}
-		result.Products = append(result.Products, product)
+		})
 	}
-	if result.Rows == 0 {
-		return nil, domain.ErrImportEmpty
+	if rows == 0 {
+		return 0, domain.ErrImportEmpty
 	}
-	return result, nil
+	return rows, nil
 }
 
 func readImportRow(
@@ -152,11 +172,9 @@ func readImportRow(
 		refuse("price", model.ImportCodeInvalidPrice)
 	}
 	product.PriceSatang = price
-	stock, err := strconv.Atoi(strings.ReplaceAll(cell("stock"), ",", ""))
-	if err != nil || !importStock.MatchString(cell("stock")) || stock > 1_000_000 {
+	if product.Stock, ok = importStockAmount(cell("stock")); !ok {
 		refuse("stock", model.ImportCodeInvalidStock)
 	}
-	product.Stock = stock
 	return product, refused
 }
 

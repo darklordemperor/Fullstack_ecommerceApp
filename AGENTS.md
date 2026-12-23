@@ -201,6 +201,15 @@ product and seller detail links.
   already uses is refused, so a file sent twice adds nothing twice. Followers
   get one notification per file. No photos or variants. The categories are
   `model.ProductCategories`: keep them equal to the app's lists.
+- Price and stock files (`GET /seller/products/export`, `POST
+  /seller/products/update-file`, Flutter `/seller/update-products`): the seller
+  edits the downloaded CSV (at most 1,000 products and variants); `dry_run`
+  shows every change first. Only `product_id`, `variant_id`, `price`, `stock`
+  and `stock_before` are read. A stock number counts only when it differs from
+  `stock_before`, and is refused (`stock_changed`) when units moved since the
+  download: never overwrite the stock blindly, it would undo sales. One
+  transaction under the per-shop import lock; price drops alert wishlisters as
+  usual. Names are guarded against spreadsheet formulas.
 - Product questions (`/products/{id}/questions`) are public once asked and
   need sign-in to ask: 10-500 characters (400 `invalid_question`), never on
   your own product (403 `own_product_question`), at most 3 unanswered per

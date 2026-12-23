@@ -134,9 +134,9 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeImportUnreadable, err.Error())
 	case errors.Is(err, domain.ErrImportEmpty):
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeImportEmpty, err.Error())
-	case errors.Is(err, domain.ErrImportColumns):
+	case errors.Is(err, domain.ErrImportColumns), errors.Is(err, domain.ErrUpdateColumns):
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeImportColumns, err.Error())
-	case errors.Is(err, domain.ErrImportTooManyRows):
+	case errors.Is(err, domain.ErrImportTooManyRows), errors.Is(err, domain.ErrUpdateTooManyRows):
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeImportTooManyRows, err.Error())
 	case errors.Is(err, domain.ErrInvalidSalesRange):
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidSalesRange, err.Error())

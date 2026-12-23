@@ -74,10 +74,16 @@ class SellerDashboardScreen extends ConsumerWidget {
               onPressed: productMutation.operation == null ? () => refreshSeller(ref) : null,
               icon: const Icon(Icons.refresh_rounded),
             ),
-            IconButton(
-              tooltip: context.l10n.productImportTitle,
-              onPressed: () => const ProductImportRoute().push<void>(context),
+            PopupMenuButton<bool>(
+              tooltip: context.l10n.productFilesMenu,
               icon: const Icon(Icons.upload_file_outlined),
+              onSelected: (update) => update
+                  ? const ProductUpdateRoute().push<void>(context)
+                  : const ProductImportRoute().push<void>(context),
+              itemBuilder: (context) => [
+                PopupMenuItem(value: false, child: Text(context.l10n.productImportTitle)),
+                PopupMenuItem(value: true, child: Text(context.l10n.productUpdateTitle)),
+              ],
             ),
             IconButton(
               tooltip: context.l10n.editStorefront,

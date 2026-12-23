@@ -1557,6 +1557,56 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
 
+  /seller/products/export:
+    get:
+      operationId: exportProducts
+      tags: [seller]
+      summary: Download the shop's products as a CSV file to edit
+      description: >-
+        One line per product, or per variant, with the columns product_id,
+        variant_id, name, variant, price, stock and stock_before. Change price
+        and stock and send it to `/seller/products/update-file`.
+      responses:
+        "200":
+          description: The file, UTF-8 with a byte order mark
+          content: { text/csv: { schema: { type: string } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+
+  /seller/products/update-file:
+    post:
+      operationId: updateProductsFromFile
+      tags: [seller]
+      summary: Check or save new prices and stock from an edited file
+      description: >-
+        Up to 1000 lines of the downloaded file. Send `dry_run` first to show
+        every change. Lines with a refused cell change nothing; the others are
+        saved together or not at all. A stock number counts only when it
+        differs from `stock_before`; it is refused with `stock_changed` (and
+        the current stock as `value`) when units were sold or restocked since
+        the download. Sending a file twice changes nothing twice.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductImportRequest" }
+      responses:
+        "200":
+          description: Checked or saved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ProductUpdateResult" } }
+        "400":
+          description: >-
+            The whole file is unusable; code `import_unreadable`,
+            `import_empty`, `import_columns` or `import_too_many_rows`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+
   /seller/images:
     post:
       operationId: uploadProductImage
@@ -5448,6 +5498,37 @@ components:
         price: { type: number, exclusiveMinimum: true, minimum: 0 }
         stock: { type: integer, minimum: 0, maximum: 1000000 }
         active: { type: boolean, default: true }
+
+    ProductUpdateResult:
+      type: object
+      properties:
+        dry_run: { type: boolean }
+        rows: { type: integer }
+        updated: { type: integer, description: Lines saved; 0 for a dry run }
+        changes:
+          type: array
+          items:
+            type: object
+            properties:
+              row: { type: integer }
+              product_id: { type: string }
+              name: { type: string }
+              variant_name: { type: string }
+              old_price_satang: { type: integer, format: int64 }
+              new_price_satang: { type: integer, format: int64 }
+              old_stock: { type: integer }
+              new_stock: { type: integer }
+        errors:
+          type: array
+          description: >-
+            Codes as for the import, and `unknown_product` and `stock_changed`
+          items:
+            type: object
+            properties:
+              row: { type: integer }
+              column: { type: string }
+              code: { type: string }
+              value: { type: string }
 
     SearchSuggestions:
       type: object

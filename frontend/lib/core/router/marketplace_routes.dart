@@ -32,6 +32,7 @@ import 'package:ecommerce_frontend/features/push/presentation/widgets/push_targe
 import 'package:ecommerce_frontend/features/returns/presentation/screens/returns_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/following_sellers_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/product_import_screen.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/screens/product_update_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_dashboard_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_product_form_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_profile_editor_screen.dart';
@@ -497,6 +498,15 @@ class ProductImportRoute extends GoRouteData with $ProductImportRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => const ProductImportScreen();
+}
+
+/// Changes prices and stock of many products from a CSV file.
+@TypedGoRoute<ProductUpdateRoute>(path: '/seller/update-products')
+class ProductUpdateRoute extends GoRouteData with $ProductUpdateRoute {
+  const ProductUpdateRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const ProductUpdateScreen();
 }
 
 @TypedGoRoute<SellerProfileEditorRoute>(path: '/seller/profile')

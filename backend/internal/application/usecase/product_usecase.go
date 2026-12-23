@@ -164,7 +164,7 @@ func (u *ProductUsecase) Update(ctx context.Context, id, sellerID model.ID, req 
 		if !updated {
 			return domain.ErrProductNotOwned
 		}
-		return u.enqueuePriceDrop(writeCtx, current, canonical)
+		return enqueuePriceDrop(writeCtx, u.outbox, current, canonical)
 	}
 	if u.tx != nil {
 		err = u.tx.WithinTransaction(ctx, update)
@@ -181,12 +181,17 @@ func (u *ProductUsecase) Update(ctx context.Context, id, sellerID model.ID, req 
 // regular price by at least model.PriceDropMinPercent. Each cut is its own
 // event; customers get at most one alert per product and day (the
 // notification dedupe key carries the date).
-func (u *ProductUsecase) enqueuePriceDrop(ctx context.Context, before *model.Product, after model.Product) error {
-	if u.outbox == nil || before == nil || !model.IsPriceDrop(before.PriceSatang, after.PriceSatang) {
+func enqueuePriceDrop(
+	ctx context.Context,
+	outbox domain.NotificationOutboxRepository,
+	before *model.Product,
+	after model.Product,
+) error {
+	if outbox == nil || before == nil || !model.IsPriceDrop(before.PriceSatang, after.PriceSatang) {
 		return nil
 	}
 	now := time.Now().UTC()
-	return u.outbox.Enqueue(ctx, &model.NotificationOutboxEvent{
+	return outbox.Enqueue(ctx, &model.NotificationOutboxEvent{
 		EventKey: "price_drop:" + before.ID.Hex() + ":" + strconv.FormatInt(now.UnixNano(), 10),
 		SellerID: before.SellerID,
 		Type:     model.NotificationTypePriceDrop,

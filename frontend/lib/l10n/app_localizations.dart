@@ -5678,6 +5678,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shop'**
   String get searchKindShop;
+
+  /// No description provided for @productFilesMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Product files'**
+  String get productFilesMenu;
+
+  /// No description provided for @productUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change prices and stock from a file'**
+  String get productUpdateTitle;
+
+  /// No description provided for @productUpdateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Download your products, change the price and stock columns in Excel or Google Sheets, and save as CSV. Leave the other columns as they are. You see every change before it is saved.'**
+  String get productUpdateHelp;
+
+  /// No description provided for @productUpdateDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download my products'**
+  String get productUpdateDownload;
+
+  /// No description provided for @productUpdateChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the edited file'**
+  String get productUpdateChooseFile;
+
+  /// No description provided for @productUpdateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to change} one{1 change, not saved yet} other{{count} changes, not saved yet}}'**
+  String productUpdateReady(int count);
+
+  /// No description provided for @productUpdateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing was changed} one{1 change saved} other{{count} changes saved}}'**
+  String productUpdateSaved(int count);
+
+  /// No description provided for @productUpdateSave.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Save 1 change} other{Save {count} changes}}'**
+  String productUpdateSave(int count);
+
+  /// No description provided for @productUpdatePriceChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Price {from} → {to}'**
+  String productUpdatePriceChange(String from, String to);
+
+  /// No description provided for @productUpdateStockChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock {from} → {to}'**
+  String productUpdateStockChange(int from, int to);
+
+  /// No description provided for @productUpdateUnknownProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop has no such product. Do not change the ID columns.'**
+  String get productUpdateUnknownProduct;
+
+  /// No description provided for @productUpdateStockMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'The stock is {stock} now: something was sold or restocked since the download'**
+  String productUpdateStockMoved(String stock);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

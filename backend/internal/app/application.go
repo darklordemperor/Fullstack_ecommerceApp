@@ -234,6 +234,8 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	productImportHandler := handler.NewProductImportHandler(usecase.NewProductImportUsecase(
 		repository.NewProductImportRepository(mongoDB.Database),
 		pricedProducts, userRepo, notificationOutboxRepo, txManager,
+	), usecase.NewProductUpdateFileUsecase(
+		repository.NewProductImportRepository(mongoDB.Database), productRepo, notificationOutboxRepo, txManager,
 	))
 	cartUsecase := usecase.NewCartUsecase(
 		cartRepo,
@@ -884,7 +886,10 @@ func registerRoutes(
 	)
 	seller.GET("/products", h.seller.Products)
 	seller.POST("/images", h.image.UploadProductImage)
-	seller.POST("/products/import", userActionLimit(cfg, sharedLimits, "product-import"), h.productImport.Import)
+	productFileLimit := userActionLimit(cfg, sharedLimits, "product-import")
+	seller.POST("/products/import", productFileLimit, h.productImport.Import)
+	seller.GET("/products/export", productFileLimit, h.productImport.Export)
+	seller.POST("/products/update-file", productFileLimit, h.productImport.Update)
 	seller.GET("/orders", h.seller.Orders)
 	seller.GET("/inventory-movements", h.seller.InventoryMovements)
 	seller.GET("/restock-demand", h.restockAlert.SellerDemand)

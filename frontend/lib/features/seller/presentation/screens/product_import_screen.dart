@@ -171,7 +171,7 @@ class ProductImportReview extends ConsumerWidget {
   }
 }
 
-@visibleForTesting
+/// A problem with the whole file, or how many lines were refused.
 class ProductImportProblem extends StatelessWidget {
   const ProductImportProblem(this.message, {super.key});
 
@@ -199,7 +199,6 @@ class ProductImportProblem extends StatelessWidget {
 }
 
 /// Why the API refused a cell, in the app's language.
-@visibleForTesting
 String productImportErrorText(ProductImportError error, AppLocalizations l10n) =>
     switch (error.code) {
       'required' => l10n.productImportRequired(l10n.productImportColumn(error.column)),
@@ -209,5 +208,7 @@ String productImportErrorText(ProductImportError error, AppLocalizations l10n) =
       'invalid_stock' => l10n.productImportInvalidStock,
       'duplicate_in_file' => l10n.productImportDuplicate,
       'already_in_shop' => l10n.productImportAlreadyInShop,
+      'unknown_product' => l10n.productUpdateUnknownProduct,
+      'stock_changed' => l10n.productUpdateStockMoved(error.value),
       _ => l10n.productImportOther(l10n.productImportColumn(error.column)),
     };
