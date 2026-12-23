@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/features/cart/domain/entities/buy_again.dart';
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:ecommerce_frontend/features/cart/domain/repositories/cart_repository.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
@@ -337,6 +338,9 @@ class _PaymentPresenterFake implements PaymentPresenter {
 }
 
 class _CartRepositoryFake implements CartRepository {
+  @override
+  Future<BuyAgainResult> buyAgain(String orderId) => throw UnsupportedError('not used');
+
   final confirmed = <String>[];
   _OrderRepositoryFake? orders;
 

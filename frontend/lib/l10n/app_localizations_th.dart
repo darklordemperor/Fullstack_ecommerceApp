@@ -3103,4 +3103,30 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get contentRemovedReplyTitle => 'คำตอบกลับรีวิวของคุณถูกลบ';
+
+  @override
+  String get buyAgain => 'ซื้ออีกครั้ง';
+
+  @override
+  String get buyAgainNothingTitle => 'ตอนนี้ไม่มีสินค้าจากคำสั่งซื้อนี้ให้ซื้อ';
+
+  @override
+  String get buyAgainSomeTitle => 'สินค้าบางรายการเพิ่มไม่ได้';
+
+  @override
+  String get buyAgainSoldOut => 'สินค้าหมด';
+
+  @override
+  String get buyAgainUnavailable => 'เลิกขายแล้ว';
+
+  @override
+  String buyAgainFewerLeft(int added, int requested) {
+    return 'เพิ่มได้ $added จาก $requested ชิ้น เพราะสินค้าเหลือไม่พอ';
+  }
+
+  @override
+  String get buyAgainOpenCart => 'เปิดตะกร้า';
+
+  @override
+  String get close => 'ปิด';
 }

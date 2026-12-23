@@ -5540,6 +5540,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your reply to a review was removed'**
   String get contentRemovedReplyTitle;
+
+  /// No description provided for @buyAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy again'**
+  String get buyAgain;
+
+  /// No description provided for @buyAgainNothingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing from this order can be bought now'**
+  String get buyAgainNothingTitle;
+
+  /// No description provided for @buyAgainSomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Some products could not be added'**
+  String get buyAgainSomeTitle;
+
+  /// No description provided for @buyAgainSoldOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold out.'**
+  String get buyAgainSoldOut;
+
+  /// No description provided for @buyAgainUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer for sale.'**
+  String get buyAgainUnavailable;
+
+  /// No description provided for @buyAgainFewerLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {added} of {requested} added: no more in stock.'**
+  String buyAgainFewerLeft(int added, int requested);
+
+  /// No description provided for @buyAgainOpenCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Open cart'**
+  String get buyAgainOpenCart;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

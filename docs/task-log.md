@@ -1433,3 +1433,14 @@ Ten follow-ups to the observability work.
 - **Verified:** Go unit tests, the integration suite, `dart analyze`, 556
   Flutter tests, 148 dashboard tests with its checks and build.
 - **Not verified:** a real push message on a phone.
+
+### 6. Buy again
+
+- **Change:** paid and closed orders have a "Buy again" button. It puts the
+  products back into the cart at today's price and opens the cart. When
+  something is sold out, no longer for sale or only partly in stock, the app
+  lists it first.
+- **Verified:** Go unit tests, the integration suite (raised price, deleted
+  product, another person's order), golangci-lint, `dart analyze`, 559 Flutter
+  tests and the deterministic journey.
+- **Not verified:** the button on a real Android device or emulator.

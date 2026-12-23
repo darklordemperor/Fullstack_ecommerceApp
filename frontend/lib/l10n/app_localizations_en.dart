@@ -3221,4 +3221,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contentRemovedReplyTitle => 'Your reply to a review was removed';
+
+  @override
+  String get buyAgain => 'Buy again';
+
+  @override
+  String get buyAgainNothingTitle => 'Nothing from this order can be bought now';
+
+  @override
+  String get buyAgainSomeTitle => 'Some products could not be added';
+
+  @override
+  String get buyAgainSoldOut => 'Sold out.';
+
+  @override
+  String get buyAgainUnavailable => 'No longer for sale.';
+
+  @override
+  String buyAgainFewerLeft(int added, int requested) {
+    return 'Only $added of $requested added: no more in stock.';
+  }
+
+  @override
+  String get buyAgainOpenCart => 'Open cart';
+
+  @override
+  String get close => 'Close';
 }

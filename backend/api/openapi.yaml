@@ -938,6 +938,28 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /orders/{id}/buy-again:
+    post:
+      tags: [cart]
+      summary: Put a past order's products back into the cart
+      description: >-
+        Today's prices apply. Lines that cannot be bought any more, or not in
+        full, are reported with a reason; the rest is added. Units already in
+        the cart count towards the stock.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/BuyAgainResult" } }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /cart/update:
     put:
       tags: [cart]
@@ -5359,6 +5381,26 @@ components:
         price: { type: number, exclusiveMinimum: true, minimum: 0 }
         stock: { type: integer, minimum: 0, maximum: 1000000 }
         active: { type: boolean, default: true }
+
+    BuyAgainResult:
+      type: object
+      properties:
+        cart: { $ref: "#/components/schemas/Cart" }
+        added: { type: integer, description: Units added over all lines }
+        lines:
+          type: array
+          items:
+            type: object
+            properties:
+              product_id: { type: string }
+              name: { type: string }
+              variant_name: { type: string }
+              requested: { type: integer }
+              added: { type: integer }
+              reason:
+                type: string
+                enum: [unavailable, sold_out, fewer_left]
+                description: Absent when every unit was added
 
     CartQuantityRequest:
       type: object

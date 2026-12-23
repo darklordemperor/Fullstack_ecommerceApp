@@ -6,6 +6,7 @@ import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
 import 'package:ecommerce_frontend/features/cart/data/repositories/cart_repository_impl.dart';
+import 'package:ecommerce_frontend/features/cart/domain/entities/buy_again.dart';
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:ecommerce_frontend/features/cart/domain/repositories/cart_repository.dart';
 import 'package:ecommerce_frontend/features/checkout/data/payment_presenter.dart';
@@ -59,6 +60,13 @@ class Cart extends _$Cart {
         },
       ),
     );
+  }
+
+  /// Puts a past order back into the cart; the result says what is missing.
+  Future<BuyAgainResult> buyAgain(String orderId) async {
+    final result = await _repository.buyAgain(orderId);
+    if (ref.mounted) state = AsyncData(result.cart);
+    return result;
   }
 
   Future<void> updateQuantity(String productId, int quantity, {String? variantId}) async {

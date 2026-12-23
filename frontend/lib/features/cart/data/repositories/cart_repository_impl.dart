@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/features/cart/domain/entities/buy_again.dart';
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:ecommerce_frontend/features/cart/domain/repositories/cart_repository.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/checkout_result.dart';
@@ -26,6 +27,12 @@ class CartRepositoryImpl implements CartRepository {
         if (variantId != null && variantId.isNotEmpty) 'variant_id': variantId,
       },
     );
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
+  }
+
+  @override
+  Future<BuyAgainResult> buyAgain(String orderId) async {
+    final response = await _dio.post<Object?>('/orders/$orderId/buy-again');
     return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 

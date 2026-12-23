@@ -8,6 +8,7 @@ import 'package:ecommerce_frontend/features/address/presentation/providers/addre
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/auth/domain/repositories/auth_repository.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:ecommerce_frontend/features/cart/domain/entities/buy_again.dart';
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:ecommerce_frontend/features/cart/domain/repositories/cart_repository.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
@@ -234,6 +235,9 @@ class _JourneyProductRepository implements ProductRepository {
 }
 
 class _JourneyCartRepository implements CartRepository {
+  @override
+  Future<BuyAgainResult> buyAgain(String orderId) => throw UnsupportedError('not used');
+
   CartModel _cart = const CartModel(id: 'cart-e2e-1', items: []);
   final List<String> confirmedPaymentReferences = [];
   String? checkoutAddressId;

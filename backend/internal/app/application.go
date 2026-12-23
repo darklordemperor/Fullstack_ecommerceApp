@@ -823,6 +823,7 @@ func registerRoutes(
 	orders.POST("/:id/refund-requests", h.refund.Create)
 	orders.POST("/:id/payment", h.payment.RetryOrderPayment)
 	orders.POST("/:id/cancel", h.payment.CancelOrder)
+	orders.POST("/:id/buy-again", h.cart.BuyAgain)
 	returnLimit := userActionLimit(cfg, sharedLimits, "returns")
 	orders.POST("/:id/returns", returnLimit, h.returns.Request)
 	returns := api.Group("/returns", authenticated)

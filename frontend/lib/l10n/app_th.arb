@@ -908,5 +908,13 @@
   "adminRemoveReplyTitle": "ลบคำตอบกลับของร้านหรือไม่",
   "adminRemoveReplyMessage": "รีวิวยังอยู่แต่ไม่มีคำตอบกลับ ร้านจะได้รับแจ้งเหตุผล และการลบจะถูกบันทึกไว้",
   "adminReviewReplyRemoved": "ลบคำตอบกลับแล้วและแจ้งร้านแล้ว",
-  "contentRemovedReplyTitle": "คำตอบกลับรีวิวของคุณถูกลบ"
+  "contentRemovedReplyTitle": "คำตอบกลับรีวิวของคุณถูกลบ",
+  "buyAgain": "ซื้ออีกครั้ง",
+  "buyAgainNothingTitle": "ตอนนี้ไม่มีสินค้าจากคำสั่งซื้อนี้ให้ซื้อ",
+  "buyAgainSomeTitle": "สินค้าบางรายการเพิ่มไม่ได้",
+  "buyAgainSoldOut": "สินค้าหมด",
+  "buyAgainUnavailable": "เลิกขายแล้ว",
+  "buyAgainFewerLeft": "เพิ่มได้ {added} จาก {requested} ชิ้น เพราะสินค้าเหลือไม่พอ",
+  "buyAgainOpenCart": "เปิดตะกร้า",
+  "close": "ปิด"
 }

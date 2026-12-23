@@ -1147,5 +1147,14 @@
   "adminRemoveReplyTitle": "Remove the shop's reply?",
   "adminRemoveReplyMessage": "The review stays without the reply. The shop is told the reason; the removal is audited.",
   "adminReviewReplyRemoved": "The reply was removed and the shop notified.",
-  "contentRemovedReplyTitle": "Your reply to a review was removed"
+  "contentRemovedReplyTitle": "Your reply to a review was removed",
+  "buyAgain": "Buy again",
+  "buyAgainNothingTitle": "Nothing from this order can be bought now",
+  "buyAgainSomeTitle": "Some products could not be added",
+  "buyAgainSoldOut": "Sold out.",
+  "buyAgainUnavailable": "No longer for sale.",
+  "buyAgainFewerLeft": "Only {added} of {requested} added: no more in stock.",
+  "@buyAgainFewerLeft": {"placeholders":{"added":{"type":"int"},"requested":{"type":"int"}}},
+  "buyAgainOpenCart": "Open cart",
+  "close": "Close"
 }

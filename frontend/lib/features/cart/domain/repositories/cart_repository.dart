@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/features/cart/domain/entities/buy_again.dart';
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/checkout_result.dart';
 
@@ -8,6 +9,9 @@ import 'package:ecommerce_frontend/features/checkout/domain/entities/checkout_re
 abstract interface class CartRepository {
   Future<CartModel> get();
   Future<CartModel> add(String productId, int quantity, {String? variantId});
+
+  /// Puts a past order's products back into the cart at today's prices.
+  Future<BuyAgainResult> buyAgain(String orderId);
   Future<CartModel> update(String productId, int quantity, {String? variantId});
   Future<CartModel> remove(String productId, {String? variantId});
   Future<CartModel> clear();

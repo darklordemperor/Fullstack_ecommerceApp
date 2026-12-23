@@ -87,6 +87,7 @@ abstract final class AppWidgetKeys {
   static const privacyMarketingSwitch = ValueKey<String>('privacy-marketing-switch');
   static const privacyExportButton = ValueKey<String>('privacy-export-button');
   static const orderPayAgainButton = ValueKey<String>('order-pay-again-button');
+  static const orderBuyAgainButton = ValueKey<String>('order-buy-again-button');
   static const orderReceiptButton = ValueKey<String>('order-receipt-button');
   static const reviewTitleField = ValueKey<String>('review-title-field');
   static const reviewBodyField = ValueKey<String>('review-body-field');

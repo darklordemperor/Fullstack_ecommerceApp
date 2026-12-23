@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/features/cart/domain/entities/buy_again.dart';
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:ecommerce_frontend/features/cart/domain/repositories/cart_repository.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
@@ -39,6 +40,9 @@ void main() {
 }
 
 class _CartRepository implements CartRepository {
+  @override
+  Future<BuyAgainResult> buyAgain(String orderId) => throw UnsupportedError('not used');
+
   @override
   Future<CartModel> get() async {
     return .fromJson({

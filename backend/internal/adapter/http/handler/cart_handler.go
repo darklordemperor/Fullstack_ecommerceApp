@@ -45,6 +45,21 @@ func (h *CartHandler) Add(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": cart, "message": "cart updated"})
 }
 
+// BuyAgain puts a past order's products back into the cart.
+func (h *CartHandler) BuyAgain(c *gin.Context) {
+	orderID, err := model.IDFromHex(c.Param("id"))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid order id")
+		return
+	}
+	result, err := h.cart.BuyAgain(c.Request.Context(), c.MustGet("user_id").(model.ID), orderID)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": result, "message": "cart updated"})
+}
+
 func (h *CartHandler) Update(c *gin.Context) {
 	var req model.CartQuantityRequest
 	productID, ok := bindCartQuantity(c, &req)
