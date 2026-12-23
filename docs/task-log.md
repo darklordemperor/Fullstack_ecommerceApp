@@ -1538,3 +1538,13 @@ Ten follow-ups to the observability work.
   loading-then-result pattern and calls that already go through a repository.
 - **Verified:** `dart analyze` clean, all Flutter tests and the deterministic
   journey.
+
+### Native Android
+
+- After all ten tasks, English sign-in and the Thai shopping journey (text at
+  200%, API 36 emulator, real API, MongoDB and Mailpit) passed, including the
+  screen reader audit. An earlier run passed with only tasks 1, 2 and 5.
+- The journey has no steps for buy again, the shop holiday, search
+  suggestions, the price and stock file, seller replies or the order-email
+  switch: it shows that the existing flows still work in a build that contains
+  them. The new screens themselves have only widget tests.
