@@ -936,8 +936,8 @@ Prometheus, Grafana and Jaeger services already in the `monitoring` profile.
   Discord or email address goes in `monitoring/alertmanager/alertmanager.yml`.
 - **Verified:** all validators (`monitoring/check.sh`) and rule tests; with
   one API replica paused, the alert email arrived in the mailbox after 158 s.
-- **Not verified:** the eight new alerts have not fired on a running
-  stack; three of them have rule tests.
+- **Verified later:** all eight new alerts fired on a running stack (see
+  "Every new alert fired on purpose").
 
 ### 10. Traces for workers and providers, and a failure drill
 
@@ -1026,10 +1026,10 @@ Ten follow-ups to the observability work.
   checks that every listed test reported a result, and keeps the full
   output of a failed run.
 - **Found and fixed:** test databases were named by the clock, and parallel
-  parts could get the same name and drop each other's database. This also
-  explains the single 403 of `TestSellerPayoutsFromDeliveryToRefund` noted in
-  the observability work: its account had been dropped. It was the test
-  setup, not the application.
+  parts could get the same name and drop each other's database. This
+  may also be behind the single 403 of `TestSellerPayoutsFromDeliveryToRefund`
+  noted in the observability work (a dropped account gives one), but that run
+  was not examined for it.
 - **Verified:** two complete runs in a row pass, 46 s and 44 s with starting
   and removing the containers; the Stripe test skips without keys.
 
@@ -1142,3 +1142,17 @@ Ten follow-ups to the observability work.
 - **Left:** it is voluntary, not enforced. The key is typed in, there is no QR
   code. Sessions from before it was turned on stay signed in. Not tried with
   a real authenticator app or on a device, and no browser test covers it.
+
+### 2. Every new alert fired on purpose
+
+- **Problem:** the eight alerts added in the observability work had only been
+  checked for syntax; whether a real fault reaches the mailbox was unknown.
+- **Change:** `monitoring/alert-drill.mjs` causes each fault on the disposable
+  stack (Stripe and mail unreachable, a payment with a wrong amount, slow and
+  then frozen MongoDB, too many customers, no log collector) and waits for the
+  emails. All eight also have rule tests now.
+- **Found:** `EcommerceSlowDatabase` stays silent when MongoDB hangs completely,
+  because no command is sent then; the runbook says which alerts report that.
+  The drill also exposed the load balancer fault fixed in 7b.
+- **Verified:** all eight emails arrived in one run of the drill.
+- **Not verified:** a real receiver; the emails go to the local mailbox.

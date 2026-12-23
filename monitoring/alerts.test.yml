@@ -84,6 +84,20 @@ tests:
           - labels: ALERTS{alertname="EcommercePaymentNotApplied",alertstate="firing",result="mismatch",severity="critical"}
             value: 1
 
+  - name: a payment settled without its webhook warns
+    interval: 30s
+    input_series:
+      - series: payments_total{job="ecommerce-backend",instance="a",result="recovered"}
+        values: 0x10 1x40
+      - series: payments_total{job="ecommerce-backend",instance="a",result="paid"}
+        values: 0+1x50
+    promql_expr_test:
+      - expr: ALERTS{alertname="EcommercePaymentWebhooksMissing"}
+        eval_time: 8m
+        exp_samples:
+          - labels: ALERTS{alertname="EcommercePaymentWebhooksMissing",alertstate="firing",severity="warning"}
+            value: 1
+
   - name: one worker stops, the others and the ones with their own alert stay quiet
     interval: 30s
     input_series:
@@ -114,16 +128,90 @@ tests:
           - labels: ALERTS{alertname="EcommerceProviderFailing",alertstate="firing",provider="stripe",severity="critical"}
             value: 1
 
-  - name: a payment settled without its webhook warns
+  - name: six emails given up in a quarter of an hour
     interval: 30s
     input_series:
-      - series: payments_total{job="ecommerce-backend",instance="a",result="recovered"}
-        values: 0x10 1x40
-      - series: payments_total{job="ecommerce-backend",instance="a",result="paid"}
-        values: 0+1x50
+      - series: emails_total{job="ecommerce-backend",instance="a",result="failed"}
+        values: 0x4 0+1x6 6x20
     promql_expr_test:
-      - expr: ALERTS{alertname="EcommercePaymentWebhooksMissing"}
+      - expr: ALERTS{alertname="EcommerceEmailsNotDelivered",alertstate="firing"}
         eval_time: 8m
         exp_samples:
-          - labels: ALERTS{alertname="EcommercePaymentWebhooksMissing",alertstate="firing",severity="warning"}
+          - labels: ALERTS{alertname="EcommerceEmailsNotDelivered",alertstate="firing",severity="warning"}
+            value: 1
+
+  - name: one email given up is not an incident
+    interval: 30s
+    input_series:
+      - series: emails_total{job="ecommerce-backend",instance="a",result="failed"}
+        values: 0x4 1x30
+    promql_expr_test:
+      - expr: ALERTS{alertname="EcommerceEmailsNotDelivered",alertstate="firing"}
+        eval_time: 12m
+        exp_samples: []
+
+  - name: a worker whose items keep failing
+    interval: 30s
+    input_series:
+      - series: worker_items_total{job="ecommerce-backend",instance="a",worker="reservation_expiry",result="error"}
+        values: 0+1x60
+      - series: worker_items_total{job="ecommerce-backend",instance="a",worker="push_delivery",result="error"}
+        values: 0x60
+    promql_expr_test:
+      - expr: ALERTS{alertname="EcommerceWorkerItemsFailing",alertstate="firing"}
+        eval_time: 20m
+        exp_samples:
+          - labels: ALERTS{alertname="EcommerceWorkerItemsFailing",alertstate="firing",severity="warning",worker="reservation_expiry"}
+            value: 1
+
+  - name: requests refused for minutes
+    interval: 30s
+    input_series:
+      - series: http_requests_shed_total{job="ecommerce-backend",instance="a"}
+        values: 0x4 0+3x40
+    promql_expr_test:
+      - expr: ALERTS{alertname="EcommerceRequestsRefused",alertstate="firing"}
+        eval_time: 12m
+        exp_samples:
+          - labels: ALERTS{alertname="EcommerceRequestsRefused",alertstate="firing",severity="warning"}
+            value: 1
+
+  - name: a short burst of refused requests stays quiet
+    interval: 30s
+    input_series:
+      - series: http_requests_shed_total{job="ecommerce-backend",instance="a"}
+        values: 0x4 9x40
+    promql_expr_test:
+      - expr: ALERTS{alertname="EcommerceRequestsRefused",alertstate="firing"}
+        eval_time: 12m
+        exp_samples: []
+
+  - name: MongoDB commands take a second
+    interval: 30s
+    input_series:
+      - series: mongodb_command_duration_seconds_bucket{job="ecommerce-backend",instance="a",command="find",collection="orders",le="0.5"}
+        values: 0x60
+      - series: mongodb_command_duration_seconds_bucket{job="ecommerce-backend",instance="a",command="find",collection="orders",le="1"}
+        values: 0+10x60
+      - series: mongodb_command_duration_seconds_bucket{job="ecommerce-backend",instance="a",command="find",collection="orders",le="+Inf"}
+        values: 0+10x60
+    promql_expr_test:
+      - expr: ALERTS{alertname="EcommerceSlowDatabase",alertstate="firing"}
+        eval_time: 20m
+        exp_samples:
+          - labels: ALERTS{alertname="EcommerceSlowDatabase",alertstate="firing",severity="warning"}
+            value: 1
+
+  - name: the log collector is gone
+    interval: 30s
+    input_series:
+      - series: up{job="monitoring",instance="alloy:12345"}
+        values: 1x4 0x40
+      - series: up{job="monitoring",instance="loki:3100"}
+        values: 1x44
+    promql_expr_test:
+      - expr: ALERTS{alertname="EcommerceMonitoringDown",alertstate="firing"}
+        eval_time: 10m
+        exp_samples:
+          - labels: ALERTS{alertname="EcommerceMonitoringDown",alertstate="firing",instance="alloy:12345",job="monitoring",severity="warning"}
             value: 1

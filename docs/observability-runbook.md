@@ -46,6 +46,12 @@ disposable stack: `bash monitoring/stack.sh up -d --build --wait` (addresses in
 `bash monitoring/stack.sh down --volumes`. On that stack
 `node monitoring/drill.mjs` stops MongoDB and one API replica on purpose and
 checks that the logs, the traces and the alert email lead to the cause.
+`node monitoring/alert-drill.mjs` (about 20 minutes) breaks Stripe, email,
+the log collector and MongoDB, and waits for the email of each alert on them.
+
+A MongoDB that hangs completely does not raise `EcommerceSlowDatabase`: the
+API then sends it no commands, so none is slow. `EcommerceWorkerStalled` and
+`EcommerceHighServerErrorRate` report that case.
 
 ## Diagnose an API failure without a blind search
 

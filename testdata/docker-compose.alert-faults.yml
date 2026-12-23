@@ -1,0 +1,19 @@
+# Faults for monitoring/alert-drill.mjs, on top of the disposable
+# observability stack: a Stripe and a mail server that cannot be reached,
+# and room for only five requests at once. The keys are made up.
+x-faults: &faults
+  SEED_DEMO_CATALOG: "false"
+  PAYMENT_PROVIDER: stripe
+  STRIPE_SECRET_KEY: sk_test_alert_drill_only
+  STRIPE_PUBLISHABLE_KEY: pk_test_alert_drill_only
+  STRIPE_WEBHOOK_SECRET: whsec_alert_drill_only
+  SMTP_HOST: smtp.invalid
+  MAX_IN_FLIGHT_REQUESTS: "5"
+
+services:
+  backend:
+    environment: *faults
+    extra_hosts: ["api.stripe.com:127.0.0.1"]
+  worker:
+    environment: *faults
+    extra_hosts: ["api.stripe.com:127.0.0.1"]
