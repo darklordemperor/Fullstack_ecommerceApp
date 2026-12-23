@@ -114,7 +114,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyCollectBody.
   ///
   /// In en, this message translates to:
-  /// **'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders, reviews, wishlist, followed shops, support messages and the products you view.'**
+  /// **'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders, returns, reviews and their photos, questions, chats with shops, reports, wishlist, followed shops, support messages, the products you view, the app language when you order, and an identifier of your device for notifications.'**
   String get privacyPolicyCollectBody;
 
   /// No description provided for @privacyPolicyUseTitle.
@@ -126,7 +126,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyUseBody.
   ///
   /// In en, this message translates to:
-  /// **'To run your account, deliver orders, take payments through our payment provider, handle refunds and support, and keep the marketplace safe. Marketing messages are sent only if you agree.'**
+  /// **'To run your account, deliver orders, take payments through our payment provider, handle refunds, returns and support, and keep the marketplace safe. We suggest products from the ones you viewed or saved, and from what many customers bought together; this stays inside the marketplace. We email you about your orders and notify you on your device; you can turn both off under Notifications. Marketing messages are sent only if you agree.'**
   String get privacyPolicyUseBody;
 
   /// No description provided for @privacyPolicyShareTitle.
@@ -138,7 +138,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyShareBody.
   ///
   /// In en, this message translates to:
-  /// **'Sellers see the name, address and phone number needed to deliver your order. Reviews show your name. We do not sell your data.'**
+  /// **'Sellers see the name, address and phone number needed to deliver your order, and what you write to them in a chat. Reviews and questions show your name. If someone reports a chat message, our team sees that message only. We do not sell your data.'**
   String get privacyPolicyShareBody;
 
   /// No description provided for @privacyPolicyRightsTitle.

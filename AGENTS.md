@@ -119,7 +119,9 @@ product and seller detail links.
   (support offboarding) and admins. Deleted accounts get 401 on every token.
 - Registration requires accepting the current privacy policy version; bump
   backend `model.PrivacyPolicyVersion`, Flutter `privacyPolicyVersion` and the
-  policy text together. Marketing consent stays optional and off by default.
+  policy text together (and the two load tests' constant). The policy names
+  what suggestions, emails and pushes use: change it when they change.
+  Marketing consent stays optional and off by default.
   `GET /users/me/export` must never include password hashes, tokens or codes.
   Seeded demo accounts carry the same consents (backfilled when missing).
 - `SEED_DEMO_CATALOG` (dev only, needs `SEED_DEMO_DATA` and mock payments)

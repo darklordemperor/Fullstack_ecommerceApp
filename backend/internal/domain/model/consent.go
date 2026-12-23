@@ -19,7 +19,7 @@ const (
 // PrivacyPolicyVersion identifies the privacy policy text clients show.
 // Registration must accept exactly this version; when the policy changes,
 // bump it so existing users are asked to accept the new text.
-const PrivacyPolicyVersion = "2026-11-30"
+const PrivacyPolicyVersion = "2026-12-24"
 
 // Consent is the current state of one purpose for a user: the latest grant
 // or withdrawal, with the policy version it was given under.

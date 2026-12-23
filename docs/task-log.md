@@ -1504,3 +1504,19 @@ Ten follow-ups to the observability work.
   arrived in Mailpit over SMTP, in Thai.
 - **Not verified:** a real mail provider (including spam filtering), the
   refund email end to end (unit-tested only), and the Android app.
+
+### 3. Privacy policy names suggestions, emails and chats
+
+- **Problem:** the in-app policy did not say that products are suggested from
+  what a customer viewed and saved, nor mention chats, returns, device
+  identifiers, or the new order emails.
+- **Change:** the English and Thai text say so, and where to turn emails and
+  notifications off. The policy version is now 2026-12-24 in the API, the app
+  and both load tests.
+- **Effect:** existing customers are asked to accept the new version, and an
+  app from before this change cannot register new accounts until it is
+  updated.
+- **Verified:** Go unit tests, the integration suite, `dart analyze` and the
+  privacy-related Flutter tests.
+- **Not verified:** the text is still a draft; the operator needs a legal
+  review before release.

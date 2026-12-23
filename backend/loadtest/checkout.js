@@ -26,7 +26,7 @@ const RACERS = Number(__ENV.RACERS || 40);
 const LIMITED_STOCK = Number(__ENV.LIMITED_STOCK || 25);
 // Browse VU ceiling: raise it with the rate (the stress run uses 400).
 const BROWSE_MAX_VUS = Number(__ENV.BROWSE_MAX_VUS || 80);
-const PRIVACY_POLICY_VERSION = __ENV.PRIVACY_POLICY_VERSION || '2026-11-30';
+const PRIVACY_POLICY_VERSION = __ENV.PRIVACY_POLICY_VERSION || '2026-12-24';
 const SELLER = { email: 'seller@example.com', password: 'abc12345' };
 const CUSTOMER_PASSWORD = 'LoadTest12345';
 const RUN = Date.now().toString(36);
