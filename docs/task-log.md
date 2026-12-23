@@ -1421,3 +1421,15 @@ Ten follow-ups to the observability work.
   `frontend/build/`; deleting `build/firebase_*` fixed it. No code was wrong.
   The result of the native run is under "Native Android" at the end of this
   list.
+
+### 5. Sellers reply to reviews
+
+- **Problem:** a shop could not answer a review in public.
+- **Change:** one public reply per review, written, changed or removed by the
+  shop in a new Reviews tab (waiting for a reply, or all). The product page
+  shows it under the review, and the customer is notified of the first reply.
+  A report of the review shows the reply too; admins can remove only the
+  reply, in the app and in the dashboard. Migration v35.
+- **Verified:** Go unit tests, the integration suite, `dart analyze`, 556
+  Flutter tests, 148 dashboard tests with its checks and build.
+- **Not verified:** a real push message on a phone.

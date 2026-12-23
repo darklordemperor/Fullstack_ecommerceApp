@@ -94,6 +94,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           .reportsDismissed => l10n.adminReportsDismissed,
           .reviewRemoved => l10n.adminReviewRemoved,
           .reviewPhotoRemoved => l10n.adminReviewPhotoRemoved,
+          .reviewReplyRemoved => l10n.adminReviewReplyRemoved,
           .chatMessageRemoved => l10n.adminChatMessageRemoved,
           null => null,
         };

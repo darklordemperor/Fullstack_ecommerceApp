@@ -115,7 +115,7 @@ func PushCategory(notificationType string) string {
 		return PushCategoryStockAlerts
 	// Chat messages share the questions switch: both are conversations with a
 	// shop or its customers.
-	case NotificationTypeQuestionAnswered, NotificationTypeProductQuestion, NotificationTypeChatMessage:
+	case NotificationTypeQuestionAnswered, NotificationTypeReviewReply, NotificationTypeProductQuestion, NotificationTypeChatMessage:
 		return PushCategoryQuestions
 	case NotificationTypeProduct, NotificationTypeVoucher, NotificationTypeFollowReward:
 		return PushCategoryShops

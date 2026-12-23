@@ -23,6 +23,9 @@ class ReviewModel {
     required this.verifiedPurchase,
     required this.createdAt,
     this.photos = const [],
+    this.productId = '',
+    this.productName,
+    this.sellerReply,
   });
 
   final String id;
@@ -35,6 +38,13 @@ class ReviewModel {
 
   /// Empty for reviews without photos and after the author's account erasure.
   final List<ReviewPhotoModel> photos;
+  final String productId;
+
+  /// Set in the seller's own list of reviews.
+  final String? productName;
+
+  /// The shop's one public reply; null without one.
+  final String? sellerReply;
 
   factory ReviewModel.fromJson(Map<String, dynamic> json) => ReviewModel(
     id: json['id'] as String? ?? '',
@@ -48,6 +58,9 @@ class ReviewModel {
         .map((photo) => ReviewPhotoModel.fromJson(.from(photo as Map)))
         .where((photo) => photo.url.isNotEmpty)
         .toList(growable: false),
+    productId: json['product_id'] as String? ?? '',
+    productName: json['product_name'] as String?,
+    sellerReply: json['seller_reply'] as String?,
   );
 }
 
@@ -240,7 +253,7 @@ class AppNotificationModel {
   bool get isUnread => readAt == null;
 
   /// The product to open when the notification is tapped: back in stock, a
-  /// wishlist price drop or flash sale, a question answered, removed
+  /// wishlist price drop or flash sale, a question or review answered, removed
   /// content, or (for sellers) a new question. Null otherwise.
   String? get productIdToOpen => switch ((type, data['product_id'])) {
     (
@@ -248,6 +261,7 @@ class AppNotificationModel {
           'price_drop' ||
           'wishlist_flash_sale' ||
           'question_answered' ||
+          'review_reply' ||
           'product_question' ||
           'content_removed',
       final String id,

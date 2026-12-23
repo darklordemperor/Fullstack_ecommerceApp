@@ -152,6 +152,14 @@ product and seller detail links.
   and then deletes files no other review shows (`ImageStore.Delete`, best
   effort); the export (format 6) includes them. Admins remove a single
   photo from the report queue (below).
+- Seller replies to reviews: one public reply per review (2-1000 characters,
+  400 `invalid_review_reply`), only by the product's seller
+  (`/seller/reviews`; another shop's review is 404), who can change or remove
+  it. Only the first reply notifies the customer (`review_reply`, pushed under
+  `questions`). A review keeps its reply when the customer edits it. A report
+  of the review covers the reply; admins can remove the reply alone (audited,
+  the seller gets `content_removed` with `data.removed` `review_reply`).
+  Migration v35 stores `seller_id` on reviews.
 - Recommendations use only our own database. `/products/{id}/related` (public,
   cached, the same for everyone) lists what was paid for in the same checkouts
   during the last year, and similar products by category and price;

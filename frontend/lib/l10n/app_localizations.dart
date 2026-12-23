@@ -5444,6 +5444,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Followed automatically: the order becomes delivered by itself.'**
   String get parcelFollowedAutomatically;
+
+  /// No description provided for @sellerReviewsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get sellerReviewsTab;
+
+  /// No description provided for @sellerReviewsUnreplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a reply'**
+  String get sellerReviewsUnreplied;
+
+  /// No description provided for @sellerReviewsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get sellerReviewsAll;
+
+  /// No description provided for @noUnrepliedReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Every review has a reply.'**
+  String get noUnrepliedReviews;
+
+  /// No description provided for @noSellerReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews of your products appear here.'**
+  String get noSellerReviews;
+
+  /// No description provided for @replyToReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get replyToReview;
+
+  /// No description provided for @editReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reply'**
+  String get editReply;
+
+  /// No description provided for @removeReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove reply'**
+  String get removeReply;
+
+  /// No description provided for @replyFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your public reply'**
+  String get replyFieldLabel;
+
+  /// No description provided for @replySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply saved. Everyone can see it.'**
+  String get replySaved;
+
+  /// No description provided for @replyRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply removed.'**
+  String get replyRemoved;
+
+  /// No description provided for @shopReplyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply from the shop'**
+  String get shopReplyLabel;
+
+  /// No description provided for @adminRemoveReplyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the shop\'s reply?'**
+  String get adminRemoveReplyTitle;
+
+  /// No description provided for @adminRemoveReplyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The review stays without the reply. The shop is told the reason; the removal is audited.'**
+  String get adminRemoveReplyMessage;
+
+  /// No description provided for @adminReviewReplyRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'The reply was removed and the shop notified.'**
+  String get adminReviewReplyRemoved;
+
+  /// No description provided for @contentRemovedReplyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reply to a review was removed'**
+  String get contentRemovedReplyTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

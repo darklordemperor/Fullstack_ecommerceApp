@@ -244,7 +244,8 @@ This groups the registered surface without replacing request/response schemas.
 | Approved seller owner | `PUT /seller/orders/{id}/fulfillment`; `GET`, `PUT /seller/profile`; `GET`, `POST /seller/coupons`; `PATCH /seller/coupons/{id}/status` | Seller operations |
 | Admin | `GET /admin/stats`, `/admin/users` (`search`, `status`), `/admin/products` (`search`), `/admin/orders` (`search`) | Basic administration |
 | Admin | `GET /admin/sales` (`from`, `to`: inclusive Bangkok dates) | Sales dashboard |
-| Admin | `GET /admin/reports` (`status`, `type`); `POST /admin/reports/{type}/{id}/dismiss`; `DELETE /admin/reviews/{id}`, `/admin/reviews/{id}/photos` (`url`), `/admin/questions/{id}` (all with `reason`) | Report queue and audited content removal |
+| Seller | `GET /seller/reviews` (`status` all or unreplied); `PUT`, `DELETE /seller/reviews/{id}/reply` | The shop's one public reply to each review of its products |
+| Admin | `GET /admin/reports` (`status`, `type`); `POST /admin/reports/{type}/{id}/dismiss`; `DELETE /admin/reviews/{id}`, `/admin/reviews/{id}/photos` (`url`), `/admin/reviews/{id}/reply`, `/admin/questions/{id}` (all with `reason`) | Report queue and audited content removal |
 | Admin | `GET /admin/operations/summary`, `/admin/operations/orders`, `/admin/operations/reservations`, `/admin/audit-logs`, `/admin/coupons/{id}/redemptions` | Operations and audit |
 | Admin manager | `POST /admin/admin-accounts` | Create standard admin accounts |
 | Admin | `PUT /admin/seller-applications/{id}/approve`, `/admin/users/{id}/ban`; `DELETE /admin/products/{id}` | Moderation |

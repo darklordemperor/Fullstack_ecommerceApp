@@ -66,6 +66,8 @@ mixin EmptyAdminModerationMixin implements AdminRepository {
 
   @override
   Future<void> removeReviewPhoto(String reviewId, String url, ContentReportReason reason) async {}
+  @override
+  Future<void> removeReviewReply(String reviewId, ContentReportReason reason) async {}
 
   @override
   Future<void> removeChatMessage(String messageId, ContentReportReason reason) async {}

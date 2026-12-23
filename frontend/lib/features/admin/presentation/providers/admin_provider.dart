@@ -400,6 +400,7 @@ enum AdminModerationAction {
   reportsDismissed,
   reviewRemoved,
   reviewPhotoRemoved,
+  reviewReplyRemoved,
   chatMessageRemoved,
 }
 
@@ -501,6 +502,13 @@ class AdminModeration extends _$AdminModeration {
     reviewId,
     .reviewPhotoRemoved,
     () => _repository.removeReviewPhoto(reviewId, url, reason),
+    () => ref.invalidate(adminReportsProvider),
+  );
+
+  Future<void> removeReviewReply(String reviewId, ContentReportReason reason) => _run(
+    reviewId,
+    .reviewReplyRemoved,
+    () => _repository.removeReviewReply(reviewId, reason),
     () => ref.invalidate(adminReportsProvider),
   );
 

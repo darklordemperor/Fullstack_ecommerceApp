@@ -534,7 +534,7 @@ export interface ReportedContentModel {
   readonly text: string;
   /** For chat messages: the conversation (the rest of it is never shown). */
   readonly conversation_id?: string;
-  /** The seller's answer to a question. */
+  /** The seller's answer to a question, or reply to a review. */
   readonly answer?: string;
   readonly photos: readonly ReviewPhotoModel[];
   readonly status: ContentReportStatus;

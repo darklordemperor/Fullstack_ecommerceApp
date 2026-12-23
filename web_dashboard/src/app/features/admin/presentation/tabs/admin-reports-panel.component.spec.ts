@@ -17,6 +17,7 @@ describe('AdminReportsPanelComponent', () => {
       deleteReview: vi.fn(() => of({ data: null })),
       deleteQuestion: vi.fn(() => of({ data: null })),
       deleteReviewPhoto: vi.fn(() => of({ data: null })),
+      deleteReviewReply: vi.fn(() => of({ data: null })),
       deleteChatMessage: vi.fn(() => of({ data: null })),
     };
     await TestBed.configureTestingModule({

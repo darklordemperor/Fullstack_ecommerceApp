@@ -177,6 +177,16 @@ type ProductRepository interface {
 	RecordPaidSales(ctx context.Context, checkoutID model.ID, orderIDs []model.ID) error
 }
 
+// ReviewReplyRepository keeps sellers' replies to reviews.
+type ReviewReplyRepository interface {
+	// PageForSeller lists reviews of the seller's products, newest first.
+	PageForSeller(ctx context.Context, sellerID model.ID, unrepliedOnly bool, page model.PageRequest) ([]model.Review, model.PageMeta, error)
+	// SetReply is false when the review is not on the seller's product.
+	SetReply(ctx context.Context, reviewID, sellerID model.ID, reply string, at time.Time) (bool, error)
+	// RemoveReply is false when the review has no reply.
+	RemoveReply(ctx context.Context, reviewID model.ID) (bool, error)
+}
+
 // ParcelTracker asks carriers where parcels are.
 type ParcelTracker interface {
 	// Carriers are the names, as shown to sellers, it can ask.

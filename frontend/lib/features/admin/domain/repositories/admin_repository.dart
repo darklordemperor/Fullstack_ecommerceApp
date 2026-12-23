@@ -67,6 +67,9 @@ abstract interface class AdminRepository {
   /// Removes one photo from a review (audited); the author is told [reason].
   Future<void> removeReviewPhoto(String reviewId, String url, ContentReportReason reason);
 
+  /// Removes the shop's reply from a review (audited); the review stays.
+  Future<void> removeReviewReply(String reviewId, ContentReportReason reason);
+
   /// Removes a reported chat message (audited): it stays in the chat as
   /// removed and the author is told [reason].
   Future<void> removeChatMessage(String messageId, ContentReportReason reason);

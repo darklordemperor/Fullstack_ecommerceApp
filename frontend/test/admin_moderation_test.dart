@@ -70,6 +70,7 @@ void main() {
       await repository.removeReviewPhoto('r1', 'https://cdn/a.jpg', .spam);
       await repository.removeQuestion('q3', reason: .offensive);
       await repository.removeChatMessage('m1', .spam);
+      await repository.removeReviewReply('r1', .spam);
 
       expect(
         [for (final request in adapter.requests) '${request.method} ${request.uri.path}'],
@@ -85,6 +86,7 @@ void main() {
           'DELETE /api/v1/admin/reviews/r1/photos',
           'DELETE /api/v1/admin/questions/q3',
           'DELETE /api/v1/admin/chat-messages/m1',
+          'DELETE /api/v1/admin/reviews/r1/reply',
         ],
       );
       expect(adapter.requests[10].uri.queryParameters, {'reason': 'spam'});
@@ -584,6 +586,10 @@ class _ModerationRepository implements AdminRepository {
   @override
   Future<void> removeReviewPhoto(String reviewId, String url, ContentReportReason reason) =>
       _record('remove photo $reviewId $url ${reason.apiValue}');
+
+  @override
+  Future<void> removeReviewReply(String reviewId, ContentReportReason reason) =>
+      _record('remove reply $reviewId ${reason.apiValue}');
 
   @override
   Future<void> removeChatMessage(String messageId, ContentReportReason reason) =>

@@ -1731,6 +1731,66 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
 
+  /seller/reviews:
+    get:
+      operationId: listSellerReviews
+      tags: [seller]
+      summary: Reviews of the seller's products, newest first
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [all, unreplied], default: all } }
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: array
+                        items:
+                          allOf:
+                            - $ref: "#/components/schemas/Review"
+                            - properties: { product_name: { type: string } }
+                      meta: { $ref: "#/components/schemas/PageMeta" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /seller/reviews/{id}/reply:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: replyToReview
+      tags: [seller]
+      summary: Set or replace the shop's public reply to a review
+      description: >-
+        2-1000 characters, one reply per review. The customer gets a
+        `review_reply` notification for the first reply, not for edits.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reply]
+              properties: { reply: { type: string, minLength: 2, maxLength: 1000 } }
+      responses:
+        "200": { description: Saved }
+        "400": { description: "Length out of range; code `invalid_review_reply`.", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { description: Not a review of this seller's products. }
+    delete:
+      operationId: removeReviewReply
+      tags: [seller]
+      summary: Take the shop's reply back
+      responses:
+        "200": { description: Removed }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { description: No reply on a review of this seller's products. }
+
   /seller/questions/{id}/answer:
     put:
       operationId: answerProductQuestion
@@ -3722,6 +3782,26 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /admin/reviews/{id}/reply:
+    delete:
+      operationId: adminDeleteReviewReply
+      tags: [admin]
+      summary: Remove the shop's reply from a review (audited)
+      description: >-
+        The review stays. Closes its open reports as actioned and notifies the
+        seller. A review without a reply is 404.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - name: reason
+          in: query
+          description: Why it was removed (default other); named in the seller's notification.
+          schema: { type: string, enum: [spam, offensive, off_topic, personal_info, other] }
+      responses:
+        "200": { description: Removed }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /admin/reviews/{id}/photos:
     delete:
       operationId: adminDeleteReviewPhoto
@@ -5416,6 +5496,8 @@ components:
           maxItems: 3
           description: Always present; empty when there are none or after account erasure.
           items: { $ref: "#/components/schemas/ReviewPhoto" }
+        seller_reply: { type: string, maxLength: 1000, description: The shop's one public reply; absent without one. }
+        seller_replied_at: { type: string, format: date-time }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
 
@@ -5721,7 +5803,7 @@ components:
         type:
           type: string
           enum: [payment, shipment, support, refund, product, voucher, follow_reward, back_in_stock,
-            product_question, question_answered, price_drop, wishlist_flash_sale, content_removed]
+            product_question, question_answered, review_reply, price_drop, wishlist_flash_sale, content_removed]
           description: >-
             price_drop (a wishlisted product's regular price fell at least 5%;
             at most one per product and day) and wishlist_flash_sale (a flash
@@ -5729,7 +5811,7 @@ components:
             content_removed (an admin removed the user's review, review photo
             or question; in-app only, never pushed) carries data.product_id,
             data.reason, data.target_type and data.removed (review,
-            review_photo, question or chat_message; a removed chat message
+            review_photo, review_reply, question or chat_message; a removed chat message
             carries data.conversation_id and data.side, the author's side,
             instead of data.product_id).
         title: { type: string }

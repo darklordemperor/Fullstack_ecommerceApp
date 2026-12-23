@@ -1131,7 +1131,7 @@ final class AdminModerationProvider
   }
 }
 
-String _$adminModerationHash() => r'e5ad3c17d235e8a2800a5e462fc8cf858e324e31';
+String _$adminModerationHash() => r'712cb2ff0239c69501e55f09090d7fd533e3ed54';
 
 /// Support, refund, question and flash sale actions. One runs at a time;
 /// each refreshes its list and bumps a serial the tabs listen to.

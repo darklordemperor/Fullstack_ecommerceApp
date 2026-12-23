@@ -368,6 +368,9 @@ type reviewDocument struct {
 	Body             string              `bson:"body"`
 	VerifiedPurchase bool                `bson:"verified_purchase"`
 	Photos           []model.ReviewPhoto `bson:"photos"`
+	SellerID         model.ID            `bson:"seller_id,omitempty"`
+	SellerReply      string              `bson:"seller_reply,omitempty"`
+	SellerRepliedAt  *time.Time          `bson:"seller_replied_at,omitempty"`
 	CreatedAt        time.Time           `bson:"created_at"`
 	UpdatedAt        time.Time           `bson:"updated_at"`
 }

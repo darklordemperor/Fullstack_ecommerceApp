@@ -3172,4 +3172,53 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get parcelFollowedAutomatically =>
       'Followed automatically: the order becomes delivered by itself.';
+
+  @override
+  String get sellerReviewsTab => 'Reviews';
+
+  @override
+  String get sellerReviewsUnreplied => 'Waiting for a reply';
+
+  @override
+  String get sellerReviewsAll => 'All';
+
+  @override
+  String get noUnrepliedReviews => 'Every review has a reply.';
+
+  @override
+  String get noSellerReviews => 'Reviews of your products appear here.';
+
+  @override
+  String get replyToReview => 'Reply';
+
+  @override
+  String get editReply => 'Edit reply';
+
+  @override
+  String get removeReply => 'Remove reply';
+
+  @override
+  String get replyFieldLabel => 'Your public reply';
+
+  @override
+  String get replySaved => 'Reply saved. Everyone can see it.';
+
+  @override
+  String get replyRemoved => 'Reply removed.';
+
+  @override
+  String get shopReplyLabel => 'Reply from the shop';
+
+  @override
+  String get adminRemoveReplyTitle => 'Remove the shop\'s reply?';
+
+  @override
+  String get adminRemoveReplyMessage =>
+      'The review stays without the reply. The shop is told the reason; the removal is audited.';
+
+  @override
+  String get adminReviewReplyRemoved => 'The reply was removed and the shop notified.';
+
+  @override
+  String get contentRemovedReplyTitle => 'Your reply to a review was removed';
 }

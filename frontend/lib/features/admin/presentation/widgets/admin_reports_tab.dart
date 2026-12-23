@@ -162,6 +162,18 @@ class AdminReportCard extends ConsumerWidget {
           .removeReviewPhoto(item.targetId, url, reason);
     }
 
+    Future<void> removeReply() async {
+      final reason = await chooseReason(
+        'confirm-admin-review-reply-remove',
+        l10n.adminRemoveReplyTitle,
+        l10n.adminRemoveReplyMessage,
+        l10n.removeReply,
+      );
+      if (!context.mounted) return;
+      if (reason == null) return;
+      await ref.read(adminModerationProvider.notifier).removeReviewReply(item.targetId, reason);
+    }
+
     // Most reported first; display order breaks ties.
     final reasons =
         ([
@@ -190,6 +202,18 @@ class AdminReportCard extends ConsumerWidget {
               Text('${'★' * item.rating} ${item.title}', style: const TextStyle(fontWeight: .w800)),
               Text(item.text),
               Text(l10n.adminReviewBy(item.authorName), style: theme.textTheme.bodySmall),
+              if (item.answer case final reply?) ...[
+                AppSpace.gapXs,
+                Text(l10n.shopReplyLabel, style: const TextStyle(fontWeight: .w800)),
+                Text(reply),
+                if (open)
+                  TextButton.icon(
+                    key: AppWidgetKeys.adminRemoveReviewReply(item.targetId),
+                    onPressed: busy ? null : removeReply,
+                    icon: const Icon(Icons.comments_disabled_outlined),
+                    label: Text(l10n.removeReply),
+                  ),
+              ],
             ] else
               ProductQuestionTile(
                 question: item.text,

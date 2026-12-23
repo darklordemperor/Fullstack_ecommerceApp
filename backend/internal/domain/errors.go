@@ -71,6 +71,7 @@ var (
 	ErrVariantNotFound   = errors.New("product variant is unavailable")
 	ErrProductInStock    = errors.New("the product is in stock; restock alerts are for sold-out products")
 
+	ErrInvalidReviewReply   = errors.New("replies are 2-1000 characters")
 	ErrInvalidQuestion      = errors.New("questions are 10-500 characters and answers 2-1000 characters")
 	ErrOwnProductQuestion   = errors.New("sellers cannot ask about their own products")
 	ErrTooManyOpenQuestions = errors.New("wait for the seller to answer your earlier questions on this product")

@@ -166,7 +166,7 @@ func (r *EngagementRepository) UpsertReview(ctx context.Context, review *model.R
 			},
 			"$setOnInsert": bson.M{
 				"_id": review.ID, "product_id": review.ProductID,
-				"customer_id": review.CustomerID, "created_at": now,
+				"customer_id": review.CustomerID, "seller_id": review.SellerID, "created_at": now,
 			},
 		},
 		options.UpdateOne().SetUpsert(true),

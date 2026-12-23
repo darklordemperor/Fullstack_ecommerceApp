@@ -48,6 +48,7 @@ const NotificationTypeContentRemoved = "content_removed"
 const (
 	RemovedReview      = "review"
 	RemovedReviewPhoto = "review_photo"
+	RemovedReviewReply = "review_reply"
 	RemovedQuestion    = "question"
 	RemovedChatMessage = "chat_message"
 )
@@ -58,6 +59,8 @@ func RemovedTitle(removed string) string {
 	switch removed {
 	case RemovedReviewPhoto:
 		return "A photo was removed from your review"
+	case RemovedReviewReply:
+		return "Your reply to a review was removed"
 	case RemovedQuestion:
 		return "Your question was removed"
 	case RemovedChatMessage:
@@ -169,7 +172,7 @@ type ReportedContent struct {
 	Text string `json:"text"`
 	// ConversationID is set for chat messages.
 	ConversationID ID `json:"conversation_id,omitempty"`
-	// Answer is the seller's answer to a question.
+	// Answer is the seller's answer to a question or reply to a review.
 	Answer          string           `json:"answer,omitempty"`
 	Photos          []ReviewPhoto    `json:"photos"`
 	Status          string           `json:"status"`

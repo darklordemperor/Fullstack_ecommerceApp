@@ -18,6 +18,7 @@ describe('AdminReportsStore', () => {
       deleteReview: vi.fn(() => of({ data: null })),
       deleteQuestion: vi.fn(() => of({ data: null })),
       deleteReviewPhoto: vi.fn(() => of({ data: null })),
+      deleteReviewReply: vi.fn(() => of({ data: null })),
       deleteChatMessage: vi.fn(() => of({ data: null })),
     };
     TestBed.configureTestingModule({
@@ -67,10 +68,13 @@ describe('AdminReportsStore', () => {
       'personal_info',
     );
 
+    store.removeReply(row);
+    expect(api['deleteReviewReply']).toHaveBeenCalledWith('r1', 'personal_info');
+
     store.dismiss(row);
     expect(api['dismissReports']).toHaveBeenCalledWith('review', 'r1');
     expect(store.notice()).toContain('dismissed');
-    expect(api['reports']).toHaveBeenCalledTimes(4);
+    expect(api['reports']).toHaveBeenCalledTimes(5);
     expect(store.busy()).toBe('');
   });
 

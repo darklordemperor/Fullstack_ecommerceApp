@@ -30,9 +30,14 @@ type Review struct {
 	Body             string `json:"body"`
 	VerifiedPurchase bool   `json:"verified_purchase"`
 	// Photos the customer attached; never nil. Erasure removes them.
-	Photos    []ReviewPhoto `json:"photos"`
-	CreatedAt time.Time     `json:"created_at"`
-	UpdatedAt time.Time     `json:"updated_at"`
+	Photos []ReviewPhoto `json:"photos"`
+	// SellerID is the shop that sells the product; the only one to reply.
+	SellerID ID `json:"-"`
+	// SellerReply is the shop's one public reply; empty without one.
+	SellerReply     string     `json:"seller_reply,omitempty"`
+	SellerRepliedAt *time.Time `json:"seller_replied_at,omitempty"`
+	CreatedAt       time.Time  `json:"created_at"`
+	UpdatedAt       time.Time  `json:"updated_at"`
 }
 
 // MaxReviewPhotos bounds the photos on one review.

@@ -87,6 +87,7 @@ func TestHotQueriesNeverCollectionScan(t *testing.T) {
 	sales := NewSalesReportRepository(database)
 	picks := NewRecommendationRepository(database)
 	parcels := NewParcelRepository(database)
+	replies := NewReviewReplyRepository(database)
 	page := model.NewPageRequest(2, 20)
 	window := model.SalesWindow{From: time.Now().AddDate(0, 0, -30), To: time.Now()}
 	reads := map[string]func() error{
@@ -141,6 +142,10 @@ func TestHotQueriesNeverCollectionScan(t *testing.T) {
 		"commission":    func() error { _, err := sales.CommissionByDay(ctx, window); return err },
 		"bought together": func() error {
 			_, err := picks.BoughtTogether(ctx, []model.ID{model.NewID()}, 10)
+			return err
+		},
+		"seller reviews": func() error {
+			_, _, err := replies.PageForSeller(ctx, sellerID, true, page)
 			return err
 		},
 		"parcels to check": func() error {

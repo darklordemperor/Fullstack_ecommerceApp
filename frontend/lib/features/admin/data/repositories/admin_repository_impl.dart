@@ -195,6 +195,14 @@ class AdminRepositoryImpl implements AdminRepository {
   }
 
   @override
+  Future<void> removeReviewReply(String reviewId, ContentReportReason reason) async {
+    await _dio.delete<Object?>(
+      '/admin/reviews/$reviewId/reply',
+      queryParameters: {'reason': reason.apiValue},
+    );
+  }
+
+  @override
   Future<void> removeChatMessage(String messageId, ContentReportReason reason) async {
     await _dio.delete<Object?>(
       '/admin/chat-messages/$messageId',

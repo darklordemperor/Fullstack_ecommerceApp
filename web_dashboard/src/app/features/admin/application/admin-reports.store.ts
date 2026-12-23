@@ -119,6 +119,21 @@ export class AdminReportsStore {
     );
   }
 
+  /** Removes the shop's reply from a review after confirmation. */
+  removeReply(row: ReportedContentModel): void {
+    const reason = this.reasonFor(row);
+    if (
+      !window.confirm(`Remove the shop's reply (${reportReasonLabel(reason)})? The review stays.`)
+    ) {
+      return;
+    }
+    this.run(
+      row,
+      this.api.deleteReviewReply(row.target_id, reason),
+      'The reply was removed and the shop notified.',
+    );
+  }
+
   private run(row: ReportedContentModel, request: Observable<unknown>, done: string): void {
     this.busy.set(row.target_id);
     this.error.set('');

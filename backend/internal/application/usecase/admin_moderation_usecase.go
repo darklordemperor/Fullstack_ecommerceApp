@@ -24,6 +24,7 @@ type ContentModeration struct {
 	Chats         domain.ChatRepository
 	ChatEvents    domain.ChatEvents
 	Notifications domain.NotificationRepository
+	Replies       domain.ReviewReplyRepository
 	PhotoUsage    ReviewPhotoUsage
 	PhotoFiles    ReviewPhotoCleaner
 }
@@ -99,6 +100,7 @@ func (u *AdminUsecase) fillReportedContent(ctx context.Context, row *model.Repor
 			return nil
 		}
 		row.AuthorName, row.Title, row.Rating, row.Text = review.CustomerName, review.Title, review.Rating, review.Body
+		row.Answer = review.SellerReply
 		if review.Photos != nil {
 			row.Photos = review.Photos
 		}
@@ -361,6 +363,42 @@ func (u *AdminUsecase) RemoveReviewPhotoAs(
 	}
 	u.deleteUnusedReviewPhotos(ctx, []string{url})
 	return nil
+}
+
+// RemoveReviewReplyAs takes the seller's reply off a review, closes the
+// review's reports as actioned and tells the seller. The review stays.
+func (u *AdminUsecase) RemoveReviewReplyAs(
+	ctx context.Context,
+	actor model.AdminActor,
+	reviewID model.ID,
+	reason string,
+) error {
+	reason, err := removalReason(reason)
+	if err != nil {
+		return err
+	}
+	review, err := u.moderation.Reviews.FindReview(ctx, reviewID)
+	if err != nil {
+		return err
+	}
+	if review == nil || review.SellerReply == "" {
+		return domain.ErrNotFound
+	}
+	return u.auditMutation(
+		ctx, actor, "review.reply_removed", "review", reviewID,
+		map[string]string{"product_id": review.ProductID.Hex(), "reply": review.SellerReply, "reason": reason},
+		func(writeCtx context.Context) error {
+			removed, err := u.moderation.Replies.RemoveReply(writeCtx, reviewID)
+			if err != nil {
+				return err
+			}
+			if !removed {
+				return domain.ErrNotFound
+			}
+			return u.closeAndNotify(writeCtx, actor, model.ReportTargetReview, reviewID,
+				review.SellerID, review.ProductID, model.RemovedReviewReply, reason)
+		},
+	)
 }
 
 // removalReason defaults an empty reason to "other" and rejects unknown ones.

@@ -197,6 +197,7 @@ class PushSettingsToggleHeader extends StatelessWidget {
   }
   final title = switch (item.data['removed']) {
     'review_photo' => l10n.contentRemovedPhotoTitle,
+    'review_reply' => l10n.contentRemovedReplyTitle,
     'question' => l10n.contentRemovedQuestionTitle,
     _ => l10n.contentRemovedReviewTitle,
   };

@@ -245,6 +245,13 @@ export class AdminApiService {
     });
   }
 
+  /** Removes the shop's reply from a review (audited); the review stays. */
+  deleteReviewReply(reviewId: string, reason: ContentReportReason): Observable<unknown> {
+    return this.http.delete(`${this.baseUrl}/admin/reviews/${reviewId}/reply`, {
+      params: new HttpParams().set('reason', reason),
+    });
+  }
+
   /** One page of flash sales with the given status (`all` for every sale). */
   flashSales(
     page = 1,

@@ -290,6 +290,12 @@ describe('AdminApiService', () => {
     expect(photo.request.params.get('url')).toBe('https://cdn/a.jpg');
     expect(photo.request.params.get('reason')).toBe('personal_info');
     photo.flush({ data: null });
+
+    api.deleteReviewReply('r1', 'spam').subscribe();
+    const reply = http.expectOne((request) => request.url.endsWith('/admin/reviews/r1/reply'));
+    expect(reply.request.method).toBe('DELETE');
+    expect(reply.request.params.get('reason')).toBe('spam');
+    reply.flush({ data: null });
   });
 
   it('lists flash sales by status and cancels one', () => {

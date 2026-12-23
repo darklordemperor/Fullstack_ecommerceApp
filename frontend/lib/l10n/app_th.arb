@@ -892,5 +892,21 @@
   "parcelPickedUp": "ขนส่งรับพัสดุแล้ว",
   "parcelInTransit": "อยู่ระหว่างขนส่ง",
   "parcelOutForDelivery": "กำลังนำส่ง",
-  "parcelFollowedAutomatically": "ติดตามอัตโนมัติ: คำสั่งซื้อจะเปลี่ยนเป็นได้รับสินค้าแล้วเอง"
+  "parcelFollowedAutomatically": "ติดตามอัตโนมัติ: คำสั่งซื้อจะเปลี่ยนเป็นได้รับสินค้าแล้วเอง",
+  "sellerReviewsTab": "รีวิว",
+  "sellerReviewsUnreplied": "รอการตอบกลับ",
+  "sellerReviewsAll": "ทั้งหมด",
+  "noUnrepliedReviews": "ตอบกลับรีวิวครบแล้ว",
+  "noSellerReviews": "รีวิวสินค้าของคุณจะแสดงที่นี่",
+  "replyToReview": "ตอบกลับ",
+  "editReply": "แก้ไขคำตอบกลับ",
+  "removeReply": "ลบคำตอบกลับ",
+  "replyFieldLabel": "คำตอบกลับของคุณ (ทุกคนเห็น)",
+  "replySaved": "บันทึกคำตอบกลับแล้ว ทุกคนเห็นได้",
+  "replyRemoved": "ลบคำตอบกลับแล้ว",
+  "shopReplyLabel": "คำตอบกลับจากร้าน",
+  "adminRemoveReplyTitle": "ลบคำตอบกลับของร้านหรือไม่",
+  "adminRemoveReplyMessage": "รีวิวยังอยู่แต่ไม่มีคำตอบกลับ ร้านจะได้รับแจ้งเหตุผล และการลบจะถูกบันทึกไว้",
+  "adminReviewReplyRemoved": "ลบคำตอบกลับแล้วและแจ้งร้านแล้ว",
+  "contentRemovedReplyTitle": "คำตอบกลับรีวิวของคุณถูกลบ"
 }

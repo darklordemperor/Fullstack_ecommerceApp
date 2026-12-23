@@ -315,6 +315,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			Chats:         chatRepo,
 			ChatEvents:    chatEvents,
 			Reviews:       engagementRepo,
+			Replies:       repository.NewReviewReplyRepository(mongoDB.Database),
 			Notifications: notificationRepo,
 			PhotoUsage:    repository.NewAccountErasureRepository(mongoDB.Database),
 			PhotoFiles:    imageUsecase,
@@ -338,6 +339,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		txManager,
 	).WithReviewPhotos(imageUsecase)
 	engagementHandler := handler.NewEngagementHandler(engagementUsecase)
+	reviewReplyHandler := handler.NewReviewReplyHandler(usecase.NewReviewReplyUsecase(
+		repository.NewReviewReplyRepository(mongoDB.Database), engagementRepo, productRepo, userRepo, notificationRepo,
+	))
 	recommendationHandler := handler.NewRecommendationHandler(usecase.NewRecommendationUsecase(
 		repository.NewRecommendationRepository(mongoDB.Database), pricedProducts, engagementRepo,
 	))
@@ -441,6 +445,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		product:         productHandler,
 		productImport:   productImportHandler,
 		recommendation:  recommendationHandler,
+		reviewReply:     reviewReplyHandler,
 		cart:            cartHandler,
 		payment:         paymentHandler,
 		order:           orderHandler,
@@ -607,6 +612,7 @@ type routeHandlers struct {
 	product         *handler.ProductHandler
 	productImport   *handler.ProductImportHandler
 	recommendation  *handler.RecommendationHandler
+	reviewReply     *handler.ReviewReplyHandler
 	cart            *handler.CartHandler
 	payment         *handler.PaymentHandler
 	order           *handler.OrderHandler
@@ -893,6 +899,9 @@ func registerRoutes(
 	seller.POST("/flash-sales", h.flashSale.SellerCreate)
 	seller.POST("/flash-sales/:id/cancel", h.flashSale.SellerCancel)
 	seller.PUT("/questions/:id/answer", h.productQuestion.Answer)
+	seller.GET("/reviews", h.reviewReply.Inbox)
+	seller.PUT("/reviews/:id/reply", h.reviewReply.Reply)
+	seller.DELETE("/reviews/:id/reply", h.reviewReply.Remove)
 	seller.PUT("/orders/:id/fulfillment", h.order.UpdateFulfillment)
 	seller.GET("/parcel-carriers", h.order.ParcelCarriers)
 	seller.GET("/stats", h.seller.Stats)
@@ -919,6 +928,7 @@ func registerRoutes(
 	admin.POST("/reports/:type/:id/dismiss", h.admin.DismissReports)
 	admin.DELETE("/reviews/:id", h.admin.DeleteReview)
 	admin.DELETE("/reviews/:id/photos", h.admin.DeleteReviewPhoto)
+	admin.DELETE("/reviews/:id/reply", h.admin.DeleteReviewReply)
 	admin.GET("/operations/orders", h.admin.OperationOrders)
 	admin.GET("/operations/reservations", h.admin.ReservationIssues)
 	admin.POST("/operations/reservations/:checkout_id/reconcile", h.admin.ReconcileReservation)

@@ -184,6 +184,10 @@ abstract final class AppWidgetKeys {
       ValueKey<String>('conversation-tile-$conversationId');
   static const productTextEntryField = ValueKey<String>('product-text-entry-field');
   static const productTextEntrySubmit = ValueKey<String>('product-text-entry-submit');
+  static ValueKey<String> sellerReplyToReview(String id) =>
+      ValueKey<String>('seller-reply-to-review-$id');
+  static ValueKey<String> adminRemoveReviewReply(String id) =>
+      ValueKey<String>('admin-remove-review-reply-$id');
   static const sellerAnswerQuestionButton = ValueKey<String>('seller-answer-question-button');
   static const cartCheckoutButton = ValueKey<String>('cart-checkout-button');
   static const orderTimeline = ValueKey<String>('order-timeline');

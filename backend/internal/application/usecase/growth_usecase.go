@@ -238,6 +238,13 @@ func (u *EngagementUsecase) Review(
 	if err := u.requireDeliveredPurchase(ctx, customerID, productID); err != nil {
 		return err
 	}
+	product, err := u.products.FindByID(ctx, productID)
+	if err != nil {
+		return err
+	}
+	if product == nil {
+		return domain.ErrNotFound
+	}
 	user, err := u.users.FindByID(ctx, customerID)
 	if err != nil {
 		return err
@@ -247,7 +254,7 @@ func (u *EngagementUsecase) Review(
 	}
 	return u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
 		if err := u.engagement.UpsertReview(txCtx, &model.Review{
-			ProductID: productID, CustomerID: customerID,
+			ProductID: productID, CustomerID: customerID, SellerID: product.SellerID,
 			CustomerName: strings.TrimSpace(user.Name + " " + user.Lastname),
 			Rating:       req.Rating, Title: req.Title, Body: req.Body, VerifiedPurchase: true,
 			Photos: photos,

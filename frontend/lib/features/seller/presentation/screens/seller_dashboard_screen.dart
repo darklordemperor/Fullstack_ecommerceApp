@@ -21,6 +21,7 @@ import 'package:ecommerce_frontend/features/seller/presentation/providers/seller
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/parcel_carrier_field.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_inventory_ledger_tab.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_order_recipient.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_reviews_tab.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,7 +63,7 @@ class SellerDashboardScreen extends ConsumerWidget {
     final coupons = ref.watch(sellerCouponsProvider);
     final productMutation = ref.watch(sellerProductMutationProvider);
     return DefaultTabController(
-      length: 8,
+      length: 9,
       child: Scaffold(
         appBar: AppBar(
           leading: const AppBackButton(),
@@ -117,6 +118,12 @@ class SellerDashboardScreen extends ConsumerWidget {
                 child: SellerTabLabel(
                   icon: Icons.question_answer_outlined,
                   label: context.l10n.sellerQuestionsTab,
+                ),
+              ),
+              Tab(
+                child: SellerTabLabel(
+                  icon: Icons.reviews_outlined,
+                  label: context.l10n.sellerReviewsTab,
                 ),
               ),
               Tab(
@@ -333,6 +340,7 @@ class SellerDashboardScreen extends ConsumerWidget {
               const SellerInventoryLedgerTab(),
               SellerCouponsTab(coupons: coupons),
               const SellerQuestionsTab(),
+              const SellerReviewsTab(),
               const SellerFlashSalesTab(),
               const SellerPayoutsTab(),
             ],

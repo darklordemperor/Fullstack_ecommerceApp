@@ -1131,5 +1131,21 @@
   "parcelPickedUp": "Picked up by the carrier",
   "parcelInTransit": "On the way",
   "parcelOutForDelivery": "Out for delivery",
-  "parcelFollowedAutomatically": "Followed automatically: the order becomes delivered by itself."
+  "parcelFollowedAutomatically": "Followed automatically: the order becomes delivered by itself.",
+  "sellerReviewsTab": "Reviews",
+  "sellerReviewsUnreplied": "Waiting for a reply",
+  "sellerReviewsAll": "All",
+  "noUnrepliedReviews": "Every review has a reply.",
+  "noSellerReviews": "Reviews of your products appear here.",
+  "replyToReview": "Reply",
+  "editReply": "Edit reply",
+  "removeReply": "Remove reply",
+  "replyFieldLabel": "Your public reply",
+  "replySaved": "Reply saved. Everyone can see it.",
+  "replyRemoved": "Reply removed.",
+  "shopReplyLabel": "Reply from the shop",
+  "adminRemoveReplyTitle": "Remove the shop's reply?",
+  "adminRemoveReplyMessage": "The review stays without the reply. The shop is told the reason; the removal is audited.",
+  "adminReviewReplyRemoved": "The reply was removed and the shop notified.",
+  "contentRemovedReplyTitle": "Your reply to a review was removed"
 }

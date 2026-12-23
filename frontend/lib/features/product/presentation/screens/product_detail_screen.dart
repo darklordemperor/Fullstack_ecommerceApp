@@ -1063,6 +1063,7 @@ class ProductReviewsSection extends ConsumerWidget {
                       body: review.body,
                       photoUrls: [for (final photo in review.photos) photo.url],
                       thumbnailUrls: [for (final photo in review.photos) photo.thumbnailUrl],
+                      sellerReply: review.sellerReply,
                       reportButtonKey: AppWidgetKeys.reviewReport(review.id),
                       onReport: switch (onReport) {
                         final report? when review.id.isNotEmpty => () => report(review.id),
@@ -1140,6 +1141,7 @@ class ProductReviewTile extends StatelessWidget {
     required this.body,
     this.photoUrls = const [],
     this.thumbnailUrls = const [],
+    this.sellerReply,
     this.onReport,
     this.reportButtonKey,
   });
@@ -1151,6 +1153,9 @@ class ProductReviewTile extends StatelessWidget {
   final String body;
   final List<String> photoUrls;
   final List<String> thumbnailUrls;
+
+  /// The shop's public reply; null without one.
+  final String? sellerReply;
 
   /// Opens the report dialog; null hides the button.
   final VoidCallback? onReport;
@@ -1195,6 +1200,25 @@ class ProductReviewTile extends StatelessWidget {
           if (thumbnailUrls.isNotEmpty) ...[
             const SizedBox(height: 10),
             ReviewPhotoStrip(photoUrls: photoUrls, thumbnailUrls: thumbnailUrls),
+          ],
+          if (sellerReply case final reply?) ...[
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.only(left: 14),
+              child: Column(
+                crossAxisAlignment: .start,
+                children: [
+                  Text(
+                    context.l10n.shopReplyLabel,
+                    style: TextStyle(
+                      fontWeight: .w800,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                  Text(reply),
+                ],
+              ),
+            ),
           ],
           const Divider(height: 24),
         ],

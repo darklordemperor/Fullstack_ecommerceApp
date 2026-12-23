@@ -3054,4 +3054,53 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get parcelFollowedAutomatically =>
       'ติดตามอัตโนมัติ: คำสั่งซื้อจะเปลี่ยนเป็นได้รับสินค้าแล้วเอง';
+
+  @override
+  String get sellerReviewsTab => 'รีวิว';
+
+  @override
+  String get sellerReviewsUnreplied => 'รอการตอบกลับ';
+
+  @override
+  String get sellerReviewsAll => 'ทั้งหมด';
+
+  @override
+  String get noUnrepliedReviews => 'ตอบกลับรีวิวครบแล้ว';
+
+  @override
+  String get noSellerReviews => 'รีวิวสินค้าของคุณจะแสดงที่นี่';
+
+  @override
+  String get replyToReview => 'ตอบกลับ';
+
+  @override
+  String get editReply => 'แก้ไขคำตอบกลับ';
+
+  @override
+  String get removeReply => 'ลบคำตอบกลับ';
+
+  @override
+  String get replyFieldLabel => 'คำตอบกลับของคุณ (ทุกคนเห็น)';
+
+  @override
+  String get replySaved => 'บันทึกคำตอบกลับแล้ว ทุกคนเห็นได้';
+
+  @override
+  String get replyRemoved => 'ลบคำตอบกลับแล้ว';
+
+  @override
+  String get shopReplyLabel => 'คำตอบกลับจากร้าน';
+
+  @override
+  String get adminRemoveReplyTitle => 'ลบคำตอบกลับของร้านหรือไม่';
+
+  @override
+  String get adminRemoveReplyMessage =>
+      'รีวิวยังอยู่แต่ไม่มีคำตอบกลับ ร้านจะได้รับแจ้งเหตุผล และการลบจะถูกบันทึกไว้';
+
+  @override
+  String get adminReviewReplyRemoved => 'ลบคำตอบกลับแล้วและแจ้งร้านแล้ว';
+
+  @override
+  String get contentRemovedReplyTitle => 'คำตอบกลับรีวิวของคุณถูกลบ';
 }

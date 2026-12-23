@@ -396,6 +396,19 @@ func (h *AdminHandler) DeleteReviewPhoto(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "review photo removed"})
 }
 
+// DeleteReviewReply removes the seller's reply from a review (audited).
+func (h *AdminHandler) DeleteReviewReply(c *gin.Context) {
+	id, ok := pathObjectID(c, "id")
+	if !ok {
+		return
+	}
+	if err := h.admin.RemoveReviewReplyAs(c.Request.Context(), adminActor(c), id, c.Query("reason")); err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "review reply removed"})
+}
+
 func adminActor(c *gin.Context) model.AdminActor {
 	return model.AdminActor{
 		ID:        c.MustGet("user_id").(model.ID),
