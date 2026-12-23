@@ -18,7 +18,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /app/server ./cmd/api
 
 # ---- runtime stage ----
-FROM alpine:3.24 AS runtime
+FROM alpine:3.25 AS runtime
 # The base image is rebuilt less often than its packages are fixed, so the
 # upgrade brings the fixes published since (scripts/security-scan.sh image).
 # ca-certificates lets the app dial TLS (e.g. MongoDB Atlas). Run as a
