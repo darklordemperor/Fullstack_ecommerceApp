@@ -1483,6 +1483,21 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sales_projection"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7c6cf0"
+                }
+              }
+            ]
           }
         ]
       },
@@ -1615,6 +1630,21 @@
                 "value": {
                   "mode": "fixed",
                   "fixedColor": "#e24d8b"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sales_projection"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7c6cf0"
                 }
               }
             ]

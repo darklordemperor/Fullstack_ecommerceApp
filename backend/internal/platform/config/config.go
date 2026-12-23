@@ -92,10 +92,13 @@ type Config struct {
 	// RestockAlertSweepInterval is how often waiting back-in-stock alerts
 	// are checked against product stock.
 	RestockAlertSweepInterval time.Duration
-	PaymentEventRetention     time.Duration
-	RefundReconcileInterval   time.Duration
-	RefundReconcileLease      time.Duration
-	SeedDemoData              bool
+	// SalesProjectionInterval is how often paid sales are added to the
+	// products' sold_count (the popularity sort).
+	SalesProjectionInterval time.Duration
+	PaymentEventRetention   time.Duration
+	RefundReconcileInterval time.Duration
+	RefundReconcileLease    time.Duration
+	SeedDemoData            bool
 	// SeedDemoCatalog fills an empty development database with a demo store
 	// (products, orders, coupons) through the use cases. Needs SeedDemoData
 	// and the mock payment provider.
@@ -206,6 +209,7 @@ func Load() Config {
 		ReservationRetention:      time.Duration(getEnvInt("STOCK_RESERVATION_RETENTION_HOURS", 720)) * time.Hour,
 		ReservationSweepInterval:  time.Duration(getEnvInt("STOCK_RESERVATION_SWEEP_SECONDS", 15)) * time.Second,
 		RestockAlertSweepInterval: time.Duration(getEnvInt("RESTOCK_ALERT_SWEEP_SECONDS", 30)) * time.Second,
+		SalesProjectionInterval:   time.Duration(getEnvInt("SALES_PROJECTION_SWEEP_SECONDS", 5)) * time.Second,
 		PaymentEventRetention:     time.Duration(getEnvInt("PAYMENT_EVENT_RETENTION_HOURS", 2160)) * time.Hour,
 		RefundReconcileInterval:   time.Duration(getEnvInt("REFUND_RECONCILE_INTERVAL_SECONDS", 15)) * time.Second,
 		RefundReconcileLease:      time.Duration(getEnvInt("REFUND_RECONCILE_LEASE_SECONDS", 60)) * time.Second,

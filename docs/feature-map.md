@@ -21,7 +21,7 @@ Alertmanager and Mailpit (the local mailbox that receives alerts).
 | --- | --- |
 | `backend/cmd/api/main.go` | Process entrypoint delegating to `app.Run` |
 | `backend/internal/app/app.go` | Configuration, tracing, MongoDB connection, migrations, optional demo seed through application construction, HTTP lifecycle and worker shutdown |
-| `backend/internal/app/application.go` | Concrete repository/gateway/use-case injection, middleware, all route registration, five default managed workers plus optional push-delivery worker |
+| `backend/internal/app/application.go` | Concrete repository/gateway/use-case injection, middleware, all route registration, six default managed workers plus optional push-delivery worker |
 | `backend/internal/domain/` | `model/` entities and IDs, `ports.go` contracts, `errors.go` business errors |
 | `backend/internal/application/usecase/` | Business workflows, payment/reservation reconciliation, restock alerts, Q&A, flash sales, receipts, push delivery and notification fanout |
 | `backend/internal/adapter/http/` | `handler/`, `middleware/`, `httpx/`; request validation, authentication, delivery and error mapping |
@@ -333,7 +333,7 @@ contracts are owned by the handlers and `httpx/response.go`.
    completion or provider failure; clicking approval is not final settlement.
 
 The composition root starts notification fanout, reservation expiry,
-restock-alert sweep, refund reconciliation and startup media-backfill workers,
+restock-alert sweep, sales projection, refund reconciliation and startup media-backfill workers,
 plus a push-delivery worker when `PUSH_PROVIDER` is configured (`log` or `fcm`).
 Fanout uses a durable outbox for follower events.
 Refund reconciliation leases due requests, checks immutable provider identity,

@@ -525,7 +525,7 @@ func (u *PaymentUsecase) applyPaymentStatusInTransaction(
 	}
 	if paymentStatus == model.PaymentStatusPaid &&
 		u.products != nil {
-		if err := u.products.ApplyPaidSales(
+		if err := u.products.RecordPaidSales(
 			ctx, checkout.ID, checkout.OrderIDs,
 		); err != nil {
 			return err

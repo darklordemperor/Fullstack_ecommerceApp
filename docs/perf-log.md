@@ -730,3 +730,23 @@ contention: about 29,000 aborted transactions per run), and the sales
 report at about 0.4-0.9 s p95 (each aggregate still reads the window's
 ~17,000 orders; your uncommitted per-shop returns lookup took it to about
 1.7 s median in the working-tree runs).
+
+## 2026-12-23 — Payment contention
+
+Three 30 s `checkout.js` runs per version on one fresh load stack, nothing
+else running: 15 customers without pauses, all buying the same product, plus
+40 racing for a limited one. Runs in order, p95 in ms:
+
+| | before | sales counted by a worker | and checkouts take turns |
+|---|---|---|---|
+| confirm-payment | 2968 / 1975 / 2443 | 53 / 45 / 79 | 30 / 51 / 53 |
+| checkout | 196 / 121 / 279 | 760 / 657 / 898 | 343 / 558 / 706 |
+| buy-now (race) | 1612 / 950 / 857 | 975 / 726 / 1034 | 275 / 515 / 629 |
+| units paid, three runs | 2691 | 6005 | 5683 |
+| aborted transactions | 15492 | 18780 | 80 |
+
+Checkout itself is slower than before in this test (median about 34 → 150
+ms): the 15 customers used to wait at payment and now meet at checkout, twice
+as often. One product is limited to roughly 70 checkouts a second per API
+process; different products do not wait for each other. Not measured: several
+API instances, whose checkouts can still collide.

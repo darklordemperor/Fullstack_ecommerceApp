@@ -664,7 +664,7 @@ func (*checkoutProductRepo) CategoriesBySeller(
 	return []string{}, nil
 }
 
-func (*checkoutProductRepo) ApplyPaidSales(
+func (*checkoutProductRepo) RecordPaidSales(
 	context.Context,
 	model.ID,
 	[]model.ID,

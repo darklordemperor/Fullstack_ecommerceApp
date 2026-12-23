@@ -9,6 +9,7 @@ const (
 	WorkerRefundReconcile     = "refund_reconciliation"
 	WorkerReservationExpiry   = "reservation_expiry"
 	WorkerRestockNotification = "restock_notification"
+	WorkerSalesProjection     = "sales_projection"
 )
 
 // WorkObserver watches background workers, so metrics and traces stay

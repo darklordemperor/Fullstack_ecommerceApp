@@ -27,6 +27,7 @@ type CartUsecase struct {
 	coupons        *CouponUsecase
 	shippingRates  domain.ShippingRateReader
 	flashSales     flashSaleClaimer
+	turns          *productTurns
 }
 
 type flashSaleClaimer interface {
@@ -94,6 +95,7 @@ func NewCartUsecase(
 		carts: carts, products: products, users: users, orders: orders,
 		checkouts: checkouts, reservations: reservations,
 		reservationTTL: reservationTTL, tx: tx, coupons: coupons,
+		turns: newProductTurns(),
 	}
 }
 
@@ -256,6 +258,11 @@ func (u *CartUsecase) CheckoutCoupons(
 		}
 		return receipt.OrderCount, receipt.Cart, nil
 	}
+	giveBack, err := u.cartTurns(ctx, userID, selected)
+	if err != nil {
+		return 0, nil, err
+	}
+	defer giveBack()
 
 	var result *model.CheckoutRequest
 	err = u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
@@ -341,6 +348,26 @@ func (u *CartUsecase) CheckoutCoupons(
 	return result.OrderCount, result.Cart, nil
 }
 
+// cartTurns waits for the turn of the products about to be checked out. The
+// transaction reads the cart again: a change in between only means that it
+// may collide with another checkout.
+func (u *CartUsecase) cartTurns(
+	ctx context.Context,
+	userID model.ID,
+	selected map[string]bool,
+) (func(), error) {
+	cart, err := u.carts.Get(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	items, _ := splitCheckoutItems(cart.Items, selected)
+	products := make([]model.ID, len(items))
+	for i, item := range items {
+		products[i] = item.ProductID
+	}
+	return u.turns.take(ctx, products)
+}
+
 func (u *CartUsecase) BuyNow(
 	ctx context.Context,
 	userID, productID model.ID,
@@ -384,6 +411,11 @@ func (u *CartUsecase) BuyNowCoupons(
 		}
 		return receipt.OrderCount, nil
 	}
+	giveBack, err := u.turns.take(ctx, []model.ID{productID})
+	if err != nil {
+		return 0, err
+	}
+	defer giveBack()
 
 	var result *model.CheckoutRequest
 	err = u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {

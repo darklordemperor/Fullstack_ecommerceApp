@@ -172,6 +172,8 @@ The breaker closes by itself on the first successful probe.
 
 - Logs: `{service=~"backend|worker", level="ERROR"}` around the time it stopped; usually MongoDB is unreachable.
 - A stalled `reservation_expiry` keeps unpaid stock locked, so treat it first.
+- A stalled `sales_projection` only leaves the popularity sort behind; the
+  sales wait and are counted once it runs again.
 - Restarting the worker process is safe: work is claimed with leases.
 
 ### EcommerceWorkerItemsFailing

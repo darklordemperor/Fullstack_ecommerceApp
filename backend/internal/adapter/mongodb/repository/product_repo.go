@@ -396,10 +396,12 @@ func (r *ProductRepository) CategoriesBySeller(
 	return categories, err
 }
 
-// ApplyPaidSales updates the bestseller projection exactly once per checkout.
-// The unique event insert and product increments run in the caller's MongoDB
-// transaction, so a crash cannot leave a half-applied projection.
-func (r *ProductRepository) ApplyPaidSales(
+// RecordPaidSales notes, in the payment's transaction, that the checkout's
+// orders were paid. Adding them to the products' sold_count is left to the
+// sales projection worker: customers paying for the same product at the same
+// moment would otherwise all write that product, and MongoDB restarts the
+// whole payment for each one that loses.
+func (r *ProductRepository) RecordPaidSales(
 	ctx context.Context,
 	checkoutID model.ID,
 	orderIDs []model.ID,
@@ -407,50 +409,101 @@ func (r *ProductRepository) ApplyPaidSales(
 	if checkoutID.IsZero() || len(orderIDs) == 0 {
 		return nil
 	}
-	if _, err := r.salesEvents.InsertOne(ctx, bson.M{
-		"_id": checkoutID, "created_at": time.Now().UTC(),
-	}); err != nil {
-		if mongo.IsDuplicateKeyError(err) {
-			return nil
-		}
-		return err
+	_, err := r.salesEvents.InsertOne(ctx, bson.M{
+		"_id": checkoutID, "order_ids": orderIDs, "pending": true,
+		"created_at": time.Now().UTC(),
+	})
+	if mongo.IsDuplicateKeyError(err) {
+		return nil
 	}
-	cursor, err := r.orders.Find(
+	return err
+}
+
+// PendingPaidSales reads up to limit paid checkouts that are not in
+// sold_count yet, oldest first, added up per product.
+func (r *ProductRepository) PendingPaidSales(
+	ctx context.Context,
+	limit int,
+) (model.PaidSales, error) {
+	sales := model.PaidSales{Units: map[model.ID]int64{}}
+	cursor, err := r.salesEvents.Find(ctx, bson.M{"pending": true},
+		options.Find().SetSort(bson.D{{Key: "created_at", Value: 1}}).SetLimit(int64(limit)))
+	if err != nil {
+		return sales, err
+	}
+	var events []struct {
+		ID       model.ID   `bson:"_id"`
+		OrderIDs []model.ID `bson:"order_ids"`
+	}
+	if err := cursor.All(ctx, &events); err != nil {
+		return sales, err
+	}
+	var orderIDs []model.ID
+	for _, event := range events {
+		sales.CheckoutIDs = append(sales.CheckoutIDs, event.ID)
+		orderIDs = append(orderIDs, event.OrderIDs...)
+	}
+	if len(orderIDs) == 0 {
+		return sales, nil
+	}
+	cursor, err = r.orders.Find(
 		ctx,
 		bson.M{"_id": bson.M{"$in": orderIDs}},
 		options.Find().SetProjection(bson.M{"items.product_id": 1, "items.quantity": 1}),
 	)
 	if err != nil {
-		return err
+		return sales, err
 	}
-	defer cursor.Close(ctx)
 	var orders []model.Order
 	if err := cursor.All(ctx, &orders); err != nil {
-		return err
+		return sales, err
 	}
-	counts := make(map[model.ID]int64)
 	for _, order := range orders {
 		for _, item := range order.Items {
 			if item.Quantity > 0 {
-				counts[item.ProductID] += int64(item.Quantity)
+				sales.Units[item.ProductID] += int64(item.Quantity)
 			}
 		}
 	}
-	if len(counts) == 0 {
-		return nil
+	return sales, nil
+}
+
+// ApplyPaidSales adds the sales to sold_count and marks their checkouts as
+// counted. It must run in a transaction, and reports false when another
+// worker counted some of them first: the caller then rolls back, so no sale
+// counts twice.
+func (r *ProductRepository) ApplyPaidSales(
+	ctx context.Context,
+	sales model.PaidSales,
+) (bool, error) {
+	if len(sales.CheckoutIDs) == 0 {
+		return true, nil
 	}
-	writes := make([]mongo.WriteModel, 0, len(counts))
-	now := time.Now().UTC()
-	for productID, quantity := range counts {
-		writes = append(writes, mongo.NewUpdateOneModel().
-			SetFilter(bson.M{"_id": productID}).
-			SetUpdate(bson.M{
-				"$inc": bson.M{"sold_count": quantity},
-				"$set": bson.M{"updated_at": now},
-			}))
+	// Products first: a transaction reads the state of its first operation,
+	// so the busy documents are written while that state is newest.
+	if len(sales.Units) > 0 {
+		writes := make([]mongo.WriteModel, 0, len(sales.Units))
+		now := time.Now().UTC()
+		for productID, units := range sales.Units {
+			writes = append(writes, mongo.NewUpdateOneModel().
+				SetFilter(bson.M{"_id": productID}).
+				SetUpdate(bson.M{
+					"$inc": bson.M{"sold_count": units},
+					"$set": bson.M{"updated_at": now},
+				}))
+		}
+		if _, err := r.collection.BulkWrite(ctx, writes); err != nil {
+			return false, err
+		}
 	}
-	_, err = r.collection.BulkWrite(ctx, writes)
-	return err
+	result, err := r.salesEvents.UpdateMany(ctx,
+		bson.M{"_id": bson.M{"$in": sales.CheckoutIDs}, "pending": true},
+		bson.M{"$unset": bson.M{"pending": "", "order_ids": ""}},
+	)
+	if err != nil {
+		return false, err
+	}
+	return result.ModifiedCount == int64(len(sales.CheckoutIDs)), nil
 }
 
 // PageAdmin returns one page of all products matching search (name, shop or

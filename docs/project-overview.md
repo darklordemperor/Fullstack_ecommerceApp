@@ -153,7 +153,7 @@ Architecture tests/checks enforce these boundaries.
    refund with a stable idempotency key and leaves it awaiting provider outcome.
    Signed provider events or reconciliation determine completion/failure.
 
-The composition root starts five managed workers by default, plus a sixth
+The composition root starts six managed workers by default, plus a seventh
 push-delivery worker when `PUSH_PROVIDER` is configured (`log` or `fcm`):
 
 | Worker | Purpose |
@@ -161,6 +161,7 @@ push-delivery worker when `PUSH_PROVIDER` is configured (`log` or `fcm`):
 | Notification fanout | Process durable follower-notification outbox work |
 | Reservation expiry | Cancel unpaid provider intents, release overdue holds and reconcile stock/checkout state |
 | Restock-alert sweep | Notify waiting subscribers once when a sold-out product regains stock |
+| Sales projection | Add paid checkouts to `sold_count` (the popularity sort), one write per product and sweep (`SALES_PROJECTION_SWEEP_SECONDS`, 5) |
 | Refund reconciliation | Lease due refunds, check provider identity/state, retry with backoff and reconcile orders |
 | Media backfill | Idempotently migrate legacy inline base64 images to `ImageStore` references on startup |
 | Push delivery (when `PUSH_PROVIDER` is `log`/`fcm`) | Lease pending `notifications`, enforce category preferences, deliver to registered device tokens, and prune rejected tokens |
@@ -619,7 +620,7 @@ Without it the buckets stay in memory per instance, as before.
 | Checks | gofmt, vet, unit and full integration suites, `go test -race` for the HTTP, Redis and app packages in `golang:1.26.11`, golangci-lint 0 issues, govulncheck nothing reachable |
 
 The integration Compose file, `scripts/test-integration.ps1` and the CI
-integration step now start Redis on port 6380 (`RATE_LIMIT_TEST_REDIS_URL`).
+integration step now start Redis on port 16380 (`RATE_LIMIT_TEST_REDIS_URL`).
 A managed or clustered Redis in a real deployment has not been tried.
 
 **Server-side admin search (added after).** Paging had left the admin search

@@ -174,7 +174,13 @@ type ProductRepository interface {
 	IncrementUniqueViews(ctx context.Context, id model.ID, delta int64) error
 	CountBySeller(ctx context.Context, sellerID model.ID, lowStockThreshold int) (int64, int64, error)
 	CategoriesBySeller(ctx context.Context, sellerID model.ID) ([]string, error)
-	ApplyPaidSales(ctx context.Context, checkoutID model.ID, orderIDs []model.ID) error
+	RecordPaidSales(ctx context.Context, checkoutID model.ID, orderIDs []model.ID) error
+}
+
+// PaidSalesProjection moves recorded sales into the products' sold_count.
+type PaidSalesProjection interface {
+	PendingPaidSales(ctx context.Context, limit int) (model.PaidSales, error)
+	ApplyPaidSales(ctx context.Context, sales model.PaidSales) (bool, error)
 }
 
 // SellerProfileRepository persists the public storefront projection and the

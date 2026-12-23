@@ -94,6 +94,12 @@ product and seller detail links.
   When a payment's webhook never arrives, expiry, cancel and pay-again ask the
   provider for it (`FindPayment`) and settle it with the webhook's own checks.
   Production rejects the development mock provider.
+- A payment's transaction never writes the product: it records the sale
+  (`product_sales_projection_events`, `pending`), and a worker adds it to
+  `sold_count` within seconds. Writing it at payment made customers of one
+  popular product restart each other's payments. Migration v32. Checkouts of
+  the same product also take turns inside one API process (`productTurns`);
+  that only avoids retries, the transaction still decides about stock.
 - Preserve idempotency keys, webhook receipts, reservation release semantics,
   inventory-ledger writes, and leased refund reconciliation.
 - Orders keep an immutable `shipping_address` snapshot; an explicit checkout

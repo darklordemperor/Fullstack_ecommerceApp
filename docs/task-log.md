@@ -1156,3 +1156,24 @@ Ten follow-ups to the observability work.
   The drill also exposed the load balancer fault fixed in 7b.
 - **Verified:** all eight emails arrived in one run of the drill.
 - **Not verified:** a real receiver; the emails go to the local mailbox.
+
+### 9. Payments of a popular product no longer restart each other
+
+- **Problem:** every payment ended by writing `sold_count` on the product, so
+  customers paying for the same product collided and MongoDB restarted whole
+  payments: about two aborted transactions per successful one.
+- **Change:** the payment only records its sale. A `sales_projection` worker
+  adds the sales to `sold_count` every 5 seconds, one write per product
+  (migration v32 indexes what waits). Checkouts of the same product now take
+  turns inside an API process instead of colliding over its stock.
+- **Result:** payment confirmation p95 about 2,440 → 51 ms, twice the paid
+  orders, aborted transactions 15,492 → 80 (`docs/perf-log.md`). Checkout is
+  slower in that one-product test, about 200 → 560 ms p95, because the
+  customers now meet there.
+- **Effect to know:** the popularity sort is a few seconds behind.
+- **Also:** the integration tests' Redis moved to port 16380; 6380 is used by
+  another local project.
+- **Verified:** every paid unit counted under load (5,683 of 5,683); a test
+  with four workers at once counts each sale once; 67 integration tests, unit
+  tests, a race check of the turns, lint and the alert rules pass.
+- **Not verified:** several API instances under this load.

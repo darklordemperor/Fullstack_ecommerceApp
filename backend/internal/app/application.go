@@ -472,6 +472,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	restockAlertWorker := usecase.NewRestockAlertWorker(
 		restockAlertUsecase.WithWorkObserver(observability.Workers{}), cfg.RestockAlertSweepInterval,
 	)
+	salesWorker := usecase.NewSalesProjectionWorker(
+		productRepo, txManager, cfg.SalesProjectionInterval, observability.Workers{},
+	)
 	refundWorker := usecase.NewRefundReconciliationWorker(
 		refundRepo,
 		refundGateway,
@@ -493,6 +496,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			fanoutWorker.Run,
 			reservationWorker.Run,
 			restockAlertWorker.Run,
+			salesWorker.Run,
 			refundWorker.Run,
 			mediaBackfill(cfg, imageUsecase),
 			usecase.PayoutBackfill(payoutUsecase),

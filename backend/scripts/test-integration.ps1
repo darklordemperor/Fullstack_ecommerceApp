@@ -39,7 +39,7 @@ try {
     }
     $env:MONGO_TEST_URI = 'mongodb://localhost:27019/?replicaSet=rs0&directConnection=true'
     $env:MEDIA_TEST_S3_ENDPOINT = 'localhost:9095'
-    $env:RATE_LIMIT_TEST_REDIS_URL = 'redis://localhost:6380/0'
+    $env:RATE_LIMIT_TEST_REDIS_URL = 'redis://localhost:16380/0'
 
     $appTests = "$logs\app.test.exe"
     go test -c -tags=integration -o $appTests ./internal/app

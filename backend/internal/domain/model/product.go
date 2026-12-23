@@ -99,3 +99,9 @@ type ProductPage struct {
 	// are the results for the corrected words.
 	CorrectedQuery string `json:"corrected_query,omitempty"`
 }
+
+// PaidSales is a batch of paid checkouts and the units they sold per product.
+type PaidSales struct {
+	CheckoutIDs []ID
+	Units       map[ID]int64
+}
