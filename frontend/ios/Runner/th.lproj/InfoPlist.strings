@@ -1,0 +1,3 @@
+/* Shown by iOS when the app asks for access. */
+NSCameraUsageDescription = "ใช้ถ่ายรูปโปรไฟล์ รูปรีวิว และรูปสินค้าที่คุณขาย";
+NSPhotoLibraryUsageDescription = "ใช้เลือกรูปโปรไฟล์ รูปรีวิว และรูปสินค้าที่คุณขาย";

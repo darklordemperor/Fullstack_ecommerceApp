@@ -16,6 +16,18 @@
 	<string>6.0</string>
 	<key>FlutterDeepLinkingEnabled</key>
 	<true/>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>th</string>
+	</array>
+	<!-- Translated in {en,th}.lproj/InfoPlist.strings. permission_handler also
+	     reads these keys at build time: without one, that permission is
+	     compiled out and always answers "denied". -->
+	<key>NSCameraUsageDescription</key>
+	<string>Take photos for your profile, your reviews and the products you sell.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose photos for your profile, your reviews and the products you sell.</string>
 	<key>CFBundleName</key>
 	<string>ecommerce_frontend</string>
 	<key>CFBundlePackageType</key>

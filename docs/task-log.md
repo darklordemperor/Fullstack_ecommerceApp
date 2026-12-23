@@ -1316,3 +1316,25 @@ Ten follow-ups to the observability work.
   and returns by shop), golangci-lint.
 - **Not verified:** the whole `load-test.ps1` after the quoting fix; many
   administrators opening the report at once.
+
+### 7. The iOS app gets a build on GitHub
+
+- **Problem:** nobody had ever built the iOS app, and it could not have been
+  built: it asked for iOS 13 while Firebase, Stripe and the photo picker need
+  iOS 15.
+- **Found on the way:** without camera and photo permission texts, iOS would
+  have refused every photo (profile, reviews, products). The app also did not
+  tell iOS that it speaks Thai.
+- **Change:** iOS 15 is the minimum (the same as a new Flutter project); the
+  permission texts exist in English and Thai; a new workflow, `ios.yml`,
+  compiles the app without signing on a Mac and checks the result. It runs
+  only when iOS files or packages change. Mac runners are free while this
+  repository is public.
+- **Test on every machine:** `ios_project_test.dart` fails when a plugin needs
+  a newer iOS than the app, or a permission text is missing in a language. It
+  fails on the old project.
+- **Verified:** that test, `dart analyze`, the workflow file with actionlint,
+  and the Xcode project with a parser.
+- **Not verified:** the Mac build itself, which first runs after a push; the
+  app on an iPhone. Push notifications on iOS also need an Apple developer
+  account.

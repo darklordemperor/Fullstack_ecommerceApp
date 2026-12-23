@@ -1,0 +1,60 @@
+name: ios
+
+# Proves that the iOS app still compiles. It is not signed, so it cannot be
+# installed on a phone or sent to the App Store: that needs an Apple developer
+# account. Mac runners are free for public repositories and cost about ten
+# times a Linux runner for private ones, so this runs only when something
+# changes that only a Mac can check.
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'frontend/ios/**'
+      - 'frontend/pubspec.yaml'
+      - 'frontend/pubspec.lock'
+      - '.github/workflows/ios.yml'
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Build without signing
+        run: >-
+          flutter build ios --release --no-codesign
+          --dart-define=APP_ENV=prod
+          --dart-define=API_BASE_URL=https://api.example.com/api/v1
+          --dart-define=APP_SHARE_BASE_URL=https://shop.example.com
+      - name: Check the built app
+        run: |
+          app=build/ios/iphoneos/Runner.app
+          test -f "$app/Frameworks/App.framework/App"
+          for key in NSCameraUsageDescription NSPhotoLibraryUsageDescription; do
+            plutil -extract "$key" raw "$app/Info.plist"
+            for language in en th; do
+              plutil -extract "$key" raw "$app/$language.lproj/InfoPlist.strings"
+            done
+          done
+          echo "Minimum iOS: $(plutil -extract MinimumOSVersion raw "$app/Info.plist")"
+          du -sh "$app"

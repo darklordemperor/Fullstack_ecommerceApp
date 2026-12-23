@@ -911,7 +911,11 @@ No application source change was required to pass the device test.
   was not configured. Local mock/webhook contracts do not prove external Stripe execution.
 - The emulator shopping journey used mock payment. Physical-device purchases
   and a complete external-provider payment-to-refund journey remain unverified.
-- iOS, signed Android releases, production deep-link associations, activated
+- iOS: `.github/workflows/ios.yml` compiles an unsigned release build on a Mac
+  runner; it has not run yet (it needs a push). The app was never started on an
+  iPhone or simulator, and signing, push capability and App Store delivery need
+  an Apple developer account.
+- Signed Android releases, production deep-link associations, activated
   Firebase reporting, and production deployment were not verified.
 - Monitoring configuration exists; live metrics/alerts/traces were not audited.
 - govulncheck runs locally and in CI (clean on go1.26.12); the backend
