@@ -80,6 +80,10 @@ product and seller detail links.
   `admin_manager`. Public marketplace links are an intentional Flutter routing exception.
 - Checkout creates durable pending orders and transactional stock reservations.
   Do not replace checkout with a cart-clear operation.
+- Repeating a checkout with its `Idempotency-Key` never orders twice: a paid one
+  comes back with `payment.status` `paid` (even after its reservation time), a
+  cancelled or expired one is 409 `checkout_closed`, and only then does the app
+  send a new key.
 - Payment success comes from verified provider events, not a client callback.
   Production rejects the development mock provider.
 - Preserve idempotency keys, webhook receipts, reservation release semantics,

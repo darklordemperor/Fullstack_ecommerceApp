@@ -91,6 +91,50 @@ void main() {
     expect(repository.platformCouponCode, 'SAVE10');
   });
 
+  test('a cancelled earlier checkout is replaced by a new one', () async {
+    final repository = _FakeCartRepository()..closedKeys = 1;
+    final container = containerWith(repository);
+    await container.read(cartProvider.future);
+
+    final result = await container.read(cartProvider.notifier).checkout(const [
+      CartLineSelection(productId: 'p1'),
+    ]);
+
+    expect(repository.checkoutKeys.toSet(), hasLength(2));
+    expect(result?.orderIds, ['order-1']);
+    expect(repository.confirmedPaymentReferences, ['mock_pi_test']);
+  });
+
+  test('a retry of a checkout that was paid meanwhile does not pay again', () async {
+    final repository = _FakeCartRepository()..paymentStatus = 'paid';
+    final container = containerWith(repository);
+    await container.read(cartProvider.future);
+
+    final result = await container.read(cartProvider.notifier).checkout(const [
+      CartLineSelection(productId: 'p1'),
+    ]);
+
+    expect(result?.orderIds, ['order-1']);
+    expect(repository.confirmedPaymentReferences, isEmpty);
+  });
+
+  test('an order paid from its own page frees the same purchase for a new order', () async {
+    final repository = _FakeCartRepository()..failConfirm = true;
+    final container = containerWith(repository);
+    await container.read(cartProvider.future);
+    final notifier = container.read(cartProvider.notifier);
+    const lines = [CartLineSelection(productId: 'p1')];
+
+    await expectLater(notifier.checkout(lines), throwsA(isA<CheckoutAttemptException>()));
+    await expectLater(notifier.checkout(lines), throwsA(isA<CheckoutAttemptException>()));
+    expect(repository.checkoutKeys.toSet(), hasLength(1), reason: 'still unpaid: same checkout');
+    notifier.orderSettled('order-1');
+    repository.failConfirm = false;
+    await notifier.checkout(lines);
+
+    expect(repository.checkoutKeys.toSet(), hasLength(2));
+  });
+
   test('checkout sends the chosen address and retries with a new key after changing it', () async {
     final repository = _FakeCartRepository()..failMutations = true;
     final container = containerWith(repository);
@@ -195,6 +239,9 @@ void main() {
 
 class _FakeCartRepository implements CartRepository {
   bool failMutations = false;
+  bool failConfirm = false;
+  int closedKeys = 0;
+  String paymentStatus = 'pending';
   int getCalls = 0;
   final List<String> checkoutKeys = [];
   final List<String?> addressIds = [];
@@ -266,17 +313,29 @@ class _FakeCartRepository implements CartRepository {
     this.sellerCouponCode = sellerCouponCode;
     this.platformCouponCode = platformCouponCode;
     _maybeFail('/cart/checkout');
+    if (closedKeys-- > 0) {
+      final request = RequestOptions(path: '/cart/checkout');
+      throw DioException.badResponse(
+        statusCode: 409,
+        requestOptions: request,
+        response: Response(
+          requestOptions: request,
+          statusCode: 409,
+          data: {'code': 'checkout_closed'},
+        ),
+      );
+    }
     cart = CartModel(id: cart.id, items: const []);
     return CheckoutResult(
       checkoutId: 'checkout-1',
       orderIds: const ['order-1'],
       ordersCreated: 1,
       cart: cart,
-      payment: const PaymentSession(
+      payment: PaymentSession(
         provider: 'mock',
         clientSecret: 'mock_secret',
         reference: 'mock_pi_test',
-        status: 'pending',
+        status: paymentStatus,
         isMock: true,
       ),
     );
@@ -296,6 +355,7 @@ class _FakeCartRepository implements CartRepository {
 
   @override
   Future<void> confirmMockPayment(String reference) async {
+    if (failConfirm) throw StateError('offline');
     confirmedPaymentReferences.add(reference);
   }
 

@@ -1070,3 +1070,24 @@ Ten follow-ups to the observability work.
 - **Open:** the service is not turned on anywhere, and by default it writes to
   the same disk as the database: set `BACKUP_PATH`. A stale backup shows as an
   unhealthy container, not as an alert. Uploaded images are not covered.
+
+### 6. A retried checkout never orders or pays twice
+
+- **Problem:** the load balancer gives up on a slow request after 20 s, so an
+  app can miss the answer to a checkout that did succeed. Simultaneous
+  retries were already safe. Two other cases were not: a checkout that was
+  paid was answered "reservation has expired" once its time had passed,
+  inviting a second purchase; and a cancelled checkout was replayed as
+  payable, so the app could not buy the same thing again until restarted.
+- **Change:** repeating a paid checkout returns it with `payment.status`
+  `paid`, and the app shows that order without asking for payment again.
+  Repeating a cancelled or expired one answers 409 `checkout_closed` (new),
+  and the app then starts a new checkout with a new key. Paying an unpaid
+  order from its own page frees its key.
+- **Verified:** a new integration test sends six identical buy-now and cart
+  checkouts at once (one order each, stock taken once), then retries the paid
+  and the cancelled one; it failed before the fix. The complete integration
+  suite, 540 Flutter tests and `go vet` pass.
+- **Left:** keys live in memory. If the app is closed while a buy-now answer
+  is outstanding, buying again makes a second, unpaid order, which expires by
+  itself. Not tried through the load balancer or on a device.

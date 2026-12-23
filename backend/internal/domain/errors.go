@@ -122,6 +122,9 @@ var (
 	ErrIdempotencyConflict     = errors.New("idempotency key was already used for a different checkout")
 	ErrStockReservationExpired = errors.New("checkout inventory reservation has expired")
 	ErrStockReservationState   = errors.New("checkout inventory reservation state changed")
+	// ErrCheckoutClosed answers a retried checkout whose orders were
+	// cancelled or expired: it can never be paid, so buying needs a new key.
+	ErrCheckoutClosed = errors.New("this checkout was cancelled or has expired; start a new one")
 	// ErrOrderNotPending refuses cancel or pay-again for an order that is no
 	// longer awaiting payment (paid, cancelled or expired).
 	ErrOrderNotPending = errors.New("order is no longer awaiting payment")

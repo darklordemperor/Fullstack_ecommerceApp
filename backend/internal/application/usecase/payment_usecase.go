@@ -178,7 +178,20 @@ func (u *PaymentUsecase) Prepare(
 	if checkout == nil {
 		return nil, ErrPaymentNotFound
 	}
-	return u.prepare(ctx, checkout)
+	switch checkout.PaymentStatus {
+	case model.PaymentStatusPending:
+	case model.PaymentStatusFailed:
+		return nil, domain.ErrCheckoutClosed
+	default:
+		// Paid while the client missed the answer: report that, never an
+		// expiry, or the customer would buy the same things again.
+		return u.session(checkout), nil
+	}
+	session, err := u.prepare(ctx, checkout)
+	if errors.Is(err, domain.ErrStockReservationExpired) {
+		return nil, domain.ErrCheckoutClosed
+	}
+	return session, err
 }
 
 // PrepareOrder returns the payment session of the unpaid checkout that
@@ -295,6 +308,10 @@ func (u *PaymentUsecase) prepare(
 		checkout.PaymentClientSecret = intent.ClientSecret
 		checkout.PaymentStatus = model.PaymentStatusPending
 	}
+	return u.session(checkout), nil
+}
+
+func (u *PaymentUsecase) session(checkout *model.CheckoutRequest) *PaymentSession {
 	orderIDs := make([]string, len(checkout.OrderIDs))
 	for index, orderID := range checkout.OrderIDs {
 		orderIDs[index] = orderID.Hex()
@@ -304,7 +321,7 @@ func (u *PaymentUsecase) prepare(
 		ClientSecret: checkout.PaymentClientSecret, Reference: checkout.PaymentReference,
 		Status: checkout.PaymentStatus, IsMock: u.gateway.IsMock(),
 		CheckoutID: checkout.ID.Hex(), OrderIDs: orderIDs,
-	}, nil
+	}
 }
 
 func (u *PaymentUsecase) ConfirmMock(

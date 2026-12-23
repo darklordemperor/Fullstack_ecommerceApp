@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
@@ -9,6 +10,7 @@ import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart
 import 'package:ecommerce_frontend/features/cart/domain/repositories/cart_repository.dart';
 import 'package:ecommerce_frontend/features/checkout/data/payment_presenter.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/checkout_result.dart';
+import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'cart_provider.g.dart';
@@ -29,7 +31,12 @@ PaymentPresenter paymentPresenter(Ref ref) => StripePaymentPresenter();
 /// caller can surface it.
 @Riverpod(keepAlive: true)
 class Cart extends _$Cart {
+  /// What is being bought, to the key its checkout was sent with. A key stays
+  /// until that checkout is paid, so a retry can never order twice.
   final Map<String, String> _pendingCheckoutKeys = {};
+
+  /// Created orders that are not paid yet, to what they bought.
+  final Map<String, String> _unpaidOrders = {};
   bool _checkoutInFlight = false;
 
   CartRepository get _repository => ref.read(cartRepositoryProvider);
@@ -98,7 +105,6 @@ class Cart extends _$Cart {
         // A different address is a different checkout, so it needs a new
         // key; the API rejects key reuse with another address_id.
         ':address:${addressId ?? ''}';
-    final key = _pendingCheckoutKeys.putIfAbsent(fingerprint, _newIdempotencyKey);
     final previous = state;
     final selectedLineIds = lines.map((line) => line.lineId).toSet();
     final value = previous.value?.selectedTotal(selectedLineIds) ?? 0;
@@ -120,19 +126,19 @@ class Cart extends _$Cart {
     state = const AsyncLoading<CartModel>();
     CheckoutResult? createdCheckout;
     try {
-      final result = await _repository.checkout(
-        lines,
-        key,
-        couponCode: couponCode,
-        sellerCouponCode: sellerCouponCode,
-        platformCouponCode: platformCouponCode,
-        addressId: addressId,
+      final result = await _order(
+        fingerprint,
+        (key) => _repository.checkout(
+          lines,
+          key,
+          couponCode: couponCode,
+          sellerCouponCode: sellerCouponCode,
+          platformCouponCode: platformCouponCode,
+          addressId: addressId,
+        ),
       );
       createdCheckout = result;
-      await ref.read(paymentPresenterProvider).present(result.payment);
-      if (result.payment.isMock) {
-        await _repository.confirmMockPayment(result.payment.reference);
-      }
+      await _pay(result.payment);
       state = AsyncData(result.cart ?? previous.requireValue);
       _pendingCheckoutKeys.remove(fingerprint);
       unawaited(
@@ -151,6 +157,9 @@ class Cart extends _$Cart {
     } catch (error, stackTrace) {
       state = previous;
       if (createdCheckout != null) {
+        for (final orderId in createdCheckout.orderIds) {
+          _unpaidOrders[orderId] = fingerprint;
+        }
         Error.throwWithStackTrace(
           CheckoutAttemptException(cause: error, result: createdCheckout),
           stackTrace,
@@ -179,7 +188,6 @@ class Cart extends _$Cart {
         ':seller-coupon:${sellerCouponCode ?? ''}'
         ':platform-coupon:${platformCouponCode ?? ''}'
         ':address:${addressId ?? ''}';
-    final key = _pendingCheckoutKeys.putIfAbsent(fingerprint, _newIdempotencyKey);
     final previous = state;
     final matchedItem = previous.value?.items
         .where((item) => item.productId == productId && item.variantId == (variantId ?? ''))
@@ -203,21 +211,21 @@ class Cart extends _$Cart {
     state = const AsyncLoading<CartModel>();
     CheckoutResult? createdCheckout;
     try {
-      final result = await _repository.buyNow(
-        productId,
-        quantity,
-        key,
-        variantId: variantId,
-        couponCode: couponCode,
-        sellerCouponCode: sellerCouponCode,
-        platformCouponCode: platformCouponCode,
-        addressId: addressId,
+      final result = await _order(
+        fingerprint,
+        (key) => _repository.buyNow(
+          productId,
+          quantity,
+          key,
+          variantId: variantId,
+          couponCode: couponCode,
+          sellerCouponCode: sellerCouponCode,
+          platformCouponCode: platformCouponCode,
+          addressId: addressId,
+        ),
       );
       createdCheckout = result;
-      await ref.read(paymentPresenterProvider).present(result.payment);
-      if (result.payment.isMock) {
-        await _repository.confirmMockPayment(result.payment.reference);
-      }
+      await _pay(result.payment);
       _pendingCheckoutKeys.remove(fingerprint);
       state = previous;
       unawaited(
@@ -236,6 +244,9 @@ class Cart extends _$Cart {
     } catch (error, stackTrace) {
       state = previous;
       if (createdCheckout != null) {
+        for (final orderId in createdCheckout.orderIds) {
+          _unpaidOrders[orderId] = fingerprint;
+        }
         Error.throwWithStackTrace(
           CheckoutAttemptException(cause: error, result: createdCheckout),
           stackTrace,
@@ -245,6 +256,33 @@ class Cart extends _$Cart {
     } finally {
       _checkoutInFlight = false;
     }
+  }
+
+  /// Forgets the checkout of an order paid from its own page, so buying the
+  /// same things again makes a new order.
+  void orderSettled(String orderId) => _pendingCheckoutKeys.remove(_unpaidOrders.remove(orderId));
+
+  Future<CheckoutResult> _order(
+    String fingerprint,
+    Future<CheckoutResult> Function(String key) send,
+  ) async {
+    final key = _pendingCheckoutKeys.putIfAbsent(fingerprint, _newIdempotencyKey);
+    try {
+      return await send(key);
+    } on DioException catch (error) {
+      final data = error.response?.data;
+      if (data is! Map || data['code'] != 'checkout_closed') rethrow;
+      // The earlier order was cancelled or expired and can never be paid:
+      // this is a new purchase.
+      return await send(_pendingCheckoutKeys[fingerprint] = _newIdempotencyKey());
+    }
+  }
+
+  Future<void> _pay(PaymentSession payment) async {
+    // An earlier attempt was paid but its answer got lost.
+    if (payment.status == 'paid') return;
+    await ref.read(paymentPresenterProvider).present(payment);
+    if (payment.isMock) await _repository.confirmMockPayment(payment.reference);
   }
 
   String _newIdempotencyKey() {

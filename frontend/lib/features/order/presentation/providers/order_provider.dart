@@ -114,6 +114,7 @@ class UnpaidOrderActions extends _$UnpaidOrderActions {
       if (session.isMock) {
         await ref.read(cartRepositoryProvider).confirmMockPayment(session.reference);
       }
+      ref.read(cartProvider.notifier).orderSettled(orderId);
       return .paid;
     } finally {
       _finish();

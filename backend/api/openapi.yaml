@@ -958,7 +958,14 @@ paths:
         "404":
           description: The requested address_id is not in the customer's address book.
           content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
-        "409": { $ref: "#/components/responses/Error" }
+        "409":
+          description: >-
+            Repeating a request with the same `Idempotency-Key` returns the same
+            checkout, with `payment.status` `paid` once it is paid. Code
+            `checkout_closed` when its orders were cancelled or expired: buying
+            needs a new key. Other codes: `payment_in_progress`,
+            `flash_sale_limit`, `conflict`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
         "422":
           description: No delivery address; code `delivery_address_required`.
           content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
@@ -990,7 +997,14 @@ paths:
         "404":
           description: The requested address_id is not in the customer's address book.
           content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
-        "409": { $ref: "#/components/responses/Error" }
+        "409":
+          description: >-
+            Repeating a request with the same `Idempotency-Key` returns the same
+            checkout, with `payment.status` `paid` once it is paid. Code
+            `checkout_closed` when its orders were cancelled or expired: buying
+            needs a new key. Other codes: `payment_in_progress`,
+            `flash_sale_limit`, `conflict`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
         "422":
           description: No delivery address; code `delivery_address_required`.
           content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }

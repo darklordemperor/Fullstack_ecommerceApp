@@ -39,8 +39,9 @@ At most one day of data is lost (`BACKUP_EVERY_HOURS` shortens that).
 - The files hold personal data and password hashes, readable only by their
   owner. Keep them on an encrypted disk.
 - An account erased today stays in older backups until they expire. A
-  restore brings back accounts erased after that backup, and the app keeps
-  no separate list of them.
+  restore brings back accounts erased after that backup, and the only list
+  of them is the log (`account deleted by its owner`, with the user id):
+  search Loki for it and erase those accounts again.
 - Uploaded images are not in MongoDB. In production they are in S3: turn on
   versioning there. The local `media_data` volume is for development.
 - `bash backup/test.sh` proves the whole path on a disposable server.
