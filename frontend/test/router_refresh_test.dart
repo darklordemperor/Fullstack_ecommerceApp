@@ -28,10 +28,10 @@ void main() {
     await settle();
     expect(refreshes, greaterThan(0), reason: 'signing out must re-run the redirect');
 
-    final afterSignOut = refreshes;
+    refreshes = 0;
     auth.set(Authenticated(_user(verified: true, admin: true)));
     await settle();
-    expect(refreshes, greaterThan(afterSignOut), reason: 'an admin sign-in must re-run it');
+    expect(refreshes, isPositive, reason: 'an admin sign-in must re-run it');
   });
 }
 

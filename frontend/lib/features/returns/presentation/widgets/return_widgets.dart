@@ -128,7 +128,8 @@ class _ReturnRequestDialogState extends ConsumerState<ReturnRequestDialog> {
                     ButtonSegment(value: option, label: Text(returnKindLabel(l10n, option))),
                 ],
                 selected: {kind},
-                onSelectionChanged: (selection) => setState(() => kind = selection.first),
+                onSelectionChanged: (selection) =>
+                    setState(() => kind = selection.firstOrNull ?? kind),
               ),
               AppSpace.gapSm,
               DropdownButtonFormField<ReturnReason>(

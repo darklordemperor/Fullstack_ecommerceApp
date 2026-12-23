@@ -47,7 +47,7 @@ class ProductModel {
     };
   }
 
-  String get mainImage => images.isEmpty ? 'https://picsum.photos/seed/$id/600' : images.first;
+  String get mainImage => images.firstOrNull ?? 'https://picsum.photos/seed/$id/600';
 
   factory ProductModel.fromJson(Map<String, dynamic> json) => ProductModel(
     id: json['id'] as String? ?? '',

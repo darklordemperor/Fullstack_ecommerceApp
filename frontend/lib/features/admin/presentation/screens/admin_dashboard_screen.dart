@@ -340,11 +340,11 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               trailing: user.isAdmin
                   ? Chip(label: Text(roleLabel(context, 'admin')))
                   : IconButton.filledTonal(
-                      tooltip: user.sellerStatus == 'pending'
-                          ? context.l10n.approveSeller
-                          : user.banned
-                          ? context.l10n.unbanUser
-                          : context.l10n.banUser,
+                      tooltip: switch (user) {
+                        _ when user.sellerStatus == 'pending' => context.l10n.approveSeller,
+                        _ when user.banned => context.l10n.unbanUser,
+                        _ => context.l10n.banUser,
+                      },
                       onPressed: mutation.isRunning
                           ? null
                           : () async {
@@ -356,13 +356,11 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                               }
                               await _confirmBan(context, user);
                             },
-                      icon: Icon(
-                        user.sellerStatus == 'pending'
-                            ? Icons.verified_outlined
-                            : user.banned
-                            ? Icons.lock_open
-                            : Icons.block,
-                      ),
+                      icon: Icon(switch (user) {
+                        _ when user.sellerStatus == 'pending' => Icons.verified_outlined,
+                        _ when user.banned => Icons.lock_open,
+                        _ => Icons.block,
+                      }),
                     ),
             ),
           );

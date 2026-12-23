@@ -29,7 +29,8 @@ class PagedList<T> {
   /// The last attempt to fetch the next page failed; [items] are unchanged.
   final bool loadMoreFailed;
 
-  PagedList<T> copyWith({bool? loadingMore, bool? loadMoreFailed}) => PagedList(
+  /// The same records with another loading state.
+  PagedList<T> withLoading({bool? loadingMore, bool? loadMoreFailed}) => PagedList(
     items,
     page: page,
     hasMore: hasMore,

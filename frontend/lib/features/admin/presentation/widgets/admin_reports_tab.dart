@@ -127,9 +127,11 @@ class AdminReportCard extends ConsumerWidget {
       .question => l10n.adminReportedQuestion,
       .chatMessage => l10n.adminReportedChatMessage,
     };
-    final where = item.target == .chatMessage
-        ? l10n.adminReportPrivateChat
-        : (item.productName.isEmpty ? item.productId : item.productName);
+    final where = switch (item) {
+      _ when item.target == .chatMessage => l10n.adminReportPrivateChat,
+      _ when item.productName.isEmpty => item.productId,
+      _ => item.productName,
+    };
 
     Future<void> remove() async {
       final reason = await chooseReason(

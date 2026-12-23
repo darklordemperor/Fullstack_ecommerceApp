@@ -717,9 +717,7 @@ class SellerLogo extends StatelessWidget {
           ? AppProductImage(image: logoUrl!, semanticLabel: context.l10n.shopLogoLabel(shopName))
           : Center(
               child: Text(
-                shopName.isEmpty
-                    ? context.l10n.shopInitialFallback
-                    : shopName.characters.first.toUpperCase(),
+                shopName.characters.firstOrNull?.toUpperCase() ?? context.l10n.shopInitialFallback,
                 style: Theme.of(context).textTheme.headlineMedium
                     ?.copyWith(color: colors.onPrimaryContainer, fontWeight: .w900),
               ),

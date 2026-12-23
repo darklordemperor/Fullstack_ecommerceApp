@@ -70,13 +70,11 @@ class InventoryMovementCard extends StatelessWidget {
     return Card(
       child: ListTile(
         leading: CircleAvatar(
-          child: Icon(
-            delta > 0
-                ? Icons.add_rounded
-                : delta < 0
-                ? Icons.remove_rounded
-                : Icons.check_rounded,
-          ),
+          child: Icon(switch (delta) {
+            > 0 => Icons.add_rounded,
+            < 0 => Icons.remove_rounded,
+            _ => Icons.check_rounded,
+          }),
         ),
         title: Text(productName),
         subtitle: Text(
@@ -94,11 +92,11 @@ class InventoryMovementCard extends StatelessWidget {
             deltaText,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: .w900,
-              color: delta > 0
-                  ? Colors.green
-                  : delta < 0
-                  ? Theme.of(context).colorScheme.error
-                  : Theme.of(context).colorScheme.onSurfaceVariant,
+              color: switch (delta) {
+                > 0 => Colors.green,
+                < 0 => Theme.of(context).colorScheme.error,
+                _ => Theme.of(context).colorScheme.onSurfaceVariant,
+              },
             ),
           ),
         ),

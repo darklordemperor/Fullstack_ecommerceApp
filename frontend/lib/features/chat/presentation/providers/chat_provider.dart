@@ -89,7 +89,7 @@ class ChatThreadState {
   final ChatSide? blockedBy;
   final bool blockChanging;
 
-  /// Copies every field but [blockedBy], which [withBlock] sets.
+  /// [withBlock] removes a block; a null [blockedBy] here keeps it.
   ChatThreadState copyWith({
     List<ChatMessageModel>? messages,
     bool? hasBefore,
@@ -97,6 +97,7 @@ class ChatThreadState {
     bool? sending,
     int? sendErrorSerial,
     Object? sendError,
+    ChatSide? blockedBy,
     bool? blockChanging,
   }) => ChatThreadState(
     messages: messages ?? this.messages,
@@ -105,7 +106,7 @@ class ChatThreadState {
     sending: sending ?? this.sending,
     sendErrorSerial: sendErrorSerial ?? this.sendErrorSerial,
     sendError: sendError ?? this.sendError,
-    blockedBy: blockedBy,
+    blockedBy: blockedBy ?? this.blockedBy,
     blockChanging: blockChanging ?? this.blockChanging,
   );
 
@@ -226,14 +227,13 @@ class ChatThread extends _$ChatThread {
 
   Future<void> loadOlder() async {
     final current = state.value;
-    if (current == null || !current.hasBefore || current.loadingOlder || current.messages.isEmpty) {
-      return;
-    }
+    final oldest = current?.messages.firstOrNull;
+    if (current == null || oldest == null || !current.hasBefore || current.loadingOlder) return;
     state = AsyncData(current.copyWith(loadingOlder: true));
     try {
       final page = await ref
           .read(chatRepositoryProvider)
-          .messages(conversationId, beforeId: current.messages.first.id);
+          .messages(conversationId, beforeId: oldest.id);
       if (!ref.mounted) return;
       final latest = state.value ?? current;
       state = AsyncData(

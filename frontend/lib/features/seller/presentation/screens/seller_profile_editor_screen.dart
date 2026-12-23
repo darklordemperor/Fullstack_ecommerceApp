@@ -41,21 +41,23 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
     super.dispose();
   }
 
+  void _fill(SellerProfileModel profile) {
+    _filled = true;
+    _description.text = profile.description;
+    _logoUrl.text = profile.logoUrl ?? '';
+    _bannerUrl.text = profile.bannerUrl ?? '';
+    _location.text = profile.location;
+    _shippingPolicy.text = profile.shippingPolicy;
+    _returnPolicy.text = profile.returnPolicy;
+    _shippingFee.text = _bahtText(profile.shippingFeeSatang);
+    _freeShippingMin.text = _bahtText(profile.freeShippingMinSatang);
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(sellerProfileEditorProvider);
     final profile = state.asData?.value;
-    if (profile != null && !_filled) {
-      _filled = true;
-      _description.text = profile.description;
-      _logoUrl.text = profile.logoUrl ?? '';
-      _bannerUrl.text = profile.bannerUrl ?? '';
-      _location.text = profile.location;
-      _shippingPolicy.text = profile.shippingPolicy;
-      _returnPolicy.text = profile.returnPolicy;
-      _shippingFee.text = _bahtText(profile.shippingFeeSatang);
-      _freeShippingMin.text = _bahtText(profile.freeShippingMinSatang);
-    }
+    if (profile != null && !_filled) _fill(profile);
 
     return Scaffold(
       appBar: AppBar(

@@ -149,13 +149,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             tooltip: wishlist?.value == true
                 ? context.l10n.removeFromWishlist
                 : context.l10n.addToWishlist,
-            onPressed: !loggedIn
-                ? _goToLogin
-                : wishlist?.value == null
-                ? null
-                : () => ref
-                      .read(growthMutationProvider.notifier)
-                      .toggleWishlist(widget.id, wishlisted: wishlist!.value!),
+            onPressed: switch (wishlist?.value) {
+              _ when !loggedIn => _goToLogin,
+              null => null,
+              final wishlisted =>
+                () => ref
+                    .read(growthMutationProvider.notifier)
+                    .toggleWishlist(widget.id, wishlisted: wishlisted),
+            },
             icon: Icon(
               wishlist?.value == true ? Icons.favorite_rounded : Icons.favorite_border_rounded,
             ),
@@ -868,9 +869,8 @@ class ProductSellerCard extends ConsumerWidget {
                 child: profile.logoUrl == null
                     ? Center(
                         child: Text(
-                          profile.shopName.isEmpty
-                              ? context.l10n.shopInitialFallback
-                              : profile.shopName.characters.first.toUpperCase(),
+                          profile.shopName.characters.firstOrNull?.toUpperCase() ??
+                              context.l10n.shopInitialFallback,
                           style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(color: colors.onPrimaryContainer, fontWeight: .w900),
                         ),

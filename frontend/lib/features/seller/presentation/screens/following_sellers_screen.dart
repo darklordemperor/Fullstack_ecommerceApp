@@ -62,9 +62,8 @@ class FollowingSellersList extends ConsumerWidget {
                     leading: CircleAvatar(
                       child: profile.logoUrl == null
                           ? Text(
-                              profile.shopName.isEmpty
-                                  ? context.l10n.shopInitialFallback
-                                  : profile.shopName.characters.first,
+                              profile.shopName.characters.firstOrNull ??
+                                  context.l10n.shopInitialFallback,
                             )
                           : ClipOval(
                               child: AppProductImage(

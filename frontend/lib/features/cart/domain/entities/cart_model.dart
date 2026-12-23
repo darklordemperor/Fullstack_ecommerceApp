@@ -41,6 +41,7 @@ class CartItemModel {
     double? price,
     String? image,
     int? quantity,
+    double? regularPrice,
   }) => CartItemModel(
     productId: productId ?? this.productId,
     variantId: variantId ?? this.variantId,
@@ -52,7 +53,7 @@ class CartItemModel {
     price: price ?? this.price,
     image: image ?? this.image,
     quantity: quantity ?? this.quantity,
-    regularPrice: regularPrice,
+    regularPrice: regularPrice ?? this.regularPrice,
   );
 
   factory CartItemModel.fromJson(Map<String, dynamic> json) => CartItemModel(

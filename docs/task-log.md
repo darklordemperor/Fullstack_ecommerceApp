@@ -1260,3 +1260,18 @@ Ten follow-ups to the observability work.
   loaded the dashboard and its data sources. One integration run failed at
   startup while the Flutter tests ran beside it; alone, the suite passes.
 - **Not verified:** the release workflow with the new upload action.
+
+### 4. Six more Flutter lint rules on
+
+- **Change:** 81 → 75 rules still off. Now enforced: no nested `? :`, no
+  `.first`/`.single` on a list that may be empty, `copyWith` with every field
+  (partial copies are named for what they change), no account data cached in a
+  screen, no aliases, and `WidgetRef` only in widgets.
+- **Bug found and fixed:** editing a product whose category is not one of the
+  app's five switched it to "Electronics" without a word, and saving stored
+  that. The form now keeps and shows the category. The API accepts any
+  category, so this could happen to products made outside the app.
+- **Also:** the profile screen keeps only what the customer changes while
+  editing, instead of its own copy of the account.
+- **Verified:** `dart analyze`, 543 Flutter tests (two new; the category one
+  fails on the old code) and the customer journey.

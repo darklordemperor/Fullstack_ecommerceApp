@@ -1089,7 +1089,7 @@ class SellerQuestionsTab extends ConsumerWidget {
                           key: AppWidgetKeys.sellerAnswerQuestionButton,
                           onPressed: busy
                               ? null
-                              : () => SellerQuestionAnswerFlow.open(
+                              : () => _answer(
                                   context,
                                   ref,
                                   questionId: question.id,
@@ -1113,11 +1113,9 @@ class SellerQuestionsTab extends ConsumerWidget {
       },
     );
   }
-}
 
-/// Opens the answer dialog and sends the answer it returns.
-abstract final class SellerQuestionAnswerFlow {
-  static Future<void> open(
+  /// Opens the answer dialog and sends the answer it returns.
+  Future<void> _answer(
     BuildContext context,
     WidgetRef ref, {
     required String questionId,

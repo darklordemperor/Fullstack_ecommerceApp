@@ -17,13 +17,10 @@ plugins:
       # prefer_async_await ask for exactly the async callback it rejects.
       avoid_passing_async_when_sync_expected: false # 4
       avoid_constant_switches: false # 1
-      avoid_parameter_aliases: false # 1 (a test snapshot of a counter: false positive)
       dialog_widget_subscribes_to_mutable_provider: false # 1
       flutter_save_layer_filter: false # 1
-      riverpod_widget_ref_outside_widget: false # 1
       service_static_side_effect: false # 1
       build_method_assigns_to_field: false # 2
-      riverpod_consumer_state_derived_cache: false # 2
       widget_calls_notifier_teardown_after_await: false # 2
       domain_custom_copy_with: false # 3
       presentation_widget_controller_state: false # 3
@@ -31,14 +28,12 @@ plugins:
       require_atomic_async_updates: false # 3
       avoid_ref_watch_outside_build: false # 4
       network_http_call_in_widget_or_notifier: false # 4
-      avoid_incomplete_copy_with: false # 5
       prefer_single_setstate: false # 5
       use_freezed_instead_of_immutable: false # 5
       build_calls_mutating_instance_method: false # 6
       widget_awaits_notifier_result: false # 6
       avoid_long_files: false # 7
       avoid_assigning_notifiers: false # 8
-      avoid_nested_conditional_expressions: false # 9
       match_lib_folder_structure: false # 9
       typed_id_raw_id: false # 9
       avoid_missing_interpolation: false # 10
@@ -49,7 +44,6 @@ plugins:
       l10n_string_concatenation: false # 13
       notifier_ensure_deps: false # 13
       avoid_returning_widgets: false # 14
-      avoid_unsafe_collection_methods: false # 14
       perf_listview_children: false # 15
       avoid_positional_record_field_access: false # 16
       riverpod_auto_dispose_keepalive_dependencies: false # 16

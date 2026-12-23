@@ -11,7 +11,8 @@ abstract final class ApiConstants {
   static const _devMachineBaseUrl = 'http://192.168.68.72:8080/api/v1';
 
   static String get baseUrl {
-    return candidateBaseUrls.first;
+    final [first, ...] = candidateBaseUrls;
+    return first;
   }
 
   static List<String> get candidateBaseUrls {

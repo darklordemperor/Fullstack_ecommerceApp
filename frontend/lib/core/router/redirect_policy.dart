@@ -67,10 +67,10 @@ bool isPublicDocumentLocation(String matchedLocation) => matchedLocation == priv
 bool isPublicMarketplaceLocation(String location) {
   final uri = Uri.tryParse(location);
   if (uri == null) return false;
-  final segments = uri.pathSegments;
-  return segments.length == 2 &&
-      (segments.first == 'products' || segments.first == 'sellers') &&
-      segments.last.isNotEmpty;
+  return switch (uri.pathSegments) {
+    ['products' || 'sellers', final id] => id.isNotEmpty,
+    _ => false,
+  };
 }
 
 String loginLocationFor(String requestedLocation) =>

@@ -22,14 +22,14 @@ mixin PagedListNotifierMixin<T> on AnyNotifier<AsyncValue<PagedList<T>>, PagedLi
   Future<void> loadMore() async {
     final current = state.value;
     if (current == null || !current.hasMore || current.loadingMore) return;
-    final loading = current.copyWith(loadingMore: true, loadMoreFailed: false);
+    final loading = current.withLoading(loadingMore: true, loadMoreFailed: false);
     state = AsyncData(loading);
     try {
       final next = await fetchPage(current.page + 1);
       if (_stillShowing(loading)) state = AsyncData(current.append(next, keyOf));
     } on Object {
       if (_stillShowing(loading)) {
-        state = AsyncData(current.copyWith(loadingMore: false, loadMoreFailed: true));
+        state = AsyncData(current.withLoading(loadingMore: false, loadMoreFailed: true));
       }
     }
   }

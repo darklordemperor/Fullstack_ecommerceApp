@@ -48,11 +48,11 @@ class OrderTimelineCard extends ConsumerWidget {
                   children: [
                     Icon(
                       step.reached ? Icons.check_circle : Icons.radio_button_unchecked,
-                      color: !step.reached
-                          ? theme.colorScheme.outlineVariant
-                          : index == lastReached
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.outline,
+                      color: switch (step) {
+                        _ when !step.reached => theme.colorScheme.outlineVariant,
+                        _ when index == lastReached => theme.colorScheme.primary,
+                        _ => theme.colorScheme.outline,
+                      },
                       semanticLabel: step.reached
                           ? l10n.orderTimelineDone
                           : l10n.orderTimelineWaiting,

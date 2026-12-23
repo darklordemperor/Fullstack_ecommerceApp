@@ -83,8 +83,8 @@ class CheckoutScreen extends ConsumerWidget {
                   : SnackBarAction(
                       label: context.l10n.viewOrder,
                       onPressed: () {
-                        if (next.orderIds.length == 1) {
-                          OrderDetailRoute(id: next.orderIds.single).go(context);
+                        if (next.orderIds case [final only]) {
+                          OrderDetailRoute(id: only).go(context);
                           return;
                         }
                         const OrdersRoute().go(context);
@@ -102,8 +102,8 @@ class CheckoutScreen extends ConsumerWidget {
         final messenger = ref.read(appMessengerProvider).of(context);
         messenger.clear();
         messenger.show(context.l10n.paymentSubmittedOrderStatusUpdatesAfter);
-        if (next.orderIds.length == 1) {
-          OrderDetailRoute(id: next.orderIds.single).go(context);
+        if (next.orderIds case [final only]) {
+          OrderDetailRoute(id: only).go(context);
         } else {
           const OrdersRoute().go(context);
         }
@@ -124,15 +124,14 @@ class CheckoutScreen extends ConsumerWidget {
         : selectedCartItems.fold<double>(0, (sum, item) => sum + item.subtotal);
     final subtotalSatang = (subtotal * 100).round();
     final couponLines = _isBuyNow
-        ? directProduct?.value == null
-              ? const <CouponQuoteLineModel>[]
-              : [
-                  CouponQuoteLineModel(
-                    productId: productId!,
-                    variantId: variantId ?? '',
-                    quantity: quantity ?? 1,
-                  ),
-                ]
+        ? [
+            if (directProduct?.value != null)
+              CouponQuoteLineModel(
+                productId: productId!,
+                variantId: variantId ?? '',
+                quantity: quantity ?? 1,
+              ),
+          ]
         : selectedCartItems
               .map(
                 (item) => CouponQuoteLineModel(

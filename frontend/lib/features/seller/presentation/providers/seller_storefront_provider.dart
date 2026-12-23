@@ -89,7 +89,7 @@ class ProductSellerSummary extends _$ProductSellerSummary {
       if (_disposed) return;
       state = AsyncData(
         current.copyWith(
-          profile: current.profile.copyWith(followerCount: status.followerCount),
+          profile: current.profile.withFollowers(status.followerCount),
           followStatus: status,
           followInProgress: false,
           clearActionError: true,
@@ -172,7 +172,7 @@ class SellerStorefront extends _$SellerStorefront {
       if (_disposed) return;
       state = AsyncData(
         current.copyWith(
-          profile: current.profile.copyWith(followerCount: status.followerCount),
+          profile: current.profile.withFollowers(status.followerCount),
           followStatus: status,
           followInProgress: false,
         ),

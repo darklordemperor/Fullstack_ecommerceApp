@@ -77,7 +77,7 @@ class SellerProfileModel {
     );
   }
 
-  SellerProfileModel copyWith({int? followerCount}) {
+  SellerProfileModel withFollowers(int followerCount) {
     return SellerProfileModel(
       id: id,
       sellerId: sellerId,
@@ -96,7 +96,7 @@ class SellerProfileModel {
       status: status,
       verified: verified,
       preferred: preferred,
-      followerCount: followerCount ?? this.followerCount,
+      followerCount: followerCount,
       productCount: productCount,
       joinedAt: joinedAt,
     );
@@ -300,6 +300,9 @@ class SellerStorefrontData {
     bool? notificationInProgress,
     bool? productsLoading,
     ProductPageModel? products,
+    ProductPageModel? bestsellers,
+    ProductPageModel? newest,
+    List<ShopVoucherModel>? vouchers,
     String? searchQuery,
     String? category,
     String? sort,
@@ -310,9 +313,9 @@ class SellerStorefrontData {
     return SellerStorefrontData(
       profile: profile ?? this.profile,
       products: products ?? this.products,
-      bestsellers: bestsellers,
-      newest: newest,
-      vouchers: vouchers,
+      bestsellers: bestsellers ?? this.bestsellers,
+      newest: newest ?? this.newest,
+      vouchers: vouchers ?? this.vouchers,
       followStatus: followStatus ?? this.followStatus,
       followInProgress: followInProgress ?? this.followInProgress,
       notificationInProgress: notificationInProgress ?? this.notificationInProgress,

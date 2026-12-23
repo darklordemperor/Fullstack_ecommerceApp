@@ -126,9 +126,7 @@ class ConversationTile extends ConsumerWidget {
       key: AppWidgetKeys.conversationTile(conversationId),
       child: ListTile(
         onTap: () => unawaited(_open(context, ref)),
-        leading: CircleAvatar(
-          child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase()),
-        ),
+        leading: CircleAvatar(child: Text((name.characters.firstOrNull ?? '?').toUpperCase())),
         // The date sits beside the name and the badge beside the preview, so
         // both grow with the text size (a trailing column is capped at 56 px
         // and overflowed at 200% text).

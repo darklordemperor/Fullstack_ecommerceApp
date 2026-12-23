@@ -31,8 +31,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   final name = TextEditingController();
   final lastname = TextEditingController();
   final age = TextEditingController();
-  String gender = 'Other';
-  String profileImage = '';
+
+  /// Chosen while editing; null keeps what the account has.
+  String? _newGender;
 
   @override
   void dispose() {
@@ -54,13 +55,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (user == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    if (!editing) {
-      name.text = user.name;
-      lastname.text = user.lastname;
-      age.text = '${user.age}';
-      gender = user.gender.isEmpty ? 'Other' : user.gender;
-      profileImage = user.profileImage ?? '';
-    }
+    final profileImage = user.profileImage ?? '';
 
     return Scaffold(
       // The account tab root: no back button, the bottom bar leaves it.
@@ -182,13 +177,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             AppSpace.gapSm,
             DropdownButtonFormField<String>(
-              initialValue: gender,
+              initialValue: user.gender.isEmpty ? 'Other' : user.gender,
               decoration: InputDecoration(labelText: context.l10n.gender),
               items: [
                 for (final value in const ['Female', 'Male', 'Other'])
                   DropdownMenuItem(value: value, child: Text(genderLabel(context, value))),
               ],
-              onChanged: (value) => setState(() => gender = value ?? gender),
+              onChanged: (value) => _newGender = value,
             ),
             AppSpace.gapMd,
             ElevatedButton(onPressed: saveProfile, child: Text(context.l10n.saveProfile)),
@@ -229,7 +224,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             AppSpace.gapLg,
             ElevatedButton(
               key: AppWidgetKeys.profileEditButton,
-              onPressed: () => setState(() => editing = true),
+              onPressed: _startEditing,
               child: Text(context.l10n.editProfile),
             ),
           ],
@@ -282,11 +277,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     try {
       // The photo is uploaded and applied at once; the profile keeps only
       // its reference.
-      final uploaded = await ref
+      await ref
           .read(imageUploadRepositoryProvider)
           .uploadProfileImage(bytes, picked.name.isEmpty ? 'profile.jpg' : picked.name);
       await ref.read(authProvider.notifier).refreshMe();
-      if (context.mounted) setState(() => profileImage = uploaded.url);
     } on DioException catch (error) {
       messenger.show(friendlyError(error, l10n));
     } on Exception {
@@ -294,8 +288,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
+  void _startEditing() {
+    final user = ref.read(authProvider).user;
+    if (user == null) return;
+    name.text = user.name;
+    lastname.text = user.lastname;
+    age.text = '${user.age}';
+    _newGender = null;
+    setState(() => editing = true);
+  }
+
   Future<void> saveProfile() async {
     final context = this.context;
+    final user = ref.read(authProvider).user;
+    if (user == null) return;
     final parsedAge = int.tryParse(age.text);
     if (name.text.trim().isEmpty ||
         lastname.text.trim().isEmpty ||
@@ -310,8 +316,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       'name': name.text.trim(),
       'lastname': lastname.text.trim(),
       'age': parsedAge,
-      'gender': gender,
-      'profile_image': profileImage,
+      'gender': _newGender ?? (user.gender.isEmpty ? 'Other' : user.gender),
+      'profile_image': user.profileImage ?? '',
     });
     if (!context.mounted) return;
     setState(() => editing = false);

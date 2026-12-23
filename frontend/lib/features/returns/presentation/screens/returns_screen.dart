@@ -186,7 +186,8 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
                     ButtonSegment(value: ReturnQueue.all, label: Text(l10n.returnShowAll)),
                   ],
                   selected: {queue},
-                  onSelectionChanged: (selection) => setState(() => queue = selection.first),
+                  onSelectionChanged: (selection) =>
+                      setState(() => queue = selection.firstOrNull ?? queue),
                 ),
               ),
             Expanded(
