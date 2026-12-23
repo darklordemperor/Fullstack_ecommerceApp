@@ -133,7 +133,17 @@ await step('the API recovers by itself', 40, async () => (await fetch(`${api}/re
 console.log('3. One API replica hangs');
 docker('pause', 'backend-2');
 try {
-  await step('customers are still served', 30, async () => (await fetch(`${api}/api/v1/products?limit=7`)).ok);
+  // Several at once, so that some reach the frozen replica. Each has to be
+  // answered within the load balancer's 20 s for it plus the other's answer.
+  await step('every customer is served within 25 s', 1, async () => {
+    const waits = await Promise.all([1, 2, 3, 4, 5, 6].map(async (limit) => {
+      const began = Date.now();
+      const response = await fetch(`${api}/api/v1/products?limit=${limit}`, { signal: AbortSignal.timeout(25_000) });
+      if (!response.ok) throw new Error(`${response.status} after ${Date.now() - began} ms`);
+      return (Date.now() - began) / 1000;
+    }));
+    return `slowest ${Math.max(...waits).toFixed(1)} s, ${waits.filter((wait) => wait > 5).length} of ${waits.length} met the frozen replica`;
+  });
   await step('the alert reaches the team\'s mailbox', 240, async () => {
     const { messages } = await json(`${mailbox}/api/v1/messages`);
     const mail = messages.find((message) => message.Subject.includes('EcommerceInstanceUnreachable'));

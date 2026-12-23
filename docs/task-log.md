@@ -974,8 +974,24 @@ Prometheus, Grafana and Jaeger services already in the `monitoring` profile.
   leaked), `go vet`, golangci-lint 0 issues, the full integration suite
   (the Stripe test skips without keys), and the complete drill, which now
   also sends a signed-in request while MongoDB hangs: 500.
-- **Found, not fixed:** when an API replica hangs without closing its
+- **Found (fixed next):** when an API replica hangs without closing its
   connections, a request sent to it waits 60 s before nginx tries the other
   one (`proxy_read_timeout` in `loadbalancer/nginx.conf`). In this drill run
   "customers are still served" took 60 s; in the earlier runs the request
   happened to reach the healthy replica.
+
+### 12. A frozen replica costs a customer 20 s, not 60 s
+
+- **Change:** `loadbalancer/nginx.conf` gives up on a replica after 3 s without
+  a connection and 20 s without an answer, then tries the other one. 20 s
+  stays above the API's own 15 s request deadline, so slow requests are not
+  cut off; the admin sales report (30 s deadline) gets 35 s, and chat streams
+  keep theirs. Raise these limits when raising `REQUEST_TIMEOUT_SECONDS` or
+  `REPORT_REQUEST_TIMEOUT_SECONDS`.
+- **Verified:** `nginx -t`, and the complete drill. With one replica frozen it
+  now sends six requests at once and fails when one takes over 25 s: three
+  met the frozen replica, and the slowest was answered in 20.0 s.
+- **Limits:** only requests that are safe to repeat move to the other
+  replica; a POST such as a checkout gets a 504 after 20 s, and the
+  customer has to try again. The 3 s and 35 s limits were not triggered in a
+  test.
