@@ -1052,3 +1052,21 @@ Ten follow-ups to the observability work.
   hole in the API image. The disposable stack runs on both new images.
 - **Not verified:** the workflow and Dependabot on GitHub, which start after
   a push. The report on the service images was not run here.
+
+### 5. MongoDB backups that are proven to restore
+
+- **Problem:** nothing backed up the database, and no steps existed to get it
+  back.
+- **Change:** an opt-in `backup` service (`--profile backup`) copies the whole
+  server at one moment every day, restores the copy into a throwaway server
+  and keeps it only if it came back complete. Backups expire after 14 days,
+  never the newest three. A restore checks the file first and needs an
+  explicit flag. The container turns unhealthy without a recent backup.
+  Steps for a real loss are in `docs/backup-and-restore.md`.
+- **Verified:** `backup/test.sh` (new, also in CI): 20,000 orders and running
+  sales are backed up, the database is dropped and comes back with sales
+  matching stock, its unique index and validator; a truncated file is
+  refused; expiry and file modes.
+- **Open:** the service is not turned on anywhere, and by default it writes to
+  the same disk as the database: set `BACKUP_PATH`. A stale backup shows as an
+  unhealthy container, not as an alert. Uploaded images are not covered.

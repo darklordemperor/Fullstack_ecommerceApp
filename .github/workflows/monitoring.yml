@@ -3,9 +3,9 @@ name: monitoring
 on:
   push:
     branches: [main]
-    paths: ['monitoring/**', 'loadbalancer/**', 'docker-compose*.yml', '.github/workflows/monitoring.yml']
+    paths: ['monitoring/**', 'loadbalancer/**', 'backup/**', 'docker-compose*.yml', '.github/workflows/monitoring.yml']
   pull_request:
-    paths: ['monitoring/**', 'loadbalancer/**', 'docker-compose*.yml', '.github/workflows/monitoring.yml']
+    paths: ['monitoring/**', 'loadbalancer/**', 'backup/**', 'docker-compose*.yml', '.github/workflows/monitoring.yml']
 
 permissions:
   contents: read
@@ -24,3 +24,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash loadbalancer/test.sh
+
+  # Loses a database on purpose and restores it.
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash backup/test.sh
