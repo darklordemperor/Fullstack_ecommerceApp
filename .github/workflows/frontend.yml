@@ -83,7 +83,7 @@ jobs:
         run: docker compose -p ecommerce-e2e -f testdata/docker-compose.e2e.yml down -v
       - name: Upload Android journey evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-shopping-evidence
           path: artifacts/android-shopping

@@ -71,7 +71,7 @@ services:
   # --- Monitoring stack (opt-in): `docker compose --profile monitoring up` ---
   prometheus:
     logging: *logging
-    image: prom/prometheus:v3.5.0
+    image: prom/prometheus:v3.17.0
     container_name: ecommerce_prometheus
     profiles: ["monitoring"]
     volumes:
@@ -84,7 +84,7 @@ services:
 
   grafana:
     logging: *logging
-    image: grafana/grafana:12.1.0
+    image: grafana/grafana:13.4.0
     container_name: ecommerce_grafana
     profiles: ["monitoring"]
     environment:
@@ -105,7 +105,7 @@ services:
 
   jaeger:
     logging: *logging
-    image: jaegertracing/all-in-one:1.70.0
+    image: jaegertracing/all-in-one:1.76.0
     container_name: ecommerce_jaeger
     profiles: ["monitoring"]
     environment:
@@ -152,7 +152,7 @@ services:
   # Groups firing alerts and sends them (monitoring/alertmanager).
   alertmanager:
     logging: *logging
-    image: prom/alertmanager:v0.28.1
+    image: prom/alertmanager:v0.35.1
     container_name: ecommerce_alertmanager
     profiles: ["monitoring"]
     ports:
@@ -165,7 +165,7 @@ services:
   # Local mailbox that receives the alert emails; nothing leaves the machine.
   mailpit:
     logging: *logging
-    image: axllent/mailpit:v1.34.1
+    image: axllent/mailpit:v1.35.1
     container_name: ecommerce_mailpit
     profiles: ["monitoring"]
     ports:

@@ -1242,3 +1242,21 @@ Ten follow-ups to the observability work.
   including the stock check of the previous list's 11 and the floating tab
   bar, which had no native run yet. The contract test covers both cases.
 - **Not verified:** on GitHub, until the next push.
+
+### 3. The ten Dependabot updates
+
+- **Change:** eight applied here in one commit: Alpine 3.25; the Go, Angular
+  and Flutter minor updates; nginx, Prometheus, Jaeger, Alertmanager and
+  Mailpit; Grafana 13; the two GitHub actions. Dependabot closes its own pull
+  requests once this is pushed.
+- **Held, with a rule so they are not proposed again:** TypeScript 7 (the
+  Angular build package does not accept it) and Go 1.27 for the image only
+  (tests run on the Go version in `go.mod`, so the shipped program would come
+  from an untested compiler; raise both together).
+- **Also:** Dependabot now watches the compose files in `testdata/` too.
+- **Verified:** Go unit and integration suites, 148 dashboard tests, build and
+  browser tests, `dart analyze`, 541 Flutter tests and the journey, the
+  monitoring, load-balancer and backup checks, and a real Grafana 13 that
+  loaded the dashboard and its data sources. One integration run failed at
+  startup while the Flutter tests ran beside it; alone, the suite passes.
+- **Not verified:** the release workflow with the new upload action.

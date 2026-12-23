@@ -14,6 +14,10 @@ updates:
     open-pull-requests-limit: 3
     groups:
       dashboard: { update-types: [minor, patch] }
+    ignore:
+      # Angular decides which TypeScript it accepts: raise both with ng update.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: pub
     directory: /frontend
     schedule: { interval: weekly }
@@ -24,8 +28,13 @@ updates:
     directory: /backend
     schedule: { interval: weekly }
     open-pull-requests-limit: 2
+    ignore:
+      # The image builds with the Go version the tests use: raise it together
+      # with the toolchain line in go.mod.
+      - dependency-name: golang
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: docker-compose
-    directory: /
+    directories: [/, /testdata]
     schedule: { interval: weekly }
     open-pull-requests-limit: 2
     groups:

@@ -52,7 +52,7 @@ services:
   # Disposable SMTP capture: accepts mail on 1025 and lists it over HTTP
   # (host 18025; Android emulator http://10.0.2.2:18025). No auth, no TLS.
   mailpit-e2e:
-    image: axllent/mailpit:v1.34.1
+    image: axllent/mailpit:v1.35.1
     ports:
       - "18025:8025"
     healthcheck:
