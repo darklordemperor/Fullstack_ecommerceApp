@@ -1593,12 +1593,9 @@ Ten follow-ups to the observability work.
   order (`?sort=helpful`). Votes are part of the data export (format 12) and
   are deleted with the account or the review. Migration v38 gives existing
   reviews a count of 0.
-- **Verified:** Go unit tests, golangci-lint (0 issues), integration tests of
-  votes, replies and review photos on MongoDB, `dart analyze`, 575 Flutter
-  tests and the deterministic journey.
-- **Not verified:** the full integration suite with migration v38. Docker
-  stopped answering when the C: drive ran full, and it was not restarted
-  because other projects run in it.
+- **Verified:** Go unit tests, golangci-lint (0 issues), the full integration
+  suite with migration v38 (2026-12-25), `dart analyze`, 575 Flutter tests and
+  the deterministic journey.
 
 ### 3. Four more Flutter lint rules
 
@@ -1627,10 +1624,10 @@ Ten follow-ups to the observability work.
 - **Also fixed:** voucher cards on shop pages always said "off" in English.
 - **Verified:** Go unit tests, golangci-lint (0 issues), `dart analyze`, 576
   Flutter tests and the deterministic journey.
-- **Not verified:** the new integration test (`TestCatalogRatingFilter`) is
-  written and compiles, but has not run: Docker is still down (see task 4).
+  The full integration suite, with the new `TestCatalogRatingFilter`, passed
+  on 2026-12-25, once Docker was back.
 
-## Save for later
+### 6. Save for later
 
 - **Problem:** a customer who was not ready to buy something could only leave
   it in the cart or delete it.
@@ -1650,3 +1647,17 @@ Ten follow-ups to the observability work.
   test (`TestSaveForLater`), `dart analyze`, 579 Flutter tests and the
   deterministic journey.
 - **Not verified:** on a native Android device.
+
+### 2. Android steps for the new screens
+
+- **Problem:** buy again, the shop holiday, search suggestions, replies to
+  reviews and the order email switch had never run on a real Android system.
+- **Change:** a second journey in the shopping test. The shop replies to a
+  review and closes for a holiday; the customer finds the product through a
+  suggestion, buys an old order again, is stopped at checkout by the holiday
+  and switches the order emails off. Both journeys share their steps in
+  `integration_test/support/`.
+- **Verified:** on the Pixel 10 Pro XL emulator (API 36), in Thai at 200% text
+  size against the disposable server; screenshots looked at.
+- **Not verified:** together with the first journey in one run; that is the
+  full native run at the end of this list.
