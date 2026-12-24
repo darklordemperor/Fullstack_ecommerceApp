@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/constants/api_constants.dart';
+import 'package:ecommerce_frontend/core/device/device_name.dart';
 import 'package:ecommerce_frontend/core/network/active_api_base_url.dart';
 import 'package:ecommerce_frontend/core/network/http_status_codes.dart';
 import 'package:ecommerce_frontend/core/network/trace_context.dart';
@@ -78,10 +79,13 @@ Dio dio(Ref ref) {
     ),
   );
   dio.interceptors.add(LanguageInterceptor(() => ref.read(appSettingsProvider).languageCode));
+  Future<String?> readDeviceName() => ref.read(deviceNameProvider.future);
+  dio.interceptors.add(DeviceNameInterceptor(readDeviceName));
   dio.interceptors.add(
     AuthTokenInterceptor(
       tokens: ref.read(sessionTokenDatasourceProvider),
       dio: dio,
+      deviceName: readDeviceName,
       // Read lazily inside the callback: the auth notifier depends on this
       // provider, so reading it while building would create a dependency cycle.
       onUnauthorized: () => ref.read(authProvider.notifier).handleUnauthorized(),
@@ -111,6 +115,28 @@ class LanguageInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     options.headers['Accept-Language'] = _language();
+    handler.next(options);
+  }
+}
+
+/// Names the device on the requests that start a session, for the user's list
+/// of signed-in devices.
+class DeviceNameInterceptor extends Interceptor {
+  DeviceNameInterceptor(this._deviceName);
+
+  static const header = 'X-Device-Name';
+  static const _startsSession = {'/auth/login', '/auth/refresh', '/users/me/password'};
+  static final _unsafe = RegExp(r'[^\x20-\x7e]');
+
+  final Future<String?> Function() _deviceName;
+
+  @override
+  Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+    if (_startsSession.contains(options.path)) {
+      // Headers carry plain ASCII only.
+      final name = (await _deviceName())?.replaceAll(_unsafe, '').trim() ?? '';
+      if (name.isNotEmpty) options.headers[header] = name;
+    }
     handler.next(options);
   }
 }
@@ -216,11 +242,17 @@ class ObservabilityInterceptor extends Interceptor {
 /// layer is notified so the router redirects to login — navigation stays out of
 /// here on purpose.
 class AuthTokenInterceptor extends Interceptor {
-  AuthTokenInterceptor({required this.tokens, required this.onUnauthorized, required this._dio});
+  AuthTokenInterceptor({
+    required this.tokens,
+    required this.onUnauthorized,
+    required this._dio,
+    this._deviceName,
+  });
 
   final SessionTokenDatasource tokens;
   final VoidCallback onUnauthorized;
   final Dio _dio;
+  final Future<String?> Function()? _deviceName;
 
   static const _retriedFlag = 'authRetried';
 
@@ -288,6 +320,9 @@ class AuthTokenInterceptor extends Interceptor {
         receiveTimeout: _dio.options.receiveTimeout,
       ),
     );
+    if (_deviceName case final deviceName?) {
+      client.interceptors.add(DeviceNameInterceptor(deviceName));
+    }
     client.interceptors.add(ObservabilityInterceptor());
     try {
       final response = await client.post<Object?>(

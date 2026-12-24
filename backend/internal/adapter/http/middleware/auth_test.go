@@ -301,3 +301,34 @@ func TestFailedAccountLookupIsLoggedAndLeaksNothing(t *testing.T) {
 		})
 	}
 }
+
+func TestAuthenticatedRefusesASignedOutSession(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	user := &model.User{ID: model.NewID(), Role: []string{"customer"}}
+	ended, open := model.NewID(), model.NewID()
+	user.EndedSessions = []model.EndedSession{{ID: ended, At: time.Now()}}
+	router := gin.New()
+	router.GET("/me", Authenticated("secret", &roleUserRepo{user: user}), func(c *gin.Context) {
+		c.String(http.StatusOK, SessionID(c).Hex())
+	})
+	for _, test := range []struct {
+		session string
+		want    int
+	}{
+		{ended.Hex(), http.StatusUnauthorized},
+		{open.Hex(), http.StatusOK},
+		{"", http.StatusOK},
+	} {
+		token, err := GenerateSessionToken("secret", user.ID.Hex(), "a@b.com", user.Role, test.session, time.Hour)
+		if err != nil {
+			t.Fatal(err)
+		}
+		req := httptest.NewRequest(http.MethodGet, "/me", nil)
+		req.Header.Set("Authorization", "Bearer "+token)
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+		if rec.Code != test.want || (rec.Code == http.StatusOK && rec.Body.String() != test.session) {
+			t.Errorf("session %q: %d %s, want %d", test.session, rec.Code, rec.Body, test.want)
+		}
+	}
+}

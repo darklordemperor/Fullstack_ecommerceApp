@@ -17,6 +17,7 @@ List<RouteBase> get $appRoutes => [
   $privacyPolicyRoute,
   $privacySettingsRoute,
   $changePasswordRoute,
+  $signedInDevicesRoute,
   $ordersRoute,
   $splashRoute,
   $loginRoute,
@@ -335,6 +336,33 @@ mixin $ChangePasswordRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/change-password');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $signedInDevicesRoute => GoRouteData.$route(
+  path: '/devices',
+  hasOverriddenOnExit: false,
+  factory: $SignedInDevicesRoute._fromState,
+);
+
+mixin $SignedInDevicesRoute on GoRouteData {
+  static SignedInDevicesRoute _fromState(GoRouterState state) =>
+      const SignedInDevicesRoute();
+
+  @override
+  String get location => GoRouteData.$location('/devices');
 
   @override
   void go(BuildContext context) => context.go(location);

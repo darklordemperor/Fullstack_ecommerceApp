@@ -59,6 +59,7 @@ func (r *AccountErasureRepository) EraseAccount(
 		"$unset": bson.M{
 			"shop_name": "", "shop_location": "", "tax_payer_number": "",
 			"seller_status": "", "email_verified_at": "",
+			"ended_sessions": "",
 		},
 	})
 	if err != nil {

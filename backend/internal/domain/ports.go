@@ -862,6 +862,18 @@ type RefundRepository interface {
 	RequestProviderReconciliation(ctx context.Context, id model.ID, now time.Time) (bool, error)
 }
 
+// SessionRepository lists and ends a user's sign-ins, one per device.
+type SessionRepository interface {
+	// Active returns the sessions that can still renew their tokens, latest
+	// used first.
+	Active(ctx context.Context, userID model.ID, now time.Time) ([]model.Session, error)
+	// End removes the sessions' refresh and push tokens and has their access
+	// tokens refused. It forgets sessions that ended before forgetBefore.
+	End(ctx context.Context, userID model.ID, sessionIDs []model.ID, now, forgetBefore time.Time) error
+	// ForgetPushDevices removes the push devices of every session but keep.
+	ForgetPushDevices(ctx context.Context, userID, keep model.ID) error
+}
+
 // RefreshTokenRepository is the persistence port for refresh tokens.
 type RefreshTokenRepository interface {
 	Create(ctx context.Context, token *model.RefreshToken) error

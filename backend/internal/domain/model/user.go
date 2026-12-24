@@ -38,6 +38,8 @@ type User struct {
 	DeletedAt *time.Time `json:"deleted_at,omitempty"`
 	// Consents holds the current privacy-policy and marketing consents.
 	Consents []Consent `json:"consents,omitempty"`
+	// EndedSessions are the sign-ins signed out from another device lately.
+	EndedSessions []EndedSession `json:"-"`
 }
 
 // DeleteAccountRequest confirms account deletion with the current password.
@@ -49,6 +51,8 @@ type DeleteAccountRequest struct {
 type ChangePasswordRequest struct {
 	CurrentPassword string `json:"current_password"`
 	NewPassword     string `json:"new_password"`
+	// Device lists the new sign-in; it comes from the request's headers.
+	Device string `json:"-"`
 }
 
 type RegisterRequest struct {

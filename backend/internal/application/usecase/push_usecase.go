@@ -35,6 +35,7 @@ func (u *PushSettingsUsecase) RegisterDevice(ctx context.Context, userID model.I
 	}
 	return u.tokens.Save(ctx, &model.PushToken{
 		UserID: userID, Token: req.Token, Platform: req.Platform, Kind: req.NormalizedKind(),
+		SessionID: req.SessionID,
 	})
 }
 

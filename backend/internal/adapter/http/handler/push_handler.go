@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"ecommerce/backend/internal/adapter/http/httpx"
+	"ecommerce/backend/internal/adapter/http/middleware"
 	"ecommerce/backend/internal/application/usecase"
 	"ecommerce/backend/internal/domain/model"
 	"github.com/gin-gonic/gin"
@@ -26,6 +27,7 @@ func (h *PushHandler) RegisterDevice(c *gin.Context) {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
 		return
 	}
+	req.SessionID = middleware.SessionID(c)
 	if err := h.settings.RegisterDevice(c.Request.Context(), c.MustGet("user_id").(model.ID), req); err != nil {
 		respondError(c, err)
 		return

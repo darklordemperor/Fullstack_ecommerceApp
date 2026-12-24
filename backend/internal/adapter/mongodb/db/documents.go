@@ -33,12 +33,13 @@ type userDocument struct {
 	CreatedAt      time.Time `bson:"created_at"`
 	UpdatedAt      time.Time `bson:"updated_at"`
 
-	PasswordChangedAt *time.Time      `bson:"password_changed_at,omitempty"`
-	Addresses         []model.Address `bson:"addresses,omitempty"`
-	EmailVerified     bool            `bson:"email_verified,omitempty"`
-	EmailVerifiedAt   *time.Time      `bson:"email_verified_at,omitempty"`
-	DeletedAt         *time.Time      `bson:"deleted_at,omitempty"`
-	Consents          []model.Consent `bson:"consents,omitempty"`
+	PasswordChangedAt *time.Time           `bson:"password_changed_at,omitempty"`
+	Addresses         []model.Address      `bson:"addresses,omitempty"`
+	EmailVerified     bool                 `bson:"email_verified,omitempty"`
+	EmailVerifiedAt   *time.Time           `bson:"email_verified_at,omitempty"`
+	DeletedAt         *time.Time           `bson:"deleted_at,omitempty"`
+	Consents          []model.Consent      `bson:"consents,omitempty"`
+	EndedSessions     []model.EndedSession `bson:"ended_sessions,omitempty"`
 }
 
 type accountCodeDocument struct {
@@ -501,6 +502,7 @@ type pushTokenDocument struct {
 	Kind      string    `bson:"kind,omitempty"`
 	CreatedAt time.Time `bson:"created_at"`
 	UpdatedAt time.Time `bson:"updated_at"`
+	SessionID model.ID  `bson:"session_id,omitempty"`
 }
 
 type notificationOutboxEventDocument struct {
@@ -576,6 +578,10 @@ type refreshTokenDocument struct {
 	ExpiresAt time.Time `bson:"expires_at"`
 	Revoked   bool      `bson:"revoked"`
 	CreatedAt time.Time `bson:"created_at"`
+
+	SessionID  model.ID  `bson:"session_id,omitempty"`
+	Device     string    `bson:"device,omitempty"`
+	SignedInAt time.Time `bson:"signed_in_at,omitempty"`
 }
 
 type sellerProfileDocument struct {

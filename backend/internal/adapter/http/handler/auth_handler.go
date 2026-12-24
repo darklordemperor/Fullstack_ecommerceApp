@@ -50,7 +50,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
-	tokens, user, err := h.auth.Login(c.Request.Context(), req.Email, req.Password, req.TwoFactorCode)
+	tokens, user, err := h.auth.Login(c.Request.Context(), req.Email, req.Password, req.TwoFactorCode, deviceName(c))
 	if err != nil {
 		respondError(c, err)
 		return
@@ -70,7 +70,7 @@ func (h *AuthHandler) Refresh(c *gin.Context) {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "refresh_token is required")
 		return
 	}
-	tokens, user, err := h.auth.Refresh(c.Request.Context(), req.RefreshToken)
+	tokens, user, err := h.auth.Refresh(c.Request.Context(), req.RefreshToken, deviceName(c))
 	if err != nil {
 		respondError(c, err)
 		return
@@ -119,6 +119,7 @@ func (h *AuthHandler) ChangePassword(c *gin.Context) {
 		return
 	}
 
+	req.Device = deviceName(c)
 	tokens, user, err := h.auth.ChangePassword(
 		c.Request.Context(),
 		c.MustGet("user_id").(model.ID),

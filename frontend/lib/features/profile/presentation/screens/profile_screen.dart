@@ -243,6 +243,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             label: Text(context.l10n.changePasswordTitle),
           ),
           AppSpace.gapSm,
+          OutlinedButton.icon(
+            key: AppWidgetKeys.profileDevicesButton,
+            icon: const Icon(Icons.devices_outlined),
+            onPressed: () => const SignedInDevicesRoute().push<void>(context),
+            label: Text(context.l10n.devicesTitle),
+          ),
+          AppSpace.gapSm,
           OutlinedButton(
             key: AppWidgetKeys.profileLogoutButton,
             onPressed: () => unawaited(_logout()),

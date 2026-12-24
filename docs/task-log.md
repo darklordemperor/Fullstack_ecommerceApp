@@ -1712,3 +1712,29 @@ Ten follow-ups to the observability work.
   test, slips with 2 and 40 products looked at in both languages,
   `dart analyze`, 588 Flutter tests and the deterministic journey.
 - **Not verified:** opening the file in Excel, printing from a phone.
+
+### 10. Signed-in devices
+
+- **Problem:** customers could not see where their account was signed in, and
+  a lost phone could only be shut out by changing the password.
+- **Change:** Profile > Signed-in devices lists each device or browser with
+  its name, when it signed in and when it was last used, this one first. One
+  device or all the others can be signed out. New endpoints:
+  `GET`, `DELETE /users/me/sessions` and `DELETE /users/me/sessions/{id}`.
+- **How:** a session is one sign-in; its id, name and start pass from each
+  refresh token to the next, and the access token names it. Signing out
+  deletes the session's refresh tokens and push devices and remembers its id
+  on the user, so its access token is refused at once instead of after 15
+  minutes. The app sends the phone's model (`device_info_plus`); browsers are
+  read from their user agent. No IP address is stored.
+- **Privacy:** the policy says so and has a new version (2026-12-25), so
+  customers are asked to read it again. The sessions are in the data export
+  (format 15) and deleted with the account.
+- **Found on the way:** a device that retried after being signed out in the
+  middle of a renewal would have counted as a stolen token and signed every
+  device out; covered by a test. The sign-out dialog did not fit a small phone
+  at 200 % text; it scrolls now.
+- **Verified:** Go unit tests, golangci-lint (0 issues), a MongoDB integration
+  test (three sign-ins, one signed out, then the others), `dart analyze`,
+  593 Flutter tests and the deterministic journey.
+- **Not verified:** the device name on a real phone.

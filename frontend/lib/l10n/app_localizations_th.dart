@@ -26,7 +26,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get privacyPolicyCollectBody =>
-      'ชื่อ อายุ เพศ อีเมล รูปโปรไฟล์ ที่อยู่จัดส่งและเบอร์โทร คำสั่งซื้อ การคืนสินค้า รีวิวและรูปในรีวิว คำถาม แชทกับร้านค้า การรายงานเนื้อหา รายการโปรด ร้านที่ติดตาม ข้อความถึงฝ่ายบริการลูกค้า สินค้าที่คุณเปิดดู ภาษาของแอปขณะสั่งซื้อ และรหัสอุปกรณ์สำหรับส่งการแจ้งเตือน';
+      'ชื่อ อายุ เพศ อีเมล รูปโปรไฟล์ ที่อยู่จัดส่งและเบอร์โทร คำสั่งซื้อ การคืนสินค้า รีวิวและรูปในรีวิว คำถาม แชทกับร้านค้า การรายงานเนื้อหา รายการโปรด ร้านที่ติดตาม ข้อความถึงฝ่ายบริการลูกค้า สินค้าที่คุณเปิดดู ภาษาของแอปขณะสั่งซื้อ อุปกรณ์ที่คุณใช้เข้าสู่ระบบ (รุ่นหรือเบราว์เซอร์ และเวลา) และรหัสอุปกรณ์สำหรับส่งการแจ้งเตือน';
 
   @override
   String get privacyPolicyUseTitle => 'เราใช้ข้อมูลเพื่ออะไร';
@@ -47,7 +47,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get privacyPolicyRightsBody =>
-      'คุณดูและแก้ไขโปรไฟล์ ดาวน์โหลดสำเนาข้อมูล ถอนความยินยอมด้านการตลาด และลบบัญชีได้ที่ โปรไฟล์ > ความเป็นส่วนตัวและข้อมูล';
+      'คุณดูและแก้ไขโปรไฟล์ ดาวน์โหลดสำเนาข้อมูล ถอนความยินยอมด้านการตลาด และลบบัญชีได้ที่ โปรไฟล์ > ความเป็นส่วนตัวและข้อมูล และออกจากระบบอุปกรณ์ของคุณได้ที่ โปรไฟล์ > อุปกรณ์ที่เข้าสู่ระบบ';
 
   @override
   String get registerAcceptPrivacy => 'ฉันได้อ่านและยอมรับนโยบายความเป็นส่วนตัว';
@@ -3421,4 +3421,48 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get packingSlipUnavailable =>
       'ใบจัดสินค้ามีเฉพาะคำสั่งซื้อที่ชำระเงินแล้ว และไม่ได้ยกเลิกหรือคืนเงิน';
+
+  @override
+  String get devicesTitle => 'อุปกรณ์ที่เข้าสู่ระบบ';
+
+  @override
+  String get devicesHelp =>
+      'บัญชีของคุณเข้าสู่ระบบอยู่บนอุปกรณ์เหล่านี้ หากไม่รู้จักอุปกรณ์ใด ให้ออกจากระบบอุปกรณ์นั้นและเปลี่ยนรหัสผ่าน';
+
+  @override
+  String get deviceUnknown => 'อุปกรณ์ที่ไม่ทราบชื่อ';
+
+  @override
+  String get deviceThisOne => 'อุปกรณ์นี้';
+
+  @override
+  String deviceLastUsed(String time) {
+    return 'ใช้ล่าสุด $time';
+  }
+
+  @override
+  String deviceSignedIn(String time) {
+    return 'เข้าสู่ระบบเมื่อ $time';
+  }
+
+  @override
+  String get devicesSignOut => 'ออกจากระบบ';
+
+  @override
+  String devicesSignOutOne(String name) {
+    return 'ออกจากระบบ $name หรือไม่';
+  }
+
+  @override
+  String get devicesSignOutBody =>
+      'อุปกรณ์จะต้องเข้าสู่ระบบด้วยรหัสผ่านอีกครั้ง และจะไม่ได้รับการแจ้งเตือนอีก';
+
+  @override
+  String get devicesSignOutOthers => 'ออกจากระบบอุปกรณ์อื่นทั้งหมด';
+
+  @override
+  String get devicesSignOutOthersConfirm => 'ออกจากระบบอุปกรณ์อื่นทั้งหมดหรือไม่';
+
+  @override
+  String get devicesSignedOut => 'ออกจากระบบแล้ว';
 }

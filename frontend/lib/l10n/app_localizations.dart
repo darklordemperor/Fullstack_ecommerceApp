@@ -114,7 +114,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyCollectBody.
   ///
   /// In en, this message translates to:
-  /// **'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders, returns, reviews and their photos, questions, chats with shops, reports, wishlist, followed shops, support messages, the products you view, the app language when you order, and an identifier of your device for notifications.'**
+  /// **'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders, returns, reviews and their photos, questions, chats with shops, reports, wishlist, followed shops, support messages, the products you view, the app language when you order, the devices you sign in on (model or browser, and when), and an identifier of your device for notifications.'**
   String get privacyPolicyCollectBody;
 
   /// No description provided for @privacyPolicyUseTitle.
@@ -150,7 +150,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyRightsBody.
   ///
   /// In en, this message translates to:
-  /// **'You can see and correct your profile, download a copy of your data, withdraw marketing consent and delete your account from Profile > Privacy & data.'**
+  /// **'You can see and correct your profile, download a copy of your data, withdraw marketing consent and delete your account from Profile > Privacy & data, and sign out your devices from Profile > Signed-in devices.'**
   String get privacyPolicyRightsBody;
 
   /// No description provided for @registerAcceptPrivacy.
@@ -6026,6 +6026,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A packing slip is available for paid orders that were not cancelled or refunded.'**
   String get packingSlipUnavailable;
+
+  /// No description provided for @devicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed-in devices'**
+  String get devicesTitle;
+
+  /// No description provided for @devicesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is signed in here. If you do not know a device, sign it out and change your password.'**
+  String get devicesHelp;
+
+  /// No description provided for @deviceUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown device'**
+  String get deviceUnknown;
+
+  /// No description provided for @deviceThisOne.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get deviceThisOne;
+
+  /// No description provided for @deviceLastUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used {time}'**
+  String deviceLastUsed(String time);
+
+  /// No description provided for @deviceSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in {time}'**
+  String deviceSignedIn(String time);
+
+  /// No description provided for @devicesSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get devicesSignOut;
+
+  /// No description provided for @devicesSignOutOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out {name}?'**
+  String devicesSignOutOne(String name);
+
+  /// No description provided for @devicesSignOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It must sign in again with your password and gets no more notifications.'**
+  String get devicesSignOutBody;
+
+  /// No description provided for @devicesSignOutOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out all other devices'**
+  String get devicesSignOutOthers;
+
+  /// No description provided for @devicesSignOutOthersConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out all other devices?'**
+  String get devicesSignOutOthersConfirm;
+
+  /// No description provided for @devicesSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out.'**
+  String get devicesSignedOut;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -26,7 +26,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPolicyCollectBody =>
-      'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders, returns, reviews and their photos, questions, chats with shops, reports, wishlist, followed shops, support messages, the products you view, the app language when you order, and an identifier of your device for notifications.';
+      'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders, returns, reviews and their photos, questions, chats with shops, reports, wishlist, followed shops, support messages, the products you view, the app language when you order, the devices you sign in on (model or browser, and when), and an identifier of your device for notifications.';
 
   @override
   String get privacyPolicyUseTitle => 'Why we use it';
@@ -47,7 +47,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPolicyRightsBody =>
-      'You can see and correct your profile, download a copy of your data, withdraw marketing consent and delete your account from Profile > Privacy & data.';
+      'You can see and correct your profile, download a copy of your data, withdraw marketing consent and delete your account from Profile > Privacy & data, and sign out your devices from Profile > Signed-in devices.';
 
   @override
   String get registerAcceptPrivacy => 'I have read and accept the privacy policy';
@@ -3552,4 +3552,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get packingSlipUnavailable =>
       'A packing slip is available for paid orders that were not cancelled or refunded.';
+
+  @override
+  String get devicesTitle => 'Signed-in devices';
+
+  @override
+  String get devicesHelp =>
+      'Your account is signed in here. If you do not know a device, sign it out and change your password.';
+
+  @override
+  String get deviceUnknown => 'Unknown device';
+
+  @override
+  String get deviceThisOne => 'This device';
+
+  @override
+  String deviceLastUsed(String time) {
+    return 'Last used $time';
+  }
+
+  @override
+  String deviceSignedIn(String time) {
+    return 'Signed in $time';
+  }
+
+  @override
+  String get devicesSignOut => 'Sign out';
+
+  @override
+  String devicesSignOutOne(String name) {
+    return 'Sign out $name?';
+  }
+
+  @override
+  String get devicesSignOutBody =>
+      'It must sign in again with your password and gets no more notifications.';
+
+  @override
+  String get devicesSignOutOthers => 'Sign out all other devices';
+
+  @override
+  String get devicesSignOutOthersConfirm => 'Sign out all other devices?';
+
+  @override
+  String get devicesSignedOut => 'Signed out.';
 }

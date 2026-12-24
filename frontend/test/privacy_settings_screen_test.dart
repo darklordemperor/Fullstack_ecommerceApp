@@ -147,7 +147,8 @@ void main() {
       final bottom = screen == 'policy'
           ? find.text('สิทธิ์ของคุณ')
           : find.byKey(AppWidgetKeys.privacyExportButton);
-      await revealInList(tester, bottom);
+      // The policy is long: small steps would run out before its end.
+      await revealInList(tester, bottom, step: 240);
       expect(tester.takeException(), isNull);
     });
   }

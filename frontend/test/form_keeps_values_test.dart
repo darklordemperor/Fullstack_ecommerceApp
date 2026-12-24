@@ -54,8 +54,11 @@ void main() {
     await tester.scrollUntilVisible(find.byKey(AppWidgetKeys.profileEditButton), 200);
     await tester.tap(find.byKey(AppWidgetKeys.profileEditButton));
     await tester.pumpUntilSettled();
-    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Grace');
-    await tester.ensureVisible(find.text('Save Profile', skipOffstage: false));
+    final page = find.byType(Scrollable).first;
+    final name = find.widgetWithText(TextField, 'Name');
+    await tester.scrollUntilVisible(name, -200, scrollable: page);
+    await tester.enterText(name, 'Grace');
+    await tester.scrollUntilVisible(find.text('Save Profile'), 200, scrollable: page);
     await tester.tap(find.text('Save Profile'));
     await tester.pumpUntilSettled();
 

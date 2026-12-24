@@ -34,6 +34,7 @@ func (r *PushTokenRepository) Save(ctx context.Context, token *model.PushToken) 
 		bson.M{
 			"$set": bson.M{
 				"user_id": token.UserID, "platform": token.Platform, "kind": token.Kind, "updated_at": now,
+				"session_id": token.SessionID,
 			},
 			"$setOnInsert": bson.M{"_id": model.NewID(), "created_at": now},
 		},

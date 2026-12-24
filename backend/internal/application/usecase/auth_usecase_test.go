@@ -60,7 +60,7 @@ func TestLoginRejectsWrongPassword(t *testing.T) {
 	repo := &fakeUserRepo{existing: &model.User{ID: model.NewID(), Email: "a@b.com", Password: string(hash)}}
 	uc := newAuthUsecase(repo, newFakeRefreshRepo())
 
-	_, _, err := uc.Login(context.Background(), "a@b.com", "wrong-password", "")
+	_, _, err := uc.Login(context.Background(), "a@b.com", "wrong-password", "", "Test phone")
 	if !errors.Is(err, domain.ErrInvalidCredentials) {
 		t.Fatalf("expected ErrInvalidCredentials, got %v", err)
 	}
@@ -71,7 +71,7 @@ func TestLoginRejectsBannedAccount(t *testing.T) {
 	repo := &fakeUserRepo{existing: &model.User{ID: model.NewID(), Email: "a@b.com", Password: string(hash), Banned: true}}
 	uc := newAuthUsecase(repo, newFakeRefreshRepo())
 
-	_, _, err := uc.Login(context.Background(), "a@b.com", "abc12345", "")
+	_, _, err := uc.Login(context.Background(), "a@b.com", "abc12345", "", "Test phone")
 	if !errors.Is(err, domain.ErrAccountBanned) {
 		t.Fatalf("expected ErrAccountBanned, got %v", err)
 	}
@@ -82,7 +82,7 @@ func TestLoginIssuesAccessAndRefreshTokens(t *testing.T) {
 	repo := &fakeUserRepo{existing: &model.User{ID: model.NewID(), Email: "a@b.com", Password: string(hash), Role: []string{"customer"}}}
 	uc := newAuthUsecase(repo, newFakeRefreshRepo())
 
-	tokens, user, err := uc.Login(context.Background(), "a@b.com", "abc12345", "")
+	tokens, user, err := uc.Login(context.Background(), "a@b.com", "abc12345", "", "Test phone")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -103,12 +103,12 @@ func TestRefreshRotatesTokenAndDetectsReuse(t *testing.T) {
 	refresh := newFakeRefreshRepo()
 	uc := newAuthUsecase(repo, refresh)
 
-	tokens, _, err := uc.Login(context.Background(), "a@b.com", "abc12345", "")
+	tokens, _, err := uc.Login(context.Background(), "a@b.com", "abc12345", "", "Test phone")
 	if err != nil {
 		t.Fatalf("login failed: %v", err)
 	}
 
-	rotated, _, err := uc.Refresh(context.Background(), tokens.Refresh)
+	rotated, _, err := uc.Refresh(context.Background(), tokens.Refresh, "")
 	if err != nil {
 		t.Fatalf("refresh failed: %v", err)
 	}
@@ -117,7 +117,7 @@ func TestRefreshRotatesTokenAndDetectsReuse(t *testing.T) {
 	}
 
 	// Reusing the now-revoked original token is treated as theft.
-	_, _, err = uc.Refresh(context.Background(), tokens.Refresh)
+	_, _, err = uc.Refresh(context.Background(), tokens.Refresh, "")
 	if !errors.Is(err, domain.ErrInvalidRefreshToken) {
 		t.Fatalf("expected ErrInvalidRefreshToken on reuse, got %v", err)
 	}
@@ -132,8 +132,8 @@ func TestRefreshRejectsExpiredToken(t *testing.T) {
 	// Negative refresh TTL makes the issued token already expired.
 	uc := NewAuthUsecase(repo, newFakeRefreshRepo(), stubIssuer, 15*time.Minute, -time.Hour)
 
-	tokens, _, _ := uc.Login(context.Background(), "a@b.com", "abc12345", "")
-	_, _, err := uc.Refresh(context.Background(), tokens.Refresh)
+	tokens, _, _ := uc.Login(context.Background(), "a@b.com", "abc12345", "", "Test phone")
+	_, _, err := uc.Refresh(context.Background(), tokens.Refresh, "")
 	if !errors.Is(err, domain.ErrInvalidRefreshToken) {
 		t.Fatalf("expected ErrInvalidRefreshToken for expired token, got %v", err)
 	}
@@ -144,11 +144,11 @@ func TestLogoutRevokesRefreshToken(t *testing.T) {
 	repo := &fakeUserRepo{existing: &model.User{ID: model.NewID(), Email: "a@b.com", Password: string(hash), Role: []string{"customer"}}}
 	uc := newAuthUsecase(repo, newFakeRefreshRepo())
 
-	tokens, _, _ := uc.Login(context.Background(), "a@b.com", "abc12345", "")
+	tokens, _, _ := uc.Login(context.Background(), "a@b.com", "abc12345", "", "Test phone")
 	if err := uc.Logout(context.Background(), tokens.Refresh); err != nil {
 		t.Fatalf("logout failed: %v", err)
 	}
-	if _, _, err := uc.Refresh(context.Background(), tokens.Refresh); !errors.Is(err, domain.ErrInvalidRefreshToken) {
+	if _, _, err := uc.Refresh(context.Background(), tokens.Refresh, ""); !errors.Is(err, domain.ErrInvalidRefreshToken) {
 		t.Fatalf("a logged-out token must not refresh, got %v", err)
 	}
 }
@@ -180,7 +180,7 @@ func TestChangePasswordStoresHashRevokesSessionsAndIssuesTokens(t *testing.T) {
 	repo := &fakeUserRepo{existing: user}
 	refresh := newFakeRefreshRepo()
 	uc := newAuthUsecase(repo, refresh)
-	otherDevice, _, err := uc.Login(context.Background(), "a@b.com", "abc12345", "")
+	otherDevice, _, err := uc.Login(context.Background(), "a@b.com", "abc12345", "", "Test phone")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -210,13 +210,13 @@ func TestChangePasswordStoresHashRevokesSessionsAndIssuesTokens(t *testing.T) {
 	}
 	// The other device refreshing first is the realistic order: its access
 	// token is rejected, so it tries its old refresh token straight away.
-	if _, _, err := uc.Refresh(context.Background(), otherDevice.Refresh); !errors.Is(err, domain.ErrInvalidRefreshToken) {
+	if _, _, err := uc.Refresh(context.Background(), otherDevice.Refresh, ""); !errors.Is(err, domain.ErrInvalidRefreshToken) {
 		t.Fatalf("another device's refresh token must stop working, got %v", err)
 	}
 	if refresh.revokeAllCalled {
 		t.Fatal("an ended session must not trigger reuse detection")
 	}
-	if _, _, err := uc.Refresh(context.Background(), tokens.Refresh); err != nil {
+	if _, _, err := uc.Refresh(context.Background(), tokens.Refresh, ""); err != nil {
 		t.Fatalf("the device that changed the password must stay signed in, got %v", err)
 	}
 }
@@ -279,7 +279,7 @@ func TestChangePasswordUnknownUser(t *testing.T) {
 	}
 }
 
-func stubIssuer(userID, email string, role []string, ttl time.Duration) (string, error) {
+func stubIssuer(userID, email string, role []string, sessionID string, ttl time.Duration) (string, error) {
 	return "signed-token", nil
 }
 
@@ -380,4 +380,57 @@ func (f *fakeRefreshRepo) RevokeAllForUser(_ context.Context, userID model.ID) e
 
 func (*fakeUserRepo) Page(context.Context, model.PageRequest, model.UserListFilter) ([]model.User, model.PageMeta, error) {
 	return nil, model.PageMeta{}, nil
+}
+
+func TestRenewedTokensStayInTheirSession(t *testing.T) {
+	hash, _ := bcrypt.GenerateFromPassword([]byte("abc12345"), bcrypt.MinCost)
+	user := &model.User{ID: model.NewID(), Email: "a@b.com", Password: string(hash)}
+	refresh := newFakeRefreshRepo()
+	uc := newAuthUsecase(&fakeUserRepo{existing: user}, refresh)
+	first, _, err := uc.Login(t.Context(), "a@b.com", "abc12345", "", "Pixel 10")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stored := *refresh.tokens[hashToken(first.Refresh)]
+	if stored.SessionID.IsZero() || stored.Device != "Pixel 10" || stored.SignedInAt.IsZero() {
+		t.Fatalf("sign-in = %+v", stored)
+	}
+	second, _, err := uc.Refresh(t.Context(), first.Refresh, "Another name")
+	if err != nil {
+		t.Fatal(err)
+	}
+	renewed := refresh.tokens[hashToken(second.Refresh)]
+	if renewed.SessionID != stored.SessionID || renewed.Device != "Pixel 10" || !renewed.SignedInAt.Equal(stored.SignedInAt) {
+		t.Fatalf("renewed = %+v, want the session of %+v", renewed, stored)
+	}
+
+	// A renewal that ran while the device was signed out leaves a token that
+	// must not bring the session back, nor end the user's other sessions.
+	user.EndedSessions = []model.EndedSession{{ID: stored.SessionID, At: time.Now()}}
+	for range 2 {
+		if _, _, err := uc.Refresh(t.Context(), second.Refresh, ""); !errors.Is(err, domain.ErrInvalidRefreshToken) {
+			t.Fatalf("a signed-out session renewed: %v", err)
+		}
+	}
+	if refresh.revokeAllCalled {
+		t.Fatal("signing out one device ended them all")
+	}
+}
+
+func TestTokenFromBeforeSessionsStartsOne(t *testing.T) {
+	user := &model.User{ID: model.NewID(), Email: "a@b.com"}
+	signedIn := time.Now().Add(-time.Hour)
+	old := &model.RefreshToken{
+		ID: model.NewID(), UserID: user.ID, TokenHash: hashToken("old"), ExpiresAt: time.Now().Add(time.Hour), CreatedAt: signedIn,
+	}
+	refresh := newFakeRefreshRepo()
+	refresh.tokens[old.TokenHash] = old
+	tokens, _, err := newAuthUsecase(&fakeUserRepo{existing: user}, refresh).Refresh(t.Context(), "old", "Chrome, Windows")
+	if err != nil {
+		t.Fatal(err)
+	}
+	renewed := refresh.tokens[hashToken(tokens.Refresh)]
+	if renewed.SessionID != old.ID || renewed.Device != "Chrome, Windows" || !renewed.SignedInAt.Equal(signedIn) {
+		t.Fatalf("renewed = %+v", renewed)
+	}
 }

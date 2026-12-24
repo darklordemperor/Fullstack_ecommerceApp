@@ -18,20 +18,38 @@ type Claims struct {
 	UserID string   `json:"user_id"`
 	Email  string   `json:"email"`
 	Role   []string `json:"role"`
+	// SessionID names the sign-in; tokens from before it existed have none.
+	SessionID string `json:"sid,omitempty"`
 	jwt.RegisteredClaims
 }
 
-func GenerateToken(secret, userID, email string, role []string, ttl time.Duration) (string, error) {
+// GenerateSessionToken signs an access token for one of the user's sign-ins.
+func GenerateSessionToken(
+	secret, userID, email string, role []string, sessionID string, ttl time.Duration,
+) (string, error) {
 	claims := Claims{
-		UserID: userID,
-		Email:  email,
-		Role:   role,
+		UserID:    userID,
+		Email:     email,
+		Role:      role,
+		SessionID: sessionID,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(ttl)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 		},
 	}
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(secret))
+}
+
+// GenerateToken signs an access token that belongs to no session.
+func GenerateToken(secret, userID, email string, role []string, ttl time.Duration) (string, error) {
+	return GenerateSessionToken(secret, userID, email, role, "", ttl)
+}
+
+// SessionID is the sign-in the request's access token belongs to, zero when
+// the token does not say.
+func SessionID(c *gin.Context) model.ID {
+	id, _ := c.Value("session_id").(model.ID)
+	return id
 }
 
 func Auth(secret string) gin.HandlerFunc {
@@ -72,6 +90,10 @@ func authenticate(secret string, users domain.UserRepository) gin.HandlerFunc {
 		c.Set("user_id", userID)
 		c.Set("email", claims.Email)
 		c.Set("role", claims.Role)
+		sessionID, err := model.IDFromHex(claims.SessionID)
+		if err == nil {
+			c.Set("session_id", sessionID)
+		}
 		if users != nil {
 			user, err := users.FindByID(c.Request.Context(), userID)
 			if err != nil {
@@ -98,6 +120,10 @@ func authenticate(secret string, users domain.UserRepository) gin.HandlerFunc {
 					httpx.CodeUnauthorized,
 					"session ended after a password change",
 				)
+				return
+			}
+			if user.SessionEnded(sessionID) {
+				abortError(c, http.StatusUnauthorized, httpx.CodeUnauthorized, "this device was signed out")
 				return
 			}
 		}

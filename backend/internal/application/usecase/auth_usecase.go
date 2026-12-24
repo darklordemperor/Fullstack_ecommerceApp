@@ -20,7 +20,9 @@ import (
 // TokenIssuer signs a short-lived access token for a user. Injecting it (rather
 // than calling the JWT/middleware package directly) keeps this layer free of
 // infrastructure imports and lets tests pass a stub.
-type TokenIssuer func(userID, email string, role []string, ttl time.Duration) (string, error)
+//
+// sessionID names the sign-in, so that it can be signed out from elsewhere.
+type TokenIssuer func(userID, email string, role []string, sessionID string, ttl time.Duration) (string, error)
 
 // Tokens is an access token paired with the refresh token that renews it.
 type Tokens struct {
@@ -117,8 +119,9 @@ func (u *AuthUsecase) Register(ctx context.Context, req model.RegisterRequest) (
 
 // Login verifies credentials and returns a fresh access + refresh token pair.
 // It returns domain.ErrInvalidCredentials for both an unknown email and a wrong
-// password, so the response never reveals which accounts exist.
-func (u *AuthUsecase) Login(ctx context.Context, email, password, code string) (Tokens, *model.User, error) {
+// password, so the response never reveals which accounts exist. device is how
+// the sign-in is listed to the user.
+func (u *AuthUsecase) Login(ctx context.Context, email, password, code, device string) (Tokens, *model.User, error) {
 	user, err := u.users.FindByEmail(ctx, email)
 	if err != nil {
 		return Tokens{}, nil, err
@@ -134,14 +137,14 @@ func (u *AuthUsecase) Login(ctx context.Context, email, password, code string) (
 			return Tokens{}, nil, err
 		}
 	}
-	return u.issueTokens(ctx, user)
+	return u.issueTokens(ctx, user, model.Session{Device: device})
 }
 
 // Refresh exchanges a valid refresh token for a new access + refresh pair,
 // rotating the refresh token (the presented one is revoked). Presenting an
 // already-revoked token means it was rotated already — a sign of theft — so the
 // whole family is revoked and the request rejected.
-func (u *AuthUsecase) Refresh(ctx context.Context, refreshToken string) (Tokens, *model.User, error) {
+func (u *AuthUsecase) Refresh(ctx context.Context, refreshToken, device string) (Tokens, *model.User, error) {
 	stored, err := u.refresh.FindByHash(ctx, hashToken(refreshToken))
 	if err != nil {
 		return Tokens{}, nil, err
@@ -166,10 +169,19 @@ func (u *AuthUsecase) Refresh(ctx context.Context, refreshToken string) (Tokens,
 		return Tokens{}, nil, domain.ErrInvalidRefreshToken
 	}
 
+	session := stored.Session()
+	// Signed out while an earlier renewal was running, which stored this token.
+	// It is left as it is: revoked, the device's next try would count as theft.
+	if user.SessionEnded(session.ID) {
+		return Tokens{}, nil, domain.ErrInvalidRefreshToken
+	}
+	if session.Device == "" {
+		session.Device = device
+	}
 	if err := u.refresh.Revoke(ctx, stored.ID); err != nil {
 		return Tokens{}, nil, err
 	}
-	return u.issueTokens(ctx, user)
+	return u.issueTokens(ctx, user, session)
 }
 
 // Logout revokes the given refresh token so it can no longer be exchanged.
@@ -231,12 +243,19 @@ func (u *AuthUsecase) ChangePassword(
 	}
 	user.Password = string(hash)
 	user.PasswordChangedAt = &changedAt
-	return u.issueTokens(ctx, user)
+	return u.issueTokens(ctx, user, model.Session{Device: req.Device})
 }
 
-// issueTokens mints an access token and persists a new (hashed) refresh token.
-func (u *AuthUsecase) issueTokens(ctx context.Context, user *model.User) (Tokens, *model.User, error) {
-	access, err := u.issue(user.ID.Hex(), user.Email, user.Role, u.accessTTL)
+// issueTokens mints an access token and persists a new (hashed) refresh token
+// for the session, a new one when it has no id.
+func (u *AuthUsecase) issueTokens(
+	ctx context.Context, user *model.User, session model.Session,
+) (Tokens, *model.User, error) {
+	now := time.Now()
+	if session.ID.IsZero() {
+		session.ID, session.SignedInAt = model.NewID(), now
+	}
+	access, err := u.issue(user.ID.Hex(), user.Email, user.Role, session.ID.Hex(), u.accessTTL)
 	if err != nil {
 		return Tokens{}, nil, err
 	}
@@ -245,9 +264,12 @@ func (u *AuthUsecase) issueTokens(ctx context.Context, user *model.User) (Tokens
 		return Tokens{}, nil, err
 	}
 	record := &model.RefreshToken{
-		UserID:    user.ID,
-		TokenHash: hashToken(raw),
-		ExpiresAt: time.Now().Add(u.refreshTTL),
+		UserID:     user.ID,
+		TokenHash:  hashToken(raw),
+		ExpiresAt:  now.Add(u.refreshTTL),
+		SessionID:  session.ID,
+		Device:     session.Device,
+		SignedInAt: session.SignedInAt,
 	}
 	if err := u.refresh.Create(ctx, record); err != nil {
 		return Tokens{}, nil, err

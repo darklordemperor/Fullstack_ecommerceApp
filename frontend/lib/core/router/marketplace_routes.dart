@@ -11,6 +11,7 @@ import 'package:ecommerce_frontend/features/auth/presentation/screens/delete_acc
 import 'package:ecommerce_frontend/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/login_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/register_screen.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/screens/signed_in_devices_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/verify_email_screen.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/screens/cart_screen.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/screens/chat_screen.dart';
@@ -196,6 +197,15 @@ class ChangePasswordRoute extends GoRouteData with $ChangePasswordRoute {
   Widget build(BuildContext context, GoRouterState state) {
     return const ChangePasswordScreen();
   }
+}
+
+/// Where the account is signed in; reached from the profile screen.
+@TypedGoRoute<SignedInDevicesRoute>(path: '/devices')
+class SignedInDevicesRoute extends GoRouteData with $SignedInDevicesRoute {
+  const SignedInDevicesRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const SignedInDevicesScreen();
 }
 
 @TypedGoRoute<OrdersRoute>(

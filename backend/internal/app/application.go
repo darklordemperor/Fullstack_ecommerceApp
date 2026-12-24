@@ -194,9 +194,10 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		userID string,
 		email string,
 		role []string,
+		sessionID string,
 		ttl time.Duration,
 	) (string, error) {
-		return middleware.GenerateToken(cfg.JWTSecret, userID, email, role, ttl)
+		return middleware.GenerateSessionToken(cfg.JWTSecret, userID, email, role, sessionID, ttl)
 	}
 	twoFactorUsecase := usecase.NewTwoFactorUsecase(
 		userRepo, repository.NewTwoFactorRepository(mongoDB.Database),
@@ -476,7 +477,10 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		support:         supportHandler,
 		refund:          refundHandler,
 		restockAlert:    restockAlertHandler,
-		stockAlert:      handler.NewStockAlertHandler(stockAlertUsecase),
+		session: handler.NewSessionHandler(
+			usecase.NewSessionUsecase(repository.NewSessionRepository(mongoDB.Database), txManager, cfg.RefreshTokenTTL),
+		),
+		stockAlert: handler.NewStockAlertHandler(stockAlertUsecase),
 		quickReply: handler.NewQuickReplyHandler(usecase.NewQuickReplyUsecase(
 			repository.NewQuickReplyRepository(mongoDB.Database),
 		)),
@@ -658,6 +662,7 @@ type routeHandlers struct {
 	refund          *handler.RefundHandler
 	restockAlert    *handler.RestockAlertHandler
 	stockAlert      *handler.StockAlertHandler
+	session         *handler.SessionHandler
 	quickReply      *handler.QuickReplyHandler
 	productQuestion *handler.ProductQuestionHandler
 	chat            *handler.ChatHandler
@@ -744,6 +749,10 @@ func registerRoutes(
 	users.POST("/me/two-factor/setup", perAccount, h.twoFactor.Setup)
 	users.POST("/me/two-factor/enable", perAccount, h.twoFactor.Enable)
 	users.POST("/me/two-factor/disable", perAccount, h.twoFactor.Disable)
+	users.GET("/me/sessions", h.session.List)
+	sessionLimit := userActionLimit(cfg, sharedLimits, "sessions")
+	users.DELETE("/me/sessions", sessionLimit, h.session.EndOthers)
+	users.DELETE("/me/sessions/:id", sessionLimit, h.session.End)
 	users.GET("/me/consents", h.privacy.Consents)
 	users.POST("/me/profile-image", h.image.UploadProfileImage)
 	users.PUT("/me/consents", h.privacy.UpdateConsents)

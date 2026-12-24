@@ -55,6 +55,9 @@ type PushToken struct {
 	Kind      string    `json:"kind"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
+	// SessionID is the sign-in that registered the device; pushes stop when
+	// it is signed out.
+	SessionID ID `json:"-"`
 }
 
 // PushTokenRequest is PUT /users/me/push-tokens.
@@ -63,6 +66,8 @@ type PushTokenRequest struct {
 	Platform string `json:"platform"`
 	// Kind is "token" (the default, for older apps) or "fid".
 	Kind string `json:"kind"`
+	// SessionID comes from the access token.
+	SessionID ID `json:"-"`
 }
 
 // NormalizedKind is the request's kind, a registration token when omitted.

@@ -12,8 +12,9 @@ import "time"
 // 10 added return_requests, 11 added order_emails to push_preferences,
 // 12 added review_votes (reviews the user marked as helpful), 13 added
 // cart_items and saved_items (the cart and what is saved for later), 14 added
-// quick_replies (a shop's saved chat answers).
-const DataExportFormatVersion = 14
+// quick_replies (a shop's saved chat answers), 15 added sessions (where the
+// account is signed in).
+const DataExportFormatVersion = 15
 
 // PersonalDataExport is everything the marketplace stores about a user that
 // the user can take with them (GET /users/me/export). Lists are never null.
@@ -49,6 +50,8 @@ type PersonalDataExport struct {
 	PayoutAccount   *PayoutAccount          `json:"payout_account"`
 	// QuickReplies are the answers a seller saved for chats.
 	QuickReplies []string `json:"quick_replies"`
+	// Sessions are the signed-in devices, never their tokens.
+	Sessions []Session `json:"sessions"`
 }
 
 // PersonalActivity is the engagement data read for an export.
@@ -71,6 +74,7 @@ type PersonalActivity struct {
 	PushPreferences  NotificationPreferences
 	PayoutAccount    *PayoutAccount
 	QuickReplies     []string
+	Sessions         []Session
 }
 
 // ExportedFollow is a followed seller in an export.

@@ -244,6 +244,62 @@ paths:
           description: Open orders or refunds, or a seller account.
           content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
 
+  /users/me/sessions:
+    get:
+      tags: [users]
+      operationId: listSessions
+      summary: The devices and browsers the account is signed in on
+      description: This one first, then the latest used. Never includes tokens.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: array, items: { $ref: "#/components/schemas/Session" } } }
+        "401": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [users]
+      operationId: endOtherSessions
+      summary: Sign out every other device
+      description: >-
+        At once: their access tokens are refused and pushes to them stop. An
+        access token from before sessions existed gets a 401; renew it first.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: object, properties: { ended: { type: integer } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/AccountRateLimited" }
+
+  /users/me/sessions/{id}:
+    delete:
+      tags: [users]
+      operationId: endSession
+      summary: Sign out one device
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: object, properties: { ended: { type: integer } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/AccountRateLimited" }
+
   /users/me/two-factor:
     get:
       tags: [users]
@@ -4534,6 +4590,20 @@ components:
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
 
+    Session:
+      type: object
+      required: [id, device, signed_in_at, last_used_at, current]
+      properties:
+        id: { type: string }
+        device:
+          type: string
+          description: >-
+            What the app sent as `X-Device-Name` with the sign-in, else the
+            browser and system from the user agent; empty when unknown
+        signed_in_at: { type: string, format: date-time }
+        last_used_at: { type: string, format: date-time, description: When its tokens were last renewed }
+        current: { type: boolean }
+
     NotificationPreferences:
       type: object
       required: [orders, stock_alerts, questions, shops]
@@ -4565,7 +4635,7 @@ components:
       properties:
         format_version:
           type: integer
-          enum: [13]
+          enum: [15]
           description: >-
             2 added restock_alerts, 3 added product_questions, 4 added
             push_devices and push_preferences, 5 added payout_account, 6
@@ -4573,9 +4643,10 @@ components:
             push_preferences.wishlist_deals, 8 added content_reports, 9 added
             conversations and chat_messages, 10 added return_requests, 11
             added push_preferences.order_emails, 12 added review_votes,
-            13 added cart_items and saved_items and 14 added quick_replies;
-            saved exports with an older version lack those fields.
+            13 added cart_items and saved_items, 14 added quick_replies and
+            15 added sessions; saved exports with an older version lack those fields.
         quick_replies: { type: array, items: { type: string }, description: Answers a seller saved for chats (since format 14) }
+        sessions: { type: array, items: { $ref: "#/components/schemas/Session" }, description: Where the account is signed in (since format 15) }
         cart_items: { type: array, items: { $ref: "#/components/schemas/CartItem" }, description: What is in the cart (since format 13) }
         saved_items: { type: array, items: { $ref: "#/components/schemas/SavedCartItem" }, description: What is saved for later (since format 13) }
         product_questions: { type: array, items: { $ref: "#/components/schemas/ProductQuestion" } }

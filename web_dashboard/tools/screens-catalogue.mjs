@@ -127,6 +127,7 @@ export const SCREENS = [
   { id: 'f42-addresses', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Address book', route: '/addresses', path: () => '/addresses' },
   { id: 'f43-address-form', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Add address', route: '/addresses/form', path: () => '/addresses/form' },
   { id: 'f44-change-password', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Change password', route: '/change-password', path: () => '/change-password' },
+  { id: 'f44-devices', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Signed-in devices', route: '/devices', path: () => '/devices' },
   { id: 'f45-verify-email', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Verify email', route: '/verify-email', path: () => '/verify-email' },
   { id: 'f46-privacy-settings', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Privacy and data export', route: '/privacy', path: () => '/privacy' },
   { id: 'f47-delete-account', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Delete account', route: '/delete-account', path: () => '/delete-account' },

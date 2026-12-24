@@ -90,6 +90,15 @@ product and seller detail links.
   once, 10 tries per 15 minutes. Keys are encrypted with a key derived from
   `JWT_SECRET`: changing it leaves only the recovery codes, or a reset by an
   `admin_manager` (password and reason, audited). Never log or export any of it.
+- Signed-in devices (`GET`, `DELETE /users/me/sessions`, `DELETE
+  /users/me/sessions/{id}`): a session is one sign-in; its id, device name and
+  start pass from each refresh token to the next, and the access token names
+  it (`sid`). Signing a device out deletes its refresh tokens (a revoked one
+  would count as stolen and end every session), deletes its push devices and
+  puts the id on the user's `ended_sessions`, which the auth middleware
+  checks, so it works at once. The name is the phone model the app sends
+  (`X-Device-Name`, on requests that start a session only) or the browser
+  from the user agent; never store the IP address. In the export (format 15).
 - Payment success comes from verified provider events, not a client callback.
   When a payment's webhook never arrives, expiry, cancel and pay-again ask the
   provider for it (`FindPayment`) and settle it with the webhook's own checks.
