@@ -249,3 +249,36 @@ func TestRenderReceiptFallsBackToTheLegacyAddress(t *testing.T) {
 	}
 	checkStructure(t, render(t, newTestRenderer(t), order, model.ReceiptLanguageEnglish))
 }
+
+func TestPackingSlipRendersEveryItemWithoutPrices(t *testing.T) {
+	renderer := newTestRenderer(t)
+	for _, language := range []string{"en", "th"} {
+		for _, items := range []int{2, 40} {
+			order := sampleOrder(items)
+			order.TrackingCarrier, order.TrackingNumber = "Thailand Post", "EF123456789TH"
+			content, err := renderer.RenderPackingSlip(model.PackingSlip{Order: order, Language: language})
+			if err != nil {
+				t.Fatal(err)
+			}
+			checkStructure(t, content)
+			pages := bytes.Count(content, []byte("/Type /Page "))
+			if items == 40 && pages < 2 {
+				t.Errorf("%d items on %d page(s)", items, pages)
+			}
+			if dir := os.Getenv("RECEIPT_SAMPLE_DIR"); dir != "" {
+				name := filepath.Join(dir, fmt.Sprintf("slip-%s-%d.pdf", language, items))
+				if err := os.WriteFile(name, content, 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+	}
+	// The baht sign belongs to prices only, and fonts embed just the glyphs used.
+	slip, err := renderer.RenderPackingSlip(model.PackingSlip{Order: sampleOrder(3), Language: "en"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if unicodeMaps := strings.Join(streams(t, slip), "\n"); strings.Contains(unicodeMaps, "<0E3F>") {
+		t.Error("the slip shows a price")
+	}
+}

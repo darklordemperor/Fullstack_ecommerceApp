@@ -24,9 +24,8 @@ func (h *ReceiptHandler) CustomerReceipt(c *gin.Context) {
 	if !ok {
 		return
 	}
-	language := c.DefaultQuery("lang", model.ReceiptLanguageEnglish)
-	if language != model.ReceiptLanguageEnglish && language != model.ReceiptLanguageThai {
-		httpx.ValidationError(c, map[string]string{"lang": "must be en or th"})
+	language, ok := documentLanguage(c)
+	if !ok {
 		return
 	}
 	document, err := h.receipts.CustomerReceipt(
@@ -36,8 +35,23 @@ func (h *ReceiptHandler) CustomerReceipt(c *gin.Context) {
 		respondError(c, err)
 		return
 	}
+	sendDocument(c, document)
+}
+
+// documentLanguage reads ?lang=en|th, English by default.
+func documentLanguage(c *gin.Context) (string, bool) {
+	language := c.DefaultQuery("lang", model.ReceiptLanguageEnglish)
+	if language != model.ReceiptLanguageEnglish && language != model.ReceiptLanguageThai {
+		httpx.ValidationError(c, map[string]string{"lang": "must be en or th"})
+		return "", false
+	}
+	return language, true
+}
+
+// sendDocument answers a file to save. Receipts, slips and order files carry
+// delivery addresses: never keep them in shared caches.
+func sendDocument(c *gin.Context, document *model.ReceiptDocument) {
 	c.Header("Content-Disposition", `attachment; filename="`+document.Filename+`"`)
-	// Receipts carry the delivery address: never cache them in shared caches.
 	c.Header("Cache-Control", "private, no-store")
 	c.Data(http.StatusOK, document.ContentType, document.Content)
 }

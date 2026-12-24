@@ -368,6 +368,14 @@ product and seller detail links.
   no-store`. Text is shaped with go-text/typesetting and drawn by glyph id so
   Thai marks stack correctly; the embedded Prompt font is OFL (keep
   `fonts/OFL.txt`). They say "not a tax invoice": do not call them one.
+- Seller order files: `GET /seller/orders/export?from&to` is a CSV of the
+  orders placed in inclusive Bangkok days (rules of the admin sales report; at
+  most 5,000 orders, else 400 `order_export_too_large`), one line per product
+  with the order's amounts on its first line only, names guarded against
+  formulas. `GET /seller/orders/{id}/packing-slip?lang=en|th` is a PDF for the
+  parcel, drawn like the receipt; it never shows prices and exists only for
+  paid orders not cancelled or refunded (409 `packing_slip_unavailable`).
+  Both carry addresses: own shop only, `Cache-Control: private, no-store`.
 - The Flutter app bundles Inter (Latin) with Noto Sans Thai as its
   `fontFamilyFallback` (Thai), per character in both languages
   (`core/theme/app_fonts.dart`, variable fonts in `frontend/assets/fonts/`).

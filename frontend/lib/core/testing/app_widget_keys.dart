@@ -213,6 +213,8 @@ abstract final class AppWidgetKeys {
 
   static ValueKey<String> cartLine(String lineId) => ValueKey<String>('cart-line-$lineId');
 
+  static const downloadOrders = ValueKey<String>('download-orders');
+  static ValueKey<String> packingSlip(String orderId) => ValueKey<String>('packing-slip-$orderId');
   static const chatQuickReplies = ValueKey<String>('chat-quick-replies');
   static const quickReplyAdd = ValueKey<String>('quick-reply-add');
   static const stockAlertField = ValueKey<String>('stock-alert-field');

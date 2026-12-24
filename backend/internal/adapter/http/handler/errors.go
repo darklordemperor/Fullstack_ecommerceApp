@@ -142,6 +142,10 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeImportTooManyRows, err.Error())
 	case errors.Is(err, domain.ErrInvalidSalesRange):
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidSalesRange, err.Error())
+	case errors.Is(err, domain.ErrPackingSlipUnavailable):
+		httpx.Error(c, http.StatusConflict, httpx.CodePackingSlipUnavailable, err.Error())
+	case errors.Is(err, domain.ErrOrderExportTooLarge):
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeOrderExportTooLarge, err.Error())
 	case errors.Is(err, domain.ErrReceiptUnavailable):
 		httpx.Error(c, http.StatusConflict, httpx.CodeReceiptUnavailable, err.Error())
 	case errors.Is(err, domain.ErrAccountHasOpenActivity):

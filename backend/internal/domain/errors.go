@@ -107,6 +107,9 @@ var (
 
 	// Receipts
 	ErrReceiptUnavailable = errors.New("a receipt is available once the order is paid")
+	// Seller order files
+	ErrPackingSlipUnavailable = errors.New("a packing slip is available for paid orders that were not cancelled or refunded")
+	ErrOrderExportTooLarge    = errors.New("too many orders for one file; choose fewer days")
 
 	// Returns
 	ErrInvalidReturn      = errors.New("a return needs kind refund or exchange, a reason, and a note of at most 500 characters (\"other\" needs at least 10)")

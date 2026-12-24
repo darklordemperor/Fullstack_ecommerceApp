@@ -484,12 +484,15 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		chat:            chatHandler,
 		returns:         returnHandler,
 		receipt:         receiptHandler,
-		payout:          payoutHandler,
-		push:            pushHandler,
-		flashSale:       flashSaleHandler,
-		health:          healthHandler,
-		image:           imageHandler,
-		mediaDir:        mediaDir,
+		sellerOrderFile: handler.NewSellerOrderFileHandler(
+			usecase.NewSellerOrderFileUsecase(orderRepo, receiptRenderer),
+		),
+		payout:    payoutHandler,
+		push:      pushHandler,
+		flashSale: flashSaleHandler,
+		health:    healthHandler,
+		image:     imageHandler,
+		mediaDir:  mediaDir,
 	}, userRepo)
 
 	host, _ := os.Hostname()
@@ -660,6 +663,7 @@ type routeHandlers struct {
 	chat            *handler.ChatHandler
 	returns         *handler.ReturnHandler
 	receipt         *handler.ReceiptHandler
+	sellerOrderFile *handler.SellerOrderFileHandler
 	payout          *handler.PayoutHandler
 	push            *handler.PushHandler
 	flashSale       *handler.FlashSaleHandler
@@ -920,6 +924,9 @@ func registerRoutes(
 	seller.GET("/products/export", productFileLimit, h.productImport.Export)
 	seller.POST("/products/update-file", productFileLimit, h.productImport.Update)
 	seller.GET("/orders", h.seller.Orders)
+	orderFileLimit := userActionLimit(cfg, sharedLimits, "order-files")
+	seller.GET("/orders/export", orderFileLimit, h.sellerOrderFile.Export)
+	seller.GET("/orders/:id/packing-slip", orderFileLimit, h.sellerOrderFile.PackingSlip)
 	seller.GET("/inventory-movements", h.seller.InventoryMovements)
 	seller.GET("/restock-demand", h.restockAlert.SellerDemand)
 	seller.GET("/stock-alerts", h.stockAlert.List)

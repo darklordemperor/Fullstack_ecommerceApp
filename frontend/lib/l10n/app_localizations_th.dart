@@ -3401,4 +3401,24 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get quickReplyEmpty => 'กรุณาพิมพ์ข้อความก่อน';
+
+  @override
+  String get downloadOrders => 'ดาวน์โหลดคำสั่งซื้อ';
+
+  @override
+  String get downloadOrdersDays => 'คำสั่งซื้อในช่วงวันที่';
+
+  @override
+  String get downloadOrdersSave => 'ดาวน์โหลด';
+
+  @override
+  String get downloadOrdersFewerDays =>
+      'เลือกช่วงวันให้สั้นลง ไม่เกินหนึ่งปีและ 5,000 คำสั่งซื้อต่อไฟล์';
+
+  @override
+  String get packingSlip => 'ใบจัดสินค้า';
+
+  @override
+  String get packingSlipUnavailable =>
+      'ใบจัดสินค้ามีเฉพาะคำสั่งซื้อที่ชำระเงินแล้ว และไม่ได้ยกเลิกหรือคืนเงิน';
 }

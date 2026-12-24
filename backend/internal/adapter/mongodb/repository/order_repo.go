@@ -64,6 +64,25 @@ func (r *OrderRepository) FindBySeller(ctx context.Context, sellerID model.ID) (
 	return orders, nil
 }
 
+// FindBySellerBetween lists at most limit orders placed in [from, to), oldest
+// first.
+func (r *OrderRepository) FindBySellerBetween(
+	ctx context.Context, sellerID model.ID, from, to time.Time, limit int,
+) ([]model.Order, error) {
+	cursor, err := r.collection.Find(ctx,
+		bson.M{"seller_id": sellerID, "created_at": bson.M{"$gte": from, "$lt": to}},
+		options.Find().SetSort(bson.D{{Key: "created_at", Value: 1}, {Key: "_id", Value: 1}}).SetLimit(int64(limit)))
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+	var orders []model.Order
+	if err := cursor.All(ctx, &orders); err != nil {
+		return nil, err
+	}
+	return orders, nil
+}
+
 func (r *OrderRepository) FindByCustomer(ctx context.Context, customerID model.ID) ([]model.Order, error) {
 	cursor, err := r.collection.Find(ctx, bson.M{"customer_id": customerID}, newestFirst)
 	if err != nil {

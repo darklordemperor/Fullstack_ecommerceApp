@@ -5990,6 +5990,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Write the reply first.'**
   String get quickReplyEmpty;
+
+  /// No description provided for @downloadOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Download orders'**
+  String get downloadOrders;
+
+  /// No description provided for @downloadOrdersDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders placed on these days'**
+  String get downloadOrdersDays;
+
+  /// No description provided for @downloadOrdersSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get downloadOrdersSave;
+
+  /// No description provided for @downloadOrdersFewerDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose fewer days: at most one year and 5,000 orders per file.'**
+  String get downloadOrdersFewerDays;
+
+  /// No description provided for @packingSlip.
+  ///
+  /// In en, this message translates to:
+  /// **'Packing slip'**
+  String get packingSlip;
+
+  /// No description provided for @packingSlipUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'A packing slip is available for paid orders that were not cancelled or refunded.'**
+  String get packingSlipUnavailable;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

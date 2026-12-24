@@ -1693,3 +1693,22 @@ Ten follow-ups to the observability work.
 - **Verified:** Go unit tests, golangci-lint (0 issues), a MongoDB integration
   test (own shop only, a refused list changes nothing, export),
   `dart analyze`, 585 Flutter tests and the deterministic journey.
+
+### 9. Orders file and packing slips for sellers
+
+- **Problem:** sellers could work with their orders only inside the app: no
+  list for their bookkeeping and nothing to put into a parcel.
+- **Change:** the orders tab of the seller dashboard downloads the orders of
+  chosen days as a CSV file (the last 30 days by default, at most a year and
+  5,000 orders), and each paid order has a packing slip: a PDF in English or
+  Thai with the address, the products, their quantities and a box to tick,
+  without prices. New endpoints: `GET /seller/orders/export`,
+  `GET /seller/orders/{id}/packing-slip`.
+- **How:** the file has one line per product; an order's amounts stand only on
+  its first line, so a column adds up. Phone numbers get dashes and the
+  carrier stands beside the tracking number, or a spreadsheet would change
+  them. The slip is drawn with the receipt's fonts and layout.
+- **Verified:** Go unit tests, golangci-lint (0 issues), a MongoDB integration
+  test, slips with 2 and 40 products looked at in both languages,
+  `dart analyze`, 588 Flutter tests and the deterministic journey.
+- **Not verified:** opening the file in Excel, printing from a phone.

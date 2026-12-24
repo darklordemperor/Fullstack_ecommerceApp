@@ -1695,6 +1695,56 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
 
+  /seller/orders/export:
+    get:
+      operationId: exportSellerOrders
+      tags: [seller]
+      summary: Download the shop's orders as a CSV file
+      description: >-
+        The orders placed in an inclusive range of Bangkok days (both or
+        neither; the 30 days ending today by default, at most 366), oldest
+        first and in every status. One line per product; order amounts are
+        only on the order's first line, so that a column adds up. More than
+        5000 orders are refused (400 `order_export_too_large`), a bad range
+        with 400 `invalid_sales_range`.
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: The file, UTF-8 with a byte order mark, never cached
+          content: { text/csv: { schema: { type: string } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+
+  /seller/orders/{id}/packing-slip:
+    get:
+      operationId: downloadPackingSlip
+      tags: [seller]
+      summary: Download the PDF packing slip of one of the shop's orders
+      description: >-
+        An A4 sheet for the parcel, without prices: the delivery address, the
+        shop, and each product with its quantity and a box to tick. Only for
+        paid orders that were not cancelled or refunded (409
+        `packing_slip_unavailable`). Never cached.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - name: lang
+          in: query
+          schema: { type: string, enum: [en, th], default: en }
+      responses:
+        "200":
+          description: The slip, as an attachment named `packing-slip-{id}.pdf`
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+
   /seller/products/export:
     get:
       operationId: exportProducts

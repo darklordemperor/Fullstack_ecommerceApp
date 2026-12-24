@@ -540,6 +540,11 @@ type ReceiptRenderer interface {
 	RenderReceipt(receipt model.Receipt) ([]byte, error)
 }
 
+// PackingSlipRenderer turns an order into the sheet for its parcel (PDF).
+type PackingSlipRenderer interface {
+	RenderPackingSlip(slip model.PackingSlip) ([]byte, error)
+}
+
 // ImageStore keeps uploaded files outside MongoDB. Keys are slash-separated
 // paths; PublicURL turns a key into the reference clients render.
 type ImageStore interface {

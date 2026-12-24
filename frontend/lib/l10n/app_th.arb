@@ -984,5 +984,11 @@
   "quickReplyMenu": "แก้ไขหรือลบ",
   "quickReplyLabel": "ข้อความตอบกลับ",
   "quickReplyHint": "มีสินค้าพร้อมส่งค่ะ",
-  "quickReplyEmpty": "กรุณาพิมพ์ข้อความก่อน"
+  "quickReplyEmpty": "กรุณาพิมพ์ข้อความก่อน",
+  "downloadOrders": "ดาวน์โหลดคำสั่งซื้อ",
+  "downloadOrdersDays": "คำสั่งซื้อในช่วงวันที่",
+  "downloadOrdersSave": "ดาวน์โหลด",
+  "downloadOrdersFewerDays": "เลือกช่วงวันให้สั้นลง ไม่เกินหนึ่งปีและ 5,000 คำสั่งซื้อต่อไฟล์",
+  "packingSlip": "ใบจัดสินค้า",
+  "packingSlipUnavailable": "ใบจัดสินค้ามีเฉพาะคำสั่งซื้อที่ชำระเงินแล้ว และไม่ได้ยกเลิกหรือคืนเงิน"
 }

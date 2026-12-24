@@ -89,6 +89,10 @@ const (
 	CodeInvalidSalesRange = "invalid_sales_range"
 	// CodeReceiptUnavailable refuses a receipt for an unpaid order.
 	CodeReceiptUnavailable = "receipt_unavailable"
+	// CodePackingSlipUnavailable refuses a slip for an order without a parcel.
+	CodePackingSlipUnavailable = "packing_slip_unavailable"
+	// CodeOrderExportTooLarge refuses a date range with too many orders.
+	CodeOrderExportTooLarge = "order_export_too_large"
 	// Chat refusals.
 	CodeInvalidChatMessage = "invalid_chat_message"
 	CodeOwnShopChat        = "own_shop_chat"

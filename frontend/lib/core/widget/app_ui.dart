@@ -548,6 +548,10 @@ String _friendlyError(Object error, AppLocalizations l10n) {
     if (data is Map && data['code'] == 'flash_sale_closed') {
       return l10n.flashSaleClosed;
     }
+    if (data case {'code': 'invalid_sales_range' || 'order_export_too_large'}) {
+      return l10n.downloadOrdersFewerDays;
+    }
+    if (data case {'code': 'packing_slip_unavailable'}) return l10n.packingSlipUnavailable;
     if (data is Map && data['code'] == 'receipt_unavailable') {
       return l10n.receiptUnavailable;
     }

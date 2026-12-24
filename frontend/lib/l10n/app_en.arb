@@ -1251,5 +1251,11 @@
   "quickReplyMenu": "Edit or delete",
   "quickReplyLabel": "Reply",
   "quickReplyHint": "Yes, it is in stock.",
-  "quickReplyEmpty": "Write the reply first."
+  "quickReplyEmpty": "Write the reply first.",
+  "downloadOrders": "Download orders",
+  "downloadOrdersDays": "Orders placed on these days",
+  "downloadOrdersSave": "Download",
+  "downloadOrdersFewerDays": "Choose fewer days: at most one year and 5,000 orders per file.",
+  "packingSlip": "Packing slip",
+  "packingSlipUnavailable": "A packing slip is available for paid orders that were not cancelled or refunded."
 }

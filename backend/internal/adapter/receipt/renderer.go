@@ -62,15 +62,8 @@ func (r *Renderer) RenderReceipt(receipt model.Receipt) ([]byte, error) {
 		title:   fmt.Sprintf("%s %s", text.title, receipt.Order.ID.Hex()),
 		created: receipt.IssuedAt,
 	}
-	l := &layout{
-		doc:     doc,
-		regular: newFontUse(r.regular, "F1"),
-		bold:    newFontUse(r.bold, "F2"),
-		text:    text,
-	}
-	doc.fonts = []*fontUse{l.regular, l.bold}
-	l.newPage()
-	l.header(r.storeName)
+	l := r.layout(doc, text)
+	l.header(r.storeName, text.title, text.notTaxInvoice)
 	l.details(receipt.Order)
 	l.items(receipt.Order.Items)
 	l.totals(receipt.Order)
@@ -83,6 +76,19 @@ func (r *Renderer) RenderReceipt(receipt model.Receipt) ([]byte, error) {
 	return content, nil
 }
 
+// layout starts a document's first page.
+func (r *Renderer) layout(doc *pdfDocument, text labels) *layout {
+	l := &layout{
+		doc:     doc,
+		regular: newFontUse(r.regular, "F1"),
+		bold:    newFontUse(r.bold, "F2"),
+		text:    text,
+	}
+	doc.fonts = []*fontUse{l.regular, l.bold}
+	l.newPage()
+	return l
+}
+
 // layout flows content down the pages; y is the top of the next block.
 type layout struct {
 	doc           *pdfDocument
@@ -90,15 +96,16 @@ type layout struct {
 	y             float64
 	regular, bold *fontUse
 	text          labels
-	inItems       bool
+	// tableHeader is repeated at the top of a page a table continues on.
+	tableHeader func()
 }
 
 func (l *layout) newPage() {
 	l.page = l.doc.addPage()
 	l.page.fillRect(0, 0, pageWidth, 6, accent)
 	l.y = margin
-	if l.inItems {
-		l.itemHeader()
+	if l.tableHeader != nil {
+		l.tableHeader()
 	}
 }
 
@@ -127,10 +134,10 @@ func lineHeight(f *fontUse, size float64) float64 {
 	return size * (f.file.ascent - f.file.descent) / f.file.upem
 }
 
-func (l *layout) header(storeName string) {
+func (l *layout) header(storeName, title, note string) {
 	l.write(l.bold, storeName, 22, margin, l.y, accent)
-	l.writeRight(l.bold, l.text.title, 18, contentRight, l.y+2, ink)
-	l.writeRight(l.regular, l.text.notTaxInvoice, 9, contentRight, l.y+30, muted)
+	l.writeRight(l.bold, title, 18, contentRight, l.y+2, ink)
+	l.writeRight(l.regular, note, 9, contentRight, l.y+30, muted)
 	l.y += 56
 	l.page.line(margin, l.y, contentRight, l.y, 0.8, rule)
 	l.y += 16
@@ -232,7 +239,7 @@ func (l *layout) itemHeader() {
 
 func (l *layout) items(items []model.CartItem) {
 	l.ensure(60)
-	l.inItems = true
+	l.tableHeader = l.itemHeader
 	l.itemHeader()
 	for _, item := range items {
 		name := l.regular.wrap(item.Name, 10, itemWidth)
@@ -258,7 +265,7 @@ func (l *layout) items(items []model.CartItem) {
 		l.page.line(margin, l.y, contentRight, l.y, 0.5, rule)
 		l.y += 4
 	}
-	l.inItems = false
+	l.tableHeader = nil
 	l.y += 8
 }
 

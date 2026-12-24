@@ -1,7 +1,7 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/network/byte_download.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
@@ -49,30 +49,6 @@ class OrderRepositoryImpl implements OrderRepository {
   }
 
   @override
-  Future<Uint8List> receipt(String orderId, {required String language}) async {
-    try {
-      final response = await _dio.get<List<int>>(
-        '/orders/$orderId/receipt',
-        queryParameters: {'lang': language},
-        options: Options(responseType: .bytes),
-      );
-      return .fromList(response.data ?? const []);
-    } on DioException catch (error) {
-      // A refusal arrives as bytes too; decode the JSON error envelope so
-      // its code (receipt_unavailable) reaches the shared error messages.
-      if (error.response case final response? when response.data is List<int>) {
-        response.data = _jsonOrBytes(response.data as List<int>);
-      }
-      rethrow;
-    }
-  }
-}
-
-/// The JSON a byte response carries, or the bytes themselves when it is not JSON.
-Object? _jsonOrBytes(List<int> bytes) {
-  try {
-    return jsonDecode(utf8.decode(bytes));
-  } on FormatException {
-    return bytes;
-  }
+  Future<Uint8List> receipt(String orderId, {required String language}) =>
+      downloadBytes(_dio, '/orders/$orderId/receipt', query: {'lang': language});
 }

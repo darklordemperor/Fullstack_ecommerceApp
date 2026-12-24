@@ -3532,4 +3532,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickReplyEmpty => 'Write the reply first.';
+
+  @override
+  String get downloadOrders => 'Download orders';
+
+  @override
+  String get downloadOrdersDays => 'Orders placed on these days';
+
+  @override
+  String get downloadOrdersSave => 'Download';
+
+  @override
+  String get downloadOrdersFewerDays =>
+      'Choose fewer days: at most one year and 5,000 orders per file.';
+
+  @override
+  String get packingSlip => 'Packing slip';
+
+  @override
+  String get packingSlipUnavailable =>
+      'A packing slip is available for paid orders that were not cancelled or refunded.';
 }

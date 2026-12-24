@@ -18,6 +18,7 @@ import 'package:ecommerce_frontend/features/returns/presentation/widgets/return_
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_product_mutation_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/order_file_buttons.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/parcel_carrier_field.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_inventory_ledger_tab.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_order_recipient.dart';
@@ -299,10 +300,11 @@ class SellerDashboardScreen extends ConsumerWidget {
                   }
                   return ListView.builder(
                     padding: const EdgeInsets.all(AppSpace.md),
-                    itemCount: items.length + 1,
-                    itemBuilder: (_, i) {
-                      if (i == items.length) return footer;
-                      final order = items[i];
+                    itemCount: items.length + 2,
+                    itemBuilder: (_, row) {
+                      if (row == 0) return const DownloadOrdersButton();
+                      if (row > items.length) return footer;
+                      final order = items[row - 1];
                       return Card(
                         child: Padding(
                           padding: const EdgeInsets.all(AppSpace.sm),
@@ -345,7 +347,15 @@ class SellerDashboardScreen extends ConsumerWidget {
                                 address: order.deliveryAddress,
                               ),
                               const SizedBox(height: AppSpace.sm),
-                              SellerFulfillmentAction(orderId: order.id, status: order.status),
+                              Wrap(
+                                alignment: .end,
+                                crossAxisAlignment: .center,
+                                spacing: AppSpace.sm,
+                                children: [
+                                  PackingSlipButton(orderId: order.id, status: order.status),
+                                  SellerFulfillmentAction(orderId: order.id, status: order.status),
+                                ],
+                              ),
                             ],
                           ),
                         ),
@@ -894,25 +904,20 @@ class SellerFulfillmentAction extends ConsumerWidget {
       'shipped' => context.l10n.addTrackingShip,
       _ => context.l10n.markDelivered,
     };
-    return Align(
-      alignment: Alignment.centerRight,
-      child: FilledButton.tonalIcon(
-        onPressed: updating
-            ? null
-            : () {
-                if (nextStatus == 'shipped') {
-                  unawaited(_showShippingDialog(context, ref));
-                } else {
-                  unawaited(
-                    ref.read(sellerFulfillmentProvider.notifier).update(orderId, nextStatus),
-                  );
-                }
-              },
-        icon: updating
-            ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(Icons.arrow_forward_rounded),
-        label: Text(label),
-      ),
+    return FilledButton.tonalIcon(
+      onPressed: updating
+          ? null
+          : () {
+              if (nextStatus == 'shipped') {
+                unawaited(_showShippingDialog(context, ref));
+              } else {
+                unawaited(ref.read(sellerFulfillmentProvider.notifier).update(orderId, nextStatus));
+              }
+            },
+      icon: updating
+          ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
+          : const Icon(Icons.arrow_forward_rounded),
+      label: Text(label),
     );
   }
 
