@@ -1,5 +1,7 @@
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_theme.dart';
 import 'package:ecommerce_frontend/features/home/presentation/screens/home_screen.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,6 +36,18 @@ void main() {
     // Relevance is the default sort; without a search it lists newest first.
     expect(find.text('Most relevant'), findsOneWidget);
     expect(find.text('Any price'), findsOneWidget);
+
+    container
+      ..listen(productMinRatingProvider, (_, _) {})
+      ..listen(productPageProvider, (_, _) {})
+      ..read(productPageProvider.notifier).set(3);
+    await tester.tap(find.byKey(AppWidgetKeys.ratingFilter));
+    await tester.pumpUntilSettled();
+    expect(container.read(productMinRatingProvider), 4);
+    expect(container.read(productPageProvider), 1);
+    await tester.tap(find.byKey(AppWidgetKeys.ratingFilter));
+    await tester.pumpUntilSettled();
+    expect(container.read(productMinRatingProvider), isNull);
   });
 
   testWidgets('catalog filters and paging are fully translated in Thai', (tester) async {

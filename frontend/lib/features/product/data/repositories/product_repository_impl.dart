@@ -16,6 +16,7 @@ class ProductRepositoryImpl implements ProductRepository {
     String? sort,
     double? minPrice,
     double? maxPrice,
+    int? minRating,
     int? page,
     int? limit,
   }) async {
@@ -27,6 +28,7 @@ class ProductRepositoryImpl implements ProductRepository {
         if (sort != null && sort.isNotEmpty) 'sort': sort,
         'min_price': ?minPrice,
         'max_price': ?maxPrice,
+        'min_rating': ?minRating,
         'page': page ?? 1,
         'limit': limit ?? 20,
       },

@@ -23,6 +23,7 @@ class SellerStorefrontRepositoryImpl implements SellerStorefrontRepository {
     String search = '',
     String category = '',
     String sort = 'newest',
+    int? minRating,
   }) async {
     final response = await _dio.get<Object?>(
       '/sellers/${Uri.encodeComponent(sellerKey)}/products',
@@ -30,6 +31,7 @@ class SellerStorefrontRepositoryImpl implements SellerStorefrontRepository {
         'page': page,
         'limit': limit,
         'sort': sort,
+        'min_rating': ?minRating,
         if (search.trim().isNotEmpty) 'search': search.trim(),
         if (category.trim().isNotEmpty) 'category': category.trim(),
       },

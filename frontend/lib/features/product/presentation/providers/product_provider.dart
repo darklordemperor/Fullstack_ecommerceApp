@@ -55,6 +55,15 @@ class ProductMaxPrice extends _$ProductMaxPrice {
   void set(double? value) => state = value;
 }
 
+/// Lowest average rating to list; null lists unrated products too.
+@riverpod
+class ProductMinRating extends _$ProductMinRating {
+  @override
+  int? build() => null;
+
+  void set(int? value) => state = value;
+}
+
 @riverpod
 class ProductPage extends _$ProductPage {
   @override
@@ -72,6 +81,7 @@ Future<ProductPageModel> products(Ref ref) {
     sort: ref.watch(productSortProvider).apiValue,
     minPrice: ref.watch(productMinPriceProvider),
     maxPrice: ref.watch(productMaxPriceProvider),
+    minRating: ref.watch(productMinRatingProvider),
     page: ref.watch(productPageProvider),
   );
 }

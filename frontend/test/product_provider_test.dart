@@ -115,6 +115,7 @@ class _FakeProductRepository implements ProductRepository {
     String? sort,
     double? minPrice,
     double? maxPrice,
+    int? minRating,
     int? page,
     int? limit,
   }) => throw UnimplementedError();

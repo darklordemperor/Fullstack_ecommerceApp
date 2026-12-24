@@ -191,7 +191,7 @@ final class SellerStorefrontProvider
   }
 }
 
-String _$sellerStorefrontHash() => r'8a34c0b45428c28256047619e4c098a749078998';
+String _$sellerStorefrontHash() => r'9cda2fa1f9bff9084ffe82c94a4e1265b7d6dc21';
 
 final class SellerStorefrontFamily extends $Family
     with

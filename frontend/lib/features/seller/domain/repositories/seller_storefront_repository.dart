@@ -11,6 +11,7 @@ abstract interface class SellerStorefrontRepository {
     String search = '',
     String category = '',
     String sort = 'newest',
+    int? minRating,
   });
 
   Future<List<ShopVoucherModel>> vouchers(String sellerKey);

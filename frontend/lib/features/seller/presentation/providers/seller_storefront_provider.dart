@@ -239,16 +239,27 @@ class SellerStorefront extends _$SellerStorefront {
     unawaited(_loadProducts(sort: sort, page: 1));
   }
 
+  void setMinRating(int? minRating) {
+    unawaited(_loadProducts(minRating: () => minRating, page: 1));
+  }
+
   void setPage(int page) {
     unawaited(_loadProducts(page: page));
   }
 
-  Future<void> _loadProducts({String? search, String? category, String? sort, int? page}) async {
+  Future<void> _loadProducts({
+    String? search,
+    String? category,
+    String? sort,
+    int? Function()? minRating,
+    int? page,
+  }) async {
     final current = state.value;
     if (current == null) return;
     final nextSearch = search ?? current.searchQuery;
     final nextCategory = category ?? current.category;
     final nextSort = sort ?? current.sort;
+    final nextMinRating = minRating == null ? current.minRating : minRating();
     final nextPage = page ?? current.products.meta.page;
     final request = ++_productRequest;
     state = AsyncData(
@@ -256,6 +267,7 @@ class SellerStorefront extends _$SellerStorefront {
         searchQuery: nextSearch,
         category: nextCategory,
         sort: nextSort,
+        minRating: () => nextMinRating,
         productsLoading: true,
         clearActionError: true,
       ),
@@ -269,6 +281,7 @@ class SellerStorefront extends _$SellerStorefront {
             search: nextSearch,
             category: nextCategory,
             sort: nextSort,
+            minRating: nextMinRating,
           );
       if (!ref.mounted || request != _productRequest) return;
       final latest = state.value ?? current;
@@ -278,6 +291,7 @@ class SellerStorefront extends _$SellerStorefront {
           searchQuery: nextSearch,
           category: nextCategory,
           sort: nextSort,
+          minRating: () => nextMinRating,
           productsLoading: false,
         ),
       );

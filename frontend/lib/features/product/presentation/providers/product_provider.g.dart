@@ -326,6 +326,64 @@ abstract class _$ProductMaxPrice extends $Notifier<double?> {
   }
 }
 
+/// Lowest average rating to list; null lists unrated products too.
+
+@ProviderFor(ProductMinRating)
+final productMinRatingProvider = ProductMinRatingProvider._();
+
+/// Lowest average rating to list; null lists unrated products too.
+final class ProductMinRatingProvider
+    extends $NotifierProvider<ProductMinRating, int?> {
+  /// Lowest average rating to list; null lists unrated products too.
+  ProductMinRatingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'productMinRatingProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$productMinRatingHash();
+
+  @$internal
+  @override
+  ProductMinRating create() => ProductMinRating();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int?>(value),
+    );
+  }
+}
+
+String _$productMinRatingHash() => r'05a0405adf8fdefae51fa041c0dd8d15e52d0b3d';
+
+/// Lowest average rating to list; null lists unrated products too.
+
+abstract class _$ProductMinRating extends $Notifier<int?> {
+  int? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<int?, int?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int?, int?>,
+              int?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(ProductPage)
 final productPageProvider = ProductPageProvider._();
 
@@ -414,7 +472,7 @@ final class ProductsProvider
   }
 }
 
-String _$productsHash() => r'8c9be32804409770d25de3c97e9e9381e494dbb6';
+String _$productsHash() => r'95e513dfe0c4732685bd21a6bd7fd81310c9fa9a';
 
 @ProviderFor(productDetail)
 final productDetailProvider = ProductDetailFamily._();

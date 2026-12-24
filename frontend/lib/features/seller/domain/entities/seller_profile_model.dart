@@ -284,6 +284,7 @@ class SellerStorefrontData {
     this.searchQuery = '',
     this.category = '',
     this.sort = 'newest',
+    this.minRating,
     this.actionError,
     this.actionErrorSerial = 0,
   });
@@ -300,6 +301,9 @@ class SellerStorefrontData {
   final String searchQuery;
   final String category;
   final String sort;
+
+  /// Lowest average rating listed; null lists every product.
+  final int? minRating;
   final Object? actionError;
   final int actionErrorSerial;
 
@@ -316,6 +320,7 @@ class SellerStorefrontData {
     String? searchQuery,
     String? category,
     String? sort,
+    int? Function()? minRating,
     Object? actionError,
     bool clearActionError = false,
     int? actionErrorSerial,
@@ -333,6 +338,7 @@ class SellerStorefrontData {
       searchQuery: searchQuery ?? this.searchQuery,
       category: category ?? this.category,
       sort: sort ?? this.sort,
+      minRating: minRating == null ? this.minRating : minRating(),
       actionError: clearActionError ? null : actionError ?? this.actionError,
       actionErrorSerial: actionErrorSerial ?? this.actionErrorSerial,
     );

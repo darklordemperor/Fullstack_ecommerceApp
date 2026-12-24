@@ -85,6 +85,9 @@ func (r *ProductRepository) findPage(ctx context.Context, query model.ProductQue
 		filter["category"] = query.Category
 	}
 	price := bson.M{}
+	if query.MinRating > 0 {
+		filter["rating_average"] = bson.M{"$gte": query.MinRating}
+	}
 	if query.MinPriceSatang != nil {
 		price["$gte"] = *query.MinPriceSatang
 	}

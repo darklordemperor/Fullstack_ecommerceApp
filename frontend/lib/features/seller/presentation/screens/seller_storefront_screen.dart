@@ -10,6 +10,7 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/rating_filter_chip.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_holiday_banner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -79,6 +80,7 @@ class SellerStorefrontScreen extends ConsumerWidget {
                   onSearch: ref.read(provider.notifier).setSearch,
                   onCategory: ref.read(provider.notifier).setCategory,
                   onSort: ref.read(provider.notifier).setSort,
+                  onMinRating: ref.read(provider.notifier).setMinRating,
                   onPage: ref.read(provider.notifier).setPage,
                 ),
           error: (error, stackTrace) => AppErrorState(
@@ -94,6 +96,7 @@ class SellerStorefrontScreen extends ConsumerWidget {
             onSearch: ref.read(provider.notifier).setSearch,
             onCategory: ref.read(provider.notifier).setCategory,
             onSort: ref.read(provider.notifier).setSort,
+            onMinRating: ref.read(provider.notifier).setMinRating,
             onPage: ref.read(provider.notifier).setPage,
           ),
         ),
@@ -124,6 +127,7 @@ class SellerStorefrontContent extends ConsumerWidget {
     required this.onSearch,
     required this.onCategory,
     required this.onSort,
+    required this.onMinRating,
     required this.onPage,
   });
 
@@ -135,6 +139,7 @@ class SellerStorefrontContent extends ConsumerWidget {
   final ValueChanged<String> onSearch;
   final ValueChanged<String> onCategory;
   final ValueChanged<String> onSort;
+  final ValueChanged<int?> onMinRating;
   final ValueChanged<int> onPage;
 
   @override
@@ -159,8 +164,8 @@ class SellerStorefrontContent extends ConsumerWidget {
                 for (final voucher in data.vouchers)
                   ShopVoucherCard(
                     discount: voucher.discountType == 'percent'
-                        ? '${voucher.discountValue}% off'
-                        : '${money.format(voucher.discountValue / 100)} off',
+                        ? context.l10n.percentOff(voucher.discountValue)
+                        : context.l10n.amountOff(money.format(voucher.discountValue / 100)),
                     description: voucher.description,
                     code: voucher.code,
                   ),
@@ -220,6 +225,8 @@ class SellerStorefrontContent extends ConsumerWidget {
             onSearch: onSearch,
             onCategory: onCategory,
             onSort: onSort,
+            minRating: data.minRating,
+            onMinRating: onMinRating,
           ),
         ),
         if (productsLoading) const SliverToBoxAdapter(child: LinearProgressIndicator()),
@@ -289,10 +296,12 @@ class SellerCatalogToolbar extends StatelessWidget {
     required this.total,
     required this.category,
     required this.sort,
+    required this.minRating,
     required this.categories,
     required this.onSearch,
     required this.onCategory,
     required this.onSort,
+    required this.onMinRating,
   });
 
   /// Products matching the current filters.
@@ -301,10 +310,12 @@ class SellerCatalogToolbar extends StatelessWidget {
   /// Selected category; empty for all.
   final String category;
   final String sort;
+  final int? minRating;
   final List<String> categories;
   final ValueChanged<String> onSearch;
   final ValueChanged<String> onCategory;
   final ValueChanged<String> onSort;
+  final ValueChanged<int?> onMinRating;
 
   @override
   Widget build(BuildContext context) {
@@ -348,6 +359,7 @@ class SellerCatalogToolbar extends StatelessWidget {
                   selected: category == option,
                   onSelected: (_) => onCategory(option),
                 ),
+              RatingFilterChip(minRating: minRating, onChanged: onMinRating),
               DropdownButton<String>(
                 value: sort,
                 onChanged: (value) {

@@ -5,6 +5,7 @@ import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/flash_sale_widgets.dart';
@@ -14,6 +15,7 @@ import 'package:ecommerce_frontend/features/product/presentation/providers/produ
 import 'package:ecommerce_frontend/features/product/presentation/widgets/catalog_search_field.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_rail.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/rating_filter_chip.dart';
 import 'package:ecommerce_frontend/features/recommendation/presentation/providers/recommendation_provider.dart';
 import 'package:ecommerce_frontend/features/recommendation/presentation/widgets/recommendation_sections.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -286,81 +288,100 @@ class CatalogToolbar extends ConsumerWidget {
     };
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 2, 16, 14),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: .start,
         children: [
-          Expanded(
-            child: DropdownButtonFormField<CatalogSort>(
-              isExpanded: true,
-              initialValue: sort,
-              style: CatalogToolbar.valueStyle(context),
-              decoration: CatalogToolbar.decoration(
-                label: context.l10n.sortLabel,
-                icon: Icons.sort_rounded,
+          Row(
+            children: [
+              Expanded(
+                child: DropdownButtonFormField<CatalogSort>(
+                  isExpanded: true,
+                  initialValue: sort,
+                  style: CatalogToolbar.valueStyle(context),
+                  decoration: CatalogToolbar.decoration(
+                    label: context.l10n.sortLabel,
+                    icon: Icons.sort_rounded,
+                  ),
+                  items: [
+                    DropdownMenuItem(
+                      value: .relevance,
+                      child: CatalogMenuLabel(context.l10n.sortMostRelevant),
+                    ),
+                    DropdownMenuItem(
+                      value: .newest,
+                      child: CatalogMenuLabel(context.l10n.sortNewest),
+                    ),
+                    DropdownMenuItem(
+                      value: .priceAsc,
+                      child: CatalogMenuLabel(context.l10n.sortPriceLowToHigh),
+                    ),
+                    DropdownMenuItem(
+                      value: .priceDesc,
+                      child: CatalogMenuLabel(context.l10n.sortPriceHighToLow),
+                    ),
+                    DropdownMenuItem(
+                      value: .rating,
+                      child: CatalogMenuLabel(context.l10n.sortTopRated),
+                    ),
+                    DropdownMenuItem(
+                      value: .popular,
+                      child: CatalogMenuLabel(context.l10n.sortMostPopular),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value == null) return;
+                    ref.read(productSortProvider.notifier).set(value);
+                    ref.read(productPageProvider.notifier).set(1);
+                  },
+                ),
               ),
-              items: [
-                DropdownMenuItem(
-                  value: .relevance,
-                  child: CatalogMenuLabel(context.l10n.sortMostRelevant),
+              const SizedBox(width: 12),
+              Expanded(
+                child: DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  initialValue: pricePreset,
+                  style: CatalogToolbar.valueStyle(context),
+                  decoration: CatalogToolbar.decoration(
+                    label: context.l10n.price,
+                    icon: Icons.tune_rounded,
+                  ),
+                  items: [
+                    DropdownMenuItem(value: 'all', child: CatalogMenuLabel(context.l10n.anyPrice)),
+                    DropdownMenuItem(
+                      value: 'under_1000',
+                      child: CatalogMenuLabel(context.l10n.priceUnder1000),
+                    ),
+                    const DropdownMenuItem(
+                      value: '1000_5000',
+                      child: CatalogMenuLabel('฿1,000–5,000'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'over_5000',
+                      child: CatalogMenuLabel(context.l10n.priceOver5000),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    final prices = switch (value) {
+                      'under_1000' => (null, 1000.0),
+                      '1000_5000' => (1000.0, 5000.0),
+                      'over_5000' => (5000.0, null),
+                      _ => (null, null),
+                    };
+                    ref.read(productMinPriceProvider.notifier).set(prices.$1);
+                    ref.read(productMaxPriceProvider.notifier).set(prices.$2);
+                    ref.read(productPageProvider.notifier).set(1);
+                  },
                 ),
-                DropdownMenuItem(value: .newest, child: CatalogMenuLabel(context.l10n.sortNewest)),
-                DropdownMenuItem(
-                  value: .priceAsc,
-                  child: CatalogMenuLabel(context.l10n.sortPriceLowToHigh),
-                ),
-                DropdownMenuItem(
-                  value: .priceDesc,
-                  child: CatalogMenuLabel(context.l10n.sortPriceHighToLow),
-                ),
-                DropdownMenuItem(
-                  value: .rating,
-                  child: CatalogMenuLabel(context.l10n.sortTopRated),
-                ),
-                DropdownMenuItem(
-                  value: .popular,
-                  child: CatalogMenuLabel(context.l10n.sortMostPopular),
-                ),
-              ],
-              onChanged: (value) {
-                if (value == null) return;
-                ref.read(productSortProvider.notifier).set(value);
-                ref.read(productPageProvider.notifier).set(1);
-              },
-            ),
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: DropdownButtonFormField<String>(
-              isExpanded: true,
-              initialValue: pricePreset,
-              style: CatalogToolbar.valueStyle(context),
-              decoration: CatalogToolbar.decoration(
-                label: context.l10n.price,
-                icon: Icons.tune_rounded,
-              ),
-              items: [
-                DropdownMenuItem(value: 'all', child: CatalogMenuLabel(context.l10n.anyPrice)),
-                DropdownMenuItem(
-                  value: 'under_1000',
-                  child: CatalogMenuLabel(context.l10n.priceUnder1000),
-                ),
-                const DropdownMenuItem(value: '1000_5000', child: CatalogMenuLabel('฿1,000–5,000')),
-                DropdownMenuItem(
-                  value: 'over_5000',
-                  child: CatalogMenuLabel(context.l10n.priceOver5000),
-                ),
-              ],
-              onChanged: (value) {
-                final prices = switch (value) {
-                  'under_1000' => (null, 1000.0),
-                  '1000_5000' => (1000.0, 5000.0),
-                  'over_5000' => (5000.0, null),
-                  _ => (null, null),
-                };
-                ref.read(productMinPriceProvider.notifier).set(prices.$1);
-                ref.read(productMaxPriceProvider.notifier).set(prices.$2);
-                ref.read(productPageProvider.notifier).set(1);
-              },
-            ),
+          AppSpace.gapSm,
+          RatingFilterChip(
+            minRating: ref.watch(productMinRatingProvider),
+            onChanged: (value) {
+              ref.read(productMinRatingProvider.notifier).set(value);
+              ref.read(productPageProvider.notifier).set(1);
+            },
           ),
         ],
       ),

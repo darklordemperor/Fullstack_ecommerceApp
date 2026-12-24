@@ -3433,4 +3433,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String percentOff(int percent) {
     return '$percent% off';
   }
+
+  @override
+  String get ratingFourUp => '4 stars and up';
+
+  @override
+  String amountOff(String amount) {
+    return '$amount off';
+  }
 }

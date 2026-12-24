@@ -5822,6 +5822,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{percent}% off'**
   String percentOff(int percent);
+
+  /// No description provided for @ratingFourUp.
+  ///
+  /// In en, this message translates to:
+  /// **'4 stars and up'**
+  String get ratingFourUp;
+
+  /// No description provided for @amountOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} off'**
+  String amountOff(String amount);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

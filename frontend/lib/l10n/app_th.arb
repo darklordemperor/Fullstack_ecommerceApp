@@ -956,5 +956,7 @@
   "stockCount": "คงเหลือ {count}",
   "couponUses": "{used}/{limit} ใช้แล้ว",
   "couponEnds": "สิ้นสุด {date}",
-  "percentOff": "ส่วนลด {percent}%"
+  "percentOff": "ส่วนลด {percent}%",
+  "ratingFourUp": "4 ดาวขึ้นไป",
+  "amountOff": "ส่วนลด {amount}"
 }

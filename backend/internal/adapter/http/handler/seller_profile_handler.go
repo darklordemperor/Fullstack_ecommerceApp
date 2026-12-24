@@ -55,6 +55,10 @@ func (h *SellerProfileHandler) Products(c *gin.Context) {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "min_price must not exceed max_price")
 		return
 	}
+	minRating, ok := queryMinRating(c)
+	if !ok {
+		return
+	}
 	page, err := h.profiles.Products(
 		c.Request.Context(),
 		c.Param("seller"),
@@ -66,6 +70,7 @@ func (h *SellerProfileHandler) Products(c *gin.Context) {
 			Limit:          queryInt(c, "limit", 20),
 			MinPriceSatang: minPrice,
 			MaxPriceSatang: maxPrice,
+			MinRating:      minRating,
 		},
 	)
 	if err != nil {

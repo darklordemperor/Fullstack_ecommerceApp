@@ -43,6 +43,23 @@ void main() {
     expect(repository.followStatusCalls, 0);
   });
 
+  test('the rating filter stays while sorting and can be taken off', () async {
+    final repository = FakeSellerStorefrontRepository();
+    final container = ProviderContainer.test(
+      overrides: [sellerStorefrontRepositoryProvider.overrideWithValue(repository)],
+    )..listen(sellerStorefrontProvider('seller-1'), (_, _) {});
+    await container.read(sellerStorefrontProvider('seller-1').future);
+    repository.productMinRatings.clear();
+    container.read(sellerStorefrontProvider('seller-1').notifier)
+      ..setMinRating(4)
+      ..setSort('price_asc')
+      ..setMinRating(null);
+    await pumpEventQueue();
+
+    expect(repository.productMinRatings, [4, 4, null]);
+    expect(container.read(sellerStorefrontProvider('seller-1')).requireValue.minRating, isNull);
+  });
+
   test('product seller summary does not load catalog or vouchers', () async {
     final repository = FakeSellerStorefrontRepository();
     final container = ProviderContainer(
@@ -218,6 +235,7 @@ class FakeSellerStorefrontRepository implements SellerStorefrontRepository {
   int followCalls = 0;
   bool? notificationPreference;
   final productSorts = <String>[];
+  final productMinRatings = <int?>[];
 
   @override
   Future<SellerProfileModel> profile(String sellerKey) async {
@@ -244,9 +262,11 @@ class FakeSellerStorefrontRepository implements SellerStorefrontRepository {
     String search = '',
     String category = '',
     String sort = 'newest',
+    int? minRating,
   }) async {
     productCalls++;
     productSorts.add(sort);
+    productMinRatings.add(minRating);
     if (productCalls > 3) {
       await productGate?.future;
     }

@@ -217,6 +217,7 @@ class _JourneyProductRepository implements ProductRepository {
     String? sort,
     double? minPrice,
     double? maxPrice,
+    int? minRating,
     int? page,
     int? limit,
   }) async => const ProductPageModel(items: [_product], meta: .empty);
@@ -492,6 +493,7 @@ class _JourneySellerRepository implements SellerStorefrontRepository {
     String search = '',
     String category = '',
     String sort = 'newest',
+    int? minRating,
   }) async => const ProductPageModel(items: [_product], meta: .empty);
 
   @override

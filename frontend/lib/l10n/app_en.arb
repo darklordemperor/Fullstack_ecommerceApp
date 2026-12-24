@@ -1216,5 +1216,8 @@
   "couponEnds": "Ends {date}",
   "@couponEnds": {"placeholders":{"date":{"type":"String"}}},
   "percentOff": "{percent}% off",
-  "@percentOff": {"placeholders":{"percent":{"type":"int"}}}
+  "@percentOff": {"placeholders":{"percent":{"type":"int"}}},
+  "ratingFourUp": "4 stars and up",
+  "amountOff": "{amount} off",
+  "@amountOff": {"placeholders":{"amount":{"type":"String"}}}
 }

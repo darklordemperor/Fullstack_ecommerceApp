@@ -35,15 +35,33 @@ func (h *ProductHandler) List(c *gin.Context) {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "min_price must not exceed max_price")
 		return
 	}
+	minRating, ok := queryMinRating(c)
+	if !ok {
+		return
+	}
 	products, err := h.products.List(c.Request.Context(), model.ProductQuery{
 		Category: c.Query("category"), Search: c.Query("search"), Sort: c.Query("sort"),
-		Page: page, Limit: limit, MinPriceSatang: minPrice, MaxPriceSatang: maxPrice,
+		Page: page, Limit: limit, MinPriceSatang: minPrice, MaxPriceSatang: maxPrice, MinRating: minRating,
 	})
 	if err != nil {
 		respondError(c, err)
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"data": products, "message": "products loaded"})
+}
+
+// queryMinRating reads min_rating, whole stars from 1 to 5; 0 without it.
+func queryMinRating(c *gin.Context) (int, bool) {
+	raw := strings.TrimSpace(c.Query("min_rating"))
+	if raw == "" {
+		return 0, true
+	}
+	stars, err := strconv.Atoi(raw)
+	if err != nil || stars < 1 || stars > 5 {
+		httpx.ValidationError(c, map[string]string{"min_rating": "must be 1 to 5"})
+		return 0, false
+	}
+	return stars, true
 }
 
 func queryMoneySatang(c *gin.Context, key string) (*int64, bool) {

@@ -1614,3 +1614,18 @@ Ten follow-ups to the observability work.
   would bring in another code generator.
 - **Verified:** `dart analyze` clean, 575 Flutter tests and the deterministic
   journey.
+
+### 5. Filter products by rating
+
+- **Problem:** shoppers could filter by price and category but not by rating;
+  "Top rated" only sorts.
+- **Change:** a "4 stars and up" chip below the sort and price filters in the
+  catalog and beside the filters in every shop. It works together with search,
+  category, price and sorting, and starts again at page 1. The API takes
+  `min_rating` (whole stars 1-5, else 400) for the catalog and for shops;
+  products without a rating are left out.
+- **Also fixed:** voucher cards on shop pages always said "off" in English.
+- **Verified:** Go unit tests, golangci-lint (0 issues), `dart analyze`, 576
+  Flutter tests and the deterministic journey.
+- **Not verified:** the new integration test (`TestCatalogRatingFilter`) is
+  written and compiles, but has not run: Docker is still down (see task 4).

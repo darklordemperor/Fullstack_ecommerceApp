@@ -68,12 +68,15 @@ type ProductVariantRequest struct {
 }
 
 type ProductQuery struct {
-	Category       string
-	Search         string
-	Sort           string
-	Page           int
-	Limit          int
-	SellerID       *ID
+	Category string
+	Search   string
+	Sort     string
+	Page     int
+	Limit    int
+	SellerID *ID
+	// MinRating keeps products rated at least this much on average (1-5);
+	// 0 keeps all, unrated ones included.
+	MinRating      int
 	MinPriceSatang *int64
 	MaxPriceSatang *int64
 }

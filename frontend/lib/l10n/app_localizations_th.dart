@@ -3302,4 +3302,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String percentOff(int percent) {
     return 'ส่วนลด $percent%';
   }
+
+  @override
+  String get ratingFourUp => '4 ดาวขึ้นไป';
+
+  @override
+  String amountOff(String amount) {
+    return 'ส่วนลด $amount';
+  }
 }
