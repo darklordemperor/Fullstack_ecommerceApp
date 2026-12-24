@@ -38,9 +38,16 @@ func Gzip() gin.HandlerFunc {
 			c.Next()
 			return
 		}
-		writer := &gzipResponseWriter{ResponseWriter: c.Writer, status: http.StatusOK}
+		// Gin sets 404 before the middlewares of an unknown route run, and
+		// writes its text after them: start from its status, hand its writer
+		// back.
+		original := c.Writer
+		writer := &gzipResponseWriter{ResponseWriter: original, status: original.Status()}
 		c.Writer = writer
-		defer writer.finish()
+		defer func() {
+			writer.finish()
+			c.Writer = original
+		}()
 		c.Header("Vary", "Accept-Encoding")
 		c.Next()
 	}

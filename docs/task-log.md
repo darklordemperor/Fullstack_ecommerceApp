@@ -1568,3 +1568,15 @@ Ten follow-ups to the observability work.
   push went through, one with a fake GitHub token was stopped, and a range
   git cannot read fails.
 - **Not verified:** on GitHub, until the next push.
+
+### Found on the way: unknown URLs answered 200
+
+- **Problem:** the new Android journey sent a request to a URL that does not
+  exist and got `200 OK` with an empty body. The gzip middleware (since
+  2026-12-16) started from status 200 and swallowed gin's own 404 text, which
+  is written after the middlewares. It hit every client that accepts gzip, so
+  the app and browsers; `curl` without it got the 404. Request logs and
+  metrics counted these as 200 too.
+- **Change:** the middleware starts from gin's status and hands its writer
+  back when it is done.
+- **Verified:** a test with and without gzip; it fails without the fix.

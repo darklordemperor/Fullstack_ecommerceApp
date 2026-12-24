@@ -163,3 +163,12 @@ func BenchmarkGzipCatalogPage(b *testing.B) {
 		})
 	}
 }
+
+func TestGzipKeepsUnknownRoutesNotFound(t *testing.T) {
+	for _, acceptGzip := range []bool{true, false} {
+		rec := get(t, gzipRouter(), "/nowhere", acceptGzip)
+		if rec.Code != http.StatusNotFound || !strings.Contains(rec.Body.String(), "not found") {
+			t.Errorf("gzip %v: status %d, body %q, want gin's 404", acceptGzip, rec.Code, rec.Body.String())
+		}
+	}
+}
