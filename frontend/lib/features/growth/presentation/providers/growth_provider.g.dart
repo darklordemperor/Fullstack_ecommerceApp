@@ -331,7 +331,7 @@ final class ReviewsProvider
   }
 }
 
-String _$reviewsHash() => r'1de1c29f7d6be6ca137947d59580a159b67b2108';
+String _$reviewsHash() => r'afa30e0fd93b36a897ac89470dfe41daed8b2fde';
 
 final class ReviewsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<ReviewPageModel>, String> {
@@ -349,6 +349,114 @@ final class ReviewsFamily extends $Family
 
   @override
   String toString() => r'reviewsProvider';
+}
+
+/// Which of a product's reviews come first.
+
+@ProviderFor(ProductReviewOrder)
+final productReviewOrderProvider = ProductReviewOrderFamily._();
+
+/// Which of a product's reviews come first.
+final class ProductReviewOrderProvider
+    extends $NotifierProvider<ProductReviewOrder, ReviewOrder> {
+  /// Which of a product's reviews come first.
+  ProductReviewOrderProvider._({
+    required ProductReviewOrderFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'productReviewOrderProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$productReviewOrderHash();
+
+  @override
+  String toString() {
+    return r'productReviewOrderProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  ProductReviewOrder create() => ProductReviewOrder();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ReviewOrder value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ReviewOrder>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ProductReviewOrderProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$productReviewOrderHash() =>
+    r'70212b1695c155062254ddf095098227ad968126';
+
+/// Which of a product's reviews come first.
+
+final class ProductReviewOrderFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          ProductReviewOrder,
+          ReviewOrder,
+          ReviewOrder,
+          ReviewOrder,
+          String
+        > {
+  ProductReviewOrderFamily._()
+    : super(
+        retry: null,
+        name: r'productReviewOrderProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Which of a product's reviews come first.
+
+  ProductReviewOrderProvider call(String productId) =>
+      ProductReviewOrderProvider._(argument: productId, from: this);
+
+  @override
+  String toString() => r'productReviewOrderProvider';
+}
+
+/// Which of a product's reviews come first.
+
+abstract class _$ProductReviewOrder extends $Notifier<ReviewOrder> {
+  late final _$args = ref.$arg as String;
+  String get productId => _$args;
+
+  ReviewOrder build(String productId);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<ReviewOrder, ReviewOrder>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<ReviewOrder, ReviewOrder>,
+              ReviewOrder,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
+  }
 }
 
 @ProviderFor(reviewEligibility)

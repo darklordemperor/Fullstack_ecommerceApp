@@ -5762,6 +5762,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An email when your order is paid, shipped, delivered or refunded. Sent once your email address is verified.'**
   String get orderEmailsBody;
+
+  /// No description provided for @reviewHelpful.
+  ///
+  /// In en, this message translates to:
+  /// **'Helpful'**
+  String get reviewHelpful;
+
+  /// No description provided for @reviewHelpfulCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Helpful ({count})'**
+  String reviewHelpfulCount(int count);
+
+  /// No description provided for @reviewOrderNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get reviewOrderNewest;
+
+  /// No description provided for @reviewOrderHelpful.
+  ///
+  /// In en, this message translates to:
+  /// **'Most helpful'**
+  String get reviewOrderHelpful;
+
+  /// No description provided for @reviewOwnVote.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot vote on your own review or on reviews of your products.'**
+  String get reviewOwnVote;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

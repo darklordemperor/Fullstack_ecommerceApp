@@ -388,8 +388,11 @@ class _JourneyGrowthRepository implements GrowthRepository {
   Future<bool> isWishlisted(String productId) async => false;
 
   @override
-  Future<ReviewPageModel> reviews(String productId, {int page = 1}) async =>
-      const ReviewPageModel(items: [], meta: .empty, average: 0, count: 0);
+  Future<ReviewPageModel> reviews(
+    String productId, {
+    int page = 1,
+    ReviewOrder order = .newest,
+  }) async => const ReviewPageModel(items: [], meta: .empty, average: 0, count: 0);
 
   @override
   Future<ReviewEligibilityModel> reviewEligibility(String productId) async =>

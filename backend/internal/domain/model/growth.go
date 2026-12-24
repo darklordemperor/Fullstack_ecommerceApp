@@ -36,8 +36,10 @@ type Review struct {
 	// SellerReply is the shop's one public reply; empty without one.
 	SellerReply     string     `json:"seller_reply,omitempty"`
 	SellerRepliedAt *time.Time `json:"seller_replied_at,omitempty"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
+	// HelpfulCount is how many customers marked the review as helpful.
+	HelpfulCount int64     `json:"helpful_count"`
+	CreatedAt    time.Time `json:"created_at"`
+	UpdatedAt    time.Time `json:"updated_at"`
 }
 
 // MaxReviewPhotos bounds the photos on one review.

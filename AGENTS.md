@@ -162,6 +162,12 @@ product and seller detail links.
   of the review covers the reply; admins can remove the reply alone (audited,
   the seller gets `content_removed` with `data.removed` `review_reply`).
   Migration v35 stores `seller_id` on reviews.
+- "Helpful" votes (`PUT`, `DELETE /reviews/{id}/helpful`): one per account and
+  review, never by its author or the shop that sells the product (403
+  `own_review_vote`). `helpful_count` on the review changes in the same
+  transaction as the vote, and the votes go with the review or the account.
+  The public list is the same for everyone, so a user's own votes come from
+  `GET /products/{id}/reviews/helpful`. Export format 12, migration v38.
 - Buy again (`POST /orders/{id}/buy-again`) puts a past order's products into
   the cart in one write, at today's price and up to the stock left (units
   already in the cart count). What is missing is reported per line

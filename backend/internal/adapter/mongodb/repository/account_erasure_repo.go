@@ -119,6 +119,23 @@ func (r *AccountErasureRepository) EraseAccount(
 		}
 	}
 
+	// The same for "helpful" votes and the count on each review.
+	reviewIDs, err := distinctIDs(ctx, r.db.Collection("review_votes"), "review_id", byUser)
+	if err != nil {
+		return err
+	}
+	if _, err := r.db.Collection("review_votes").DeleteMany(ctx, byUser); err != nil {
+		return fmt.Errorf("delete review votes: %w", err)
+	}
+	if len(reviewIDs) > 0 {
+		if _, err := r.db.Collection("reviews").UpdateMany(ctx,
+			bson.M{"_id": bson.M{"$in": reviewIDs}, "helpful_count": bson.M{"$gt": 0}},
+			bson.M{"$inc": bson.M{"helpful_count": -1}},
+		); err != nil {
+			return fmt.Errorf("adjust helpful counts: %w", err)
+		}
+	}
+
 	// Orders stay for accounting and seller records; the delivery location
 	// is kept, the customer's name and phone are not.
 	byCustomer := bson.M{"customer_id": userID}

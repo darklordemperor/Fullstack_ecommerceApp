@@ -102,8 +102,13 @@ func (h *EngagementHandler) Reviews(c *gin.Context) {
 	if !ok {
 		return
 	}
+	sort := c.DefaultQuery("sort", model.ReviewSortNewest)
+	if sort != model.ReviewSortNewest && sort != model.ReviewSortHelpful {
+		httpx.ValidationError(c, map[string]string{"sort": "must be newest or helpful"})
+		return
+	}
 	reviews, err := h.engagement.Reviews(
-		c.Request.Context(), productID,
+		c.Request.Context(), productID, sort,
 		queryInt(c, "page", 1), queryInt(c, "limit", 20),
 	)
 	if err != nil {

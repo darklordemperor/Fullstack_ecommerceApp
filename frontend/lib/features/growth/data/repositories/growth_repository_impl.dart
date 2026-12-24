@@ -54,10 +54,14 @@ class GrowthRepositoryImpl implements GrowthRepository {
   }
 
   @override
-  Future<ReviewPageModel> reviews(String productId, {int page = 1}) async {
+  Future<ReviewPageModel> reviews(
+    String productId, {
+    int page = 1,
+    ReviewOrder order = .newest,
+  }) async {
     final response = await _dio.get<Object?>(
       '/products/$productId/reviews',
-      queryParameters: {'page': page, 'limit': 20},
+      queryParameters: {'page': page, 'limit': 20, 'sort': order.name},
     );
     return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }

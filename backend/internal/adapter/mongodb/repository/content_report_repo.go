@@ -167,6 +167,9 @@ func (r *EngagementRepository) DeleteReview(ctx context.Context, id model.ID) (b
 	if err != nil {
 		return false, err
 	}
+	if _, err := r.votes.DeleteMany(ctx, bson.M{"review_id": id}); err != nil {
+		return false, err
+	}
 	return result.DeletedCount == 1, nil
 }
 

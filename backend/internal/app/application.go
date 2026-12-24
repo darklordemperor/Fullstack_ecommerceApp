@@ -347,6 +347,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	reviewReplyHandler := handler.NewReviewReplyHandler(usecase.NewReviewReplyUsecase(
 		repository.NewReviewReplyRepository(mongoDB.Database), engagementRepo, productRepo, userRepo, notificationRepo,
 	))
+	reviewVoteHandler := handler.NewReviewVoteHandler(usecase.NewReviewVoteUsecase(
+		repository.NewReviewVoteRepository(mongoDB.Database), engagementRepo, txManager,
+	))
 	searchSuggestionHandler := handler.NewSearchSuggestionHandler(
 		usecase.NewSearchSuggestionUsecase(repository.NewSearchSuggestionRepository(mongoDB.Database)))
 	recommendationHandler := handler.NewRecommendationHandler(usecase.NewRecommendationUsecase(
@@ -454,6 +457,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		recommendation:  recommendationHandler,
 		suggestion:      searchSuggestionHandler,
 		reviewReply:     reviewReplyHandler,
+		reviewVote:      reviewVoteHandler,
 		cart:            cartHandler,
 		payment:         paymentHandler,
 		order:           orderHandler,
@@ -626,6 +630,7 @@ type routeHandlers struct {
 	recommendation  *handler.RecommendationHandler
 	suggestion      *handler.SearchSuggestionHandler
 	reviewReply     *handler.ReviewReplyHandler
+	reviewVote      *handler.ReviewVoteHandler
 	cart            *handler.CartHandler
 	payment         *handler.PaymentHandler
 	order           *handler.OrderHandler
@@ -784,6 +789,10 @@ func registerRoutes(
 		h.engagement.Review,
 	)
 	products.POST("/:id/reviews/photos", authenticated, h.engagement.UploadReviewPhoto)
+	products.GET("/:id/reviews/helpful", authenticated, h.reviewVote.Mine)
+	reviewVoteLimit := userActionLimit(cfg, sharedLimits, "review-vote")
+	api.PUT("/reviews/:id/helpful", authenticated, reviewVoteLimit, h.reviewVote.Vote)
+	api.DELETE("/reviews/:id/helpful", authenticated, reviewVoteLimit, h.reviewVote.Withdraw)
 	products.GET("/:id/restock-alert", authenticated, h.restockAlert.Status)
 	products.PUT("/:id/restock-alert", authenticated, h.restockAlert.Subscribe)
 	products.DELETE("/:id/restock-alert", authenticated, h.restockAlert.Unsubscribe)

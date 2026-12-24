@@ -372,8 +372,17 @@ type reviewDocument struct {
 	SellerID         model.ID            `bson:"seller_id,omitempty"`
 	SellerReply      string              `bson:"seller_reply,omitempty"`
 	SellerRepliedAt  *time.Time          `bson:"seller_replied_at,omitempty"`
+	HelpfulCount     int64               `bson:"helpful_count"`
 	CreatedAt        time.Time           `bson:"created_at"`
 	UpdatedAt        time.Time           `bson:"updated_at"`
+}
+
+type reviewVoteDocument struct {
+	ID        model.ID  `bson:"_id,omitempty"`
+	ReviewID  model.ID  `bson:"review_id"`
+	ProductID model.ID  `bson:"product_id"`
+	UserID    model.ID  `bson:"user_id"`
+	CreatedAt time.Time `bson:"created_at"`
 }
 
 type reviewPhotoDocument struct {
@@ -723,6 +732,7 @@ func registerDocumentCodecs(registry *bson.Registry) {
 		}
 		return review
 	})
+	registerDocumentCodec(registry, func(value model.ReviewVote) reviewVoteDocument { return reviewVoteDocument(value) }, func(value reviewVoteDocument) model.ReviewVote { return model.ReviewVote(value) })
 	registerDocumentCodec(registry, func(value model.ReviewPhoto) reviewPhotoDocument { return reviewPhotoDocument(value) }, func(value reviewPhotoDocument) model.ReviewPhoto { return model.ReviewPhoto(value) })
 	registerDocumentCodec(registry, func(value model.Coupon) couponDocument { return couponDocument(value) }, func(value couponDocument) model.Coupon { return model.Coupon(value) })
 	registerDocumentCodec(registry, func(value model.CouponRedemption) couponRedemptionDocument { return couponRedemptionDocument(value) }, func(value couponRedemptionDocument) model.CouponRedemption { return model.CouponRedemption(value) })

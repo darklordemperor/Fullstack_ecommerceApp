@@ -3249,4 +3249,21 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get orderEmailsBody =>
       'อีเมลเมื่อคำสั่งซื้อชำระเงิน จัดส่ง ส่งถึง หรือคืนเงินแล้ว ส่งเมื่อคุณยืนยันอีเมลแล้ว';
+
+  @override
+  String get reviewHelpful => 'มีประโยชน์';
+
+  @override
+  String reviewHelpfulCount(int count) {
+    return 'มีประโยชน์ ($count)';
+  }
+
+  @override
+  String get reviewOrderNewest => 'ล่าสุด';
+
+  @override
+  String get reviewOrderHelpful => 'มีประโยชน์ที่สุด';
+
+  @override
+  String get reviewOwnVote => 'คุณโหวตรีวิวของตัวเองหรือรีวิวสินค้าของคุณไม่ได้';
 }

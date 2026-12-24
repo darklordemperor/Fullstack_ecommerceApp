@@ -674,13 +674,23 @@ type EngagementRepository interface {
 	// wishlisted the product.
 	ListWishlisterIDs(ctx context.Context, productID, afterID model.ID, limit int) ([]model.ID, error)
 	UpsertReview(ctx context.Context, review *model.Review) error
-	ReviewPage(ctx context.Context, productID model.ID, page, limit int) (*model.ReviewPage, error)
+	// ReviewPage lists reviews by model.ReviewSortNewest or ReviewSortHelpful.
+	ReviewPage(ctx context.Context, productID model.ID, sort string, page, limit int) (*model.ReviewPage, error)
 	ReviewSummary(ctx context.Context, productID model.ID) (model.ReviewSummary, error)
 	FindReview(ctx context.Context, id model.ID) (*model.Review, error)
 	DeleteReview(ctx context.Context, id model.ID) (bool, error)
 	// RemoveReviewPhoto takes one photo off a review; false when the review
 	// does not show it.
 	RemoveReviewPhoto(ctx context.Context, id model.ID, url string) (bool, error)
+}
+
+// ReviewVoteRepository stores "helpful" votes and keeps each review's count in
+// step with them; its writes belong in a transaction.
+type ReviewVoteRepository interface {
+	// Add stores the vote unless the user has voted already.
+	Add(ctx context.Context, vote *model.ReviewVote) error
+	Remove(ctx context.Context, reviewID, userID model.ID) error
+	VotedIn(ctx context.Context, userID, productID model.ID) ([]model.ID, error)
 }
 
 type CouponRepository interface {

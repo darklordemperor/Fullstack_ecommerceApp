@@ -67,6 +67,7 @@ var migrations = []Migration{
 	{Version: 35, Name: "review_replies", Up: migrateReviewReplies},
 	{Version: 36, Name: "search_suggestions", Up: migrateSearchSuggestions},
 	{Version: 37, Name: "order_emails", Up: migrateOrderEmails},
+	{Version: 38, Name: "review_votes", Up: migrateReviewVotes},
 }
 
 func migrateOptimizedRefundReconciliationClaim(

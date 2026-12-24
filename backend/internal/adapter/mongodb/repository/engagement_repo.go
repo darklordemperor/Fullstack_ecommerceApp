@@ -18,6 +18,7 @@ type EngagementRepository struct {
 	wishlists *mongo.Collection
 	recent    *mongo.Collection
 	reviews   *mongo.Collection
+	votes     *mongo.Collection
 }
 
 func NewEngagementRepository(db *mongo.Database) *EngagementRepository {
@@ -25,6 +26,7 @@ func NewEngagementRepository(db *mongo.Database) *EngagementRepository {
 		wishlists: db.Collection("wishlists"),
 		recent:    db.Collection("recently_viewed"),
 		reviews:   db.Collection("reviews"),
+		votes:     db.Collection("review_votes"),
 	}
 }
 
@@ -167,6 +169,7 @@ func (r *EngagementRepository) UpsertReview(ctx context.Context, review *model.R
 			"$setOnInsert": bson.M{
 				"_id": review.ID, "product_id": review.ProductID,
 				"customer_id": review.CustomerID, "seller_id": review.SellerID, "created_at": now,
+				"helpful_count": int64(0),
 			},
 		},
 		options.UpdateOne().SetUpsert(true),
@@ -177,6 +180,7 @@ func (r *EngagementRepository) UpsertReview(ctx context.Context, review *model.R
 func (r *EngagementRepository) ReviewPage(
 	ctx context.Context,
 	productID model.ID,
+	sort string,
 	page, limit int,
 ) (*model.ReviewPage, error) {
 	if page < 1 {
@@ -190,11 +194,15 @@ func (r *EngagementRepository) ReviewPage(
 	if err != nil {
 		return nil, err
 	}
+	order := bson.D{{Key: "created_at", Value: -1}, {Key: "_id", Value: -1}}
+	if sort == model.ReviewSortHelpful {
+		order = append(bson.D{{Key: "helpful_count", Value: -1}}, order...)
+	}
 	cursor, err := r.reviews.Find(
 		ctx,
 		filter,
 		options.Find().
-			SetSort(bson.D{{Key: "created_at", Value: -1}, {Key: "_id", Value: -1}}).
+			SetSort(order).
 			SetSkip(int64((page-1)*limit)).
 			SetLimit(int64(limit)),
 	)

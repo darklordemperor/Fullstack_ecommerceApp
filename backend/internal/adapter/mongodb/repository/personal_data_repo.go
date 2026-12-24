@@ -29,6 +29,9 @@ func (r *PersonalDataRepository) PersonalActivity(ctx context.Context, userID mo
 	if err := findAllOldestFirst(ctx, r.db.Collection("reviews"), bson.M{"customer_id": userID}, &activity.Reviews); err != nil {
 		return nil, err
 	}
+	if err := findAllOldestFirst(ctx, r.db.Collection("review_votes"), byUser, &activity.ReviewVotes); err != nil {
+		return nil, err
+	}
 	if err := findAllOldestFirst(ctx, r.db.Collection("wishlists"), byUser, &activity.Wishlist); err != nil {
 		return nil, err
 	}

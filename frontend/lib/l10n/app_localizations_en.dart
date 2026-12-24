@@ -3375,4 +3375,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get orderEmailsBody =>
       'An email when your order is paid, shipped, delivered or refunded. Sent once your email address is verified.';
+
+  @override
+  String get reviewHelpful => 'Helpful';
+
+  @override
+  String reviewHelpfulCount(int count) {
+    return 'Helpful ($count)';
+  }
+
+  @override
+  String get reviewOrderNewest => 'Newest';
+
+  @override
+  String get reviewOrderHelpful => 'Most helpful';
+
+  @override
+  String get reviewOwnVote => 'You cannot vote on your own review or on reviews of your products.';
 }

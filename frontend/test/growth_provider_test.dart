@@ -317,8 +317,11 @@ class _GrowthRepository implements GrowthRepository {
   Future<void> replySupportTicket(String id, String message) async {}
 
   @override
-  Future<ReviewPageModel> reviews(String productId, {int page = 1}) async =>
-      const ReviewPageModel(items: [], meta: .empty, average: 0, count: 0);
+  Future<ReviewPageModel> reviews(
+    String productId, {
+    int page = 1,
+    ReviewOrder order = .newest,
+  }) async => const ReviewPageModel(items: [], meta: .empty, average: 0, count: 0);
 
   @override
   Future<void> submitReview(

@@ -151,6 +151,8 @@ abstract final class AppWidgetKeys {
       ValueKey<String>('admin-refund-reject-$id');
   static ValueKey<String> adminRefundRecheck(String id) =>
       ValueKey<String>('admin-refund-recheck-$id');
+  static ValueKey<String> reviewHelpful(String id) => ValueKey<String>('review-helpful-$id');
+  static ValueKey<String> reviewOrder(String order) => ValueKey<String>('review-order-$order');
   static ValueKey<String> reviewReport(String id) => ValueKey<String>('review-report-$id');
   static ValueKey<String> questionReport(String id) => ValueKey<String>('question-report-$id');
   static ValueKey<String> reportReason(String reason) => ValueKey<String>('report-reason-$reason');

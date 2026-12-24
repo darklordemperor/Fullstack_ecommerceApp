@@ -26,6 +26,7 @@ class ReviewModel {
     this.productId = '',
     this.productName,
     this.sellerReply,
+    this.helpfulCount = 0,
   });
 
   final String id;
@@ -46,6 +47,9 @@ class ReviewModel {
   /// The shop's one public reply; null without one.
   final String? sellerReply;
 
+  /// How many customers marked the review as helpful.
+  final int helpfulCount;
+
   factory ReviewModel.fromJson(Map<String, dynamic> json) => ReviewModel(
     id: json['id'] as String? ?? '',
     customerName: json['customer_name'] as String? ?? '',
@@ -61,8 +65,12 @@ class ReviewModel {
     productId: json['product_id'] as String? ?? '',
     productName: json['product_name'] as String?,
     sellerReply: json['seller_reply'] as String?,
+    helpfulCount: (json['helpful_count'] as num? ?? 0).toInt(),
   );
 }
+
+/// Which reviews of a product come first; the names are the API's.
+enum ReviewOrder { newest, helpful }
 
 class ReviewPageModel {
   const ReviewPageModel({

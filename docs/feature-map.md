@@ -222,6 +222,7 @@ This groups the registered surface without replacing request/response schemas.
 | Authenticated | `GET /products/{id}/review-eligibility`; `PUT /products/{id}/reviews`; `POST /products/{id}/reviews/photos` | Delivered-purchase review access and review photos |
 | Authenticated | `GET`, `PUT`, `DELETE /products/{id}/restock-alert` | Back-in-stock subscription on sold-out products |
 | Authenticated | `POST /reports` | Report a review or question to the admins |
+| Authenticated | `GET /products/{id}/reviews/helpful`; `PUT`, `DELETE /reviews/{id}/helpful` | "Helpful" votes on reviews (`GET /products/{id}/reviews?sort=helpful` lists the most voted first) |
 | Approved seller | `POST /products`; `PUT`, `DELETE /products/{id}` | Own product mutations |
 | Public | `GET /sellers`, `/sellers/{seller}`, `/sellers/{seller}/products`, `/sellers/{seller}/vouchers` | Shop discovery and public projections |
 | Authenticated | `GET /sellers/{seller}/follow-status`; `PUT`, `DELETE /sellers/{seller}/follow`; `PATCH /sellers/{seller}/follow/notifications` | Follow state and notification preference |

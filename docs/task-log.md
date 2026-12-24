@@ -1580,3 +1580,22 @@ Ten follow-ups to the observability work.
 - **Change:** the middleware starts from gin's status and hands its writer
   back when it is done.
 - **Verified:** a test with and without gzip; it fails without the fix.
+
+### 4. "Helpful" votes on reviews
+
+- **Problem:** a product with many reviews shows only the newest; a customer
+  cannot tell the shop or other shoppers which one helped.
+- **Change:** signed-in customers mark a review as helpful and can take it
+  back (`PUT`, `DELETE /reviews/{id}/helpful`). One vote per account, never on
+  one's own review and never by the shop that sells the product (403
+  `own_review_vote`). The count shows on the button and changes at once; a
+  refused vote goes back and says why. "Newest" and "Most helpful" choose the
+  order (`?sort=helpful`). Votes are part of the data export (format 12) and
+  are deleted with the account or the review. Migration v38 gives existing
+  reviews a count of 0.
+- **Verified:** Go unit tests, golangci-lint (0 issues), integration tests of
+  votes, replies and review photos on MongoDB, `dart analyze`, 575 Flutter
+  tests and the deterministic journey.
+- **Not verified:** the full integration suite with migration v38. Docker
+  stopped answering when the C: drive ran full, and it was not restarted
+  because other projects run in it.

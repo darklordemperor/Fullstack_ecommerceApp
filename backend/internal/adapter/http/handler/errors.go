@@ -126,6 +126,8 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusConflict, httpx.CodeAdminAccessChanged, err.Error())
 	case errors.Is(err, domain.ErrInvalidReport):
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidReport, err.Error())
+	case errors.Is(err, domain.ErrOwnReviewVote):
+		httpx.Error(c, http.StatusForbidden, httpx.CodeOwnReviewVote, err.Error())
 	case errors.Is(err, domain.ErrOwnContent):
 		httpx.Error(c, http.StatusForbidden, httpx.CodeOwnContent, err.Error())
 	case errors.Is(err, domain.ErrAlreadyReported):

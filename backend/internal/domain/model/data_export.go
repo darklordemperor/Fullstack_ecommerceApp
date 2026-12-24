@@ -9,8 +9,9 @@ import "time"
 // 6 added photos to each review, 7 added wishlist_deals to push_preferences,
 // 8 added content_reports (reviews and questions the user reported),
 // 9 added conversations and chat_messages (the user's chats with shops),
-// 10 added return_requests, 11 added order_emails to push_preferences.
-const DataExportFormatVersion = 11
+// 10 added return_requests, 11 added order_emails to push_preferences,
+// 12 added review_votes (reviews the user marked as helpful).
+const DataExportFormatVersion = 12
 
 // PersonalDataExport is everything the marketplace stores about a user that
 // the user can take with them (GET /users/me/export). Lists are never null.
@@ -23,6 +24,7 @@ type PersonalDataExport struct {
 	RefundRequests   []RefundRequest       `json:"refund_requests"`
 	SupportTickets   []SupportTicket       `json:"support_tickets"`
 	Reviews          []Review              `json:"reviews"`
+	ReviewVotes      []ReviewVote          `json:"review_votes"`
 	Wishlist         []WishlistEntry       `json:"wishlist"`
 	RecentlyViewed   []RecentlyViewedEntry `json:"recently_viewed"`
 	FollowedSellers  []ExportedFollow      `json:"followed_sellers"`
@@ -46,6 +48,7 @@ type PersonalDataExport struct {
 // PersonalActivity is the engagement data read for an export.
 type PersonalActivity struct {
 	Reviews          []Review
+	ReviewVotes      []ReviewVote
 	Wishlist         []WishlistEntry
 	RecentlyViewed   []RecentlyViewedEntry
 	Follows          []SellerFollow

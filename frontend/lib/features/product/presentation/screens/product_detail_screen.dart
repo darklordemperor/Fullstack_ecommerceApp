@@ -24,6 +24,7 @@ import 'package:ecommerce_frontend/features/product/presentation/providers/produ
 import 'package:ecommerce_frontend/features/product/presentation/widgets/content_report_widgets.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/review_photo_widgets.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/review_vote_widgets.dart';
 import 'package:ecommerce_frontend/features/recommendation/presentation/widgets/recommendation_sections.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_holiday_banner.dart';
@@ -1069,7 +1070,9 @@ class ProductReviewsSection extends ConsumerWidget {
                 return Text(context.l10n.noReviewsYet);
               }
               return Column(
+                crossAxisAlignment: .start,
                 children: [
+                  if (page.count > 1) ReviewOrderBar(productId: productId),
                   for (final review in page.items.take(5))
                     ProductReviewTile(
                       customerName: review.customerName,
@@ -1085,6 +1088,7 @@ class ProductReviewsSection extends ConsumerWidget {
                         final report? when review.id.isNotEmpty => () => report(review.id),
                         _ => null,
                       },
+                      footer: ReviewHelpfulButton(productId: productId, review: review),
                     ),
                 ],
               );
@@ -1160,6 +1164,7 @@ class ProductReviewTile extends StatelessWidget {
     this.sellerReply,
     this.onReport,
     this.reportButtonKey,
+    this.footer,
   });
 
   final String customerName;
@@ -1176,6 +1181,9 @@ class ProductReviewTile extends StatelessWidget {
   /// Opens the report dialog; null hides the button.
   final VoidCallback? onReport;
   final Key? reportButtonKey;
+
+  /// Below the review, such as the "helpful" button.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -1236,6 +1244,7 @@ class ProductReviewTile extends StatelessWidget {
               ),
             ),
           ],
+          ?footer,
           const Divider(height: 24),
         ],
       ),

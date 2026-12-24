@@ -41,8 +41,18 @@ Future<List<ProductModel>> recentlyViewed(Ref ref) {
 }
 
 @riverpod
-Future<ReviewPageModel> reviews(Ref ref, String productId) =>
-    ref.watch(growthRepositoryProvider).reviews(productId);
+Future<ReviewPageModel> reviews(Ref ref, String productId) => ref
+    .watch(growthRepositoryProvider)
+    .reviews(productId, order: ref.watch(productReviewOrderProvider(productId)));
+
+/// Which of a product's reviews come first.
+@riverpod
+class ProductReviewOrder extends _$ProductReviewOrder {
+  @override
+  ReviewOrder build(String productId) => .newest;
+
+  void show(ReviewOrder order) => state = order;
+}
 
 @riverpod
 Future<ReviewEligibilityModel> reviewEligibility(Ref ref, String productId) {
