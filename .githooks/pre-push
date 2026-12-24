@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Looks for leaked secrets in the commits about to leave this machine: after a
+# push it is too late, and GitHub's check then fails on every later push too.
+# Switch it on once per clone:  git config core.hooksPath .githooks
+# Git writes "<local ref> <local sha> <remote ref> <remote sha>" lines to us.
+commits=$(awk '$2 !~ /^0+$/ { print $2 }' | sort -u | paste -sd ' ' -)
+[ -n "$commits" ] || exit 0
+if ! docker info >/dev/null 2>&1; then
+  echo "pre-push: Docker is not running, so secrets were not checked here; GitHub checks them after the push." >&2
+  exit 0
+fi
+if ! output=$(bash "$(git rev-parse --show-toplevel)/scripts/security-scan.sh" secrets "$commits --not --remotes" 2>&1); then
+  printf '%s\n' "$output" >&2
+  echo "pre-push: stopped by the secret scan above." >&2
+  echo "A real secret: replace it and take it out of the commit. A made-up test value: add it to .gitleaks.toml." >&2
+  exit 1
+fi

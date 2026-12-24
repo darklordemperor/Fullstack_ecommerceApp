@@ -2,7 +2,7 @@
 # Looks for leaked secrets in the whole git history and for known holes in
 # the API image. Needs Docker and a full clone; nothing leaves the machine.
 #
-#   bash scripts/security-scan.sh secrets
+#   bash scripts/security-scan.sh secrets [git log range]   default: everything
 #   bash scripts/security-scan.sh image      builds backend/Dockerfile
 #   bash scripts/security-scan.sh services   report only: images we only run
 #
@@ -18,7 +18,16 @@ grype=anchore/grype:v0.122.1@sha256:661583704a253c0448ed63998b5ea2cd9d5a76ee71ee
 
 case "${1:-}" in
   secrets)
-    docker run --rm -v "$root:/repo:ro" "$gitleaks" git /repo --config /repo/.gitleaks.toml --redact --no-banner --verbose
+    # gitleaks exits 0 even when git failed and it read nothing.
+    status=0
+    report=$(docker run --rm -v "$root:/repo:ro" "$gitleaks" git /repo --config /repo/.gitleaks.toml \
+      --redact --no-banner --no-color --verbose ${2:+--log-opts="$2"} 2>&1) || status=$?
+    printf '%s\n' "$report"
+    if grep -qE ' (ERR|FTL) ' <<<"$report"; then
+      echo "security-scan: the history could not be read, so this proves nothing" >&2
+      exit 1
+    fi
+    exit "$status"
     ;;
   image | services)
     work=$(mktemp -d)

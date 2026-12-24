@@ -10,4 +10,5 @@ regexes = [
   '''Wrong123456789''',
   '''sk_live_abc123DEF456''',
   '''(sk_test|pk_test|whsec)_alert_drill_only''',
+  '''"integration-buy-again-0001"''',
 ]

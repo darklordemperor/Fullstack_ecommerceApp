@@ -1548,3 +1548,23 @@ Ten follow-ups to the observability work.
   suggestions, the price and stock file, seller replies or the order-email
   switch: it shows that the existing flows still work in a build that contains
   them. The new screens themselves have only widget tests.
+
+## 2026-12-24 — Ten more tasks (after the push of `cb078f2`)
+
+### 1. The security check passes again
+
+- **Problem:** the secret scan on GitHub failed on `cb078f2`. It took a
+  made-up idempotency key in a test (`integration-buy-again-0001`) for a real
+  one. Nothing leaked, but the scan reads the whole history, so every later
+  push would have failed too.
+- **Change:** that exact text is excepted in `.gitleaks.toml`. A `pre-push`
+  hook in `.githooks` runs the same scan on the commits about to be pushed;
+  switch it on once per clone with `git config core.hooksPath .githooks`
+  (done on this PC). Without Docker it says so and lets the push through.
+- **Also fixed:** gitleaks answers "no leaks" when git fails and it has read
+  nothing. The first version of the hook passed a bad range and let a fake
+  token out in the test. The script now fails when the scanner logs an error.
+- **Verified:** the full scan finds nothing now; in a throwaway clone a clean
+  push went through, one with a fake GitHub token was stopped, and a range
+  git cannot read fails.
+- **Not verified:** on GitHub, until the next push.
