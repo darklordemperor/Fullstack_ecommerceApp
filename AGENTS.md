@@ -276,6 +276,11 @@ product and seller detail links.
   unblocks it (`DELETE`; the other side gets 403 `chat_blocked`). The
   messages page repeats `blocked_by`, so an open chat sees a block as soon
   as its event arrives. The Account tab badges unread chat messages.
+- Quick replies (`GET`, `PUT /seller/quick-replies`): a shop's own list of at
+  most 20 short chat answers (1-300 characters), saved whole; one bad text
+  refuses the list. The app only inserts them into the message, it never sends
+  one by itself. One document per seller id (`quick_replies`), in the
+  seller's export (format 14).
 - Flash sales take a percentage off one product for a window with limited
   units and a per-customer limit. Shopper-facing reads go through
   `FlashSaleProducts` so catalog, cart, coupon quotes and checkout price the

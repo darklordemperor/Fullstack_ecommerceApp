@@ -85,7 +85,7 @@ final class StockAlertsProvider
   StockAlerts create() => StockAlerts();
 }
 
-String _$stockAlertsHash() => r'b97bee61e4b5dfbc6f14a798cc6a85af3a1cb010';
+String _$stockAlertsHash() => r'146a2eccf5cec0503823a6be8d096d85612ea7db';
 
 /// The seller's low-stock limits, by product id.
 

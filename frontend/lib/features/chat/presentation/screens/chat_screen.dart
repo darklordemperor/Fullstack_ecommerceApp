@@ -9,6 +9,7 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
+import 'package:ecommerce_frontend/features/chat/presentation/widgets/quick_reply_picker.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/content_report_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/content_report_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,6 +38,7 @@ class ChatScreen extends ConsumerStatefulWidget {
 }
 
 class _ChatScreenState extends ConsumerState<ChatScreen> {
+  static const _maxLength = 1000;
   final _composer = TextEditingController();
 
   @override
@@ -51,6 +53,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (body.isEmpty) return;
     final sent = await ref.read(chatThreadProvider(widget.conversationId).notifier).send(body);
     if (sent && context.mounted) _composer.clear();
+  }
+
+  /// Puts a saved answer into the message, after what is already written, so
+  /// the seller can still change it before sending.
+  Future<void> _insertQuickReply() async {
+    final context = this.context;
+    final reply = await QuickReplyPicker.pick(context);
+    if (reply == null || !context.mounted) return;
+    final written = _composer.text.trimRight();
+    final joined = written.isEmpty ? reply : '$written $reply';
+    final text = joined.characters.take(_maxLength).string;
+    _composer.value = TextEditingValue(
+      text: text,
+      selection: .collapsed(offset: text.length),
+    );
   }
 
   /// Reports the other side's message to the admins.
@@ -217,13 +234,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   child: Row(
                     crossAxisAlignment: .end,
                     children: [
+                      if (widget.seller)
+                        IconButton(
+                          key: AppWidgetKeys.chatQuickReplies,
+                          tooltip: l10n.quickRepliesTitle,
+                          onPressed: _insertQuickReply,
+                          icon: const Icon(Icons.quickreply_outlined),
+                        ),
                       Expanded(
                         child: TextField(
                           key: AppWidgetKeys.chatComposerField,
                           controller: _composer,
                           minLines: 1,
                           maxLines: 5,
-                          maxLength: 1000,
+                          maxLength: _maxLength,
                           textCapitalization: .sentences,
                           decoration: InputDecoration(
                             labelText: l10n.chatMessageLabel,

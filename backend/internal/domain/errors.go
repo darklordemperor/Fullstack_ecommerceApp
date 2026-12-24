@@ -130,6 +130,8 @@ var (
 	ErrAdminAccessChanged = errors.New("this admin's access changed at the same time; reload and try again")
 
 	ErrInvalidStockAlert = errors.New("the low-stock limit must be from 1 to 9999")
+	// ErrInvalidQuickReplies refuses the whole list; nothing is saved.
+	ErrInvalidQuickReplies = errors.New("save at most 20 quick replies of 1 to 300 characters")
 
 	// Cart / checkout
 	ErrCartEmpty               = errors.New("cart is empty")

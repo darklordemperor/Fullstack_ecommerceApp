@@ -1680,3 +1680,16 @@ Ten follow-ups to the observability work.
   MongoDB (a checkout, a refill and a second fall, variants, switching off),
   `dart analyze`, 582 Flutter tests and the deterministic journey.
 - **Not verified:** a real push on a device.
+
+### 8. Quick replies in chat
+
+- **Problem:** shops type the same short answers again and again.
+- **Change:** a shop saves up to 20 answers of at most 300 characters. In its
+  chats a new button beside the message field lists them; one tap puts the
+  answer into the message, after what is already written, and the seller still
+  sends it. The same list adds, edits and deletes them. New endpoints:
+  `GET`, `PUT /seller/quick-replies`. The answers are in the seller's data
+  export (format 14).
+- **Verified:** Go unit tests, golangci-lint (0 issues), a MongoDB integration
+  test (own shop only, a refused list changes nothing, export),
+  `dart analyze`, 585 Flutter tests and the deterministic journey.

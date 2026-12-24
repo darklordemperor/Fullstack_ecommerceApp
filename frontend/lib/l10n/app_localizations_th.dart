@@ -3373,4 +3373,32 @@ class AppLocalizationsTh extends AppLocalizations {
   String lowStockNoticeBody(String product, String left) {
     return '$product เหลือ $left';
   }
+
+  @override
+  String get quickRepliesTitle => 'ข้อความตอบกลับด่วน';
+
+  @override
+  String get quickRepliesHelp => 'แตะเพื่อใส่ลงในข้อความของคุณ';
+
+  @override
+  String get quickRepliesEmpty =>
+      'บันทึกคำตอบสั้น ๆ ที่ใช้บ่อย แล้วแตะครั้งเดียวเพื่อใส่ลงในข้อความ';
+
+  @override
+  String get quickReplyAdd => 'เพิ่มข้อความตอบกลับด่วน';
+
+  @override
+  String get quickReplyEdit => 'แก้ไข';
+
+  @override
+  String get quickReplyMenu => 'แก้ไขหรือลบ';
+
+  @override
+  String get quickReplyLabel => 'ข้อความตอบกลับ';
+
+  @override
+  String get quickReplyHint => 'มีสินค้าพร้อมส่งค่ะ';
+
+  @override
+  String get quickReplyEmpty => 'กรุณาพิมพ์ข้อความก่อน';
 }

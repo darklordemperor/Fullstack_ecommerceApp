@@ -2138,6 +2138,52 @@ paths:
                       meta: { $ref: "#/components/schemas/PageMeta" }
         "403": { $ref: "#/components/responses/Error" }
 
+  /seller/quick-replies:
+    get:
+      operationId: listSellerQuickReplies
+      tags: [seller]
+      summary: The short answers the shop saved for chats, in its order
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: array, items: { type: string } } }
+        "403": { $ref: "#/components/responses/Error" }
+    put:
+      operationId: saveSellerQuickReplies
+      tags: [seller]
+      summary: Replace the shop's quick replies
+      description: >-
+        Texts are trimmed and a repeated one is kept once. One bad text
+        refuses the whole list.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [replies]
+              properties:
+                replies:
+                  type: array
+                  maxItems: 20
+                  items: { type: string, minLength: 1, maxLength: 300 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: array, items: { type: string } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
   /seller/stock-alerts:
     get:
       operationId: listSellerStockAlerts
@@ -4476,9 +4522,10 @@ components:
             added photos to each review, 7 added
             push_preferences.wishlist_deals, 8 added content_reports, 9 added
             conversations and chat_messages, 10 added return_requests, 11
-            added push_preferences.order_emails, 12 added review_votes and
-            13 added cart_items and saved_items; saved exports with an older
-            version lack those fields.
+            added push_preferences.order_emails, 12 added review_votes,
+            13 added cart_items and saved_items and 14 added quick_replies;
+            saved exports with an older version lack those fields.
+        quick_replies: { type: array, items: { type: string }, description: Answers a seller saved for chats (since format 14) }
         cart_items: { type: array, items: { $ref: "#/components/schemas/CartItem" }, description: What is in the cart (since format 13) }
         saved_items: { type: array, items: { $ref: "#/components/schemas/SavedCartItem" }, description: What is saved for later (since format 13) }
         product_questions: { type: array, items: { $ref: "#/components/schemas/ProductQuestion" } }

@@ -1242,5 +1242,14 @@
   "stockAlertSaved": "Low-stock alert saved.",
   "lowStockNoticeTitle": "Low stock",
   "lowStockNoticeBody": "{product}: {left} left.",
-  "@lowStockNoticeBody": {"placeholders":{"product":{"type":"String"},"left":{"type":"String"}}}
+  "@lowStockNoticeBody": {"placeholders":{"product":{"type":"String"},"left":{"type":"String"}}},
+  "quickRepliesTitle": "Quick replies",
+  "quickRepliesHelp": "Tap one to put it into your message.",
+  "quickRepliesEmpty": "Save short answers you send often, then add them to a message with one tap.",
+  "quickReplyAdd": "Add a quick reply",
+  "quickReplyEdit": "Edit",
+  "quickReplyMenu": "Edit or delete",
+  "quickReplyLabel": "Reply",
+  "quickReplyHint": "Yes, it is in stock.",
+  "quickReplyEmpty": "Write the reply first."
 }

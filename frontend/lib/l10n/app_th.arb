@@ -975,5 +975,14 @@
   "stockAlertSave": "บันทึก",
   "stockAlertSaved": "บันทึกการแจ้งเตือนสต็อกแล้ว",
   "lowStockNoticeTitle": "สต็อกใกล้หมด",
-  "lowStockNoticeBody": "{product} เหลือ {left}"
+  "lowStockNoticeBody": "{product} เหลือ {left}",
+  "quickRepliesTitle": "ข้อความตอบกลับด่วน",
+  "quickRepliesHelp": "แตะเพื่อใส่ลงในข้อความของคุณ",
+  "quickRepliesEmpty": "บันทึกคำตอบสั้น ๆ ที่ใช้บ่อย แล้วแตะครั้งเดียวเพื่อใส่ลงในข้อความ",
+  "quickReplyAdd": "เพิ่มข้อความตอบกลับด่วน",
+  "quickReplyEdit": "แก้ไข",
+  "quickReplyMenu": "แก้ไขหรือลบ",
+  "quickReplyLabel": "ข้อความตอบกลับ",
+  "quickReplyHint": "มีสินค้าพร้อมส่งค่ะ",
+  "quickReplyEmpty": "กรุณาพิมพ์ข้อความก่อน"
 }

@@ -178,11 +178,15 @@ class ProductTextEntryDialog extends StatefulWidget {
     required this.maxLength,
     this.hint,
     this.initialText = '',
+    this.invalidMessage,
   });
 
   final String title;
   final String label;
   final String? hint;
+
+  /// Shown for a text shorter than [minLength]; the question's by default.
+  final String? invalidMessage;
   final int minLength;
   final int maxLength;
   final String initialText;
@@ -220,7 +224,7 @@ class _ProductTextEntryDialogState extends State<ProductTextEntryDialog> {
             decoration: InputDecoration(labelText: widget.label, hintText: widget.hint),
             validator: (value) => switch (value?.trim().length) {
               final length? when length >= widget.minLength => null,
-              _ => l10n.questionInvalidLength,
+              _ => widget.invalidMessage ?? l10n.questionInvalidLength,
             },
           ),
         ),

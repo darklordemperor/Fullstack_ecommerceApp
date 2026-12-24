@@ -3504,4 +3504,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String lowStockNoticeBody(String product, String left) {
     return '$product: $left left.';
   }
+
+  @override
+  String get quickRepliesTitle => 'Quick replies';
+
+  @override
+  String get quickRepliesHelp => 'Tap one to put it into your message.';
+
+  @override
+  String get quickRepliesEmpty =>
+      'Save short answers you send often, then add them to a message with one tap.';
+
+  @override
+  String get quickReplyAdd => 'Add a quick reply';
+
+  @override
+  String get quickReplyEdit => 'Edit';
+
+  @override
+  String get quickReplyMenu => 'Edit or delete';
+
+  @override
+  String get quickReplyLabel => 'Reply';
+
+  @override
+  String get quickReplyHint => 'Yes, it is in stock.';
+
+  @override
+  String get quickReplyEmpty => 'Write the reply first.';
 }

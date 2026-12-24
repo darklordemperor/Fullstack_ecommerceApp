@@ -477,6 +477,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		refund:          refundHandler,
 		restockAlert:    restockAlertHandler,
 		stockAlert:      handler.NewStockAlertHandler(stockAlertUsecase),
+		quickReply: handler.NewQuickReplyHandler(usecase.NewQuickReplyUsecase(
+			repository.NewQuickReplyRepository(mongoDB.Database),
+		)),
 		productQuestion: productQuestionHandler,
 		chat:            chatHandler,
 		returns:         returnHandler,
@@ -652,6 +655,7 @@ type routeHandlers struct {
 	refund          *handler.RefundHandler
 	restockAlert    *handler.RestockAlertHandler
 	stockAlert      *handler.StockAlertHandler
+	quickReply      *handler.QuickReplyHandler
 	productQuestion *handler.ProductQuestionHandler
 	chat            *handler.ChatHandler
 	returns         *handler.ReturnHandler
@@ -928,6 +932,8 @@ func registerRoutes(
 	seller.POST("/returns/:id/received", h.returns.Receive)
 	seller.POST("/returns/:id/replacement", h.returns.ShipReplacement)
 	seller.POST("/returns/:id/restock", h.returns.Restock)
+	seller.GET("/quick-replies", h.quickReply.List)
+	seller.PUT("/quick-replies", h.quickReply.Save)
 	seller.GET("/conversations", h.chat.SellerConversations)
 	seller.GET("/conversations/unread", h.chat.SellerUnread)
 	seller.GET("/flash-sales", h.flashSale.SellerList)

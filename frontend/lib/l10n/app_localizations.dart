@@ -5936,6 +5936,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{product}: {left} left.'**
   String lowStockNoticeBody(String product, String left);
+
+  /// No description provided for @quickRepliesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick replies'**
+  String get quickRepliesTitle;
+
+  /// No description provided for @quickRepliesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap one to put it into your message.'**
+  String get quickRepliesHelp;
+
+  /// No description provided for @quickRepliesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Save short answers you send often, then add them to a message with one tap.'**
+  String get quickRepliesEmpty;
+
+  /// No description provided for @quickReplyAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a quick reply'**
+  String get quickReplyAdd;
+
+  /// No description provided for @quickReplyEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get quickReplyEdit;
+
+  /// No description provided for @quickReplyMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit or delete'**
+  String get quickReplyMenu;
+
+  /// No description provided for @quickReplyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get quickReplyLabel;
+
+  /// No description provided for @quickReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, it is in stock.'**
+  String get quickReplyHint;
+
+  /// No description provided for @quickReplyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the reply first.'**
+  String get quickReplyEmpty;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

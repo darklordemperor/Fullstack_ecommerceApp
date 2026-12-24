@@ -753,6 +753,13 @@ type StockAlertRepository interface {
 	MarkHandled(ctx context.Context, change model.LowStockChange) error
 }
 
+// QuickReplyRepository stores the short answers each shop reuses in chats.
+type QuickReplyRepository interface {
+	// Get returns an empty list for a seller who saved none.
+	Get(ctx context.Context, sellerID model.ID) ([]string, error)
+	Save(ctx context.Context, sellerID model.ID, texts []string) error
+}
+
 // ProductQuestionRepository stores public product questions and answers.
 type ProductQuestionRepository interface {
 	Create(ctx context.Context, question *model.ProductQuestion) error
