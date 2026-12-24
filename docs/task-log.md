@@ -1738,3 +1738,20 @@ Ten follow-ups to the observability work.
   test (three sign-ins, one signed out, then the others), `dart analyze`,
   593 Flutter tests and the deterministic journey.
 - **Not verified:** the device name on a real phone.
+
+### Native Android, end of the list
+
+- **Change:** the second journey also covers the newest screens: the shop sets
+  a low-stock alert, takes a packing slip and answers a chat with a saved
+  reply; the customer votes a review helpful, saves a cart line for later and
+  back, and signs out the other device, whose token is refused at once.
+- **Verified:** sign-in in English, then both journeys in one run, in Thai at
+  200% text size, on the Pixel 10 Pro XL emulator (API 36) with a fresh
+  disposable server; screenshots looked at. The full MongoDB, S3 mock and
+  Redis integration suite passed as well (84 tests in `internal/app`, the
+  external Stripe one skipped).
+- **Found on the way:** mistakes in the test only. It tapped the "Orders"
+  total on the seller dashboard instead of the tab, depending on the scroll
+  position, and an aborted run left an unread chat that the next one counted:
+  use a fresh database for each complete run.
+- **Not verified:** a real phone, a real push, printing.
