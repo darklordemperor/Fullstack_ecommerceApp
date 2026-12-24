@@ -2131,11 +2131,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Payment confirmations, shipping updates, refund decisions and support replies.';
 
   @override
-  String get pushCategoryStockAlertsTitle => 'Back-in-stock alerts';
+  String get pushCategoryStockAlertsTitle => 'Stock alerts';
 
   @override
   String get pushCategoryStockAlertsBody =>
-      'When a sold-out product you subscribed to is available again.';
+      'When a sold-out product you subscribed to is available again, and for sellers when a product runs low.';
 
   @override
   String get pushCategoryQuestionsTitle => 'Questions & chats';
@@ -3465,4 +3465,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get savedItemsFull => 'You can save up to 50 products for later. Remove one first.';
+
+  @override
+  String get stockAlertAdd => 'Set a low-stock alert';
+
+  @override
+  String stockAlertAt(int count) {
+    return 'Alert at $count or fewer';
+  }
+
+  @override
+  String get stockAlertTitle => 'Low-stock alert';
+
+  @override
+  String stockAlertHelp(String product) {
+    return 'You get one notification when $product runs low. Each size or colour counts on its own.';
+  }
+
+  @override
+  String get stockAlertLimit => 'Units left';
+
+  @override
+  String get stockAlertInvalid => 'Enter a number from 1 to 9999.';
+
+  @override
+  String get stockAlertOff => 'Turn off';
+
+  @override
+  String get stockAlertSave => 'Save';
+
+  @override
+  String get stockAlertSaved => 'Low-stock alert saved.';
+
+  @override
+  String get lowStockNoticeTitle => 'Low stock';
+
+  @override
+  String lowStockNoticeBody(String product, String left) {
+    return '$product: $left left.';
+  }
 }

@@ -38,6 +38,8 @@ class _PushTargetListenerState extends ConsumerState<PushTargetListener> {
     switch (target) {
       case ProductPushTarget(:final productId):
         unawaited(ProductDetailRoute(id: productId).push<void>(context));
+      case LowStockPushTarget(:final productId):
+        unawaited(SellerProductFormRoute(id: productId).push<void>(context));
       case OrderPushTarget(:final orderId):
         unawaited(OrderDetailRoute(id: orderId).push<void>(context));
       case OrdersPushTarget():

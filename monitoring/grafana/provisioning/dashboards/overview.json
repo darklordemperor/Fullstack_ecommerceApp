@@ -1472,6 +1472,21 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "low_stock_notification"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8a929e"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "restock_notification"
             },
             "properties": [
@@ -1615,6 +1630,21 @@
                 "value": {
                   "mode": "fixed",
                   "fixedColor": "#d28e05"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "low_stock_notification"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8a929e"
                 }
               }
             ]

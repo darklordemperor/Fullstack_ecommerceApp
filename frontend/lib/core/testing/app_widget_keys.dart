@@ -213,6 +213,12 @@ abstract final class AppWidgetKeys {
 
   static ValueKey<String> cartLine(String lineId) => ValueKey<String>('cart-line-$lineId');
 
+  static const stockAlertField = ValueKey<String>('stock-alert-field');
+  static const stockAlertSave = ValueKey<String>('stock-alert-save');
+
+  static ValueKey<String> stockAlertButton(String productId) =>
+      ValueKey<String>('stock-alert-$productId');
+
   static ValueKey<String> saveForLater(String lineId) =>
       ValueKey<String>('cart-save-for-later-$lineId');
 

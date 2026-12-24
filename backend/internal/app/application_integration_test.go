@@ -103,6 +103,7 @@ func TestDatabaseScaleReadinessMigrationContract(t *testing.T) {
 		"seller_ledger":          {"seller_ledger_kind_created"},
 		"reviews":                {"review_product_helpful"},
 		"review_votes":           {"review_vote_once", "review_vote_user_product"},
+		"stock_alerts":           {"stock_alert_seller_product"},
 		"content_reports":        {"content_report_target_reporter", "content_report_status_created", "content_report_reporter"},
 		"stock_reservations":     {"stock_reservation_checkout_line", "stock_reservation_expiry", "stock_reservation_checkout_status", "stock_reservation_purge"},
 		"payment_webhook_events": {"payment_webhook_event_purge", "payment_webhook_reference_received", "provider_event_kind_reference"},

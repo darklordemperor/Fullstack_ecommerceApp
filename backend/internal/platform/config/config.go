@@ -89,7 +89,8 @@ type Config struct {
 	CheckoutReservationTTL   time.Duration
 	ReservationRetention     time.Duration
 	ReservationSweepInterval time.Duration
-	// RestockAlertSweepInterval is how often waiting back-in-stock alerts
+	// RestockAlertSweepInterval is also how often sellers' low-stock limits are
+	// checked. It is how often waiting back-in-stock alerts
 	// are checked against product stock.
 	RestockAlertSweepInterval time.Duration
 	// ParcelTracker is "none" (default; sellers mark orders delivered) or

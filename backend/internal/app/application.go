@@ -368,6 +368,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		notificationRepo,
 	)
 	restockAlertHandler := handler.NewRestockAlertHandler(restockAlertUsecase)
+	stockAlertUsecase := usecase.NewStockAlertUsecase(
+		repository.NewStockAlertRepository(mongoDB.Database), productRepo, notificationRepo,
+	).WithWorkObserver(observability.Workers{})
 
 	// API replicas leave the demo catalog to the worker (or the single "all"
 	// instance): two seeders starting together would both see no products.
@@ -473,6 +476,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		support:         supportHandler,
 		refund:          refundHandler,
 		restockAlert:    restockAlertHandler,
+		stockAlert:      handler.NewStockAlertHandler(stockAlertUsecase),
 		productQuestion: productQuestionHandler,
 		chat:            chatHandler,
 		returns:         returnHandler,
@@ -527,6 +531,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			fanoutWorker.Run,
 			reservationWorker.Run,
 			restockAlertWorker.Run,
+			usecase.NewStockAlertWorker(stockAlertUsecase, cfg.RestockAlertSweepInterval).Run,
 			salesWorker.Run,
 			refundWorker.Run,
 			mediaBackfill(cfg, imageUsecase),
@@ -646,6 +651,7 @@ type routeHandlers struct {
 	support         *handler.SupportHandler
 	refund          *handler.RefundHandler
 	restockAlert    *handler.RestockAlertHandler
+	stockAlert      *handler.StockAlertHandler
 	productQuestion *handler.ProductQuestionHandler
 	chat            *handler.ChatHandler
 	returns         *handler.ReturnHandler
@@ -912,6 +918,9 @@ func registerRoutes(
 	seller.GET("/orders", h.seller.Orders)
 	seller.GET("/inventory-movements", h.seller.InventoryMovements)
 	seller.GET("/restock-demand", h.restockAlert.SellerDemand)
+	seller.GET("/stock-alerts", h.stockAlert.List)
+	seller.PUT("/products/:id/stock-alert", h.stockAlert.Set)
+	seller.DELETE("/products/:id/stock-alert", h.stockAlert.Remove)
 	seller.GET("/questions", h.productQuestion.SellerInbox)
 	seller.GET("/returns", h.returns.SellerList)
 	seller.POST("/returns/:id/approve", h.returns.Approve)

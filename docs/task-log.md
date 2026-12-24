@@ -1661,3 +1661,22 @@ Ten follow-ups to the observability work.
   size against the disposable server; screenshots looked at.
 - **Not verified:** together with the first journey in one run; that is the
   full native run at the end of this list.
+
+### 7. Low-stock alerts for sellers
+
+- **Problem:** a seller found out that a product had run out only by looking,
+  or when customers asked for it.
+- **Change:** each product in the seller dashboard can get a limit from 1 to
+  9999 units. Within a minute of the stock being at or below it, the seller
+  gets one notification (and a push, under "Stock alerts"); tapping it opens
+  the product form. Sizes and colours count on their own. The same line is
+  reported again only after it was above the limit in between. The app words
+  the notice in its own language. New endpoints: `GET /seller/stock-alerts`,
+  `PUT`, `DELETE /seller/products/{id}/stock-alert`; migration v39.
+- **How:** a worker compares what is low with what it reported, because stock
+  falls in many places. The limit is kept apart from the product, which is
+  public and which checkouts write.
+- **Verified:** Go unit tests, golangci-lint (0 issues), integration tests on
+  MongoDB (a checkout, a refill and a second fall, variants, switching off),
+  `dart analyze`, 582 Flutter tests and the deterministic journey.
+- **Not verified:** a real push on a device.

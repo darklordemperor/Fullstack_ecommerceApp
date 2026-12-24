@@ -168,6 +168,8 @@ func respondError(c *gin.Context, err error) {
 	case errors.Is(err, domain.ErrAddressBookFull),
 		errors.Is(err, domain.ErrAddressBookChanged):
 		httpx.Error(c, http.StatusConflict, httpx.CodeConflict, err.Error())
+	case errors.Is(err, domain.ErrInvalidStockAlert):
+		httpx.ValidationError(c, map[string]string{"threshold": err.Error()})
 	case errors.Is(err, domain.ErrInvalidAddress):
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, err.Error())
 	case errors.Is(err, domain.ErrWeakPassword),

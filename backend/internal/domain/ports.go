@@ -739,6 +739,20 @@ type RestockAlertRepository interface {
 	DemandBySeller(ctx context.Context, sellerID model.ID, page model.PageRequest) ([]model.RestockDemand, model.PageMeta, error)
 }
 
+// StockAlertRepository stores sellers' low-stock limits: one per product.
+type StockAlertRepository interface {
+	// Set creates or changes the limit; what was already reported stays so.
+	Set(ctx context.Context, alert *model.StockAlert) error
+	Remove(ctx context.Context, sellerID, productID model.ID) error
+	ListBySeller(ctx context.Context, sellerID model.ID) ([]model.StockAlert, error)
+	// Changes lists alerts whose lines at or below the limit differ from the
+	// ones handled before, at most limit.
+	Changes(ctx context.Context, limit int) ([]model.LowStockChange, error)
+	// MarkHandled records the change's low lines, only while nothing else was
+	// recorded since it was read.
+	MarkHandled(ctx context.Context, change model.LowStockChange) error
+}
+
 // ProductQuestionRepository stores public product questions and answers.
 type ProductQuestionRepository interface {
 	Create(ctx context.Context, question *model.ProductQuestion) error

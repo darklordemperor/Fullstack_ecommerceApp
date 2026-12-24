@@ -2051,11 +2051,11 @@ class AppLocalizationsTh extends AppLocalizations {
       'ยืนยันการชำระเงิน อัปเดตการจัดส่ง ผลการคืนเงิน และข้อความจากฝ่ายบริการลูกค้า';
 
   @override
-  String get pushCategoryStockAlertsTitle => 'แจ้งเตือนสินค้ากลับมามีสต็อก';
+  String get pushCategoryStockAlertsTitle => 'แจ้งเตือนสต็อกสินค้า';
 
   @override
   String get pushCategoryStockAlertsBody =>
-      'เมื่อสินค้าที่หมดสต็อกที่คุณกดแจ้งเตือนกลับมามีสินค้าอีกครั้ง';
+      'เมื่อสินค้าที่หมดสต็อกที่คุณกดแจ้งเตือนกลับมามีสินค้าอีกครั้ง และสำหรับผู้ขายเมื่อสินค้าใกล้หมด';
 
   @override
   String get pushCategoryQuestionsTitle => 'คำถามและแชท';
@@ -3334,4 +3334,43 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get savedItemsFull => 'เก็บไว้ซื้อภายหลังได้สูงสุด 50 รายการ กรุณาลบบางรายการก่อน';
+
+  @override
+  String get stockAlertAdd => 'ตั้งแจ้งเตือนสต็อกใกล้หมด';
+
+  @override
+  String stockAlertAt(int count) {
+    return 'แจ้งเตือนเมื่อเหลือ $count ชิ้นหรือน้อยกว่า';
+  }
+
+  @override
+  String get stockAlertTitle => 'แจ้งเตือนสต็อกใกล้หมด';
+
+  @override
+  String stockAlertHelp(String product) {
+    return 'คุณจะได้รับแจ้งเตือนหนึ่งครั้งเมื่อ $product ใกล้หมด โดยนับแยกแต่ละขนาดหรือสี';
+  }
+
+  @override
+  String get stockAlertLimit => 'จำนวนที่เหลือ';
+
+  @override
+  String get stockAlertInvalid => 'กรอกตัวเลข 1 ถึง 9999';
+
+  @override
+  String get stockAlertOff => 'ปิดการแจ้งเตือน';
+
+  @override
+  String get stockAlertSave => 'บันทึก';
+
+  @override
+  String get stockAlertSaved => 'บันทึกการแจ้งเตือนสต็อกแล้ว';
+
+  @override
+  String get lowStockNoticeTitle => 'สต็อกใกล้หมด';
+
+  @override
+  String lowStockNoticeBody(String product, String left) {
+    return '$product เหลือ $left';
+  }
 }

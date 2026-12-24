@@ -147,6 +147,14 @@ product and seller detail links.
   per-cycle dedupe key, then marks the alert notified. Sellers read demand at
   `/seller/restock-demand`. Alerts are personal data: in the export (format 2)
   and erased with the account.
+- Low-stock alerts (`PUT`, `DELETE /seller/products/{id}/stock-alert`, `GET
+  /seller/stock-alerts`; collection `stock_alerts`, migration v39): a limit of
+  1-9999 per product, each active variant on its own. A worker (same interval
+  as back-in-stock alerts) compares the lines at or below the limit with the
+  ones it reported, sends the seller one `low_stock` notification for new
+  ones (pushed under stock alerts) and reports a line again only after it was
+  above the limit. The limit is never stored on the product: that is public,
+  and checkouts write it.
 - Review photos: a customer with a delivered purchase uploads up to 3 per
   review (`POST /products/{id}/reviews/photos`, else 403) and attaches the
   returned URLs on save; the API accepts only its own `images/review/` URLs

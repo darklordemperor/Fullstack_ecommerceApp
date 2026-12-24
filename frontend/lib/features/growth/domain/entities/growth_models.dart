@@ -279,6 +279,12 @@ class AppNotificationModel {
     _ => null,
   };
 
+  /// The seller's own product that runs low, to open its stock for editing.
+  String? get lowStockProductId => switch ((type, data['product_id'])) {
+    ('low_stock', final String id) when id.isNotEmpty => id,
+    _ => null,
+  };
+
   /// The conversation a new chat message, or the removal of one of the
   /// user's chat messages, opens; `side` in [data] says whether it is the
   /// user's own chat or their shop's.

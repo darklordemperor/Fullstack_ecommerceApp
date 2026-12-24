@@ -610,8 +610,8 @@
   "pushSettingsLoadFailed": "โหลดการตั้งค่าการแจ้งเตือนไม่สำเร็จ",
   "pushCategoryOrdersTitle": "คำสั่งซื้อ การคืนเงิน และฝ่ายบริการลูกค้า",
   "pushCategoryOrdersBody": "ยืนยันการชำระเงิน อัปเดตการจัดส่ง ผลการคืนเงิน และข้อความจากฝ่ายบริการลูกค้า",
-  "pushCategoryStockAlertsTitle": "แจ้งเตือนสินค้ากลับมามีสต็อก",
-  "pushCategoryStockAlertsBody": "เมื่อสินค้าที่หมดสต็อกที่คุณกดแจ้งเตือนกลับมามีสินค้าอีกครั้ง",
+  "pushCategoryStockAlertsTitle": "แจ้งเตือนสต็อกสินค้า",
+  "pushCategoryStockAlertsBody": "เมื่อสินค้าที่หมดสต็อกที่คุณกดแจ้งเตือนกลับมามีสินค้าอีกครั้ง และสำหรับผู้ขายเมื่อสินค้าใกล้หมด",
   "pushCategoryQuestionsTitle": "คำถามและแชท",
   "pushCategoryQuestionsBody": "คำตอบสำหรับคำถามของคุณ คำถามใหม่จากลูกค้าสำหรับผู้ขาย และข้อความแชท",
   "pushCategoryShopsTitle": "ร้านค้าที่ติดตาม",
@@ -964,5 +964,16 @@
   "savedQuantity": "จำนวน {count} ชิ้น",
   "moveToCart": "ย้ายไปตะกร้า",
   "removeSaved": "ลบ {name} ออกจากรายการที่เก็บไว้",
-  "savedItemsFull": "เก็บไว้ซื้อภายหลังได้สูงสุด 50 รายการ กรุณาลบบางรายการก่อน"
+  "savedItemsFull": "เก็บไว้ซื้อภายหลังได้สูงสุด 50 รายการ กรุณาลบบางรายการก่อน",
+  "stockAlertAdd": "ตั้งแจ้งเตือนสต็อกใกล้หมด",
+  "stockAlertAt": "แจ้งเตือนเมื่อเหลือ {count} ชิ้นหรือน้อยกว่า",
+  "stockAlertTitle": "แจ้งเตือนสต็อกใกล้หมด",
+  "stockAlertHelp": "คุณจะได้รับแจ้งเตือนหนึ่งครั้งเมื่อ {product} ใกล้หมด โดยนับแยกแต่ละขนาดหรือสี",
+  "stockAlertLimit": "จำนวนที่เหลือ",
+  "stockAlertInvalid": "กรอกตัวเลข 1 ถึง 9999",
+  "stockAlertOff": "ปิดการแจ้งเตือน",
+  "stockAlertSave": "บันทึก",
+  "stockAlertSaved": "บันทึกการแจ้งเตือนสต็อกแล้ว",
+  "lowStockNoticeTitle": "สต็อกใกล้หมด",
+  "lowStockNoticeBody": "{product} เหลือ {left}"
 }

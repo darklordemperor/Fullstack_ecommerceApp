@@ -5,13 +5,16 @@ import 'package:meta/meta.dart';
 sealed class PushTarget {
   const PushTarget();
 
-  /// A notification about a product (`product_id`) opens the product; an
+  /// A notification about a product (`product_id`) opens the product, or for a
+  /// seller whose stock runs low the form that changes it; an
   /// order update opens that order (`order_id`) or the order list; anything
   /// else opens the notification inbox.
   factory PushTarget.fromData(Map<String, String> data) {
     final productId = data['product_id']?.trim() ?? '';
-    if (productId.isNotEmpty) return ProductPushTarget(productId);
     final type = data['type'] ?? '';
+    if (productId.isNotEmpty) {
+      return type == 'low_stock' ? LowStockPushTarget(productId) : ProductPushTarget(productId);
+    }
     if (!_orderTypes.contains(type)) return const NotificationsPushTarget();
     final orderId = data['order_id']?.trim() ?? '';
     if (orderId.isNotEmpty) return OrderPushTarget(orderId);
@@ -28,6 +31,18 @@ final class ProductPushTarget extends PushTarget {
 
   @override
   bool operator ==(Object other) => other is ProductPushTarget && other.productId == productId;
+
+  @override
+  int get hashCode => productId.hashCode;
+}
+
+final class LowStockPushTarget extends PushTarget {
+  const LowStockPushTarget(this.productId);
+
+  final String productId;
+
+  @override
+  bool operator ==(Object other) => other is LowStockPushTarget && other.productId == productId;
 
   @override
   int get hashCode => productId.hashCode;

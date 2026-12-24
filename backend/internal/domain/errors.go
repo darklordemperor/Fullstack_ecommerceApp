@@ -129,6 +129,8 @@ var (
 	ErrNotAnAdmin         = errors.New("this account is not an admin; create admin accounts instead")
 	ErrAdminAccessChanged = errors.New("this admin's access changed at the same time; reload and try again")
 
+	ErrInvalidStockAlert = errors.New("the low-stock limit must be from 1 to 9999")
+
 	// Cart / checkout
 	ErrCartEmpty               = errors.New("cart is empty")
 	ErrCartItemNotFound        = errors.New("cart item not found")

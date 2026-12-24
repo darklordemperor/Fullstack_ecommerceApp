@@ -19,6 +19,7 @@ import 'package:ecommerce_frontend/features/seller/domain/entities/inventory_mov
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_analytics_model.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_profile_editor_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/providers/stock_alert_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_dashboard_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_product_form_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_profile_editor_screen.dart';
@@ -31,6 +32,7 @@ import 'helpers/paged_fakes.dart';
 import 'helpers/product_question_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
 import 'helpers/settle.dart';
+import 'helpers/stock_alert_fakes.dart';
 
 void main() {
   final scenarios = [
@@ -117,6 +119,7 @@ void main() {
             ),
             sellerRestockWaitingProvider.overrideWith((ref) async => {}),
             productQuestionRepositoryProvider.overrideWithValue(FakeProductQuestionRepository()),
+            stockAlertRepositoryProvider.overrideWithValue(FakeStockAlertRepository()),
             sellerProfileEditorProvider.overrideWith(StorefrontEditorStub.new),
           ],
         );

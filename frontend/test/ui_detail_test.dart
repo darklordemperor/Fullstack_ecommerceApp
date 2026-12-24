@@ -16,6 +16,7 @@ import 'package:ecommerce_frontend/features/seller/domain/entities/inventory_mov
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_analytics_model.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/providers/stock_alert_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_dashboard_screen.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,6 +27,7 @@ import 'helpers/paged_fakes.dart';
 import 'helpers/product_question_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
 import 'helpers/settle.dart';
+import 'helpers/stock_alert_fakes.dart';
 
 void main() {
   // Product images read the active API address from a provider.
@@ -126,6 +128,7 @@ void main() {
         cartProvider.overrideWith(CartStub.new),
         productDetailProvider(soldOut.id).overrideWith((ref) async => soldOut),
         productQuestionRepositoryProvider.overrideWithValue(FakeProductQuestionRepository()),
+        stockAlertRepositoryProvider.overrideWithValue(FakeStockAlertRepository()),
         reviewsProvider(soldOut.id).overrideWith(
           (ref) async => const ReviewPageModel(items: [], meta: .empty, average: 0, count: 0),
         ),
@@ -238,6 +241,7 @@ void main() {
         ),
         sellerRestockWaitingProvider.overrideWith((ref) async => {product.id: 2}),
         productQuestionRepositoryProvider.overrideWithValue(FakeProductQuestionRepository()),
+        stockAlertRepositoryProvider.overrideWithValue(FakeStockAlertRepository()),
       ],
     );
     await tester.pumpWidget(

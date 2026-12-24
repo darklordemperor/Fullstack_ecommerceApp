@@ -2138,6 +2138,66 @@ paths:
                       meta: { $ref: "#/components/schemas/PageMeta" }
         "403": { $ref: "#/components/responses/Error" }
 
+  /seller/stock-alerts:
+    get:
+      operationId: listSellerStockAlerts
+      tags: [seller]
+      summary: The seller's low-stock limits, one per watched product
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: array
+                        items: { $ref: "#/components/schemas/StockAlert" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /seller/products/{id}/stock-alert:
+    put:
+      operationId: setSellerStockAlert
+      tags: [seller]
+      summary: Tell the seller when a product runs low
+      description: >-
+        Within a minute of the product having `threshold` units or fewer, the
+        seller gets one notification of type `low_stock` (data `product_id`).
+        With variants each active variant is watched. A line is reported again
+        only after it was above the limit in between.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [threshold]
+              properties:
+                threshold: { type: integer, minimum: 1, maximum: 9999 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/StockAlert" } }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: removeSellerStockAlert
+      tags: [seller]
+      summary: Stop watching a product's stock
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+
   /seller/orders:
     get:
       tags: [seller]
@@ -6210,6 +6270,14 @@ components:
           items: { $ref: "#/components/schemas/AdminAuditLog" }
         meta: { $ref: "#/components/schemas/PageMeta" }
 
+    StockAlert:
+      type: object
+      required: [product_id, threshold, updated_at]
+      properties:
+        product_id: { type: string }
+        threshold: { type: integer }
+        updated_at: { type: string, format: date-time }
+
     AppNotification:
       type: object
       required: [id, type, title, body, data, created_at]
@@ -6217,7 +6285,7 @@ components:
         id: { type: string }
         type:
           type: string
-          enum: [payment, shipment, support, refund, product, voucher, follow_reward, back_in_stock,
+          enum: [payment, shipment, support, refund, product, voucher, follow_reward, back_in_stock, low_stock,
             product_question, question_answered, review_reply, price_drop, wishlist_flash_sale, content_removed]
           description: >-
             price_drop (a wishlisted product's regular price fell at least 5%;

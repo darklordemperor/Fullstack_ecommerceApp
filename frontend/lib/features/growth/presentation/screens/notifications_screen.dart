@@ -115,19 +115,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                           ref.read(growthMutationProvider.notifier).markNotificationRead(item.id),
                         );
                       }
-                      if (item.productIdToOpen case final productId?) {
-                        unawaited(ProductDetailRoute(id: productId).push<void>(context));
-                      } else if (item.conversationIdToOpen case final conversationId?) {
-                        unawaited(
-                          ChatRoute(
-                            id: conversationId,
-                            title: item.data['from'] ?? '',
-                            seller: item.data['side'] == 'seller',
-                          ).push<void>(context),
-                        );
-                      } else if (item.opensShopReturns case final seller?) {
-                        unawaited(ReturnsRoute(seller: seller).push<void>(context));
-                      }
+                      _open(context, item);
                     },
                   );
                 },
@@ -170,11 +158,38 @@ class PushSettingsToggleHeader extends StatelessWidget {
   }
 }
 
+/// Opens what a tapped notification is about, if the app has a page for it.
+void _open(BuildContext context, AppNotificationModel item) {
+  switch (item) {
+    case AppNotificationModel(productIdToOpen: final productId?):
+      unawaited(ProductDetailRoute(id: productId).push<void>(context));
+    case AppNotificationModel(lowStockProductId: final productId?):
+      unawaited(SellerProductFormRoute(id: productId).push<void>(context));
+    case AppNotificationModel(conversationIdToOpen: final conversationId?):
+      unawaited(
+        ChatRoute(
+          id: conversationId,
+          title: item.data['from'] ?? '',
+          seller: item.data['side'] == 'seller',
+        ).push<void>(context),
+      );
+    case AppNotificationModel(opensShopReturns: final seller?):
+      unawaited(ReturnsRoute(seller: seller).push<void>(context));
+    default:
+  }
+}
+
 /// The title and body to show: the app words content removals in the
 /// user's language; other notifications keep the server's text.
 (String, String) notificationText(AppLocalizations l10n, AppNotificationModel item) {
   if (item.type == 'chat_message' && (item.data['from'] ?? '').isNotEmpty) {
     return (l10n.chatNotificationTitle(item.data['from']!), item.body);
+  }
+  if ((item.type, item.data) case (
+    'low_stock',
+    {'product_name': final String product, 'left': final String left},
+  )) {
+    return (l10n.lowStockNoticeTitle, l10n.lowStockNoticeBody(product, left));
   }
   if (item.type == 'return_update') {
     final title = switch (item.data['event']) {
@@ -251,6 +266,7 @@ class NotificationTile extends StatelessWidget {
   IconData _iconFor(String type) => switch (type) {
     'payment' => Icons.payments_outlined,
     'shipment' => Icons.local_shipping_outlined,
+    'low_stock' => Icons.inventory_2_outlined,
     'price_drop' => Icons.trending_down_rounded,
     'wishlist_flash_sale' => Icons.bolt_outlined,
     'content_removed' => Icons.outlined_flag_rounded,

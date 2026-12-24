@@ -22,6 +22,7 @@ import 'package:ecommerce_frontend/features/seller/presentation/widgets/parcel_c
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_inventory_ledger_tab.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_order_recipient.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_reviews_tab.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/stock_alert_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -241,6 +242,10 @@ class SellerDashboardScreen extends ConsumerWidget {
                                     ),
                                   ),
                                   SellerRestockWaitingLabel(productId: items[i].id),
+                                  StockAlertButton(
+                                    productId: items[i].id,
+                                    productName: items[i].name,
+                                  ),
                                 ],
                               ),
                               trailing: Wrap(

@@ -3750,13 +3750,13 @@ abstract class AppLocalizations {
   /// No description provided for @pushCategoryStockAlertsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Back-in-stock alerts'**
+  /// **'Stock alerts'**
   String get pushCategoryStockAlertsTitle;
 
   /// No description provided for @pushCategoryStockAlertsBody.
   ///
   /// In en, this message translates to:
-  /// **'When a sold-out product you subscribed to is available again.'**
+  /// **'When a sold-out product you subscribed to is available again, and for sellers when a product runs low.'**
   String get pushCategoryStockAlertsBody;
 
   /// No description provided for @pushCategoryQuestionsTitle.
@@ -5870,6 +5870,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can save up to 50 products for later. Remove one first.'**
   String get savedItemsFull;
+
+  /// No description provided for @stockAlertAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a low-stock alert'**
+  String get stockAlertAdd;
+
+  /// No description provided for @stockAlertAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert at {count} or fewer'**
+  String stockAlertAt(int count);
+
+  /// No description provided for @stockAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-stock alert'**
+  String get stockAlertTitle;
+
+  /// No description provided for @stockAlertHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You get one notification when {product} runs low. Each size or colour counts on its own.'**
+  String stockAlertHelp(String product);
+
+  /// No description provided for @stockAlertLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Units left'**
+  String get stockAlertLimit;
+
+  /// No description provided for @stockAlertInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 1 to 9999.'**
+  String get stockAlertInvalid;
+
+  /// No description provided for @stockAlertOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get stockAlertOff;
+
+  /// No description provided for @stockAlertSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get stockAlertSave;
+
+  /// No description provided for @stockAlertSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-stock alert saved.'**
+  String get stockAlertSaved;
+
+  /// No description provided for @lowStockNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get lowStockNoticeTitle;
+
+  /// No description provided for @lowStockNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{product}: {left} left.'**
+  String lowStockNoticeBody(String product, String left);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
