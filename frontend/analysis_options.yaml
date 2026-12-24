@@ -27,16 +27,12 @@ plugins:
       build_calls_mutating_instance_method: false # 6
       widget_awaits_notifier_result: false # 6
       avoid_long_files: false # 7
-      avoid_assigning_notifiers: false # 8
       match_lib_folder_structure: false # 9
       typed_id_raw_id: false # 9
       avoid_missing_interpolation: false # 10
       prefer_match_file_name: false # 10
       widget_material_boundary: false # 10
       arch_domain_import: false # 11
-      avoid_inline_error_codes: false # 13
-      l10n_string_concatenation: false # 13
-      notifier_ensure_deps: false # 13
       avoid_returning_widgets: false # 14
       perf_listview_children: false # 15
       avoid_positional_record_field_access: false # 16

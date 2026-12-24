@@ -350,9 +350,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Save it as a full address with a phone number for smoother delivery.';
 
   @override
-  String get orderShipTo => 'Ship to';
-
-  @override
   String get increaseQuantity => 'Increase quantity';
 
   @override
@@ -942,9 +939,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weWillNotifyYouWhenThe => 'We will notify you when the review status changes.';
 
   @override
-  String get nextStatusCheck => 'Next status check';
-
-  @override
   String get customerSupport => 'Customer support';
 
   @override
@@ -1165,19 +1159,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createAShopVoucherToReward => 'Create a shop voucher to reward customers.';
 
   @override
-  String get used => 'used';
-
-  @override
-  String get ends => 'Ends';
-
-  @override
   String get pause => 'Pause';
 
   @override
   String get activate => 'Activate';
-
-  @override
-  String get off => 'off';
 
   @override
   String get createShopVoucher => 'Create shop voucher';
@@ -3392,4 +3377,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewOwnVote => 'You cannot vote on your own review or on reviews of your products.';
+
+  @override
+  String joinedFacts(String first, String second) {
+    return '$first · $second';
+  }
+
+  @override
+  String adminRemovePhotoNumber(int number) {
+    return 'Remove photo $number';
+  }
+
+  @override
+  String adminReportReasons(int count, String reasons) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reports',
+      one: '1 report',
+    );
+    return '$_temp0: $reasons';
+  }
+
+  @override
+  String checkoutCount(int count) {
+    return 'Checkout ($count)';
+  }
+
+  @override
+  String nextStatusCheckAt(String time) {
+    return 'Next status check: $time';
+  }
+
+  @override
+  String orderShipToName(String name) {
+    return 'Ship to: $name';
+  }
+
+  @override
+  String flashSalePercentOff(int percent) {
+    return 'Flash sale -$percent%';
+  }
+
+  @override
+  String couponUses(int used, String limit) {
+    return '$used/$limit used';
+  }
+
+  @override
+  String couponEnds(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String percentOff(int percent) {
+    return '$percent% off';
+  }
 }

@@ -235,14 +235,14 @@ class AdminReportCard extends ConsumerWidget {
                         key: AppWidgetKeys.adminRemoveReviewPhoto(item.targetId, index),
                         onPressed: busy ? null : () => removePhoto(photo.url),
                         icon: const Icon(Icons.hide_image_outlined),
-                        label: Text('${l10n.adminRemovePhoto} ${index + 1}'),
+                        label: Text(l10n.adminRemovePhotoNumber(index + 1)),
                       ),
                   ],
                 ),
             ],
             AppSpace.gapXs,
             Text(
-              '${l10n.adminReportCount(item.reportCount)}: $reasons',
+              l10n.adminReportReasons(item.reportCount, reasons),
               style: const TextStyle(fontWeight: .w700),
             ),
             for (final note in item.notes)

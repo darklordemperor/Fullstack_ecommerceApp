@@ -246,18 +246,19 @@ class _FlashSaleFormDialogState extends ConsumerState<FlashSaleFormDialog> {
     final context = this.context;
     final chosen = productId;
     if (!(formKey.currentState?.validate() ?? false) || chosen == null) return;
-    final editor = ref.read(flashSaleEditorProvider.notifier);
     final before = ref.read(flashSaleEditorProvider).createdSerial;
-    await editor.create(
-      FlashSaleDraft(
-        productId: chosen,
-        discountPercent: .parse(discount.text.trim()),
-        quantityLimit: .parse(units.text.trim()),
-        perCustomerLimit: .parse(perCustomer.text.trim()),
-        startsAt: startsLater ?? .now(),
-        duration: duration,
-      ),
-    );
+    await ref
+        .read(flashSaleEditorProvider.notifier)
+        .create(
+          FlashSaleDraft(
+            productId: chosen,
+            discountPercent: .parse(discount.text.trim()),
+            quantityLimit: .parse(units.text.trim()),
+            perCustomerLimit: .parse(perCustomer.text.trim()),
+            startsAt: startsLater ?? .now(),
+            duration: duration,
+          ),
+        );
     if (!context.mounted) return;
     if (ref.read(flashSaleEditorProvider).createdSerial != before) {
       ref.read(appMessengerProvider).show(context, context.l10n.flashSaleSaved);

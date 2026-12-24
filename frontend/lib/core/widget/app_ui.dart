@@ -8,6 +8,7 @@ import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/media/media_url.dart';
 import 'package:ecommerce_frontend/core/network/active_api_base_url.dart';
 import 'package:ecommerce_frontend/core/network/api_error_reference.dart';
+import 'package:ecommerce_frontend/core/network/http_status_codes.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
@@ -477,7 +478,7 @@ String _friendlyError(Object error, AppLocalizations l10n) {
   debugPrint('App error: $error');
   if (error case DioException(response: final response?)) {
     final data = response.data;
-    if (response.statusCode == 400 &&
+    if (response.statusCode == HttpStatusCodes.badRequest &&
         data is Map &&
         data['error'] == 'quantity is greater than available stock') {
       return l10n.insufficientStock;
@@ -545,7 +546,7 @@ String _friendlyError(Object error, AppLocalizations l10n) {
     if (data is Map && data['code'] == 'receipt_unavailable') {
       return l10n.receiptUnavailable;
     }
-    if (response.statusCode == 409 &&
+    if (response.statusCode == HttpStatusCodes.conflict &&
         data is Map &&
         data['error'] == 'checkout inventory reservation has expired') {
       return l10n.reservationExpiredCancelled;

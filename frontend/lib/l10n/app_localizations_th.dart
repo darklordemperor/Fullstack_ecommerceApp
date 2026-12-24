@@ -347,9 +347,6 @@ class AppLocalizationsTh extends AppLocalizations {
       'บันทึกเป็นที่อยู่แบบเต็มพร้อมเบอร์โทร เพื่อการจัดส่งที่ราบรื่นขึ้น';
 
   @override
-  String get orderShipTo => 'จัดส่งถึง';
-
-  @override
   String get increaseQuantity => 'เพิ่มจำนวน';
 
   @override
@@ -931,9 +928,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get weWillNotifyYouWhenThe => 'เราจะแจ้งเตือนเมื่อสถานะการตรวจสอบเปลี่ยนแปลง';
 
   @override
-  String get nextStatusCheck => 'ตรวจสอบสถานะครั้งถัดไป';
-
-  @override
   String get customerSupport => 'ศูนย์ช่วยเหลือ';
 
   @override
@@ -1151,19 +1145,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get createAShopVoucherToReward => 'สร้างคูปองร้านค้าเพื่อมอบส่วนลดให้ลูกค้า';
 
   @override
-  String get used => 'ใช้แล้ว';
-
-  @override
-  String get ends => 'สิ้นสุด';
-
-  @override
   String get pause => 'หยุดชั่วคราว';
 
   @override
   String get activate => 'เปิดใช้งาน';
-
-  @override
-  String get off => 'ส่วนลด';
 
   @override
   String get createShopVoucher => 'สร้างคูปองร้านค้า';
@@ -3266,4 +3251,55 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get reviewOwnVote => 'คุณโหวตรีวิวของตัวเองหรือรีวิวสินค้าของคุณไม่ได้';
+
+  @override
+  String joinedFacts(String first, String second) {
+    return '$first · $second';
+  }
+
+  @override
+  String adminRemovePhotoNumber(int number) {
+    return 'ลบรูปที่ $number';
+  }
+
+  @override
+  String adminReportReasons(int count, String reasons) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count รายงาน');
+    return '$_temp0: $reasons';
+  }
+
+  @override
+  String checkoutCount(int count) {
+    return 'ชำระเงิน ($count)';
+  }
+
+  @override
+  String nextStatusCheckAt(String time) {
+    return 'ตรวจสอบสถานะครั้งถัดไป: $time';
+  }
+
+  @override
+  String orderShipToName(String name) {
+    return 'จัดส่งถึง: $name';
+  }
+
+  @override
+  String flashSalePercentOff(int percent) {
+    return 'แฟลชเซล -$percent%';
+  }
+
+  @override
+  String couponUses(int used, String limit) {
+    return '$used/$limit ใช้แล้ว';
+  }
+
+  @override
+  String couponEnds(String date) {
+    return 'สิ้นสุด $date';
+  }
+
+  @override
+  String percentOff(int percent) {
+    return 'ส่วนลด $percent%';
+  }
 }

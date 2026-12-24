@@ -105,7 +105,7 @@ final class HelpfulReviewsProvider
   }
 }
 
-String _$helpfulReviewsHash() => r'5c15e7446a761cfc00e4ac0a3a43d852a8303417';
+String _$helpfulReviewsHash() => r'79779ecb9acdfb8799d5bd0fbdc457537700828c';
 
 /// Reads the votes with every new list of reviews, and changes them at once:
 /// a refused change is taken back and thrown.

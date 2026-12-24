@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
+import 'package:ecommerce_frontend/core/network/http_status_codes.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
@@ -133,7 +134,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       });
     } on DioException catch (error) {
       if (!context.mounted) return;
-      if (error.response?.statusCode == 429) {
+      if (error.response?.statusCode == HttpStatusCodes.tooManyRequests) {
         // A code from the last minute is still valid: let the user enter it.
         setState(() {
           _codeSent = true;
@@ -166,7 +167,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       if (context.canPop()) context.pop();
     } on DioException catch (error) {
       if (!context.mounted) return;
-      if (error.response?.statusCode == 400) {
+      if (error.response?.statusCode == HttpStatusCodes.badRequest) {
         setState(() => _codeError = context.l10n.codeIncorrect);
       } else {
         _showMessage(friendlyError(error, context.l10n));

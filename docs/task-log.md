@@ -1599,3 +1599,18 @@ Ten follow-ups to the observability work.
 - **Not verified:** the full integration suite with migration v38. Docker
   stopped answering when the C: drive ran full, and it was not restarted
   because other projects run in it.
+
+### 3. Four more Flutter lint rules
+
+- **Problem:** 68 of the stricter rules were still switched off.
+- **Change:** four are on, with their 50 findings fixed. HTTP status codes
+  have one home (`HttpStatusCodes`). Texts that were glued together from parts
+  are whole translatable messages, so Thai can order them its own way ("ส่วนลด
+  10%", not "10% ส่วนลด"); coupon end dates in the seller dashboard now follow
+  the app's language as well. Notifiers read their repository before they
+  change state, and widgets no longer keep notifiers in variables.
+- **Looked at and left off:** `build_calls_mutating_instance_method` flags the
+  refresh timers lists start on purpose, `use_freezed_instead_of_immutable`
+  would bring in another code generator.
+- **Verified:** `dart analyze` clean, 575 Flutter tests and the deterministic
+  journey.

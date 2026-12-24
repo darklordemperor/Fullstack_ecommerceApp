@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
+import 'package:ecommerce_frontend/core/network/http_status_codes.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
@@ -273,12 +274,11 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       postalCode: _postalCode.text,
       isDefault: _makeDefault,
     );
-    final notifier = ref.read(addressBookProvider.notifier);
     try {
       if (_editing) {
-        await notifier.save(widget.addressId!, draft);
+        await ref.read(addressBookProvider.notifier).save(widget.addressId!, draft);
       } else {
-        await notifier.create(draft);
+        await ref.read(addressBookProvider.notifier).create(draft);
       }
       if (!context.mounted) return;
       ref.read(appMessengerProvider).show(context, context.l10n.addressSaved);
@@ -291,7 +291,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
       if (!context.mounted) return;
       if (!_applyServerErrors(error)) {
         final full =
-            error.response?.statusCode == 409 &&
+            error.response?.statusCode == HttpStatusCodes.conflict &&
             '${error.response?.data}'.contains('address book is full');
         ref
             .read(appMessengerProvider)
@@ -311,7 +311,7 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
 
   bool _applyServerErrors(DioException error) {
     final data = error.response?.data;
-    if (error.response?.statusCode != 400 || data is! Map) return false;
+    if (error.response?.statusCode != HttpStatusCodes.badRequest || data is! Map) return false;
     final fields = data['error'];
     if (fields is! Map || fields.isEmpty) return false;
     setState(() => _serverErrors.addAll(fields.keys.map((key) => '$key')));

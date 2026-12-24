@@ -120,7 +120,6 @@ class AddressCard extends ConsumerWidget {
   }
 
   Future<void> _onAction(BuildContext context, WidgetRef ref, AddressAction action) async {
-    final notifier = ref.read(addressBookProvider.notifier);
     final l10n = context.l10n;
     final messenger = ref.read(appMessengerProvider).of(context);
     try {
@@ -128,10 +127,10 @@ class AddressCard extends ConsumerWidget {
         case .edit:
           await AddressFormRoute(id: addressId).push<void>(context);
         case .makeDefault:
-          await notifier.makeDefault(addressId);
+          await ref.read(addressBookProvider.notifier).makeDefault(addressId);
         case .delete:
-          if (!await _confirmDelete(context)) return;
-          await notifier.delete(addressId);
+          if (!await _confirmDelete(context) || !context.mounted) return;
+          await ref.read(addressBookProvider.notifier).delete(addressId);
           messenger.show(l10n.addressDeleted);
       }
     } on Exception catch (error) {

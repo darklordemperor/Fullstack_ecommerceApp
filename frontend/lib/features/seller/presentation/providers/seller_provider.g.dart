@@ -515,7 +515,7 @@ final class SellerCouponMutationProvider
 }
 
 String _$sellerCouponMutationHash() =>
-    r'18799820fb3426de6ea903edc59c287ba49414e0';
+    r'2ef12087820c9f63d3717210043014fa1483dc38';
 
 abstract class _$SellerCouponMutation
     extends $Notifier<SellerCouponMutationState> {

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
+import 'package:ecommerce_frontend/core/network/http_status_codes.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
@@ -241,7 +242,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       if (context.canPop()) context.pop();
     } on DioException catch (error) {
       if (!context.mounted) return;
-      final fields = error.response?.statusCode == 400 ? error.response?.data : null;
+      final fields = error.response?.statusCode == HttpStatusCodes.badRequest
+          ? error.response?.data
+          : null;
       final errors = fields is Map ? fields['error'] : null;
       if (errors is Map && (errors.containsKey('code') || errors.containsKey('new_password'))) {
         setState(() {

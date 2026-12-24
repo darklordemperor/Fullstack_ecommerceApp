@@ -21,8 +21,6 @@ PrivacyRepository privacyRepository(Ref ref) {
 /// server stored; errors are rethrown for the screen to show.
 @riverpod
 class ConsentSettings extends _$ConsentSettings {
-  PrivacyRepository get _repository => ref.read(privacyRepositoryProvider);
-
   @override
   Future<ConsentState> build() {
     ref.watch(sessionEpochProvider);
@@ -30,14 +28,16 @@ class ConsentSettings extends _$ConsentSettings {
   }
 
   Future<void> setMarketing({required bool enabled}) async {
-    final updated = await _repository.updateConsents(marketing: enabled);
+    final repository = ref.read(privacyRepositoryProvider);
+    final updated = await repository.updateConsents(marketing: enabled);
     if (ref.mounted) state = AsyncData(updated);
   }
 
   /// Accepts the policy text this app shows, then reloads the user so the
   /// profile stops asking for acceptance.
   Future<void> acceptPolicy() async {
-    final updated = await _repository.updateConsents(acceptPolicyVersion: privacyPolicyVersion);
+    final repository = ref.read(privacyRepositoryProvider);
+    final updated = await repository.updateConsents(acceptPolicyVersion: privacyPolicyVersion);
     if (!ref.mounted) return;
     state = AsyncData(updated);
     await ref.read(authProvider.notifier).refreshMe();

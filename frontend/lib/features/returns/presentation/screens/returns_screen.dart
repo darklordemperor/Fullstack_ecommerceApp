@@ -96,7 +96,6 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
   /// The step this viewer can take on [request], if any.
   List<Widget> _actions(ReturnRequestModel request, bool busy) {
     final l10n = context.l10n;
-    final actions = ref.read(returnActionsProvider.notifier);
     Widget button(String action, String label, VoidCallback onPressed, {bool primary = false}) {
       final key = AppWidgetKeys.returnAction(request.id, action);
       final child = Text(label);
@@ -107,7 +106,13 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
 
     if (!widget.seller) {
       return switch (request.status) {
-        .requested => [button('cancel', l10n.returnCancel, () => actions.cancel(request.id))],
+        .requested => [
+          button(
+            'cancel',
+            l10n.returnCancel,
+            () => ref.read(returnActionsProvider.notifier).cancel(request.id),
+          ),
+        ],
         .approved => [
           button('ship-back', l10n.returnAddTracking, () => _shipBack(request.id), primary: true),
         ],
@@ -123,7 +128,7 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
         button(
           'receive',
           l10n.returnMarkReceived,
-          () => actions.receive(request.id),
+          () => ref.read(returnActionsProvider.notifier).receive(request.id),
           primary: true,
         ),
       ],
@@ -224,12 +229,14 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
                             : request.orderId;
                         return ReturnCard(
                           key: AppWidgetKeys.returnCard(request.id),
-                          title:
-                              '${l10n.returnOrderShort(shortId)} · '
-                              '${money.format(request.orderTotalSatang / 100)}',
-                          subtitle:
-                              '${returnKindLabel(l10n, request.kind)} · '
-                              '${returnReasonLabel(l10n, request.reason)}',
+                          title: l10n.joinedFacts(
+                            l10n.returnOrderShort(shortId),
+                            money.format(request.orderTotalSatang / 100),
+                          ),
+                          subtitle: l10n.joinedFacts(
+                            returnKindLabel(l10n, request.kind),
+                            returnReasonLabel(l10n, request.reason),
+                          ),
                           status: returnStatusLabel(l10n, request.status),
                           open: request.status.isOpen,
                           details: [

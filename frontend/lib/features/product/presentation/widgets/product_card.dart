@@ -179,7 +179,7 @@ class FlashSaleDiscountBadge extends StatelessWidget {
       borderRadius: AppRadius.brPill,
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: AppSpace.xs),
       child: Semantics(
-        label: '${context.l10n.flashSaleTitle} -$discountPercent%',
+        label: context.l10n.flashSalePercentOff(discountPercent),
         excludeSemantics: true,
         child: Row(
           mainAxisSize: .min,

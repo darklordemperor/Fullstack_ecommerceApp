@@ -77,9 +77,8 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
   Future<void> _payAgain(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
     final messenger = ref.read(appMessengerProvider).of(context);
-    final actions = ref.read(unpaidOrderActionsProvider(orderId).notifier);
     try {
-      final result = await actions.payAgain();
+      final result = await ref.read(unpaidOrderActionsProvider(orderId).notifier).payAgain();
       _show(messenger, result == .paid ? l10n.payAgainSucceeded : l10n.payAgainSheetClosed);
     } on Exception catch (error) {
       _show(messenger, friendlyError(error, l10n));
@@ -117,9 +116,11 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    final actions = ref.read(unpaidOrderActionsProvider(orderId).notifier);
     try {
-      _show(messenger, l10n.ordersCancelled(await actions.cancel()));
+      _show(
+        messenger,
+        l10n.ordersCancelled(await ref.read(unpaidOrderActionsProvider(orderId).notifier).cancel()),
+      );
     } on Exception catch (error) {
       _show(messenger, friendlyError(error, l10n));
     }

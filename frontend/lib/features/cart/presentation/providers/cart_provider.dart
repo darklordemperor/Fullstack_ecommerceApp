@@ -49,7 +49,8 @@ class Cart extends _$Cart {
   }
 
   Future<void> add(String productId, int quantity, {String? variantId}) async {
-    state = AsyncData(await _repository.add(productId, quantity, variantId: variantId));
+    final repository = ref.read(cartRepositoryProvider);
+    state = AsyncData(await repository.add(productId, quantity, variantId: variantId));
     unawaited(
       AnalyticsLog.event(
         'add_to_cart',
@@ -70,6 +71,7 @@ class Cart extends _$Cart {
   }
 
   Future<void> updateQuantity(String productId, int quantity, {String? variantId}) async {
+    final repository = ref.read(cartRepositoryProvider);
     await _applyOptimistically(
       (cart) => CartModel(
         id: cart.id,
@@ -81,11 +83,12 @@ class Cart extends _$Cart {
               item,
         ],
       ),
-      () => _repository.update(productId, quantity, variantId: variantId),
+      () => repository.update(productId, quantity, variantId: variantId),
     );
   }
 
   Future<void> remove(String productId, {String? variantId}) async {
+    final repository = ref.read(cartRepositoryProvider);
     await _applyOptimistically(
       (cart) => CartModel(
         id: cart.id,
@@ -93,7 +96,7 @@ class Cart extends _$Cart {
             .where((item) => item.productId != productId || item.variantId != (variantId ?? ''))
             .toList(),
       ),
-      () => _repository.remove(productId, variantId: variantId),
+      () => repository.remove(productId, variantId: variantId),
     );
   }
 

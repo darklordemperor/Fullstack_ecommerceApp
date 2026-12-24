@@ -17,8 +17,6 @@ AddressRepository addressRepository(Ref ref) {
 /// match the API. Errors are rethrown for the calling form or sheet to show.
 @riverpod
 class AddressBook extends _$AddressBook {
-  AddressRepository get _repository => ref.read(addressRepositoryProvider);
-
   @override
   Future<List<AddressModel>> build() {
     ref.watch(sessionEpochProvider);
@@ -26,29 +24,34 @@ class AddressBook extends _$AddressBook {
   }
 
   Future<AddressModel> create(AddressDraft draft) async {
-    final created = await _repository.create(draft);
+    final repository = ref.read(addressRepositoryProvider);
+    final created = await repository.create(draft);
     await _reload();
     return created;
   }
 
   Future<AddressModel> save(String id, AddressDraft draft) async {
-    final updated = await _repository.update(id, draft);
+    final repository = ref.read(addressRepositoryProvider);
+    final updated = await repository.update(id, draft);
     await _reload();
     return updated;
   }
 
   Future<void> delete(String id) async {
-    final book = await _repository.delete(id);
+    final repository = ref.read(addressRepositoryProvider);
+    final book = await repository.delete(id);
     if (ref.mounted) state = AsyncData(book);
   }
 
   Future<void> makeDefault(String id) async {
-    final book = await _repository.setDefault(id);
+    final repository = ref.read(addressRepositoryProvider);
+    final book = await repository.setDefault(id);
     if (ref.mounted) state = AsyncData(book);
   }
 
   Future<void> _reload() async {
-    final book = await _repository.list();
+    final repository = ref.read(addressRepositoryProvider);
+    final book = await repository.list();
     if (ref.mounted) state = AsyncData(book);
   }
 }

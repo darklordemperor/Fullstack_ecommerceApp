@@ -235,7 +235,10 @@ class SellerDashboardScreen extends ConsumerWidget {
                                 mainAxisSize: .min,
                                 children: [
                                   Text(
-                                    '${items[i].price.asCurrency(locale)} - ${context.l10n.stock} ${items[i].stock}',
+                                    context.l10n.joinedFacts(
+                                      items[i].price.asCurrency(locale),
+                                      context.l10n.stockCount(items[i].stock),
+                                    ),
                                   ),
                                   SellerRestockWaitingLabel(productId: items[i].id),
                                 ],
@@ -324,7 +327,10 @@ class SellerDashboardScreen extends ConsumerWidget {
                                         : order.customerName,
                                   ),
                                   Text(
-                                    '${context.l10n.itemCount(order.items.length)} · ${order.totalBaht.asCurrency(locale)}',
+                                    context.l10n.joinedFacts(
+                                      context.l10n.itemCount(order.items.length),
+                                      order.totalBaht.asCurrency(locale),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -470,13 +476,18 @@ class SellerCouponsTab extends ConsumerWidget {
                             Chip(label: Text(_discountLabel(context, locale, coupon))),
                             Chip(
                               label: Text(
-                                '${coupon.usedCount}/${coupon.maxUses == 0 ? '∞' : coupon.maxUses} ${context.l10n.used}',
+                                context.l10n.couponUses(
+                                  coupon.usedCount,
+                                  coupon.maxUses == 0 ? '∞' : '${coupon.maxUses}',
+                                ),
                               ),
                             ),
                             if (coupon.endsAt != null)
                               Chip(
                                 label: Text(
-                                  '${context.l10n.ends} ${DateFormat.yMMMd().format(coupon.endsAt!.toLocal())}',
+                                  context.l10n.couponEnds(
+                                    DateFormat.yMMMd(locale).format(coupon.endsAt!.toLocal()),
+                                  ),
                                 ),
                               ),
                           ],
@@ -520,7 +531,7 @@ class SellerCouponsTab extends ConsumerWidget {
 
   String _discountLabel(BuildContext context, String locale, SellerCouponModel coupon) {
     if (coupon.discountType == 'percent') {
-      return '${coupon.discountValue}% ${context.l10n.off}';
+      return context.l10n.percentOff(coupon.discountValue);
     }
     return (coupon.discountValue / 100).asCurrency(locale);
   }

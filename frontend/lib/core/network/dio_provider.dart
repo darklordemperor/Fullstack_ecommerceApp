@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/constants/api_constants.dart';
 import 'package:ecommerce_frontend/core/network/active_api_base_url.dart';
+import 'package:ecommerce_frontend/core/network/http_status_codes.dart';
 import 'package:ecommerce_frontend/core/network/trace_context.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
@@ -157,7 +158,7 @@ class ObservabilityInterceptor extends Interceptor {
   }) {
     final startedAt = options.extra[_startedAtKey] as int? ?? DateTime.now().microsecondsSinceEpoch;
     final durationMilliseconds = (DateTime.now().microsecondsSinceEpoch - startedAt) ~/ 1000;
-    final successful = statusCode >= 200 && statusCode < 400;
+    final successful = HttpStatusCodes.isSuccess(statusCode);
     final route = _normalizedRoute(options.uri);
     unawaited(
       PerformanceLog.httpRequest(
@@ -169,7 +170,7 @@ class ObservabilityInterceptor extends Interceptor {
       ),
     );
 
-    if (statusCode != 0 && statusCode < 500) return;
+    if (statusCode != HttpStatusCodes.none && !HttpStatusCodes.isServerError(statusCode)) return;
 
     final requestId =
         response?.headers.value(TraceHeaders.requestId) ??
@@ -236,7 +237,7 @@ class AuthTokenInterceptor extends Interceptor {
 
   @override
   Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
-    final isUnauthorized = err.response?.statusCode == 401;
+    final isUnauthorized = err.response?.statusCode == HttpStatusCodes.unauthorized;
     final isAuthCall = err.requestOptions.path.contains('/auth/');
     final alreadyRetried = err.requestOptions.extra[_retriedFlag] == true;
     if (!isUnauthorized || isAuthCall || alreadyRetried) {

@@ -84,7 +84,7 @@ class OrderDetailScreen extends ConsumerWidget {
                         if (value.shippingRecipient.isNotEmpty)
                           Text(
                             [
-                              '${context.l10n.orderShipTo}: ${value.shippingRecipient}',
+                              context.l10n.orderShipToName(value.shippingRecipient),
                               if (value.shippingPhone.isNotEmpty) value.shippingPhone,
                             ].join(' · '),
                             style: const TextStyle(fontWeight: .w700),

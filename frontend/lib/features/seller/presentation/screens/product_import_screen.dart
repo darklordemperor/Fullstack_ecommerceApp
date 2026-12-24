@@ -144,7 +144,7 @@ class ProductImportReview extends ConsumerWidget {
                 subtitle: Text(
                   error.value.isEmpty
                       ? l10n.productImportRow(error.row)
-                      : '${l10n.productImportRow(error.row)} · ${error.value}',
+                      : l10n.joinedFacts(l10n.productImportRow(error.row), error.value),
                   maxLines: 2,
                   overflow: .ellipsis,
                 ),
@@ -160,7 +160,10 @@ class ProductImportReview extends ConsumerWidget {
             return ListTile(
               title: Text(product.name, maxLines: 2, overflow: .ellipsis),
               subtitle: Text(
-                '${categoryLabel(context, product.category)} · ${l10n.stock} ${product.stock}',
+                l10n.joinedFacts(
+                  categoryLabel(context, product.category),
+                  l10n.stockCount(product.stock),
+                ),
               ),
               trailing: Text(product.price.asCurrency(locale)),
             );

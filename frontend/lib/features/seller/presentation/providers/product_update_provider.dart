@@ -48,7 +48,8 @@ class ProductUpdate extends _$ProductUpdate {
   /// Saves the changes of the checked file.
   Future<void> save() async {
     if (!(state.value?.checkedOnly ?? false)) return;
-    await _step(() => ref.read(productUpdateRepositoryProvider).send(_csv, checkOnly: false));
+    final repository = ref.read(productUpdateRepositoryProvider);
+    await _step(() => repository.send(_csv, checkOnly: false));
     if (!ref.mounted) return;
     ref
       ..invalidate(sellerStatsProvider)

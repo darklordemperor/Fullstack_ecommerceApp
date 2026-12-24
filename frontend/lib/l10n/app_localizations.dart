@@ -717,12 +717,6 @@ abstract class AppLocalizations {
   /// **'Save it as a full address with a phone number for smoother delivery.'**
   String get checkoutLegacyAddressHint;
 
-  /// No description provided for @orderShipTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Ship to'**
-  String get orderShipTo;
-
   /// No description provided for @increaseQuantity.
   ///
   /// In en, this message translates to:
@@ -1785,12 +1779,6 @@ abstract class AppLocalizations {
   /// **'We will notify you when the review status changes.'**
   String get weWillNotifyYouWhenThe;
 
-  /// No description provided for @nextStatusCheck.
-  ///
-  /// In en, this message translates to:
-  /// **'Next status check'**
-  String get nextStatusCheck;
-
   /// No description provided for @customerSupport.
   ///
   /// In en, this message translates to:
@@ -2217,18 +2205,6 @@ abstract class AppLocalizations {
   /// **'Create a shop voucher to reward customers.'**
   String get createAShopVoucherToReward;
 
-  /// No description provided for @used.
-  ///
-  /// In en, this message translates to:
-  /// **'used'**
-  String get used;
-
-  /// No description provided for @ends.
-  ///
-  /// In en, this message translates to:
-  /// **'Ends'**
-  String get ends;
-
   /// No description provided for @pause.
   ///
   /// In en, this message translates to:
@@ -2240,12 +2216,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Activate'**
   String get activate;
-
-  /// No description provided for @off.
-  ///
-  /// In en, this message translates to:
-  /// **'off'**
-  String get off;
 
   /// No description provided for @createShopVoucher.
   ///
@@ -2847,7 +2817,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 view} other{{count} views}}'**
   String viewCount(int count);
 
-  /// Units left in stock.
+  /// No description provided for @stockCount.
   ///
   /// In en, this message translates to:
   /// **'Stock {count}'**
@@ -5792,6 +5762,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You cannot vote on your own review or on reviews of your products.'**
   String get reviewOwnVote;
+
+  /// Two short facts on one line.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} · {second}'**
+  String joinedFacts(String first, String second);
+
+  /// No description provided for @adminRemovePhotoNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo {number}'**
+  String adminRemovePhotoNumber(int number);
+
+  /// No description provided for @adminReportReasons.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 report} other{{count} reports}}: {reasons}'**
+  String adminReportReasons(int count, String reasons);
+
+  /// No description provided for @checkoutCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout ({count})'**
+  String checkoutCount(int count);
+
+  /// No description provided for @nextStatusCheckAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Next status check: {time}'**
+  String nextStatusCheckAt(String time);
+
+  /// No description provided for @orderShipToName.
+  ///
+  /// In en, this message translates to:
+  /// **'Ship to: {name}'**
+  String orderShipToName(String name);
+
+  /// No description provided for @flashSalePercentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash sale -{percent}%'**
+  String flashSalePercentOff(int percent);
+
+  /// No description provided for @couponUses.
+  ///
+  /// In en, this message translates to:
+  /// **'{used}/{limit} used'**
+  String couponUses(int used, String limit);
+
+  /// No description provided for @couponEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String couponEnds(String date);
+
+  /// No description provided for @percentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off'**
+  String percentOff(int percent);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

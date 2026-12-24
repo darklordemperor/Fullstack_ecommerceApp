@@ -197,45 +197,49 @@ class GrowthMutation extends _$GrowthMutation {
     String body, {
     List<String> photos = const [],
   }) async {
+    final repository = ref.read(growthRepositoryProvider);
     await _run(.review, () async {
-      await ref
-          .read(growthRepositoryProvider)
-          .submitReview(productId, rating, title, body, photos: photos);
+      await repository.submitReview(productId, rating, title, body, photos: photos);
       ref.invalidate(reviewsProvider(productId));
     });
   }
 
   Future<void> markNotificationRead(String id) async {
+    final repository = ref.read(growthRepositoryProvider);
     await _run(.notification, () async {
-      await ref.read(growthRepositoryProvider).markNotificationRead(id);
+      await repository.markNotificationRead(id);
       ref.invalidate(notificationsProvider);
     });
   }
 
   Future<void> markAllNotificationsRead() async {
+    final repository = ref.read(growthRepositoryProvider);
     await _run(.notification, () async {
-      await ref.read(growthRepositoryProvider).markAllNotificationsRead();
+      await repository.markAllNotificationsRead();
       ref.invalidate(notificationsProvider);
     });
   }
 
   Future<void> createSupportTicket(String subject, String category, String message) async {
+    final repository = ref.read(growthRepositoryProvider);
     await _run(.support, () async {
-      await ref.read(growthRepositoryProvider).createSupportTicket(subject, category, message);
+      await repository.createSupportTicket(subject, category, message);
       ref.invalidate(supportTicketsProvider);
     });
   }
 
   Future<void> replySupportTicket(String id, String message) async {
+    final repository = ref.read(growthRepositoryProvider);
     await _run(.support, () async {
-      await ref.read(growthRepositoryProvider).replySupportTicket(id, message);
+      await repository.replySupportTicket(id, message);
       ref.invalidate(supportTicketsProvider);
     });
   }
 
   Future<void> createRefundRequest(String orderId, String reason) async {
+    final repository = ref.read(growthRepositoryProvider);
     await _run(.refund, () async {
-      await ref.read(growthRepositoryProvider).createRefundRequest(orderId, reason);
+      await repository.createRefundRequest(orderId, reason);
       ref.invalidate(refundRequestsProvider);
     });
   }

@@ -33,8 +33,8 @@ class SellerProductMutation extends _$SellerProductMutation {
   }
 
   Future<bool> save({required String? productId, required Map<String, dynamic> body}) {
+    final repository = ref.read(productRepositoryProvider);
     return _run('save:${productId ?? 'new'}', () async {
-      final repository = ref.read(productRepositoryProvider);
       if (productId == null) {
         await repository.create(body);
       } else {
@@ -44,8 +44,9 @@ class SellerProductMutation extends _$SellerProductMutation {
   }
 
   Future<bool> delete(String productId) {
+    final repository = ref.read(productRepositoryProvider);
     return _run('delete:$productId', () async {
-      await ref.read(productRepositoryProvider).delete(productId);
+      await repository.delete(productId);
     }, productId: productId);
   }
 

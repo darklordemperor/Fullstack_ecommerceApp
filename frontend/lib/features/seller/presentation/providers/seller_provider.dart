@@ -180,15 +180,13 @@ class SellerCouponMutation extends _$SellerCouponMutation {
   }
 
   Future<void> create(SellerCouponDraft draft) async {
-    await _run('create', () {
-      return ref.read(sellerRepositoryProvider).createCoupon(draft);
-    });
+    final repository = ref.read(sellerRepositoryProvider);
+    await _run('create', () => repository.createCoupon(draft));
   }
 
   Future<void> updateStatus(String couponId, String status) async {
-    await _run(couponId, () {
-      return ref.read(sellerRepositoryProvider).updateCouponStatus(couponId, status);
-    });
+    final repository = ref.read(sellerRepositoryProvider);
+    await _run(couponId, () => repository.updateCouponStatus(couponId, status));
   }
 
   Future<void> _run(String couponId, Future<SellerCouponModel> Function() action) async {

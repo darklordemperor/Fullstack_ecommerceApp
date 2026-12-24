@@ -57,12 +57,14 @@ class AdminReturnsTab extends ConsumerWidget {
           for (final request in page.items)
             ReturnCard(
               key: AppWidgetKeys.adminReturnCard(request.id),
-              title:
-                  '${l10n.returnOrderShort(_shortId(request.orderId))} · '
-                  '${money.format(request.orderTotalSatang / 100)}',
-              subtitle:
-                  '${returnKindLabel(l10n, request.kind)} · '
-                  '${returnReasonLabel(l10n, request.reason)}',
+              title: l10n.joinedFacts(
+                l10n.returnOrderShort(_shortId(request.orderId)),
+                money.format(request.orderTotalSatang / 100),
+              ),
+              subtitle: l10n.joinedFacts(
+                returnKindLabel(l10n, request.kind),
+                returnReasonLabel(l10n, request.reason),
+              ),
               status: returnStatusLabel(l10n, request.status),
               open: request.status.isOpen,
               details: [

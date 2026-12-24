@@ -30,12 +30,12 @@ import 'package:material_ui/material_ui.dart';
 
 /// Quotes the coupons; apply() keeps a refusal in the quote state it exposes.
 Future<void> _quoteCoupons(
-  CouponStack coupons,
+  WidgetRef ref,
   CouponSelectionModel selection,
   List<CouponQuoteLineModel> lines,
 ) async {
   try {
-    await coupons.apply(selection, lines);
+    await ref.read(couponStackProvider.notifier).apply(selection, lines);
   } on Exception catch (error) {
     debugPrint('Coupon quote failed: $error');
   }
@@ -272,12 +272,11 @@ class CheckoutScreen extends ConsumerWidget {
                   sellerCode: sellerCode,
                   platformCode: platformCode,
                 );
-                final coupons = ref.read(couponStackProvider.notifier);
                 if (!selection.hasCoupons) {
-                  coupons.clear();
+                  ref.read(couponStackProvider.notifier).clear();
                   return;
                 }
-                unawaited(_quoteCoupons(coupons, selection, couponLines));
+                unawaited(_quoteCoupons(ref, selection, couponLines));
               },
             ),
             const SizedBox(height: 10),

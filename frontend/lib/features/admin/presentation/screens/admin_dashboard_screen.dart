@@ -448,8 +448,10 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 children: [
                   Text(order.customerName),
                   Text(
-                    '${context.l10n.itemCount(order.items.length)} · '
-                    '${order.totalBaht.asCurrency(locale)}',
+                    context.l10n.joinedFacts(
+                      context.l10n.itemCount(order.items.length),
+                      order.totalBaht.asCurrency(locale),
+                    ),
                   ),
                   AppSpace.gapXs,
                   AppOrderStatusBadge(status: order.status),

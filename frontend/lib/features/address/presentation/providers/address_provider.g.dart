@@ -90,7 +90,7 @@ final class AddressBookProvider
   AddressBook create() => AddressBook();
 }
 
-String _$addressBookHash() => r'c4293aa8eb7dcde5b1f4a2996877997cc7248e13';
+String _$addressBookHash() => r'5940dce4ce74be12a288e89f90734c281016bb94';
 
 /// The signed-in customer's address book, default first. Mutations replace
 /// the state with the server's list so ordering and the single default always

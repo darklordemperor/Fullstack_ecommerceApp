@@ -128,8 +128,9 @@ class RefundRequestsScreen extends ConsumerWidget {
                             if (request.nextReconcileAt case final next?) ...[
                               const SizedBox(height: 8),
                               Text(
-                                '${context.l10n.nextStatusCheck}: '
-                                '${DateFormat.yMMMd(locale).add_jm().format(next.toLocal())}',
+                                context.l10n.nextStatusCheckAt(
+                                  DateFormat.yMMMd(locale).add_jm().format(next.toLocal()),
+                                ),
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                             ],

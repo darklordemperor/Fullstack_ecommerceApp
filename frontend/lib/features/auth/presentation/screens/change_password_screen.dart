@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
+import 'package:ecommerce_frontend/core/network/http_status_codes.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
@@ -202,7 +203,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   /// Returns false when the response is not a field-level validation error.
   bool _applyFieldErrors(DioException error) {
     final data = error.response?.data;
-    if (error.response?.statusCode != 400 || data is! Map) return false;
+    if (error.response?.statusCode != HttpStatusCodes.badRequest || data is! Map) return false;
     final fields = data['error'];
     if (fields is! Map) return false;
 

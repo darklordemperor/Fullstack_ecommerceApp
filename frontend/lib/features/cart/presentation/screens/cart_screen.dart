@@ -476,7 +476,7 @@ class CartFooter extends ConsumerWidget {
           FilledButton(
             key: AppWidgetKeys.cartCheckoutButton,
             onPressed: onCheckout,
-            child: Text('${context.l10n.checkout} ($selectedCount)', textAlign: .center),
+            child: Text(context.l10n.checkoutCount(selectedCount), textAlign: .center),
           ),
         ],
       ),

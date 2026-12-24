@@ -87,7 +87,7 @@ final class ConsentSettingsProvider
   ConsentSettings create() => ConsentSettings();
 }
 
-String _$consentSettingsHash() => r'ba02591f48fac9c944398c6132a9aacc27f86721';
+String _$consentSettingsHash() => r'ba264b6f86c27aa5fbbfc14e621d993f897d4813';
 
 /// The signed-in user's consents. Changes replace the state with what the
 /// server stored; errors are rethrown for the screen to show.
