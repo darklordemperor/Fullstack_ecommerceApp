@@ -3441,4 +3441,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String amountOff(String amount) {
     return '$amount off';
   }
+
+  @override
+  String get saveForLater => 'Save for later';
+
+  @override
+  String savedForLater(int count) {
+    return 'Saved for later ($count)';
+  }
+
+  @override
+  String savedQuantity(int count) {
+    return 'Quantity $count';
+  }
+
+  @override
+  String get moveToCart => 'Move to cart';
+
+  @override
+  String removeSaved(String name) {
+    return 'Remove $name from saved items';
+  }
+
+  @override
+  String get savedItemsFull => 'You can save up to 50 products for later. Remove one first.';
 }

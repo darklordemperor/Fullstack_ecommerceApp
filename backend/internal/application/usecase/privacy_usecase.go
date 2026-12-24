@@ -128,6 +128,8 @@ func (u *PrivacyUsecase) Export(ctx context.Context, userID model.ID) (*model.Pe
 		SupportTickets:   nonNil(tickets),
 		Reviews:          nonNil(activity.Reviews),
 		ReviewVotes:      nonNil(activity.ReviewVotes),
+		CartItems:        nonNil(activity.CartItems),
+		SavedItems:       nonNil(activity.SavedItems),
 		Wishlist:         nonNil(activity.Wishlist),
 		RecentlyViewed:   nonNil(activity.RecentlyViewed),
 		FollowedSellers:  follows,

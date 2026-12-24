@@ -132,6 +132,7 @@ var (
 	// Cart / checkout
 	ErrCartEmpty               = errors.New("cart is empty")
 	ErrCartItemNotFound        = errors.New("cart item not found")
+	ErrSavedItemsFull          = errors.New("the saved list is full")
 	ErrNoItemsSelected         = errors.New("select at least one cart item")
 	ErrProductUnavailable      = errors.New("one product in your cart is no longer available")
 	ErrInsufficientStock       = errors.New("quantity is greater than available stock")

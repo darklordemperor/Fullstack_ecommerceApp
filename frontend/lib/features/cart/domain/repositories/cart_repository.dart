@@ -15,6 +15,13 @@ abstract interface class CartRepository {
   Future<CartModel> update(String productId, int quantity, {String? variantId});
   Future<CartModel> remove(String productId, {String? variantId});
   Future<CartModel> clear();
+
+  /// Moves a cart line to the saved list.
+  Future<CartModel> saveForLater(CartLineSelection line);
+
+  /// Puts a saved line back, with as many units as the stock allows.
+  Future<CartModel> moveToCart(CartLineSelection line);
+  Future<CartModel> removeSaved(CartLineSelection line);
   Future<CheckoutResult> checkout(
     List<CartLineSelection> lines,
     String idempotencyKey, {

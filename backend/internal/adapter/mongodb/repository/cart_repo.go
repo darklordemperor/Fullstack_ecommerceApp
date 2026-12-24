@@ -29,6 +29,9 @@ func (r *CartRepository) Get(ctx context.Context, userID model.ID) (*model.Cart,
 		cart = model.Cart{ID: model.NewID(), UserID: userID, Items: []model.CartItem{}, UpdatedAt: time.Now()}
 		_, err = r.collection.InsertOne(ctx, cart)
 	}
+	if cart.SavedItems == nil {
+		cart.SavedItems = []model.SavedCartItem{}
+	}
 	return &cart, err
 }
 

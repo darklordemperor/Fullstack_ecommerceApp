@@ -237,6 +237,15 @@ class _JourneyProductRepository implements ProductRepository {
 
 class _JourneyCartRepository implements CartRepository {
   @override
+  Future<CartModel> saveForLater(CartLineSelection line) => throw UnsupportedError('not used');
+
+  @override
+  Future<CartModel> moveToCart(CartLineSelection line) => throw UnsupportedError('not used');
+
+  @override
+  Future<CartModel> removeSaved(CartLineSelection line) => throw UnsupportedError('not used');
+
+  @override
   Future<BuyAgainResult> buyAgain(String orderId) => throw UnsupportedError('not used');
 
   CartModel _cart = const CartModel(id: 'cart-e2e-1', items: []);

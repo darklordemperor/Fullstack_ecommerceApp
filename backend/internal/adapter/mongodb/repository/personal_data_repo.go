@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"ecommerce/backend/internal/domain"
@@ -32,6 +33,11 @@ func (r *PersonalDataRepository) PersonalActivity(ctx context.Context, userID mo
 	if err := findAllOldestFirst(ctx, r.db.Collection("review_votes"), byUser, &activity.ReviewVotes); err != nil {
 		return nil, err
 	}
+	var cart model.Cart
+	if err := r.db.Collection("carts").FindOne(ctx, byUser).Decode(&cart); err != nil && !errors.Is(err, mongo.ErrNoDocuments) {
+		return nil, err
+	}
+	activity.CartItems, activity.SavedItems = cart.Items, cart.SavedItems
 	if err := findAllOldestFirst(ctx, r.db.Collection("wishlists"), byUser, &activity.Wishlist); err != nil {
 		return nil, err
 	}

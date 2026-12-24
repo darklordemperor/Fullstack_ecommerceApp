@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"net/http"
 	"strings"
 
@@ -92,6 +93,57 @@ func (h *CartHandler) Remove(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"data": cart, "message": "item removed"})
+}
+
+// SaveForLater moves a cart line to the saved list.
+func (h *CartHandler) SaveForLater(c *gin.Context) {
+	h.moveLine(c, h.cart.SaveForLater, "item saved for later")
+}
+
+// MoveToCart puts a saved line back into the cart.
+func (h *CartHandler) MoveToCart(c *gin.Context) {
+	h.moveLine(c, h.cart.MoveToCart, "item moved to the cart")
+}
+
+func (h *CartHandler) moveLine(
+	c *gin.Context,
+	move func(ctx context.Context, userID, productID model.ID, variantID string) (*model.Cart, error),
+	message string,
+) {
+	var req model.CartLineRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
+		return
+	}
+	productID, err := model.IDFromHex(req.ProductID)
+	if err != nil {
+		httpx.ValidationError(c, map[string]string{"product_id": "product_id must be a valid id"})
+		return
+	}
+	cart, err := move(c.Request.Context(), c.MustGet("user_id").(model.ID), productID, strings.TrimSpace(req.VariantID))
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": cart, "message": message})
+}
+
+// RemoveSaved deletes a saved line.
+func (h *CartHandler) RemoveSaved(c *gin.Context) {
+	productID, err := model.IDFromHex(c.Param("product_id"))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid product id")
+		return
+	}
+	cart, err := h.cart.RemoveSaved(
+		c.Request.Context(), c.MustGet("user_id").(model.ID),
+		productID, strings.TrimSpace(c.Query("variant_id")),
+	)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": cart, "message": "saved item removed"})
 }
 
 func (h *CartHandler) Clear(c *gin.Context) {

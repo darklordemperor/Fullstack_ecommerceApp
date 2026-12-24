@@ -65,6 +65,27 @@ class CartRepositoryImpl implements CartRepository {
   }
 
   @override
+  Future<CartModel> saveForLater(CartLineSelection line) async {
+    final response = await _dio.post<Object?>('/cart/save-for-later', data: line.toJson());
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
+  }
+
+  @override
+  Future<CartModel> moveToCart(CartLineSelection line) async {
+    final response = await _dio.post<Object?>('/cart/move-to-cart', data: line.toJson());
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
+  }
+
+  @override
+  Future<CartModel> removeSaved(CartLineSelection line) async {
+    final response = await _dio.delete<Object?>(
+      '/cart/saved/${line.productId}',
+      queryParameters: {if (line.variantId.isNotEmpty) 'variant_id': line.variantId},
+    );
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
+  }
+
+  @override
   Future<CheckoutResult> checkout(
     List<CartLineSelection> lines,
     String idempotencyKey, {

@@ -1073,6 +1073,90 @@ paths:
       responses:
         "200": { description: OK }
 
+  /cart/save-for-later:
+    post:
+      operationId: saveCartLineForLater
+      tags: [cart]
+      summary: Move a cart line to the saved list
+      description: >-
+        A line saved before gets the units added to it. A customer can save
+        up to 50 lines.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CartLine" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/Cart" } }
+        "404":
+          description: The line is not in the cart
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "409":
+          description: The saved list is full (`saved_items_full`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /cart/move-to-cart:
+    post:
+      operationId: moveSavedLineToCart
+      tags: [cart]
+      summary: Move a saved line back into the cart
+      description: >-
+        Uses today's price and as many of the saved units as the stock
+        allows, counting units already in the cart.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CartLine" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/Cart" } }
+        "400":
+          description: Sold out, or the cart already holds everything in stock; the line stays saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "404":
+          description: The line is not on the list, or the product or variant is gone
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  /cart/saved/{product_id}:
+    delete:
+      operationId: removeSavedLine
+      tags: [cart]
+      summary: Remove a line from the saved list
+      parameters:
+        - { name: product_id, in: path, required: true, schema: { type: string } }
+        - { name: variant_id, in: query, schema: { type: string }, description: Required for a variant line. }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/Cart" } }
+
   /cart/shipping-quote:
     post:
       operationId: quoteShipping
@@ -4325,13 +4409,18 @@ components:
       properties:
         format_version:
           type: integer
-          enum: [8]
+          enum: [13]
           description: >-
             2 added restock_alerts, 3 added product_questions, 4 added
             push_devices and push_preferences, 5 added payout_account, 6
             added photos to each review, 7 added
-            push_preferences.wishlist_deals and 8 added content_reports;
-            saved exports with an older version lack those fields.
+            push_preferences.wishlist_deals, 8 added content_reports, 9 added
+            conversations and chat_messages, 10 added return_requests, 11
+            added push_preferences.order_emails, 12 added review_votes and
+            13 added cart_items and saved_items; saved exports with an older
+            version lack those fields.
+        cart_items: { type: array, items: { $ref: "#/components/schemas/CartItem" }, description: What is in the cart (since format 13) }
+        saved_items: { type: array, items: { $ref: "#/components/schemas/SavedCartItem" }, description: What is saved for later (since format 13) }
         product_questions: { type: array, items: { $ref: "#/components/schemas/ProductQuestion" } }
         content_reports: { type: array, items: { $ref: "#/components/schemas/ContentReport" }, description: Reviews and questions the user reported }
         review_votes:
@@ -4851,7 +4940,43 @@ components:
         items:
           type: array
           items: { $ref: "#/components/schemas/CartItem" }
+        saved_items:
+          type: array
+          maxItems: 50
+          description: >-
+            Lines set aside for later, newest first. They are never checked
+            out and hold no stock. `GET /cart` refreshes their price and stock.
+          items: { $ref: "#/components/schemas/SavedCartItem" }
         updated_at: { type: string, format: date-time }
+
+    SavedCartItem:
+      type: object
+      required: [product_id, name, price_satang, quantity, stock, saved_at]
+      properties:
+        product_id: { type: string }
+        variant_id: { type: string }
+        variant_name: { type: string }
+        seller_id: { type: string }
+        seller_name: { type: string }
+        name: { type: string }
+        price_satang: { type: integer, format: int64 }
+        regular_price_satang:
+          type: integer
+          format: int64
+          description: The price before a flash sale, on sale-priced lines.
+        image: { type: string }
+        quantity: { type: integer }
+        stock:
+          type: integer
+          description: 0 when the line cannot be bought now (sold out, or the product or variant is gone).
+        saved_at: { type: string, format: date-time }
+
+    CartLine:
+      type: object
+      required: [product_id]
+      properties:
+        product_id: { type: string }
+        variant_id: { type: string, description: Required for a variant line. }
 
     PaymentSession:
       type: object

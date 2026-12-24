@@ -5834,6 +5834,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} off'**
   String amountOff(String amount);
+
+  /// No description provided for @saveForLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Save for later'**
+  String get saveForLater;
+
+  /// No description provided for @savedForLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved for later ({count})'**
+  String savedForLater(int count);
+
+  /// No description provided for @savedQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity {count}'**
+  String savedQuantity(int count);
+
+  /// No description provided for @moveToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to cart'**
+  String get moveToCart;
+
+  /// No description provided for @removeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from saved items'**
+  String removeSaved(String name);
+
+  /// No description provided for @savedItemsFull.
+  ///
+  /// In en, this message translates to:
+  /// **'You can save up to 50 products for later. Remove one first.'**
+  String get savedItemsFull;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -73,8 +73,7 @@ class Cart extends _$Cart {
   Future<void> updateQuantity(String productId, int quantity, {String? variantId}) async {
     final repository = ref.read(cartRepositoryProvider);
     await _applyOptimistically(
-      (cart) => CartModel(
-        id: cart.id,
+      (cart) => cart.copyWith(
         items: [
           for (final item in cart.items)
             if (item.productId == productId && item.variantId == (variantId ?? ''))
@@ -90,13 +89,54 @@ class Cart extends _$Cart {
   Future<void> remove(String productId, {String? variantId}) async {
     final repository = ref.read(cartRepositoryProvider);
     await _applyOptimistically(
-      (cart) => CartModel(
-        id: cart.id,
+      (cart) => cart.copyWith(
         items: cart.items
             .where((item) => item.productId != productId || item.variantId != (variantId ?? ''))
             .toList(),
       ),
       () => repository.remove(productId, variantId: variantId),
+    );
+  }
+
+  /// Sets a cart line aside for later.
+  Future<void> saveForLater(CartItemModel item) async {
+    final repository = ref.read(cartRepositoryProvider);
+    await _applyOptimistically(
+      (cart) => cart.copyWith(
+        items: [
+          for (final other in cart.items)
+            if (other.lineId != item.lineId) other,
+        ],
+        savedItems: [
+          SavedCartItem(line: item, stock: item.quantity),
+          for (final saved in cart.savedItems)
+            if (saved.lineId != item.lineId) saved,
+        ],
+      ),
+      () => repository.saveForLater(item.selection),
+    );
+  }
+
+  /// Puts a saved line back into the cart and returns how many units went in:
+  /// fewer than were saved when the stock ran low.
+  Future<int> moveToCart(SavedCartItem saved) async {
+    final line = saved.line.selection;
+    final before = state.value?.quantityOf(line) ?? 0;
+    final cart = await _repository.moveToCart(line);
+    if (ref.mounted) state = AsyncData(cart);
+    return cart.quantityOf(line) - before;
+  }
+
+  Future<void> removeSaved(SavedCartItem saved) async {
+    final repository = ref.read(cartRepositoryProvider);
+    await _applyOptimistically(
+      (cart) => cart.copyWith(
+        savedItems: [
+          for (final other in cart.savedItems)
+            if (other.lineId != saved.lineId) other,
+        ],
+      ),
+      () => repository.removeSaved(saved.line.selection),
     );
   }
 

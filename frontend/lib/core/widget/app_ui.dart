@@ -399,8 +399,10 @@ class AppSegmentedTabBar extends StatelessWidget implements PreferredSizeWidget 
   final List<Widget> tabs;
   final EdgeInsetsGeometry padding;
 
+  // A 48 px tab bar in 4 px of its own padding and 16 px around it. Asking
+  // for less makes the app bar squeeze the buttons above it.
   @override
-  Size get preferredSize => const .fromHeight(62);
+  Size get preferredSize => const .fromHeight(72);
 
   @override
   Widget build(BuildContext context) {
@@ -509,6 +511,9 @@ String _friendlyError(Object error, AppLocalizations l10n) {
     }
     if (data is Map && data['code'] == 'payment_in_progress') {
       return l10n.paymentInProgress;
+    }
+    if (data is Map && data['code'] == 'saved_items_full') {
+      return l10n.savedItemsFull;
     }
     if (data is Map && data['code'] == 'product_in_stock') {
       return l10n.restockAlertInStock;

@@ -213,6 +213,14 @@ abstract final class AppWidgetKeys {
 
   static ValueKey<String> cartLine(String lineId) => ValueKey<String>('cart-line-$lineId');
 
+  static ValueKey<String> saveForLater(String lineId) =>
+      ValueKey<String>('cart-save-for-later-$lineId');
+
+  static ValueKey<String> savedCartLine(String lineId) =>
+      ValueKey<String>('saved-cart-line-$lineId');
+
+  static ValueKey<String> moveToCart(String lineId) => ValueKey<String>('move-to-cart-$lineId');
+
   static ValueKey<String> storefrontProduct(String section, String productId) =>
       ValueKey<String>('storefront-$section-$productId');
 

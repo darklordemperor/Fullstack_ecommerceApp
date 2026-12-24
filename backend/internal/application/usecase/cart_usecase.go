@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"sort"
 	"strconv"
@@ -112,11 +113,19 @@ func (u *CartUsecase) Get(ctx context.Context, userID model.ID) (*model.Cart, er
 		}
 		if product != nil {
 			item, err := cartItemWithProductDetails(cart.Items[i], product)
+			if errors.Is(err, domain.ErrVariantNotFound) || errors.Is(err, domain.ErrVariantRequired) {
+				// Sold out or switched off since: the line stays as it was, like
+				// one whose product is gone, so the rest of the cart still opens.
+				continue
+			}
 			if err != nil {
 				return nil, err
 			}
 			cart.Items[i] = item
 		}
+	}
+	if err := u.refreshSaved(ctx, cart.SavedItems); err != nil {
+		return nil, err
 	}
 	if err := u.carts.Save(ctx, cart); err != nil {
 		return nil, err

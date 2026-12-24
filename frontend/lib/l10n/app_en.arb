@@ -1219,5 +1219,14 @@
   "@percentOff": {"placeholders":{"percent":{"type":"int"}}},
   "ratingFourUp": "4 stars and up",
   "amountOff": "{amount} off",
-  "@amountOff": {"placeholders":{"amount":{"type":"String"}}}
+  "@amountOff": {"placeholders":{"amount":{"type":"String"}}},
+  "saveForLater": "Save for later",
+  "savedForLater": "Saved for later ({count})",
+  "@savedForLater": {"placeholders":{"count":{"type":"int"}}},
+  "savedQuantity": "Quantity {count}",
+  "@savedQuantity": {"placeholders":{"count":{"type":"int"}}},
+  "moveToCart": "Move to cart",
+  "removeSaved": "Remove {name} from saved items",
+  "@removeSaved": {"placeholders":{"name":{"type":"String"}}},
+  "savedItemsFull": "You can save up to 50 products for later. Remove one first."
 }

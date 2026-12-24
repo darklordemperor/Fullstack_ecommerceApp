@@ -57,6 +57,8 @@ const (
 	CodeInvalidReviewPhoto = "invalid_review_photo"
 	// A restock alert was requested for a product that can be bought now.
 	CodeProductInStock = "product_in_stock"
+	// CodeSavedItemsFull refuses one more line on the saved-for-later list.
+	CodeSavedItemsFull = "saved_items_full"
 	// Product question refusals clients explain.
 	CodeOwnReviewVote        = "own_review_vote"
 	CodeInvalidReviewReply   = "invalid_review_reply"

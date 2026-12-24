@@ -70,17 +70,48 @@ class CartItemModel {
     },
     image: json['image'] as String? ?? '',
     quantity: (json['quantity'] as num? ?? 0).toInt(),
-    regularPrice: switch ((json['flash_sale_id'], json['regular_price_satang'])) {
-      (final String id, final num satang) when id.isNotEmpty && satang > 0 => satang / 100,
+    // Only sent on lines a flash sale prices.
+    regularPrice: switch (json['regular_price_satang']) {
+      final num satang when satang > 0 => satang / 100,
       _ => null,
     },
   );
 }
 
+/// A line set aside for later, with today's price and stock.
+class SavedCartItem {
+  const SavedCartItem({required this.line, required this.stock});
+
+  factory SavedCartItem.fromJson(Map<String, dynamic> json) =>
+      SavedCartItem(line: .fromJson(json), stock: (json['stock'] as num? ?? 0).toInt());
+
+  final CartItemModel line;
+
+  /// 0 when it cannot be bought now: sold out, or no longer for sale.
+  final int stock;
+
+  String get lineId => line.lineId;
+}
+
 class CartModel {
-  const CartModel({required this.id, required this.items});
+  const CartModel({required this.id, required this.items, this.savedItems = const []});
   final String id;
   final List<CartItemModel> items;
+
+  /// Set aside for later, newest first; never part of a checkout.
+  final List<SavedCartItem> savedItems;
+
+  CartModel copyWith({String? id, List<CartItemModel>? items, List<SavedCartItem>? savedItems}) =>
+      CartModel(
+        id: id ?? this.id,
+        items: items ?? this.items,
+        savedItems: savedItems ?? this.savedItems,
+      );
+
+  /// Units of one line in the cart.
+  int quantityOf(CartLineSelection line) =>
+      items.where((item) => item.lineId == line.lineId).fold(0, (sum, item) => sum + item.quantity);
+
   int get count => items.map((item) => item.productId).toSet().length;
   double get total => items.fold(0, (sum, item) => sum + item.subtotal);
   List<CartItemModel> selectedItems(Set<String> selectedLineIds) =>
@@ -117,6 +148,10 @@ class CartModel {
           .map((e) => CartItemModel.fromJson(.from(e as Map)))
           .toList(),
     ),
+    savedItems: [
+      for (final item in json['saved_items'] as List<dynamic>? ?? const [])
+        .fromJson(.from(item as Map)),
+    ],
   );
 }
 

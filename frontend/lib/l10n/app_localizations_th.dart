@@ -3310,4 +3310,28 @@ class AppLocalizationsTh extends AppLocalizations {
   String amountOff(String amount) {
     return 'ส่วนลด $amount';
   }
+
+  @override
+  String get saveForLater => 'เก็บไว้ซื้อภายหลัง';
+
+  @override
+  String savedForLater(int count) {
+    return 'เก็บไว้ซื้อภายหลัง ($count)';
+  }
+
+  @override
+  String savedQuantity(int count) {
+    return 'จำนวน $count ชิ้น';
+  }
+
+  @override
+  String get moveToCart => 'ย้ายไปตะกร้า';
+
+  @override
+  String removeSaved(String name) {
+    return 'ลบ $name ออกจากรายการที่เก็บไว้';
+  }
+
+  @override
+  String get savedItemsFull => 'เก็บไว้ซื้อภายหลังได้สูงสุด 50 รายการ กรุณาลบบางรายการก่อน';
 }

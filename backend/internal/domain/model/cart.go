@@ -9,6 +9,38 @@ type Cart struct {
 	UserID    ID         `json:"user_id"`
 	Items     []CartItem `json:"items"`
 	UpdatedAt time.Time  `json:"updated_at"`
+	// SavedItems are set aside for later, newest first. They are never
+	// checked out and hold no stock.
+	SavedItems []SavedCartItem `json:"saved_items"`
+}
+
+// MaxSavedCartItems is how many lines one customer can save for later.
+const MaxSavedCartItems = 50
+
+// SavedCartItem is a cart line set aside for later, with the price and stock
+// the product had when the cart was last read.
+type SavedCartItem struct {
+	ProductID   ID     `json:"product_id"`
+	VariantID   string `json:"variant_id,omitempty"`
+	VariantName string `json:"variant_name,omitempty"`
+	SellerID    ID     `json:"seller_id,omitempty"`
+	SellerName  string `json:"seller_name,omitempty"`
+	Name        string `json:"name"`
+	PriceSatang int64  `json:"price_satang"`
+	// RegularPriceSatang is the price before a flash sale; 0 without one.
+	RegularPriceSatang int64  `json:"regular_price_satang,omitempty"`
+	Image              string `json:"image"`
+	Quantity           int    `json:"quantity"`
+	// Stock is 0 when the line cannot be bought now: sold out, or the
+	// product or variant is gone.
+	Stock   int       `json:"stock"`
+	SavedAt time.Time `json:"saved_at"`
+}
+
+// CartLineRequest names one line of a cart.
+type CartLineRequest struct {
+	ProductID string `json:"product_id"`
+	VariantID string `json:"variant_id"`
 }
 
 type CartItem struct {

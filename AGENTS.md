@@ -172,6 +172,12 @@ product and seller detail links.
   the cart in one write, at today's price and up to the stock left (units
   already in the cart count). What is missing is reported per line
   (`unavailable`, `sold_out`, `fewer_left`), never refused.
+- Save for later (`POST /cart/save-for-later`, `/cart/move-to-cart`, `DELETE
+  /cart/saved/{product_id}`): `saved_items` live in the cart document, so a
+  line moves in one write. At most 50 (409 `saved_items_full`); they hold no
+  stock and are never checked out. `GET /cart` refreshes their price and
+  stock (0 = cannot be bought now); a sold-out or switched-off variant must
+  never make reading the cart fail. The cart is in the export (format 13).
 - Shop holiday (`PUT`/`DELETE /seller/holiday`): `holiday_until` is the Bangkok
   day the shop takes orders again (tomorrow to 90 days ahead, 400
   `invalid_shop_holiday`), with an optional message of 200 characters. The shop

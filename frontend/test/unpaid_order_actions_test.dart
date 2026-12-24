@@ -339,6 +339,15 @@ class _PaymentPresenterFake implements PaymentPresenter {
 
 class _CartRepositoryFake implements CartRepository {
   @override
+  Future<CartModel> saveForLater(CartLineSelection line) => throw UnsupportedError('not used');
+
+  @override
+  Future<CartModel> moveToCart(CartLineSelection line) => throw UnsupportedError('not used');
+
+  @override
+  Future<CartModel> removeSaved(CartLineSelection line) => throw UnsupportedError('not used');
+
+  @override
   Future<BuyAgainResult> buyAgain(String orderId) => throw UnsupportedError('not used');
 
   final confirmed = <String>[];

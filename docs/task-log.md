@@ -1629,3 +1629,24 @@ Ten follow-ups to the observability work.
   Flutter tests and the deterministic journey.
 - **Not verified:** the new integration test (`TestCatalogRatingFilter`) is
   written and compiles, but has not run: Docker is still down (see task 4).
+
+## Save for later
+
+- **Problem:** a customer who was not ready to buy something could only leave
+  it in the cart or delete it.
+- **Change:** a cart line can be saved for later and moved back. The saved list
+  (50 lines at most) sits under the cart with today's price and stock; moving a
+  line back takes as many units as are left and says so when it is fewer.
+  Sold-out lines stay on the list. New endpoints: `POST /cart/save-for-later`,
+  `POST /cart/move-to-cart`, `DELETE /cart/saved/{product_id}`. The cart and
+  the saved list are now in the personal-data export (format 13), and account
+  deletion erases them with the cart. No migration.
+- **Also fixed:** a size or colour that sold out or was switched off while in
+  someone's cart made `GET /cart` answer 404, so the whole cart would not open.
+  Such a line now stays as it was. The tab strip on the seller and admin
+  dashboards reported itself 10 px too short, which made the buttons above it
+  smaller than the 48 px touch size.
+- **Verified:** Go unit tests, golangci-lint (0 issues), the new integration
+  test (`TestSaveForLater`), `dart analyze`, 579 Flutter tests and the
+  deterministic journey.
+- **Not verified:** on a native Android device.

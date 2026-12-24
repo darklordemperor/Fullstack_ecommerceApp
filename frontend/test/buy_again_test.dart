@@ -88,6 +88,15 @@ Future<void> _pump(WidgetTester tester, _Cart cart) async {
 }
 
 class _Cart extends Fake implements CartRepository {
+  @override
+  Future<CartModel> saveForLater(CartLineSelection line) => throw UnsupportedError('not used');
+
+  @override
+  Future<CartModel> moveToCart(CartLineSelection line) => throw UnsupportedError('not used');
+
+  @override
+  Future<CartModel> removeSaved(CartLineSelection line) => throw UnsupportedError('not used');
+
   _Cart(this.lines);
 
   final List<Map<String, Object?>> lines;

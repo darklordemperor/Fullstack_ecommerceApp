@@ -118,6 +118,8 @@ type cartDocument struct {
 	UserID    model.ID         `bson:"user_id"`
 	Items     []model.CartItem `bson:"items"`
 	UpdatedAt time.Time        `bson:"updated_at"`
+
+	SavedItems []model.SavedCartItem `bson:"saved_items,omitempty"`
 }
 
 type checkoutRequestDocument struct {

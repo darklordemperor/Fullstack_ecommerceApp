@@ -958,5 +958,11 @@
   "couponEnds": "สิ้นสุด {date}",
   "percentOff": "ส่วนลด {percent}%",
   "ratingFourUp": "4 ดาวขึ้นไป",
-  "amountOff": "ส่วนลด {amount}"
+  "amountOff": "ส่วนลด {amount}",
+  "saveForLater": "เก็บไว้ซื้อภายหลัง",
+  "savedForLater": "เก็บไว้ซื้อภายหลัง ({count})",
+  "savedQuantity": "จำนวน {count} ชิ้น",
+  "moveToCart": "ย้ายไปตะกร้า",
+  "removeSaved": "ลบ {name} ออกจากรายการที่เก็บไว้",
+  "savedItemsFull": "เก็บไว้ซื้อภายหลังได้สูงสุด 50 รายการ กรุณาลบบางรายการก่อน"
 }

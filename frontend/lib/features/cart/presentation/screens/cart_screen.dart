@@ -11,6 +11,7 @@ import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
+import 'package:ecommerce_frontend/features/cart/presentation/widgets/saved_items_section.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -66,7 +67,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             onRetry: () => ref.invalidate(cartProvider),
           ),
           data: (value) {
-            if (value.items.isEmpty) {
+            if (value.items.isEmpty && value.savedItems.isEmpty) {
               return AppEmptyState(
                 icon: Icons.shopping_cart_outlined,
                 title: context.l10n.yourCartIsEmpty,
@@ -76,8 +77,25 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             final groups = value.groupByShop();
             return ListView.builder(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 20),
-              itemCount: groups.length,
+              itemCount: groups.length + (value.savedItems.isEmpty ? 0 : 1),
               itemBuilder: (_, i) {
+                if (i == groups.length) {
+                  return Column(
+                    crossAxisAlignment: .stretch,
+                    children: [
+                      if (groups.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 32),
+                          child: Text(context.l10n.yourCartIsEmpty, textAlign: .center),
+                        ),
+                      SavedItemsSection(
+                        items: value.savedItems,
+                        onMoveToCart: _moveToCart,
+                        onRemove: _removeSaved,
+                      ),
+                    ],
+                  );
+                }
                 final group = groups[i];
                 return CartShopSection(
                   sellerId: group.sellerId,
@@ -118,6 +136,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                               ? () => _updateQuantity(item, item.quantity - 1)
                               : null,
                           onIncrease: () => _updateQuantity(item, item.quantity + 1),
+                          onSaveForLater: () => _saveForLater(item),
                           onRemove: () => _removeItem(item),
                         ),
                       ),
@@ -153,6 +172,41 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       await ref
           .read(cartProvider.notifier)
           .remove(item.productId, variantId: item.variantId.isEmpty ? null : item.variantId);
+    } on DioException catch (error) {
+      if (context.mounted) _showActionError(context, error);
+    }
+  }
+
+  Future<void> _saveForLater(CartItemModel item) async {
+    final context = this.context;
+    selectedLineIds.remove(item.lineId);
+    try {
+      await ref.read(cartProvider.notifier).saveForLater(item);
+    } on DioException catch (error) {
+      if (context.mounted) _showActionError(context, error);
+    }
+  }
+
+  Future<void> _moveToCart(SavedCartItem saved) async {
+    final context = this.context;
+    final requested = saved.line.quantity;
+    try {
+      final added = await ref.read(cartProvider.notifier).moveToCart(saved);
+      if (!context.mounted) return;
+      if (added < requested) {
+        ref
+            .read(appMessengerProvider)
+            .show(context, context.l10n.buyAgainFewerLeft(added, requested));
+      }
+    } on DioException catch (error) {
+      if (context.mounted) _showActionError(context, error);
+    }
+  }
+
+  Future<void> _removeSaved(SavedCartItem saved) async {
+    final context = this.context;
+    try {
+      await ref.read(cartProvider.notifier).removeSaved(saved);
     } on DioException catch (error) {
       if (context.mounted) _showActionError(context, error);
     }
@@ -260,6 +314,7 @@ class CartItemCard extends ConsumerWidget {
     required this.onSelected,
     required this.onDecrease,
     required this.onIncrease,
+    required this.onSaveForLater,
     required this.onRemove,
     this.regularPrice,
   });
@@ -278,6 +333,7 @@ class CartItemCard extends ConsumerWidget {
   final ValueChanged<bool> onSelected;
   final VoidCallback? onDecrease;
   final VoidCallback onIncrease;
+  final VoidCallback onSaveForLater;
   final VoidCallback onRemove;
 
   @override
@@ -376,6 +432,12 @@ class CartItemCard extends ConsumerWidget {
                           onPressed: onIncrease,
                         ),
                       ],
+                    ),
+                    IconButton(
+                      key: AppWidgetKeys.saveForLater(lineId),
+                      tooltip: l10n.saveForLater,
+                      icon: const Icon(Icons.bookmark_add_outlined),
+                      onPressed: onSaveForLater,
                     ),
                     IconButton(
                       tooltip: context.l10n.remove,
