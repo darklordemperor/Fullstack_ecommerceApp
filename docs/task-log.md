@@ -1901,3 +1901,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Limits:** one shop per person, at most 20 staff per shop, never sellers or administrators. The invitation comes as an in-app notification, not by email, and only for an account with that confirmed address. Shop notifications (new order, chat, low stock) still go only to the owner. The customer sees the shop's name, not who wrote. Staff cannot report chat messages, and cannot use the Angular seller page.
 - **Verified:** Go unit tests, golangci-lint (0 issues), integration tests on MongoDB (new: `TestShopStaffWorkWithinWhatTheOwnerAllows`, `TestRemovedShopStaffLoseAccessAtOnce`), `dart analyze`, 622 Flutter tests and the journey, the screen catalogue check.
 - **Not verified:** native Android, and the push message for an invitation.
+
+### Closing step: privacy policy and references
+
+- **Change:** the privacy policy (EN and TH, version `2026-12-25.2`) now names the photos in chats, the notice about a new sign-in, the pages kept on the phone for reading offline, and what shop staff see and what their work leaves behind. Everyone is asked to accept it once. `docs/feature-map.md` names the files that replaced `growth_usecase.go`.
+- **Verified:** the whole integration suite on MongoDB, S3 mock and Redis, Go unit tests, the dashboard's browser tests (10 passed, the real-backend one skipped as usual) and `dart analyze`.
+- **Not verified:** the text is still a draft that the operator must have reviewed.

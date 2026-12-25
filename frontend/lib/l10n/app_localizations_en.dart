@@ -26,21 +26,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPolicyCollectBody =>
-      'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders, returns, reviews and their photos, questions, chats with shops, reports, wishlist, followed shops, support messages, the products you view, the app language when you order, the devices you sign in on (model or browser, and when), and an identifier of your device for notifications.';
+      'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders, returns, reviews and their photos, questions, chats with shops and the photos in them, reports, wishlist, followed shops, support messages, the products you view, the app language when you order, the devices you sign in on (model or browser, and when), your work for a shop and what you do there, and an identifier of your device for notifications.';
 
   @override
   String get privacyPolicyUseTitle => 'Why we use it';
 
   @override
   String get privacyPolicyUseBody =>
-      'To run your account, deliver orders, take payments through our payment provider, handle refunds, returns and support, and keep the marketplace safe. We suggest products from the ones you viewed or saved, and from what many customers bought together; this stays inside the marketplace. We email you about your orders and notify you on your device; you can turn both off under Notifications. Marketing messages are sent only if you agree.';
+      'To run your account, deliver orders, take payments through our payment provider, handle refunds, returns and support, and keep the marketplace safe. We suggest products from the ones you viewed or saved, and from what many customers bought together; this stays inside the marketplace. We email you about your orders and notify you on your device; you can turn both off under Notifications. When a new device signs in to your account, we always tell you in the app and, once your address is confirmed, by email. The app keeps pages you opened on your device to show them without a connection, until you sign out. Marketing messages are sent only if you agree.';
 
   @override
   String get privacyPolicyShareTitle => 'Who sees it';
 
   @override
   String get privacyPolicyShareBody =>
-      'Sellers see the name, address and phone number needed to deliver your order, and what you write to them in a chat. Reviews and questions show your name. If someone reports a chat message, our team sees that message only. We do not sell your data.';
+      'Sellers, and the staff they allow, see the name, address and phone number needed to deliver your order, and what you write or send to them in a chat. Anyone who has the link to a photo can open it. If you work for a shop, its owner sees your name, your email address and, for 90 days, what you did for the shop. Reviews and questions show your name. If someone reports a chat message, our team sees that message and its photo only. We do not sell your data.';
 
   @override
   String get privacyPolicyRightsTitle => 'Your rights';
