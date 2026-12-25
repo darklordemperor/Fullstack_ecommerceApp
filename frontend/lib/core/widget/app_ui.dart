@@ -552,6 +552,11 @@ String _friendlyError(Object error, AppLocalizations l10n) {
       return l10n.downloadOrdersFewerDays;
     }
     if (data case {'code': 'packing_slip_unavailable'}) return l10n.packingSlipUnavailable;
+    if (data case {'code': 'staff_exists'}) return l10n.staffExistsError;
+    if (data case {'code': 'staff_limit'}) return l10n.staffLimitError;
+    if (data case {'code': 'invalid_staff'}) return l10n.invalidStaffError;
+    if (data case {'code': 'staff_not_allowed'}) return l10n.staffNotAllowedError;
+    if (data case {'code': 'staff_permission_required'}) return l10n.staffPermissionError;
     if (data is Map && data['code'] == 'receipt_unavailable') {
       return l10n.receiptUnavailable;
     }

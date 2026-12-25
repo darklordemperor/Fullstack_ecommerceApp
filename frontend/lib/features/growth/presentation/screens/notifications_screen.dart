@@ -175,6 +175,8 @@ void _open(BuildContext context, AppNotificationModel item) {
       );
     case AppNotificationModel(type: 'new_sign_in'):
       unawaited(const SignedInDevicesRoute().push<void>(context));
+    case AppNotificationModel(type: 'staff_invitation'):
+      unawaited(const ShopWorkRoute().push<void>(context));
     case AppNotificationModel(opensShopReturns: final seller?):
       unawaited(ReturnsRoute(seller: seller).push<void>(context));
     default:
@@ -202,6 +204,9 @@ void _open(BuildContext context, AppNotificationModel item) {
       l10n.newSignInTitle,
       device.isEmpty ? l10n.newSignInBodyUnknown : l10n.newSignInBody(device),
     );
+  }
+  if ((item.type, item.data) case ('staff_invitation', {'shop': final String shop})) {
+    return (l10n.shopWorkTitle, l10n.shopWorkInvitation(shop));
   }
   if (item.type == 'return_update') {
     final title = switch (item.data['event']) {
@@ -284,6 +289,7 @@ class NotificationTile extends StatelessWidget {
     'content_removed' => Icons.outlined_flag_rounded,
     'return_update' => Icons.assignment_return_outlined,
     'new_sign_in' => Icons.gpp_maybe_outlined,
+    'staff_invitation' => Icons.badge_outlined,
     'chat_message' => Icons.chat_bubble_outline_rounded,
     _ => Icons.notifications_outlined,
   };

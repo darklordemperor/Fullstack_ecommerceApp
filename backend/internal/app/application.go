@@ -308,6 +308,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		return nil, err
 	}
 	chatEvents := chatLive.events
+	shopStaffUsecase := usecase.NewShopStaffUsecase(
+		repository.NewShopStaffRepository(mongoDB.Database), userRepo, chatRepo, notificationRepo, txManager,
+	)
 	chatUsecase := usecase.NewChatUsecase(chatRepo, userRepo, productRepo, notificationRepo, txManager).
 		WithPhotos(imageUsecase).
 		WithEvents(chatEvents)
@@ -486,8 +489,10 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		session: handler.NewSessionHandler(
 			usecase.NewSessionUsecase(repository.NewSessionRepository(mongoDB.Database), txManager, cfg.RefreshTokenTTL),
 		),
-		category:   handler.NewProductCategoryHandler(usecase.NewProductCategoryUsecase(categoryRepo), adminUsecase),
-		stockAlert: handler.NewStockAlertHandler(stockAlertUsecase),
+		shopStaff:   handler.NewShopStaffHandler(shopStaffUsecase),
+		staffAccess: shopStaffUsecase,
+		category:    handler.NewProductCategoryHandler(usecase.NewProductCategoryUsecase(categoryRepo), adminUsecase),
+		stockAlert:  handler.NewStockAlertHandler(stockAlertUsecase),
 		quickReply: handler.NewQuickReplyHandler(usecase.NewQuickReplyUsecase(
 			repository.NewQuickReplyRepository(mongoDB.Database),
 		)),
@@ -673,6 +678,8 @@ type routeHandlers struct {
 	session         *handler.SessionHandler
 	quickReply      *handler.QuickReplyHandler
 	category        *handler.ProductCategoryHandler
+	shopStaff       *handler.ShopStaffHandler
+	staffAccess     middleware.ShopStaff
 	productQuestion *handler.ProductQuestionHandler
 	chat            *handler.ChatHandler
 	returns         *handler.ReturnHandler
@@ -759,6 +766,9 @@ func registerRoutes(
 	users.POST("/me/two-factor/enable", perAccount, h.twoFactor.Enable)
 	users.POST("/me/two-factor/disable", perAccount, h.twoFactor.Disable)
 	users.GET("/me/sessions", h.session.List)
+	users.GET("/me/shop-staff", h.shopStaff.Mine)
+	users.POST("/me/shop-staff/:id/accept", h.shopStaff.Accept)
+	users.DELETE("/me/shop-staff/:id", h.shopStaff.Leave)
 	sessionLimit := userActionLimit(cfg, sharedLimits, "sessions")
 	users.DELETE("/me/sessions", sessionLimit, h.session.EndOthers)
 	users.DELETE("/me/sessions/:id", sessionLimit, h.session.End)
@@ -788,6 +798,7 @@ func registerRoutes(
 	// Not cached: an admin reads the version to change from here.
 	api.GET("/categories", h.category.List)
 	api.GET("/flash-sales", cached, h.flashSale.Active)
+	shopAccess := middleware.ShopAccess(userRepo, h.staffAccess)
 	products := api.Group("/products")
 	products.GET("", cached, h.product.List)
 	products.GET("/:id/reviews", cached, h.engagement.Reviews)
@@ -802,19 +813,19 @@ func registerRoutes(
 	products.POST(
 		"",
 		authenticated,
-		middleware.RequireRole("seller", userRepo),
+		shopAccess,
 		h.product.Create,
 	)
 	products.PUT(
 		"/:id",
 		authenticated,
-		middleware.RequireRole("seller", userRepo),
+		shopAccess,
 		h.product.Update,
 	)
 	products.DELETE(
 		"/:id",
 		authenticated,
-		middleware.RequireRole("seller", userRepo),
+		shopAccess,
 		h.product.Delete,
 	)
 	products.PUT(
@@ -912,16 +923,17 @@ func registerRoutes(
 	// Chat messages share the per-user action limit (their own bucket), so
 	// one account cannot flood a shop from many addresses.
 	chatLimit := userActionLimit(cfg, sharedLimits, "chat")
+	shopChat := middleware.ShopChatAccess(h.staffAccess)
 	conversations := api.Group("/conversations", authenticated)
 	conversations.GET("", h.chat.CustomerConversations)
 	conversations.GET("/unread", h.chat.CustomerUnread)
 	conversations.POST("", chatLimit, h.chat.Start)
-	conversations.GET("/:id/messages", h.chat.Messages)
-	conversations.GET("/:id/events", h.chat.Events)
-	conversations.POST("/:id/messages", chatLimit, h.chat.Send)
-	conversations.POST("/:id/photos", chatLimit, h.chat.SendPhoto)
-	conversations.PUT("/:id/block", h.chat.Block)
-	conversations.DELETE("/:id/block", h.chat.Unblock)
+	conversations.GET("/:id/messages", shopChat, h.chat.Messages)
+	conversations.GET("/:id/events", shopChat, h.chat.Events)
+	conversations.POST("/:id/messages", chatLimit, shopChat, h.chat.Send)
+	conversations.POST("/:id/photos", chatLimit, shopChat, h.chat.SendPhoto)
+	conversations.PUT("/:id/block", shopChat, h.chat.Block)
+	conversations.DELETE("/:id/block", shopChat, h.chat.Unblock)
 
 	notifications := api.Group("/notifications", authenticated)
 	notifications.GET("", h.notification.List)
@@ -936,8 +948,14 @@ func registerRoutes(
 	seller := api.Group(
 		"/seller",
 		authenticated,
-		middleware.RequireRole("seller", userRepo),
+		shopAccess,
 	)
+	// Staff get only what middleware.StaffRoutes lists.
+	seller.GET("/staff", h.shopStaff.List)
+	seller.POST("/staff", userActionLimit(cfg, sharedLimits, "staff-invite"), h.shopStaff.Invite)
+	seller.PUT("/staff/:id", h.shopStaff.SetPermissions)
+	seller.DELETE("/staff/:id", h.shopStaff.Remove)
+	seller.GET("/staff-activity", h.shopStaff.Activity)
 	seller.GET("/products", h.seller.Products)
 	seller.GET("/products/:id", h.product.Own)
 	seller.PUT("/products/:id/hidden", h.product.Hide)

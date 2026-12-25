@@ -121,6 +121,12 @@ var (
 	ErrRestockUnavailable = errors.New("this return cannot be put back into stock")
 	ErrAlreadyRestocked   = errors.New("this return is already back in stock")
 
+	// Shop staff
+	ErrInvalidStaff    = errors.New("send another person's email address and at least one of products, orders and customers")
+	ErrStaffExists     = errors.New("this address is already invited or works for the shop")
+	ErrStaffLimit      = errors.New("a shop can have at most 20 staff, invitations included")
+	ErrStaffNotAllowed = errors.New("sellers, administrators and people who already work for a shop cannot join another one")
+
 	// Product categories
 	ErrInvalidCategories = errors.New("send 1-30 categories, each with an English and a Thai name of 1-40 characters that no other one uses")
 	ErrCategoriesChanged = errors.New("someone else changed the categories; reload them")

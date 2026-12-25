@@ -17,8 +17,10 @@ import 'package:ecommerce_frontend/features/product/presentation/providers/produ
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
 import 'package:ecommerce_frontend/features/returns/presentation/widgets/return_widgets.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
+import 'package:ecommerce_frontend/features/seller/domain/entities/shop_staff.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_product_mutation_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/providers/shop_staff_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/hide_product_button.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/order_file_buttons.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/parcel_carrier_field.dart';
@@ -34,7 +36,6 @@ class SellerDashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final locale = ref.watch(moneyLocaleProvider);
     ref.listen(sellerFulfillmentProvider, (previous, next) {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
         ref
@@ -61,327 +62,221 @@ class SellerDashboardScreen extends ConsumerWidget {
         ref.read(appMessengerProvider).show(context, context.l10n.couponUpdated);
       }
     });
-    final stats = ref.watch(sellerStatsProvider);
-    final products = ref.watch(sellerProductsProvider);
-    final orders = ref.watch(sellerOrdersProvider);
-    final coupons = ref.watch(sellerCouponsProvider);
+    // Null for the owner, who can do everything.
+    final staff = ref.watch(myShopWorkProvider.select((work) => work.value?.membership));
+    final owner = staff == null;
+    bool may(StaffPermission permission) => owner || staff.permissions.contains(permission);
+    final l10n = context.l10n;
+    final tabs = <(IconData, String, Widget)>[
+      if (may(.products)) (Icons.inventory_2_outlined, l10n.products, const SellerProductsTab()),
+      if (may(.orders)) (Icons.receipt_long_outlined, l10n.orders, const SellerOrdersTab()),
+      if (owner) (Icons.insights_outlined, l10n.analytics, const SellerAnalyticsTab()),
+      if (may(.products))
+        (Icons.swap_vert_circle_outlined, l10n.stockLedger, const SellerInventoryLedgerTab()),
+      if (owner) (Icons.confirmation_number_outlined, l10n.coupons, const SellerCouponsTab()),
+      if (may(.customers))
+        (Icons.question_answer_outlined, l10n.sellerQuestionsTab, const SellerQuestionsTab()),
+      if (may(.customers))
+        (Icons.reviews_outlined, l10n.sellerReviewsTab, const SellerReviewsTab()),
+      if (owner) (Icons.bolt_outlined, l10n.sellerFlashSalesTab, const SellerFlashSalesTab()),
+      if (owner)
+        (Icons.account_balance_wallet_outlined, l10n.sellerPayoutsTab, const SellerPayoutsTab()),
+    ];
     final productMutation = ref.watch(sellerProductMutationProvider);
     return DefaultTabController(
-      length: 9,
+      // The controller cannot change its length.
+      key: ValueKey(tabs.length),
+      length: tabs.length,
       child: Scaffold(
         appBar: AppBar(
           leading: const AppBackButton(),
-          title: Text(context.l10n.sellerDashboard),
+          title: Text(staff?.shopName ?? l10n.sellerDashboard),
           actions: [
             IconButton(
               tooltip: context.l10n.refresh,
               onPressed: productMutation.operation == null ? () => refreshSeller(ref) : null,
               icon: const Icon(Icons.refresh_rounded),
             ),
-            PopupMenuButton<bool>(
-              tooltip: context.l10n.productFilesMenu,
-              icon: const Icon(Icons.upload_file_outlined),
-              onSelected: (update) => update
-                  ? const ProductUpdateRoute().push<void>(context)
-                  : const ProductImportRoute().push<void>(context),
-              itemBuilder: (context) => [
-                PopupMenuItem(value: false, child: Text(context.l10n.productImportTitle)),
-                PopupMenuItem(value: true, child: Text(context.l10n.productUpdateTitle)),
-              ],
-            ),
-            IconButton(
-              tooltip: context.l10n.editStorefront,
-              onPressed: () => const SellerProfileEditorRoute().push<void>(context),
-              icon: const Icon(Icons.storefront_outlined),
-            ),
+            if (may(.products))
+              PopupMenuButton<bool>(
+                tooltip: context.l10n.productFilesMenu,
+                icon: const Icon(Icons.upload_file_outlined),
+                onSelected: (update) => update
+                    ? const ProductUpdateRoute().push<void>(context)
+                    : const ProductImportRoute().push<void>(context),
+                itemBuilder: (context) => [
+                  PopupMenuItem(value: false, child: Text(context.l10n.productImportTitle)),
+                  PopupMenuItem(value: true, child: Text(context.l10n.productUpdateTitle)),
+                ],
+              ),
+            if (owner)
+              IconButton(
+                tooltip: l10n.staffTitle,
+                onPressed: () => const ShopStaffRoute().push<void>(context),
+                icon: const Icon(Icons.group_outlined),
+              ),
+            if (owner)
+              IconButton(
+                tooltip: context.l10n.editStorefront,
+                onPressed: () => const SellerProfileEditorRoute().push<void>(context),
+                icon: const Icon(Icons.storefront_outlined),
+              ),
           ],
           bottom: AppSegmentedTabBar(
             tabs: [
-              Tab(
-                child: SellerTabLabel(
-                  icon: Icons.inventory_2_outlined,
-                  label: context.l10n.products,
+              for (final (icon, label, _) in tabs)
+                Tab(
+                  child: SellerTabLabel(icon: icon, label: label),
                 ),
-              ),
-              Tab(
-                child: SellerTabLabel(
-                  icon: Icons.receipt_long_outlined,
-                  label: context.l10n.orders,
-                ),
-              ),
-              Tab(
-                child: SellerTabLabel(icon: Icons.insights_outlined, label: context.l10n.analytics),
-              ),
-              Tab(
-                child: SellerTabLabel(
-                  icon: Icons.swap_vert_circle_outlined,
-                  label: context.l10n.stockLedger,
-                ),
-              ),
-              Tab(
-                child: SellerTabLabel(
-                  icon: Icons.confirmation_number_outlined,
-                  label: context.l10n.coupons,
-                ),
-              ),
-              Tab(
-                child: SellerTabLabel(
-                  icon: Icons.question_answer_outlined,
-                  label: context.l10n.sellerQuestionsTab,
-                ),
-              ),
-              Tab(
-                child: SellerTabLabel(
-                  icon: Icons.reviews_outlined,
-                  label: context.l10n.sellerReviewsTab,
-                ),
-              ),
-              Tab(
-                child: SellerTabLabel(
-                  icon: Icons.bolt_outlined,
-                  label: context.l10n.sellerFlashSalesTab,
-                ),
-              ),
-              Tab(
-                child: SellerTabLabel(
-                  icon: Icons.account_balance_wallet_outlined,
-                  label: context.l10n.sellerPayoutsTab,
-                ),
-              ),
             ],
           ),
         ),
-        floatingActionButton: const SellerAddProductButton(),
+        floatingActionButton: may(.products) ? const SellerAddProductButton() : null,
         body: NestedScrollView(
           headerSliverBuilder: (context, innerBoxIsScrolled) => [
-            SliverToBoxAdapter(
-              child: stats.when(
-                loading: () => const LinearProgressIndicator(),
-                error: (e, _) => Padding(
-                  padding: const EdgeInsets.all(AppSpace.md),
-                  child: AppErrorState(
-                    message: friendlyError(e, context.l10n),
-                    onRetry: () => ref.invalidate(sellerStatsProvider),
-                  ),
-                ),
-                data: (s) => Padding(
-                  padding: const EdgeInsets.all(AppSpace.md),
-                  child: Row(
-                    children: [
-                      SellerStatCard(
-                        label: context.l10n.products,
-                        value: '${s['total_products'] ?? 0}',
-                      ),
-                      SellerStatCard(
-                        label: context.l10n.orders,
-                        value: '${s['total_orders'] ?? 0}',
-                        accent: true,
-                      ),
-                      SellerStatCard(
-                        label: context.l10n.revenue,
-                        value: ((s['total_revenue'] ?? 0) as num).asCurrency(locale),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            if (owner) const SliverToBoxAdapter(child: SellerStatsHeader()),
           ],
-          body: TabBarView(
-            children: [
-              products.when(
-                loading: () => const AppSkeletonList(),
-                error: (e, _) => AppErrorState(
-                  message: friendlyError(e, context.l10n),
-                  onRetry: () => ref.invalidate(sellerProductsProvider),
-                ),
-                data: (page) {
-                  final items = page.items;
-                  final footer = AppLoadMoreFooter(
-                    hasMore: page.hasMore,
-                    loading: page.loadingMore,
-                    failed: page.loadMoreFailed,
-                    onLoadMore: () => ref.read(sellerProductsProvider.notifier).loadMore(),
-                  );
-                  if (items.isEmpty) {
-                    return AppEmptyState(
-                      icon: Icons.add_business_outlined,
-                      title: context.l10n.noProductsYet,
-                      message: context.l10n.createYourFirstProductToStart,
-                      action: FilledButton.icon(
-                        onPressed: () => const SellerProductFormRoute().push<void>(context),
-                        icon: const Icon(Icons.add),
-                        label: Text(context.l10n.createProduct),
-                      ),
-                    );
-                  }
-                  return ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
-                    itemCount: items.length + 1,
-                    separatorBuilder: (_, _) => AppSpace.gapSm,
-                    itemBuilder: (_, i) => i == items.length
-                        ? footer
-                        : Card(
-                            child: ListTile(
-                              contentPadding: const EdgeInsets.all(10),
-                              leading: ClipRRect(
-                                borderRadius: const BorderRadius.all(.circular(8)),
-                                child: AppProductImage(
-                                  image: items[i].mainImage,
-                                  width: 60,
-                                  height: 60,
-                                ),
-                              ),
-                              title: Text(items[i].name, maxLines: 1, overflow: .ellipsis),
-                              subtitle: Column(
-                                crossAxisAlignment: .start,
-                                mainAxisSize: .min,
-                                children: [
-                                  Text(
-                                    context.l10n.joinedFacts(
-                                      items[i].price.asCurrency(locale),
-                                      context.l10n.stockCount(items[i].stock),
-                                    ),
-                                  ),
-                                  if (items[i].hidden) const ProductHiddenLabel(),
-                                  SellerRestockWaitingLabel(productId: items[i].id),
-                                  StockAlertButton(
-                                    productId: items[i].id,
-                                    productName: items[i].name,
-                                  ),
-                                  HideProductButton(
-                                    productId: items[i].id,
-                                    productName: items[i].name,
-                                    hidden: items[i].hidden,
-                                  ),
-                                ],
-                              ),
-                              trailing: Wrap(
-                                children: [
-                                  IconButton(
-                                    tooltip: context.l10n.editProduct,
-                                    icon: const Icon(Icons.edit),
-                                    onPressed: () =>
-                                        SellerProductFormRoute(id: items[i].id).push<void>(context),
-                                  ),
-                                  IconButton(
-                                    tooltip: context.l10n.delete,
-                                    color: Theme.of(context).colorScheme.error,
-                                    icon: productMutation.isDeleting(items[i].id)
-                                        ? const SizedBox.square(
-                                            dimension: 20,
-                                            child: CircularProgressIndicator(strokeWidth: 2),
-                                          )
-                                        : const Icon(Icons.delete_outline),
-                                    onPressed: productMutation.operation == null
-                                        ? () => _confirmDelete(context, ref, items[i].id)
-                                        : null,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                  );
-                },
-              ),
-              orders.when(
-                loading: () => const AppSkeletonList(),
-                error: (e, _) => AppErrorState(
-                  message: friendlyError(e, context.l10n),
-                  onRetry: () => ref.invalidate(sellerOrdersProvider),
-                ),
-                data: (page) {
-                  final items = page.items;
-                  final footer = AppLoadMoreFooter(
-                    hasMore: page.hasMore,
-                    loading: page.loadingMore,
-                    failed: page.loadMoreFailed,
-                    onLoadMore: () => ref.read(sellerOrdersProvider.notifier).loadMore(),
-                  );
-                  if (items.isEmpty) {
-                    return AppEmptyState(
-                      icon: Icons.receipt_long_outlined,
-                      title: context.l10n.noOrdersYet,
-                      message: context.l10n.ordersFromCustomersWillAppearHere,
-                    );
-                  }
-                  return ListView.builder(
-                    padding: const EdgeInsets.all(AppSpace.md),
-                    itemCount: items.length + 2,
-                    itemBuilder: (_, row) {
-                      if (row == 0) return const DownloadOrdersButton();
-                      if (row > items.length) return footer;
-                      final order = items[row - 1];
-                      return Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpace.sm),
-                          child: Column(
-                            crossAxisAlignment: .stretch,
-                            children: [
-                              Column(
-                                crossAxisAlignment: .start,
-                                children: [
-                                  Wrap(
-                                    spacing: AppSpace.sm,
-                                    runSpacing: AppSpace.xs,
-                                    crossAxisAlignment: .center,
-                                    children: [
-                                      Text(
-                                        '#${order.shortId}',
-                                        style: Theme.of(context).textTheme.titleSmall
-                                            ?.copyWith(fontWeight: .w900),
-                                      ),
-                                      AppOrderStatusBadge(status: order.status),
-                                    ],
-                                  ),
-                                  AppSpace.gapXs,
-                                  Text(
-                                    order.customerName.isEmpty
-                                        ? context.l10n.customer
-                                        : order.customerName,
-                                  ),
-                                  Text(
-                                    context.l10n.joinedFacts(
-                                      context.l10n.itemCount(order.items.length),
-                                      order.totalBaht.asCurrency(locale),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              SellerOrderRecipient(
-                                recipient: order.shippingRecipient,
-                                phone: order.shippingPhone,
-                                address: order.deliveryAddress,
-                              ),
-                              const SizedBox(height: AppSpace.sm),
-                              Wrap(
-                                alignment: .end,
-                                crossAxisAlignment: .center,
-                                spacing: AppSpace.sm,
-                                children: [
-                                  PackingSlipButton(orderId: order.id, status: order.status),
-                                  SellerFulfillmentAction(orderId: order.id, status: order.status),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-              const SellerAnalyticsTab(),
-              const SellerInventoryLedgerTab(),
-              SellerCouponsTab(coupons: coupons),
-              const SellerQuestionsTab(),
-              const SellerReviewsTab(),
-              const SellerFlashSalesTab(),
-              const SellerPayoutsTab(),
-            ],
-          ),
+          body: TabBarView(children: [for (final (_, _, page) in tabs) page]),
         ),
       ),
+    );
+  }
+}
+
+/// Products, orders and revenue of the shop, for its owner.
+class SellerStatsHeader extends ConsumerWidget {
+  const SellerStatsHeader({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(moneyLocaleProvider);
+    final stats = ref.watch(sellerStatsProvider);
+    return stats.when(
+      loading: () => const LinearProgressIndicator(),
+      error: (e, _) => Padding(
+        padding: const EdgeInsets.all(AppSpace.md),
+        child: AppErrorState(
+          message: friendlyError(e, context.l10n),
+          onRetry: () => ref.invalidate(sellerStatsProvider),
+        ),
+      ),
+      data: (s) => Padding(
+        padding: const EdgeInsets.all(AppSpace.md),
+        child: Row(
+          children: [
+            SellerStatCard(label: context.l10n.products, value: '${s['total_products'] ?? 0}'),
+            SellerStatCard(
+              label: context.l10n.orders,
+              value: '${s['total_orders'] ?? 0}',
+              accent: true,
+            ),
+            SellerStatCard(
+              label: context.l10n.revenue,
+              value: ((s['total_revenue'] ?? 0) as num).asCurrency(locale),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The shop's products, with their stock, visibility and editing.
+class SellerProductsTab extends ConsumerWidget {
+  const SellerProductsTab({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(moneyLocaleProvider);
+    final products = ref.watch(sellerProductsProvider);
+    final productMutation = ref.watch(sellerProductMutationProvider);
+    return products.when(
+      loading: () => const AppSkeletonList(),
+      error: (e, _) => AppErrorState(
+        message: friendlyError(e, context.l10n),
+        onRetry: () => ref.invalidate(sellerProductsProvider),
+      ),
+      data: (page) {
+        final items = page.items;
+        final footer = AppLoadMoreFooter(
+          hasMore: page.hasMore,
+          loading: page.loadingMore,
+          failed: page.loadMoreFailed,
+          onLoadMore: () => ref.read(sellerProductsProvider.notifier).loadMore(),
+        );
+        if (items.isEmpty) {
+          return AppEmptyState(
+            icon: Icons.add_business_outlined,
+            title: context.l10n.noProductsYet,
+            message: context.l10n.createYourFirstProductToStart,
+            action: FilledButton.icon(
+              onPressed: () => const SellerProductFormRoute().push<void>(context),
+              icon: const Icon(Icons.add),
+              label: Text(context.l10n.createProduct),
+            ),
+          );
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
+          itemCount: items.length + 1,
+          separatorBuilder: (_, _) => AppSpace.gapSm,
+          itemBuilder: (_, i) => i == items.length
+              ? footer
+              : Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.all(10),
+                    leading: ClipRRect(
+                      borderRadius: const BorderRadius.all(.circular(8)),
+                      child: AppProductImage(image: items[i].mainImage, width: 60, height: 60),
+                    ),
+                    title: Text(items[i].name, maxLines: 1, overflow: .ellipsis),
+                    subtitle: Column(
+                      crossAxisAlignment: .start,
+                      mainAxisSize: .min,
+                      children: [
+                        Text(
+                          context.l10n.joinedFacts(
+                            items[i].price.asCurrency(locale),
+                            context.l10n.stockCount(items[i].stock),
+                          ),
+                        ),
+                        if (items[i].hidden) const ProductHiddenLabel(),
+                        SellerRestockWaitingLabel(productId: items[i].id),
+                        StockAlertButton(productId: items[i].id, productName: items[i].name),
+                        HideProductButton(
+                          productId: items[i].id,
+                          productName: items[i].name,
+                          hidden: items[i].hidden,
+                        ),
+                      ],
+                    ),
+                    trailing: Wrap(
+                      children: [
+                        IconButton(
+                          tooltip: context.l10n.editProduct,
+                          icon: const Icon(Icons.edit),
+                          onPressed: () =>
+                              SellerProductFormRoute(id: items[i].id).push<void>(context),
+                        ),
+                        IconButton(
+                          tooltip: context.l10n.delete,
+                          color: Theme.of(context).colorScheme.error,
+                          icon: productMutation.isDeleting(items[i].id)
+                              ? const SizedBox.square(
+                                  dimension: 20,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Icon(Icons.delete_outline),
+                          onPressed: productMutation.operation == null
+                              ? () => _confirmDelete(context, ref, items[i].id)
+                              : null,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+        );
+      },
     );
   }
 
@@ -418,15 +313,110 @@ class SellerDashboardScreen extends ConsumerWidget {
   }
 }
 
-@visibleForTesting
-class SellerCouponsTab extends ConsumerWidget {
-  const SellerCouponsTab({super.key, required this.coupons});
-
-  final AsyncValue<List<SellerCouponModel>> coupons;
+/// The shop's orders, with the parcel steps.
+class SellerOrdersTab extends ConsumerWidget {
+  const SellerOrdersTab({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(moneyLocaleProvider);
+    final orders = ref.watch(sellerOrdersProvider);
+    return orders.when(
+      loading: () => const AppSkeletonList(),
+      error: (e, _) => AppErrorState(
+        message: friendlyError(e, context.l10n),
+        onRetry: () => ref.invalidate(sellerOrdersProvider),
+      ),
+      data: (page) {
+        final items = page.items;
+        final footer = AppLoadMoreFooter(
+          hasMore: page.hasMore,
+          loading: page.loadingMore,
+          failed: page.loadMoreFailed,
+          onLoadMore: () => ref.read(sellerOrdersProvider.notifier).loadMore(),
+        );
+        if (items.isEmpty) {
+          return AppEmptyState(
+            icon: Icons.receipt_long_outlined,
+            title: context.l10n.noOrdersYet,
+            message: context.l10n.ordersFromCustomersWillAppearHere,
+          );
+        }
+        return ListView.builder(
+          padding: const EdgeInsets.all(AppSpace.md),
+          itemCount: items.length + 2,
+          itemBuilder: (_, row) {
+            if (row == 0) return const DownloadOrdersButton();
+            if (row > items.length) return footer;
+            final order = items[row - 1];
+            return Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpace.sm),
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    Column(
+                      crossAxisAlignment: .start,
+                      children: [
+                        Wrap(
+                          spacing: AppSpace.sm,
+                          runSpacing: AppSpace.xs,
+                          crossAxisAlignment: .center,
+                          children: [
+                            Text(
+                              '#${order.shortId}',
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(fontWeight: .w900),
+                            ),
+                            AppOrderStatusBadge(status: order.status),
+                          ],
+                        ),
+                        AppSpace.gapXs,
+                        Text(
+                          order.customerName.isEmpty ? context.l10n.customer : order.customerName,
+                        ),
+                        Text(
+                          context.l10n.joinedFacts(
+                            context.l10n.itemCount(order.items.length),
+                            order.totalBaht.asCurrency(locale),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SellerOrderRecipient(
+                      recipient: order.shippingRecipient,
+                      phone: order.shippingPhone,
+                      address: order.deliveryAddress,
+                    ),
+                    const SizedBox(height: AppSpace.sm),
+                    Wrap(
+                      alignment: .end,
+                      crossAxisAlignment: .center,
+                      spacing: AppSpace.sm,
+                      children: [
+                        PackingSlipButton(orderId: order.id, status: order.status),
+                        SellerFulfillmentAction(orderId: order.id, status: order.status),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+@visibleForTesting
+class SellerCouponsTab extends ConsumerWidget {
+  const SellerCouponsTab({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(moneyLocaleProvider);
+    final coupons = ref.watch(sellerCouponsProvider);
     final mutation = ref.watch(sellerCouponMutationProvider);
     return coupons.when(
       loading: () => const AppSkeletonList(rows: 3),

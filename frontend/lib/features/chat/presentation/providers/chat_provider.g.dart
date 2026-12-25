@@ -248,18 +248,18 @@ final class ChatUnreadFamily extends $Family
 }
 
 /// Unread chat messages for the Account tab: the customer's chats plus, for
-/// an approved seller, the shop's.
+/// an approved seller or a shop's staff, the shop's.
 
 @ProviderFor(chatUnreadTotal)
 final chatUnreadTotalProvider = ChatUnreadTotalProvider._();
 
 /// Unread chat messages for the Account tab: the customer's chats plus, for
-/// an approved seller, the shop's.
+/// an approved seller or a shop's staff, the shop's.
 
 final class ChatUnreadTotalProvider extends $FunctionalProvider<int, int, int>
     with $Provider<int> {
   /// Unread chat messages for the Account tab: the customer's chats plus, for
-  /// an approved seller, the shop's.
+  /// an approved seller or a shop's staff, the shop's.
   ChatUnreadTotalProvider._()
     : super(
         from: null,
@@ -293,7 +293,7 @@ final class ChatUnreadTotalProvider extends $FunctionalProvider<int, int, int>
   }
 }
 
-String _$chatUnreadTotalHash() => r'6688a5bb762a1be6526685d07f047784feb5b42e';
+String _$chatUnreadTotalHash() => r'94a92255be315e8aa75f8bb4656b29a1b6485782';
 
 @ProviderFor(ChatThread)
 final chatThreadProvider = ChatThreadFamily._();

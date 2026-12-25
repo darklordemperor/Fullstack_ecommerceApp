@@ -145,6 +145,7 @@ func issuedBeforePasswordChange(claims *Claims, user *model.User) bool {
 	return claims.IssuedAt.Before(user.PasswordChangedAt.Truncate(time.Second))
 }
 
+// RequireRole is for administrators; the seller pages use ShopAccess.
 func RequireRole(role string, users domain.UserRepository) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		userID := c.MustGet("user_id").(model.ID)
@@ -165,12 +166,6 @@ func RequireRole(role string, users domain.UserRepository) gin.HandlerFunc {
 		if !contains(user.Role, role) {
 			abortError(c, http.StatusForbidden, httpx.CodeForbidden, "insufficient role")
 			return
-		}
-		if role == "seller" {
-			if user.SellerStatus != "approved" {
-				abortError(c, http.StatusForbidden, httpx.CodeForbidden, "seller approval required")
-				return
-			}
 		}
 		c.Next()
 	}

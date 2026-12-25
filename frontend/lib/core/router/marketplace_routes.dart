@@ -38,6 +38,8 @@ import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_d
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_product_form_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_profile_editor_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_storefront_screen.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/screens/shop_staff_screen.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/screens/shop_work_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -525,6 +527,24 @@ class SellerProfileEditorRoute extends GoRouteData with $SellerProfileEditorRout
 
   @override
   Widget build(BuildContext context, GoRouterState state) => const SellerProfileEditorScreen();
+}
+
+/// The people who work for the seller's shop.
+@TypedGoRoute<ShopStaffRoute>(path: '/seller/staff')
+class ShopStaffRoute extends GoRouteData with $ShopStaffRoute {
+  const ShopStaffRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const ShopStaffScreen();
+}
+
+/// The shop the user works for, and invitations to one.
+@TypedGoRoute<ShopWorkRoute>(path: '/shop-work')
+class ShopWorkRoute extends GoRouteData with $ShopWorkRoute {
+  const ShopWorkRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const ShopWorkScreen();
 }
 
 /// Neutral loading page while the session is restored.

@@ -1892,3 +1892,12 @@ photos, offline use, categories run by admins, shop staff.
 - **Limits:** only in the web dashboard, not in the app's admin pages. The app shows a change after a restart or after pulling the catalog down. Searching by a new category name works through the suggestions, not in the full-text search, which knows the code. The product API still accepts any category text, as before.
 - **Verified:** Go unit tests, golangci-lint (0 issues), integration tests on MongoDB (new: `TestAdminsManageProductCategories`), `dart analyze`, 616 Flutter tests and the journey, Angular checks with 150 tests and the build.
 - **Not verified:** the dashboard's browser tests (they run at the end of this list) and native Android.
+
+### 10. Staff accounts for shops
+
+- **Problem:** a shop had one login. Anyone who helped had to share the owner's password and could then reach the payout account too, and nobody could tell who did what.
+- **Change:** the owner invites an email address and chooses products and stock, orders and returns, or chats, questions and reviews. The person accepts in the app with their own account, once its email address is confirmed, and sees only the shop pages they may use. Payouts, sales figures, coupons, flash sales, the shop page and staff stay with the owner. The owner sees for 90 days what staff changed or downloaded, and can change permissions or remove someone; both count from the next request.
+- **How:** `middleware.ShopAccess` runs a staff request as the shop, and only for the routes listed in `middleware.StaffRoutes`. A route that is not listed is closed to staff. Migration v41, export format 18. Deleting an account ends the work and takes the name out of the log.
+- **Limits:** one shop per person, at most 20 staff per shop, never sellers or administrators. The invitation comes as an in-app notification, not by email, and only for an account with that confirmed address. Shop notifications (new order, chat, low stock) still go only to the owner. The customer sees the shop's name, not who wrote. Staff cannot report chat messages, and cannot use the Angular seller page.
+- **Verified:** Go unit tests, golangci-lint (0 issues), integration tests on MongoDB (new: `TestShopStaffWorkWithinWhatTheOwnerAllows`, `TestRemovedShopStaffLoseAccessAtOnce`), `dart analyze`, 622 Flutter tests and the journey, the screen catalogue check.
+- **Not verified:** native Android, and the push message for an invitation.

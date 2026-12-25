@@ -10,6 +10,7 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/providers/shop_staff_provider.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -114,7 +115,11 @@ class MainNavigationShell extends ConsumerWidget {
     void select(int index) {
       ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
       // No live connection: opening Account fetches the unread chat count.
-      if (index == accountTabIndex) ref.invalidate(chatUnreadProvider);
+      if (index == accountTabIndex) {
+        ref
+          ..invalidate(chatUnreadProvider)
+          ..invalidate(myShopWorkProvider);
+      }
       // New notifications may have arrived since the list loaded; the cached
       // items stay visible while it reloads.
       if (index == notificationsTabIndex) ref.invalidate(notificationsProvider);

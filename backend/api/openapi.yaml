@@ -279,6 +279,68 @@ paths:
         "401": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/AccountRateLimited" }
 
+  /users/me/shop-staff:
+    get:
+      tags: [users]
+      operationId: getShopWork
+      summary: The shop the user works for, and invitations to their confirmed address
+      description: >-
+        Staff use the seller endpoints with their own account; the API lets them
+        act for the shop within their permissions. Everything else answers 403
+        `staff_permission_required`.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          membership: { nullable: true, allOf: [{ $ref: "#/components/schemas/ShopStaff" }] }
+                          invitations: { type: array, items: { $ref: "#/components/schemas/ShopStaff" } }
+
+  /users/me/shop-staff/{id}/accept:
+    post:
+      tags: [users]
+      operationId: acceptShopStaffInvitation
+      summary: Accept an invitation to work for a shop
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: object, properties: { id: { type: string } } } }
+        "403": { description: "`email_not_verified`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { description: "`staff_not_allowed`: sellers, admins, and people who work for another shop", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+
+  /users/me/shop-staff/{id}:
+    delete:
+      tags: [users]
+      operationId: leaveShop
+      summary: Stop working for the shop, or decline an invitation
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: object, properties: { id: { type: string } } } }
+        "404": { $ref: "#/components/responses/Error" }
+
   /users/me/sessions/{id}:
     delete:
       tags: [users]
@@ -2332,6 +2394,110 @@ paths:
                   - $ref: "#/components/schemas/Envelope"
                   - properties: { data: { type: array, items: { type: string } } }
         "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /seller/staff:
+    get:
+      operationId: listShopStaff
+      tags: [seller]
+      summary: People who work for the shop, and open invitations (owner only)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: array, items: { $ref: "#/components/schemas/ShopStaff" } } }
+        "403": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: inviteShopStaff
+      tags: [seller]
+      summary: Invite someone by email address (owner only)
+      description: >-
+        The answer does not tell whether the address has an account. The person
+        accepts with an account that confirmed this address.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, permissions]
+              properties:
+                email: { type: string, format: email }
+                permissions: { type: array, minItems: 1, uniqueItems: true, items: { type: string, enum: [products, orders, customers] } }
+      responses:
+        "201":
+          description: Invited
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ShopStaff" } }
+        "400": { description: "`invalid_staff`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { description: "`staff_exists` or `staff_limit` (20 per shop)", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+
+  /seller/staff/{id}:
+    put:
+      operationId: setShopStaffPermissions
+      tags: [seller]
+      summary: Change what a staff member can do (owner only)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [permissions], properties: { permissions: { type: array, minItems: 1, uniqueItems: true, items: { type: string, enum: [products, orders, customers] } } } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: object, properties: { id: { type: string } } } }
+        "400": { description: "`invalid_staff`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: removeShopStaff
+      tags: [seller]
+      summary: Remove a staff member or an invitation, at once (owner only)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: object, properties: { id: { type: string } } } }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /seller/staff-activity:
+    get:
+      operationId: listShopStaffActivity
+      tags: [seller]
+      summary: What staff did for the shop in the last 90 days, newest first (owner only)
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 100 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { meta: { $ref: "#/components/schemas/PageMeta" }, data: { type: array, items: { $ref: "#/components/schemas/ShopStaffActivity" } } }
         "403": { $ref: "#/components/responses/Error" }
 
   /seller/stock-alerts:
@@ -4781,7 +4947,7 @@ components:
       properties:
         format_version:
           type: integer
-          enum: [15]
+          enum: [18]
           description: >-
             2 added restock_alerts, 3 added product_questions, 4 added
             push_devices and push_preferences, 5 added payout_account, 6
@@ -4790,9 +4956,12 @@ components:
             conversations and chat_messages, 10 added return_requests, 11
             added push_preferences.order_emails, 12 added review_votes,
             13 added cart_items and saved_items, 14 added quick_replies and
-            15 added sessions, 16 added known_devices, 17 added photo to chat_messages; saved exports with an older version lack those fields.
+            15 added sessions, 16 added known_devices, 17 added photo to chat_messages,
+            18 added shop_staff and shop_staff_activity; saved exports with an older version lack those fields.
         quick_replies: { type: array, items: { type: string }, description: Answers a seller saved for chats (since format 14) }
         sessions: { type: array, items: { $ref: "#/components/schemas/Session" }, description: Where the account is signed in (since format 15) }
+        shop_staff: { type: array, items: { $ref: "#/components/schemas/ShopStaff" }, description: The user's work for a shop and invitations (since format 18) }
+        shop_staff_activity: { type: array, items: { $ref: "#/components/schemas/ShopStaffActivity" }, description: What the user did for a shop (since format 18) }
         known_devices:
           type: array
           description: Devices the account signed in with, so that a new one is noticed (since format 16)
@@ -4934,6 +5103,28 @@ components:
             url: { type: string }
             thumbnail_url: { type: string }
         removed: { type: boolean, description: An admin removed the message after a report; body is then empty and photo absent }
+        created_at: { type: string, format: date-time }
+    ShopStaff:
+      type: object
+      required: [id, shop_id, shop_name, name, email, permissions, status, invited_at]
+      properties:
+        id: { type: string }
+        shop_id: { type: string }
+        shop_name: { type: string }
+        name: { type: string, description: Empty until the invitation is accepted }
+        email: { type: string }
+        permissions: { type: array, minItems: 1, uniqueItems: true, items: { type: string, enum: [products, orders, customers] } }
+        status: { type: string, enum: [invited, active] }
+        invited_at: { type: string, format: date-time }
+        joined_at: { type: string, format: date-time }
+    ShopStaffActivity:
+      type: object
+      required: [id, name, action, target_id, created_at]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        action: { type: string, example: order_updated }
+        target_id: { type: string, description: The order, product, chat or other record; empty for none }
         created_at: { type: string, format: date-time }
     ProductCategoryList:
       type: object

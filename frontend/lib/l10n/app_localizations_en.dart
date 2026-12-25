@@ -3684,4 +3684,156 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineCheck => 'Check again';
+
+  @override
+  String get staffTitle => 'Shop staff';
+
+  @override
+  String get staffPeopleTab => 'People';
+
+  @override
+  String get staffActivityTab => 'Activity';
+
+  @override
+  String get staffIntro =>
+      'Staff help run the shop with their own account. You decide what each of them can do.';
+
+  @override
+  String get staffInvite => 'Invite staff';
+
+  @override
+  String get staffSendInvitation => 'Send invitation';
+
+  @override
+  String get staffInviteHint =>
+      'Enter the email address of the person\'s account. They accept the invitation in the app, on their Account page, once that address is confirmed.';
+
+  @override
+  String get staffPermissionProducts => 'Products and stock';
+
+  @override
+  String get staffPermissionOrders => 'Orders and returns';
+
+  @override
+  String get staffPermissionCustomers => 'Chats, questions and reviews';
+
+  @override
+  String get staffOwnerOnly =>
+      'Payouts, sales figures, coupons, flash sales, the shop page and staff stay with you.';
+
+  @override
+  String get staffWaiting => 'Invitation not accepted yet';
+
+  @override
+  String get staffInvited => 'Invitation sent';
+
+  @override
+  String get staffSaved => 'Permissions saved';
+
+  @override
+  String get staffRemoved => 'Removed from the shop';
+
+  @override
+  String get staffRemoveTitle => 'Remove from the shop?';
+
+  @override
+  String staffRemoveBody(String email) {
+    return '$email loses access to the shop at once.';
+  }
+
+  @override
+  String get staffActivityEmpty => 'No activity yet';
+
+  @override
+  String get staffActivityHint => 'What staff do for the shop shows here for 90 days.';
+
+  @override
+  String staffAction(String action) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'product_created': 'Added a product',
+      'product_updated': 'Changed a product',
+      'product_deleted': 'Deleted a product',
+      'product_hidden': 'Hid a product',
+      'product_shown': 'Showed a hidden product',
+      'products_imported': 'Added products from a file',
+      'products_downloaded': 'Downloaded the product file',
+      'products_file_updated': 'Changed products with a file',
+      'stock_alert_changed': 'Changed a low-stock alert',
+      'orders_downloaded': 'Downloaded orders',
+      'packing_slip_downloaded': 'Downloaded a packing slip',
+      'order_updated': 'Updated an order',
+      'return_approved': 'Approved a return',
+      'return_rejected': 'Declined a return',
+      'return_received': 'Received a return',
+      'replacement_sent': 'Sent a replacement',
+      'return_restocked': 'Put a return back into stock',
+      'quick_replies_changed': 'Changed the quick replies',
+      'question_answered': 'Answered a question',
+      'review_replied': 'Replied to a review',
+      'review_reply_removed': 'Removed a reply to a review',
+      'message_sent': 'Sent a chat message',
+      'chat_blocked': 'Blocked a chat',
+      'chat_unblocked': 'Unblocked a chat',
+      'other': '$action',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get shopWorkTitle => 'Work for a shop';
+
+  @override
+  String shopWorkAt(String shop) {
+    return 'You work for $shop';
+  }
+
+  @override
+  String shopWorkInvitation(String shop) {
+    return '$shop invites you to help run the shop';
+  }
+
+  @override
+  String shopWorkMay(String permissions) {
+    return 'You can work on: $permissions';
+  }
+
+  @override
+  String get shopWorkLogged =>
+      'The owner can see what you do for the shop, with your name and email address.';
+
+  @override
+  String get shopWorkLeave => 'Stop working for this shop';
+
+  @override
+  String get shopWorkAccept => 'Accept';
+
+  @override
+  String get shopWorkDecline => 'Decline';
+
+  @override
+  String get shopWorkEmpty => 'No shop';
+
+  @override
+  String get shopWorkEmptyHint =>
+      'Invitations from shops show here once your email address is confirmed.';
+
+  @override
+  String get staffExistsError => 'This person is already invited or works for the shop';
+
+  @override
+  String get staffLimitError => 'A shop can have at most 20 staff, invitations included';
+
+  @override
+  String get invalidStaffError =>
+      'Enter another person\'s email address and choose what they can do';
+
+  @override
+  String get staffNotAllowedError =>
+      'Sellers and people who already work for a shop cannot join another one';
+
+  @override
+  String get staffPermissionError => 'The shop\'s owner has not allowed this';
+
+  @override
+  String get staffSave => 'Save';
 }

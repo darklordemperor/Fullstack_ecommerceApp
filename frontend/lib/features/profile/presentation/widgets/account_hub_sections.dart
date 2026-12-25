@@ -5,11 +5,13 @@ import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
+import 'package:ecommerce_frontend/features/seller/domain/entities/shop_staff.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/providers/shop_staff_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Account tab entries that used to live in the home drawer: purchases,
-/// refunds, support and, for approved sellers, the seller dashboard.
+/// refunds, support and, for approved sellers and shop staff, the shop.
 class AccountShoppingSection extends ConsumerWidget {
   const AccountShoppingSection({super.key});
 
@@ -19,6 +21,7 @@ class AccountShoppingSection extends ConsumerWidget {
     final approvedSeller = ref.watch(
       authProvider.select((auth) => auth.user?.isApprovedSeller == true),
     );
+    final work = ref.watch(myShopWorkProvider).value ?? const ShopWork();
     return Column(
       crossAxisAlignment: .stretch,
       children: [
@@ -56,7 +59,15 @@ class AccountShoppingSection extends ConsumerWidget {
           trailing: const Icon(Icons.chevron_right),
           onTap: () => const SupportRoute().push<void>(context),
         ),
-        if (approvedSeller)
+        if (work.membership != null || work.invitations.isNotEmpty)
+          ListTile(
+            key: AppWidgetKeys.accountShopWorkButton,
+            leading: const Icon(Icons.badge_outlined),
+            title: Text(l10n.shopWorkTitle),
+            trailing: UnreadChevron(count: work.invitations.length),
+            onTap: () => const ShopWorkRoute().push<void>(context),
+          ),
+        if (approvedSeller || work.may(.customers))
           ListTile(
             key: AppWidgetKeys.accountShopChatsButton,
             leading: const Icon(Icons.forum_outlined),
@@ -64,7 +75,7 @@ class AccountShoppingSection extends ConsumerWidget {
             trailing: UnreadChevron(count: ref.watch(chatUnreadProvider(.seller)).value ?? 0),
             onTap: () => const ChatsRoute(seller: true).push<void>(context),
           ),
-        if (approvedSeller)
+        if (approvedSeller || work.may(.orders))
           ListTile(
             key: AppWidgetKeys.accountShopReturnsButton,
             leading: const Icon(Icons.assignment_return_rounded),
@@ -72,7 +83,7 @@ class AccountShoppingSection extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => const ReturnsRoute(seller: true).push<void>(context),
           ),
-        if (approvedSeller)
+        if (approvedSeller || work.membership != null)
           ListTile(
             key: AppWidgetKeys.accountSellerDashboardButton,
             leading: const Icon(Icons.storefront_rounded),

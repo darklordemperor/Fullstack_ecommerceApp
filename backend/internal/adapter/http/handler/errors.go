@@ -98,6 +98,14 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusConflict, httpx.CodeFlashSaleLimit, err.Error())
 	case errors.Is(err, domain.ErrFlashSaleFinished):
 		httpx.Error(c, http.StatusConflict, httpx.CodeFlashSaleFinished, err.Error())
+	case errors.Is(err, domain.ErrInvalidStaff):
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidStaff, err.Error())
+	case errors.Is(err, domain.ErrStaffExists):
+		httpx.Error(c, http.StatusConflict, httpx.CodeStaffExists, err.Error())
+	case errors.Is(err, domain.ErrStaffLimit):
+		httpx.Error(c, http.StatusConflict, httpx.CodeStaffLimit, err.Error())
+	case errors.Is(err, domain.ErrStaffNotAllowed):
+		httpx.Error(c, http.StatusConflict, httpx.CodeStaffNotAllowed, err.Error())
 	case errors.Is(err, domain.ErrInvalidCategories):
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidCategories, err.Error())
 	case errors.Is(err, domain.ErrCategoriesChanged):

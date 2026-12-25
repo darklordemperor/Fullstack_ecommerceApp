@@ -8,6 +8,7 @@ import (
 
 	"ecommerce/backend/internal/adapter/chatevents"
 	"ecommerce/backend/internal/adapter/http/httpx"
+	"ecommerce/backend/internal/adapter/http/middleware"
 	"ecommerce/backend/internal/application/usecase"
 	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/domain/model"
@@ -69,7 +70,7 @@ func (h *ChatHandler) Events(c *gin.Context) {
 	}
 	ctx := c.Request.Context()
 	userID := c.MustGet("user_id").(model.ID)
-	release, ok := h.streams.Acquire(ctx, userID)
+	release, ok := h.streams.Acquire(ctx, middleware.ActorID(c))
 	if !ok {
 		httpx.Error(c, http.StatusTooManyRequests, httpx.CodeRateLimited, "too many open chat streams; close one and retry")
 		return

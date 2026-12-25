@@ -94,6 +94,16 @@ func (r *PersonalDataRepository) PersonalActivity(ctx context.Context, userID mo
 	if activity.Sessions, err = NewSessionRepository(r.db).Active(ctx, userID, time.Now().UTC()); err != nil {
 		return nil, fmt.Errorf("read sessions: %w", err)
 	}
+	work, err := shopWorkOf(ctx, r.db, userID)
+	if err != nil {
+		return nil, err
+	}
+	if activity.ShopStaff, err = NewShopStaffRepository(r.db).find(ctx, work); err != nil {
+		return nil, fmt.Errorf("read shop_staff: %w", err)
+	}
+	if activity.ShopStaffActivity, err = NewShopStaffRepository(r.db).activityOf(ctx, userID); err != nil {
+		return nil, fmt.Errorf("read shop_staff_activity: %w", err)
+	}
 	return activity, nil
 }
 

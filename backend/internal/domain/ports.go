@@ -551,6 +551,25 @@ type PackingSlipRenderer interface {
 	RenderPackingSlip(slip model.PackingSlip) ([]byte, error)
 }
 
+// ShopStaffRepository stores who may work for a shop and what they did.
+type ShopStaffRepository interface {
+	// Invite returns ErrStaffExists when the shop already has the address.
+	Invite(ctx context.Context, staff *model.ShopStaff) error
+	List(ctx context.Context, shopID model.ID) ([]model.ShopStaff, error)
+	// Working returns the shop the user works for; nil for none.
+	Working(ctx context.Context, userID model.ID) (*model.ShopStaff, error)
+	Invitations(ctx context.Context, email string) ([]model.ShopStaff, error)
+	// Accept turns the invitation of email into the user's work; false when
+	// there is none. ErrStaffNotAllowed when the user works elsewhere.
+	Accept(ctx context.Context, id model.ID, user *model.User, at time.Time) (bool, error)
+	SetPermissions(ctx context.Context, shopID, id model.ID, permissions []string) (bool, error)
+	Remove(ctx context.Context, shopID, id model.ID) (bool, error)
+	// Leave ends the user's work, or declines an invitation to their address.
+	Leave(ctx context.Context, id model.ID, user *model.User) (bool, error)
+	Record(ctx context.Context, activity *model.ShopStaffActivity) error
+	Activity(ctx context.Context, shopID model.ID, page model.PageRequest) ([]model.ShopStaffActivity, model.PageMeta, error)
+}
+
 // ProductCategoryRepository stores the one list of product categories.
 type ProductCategoryRepository interface {
 	// Get returns the stored list, or the default one until there is any.

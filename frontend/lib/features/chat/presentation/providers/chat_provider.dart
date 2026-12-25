@@ -9,6 +9,7 @@ import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_pro
 import 'package:ecommerce_frontend/features/chat/data/repositories/chat_repository_impl.dart';
 import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
 import 'package:ecommerce_frontend/features/chat/domain/repositories/chat_repository.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/providers/shop_staff_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -49,14 +50,17 @@ Future<int> chatUnread(Ref ref, ChatSide side) {
 }
 
 /// Unread chat messages for the Account tab: the customer's chats plus, for
-/// an approved seller, the shop's.
+/// an approved seller or a shop's staff, the shop's.
 @riverpod
 int chatUnreadTotal(Ref ref) {
   final approvedSeller = ref.watch(
     authProvider.select((auth) => auth.user?.isApprovedSeller == true),
   );
+  final staff = ref.watch(
+    myShopWorkProvider.select((work) => work.value?.may(.customers) ?? false),
+  );
   final asCustomer = ref.watch(chatUnreadProvider(.customer)).value ?? 0;
-  if (!approvedSeller) return asCustomer;
+  if (!approvedSeller && !staff) return asCustomer;
   return asCustomer + (ref.watch(chatUnreadProvider(.seller)).value ?? 0);
 }
 

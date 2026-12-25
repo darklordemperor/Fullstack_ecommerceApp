@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"ecommerce/backend/internal/adapter/http/httpx"
+	"ecommerce/backend/internal/adapter/http/middleware"
 	"ecommerce/backend/internal/application/usecase"
 	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/domain/model"
@@ -48,6 +49,7 @@ func (h *ProductImportHandler) Update(c *gin.Context) {
 	}
 	message := "products updated"
 	if result.DryRun {
+		middleware.NothingChanged(c)
 		message = "file checked"
 	}
 	c.JSON(http.StatusOK, gin.H{"data": result, "message": message})
@@ -78,6 +80,9 @@ func (h *ProductImportHandler) Import(c *gin.Context) {
 		return
 	}
 	status, message := http.StatusOK, "file checked"
+	if result.Created == 0 {
+		middleware.NothingChanged(c)
+	}
 	if result.Created > 0 {
 		status, message = http.StatusCreated, "products created"
 	}

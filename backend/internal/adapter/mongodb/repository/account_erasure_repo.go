@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -37,6 +38,9 @@ func (r *AccountErasureRepository) EraseAccount(
 ) error {
 	at = at.UTC()
 	users := r.db.Collection("users")
+	if err := r.eraseShopWork(ctx, userID); err != nil {
+		return err
+	}
 	result, err := users.UpdateOne(ctx, bson.M{"_id": userID, "deleted_at": bson.M{"$exists": false}}, bson.M{
 		"$set": bson.M{
 			"name":     "Deleted",
@@ -248,4 +252,38 @@ func (r *AccountErasureRepository) ReviewPhotosInUse(ctx context.Context, urls [
 		inUse[url] = true
 	}
 	return inUse, nil
+}
+
+// eraseShopWork removes the user from shop staff and deletes invitations to
+// their address. The shops keep their log without the name.
+func (r *AccountErasureRepository) eraseShopWork(ctx context.Context, userID model.ID) error {
+	work, err := shopWorkOf(ctx, r.db, userID)
+	if err != nil {
+		return err
+	}
+	if _, err := r.db.Collection("shop_staff").DeleteMany(ctx, work); err != nil {
+		return fmt.Errorf("delete shop_staff: %w", err)
+	}
+	if _, err := r.db.Collection("shop_staff_activity").UpdateMany(ctx, bson.M{"user_id": userID},
+		bson.M{"$set": bson.M{"name": DeletedUserName, "user_id": model.ID("")}}); err != nil {
+		return fmt.Errorf("anonymize shop_staff_activity: %w", err)
+	}
+	return nil
+}
+
+// shopWorkOf matches the user's work for a shop and the invitations to their
+// address, as long as they confirmed that it is theirs.
+func shopWorkOf(ctx context.Context, db *mongo.Database, userID model.ID) (bson.M, error) {
+	var user struct {
+		Email    string `bson:"email"`
+		Verified bool   `bson:"email_verified"`
+	}
+	err := db.Collection("users").FindOne(ctx, bson.M{"_id": userID}).Decode(&user)
+	if err != nil && !errors.Is(err, mongo.ErrNoDocuments) {
+		return nil, fmt.Errorf("read user email: %w", err)
+	}
+	if !user.Verified {
+		return bson.M{"user_id": userID}, nil
+	}
+	return bson.M{"$or": bson.A{bson.M{"user_id": userID}, bson.M{"email": user.Email}}}, nil
 }

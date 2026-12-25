@@ -35,6 +35,8 @@ List<RouteBase> get $appRoutes => [
   $productImportRoute,
   $productUpdateRoute,
   $sellerProfileEditorRoute,
+  $shopStaffRoute,
+  $shopWorkRoute,
 ];
 
 RouteBase get $productDetailRoute => GoRouteData.$route(
@@ -1107,6 +1109,59 @@ mixin $SellerProfileEditorRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/seller/profile');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $shopStaffRoute => GoRouteData.$route(
+  path: '/seller/staff',
+  hasOverriddenOnExit: false,
+  factory: $ShopStaffRoute._fromState,
+);
+
+mixin $ShopStaffRoute on GoRouteData {
+  static ShopStaffRoute _fromState(GoRouterState state) =>
+      const ShopStaffRoute();
+
+  @override
+  String get location => GoRouteData.$location('/seller/staff');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $shopWorkRoute => GoRouteData.$route(
+  path: '/shop-work',
+  hasOverriddenOnExit: false,
+  factory: $ShopWorkRoute._fromState,
+);
+
+mixin $ShopWorkRoute on GoRouteData {
+  static ShopWorkRoute _fromState(GoRouterState state) => const ShopWorkRoute();
+
+  @override
+  String get location => GoRouteData.$location('/shop-work');
 
   @override
   void go(BuildContext context) => context.go(location);

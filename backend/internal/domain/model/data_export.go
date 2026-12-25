@@ -15,7 +15,7 @@ import "time"
 // quick_replies (a shop's saved chat answers), 15 added sessions (where the
 // account is signed in), 16 added known_devices (where it signed in before),
 // 17 added photo to chat_messages.
-const DataExportFormatVersion = 17
+const DataExportFormatVersion = 18
 
 // PersonalDataExport is everything the marketplace stores about a user that
 // the user can take with them (GET /users/me/export). Lists are never null.
@@ -55,29 +55,35 @@ type PersonalDataExport struct {
 	Sessions []Session `json:"sessions"`
 	// KnownDevices are the devices whose sign-in is no longer news.
 	KnownDevices []KnownDevice `json:"known_devices"`
+	// ShopStaff is the user's work for a shop and invitations to it;
+	// ShopStaffActivity is what they did there.
+	ShopStaff         []ShopStaff         `json:"shop_staff"`
+	ShopStaffActivity []ShopStaffActivity `json:"shop_staff_activity"`
 }
 
 // PersonalActivity is the engagement data read for an export.
 type PersonalActivity struct {
-	Reviews          []Review
-	ReviewVotes      []ReviewVote
-	CartItems        []CartItem
-	SavedItems       []SavedCartItem
-	Wishlist         []WishlistEntry
-	RecentlyViewed   []RecentlyViewedEntry
-	Follows          []SellerFollow
-	Notifications    []AppNotification
-	RestockAlerts    []RestockAlert
-	ProductQuestions []ProductQuestion
-	ContentReports   []ContentReport
-	Conversations    []Conversation
-	ChatMessages     []ChatMessage
-	ReturnRequests   []ReturnRequest
-	PushDevices      []PushToken
-	PushPreferences  NotificationPreferences
-	PayoutAccount    *PayoutAccount
-	QuickReplies     []string
-	Sessions         []Session
+	Reviews           []Review
+	ReviewVotes       []ReviewVote
+	CartItems         []CartItem
+	SavedItems        []SavedCartItem
+	Wishlist          []WishlistEntry
+	RecentlyViewed    []RecentlyViewedEntry
+	Follows           []SellerFollow
+	Notifications     []AppNotification
+	RestockAlerts     []RestockAlert
+	ProductQuestions  []ProductQuestion
+	ContentReports    []ContentReport
+	Conversations     []Conversation
+	ChatMessages      []ChatMessage
+	ReturnRequests    []ReturnRequest
+	PushDevices       []PushToken
+	PushPreferences   NotificationPreferences
+	PayoutAccount     *PayoutAccount
+	QuickReplies      []string
+	ShopStaff         []ShopStaff
+	ShopStaffActivity []ShopStaffActivity
+	Sessions          []Session
 }
 
 // ExportedFollow is a followed seller in an export.

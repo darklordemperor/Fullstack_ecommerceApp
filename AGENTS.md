@@ -253,6 +253,17 @@ product and seller detail links.
   be removed (409 `category_in_use`). The defaults in
   `model.DefaultProductCategories` and Flutter's `ProductCategory.initial`
   stay equal. The product API itself still accepts any category text.
+- Shop staff (`/seller/staff`, `/users/me/shop-staff`, migration v41): an owner
+  invites an email address with permissions (`products`, `orders`,
+  `customers`); an account with that confirmed address accepts, one shop per
+  account, never a seller or admin. `middleware.ShopAccess` then runs the
+  request as the shop (`user_id` is the owner, `actor_id` the person). Staff
+  reach only the routes in `middleware.StaffRoutes`; a new seller route is
+  owner only until it is added there, and one that changes something needs an
+  action name for the staff log (`shop_staff_activity`, 90 days). Payouts,
+  figures, coupons, flash sales, the profile and staff stay with the owner.
+  An invitation's answer never tells whether the address has an account. In
+  the export (format 18); erasure takes the name out of the log.
 - Price and stock files (`GET /seller/products/export`, `POST
   /seller/products/update-file`, Flutter `/seller/update-products`): the seller
   edits the downloaded CSV (at most 1,000 products and variants); `dry_run`

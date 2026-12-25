@@ -15,6 +15,7 @@ import 'package:ecommerce_frontend/features/chat/presentation/widgets/quick_repl
 import 'package:ecommerce_frontend/features/product/presentation/providers/content_report_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/review_photo_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/content_report_widgets.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/providers/shop_staff_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -128,6 +129,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Only the participants themselves can report a message.
+    final asStaff =
+        widget.seller &&
+        ref.watch(myShopWorkProvider.select((work) => work.value?.membership != null));
     final l10n = context.l10n;
     final provider = chatThreadProvider(widget.conversationId);
     final thread = ref.watch(provider);
@@ -226,7 +231,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         photoUrl: message.photoUrl,
                         photoThumbnailUrl: message.photoThumbnailUrl,
                         removed: message.removed,
-                        onReport: mine || message.removed ? null : () => _report(message.id),
+                        onReport: mine || message.removed || asStaff
+                            ? null
+                            : () => _report(message.id),
                       );
                     },
                   );

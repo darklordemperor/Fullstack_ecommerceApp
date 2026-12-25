@@ -21,6 +21,7 @@ abstract final class AppWidgetKeys {
   static const accountOrdersButton = ValueKey<String>('account-orders-button');
   static const accountSellerDashboardButton = ValueKey<String>('account-seller-dashboard-button');
   static const accountChatsButton = ValueKey<String>('account-chats-button');
+  static const accountShopWorkButton = ValueKey<String>('account-shop-work');
   static const accountShopChatsButton = ValueKey<String>('account-shop-chats-button');
   static const accountReturnsButton = ValueKey<String>('account-returns-button');
   static const accountShopReturnsButton = ValueKey<String>('account-shop-returns-button');

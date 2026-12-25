@@ -3540,4 +3540,152 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get offlineCheck => 'ตรวจสอบอีกครั้ง';
+
+  @override
+  String get staffTitle => 'พนักงานร้าน';
+
+  @override
+  String get staffPeopleTab => 'รายชื่อ';
+
+  @override
+  String get staffActivityTab => 'กิจกรรม';
+
+  @override
+  String get staffIntro =>
+      'พนักงานช่วยดูแลร้านด้วยบัญชีของตนเอง คุณเป็นผู้กำหนดว่าแต่ละคนทำอะไรได้บ้าง';
+
+  @override
+  String get staffInvite => 'เชิญพนักงาน';
+
+  @override
+  String get staffSendInvitation => 'ส่งคำเชิญ';
+
+  @override
+  String get staffInviteHint =>
+      'กรอกอีเมลของบัญชีผู้ที่ต้องการเชิญ ผู้ได้รับเชิญจะตอบรับได้ในแอปที่หน้าบัญชี เมื่อยืนยันอีเมลนั้นแล้ว';
+
+  @override
+  String get staffPermissionProducts => 'สินค้าและสต็อก';
+
+  @override
+  String get staffPermissionOrders => 'คำสั่งซื้อและการคืนสินค้า';
+
+  @override
+  String get staffPermissionCustomers => 'แชท คำถาม และรีวิว';
+
+  @override
+  String get staffOwnerOnly =>
+      'การรับเงิน ยอดขาย คูปอง แฟลชเซล หน้าร้าน และการจัดการพนักงานเป็นของคุณเท่านั้น';
+
+  @override
+  String get staffWaiting => 'ยังไม่ตอบรับคำเชิญ';
+
+  @override
+  String get staffInvited => 'ส่งคำเชิญแล้ว';
+
+  @override
+  String get staffSaved => 'บันทึกสิทธิ์แล้ว';
+
+  @override
+  String get staffRemoved => 'นำออกจากร้านแล้ว';
+
+  @override
+  String get staffRemoveTitle => 'นำออกจากร้านหรือไม่';
+
+  @override
+  String staffRemoveBody(String email) {
+    return '$email จะเข้าถึงร้านไม่ได้ทันที';
+  }
+
+  @override
+  String get staffActivityEmpty => 'ยังไม่มีกิจกรรม';
+
+  @override
+  String get staffActivityHint => 'สิ่งที่พนักงานทำให้ร้านจะแสดงที่นี่เป็นเวลา 90 วัน';
+
+  @override
+  String staffAction(String action) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'product_created': 'เพิ่มสินค้า',
+      'product_updated': 'แก้ไขสินค้า',
+      'product_deleted': 'ลบสินค้า',
+      'product_hidden': 'ซ่อนสินค้า',
+      'product_shown': 'แสดงสินค้าที่ซ่อนไว้',
+      'products_imported': 'เพิ่มสินค้าจากไฟล์',
+      'products_downloaded': 'ดาวน์โหลดไฟล์สินค้า',
+      'products_file_updated': 'แก้ไขสินค้าด้วยไฟล์',
+      'stock_alert_changed': 'แก้ไขการแจ้งเตือนสต็อกต่ำ',
+      'orders_downloaded': 'ดาวน์โหลดคำสั่งซื้อ',
+      'packing_slip_downloaded': 'ดาวน์โหลดใบแพ็กสินค้า',
+      'order_updated': 'อัปเดตคำสั่งซื้อ',
+      'return_approved': 'อนุมัติการคืนสินค้า',
+      'return_rejected': 'ปฏิเสธการคืนสินค้า',
+      'return_received': 'ได้รับสินค้าที่คืน',
+      'replacement_sent': 'ส่งสินค้าทดแทน',
+      'return_restocked': 'นำสินค้าที่คืนกลับเข้าสต็อก',
+      'quick_replies_changed': 'แก้ไขข้อความตอบกลับด่วน',
+      'question_answered': 'ตอบคำถาม',
+      'review_replied': 'ตอบกลับรีวิว',
+      'review_reply_removed': 'ลบคำตอบกลับรีวิว',
+      'message_sent': 'ส่งข้อความแชท',
+      'chat_blocked': 'บล็อกแชท',
+      'chat_unblocked': 'เลิกบล็อกแชท',
+      'other': '$action',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get shopWorkTitle => 'งานร้านค้า';
+
+  @override
+  String shopWorkAt(String shop) {
+    return 'คุณทำงานให้ร้าน $shop';
+  }
+
+  @override
+  String shopWorkInvitation(String shop) {
+    return 'ร้าน $shop เชิญคุณช่วยดูแลร้าน';
+  }
+
+  @override
+  String shopWorkMay(String permissions) {
+    return 'สิ่งที่คุณดูแลได้: $permissions';
+  }
+
+  @override
+  String get shopWorkLogged => 'เจ้าของร้านเห็นสิ่งที่คุณทำให้ร้าน พร้อมชื่อและอีเมลของคุณ';
+
+  @override
+  String get shopWorkLeave => 'เลิกทำงานให้ร้านนี้';
+
+  @override
+  String get shopWorkAccept => 'ตอบรับ';
+
+  @override
+  String get shopWorkDecline => 'ปฏิเสธ';
+
+  @override
+  String get shopWorkEmpty => 'ยังไม่มีร้าน';
+
+  @override
+  String get shopWorkEmptyHint => 'คำเชิญจากร้านค้าจะแสดงที่นี่เมื่อยืนยันอีเมลแล้ว';
+
+  @override
+  String get staffExistsError => 'บุคคลนี้ได้รับเชิญหรือเป็นพนักงานของร้านอยู่แล้ว';
+
+  @override
+  String get staffLimitError => 'ร้านหนึ่งมีพนักงานได้ไม่เกิน 20 คน รวมคำเชิญ';
+
+  @override
+  String get invalidStaffError => 'กรอกอีเมลของผู้อื่นและเลือกสิ่งที่ทำได้';
+
+  @override
+  String get staffNotAllowedError => 'ผู้ขายและผู้ที่ทำงานให้ร้านอื่นอยู่แล้วเข้าร่วมอีกร้านไม่ได้';
+
+  @override
+  String get staffPermissionError => 'เจ้าของร้านไม่ได้อนุญาตให้ทำสิ่งนี้';
+
+  @override
+  String get staffSave => 'บันทึก';
 }

@@ -93,6 +93,12 @@ const (
 	CodePackingSlipUnavailable = "packing_slip_unavailable"
 	// CodeOrderExportTooLarge refuses a date range with too many orders.
 	CodeOrderExportTooLarge = "order_export_too_large"
+	// Shop staff refusals.
+	CodeInvalidStaff    = "invalid_staff"
+	CodeStaffExists     = "staff_exists"
+	CodeStaffLimit      = "staff_limit"
+	CodeStaffNotAllowed = "staff_not_allowed"
+	CodeStaffPermission = "staff_permission_required"
 	// Product category refusals.
 	CodeInvalidCategories = "invalid_categories"
 	CodeCategoriesChanged = "categories_changed"

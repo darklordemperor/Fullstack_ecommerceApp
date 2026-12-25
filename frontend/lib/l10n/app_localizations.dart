@@ -6248,6 +6248,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check again'**
   String get offlineCheck;
+
+  /// No description provided for @staffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop staff'**
+  String get staffTitle;
+
+  /// No description provided for @staffPeopleTab.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get staffPeopleTab;
+
+  /// No description provided for @staffActivityTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get staffActivityTab;
+
+  /// No description provided for @staffIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff help run the shop with their own account. You decide what each of them can do.'**
+  String get staffIntro;
+
+  /// No description provided for @staffInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite staff'**
+  String get staffInvite;
+
+  /// No description provided for @staffSendInvitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Send invitation'**
+  String get staffSendInvitation;
+
+  /// No description provided for @staffInviteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the email address of the person\'s account. They accept the invitation in the app, on their Account page, once that address is confirmed.'**
+  String get staffInviteHint;
+
+  /// No description provided for @staffPermissionProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products and stock'**
+  String get staffPermissionProducts;
+
+  /// No description provided for @staffPermissionOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders and returns'**
+  String get staffPermissionOrders;
+
+  /// No description provided for @staffPermissionCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats, questions and reviews'**
+  String get staffPermissionCustomers;
+
+  /// No description provided for @staffOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts, sales figures, coupons, flash sales, the shop page and staff stay with you.'**
+  String get staffOwnerOnly;
+
+  /// No description provided for @staffWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation not accepted yet'**
+  String get staffWaiting;
+
+  /// No description provided for @staffInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent'**
+  String get staffInvited;
+
+  /// No description provided for @staffSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions saved'**
+  String get staffSaved;
+
+  /// No description provided for @staffRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from the shop'**
+  String get staffRemoved;
+
+  /// No description provided for @staffRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the shop?'**
+  String get staffRemoveTitle;
+
+  /// No description provided for @staffRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{email} loses access to the shop at once.'**
+  String staffRemoveBody(String email);
+
+  /// No description provided for @staffActivityEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity yet'**
+  String get staffActivityEmpty;
+
+  /// No description provided for @staffActivityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What staff do for the shop shows here for 90 days.'**
+  String get staffActivityHint;
+
+  /// No description provided for @staffAction.
+  ///
+  /// In en, this message translates to:
+  /// **'{action, select, product_created{Added a product} product_updated{Changed a product} product_deleted{Deleted a product} product_hidden{Hid a product} product_shown{Showed a hidden product} products_imported{Added products from a file} products_downloaded{Downloaded the product file} products_file_updated{Changed products with a file} stock_alert_changed{Changed a low-stock alert} orders_downloaded{Downloaded orders} packing_slip_downloaded{Downloaded a packing slip} order_updated{Updated an order} return_approved{Approved a return} return_rejected{Declined a return} return_received{Received a return} replacement_sent{Sent a replacement} return_restocked{Put a return back into stock} quick_replies_changed{Changed the quick replies} question_answered{Answered a question} review_replied{Replied to a review} review_reply_removed{Removed a reply to a review} message_sent{Sent a chat message} chat_blocked{Blocked a chat} chat_unblocked{Unblocked a chat} other{{action}}}'**
+  String staffAction(String action);
+
+  /// No description provided for @shopWorkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Work for a shop'**
+  String get shopWorkTitle;
+
+  /// No description provided for @shopWorkAt.
+  ///
+  /// In en, this message translates to:
+  /// **'You work for {shop}'**
+  String shopWorkAt(String shop);
+
+  /// No description provided for @shopWorkInvitation.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop} invites you to help run the shop'**
+  String shopWorkInvitation(String shop);
+
+  /// No description provided for @shopWorkMay.
+  ///
+  /// In en, this message translates to:
+  /// **'You can work on: {permissions}'**
+  String shopWorkMay(String permissions);
+
+  /// No description provided for @shopWorkLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner can see what you do for the shop, with your name and email address.'**
+  String get shopWorkLogged;
+
+  /// No description provided for @shopWorkLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop working for this shop'**
+  String get shopWorkLeave;
+
+  /// No description provided for @shopWorkAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get shopWorkAccept;
+
+  /// No description provided for @shopWorkDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get shopWorkDecline;
+
+  /// No description provided for @shopWorkEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No shop'**
+  String get shopWorkEmpty;
+
+  /// No description provided for @shopWorkEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations from shops show here once your email address is confirmed.'**
+  String get shopWorkEmptyHint;
+
+  /// No description provided for @staffExistsError.
+  ///
+  /// In en, this message translates to:
+  /// **'This person is already invited or works for the shop'**
+  String get staffExistsError;
+
+  /// No description provided for @staffLimitError.
+  ///
+  /// In en, this message translates to:
+  /// **'A shop can have at most 20 staff, invitations included'**
+  String get staffLimitError;
+
+  /// No description provided for @invalidStaffError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter another person\'s email address and choose what they can do'**
+  String get invalidStaffError;
+
+  /// No description provided for @staffNotAllowedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sellers and people who already work for a shop cannot join another one'**
+  String get staffNotAllowedError;
+
+  /// No description provided for @staffPermissionError.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop\'s owner has not allowed this'**
+  String get staffPermissionError;
+
+  /// No description provided for @staffSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get staffSave;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

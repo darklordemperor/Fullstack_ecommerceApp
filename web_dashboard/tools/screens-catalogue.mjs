@@ -131,6 +131,7 @@ export const SCREENS = [
   { id: 'f45-verify-email', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Verify email', route: '/verify-email', path: () => '/verify-email' },
   { id: 'f46-privacy-settings', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Privacy and data export', route: '/privacy', path: () => '/privacy' },
   { id: 'f47-delete-account', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Delete account', route: '/delete-account', path: () => '/delete-account' },
+  { id: 'f47s-shop-work', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Work for a shop', route: '/shop-work', path: () => '/shop-work' },
   { id: 'f48-seller-apply', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Apply to become a seller', route: '/seller-apply', path: () => '/seller-apply' },
 
   // Flutter, customer in Thai.
@@ -161,6 +162,7 @@ export const SCREENS = [
     { id: `f6${index}b-seller-${slug}-2`, app: 'flutter', as: 'seller', section: SELLER, title: `Seller dashboard — ${tab} (more)`, route: '/seller',
       actions: [{ scroll: 800 }] },
   ]),
+  { id: 'f79-seller-staff', app: 'flutter', as: 'seller', section: SELLER, title: 'Shop staff', route: '/seller/staff', path: () => '/seller/staff' },
   { id: 'f80-seller-product-new', app: 'flutter', as: 'seller', section: SELLER, title: 'New product', route: '/seller/product', path: () => '/seller/product' },
   { id: 'f81-seller-product-new-2', app: 'flutter', as: 'seller', section: SELLER, title: 'New product — photos and variants', route: '/seller/product',
     actions: [{ scroll: 900 }] },
