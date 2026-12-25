@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/constants/api_constants.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/share/file_share.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
@@ -81,6 +82,35 @@ abstract final class ShoppingTest {
         find.text(value).evaluate().isNotEmpty,
     'sent text "$value"',
   );
+
+  /// Signs in on the login page as a fixture account.
+  static Future<void> signInToApp(WidgetTester tester, String email) async {
+    await waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
+    await tester.enterText(find.byKey(AppWidgetKeys.loginEmailField), email);
+    await tester.enterText(find.byKey(AppWidgetKeys.loginPasswordField), 'abc12345');
+    await tester.tap(find.byKey(AppWidgetKeys.loginSubmitButton));
+    await waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
+  }
+
+  /// Goes back with the page's button labelled [tooltip], to [expected].
+  static Future<void> back(WidgetTester tester, String tooltip, Finder expected) async {
+    await tester.tap(find.byTooltip(tooltip).last);
+    await waitFor(tester, expected);
+  }
+
+  /// Scrolls the open dashboard tab, or the cart, to [finder].
+  static Future<void> revealInList(WidgetTester tester, Finder finder) async {
+    await waitFor(tester, find.byType(ListView));
+    await tester.scrollUntilVisible(
+      finder,
+      160,
+      scrollable: find
+          .descendant(of: find.byType(ListView).first, matching: find.byType(Scrollable))
+          .first,
+    );
+    await tester.ensureVisible(finder);
+    await settle(tester);
+  }
 
   /// Logout sits below the account actions on the profile; its lazy list
   /// builds the button only once it is scrolled near.
@@ -194,6 +224,38 @@ abstract final class ShoppingTest {
     return file;
   }
 
+  /// Asks the runner (scripts/test-real-backend-android.sh, which reads the
+  /// log) to switch the device's airplane mode, then waits until a request of
+  /// the test's own shows that the network is really gone, or back.
+  static Future<void> connection({required bool on}) async {
+    debugPrint('E2E: connection ${on ? 'on' : 'off'}, please');
+    final client = Dio(
+      BaseOptions(
+        baseUrl: ApiConstants.baseUrl,
+        connectTimeout: const Duration(seconds: 3),
+        receiveTimeout: const Duration(seconds: 3),
+      ),
+    );
+    try {
+      for (int attempt = 0; attempt < 120; attempt++) {
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        if (await _reaches(client) == on) return;
+      }
+    } finally {
+      client.close(force: true);
+    }
+    fail('The runner never switched the connection ${on ? 'on' : 'off'}');
+  }
+
+  static Future<bool> _reaches(Dio client) async {
+    try {
+      await client.get<Object?>('/categories');
+      return true;
+    } on DioException {
+      return false;
+    }
+  }
+
   /// The newest 6-digit code mailed to [to] under [subject], read from the
   /// fixture's capture mailbox (Mailpit) at E2E_MAILBOX_URL. The backend
   /// delivered it over real SMTP.
@@ -222,6 +284,23 @@ abstract final class ShoppingTest {
       client.close();
     }
     fail('No "$subject" code reached $to');
+  }
+
+  /// Waits until a mail with [subject] in its subject has reached [to].
+  static Future<void> waitForMail(WidgetTester tester, String to, String subject) async {
+    const mailbox = String.fromEnvironment('E2E_MAILBOX_URL');
+    final client = Dio(httpOptions(mailbox));
+    try {
+      await waitApi(tester, () async {
+        final search = await client.get<Map<String, dynamic>>(
+          '/api/v1/search',
+          queryParameters: {'query': 'to:"$to" subject:"$subject"'},
+        );
+        return (search.data?['messages'] as List<dynamic>? ?? const []).isNotEmpty;
+      }, 'mail "$subject" to $to');
+    } finally {
+      client.close();
+    }
   }
 
   /// The text field labelled [label].

@@ -744,3 +744,32 @@ Nothing overflows or fails; it is a look to even out.
 After `e5dbe69` (one shared text scale for all tabs) the same runner passed
 again in gesture navigation; at 200% Thai the five tabs now show same-size
 icons and labels.
+
+## 2026-12-26 — filters, chat photos, no connection, categories and staff
+
+`integration_test/support/shop_team_journey.dart` is a third journey in the
+shopping target. In Thai at font scale 2.0, against the real API, it covers:
+
+- the owner invites a person to look after the products; the person accepts,
+  sees only the product tabs, hides a product (the public API answers 404) and
+  shows it again; the owner reads both in the activity log and removes the
+  person, whom the API then refuses (403);
+- the notice about a sign-in on a new device, in the app and in the mailbox;
+- a category an admin added, by its Thai name, in the catalog and on the card;
+- reviews by stars and with photos; my orders by product name and status;
+- a photo sent in a chat and opened again;
+- airplane mode: a kept order and product open under the "no connection" note,
+  buying is off, and it comes back with the connection.
+
+Only the host can switch airplane mode. The journey logs
+`E2E: connection off, please` (or `on`), the runner follows the log and
+switches it, and the journey goes on once its own request fails or works. The
+runner always switches it off at the end. Running the target without the script
+therefore stops at that step.
+
+The first runs found and fixed: a chat that was left kept its live-updates
+request open for up to five minutes (five per account are allowed, so a sixth
+chat got no live updates); product cards showed a category's code instead of
+its name, and a long name would have run under the sale badge; the "no
+connection" note filled over a third of the screen at 200% text; and "Buy
+again" stayed on without a connection.

@@ -514,7 +514,9 @@ the complete shopping harness and native font/keyboard checks. Its host driver i
 Run it only against the disposable fixture with `E2E_DISPOSABLE=true`.
 The Android CI definition invokes `frontend/scripts/test-real-backend-android.sh`
 from `frontend/`: English auth, then Thai shopping at native 200% font scale,
-with settings restoration and evidence upload. Its orchestration contract test
+with settings restoration and evidence upload. The journey's
+offline step asks the script through the log to switch airplane mode, so run
+the target through the script. Its orchestration contract test
 uses command stubs; this is separate from native end-to-end evidence.
 `.github/workflows/ios.yml` compiles the iOS app unsigned on a Mac runner, started
 by hand only (iOS is on hold); `test/ios_project_test.dart` checks the minimum

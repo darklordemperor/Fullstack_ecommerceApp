@@ -23,6 +23,16 @@ cat > "$test_root/bin/flutter" <<'STUB'
 #!/usr/bin/env bash
 printf 'flutter %s\n' "$*" >> "$COMMAND_LOG"
 printf 'flutter %s output\n' "$1"
+if [[ "$1" == drive && "$OFFLINE_STEP" == true ]]; then
+  # The journey asks for each change and waits until the device made it.
+  for change in 'off enable' 'on disable'; do
+    printf 'I/flutter ( 1): E2E: connection %s, please\n' "${change% *}"
+    for _ in $(seq 1 100); do
+      tail -n 1 "$COMMAND_LOG" | grep -qF "airplane-mode ${change#* }" && break
+      sleep 0.1
+    done
+  done
+fi
 if [[ "$1" == "$FAIL_PHASE" ]]; then exit 23; fi
 STUB
 chmod +x "$test_root/bin/adb" "$test_root/bin/flutter"
@@ -39,10 +49,11 @@ require_line() {
 for scenario in success auth-failure shopping-failure no-impeller; do
   export COMMAND_LOG="$test_root/$scenario.commands"
   export E2E_ARTIFACT_DIR="$test_root/$scenario evidence"
-  export EMULATOR_PORT=5580 INITIAL_IME=null FAIL_PHASE=none E2E_NO_IMPELLER=
+  export EMULATOR_PORT=5580 INITIAL_IME=null FAIL_PHASE=none E2E_NO_IMPELLER= OFFLINE_STEP=
   export FROZEN='StatusBar'
   expected_status=0
   case "$scenario" in
+    success) OFFLINE_STEP=true ;;
     auth-failure) FAIL_PHASE=test; expected_status=23 ;;
     shopping-failure) FAIL_PHASE=drive; INITIAL_IME=0; expected_status=23 ;;
     no-impeller)
@@ -76,6 +87,18 @@ for scenario in success auth-failure shopping-failure no-impeller; do
     require_line '-s emulator-5580 shell settings put secure show_ime_with_hard_keyboard 0'
   fi
   require_line '-s emulator-5580 shell settings put global hide_error_dialogs 1'
+  require_line '-s emulator-5580 shell cmd connectivity airplane-mode disable'
+  if [[ "$OFFLINE_STEP" == true ]]; then
+    require_line '-s emulator-5580 shell cmd connectivity airplane-mode enable'
+    # Once when the journey asked, once more in the cleanup.
+    if [[ $(grep -cF 'airplane-mode disable' "$COMMAND_LOG") -ne 2 ]]; then
+      printf 'The connection must come back when the journey asks.\n' >&2
+      exit 1
+    fi
+  elif grep -F 'airplane-mode enable' "$COMMAND_LOG" > /dev/null; then
+    printf 'Airplane mode must stay off unless the journey asks.\n' >&2
+    exit 1
+  fi
   require_line '-s emulator-5580 shell settings delete global hide_error_dialogs'
   stopped=$(grep -cF 'am force-stop' "$COMMAND_LOG")
   if [[ "$scenario" == no-impeller ]]; then

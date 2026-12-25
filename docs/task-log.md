@@ -1919,3 +1919,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** product cards show a category's current name in the app's language instead of its code, and a long name gives way to the sale badge. With large text the "no connection" note uses the whole width, with its button below. "Buy again" is off without a connection, like the other buying buttons.
 - **Verified:** new widget tests for the card and the note, 626 Flutter tests, the customer journey, `dart analyze`, and the Android run below.
 - **Not verified:** a release build on a real phone.
+
+### Android steps for the newest features
+
+- **Change:** a third native journey covers the staff invitation and log, the new sign-in notice, admin categories, the review and order filters, chat photos, hiding a product, and reading in airplane mode, which the runner script switches when the journey asks. Details in `docs/android-shopping-verification.md`.
+- **Verified:** `scripts/test-real-backend-android.sh` passed on the local emulator (API 36, Thai at font scale 2.0) with all journeys and the screen-reader check; the script's contract test covers the airplane-mode requests.
+- **Not verified:** the airplane-mode step on the CI emulator (API 35), and real push delivery.

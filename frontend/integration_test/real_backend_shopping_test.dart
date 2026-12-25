@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'support/shop_extras_journey.dart';
+import 'support/shop_team_journey.dart';
 import 'support/shopping_steps.dart';
 
 void main() {
@@ -1207,6 +1208,17 @@ void main() {
     tester,
   ) async {
     await shopExtrasJourney(tester, binding);
+    expect(
+      ShoppingTest.screenReaderFindings,
+      isEmpty,
+      reason: ShoppingTest.screenReaderFindings.join('\n'),
+    );
+  }, tags: ['integration', 'real-backend']);
+
+  testWidgets('sign-in notice, filters, chat photo, no connection, categories and staff', (
+    tester,
+  ) async {
+    await shopTeamJourney(tester, binding);
     expect(
       ShoppingTest.screenReaderFindings,
       isEmpty,

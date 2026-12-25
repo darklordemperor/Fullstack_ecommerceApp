@@ -165,32 +165,9 @@ Future<void> shopExtrasJourney(
     ),
   );
   await binding.convertFlutterSurfaceToImage();
-  Future<void> signInToApp(String email) async {
-    await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
-    await tester.enterText(find.byKey(AppWidgetKeys.loginEmailField), email);
-    await tester.enterText(find.byKey(AppWidgetKeys.loginPasswordField), 'abc12345');
-    await tester.tap(find.byKey(AppWidgetKeys.loginSubmitButton));
-    await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
-  }
-
-  Future<void> back(Finder expected) async {
-    await tester.tap(find.byTooltip(l10n.navigateBack).last);
-    await ShoppingTest.waitFor(tester, expected);
-  }
-
-  /// Scrolls the open dashboard tab, or the cart, to [finder].
-  Future<void> revealInList(Finder finder) async {
-    await ShoppingTest.waitFor(tester, find.byType(ListView));
-    await tester.scrollUntilVisible(
-      finder,
-      160,
-      scrollable: find
-          .descendant(of: find.byType(ListView).first, matching: find.byType(Scrollable))
-          .first,
-    );
-    await tester.ensureVisible(finder);
-    await ShoppingTest.settle(tester);
-  }
+  Future<void> signInToApp(String email) => ShoppingTest.signInToApp(tester, email);
+  Future<void> back(Finder expected) => ShoppingTest.back(tester, l10n.navigateBack, expected);
+  Future<void> revealInList(Finder finder) => ShoppingTest.revealInList(tester, finder);
 
   // The shop wants to know when the teapots run low, takes the order's packing
   // slip, answers the review and closes for a week.

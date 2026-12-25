@@ -48,6 +48,10 @@ cleanup() {
     done
     kill "$grant_pid" 2> /dev/null
   fi
+  if [[ -n "${connection_pid:-}" ]]; then
+    kill "$connection_pid" 2> /dev/null
+  fi
+  device_adb shell cmd connectivity airplane-mode disable
   device_adb logcat -d > "$E2E_ARTIFACT_DIR/logcat.txt" 2>&1
   restore_setting system font_scale "$saved_font_scale"
   restore_setting secure show_ime_with_hard_keyboard "$saved_ime_setting"
@@ -99,6 +103,26 @@ grant_photo_access() {
 # Detached from the step's output so it can never hold the CI step open.
 grant_photo_access > /dev/null 2>&1 < /dev/null &
 grant_pid=$!
+# The journey also uses the app without a connection. Only the host can switch
+# airplane mode, so follow the log for the test's requests; adb itself does
+# not need the emulator's network.
+follow_connection_requests() {
+  local wanted current=on
+  while sleep 1; do
+    wanted=$(grep -aoE 'E2E: connection (on|off), please' "$E2E_ARTIFACT_DIR/shopping.log" 2> /dev/null |
+      tail -n 1 | cut -d ' ' -f 3 | tr -d ',') || true
+    [[ -n "$wanted" && "$wanted" != "$current" ]] || continue
+    if [[ "$wanted" == off ]]; then
+      device_adb shell cmd connectivity airplane-mode enable || continue
+    else
+      device_adb shell cmd connectivity airplane-mode disable || continue
+    fi
+    current=$wanted
+  done
+}
+: > "$E2E_ARTIFACT_DIR/shopping.log"
+follow_connection_requests > /dev/null 2>&1 < /dev/null &
+connection_pid=$!
 timeout 25m flutter drive -d "$device" "${renderer_args[@]}" \
   --driver=test_driver/shopping_driver.dart \
   --target=integration_test/real_backend_shopping_test.dart \
