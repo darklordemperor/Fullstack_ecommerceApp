@@ -1,6 +1,8 @@
 import 'package:ecommerce_frontend/features/product/domain/entities/product_category.dart';
 import 'package:ecommerce_frontend/features/product/domain/repositories/product_category_repository.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_category_provider.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
+import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,6 +49,42 @@ void main() {
     expect(_clothing.matches('cloth'), isTrue);
     expect(_clothing.matches('เสื้อ'), isTrue);
     expect(_clothing.matches('fashion'), isFalse);
+  });
+
+  testWidgets('a product card shows the name and leaves room for the discount', (tester) async {
+    final long = ProductCategory(code: 'Fashion', nameEn: 'Clothing ' * 4, nameTh: 'เสื้อผ้า');
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: _container(_Categories()..stored = [long]),
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Center(
+            child: SizedBox(
+              width: 170,
+              height: 320,
+              child: ProductCard(
+                productId: 'p1',
+                name: 'Shirt',
+                image: '',
+                category: 'Fashion',
+                price: 100,
+                salePrice: 80,
+                saleDiscountPercent: 20,
+                sellerName: 'Shop',
+                onTap: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Fashion'), findsNothing);
+    final badge = tester.getRect(find.byType(ProductCategoryBadge));
+    final discount = tester.getRect(find.byType(FlashSaleDiscountBadge));
+    expect(badge.right, lessThanOrEqualTo(discount.left));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('labels use the current name, and the code when unknown', (tester) async {

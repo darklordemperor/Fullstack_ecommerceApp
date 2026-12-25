@@ -19,6 +19,24 @@ class OfflineBanner extends ConsumerWidget {
     final offline = ref.watch(offlineProvider);
     final colors = Theme.of(context).colorScheme;
     final l10n = context.l10n;
+    // Beside the button, large text would wrap into a narrow, tall column.
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final note = [
+      Icon(Icons.cloud_off_outlined, color: colors.onInverseSurface),
+      AppSpace.gapSm,
+      Expanded(
+        child: Semantics(
+          liveRegion: true,
+          child: Text(l10n.offlineNotice, style: TextStyle(color: colors.onInverseSurface)),
+        ),
+      ),
+    ];
+    final button = TextButton(
+      key: AppWidgetKeys.offlineCheckButton,
+      style: TextButton.styleFrom(foregroundColor: colors.inversePrimary),
+      onPressed: () => unawaited(ref.read(offlineProvider.notifier).check()),
+      child: Text(l10n.offlineCheck),
+    );
     // The page keeps its place in the tree, and so its state, either way.
     return Column(
       children: [
@@ -30,27 +48,15 @@ class OfflineBanner extends ConsumerWidget {
               bottom: false,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
-                child: Row(
-                  children: [
-                    Icon(Icons.cloud_off_outlined, color: colors.onInverseSurface),
-                    AppSpace.gapSm,
-                    Expanded(
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          l10n.offlineNotice,
-                          style: TextStyle(color: colors.onInverseSurface),
-                        ),
-                      ),
-                    ),
-                    TextButton(
-                      key: AppWidgetKeys.offlineCheckButton,
-                      style: TextButton.styleFrom(foregroundColor: colors.inversePrimary),
-                      onPressed: () => unawaited(ref.read(offlineProvider.notifier).check()),
-                      child: Text(l10n.offlineCheck),
-                    ),
-                  ],
-                ),
+                child: largeText
+                    ? Column(
+                        crossAxisAlignment: .end,
+                        children: [
+                          Row(children: note),
+                          button,
+                        ],
+                      )
+                    : Row(children: [...note, button]),
               ),
             ),
           )

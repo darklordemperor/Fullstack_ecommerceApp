@@ -165,6 +165,30 @@ void main() {
     expect(isApiUnreachable(answered(401)), isFalse);
   });
 
+  testWidgets('large text keeps the note low, with the button below it', (tester) async {
+    final container = ProviderContainer.test();
+    container.read(offlineProvider.notifier).lost();
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery.withClampedTextScaling(
+            minScaleFactor: 2,
+            child: OfflineBanner(child: child!),
+          ),
+          home: const Scaffold(),
+        ),
+      ),
+    );
+    await tester.pump();
+    final note = tester.getRect(find.textContaining('No connection'));
+    final button = tester.getRect(find.byKey(AppWidgetKeys.offlineCheckButton));
+    expect(button.top, greaterThanOrEqualTo(note.bottom));
+    container.read(offlineProvider.notifier).reached();
+  });
+
   testWidgets('the note appears while offline and pages reload afterwards', (tester) async {
     final container = ProviderContainer.test();
     await tester.pumpWidget(

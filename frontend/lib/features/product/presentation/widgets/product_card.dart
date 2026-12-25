@@ -5,6 +5,8 @@ import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/product_category_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProductCard extends StatelessWidget {
@@ -66,34 +68,19 @@ class ProductCard extends StatelessWidget {
                   ),
                   Positioned(
                     left: AppSpace.sm,
+                    right: AppSpace.sm,
                     top: AppSpace.sm,
-                    // An opaque accent gradient keeps the label legible over any
-                    // product image, in both themes.
-                    child: AppBrandSurface(
-                      accent: true,
-                      raised: true,
-                      borderRadius: AppRadius.brPill,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpace.md,
-                        vertical: AppSpace.xs,
-                      ),
-                      child: Text(
-                        category,
-                        maxLines: 1,
-                        overflow: .ellipsis,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: context.visuals.onBrand,
-                          fontWeight: .w800,
-                        ),
-                      ),
+                    child: Row(
+                      crossAxisAlignment: .start,
+                      mainAxisAlignment: .spaceBetween,
+                      children: [
+                        // A long category name gives way to the discount.
+                        Flexible(child: ProductCategoryBadge(code: category)),
+                        if (saleDiscountPercent case final percent?)
+                          FlashSaleDiscountBadge(discountPercent: percent),
+                      ],
                     ),
                   ),
-                  if (saleDiscountPercent case final percent?)
-                    Positioned(
-                      right: AppSpace.sm,
-                      top: AppSpace.sm,
-                      child: FlashSaleDiscountBadge(discountPercent: percent),
-                    ),
                 ],
               ),
             ),
@@ -162,6 +149,30 @@ class ProductCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A category's current name over a product image.
+class ProductCategoryBadge extends ConsumerWidget {
+  const ProductCategoryBadge({required this.code, super.key});
+
+  final String code;
+
+  // An opaque accent gradient keeps the label legible over any product image,
+  // in both themes.
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => AppBrandSurface(
+    accent: true,
+    raised: true,
+    borderRadius: AppRadius.brPill,
+    padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.xs),
+    child: Text(
+      ref.categoryLabel(context, code),
+      maxLines: 1,
+      overflow: .ellipsis,
+      style: Theme.of(context).textTheme.labelSmall
+          ?.copyWith(color: context.visuals.onBrand, fontWeight: .w800),
+    ),
+  );
 }
 
 /// A flash sale's discount, as a small accent pill over a product image.

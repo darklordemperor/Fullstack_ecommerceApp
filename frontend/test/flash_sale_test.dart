@@ -8,7 +8,9 @@ import 'package:ecommerce_frontend/features/flash_sale/presentation/providers/fl
 import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/flash_sale_widgets.dart';
 import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/seller_flash_sales_tab.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/flash_sale_offer.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/product_category.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/product_category_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
@@ -88,20 +90,23 @@ void main() {
 
   testWidgets('a product card on sale shows the discount and both prices', (tester) async {
     await tester.pumpWidget(
-      _app(
-        SizedBox(
-          width: 180,
-          height: 340,
-          child: ProductCard(
-            productId: 'p1',
-            name: 'Kettle',
-            image: '',
-            category: 'Home',
-            price: 1000,
-            salePrice: 800,
-            saleDiscountPercent: 20,
-            sellerName: 'Shop',
-            onTap: () {},
+      ProviderScope(
+        overrides: [productCategoriesProvider.overrideWithValue(ProductCategory.initial)],
+        child: _app(
+          SizedBox(
+            width: 180,
+            height: 340,
+            child: ProductCard(
+              productId: 'p1',
+              name: 'Kettle',
+              image: '',
+              category: 'Home',
+              price: 1000,
+              salePrice: 800,
+              saleDiscountPercent: 20,
+              sellerName: 'Shop',
+              onTap: () {},
+            ),
           ),
         ),
       ),
@@ -138,6 +143,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [productCategoriesProvider.overrideWithValue(ProductCategory.initial)],
         child: MaterialApp(
           locale: const Locale('th'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,

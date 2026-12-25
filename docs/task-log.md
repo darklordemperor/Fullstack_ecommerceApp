@@ -1913,3 +1913,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** the app now closes a chat's live-updates request when the chat is left. Dio ends a streamed answer only through a cancel token, which was missing, so each chat left behind kept one of the account's five live requests for up to five minutes, and a lost connection raised an uncaught error.
 - **Verified:** a new test against a local socket failed before the change (still open after 2 s) and passes now; the chat tests pass; found and confirmed on the Android emulator.
 - **Not verified:** a release build on a real phone.
+
+### Category names on product cards, and the note without a connection
+
+- **Change:** product cards show a category's current name in the app's language instead of its code, and a long name gives way to the sale badge. With large text the "no connection" note uses the whole width, with its button below. "Buy again" is off without a connection, like the other buying buttons.
+- **Verified:** new widget tests for the card and the note, 626 Flutter tests, the customer journey, `dart analyze`, and the Android run below.
+- **Not verified:** a release build on a real phone.

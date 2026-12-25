@@ -1,5 +1,6 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
+import 'package:ecommerce_frontend/core/network/offline_status.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
@@ -26,7 +27,7 @@ class _BuyAgainButtonState extends ConsumerState<BuyAgainButton> {
   @override
   Widget build(BuildContext context) => FilledButton.tonalIcon(
     key: AppWidgetKeys.orderBuyAgainButton,
-    onPressed: _busy ? null : _buyAgain,
+    onPressed: _busy || ref.watch(offlineProvider) ? null : _buyAgain,
     icon: const Icon(Icons.replay_rounded),
     label: Text(context.l10n.buyAgain),
   );
