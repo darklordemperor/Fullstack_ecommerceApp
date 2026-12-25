@@ -19,6 +19,7 @@ import 'package:ecommerce_frontend/features/returns/presentation/widgets/return_
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_product_mutation_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/hide_product_button.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/order_file_buttons.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/parcel_carrier_field.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_inventory_ledger_tab.dart';
@@ -242,10 +243,16 @@ class SellerDashboardScreen extends ConsumerWidget {
                                       context.l10n.stockCount(items[i].stock),
                                     ),
                                   ),
+                                  if (items[i].hidden) const ProductHiddenLabel(),
                                   SellerRestockWaitingLabel(productId: items[i].id),
                                   StockAlertButton(
                                     productId: items[i].id,
                                     productName: items[i].name,
+                                  ),
+                                  HideProductButton(
+                                    productId: items[i].id,
+                                    productName: items[i].name,
+                                    hidden: items[i].hidden,
                                   ),
                                 ],
                               ),

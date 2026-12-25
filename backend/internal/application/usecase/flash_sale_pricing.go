@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"ecommerce/backend/internal/domain"
@@ -15,7 +16,8 @@ type activeFlashSales interface {
 // FlashSaleProducts reads products for shoppers with their running flash
 // sale attached. Catalog, cart, coupon quotes and checkout all read through
 // it, so a line is priced the same way everywhere; cartItemPrice applies
-// the sale. Writes and every other read pass through unchanged.
+// the sale. A product its seller hid is missing here, like a deleted one.
+// Writes and every other read pass through unchanged.
 type FlashSaleProducts struct {
 	domain.ProductRepository
 	sales activeFlashSales
@@ -28,8 +30,8 @@ func NewFlashSaleProducts(products domain.ProductRepository, sales activeFlashSa
 
 func (p *FlashSaleProducts) FindByID(ctx context.Context, id model.ID) (*model.Product, error) {
 	product, err := p.ProductRepository.FindByID(ctx, id)
-	if err != nil || product == nil {
-		return product, err
+	if err != nil || product == nil || product.Hidden {
+		return nil, err
 	}
 	if err := p.attach(ctx, []*model.Product{product}); err != nil {
 		return nil, err
@@ -42,6 +44,7 @@ func (p *FlashSaleProducts) FindByIDs(ctx context.Context, ids []model.ID) ([]mo
 	if err != nil {
 		return nil, err
 	}
+	products = slices.DeleteFunc(products, func(product model.Product) bool { return product.Hidden })
 	return products, p.attachAll(ctx, products)
 }
 

@@ -95,7 +95,7 @@ func (r *RecommendationRepository) BoughtTogether(
 }
 
 func (r *RecommendationRepository) InCategory(ctx context.Context, picks model.CategoryPicks) ([]model.ID, error) {
-	filter := bson.M{"category": picks.Category, "stock": bson.M{"$gt": 0}}
+	filter := bson.M{"category": picks.Category, "stock": bson.M{"$gt": 0}, "hidden": notHidden}
 	if picks.MaxSatang > 0 {
 		filter["price_satang"] = bson.M{"$gte": picks.MinSatang, "$lte": picks.MaxSatang}
 	}

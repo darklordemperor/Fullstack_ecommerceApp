@@ -131,9 +131,9 @@ func TestWishlistDealsGoToWishlistersOnlyWhileStillTrue(t *testing.T) {
 	first, second := model.NewID(), model.NewID()
 	follower := model.NewID()
 	now := time.Now().UTC()
-	running := &model.FlashSale{ID: model.NewID(), StartsAt: now.Add(-time.Minute), EndsAt: now.Add(time.Hour), RemainingUnits: 4}
-	cancelled := &model.FlashSale{ID: model.NewID(), StartsAt: now.Add(-time.Minute), EndsAt: now.Add(time.Hour), RemainingUnits: 4, CancelledAt: &now}
-	soldOut := &model.FlashSale{ID: model.NewID(), StartsAt: now.Add(-time.Minute), EndsAt: now.Add(time.Hour)}
+	running := &model.FlashSale{ID: model.NewID(), ProductID: productID, StartsAt: now.Add(-time.Minute), EndsAt: now.Add(time.Hour), RemainingUnits: 4}
+	cancelled := &model.FlashSale{ID: model.NewID(), ProductID: productID, StartsAt: now.Add(-time.Minute), EndsAt: now.Add(time.Hour), RemainingUnits: 4, CancelledAt: &now}
+	soldOut := &model.FlashSale{ID: model.NewID(), ProductID: productID, StartsAt: now.Add(-time.Minute), EndsAt: now.Add(time.Hour)}
 	priceDrop := func(price string) *model.NotificationOutboxEvent {
 		return &model.NotificationOutboxEvent{
 			EventKey: "price_drop:" + productID.Hex() + ":1", SellerID: sellerID, Type: model.NotificationTypePriceDrop,
@@ -147,15 +147,18 @@ func TestWishlistDealsGoToWishlistersOnlyWhileStillTrue(t *testing.T) {
 		}
 	}
 	for _, test := range []struct {
-		name  string
-		event *model.NotificationOutboxEvent
-		sent  int
+		name   string
+		event  *model.NotificationOutboxEvent
+		hidden bool
+		sent   int
 	}{
-		{"price still down", priceDrop("90000"), 2},
-		{"price went back up", priceDrop("80000"), 0},
-		{"sale running", saleEvent(running), 2},
-		{"sale cancelled", saleEvent(cancelled), 0},
-		{"sale sold out", saleEvent(soldOut), 0},
+		{"price still down", priceDrop("90000"), false, 2},
+		{"price went back up", priceDrop("80000"), false, 0},
+		{"sale running", saleEvent(running), false, 2},
+		{"sale cancelled", saleEvent(cancelled), false, 0},
+		{"sale sold out", saleEvent(soldOut), false, 0},
+		{"price down on a hidden product", priceDrop("90000"), true, 0},
+		{"sale of a hidden product", saleEvent(running), true, 0},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			profiles := newSellerProfileFake(sellerID)
@@ -163,7 +166,7 @@ func TestWishlistDealsGoToWishlistersOnlyWhileStillTrue(t *testing.T) {
 			notifications := &notificationFake{}
 			worker := NewNotificationFanoutWorker(nil, notifications, profiles,
 				&checkoutProductRepo{products: map[model.ID]*model.Product{
-					productID: {ID: productID, SellerID: sellerID, PriceSatang: 90000},
+					productID: {ID: productID, SellerID: sellerID, PriceSatang: 90000, Hidden: test.hidden},
 				}},
 				&couponFake{}, "test-worker",
 			).WithWishlistAudience(

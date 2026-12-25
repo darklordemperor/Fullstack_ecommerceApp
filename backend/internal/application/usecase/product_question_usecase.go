@@ -61,7 +61,7 @@ func (u *ProductQuestionUsecase) Ask(
 	if err != nil {
 		return nil, err
 	}
-	if product == nil {
+	if product == nil || product.Hidden {
 		return nil, domain.ErrNotFound
 	}
 	if product.SellerID == customerID {

@@ -64,10 +64,6 @@ func (u *SellerProfileUsecase) Profile(
 	if err != nil {
 		return nil, err
 	}
-	total, _, err := u.products.CountBySeller(ctx, profile.SellerID, 0)
-	if err != nil {
-		return nil, err
-	}
 	categories, err := u.products.CategoriesBySeller(ctx, profile.SellerID)
 	if err != nil {
 		return nil, err
@@ -87,8 +83,14 @@ func (u *SellerProfileUsecase) Profile(
 	if err != nil {
 		return nil, err
 	}
+	// Reviews of hidden products still count: hiding one is no way to shed a
+	// bad rating.
 	var ratingTotal float64
+	var onSale int64
 	for _, product := range products {
+		if !product.Hidden {
+			onSale++
+		}
 		ratingTotal += product.RatingAverage * float64(product.RatingCount)
 		metrics.RatingCount += product.RatingCount
 	}
@@ -97,7 +99,7 @@ func (u *SellerProfileUsecase) Profile(
 	}
 	return &model.SellerProfileView{
 		SellerProfile: *profile,
-		ProductCount:  total,
+		ProductCount:  onSale,
 		Categories:    categories,
 		Metrics:       metrics,
 	}, nil

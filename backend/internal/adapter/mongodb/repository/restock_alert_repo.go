@@ -71,7 +71,7 @@ func (r *RestockAlertRepository) Due(ctx context.Context, limit int) ([]model.Re
 			"localField":   "product_id",
 			"foreignField": "_id",
 			"pipeline": bson.A{
-				bson.M{"$match": bson.M{"stock": bson.M{"$gt": 0}}},
+				bson.M{"$match": bson.M{"stock": bson.M{"$gt": 0}, "hidden": notHidden}},
 				bson.M{"$project": bson.M{"_id": 1}},
 			},
 			"as": "available",

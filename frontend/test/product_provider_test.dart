@@ -128,4 +128,10 @@ class _FakeProductRepository implements ProductRepository {
 
   @override
   Future<void> delete(String id) => throw UnimplementedError();
+
+  @override
+  Future<ProductModel> own(String id) => throw UnimplementedError();
+
+  @override
+  Future<void> setHidden(String id, {required bool hidden}) => throw UnimplementedError();
 }

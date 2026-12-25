@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"math"
 	"net/http"
 	"strconv"
@@ -121,6 +122,43 @@ func (h *ProductHandler) Update(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"data": product, "message": "product updated"})
+}
+
+// Own is a product of the signed-in seller, hidden or not.
+func (h *ProductHandler) Own(c *gin.Context) {
+	h.respondOwn(c, "product loaded", h.products.Own)
+}
+
+// Hide takes a product off the shop without deleting it.
+func (h *ProductHandler) Hide(c *gin.Context) {
+	h.respondOwn(c, "product hidden", func(ctx context.Context, id, sellerID model.ID) (*model.Product, error) {
+		return h.products.SetHidden(ctx, id, sellerID, true)
+	})
+}
+
+// Show puts a hidden product back.
+func (h *ProductHandler) Show(c *gin.Context) {
+	h.respondOwn(c, "product shown", func(ctx context.Context, id, sellerID model.ID) (*model.Product, error) {
+		return h.products.SetHidden(ctx, id, sellerID, false)
+	})
+}
+
+func (h *ProductHandler) respondOwn(
+	c *gin.Context,
+	message string,
+	act func(ctx context.Context, id, sellerID model.ID) (*model.Product, error),
+) {
+	id, err := model.IDFromHex(c.Param("id"))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid product id")
+		return
+	}
+	product, err := act(c.Request.Context(), id, c.MustGet("user_id").(model.ID))
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": product, "message": message})
 }
 
 func (h *ProductHandler) Delete(c *gin.Context) {

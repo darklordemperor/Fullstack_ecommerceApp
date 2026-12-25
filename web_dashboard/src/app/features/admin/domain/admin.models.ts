@@ -16,6 +16,8 @@ export interface ProductModel {
   stock: number;
   category: string;
   images: string[];
+  /** Taken off the shop by its seller. */
+  hidden?: boolean;
 }
 
 export interface PagedData<T> {

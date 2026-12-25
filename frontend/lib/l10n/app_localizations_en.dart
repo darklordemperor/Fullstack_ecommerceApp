@@ -3660,4 +3660,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopStatUnrated => 'New';
+
+  @override
+  String get hideProduct => 'Hide from shop';
+
+  @override
+  String get showProduct => 'Show in shop';
+
+  @override
+  String get productHiddenLabel => 'Hidden from shoppers';
+
+  @override
+  String productHiddenDone(String name) {
+    return '$name is hidden. Its reviews and sales history stay.';
+  }
+
+  @override
+  String productShownDone(String name) {
+    return '$name is back in your shop.';
+  }
 }

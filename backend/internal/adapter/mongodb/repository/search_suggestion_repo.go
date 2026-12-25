@@ -32,7 +32,7 @@ func (r *SearchSuggestionRepository) Products(ctx context.Context, text string, 
 		Name  string   `bson:"name"`
 		Image string   `bson:"image"`
 	}
-	err := suggest(ctx, r.products, "name", text, bson.M{}, "sold_count", limit,
+	err := suggest(ctx, r.products, "name", text, bson.M{"hidden": notHidden}, "sold_count", limit,
 		bson.M{"name": 1, "image": bson.M{"$first": "$images"}}, &rows)
 	if err != nil {
 		return nil, err

@@ -15,9 +15,11 @@ import (
 // ProductUsecase holds storefront listing and seller product-CRUD rules.
 type ProductUsecase struct {
 	products domain.ProductRepository
-	users    domain.UserRepository
-	outbox   domain.NotificationOutboxRepository
-	tx       domain.TransactionManager
+	// stored also has the products their seller hid.
+	stored domain.ProductRepository
+	users  domain.UserRepository
+	outbox domain.NotificationOutboxRepository
+	tx     domain.TransactionManager
 }
 
 func (u *ProductUsecase) WithFollowerFanout(
@@ -30,7 +32,46 @@ func (u *ProductUsecase) WithFollowerFanout(
 }
 
 func NewProductUsecase(products domain.ProductRepository, users domain.UserRepository) *ProductUsecase {
-	return &ProductUsecase{products: products, users: users}
+	return &ProductUsecase{products: products, stored: products, users: users}
+}
+
+// WithStoredProducts gives sellers access to the products they hid, which the
+// storefront's repository leaves out.
+func (u *ProductUsecase) WithStoredProducts(stored domain.ProductRepository) *ProductUsecase {
+	u.stored = stored
+	return u
+}
+
+// Own returns a product of the seller, hidden or not.
+func (u *ProductUsecase) Own(ctx context.Context, id, sellerID model.ID) (*model.Product, error) {
+	product, err := u.products.FindByID(ctx, id)
+	if err == nil && product == nil {
+		product, err = u.stored.FindByID(ctx, id)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if product == nil || product.SellerID != sellerID {
+		return nil, domain.ErrProductNotOwned
+	}
+	return product, nil
+}
+
+// SetHidden takes a product off the shop, or puts it back. Orders already
+// placed for it go on as usual.
+func (u *ProductUsecase) SetHidden(
+	ctx context.Context,
+	id, sellerID model.ID,
+	hidden bool,
+) (*model.Product, error) {
+	found, err := u.products.SetHidden(ctx, id, sellerID, hidden)
+	if err != nil {
+		return nil, err
+	}
+	if !found {
+		return nil, domain.ErrProductNotOwned
+	}
+	return u.Own(ctx, id, sellerID)
 }
 
 // List returns a filtered storefront page with stable pagination metadata.
@@ -144,7 +185,7 @@ func (u *ProductUsecase) Update(ctx context.Context, id, sellerID model.ID, req 
 	// Inline images the product already has may be resent until the backfill
 	// moves them; new ones must be uploaded.
 	kept := map[string]bool{}
-	current, err := u.products.FindByID(ctx, id)
+	current, err := u.stored.FindByID(ctx, id)
 	if err != nil {
 		return nil, err
 	}
@@ -174,7 +215,7 @@ func (u *ProductUsecase) Update(ctx context.Context, id, sellerID model.ID, req 
 	if err != nil {
 		return nil, err
 	}
-	return u.products.FindByID(ctx, id)
+	return u.Own(ctx, id, sellerID)
 }
 
 // enqueuePriceDrop tells the product's wishlisters when the seller cut the

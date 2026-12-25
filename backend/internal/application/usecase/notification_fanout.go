@@ -281,7 +281,7 @@ func (w *NotificationFanoutWorker) targetStillPublished(
 			return false, fmt.Errorf("invalid product target: %w", err)
 		}
 		product, err := w.products.FindByID(ctx, id)
-		return product != nil, err
+		return product != nil && !product.Hidden, err
 	case model.NotificationTypeVoucher:
 		id, err := model.IDFromHex(event.Data["coupon_id"])
 		if err != nil {
@@ -295,7 +295,7 @@ func (w *NotificationFanoutWorker) targetStillPublished(
 		return coupon.Active && !now.Before(coupon.StartsAt) &&
 			now.Before(coupon.EndsAt), nil
 	case model.NotificationTypePriceDrop:
-		// Skipped when the product is gone or its price went back up.
+		// Skipped when the product is gone or hidden, or its price went back up.
 		id, err := model.IDFromHex(event.Data["product_id"])
 		if err != nil {
 			return false, fmt.Errorf("invalid product target: %w", err)
@@ -305,7 +305,7 @@ func (w *NotificationFanoutWorker) targetStillPublished(
 			return false, fmt.Errorf("invalid price drop: %w", err)
 		}
 		product, err := w.products.FindByID(ctx, id)
-		if err != nil || product == nil {
+		if err != nil || product == nil || product.Hidden {
 			return false, err
 		}
 		return product.PriceSatang <= price, nil
@@ -322,7 +322,11 @@ func (w *NotificationFanoutWorker) targetStillPublished(
 		if err != nil || sale == nil {
 			return false, err
 		}
-		return sale.StatusAt(time.Now().UTC()) == model.FlashSaleStatusActive && sale.RemainingUnits > 0, nil
+		if sale.StatusAt(time.Now().UTC()) != model.FlashSaleStatusActive || sale.RemainingUnits <= 0 {
+			return false, nil
+		}
+		product, err := w.products.FindByID(ctx, sale.ProductID)
+		return product != nil && !product.Hidden, err
 	default:
 		return true, nil
 	}

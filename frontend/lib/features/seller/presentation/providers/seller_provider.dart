@@ -225,3 +225,7 @@ void refreshSeller(WidgetRef ref, {String? productId}) {
     ref.invalidate(productDetailProvider(productId));
   }
 }
+
+/// The seller's own product for the edit form; a hidden one opens too.
+@riverpod
+Future<ProductModel> ownProduct(Ref ref, String id) => ref.read(productRepositoryProvider).own(id);

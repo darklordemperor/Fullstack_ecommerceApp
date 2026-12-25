@@ -536,3 +536,87 @@ abstract class _$SellerCouponMutation
     return element.handleCreate(ref, build);
   }
 }
+
+/// The seller's own product for the edit form; a hidden one opens too.
+
+@ProviderFor(ownProduct)
+final ownProductProvider = OwnProductFamily._();
+
+/// The seller's own product for the edit form; a hidden one opens too.
+
+final class OwnProductProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ProductModel>,
+          ProductModel,
+          FutureOr<ProductModel>
+        >
+    with $FutureModifier<ProductModel>, $FutureProvider<ProductModel> {
+  /// The seller's own product for the edit form; a hidden one opens too.
+  OwnProductProvider._({
+    required OwnProductFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'ownProductProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$ownProductHash();
+
+  @override
+  String toString() {
+    return r'ownProductProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<ProductModel> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ProductModel> create(Ref ref) {
+    final argument = this.argument as String;
+    return ownProduct(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is OwnProductProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$ownProductHash() => r'239ebcb749c628bff063dc93e1bc23e9afca86c4';
+
+/// The seller's own product for the edit form; a hidden one opens too.
+
+final class OwnProductFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<ProductModel>, String> {
+  OwnProductFamily._()
+    : super(
+        retry: null,
+        name: r'ownProductProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The seller's own product for the edit form; a hidden one opens too.
+
+  OwnProductProvider call(String id) =>
+      OwnProductProvider._(argument: id, from: this);
+
+  @override
+  String toString() => r'ownProductProvider';
+}

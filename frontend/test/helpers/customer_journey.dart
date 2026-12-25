@@ -228,6 +228,12 @@ class _JourneyProductRepository implements ProductRepository {
 
   @override
   Future<ProductModel> update(String id, Map<String, dynamic> body) => throw UnimplementedError();
+
+  @override
+  Future<ProductModel> own(String id) => throw UnimplementedError();
+
+  @override
+  Future<void> setHidden(String id, {required bool hidden}) => throw UnimplementedError();
 }
 
 class _JourneyCartRepository implements CartRepository {

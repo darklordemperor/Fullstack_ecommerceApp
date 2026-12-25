@@ -230,6 +230,7 @@ abstract final class AppWidgetKeys {
 
   static ValueKey<String> stockAlertButton(String productId) =>
       ValueKey<String>('stock-alert-$productId');
+  static Key hideProductButton(String productId) => ValueKey('hide-product-$productId');
 
   static ValueKey<String> saveForLater(String lineId) =>
       ValueKey<String>('cart-save-for-later-$lineId');

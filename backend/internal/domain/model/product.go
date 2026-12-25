@@ -10,24 +10,27 @@ const (
 )
 
 type Product struct {
-	ID              ID               `json:"id"`
-	SellerID        ID               `json:"seller_id"`
-	SellerName      string           `json:"seller_name"`
-	Name            string           `json:"name"`
-	Description     string           `json:"description"`
-	Price           float64          `json:"price"`
-	PriceSatang     int64            `json:"price_satang"`
-	Stock           int              `json:"stock"`
-	Category        string           `json:"category"`
-	Images          []string         `json:"images"`
-	Variants        []ProductVariant `json:"variants"`
-	RatingAverage   float64          `json:"rating_average"`
-	RatingCount     int64            `json:"rating_count"`
-	WishlistCount   int64            `json:"wishlist_count"`
-	UniqueViewCount int64            `json:"unique_view_count"`
-	SoldCount       int64            `json:"sold_count"`
-	CreatedAt       time.Time        `json:"created_at"`
-	UpdatedAt       time.Time        `json:"updated_at"`
+	ID          ID               `json:"id"`
+	SellerID    ID               `json:"seller_id"`
+	SellerName  string           `json:"seller_name"`
+	Name        string           `json:"name"`
+	Description string           `json:"description"`
+	Price       float64          `json:"price"`
+	PriceSatang int64            `json:"price_satang"`
+	Stock       int              `json:"stock"`
+	Category    string           `json:"category"`
+	Images      []string         `json:"images"`
+	Variants    []ProductVariant `json:"variants"`
+	// Hidden products left the shop but keep their reviews, sales history and
+	// place in wishlists. Only their seller and admins see them.
+	Hidden          bool      `json:"hidden,omitempty"`
+	RatingAverage   float64   `json:"rating_average"`
+	RatingCount     int64     `json:"rating_count"`
+	WishlistCount   int64     `json:"wishlist_count"`
+	UniqueViewCount int64     `json:"unique_view_count"`
+	SoldCount       int64     `json:"sold_count"`
+	CreatedAt       time.Time `json:"created_at"`
+	UpdatedAt       time.Time `json:"updated_at"`
 	// FlashSale is the product's active flash sale, attached when the
 	// product is read for shoppers. It is never stored on the product.
 	FlashSale *ProductFlashSale `json:"flash_sale,omitempty"`

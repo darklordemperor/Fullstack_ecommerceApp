@@ -6188,6 +6188,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New'**
   String get shopStatUnrated;
+
+  /// No description provided for @hideProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from shop'**
+  String get hideProduct;
+
+  /// No description provided for @showProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in shop'**
+  String get showProduct;
+
+  /// No description provided for @productHiddenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden from shoppers'**
+  String get productHiddenLabel;
+
+  /// No description provided for @productHiddenDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is hidden. Its reviews and sales history stay.'**
+  String productHiddenDone(String name);
+
+  /// No description provided for @productShownDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is back in your shop.'**
+  String productShownDone(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

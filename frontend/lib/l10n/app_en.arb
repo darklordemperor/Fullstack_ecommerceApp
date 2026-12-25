@@ -1290,5 +1290,12 @@
   "newSignInBody": "Signed in on {device}. If this was not you, change your password and sign that device out.",
   "@newSignInBody": {"placeholders":{"device":{"type":"String"}}},
   "newSignInBodyUnknown": "Signed in on an unknown device. If this was not you, change your password and sign that device out.",
-  "shopStatUnrated": "New"
+  "shopStatUnrated": "New",
+  "hideProduct": "Hide from shop",
+  "showProduct": "Show in shop",
+  "productHiddenLabel": "Hidden from shoppers",
+  "productHiddenDone": "{name} is hidden. Its reviews and sales history stay.",
+  "@productHiddenDone": {"placeholders":{"name":{"type":"String"}}},
+  "productShownDone": "{name} is back in your shop.",
+  "@productShownDone": {"placeholders":{"name":{"type":"String"}}}
 }

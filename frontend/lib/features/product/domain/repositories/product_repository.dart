@@ -16,4 +16,10 @@ abstract interface class ProductRepository {
   Future<ProductModel> create(Map<String, dynamic> body);
   Future<ProductModel> update(String id, Map<String, dynamic> body);
   Future<void> delete(String id);
+
+  /// One of the signed-in seller's products, hidden or not.
+  Future<ProductModel> own(String id);
+
+  /// Takes a product off the shop, or puts it back.
+  Future<void> setHidden(String id, {required bool hidden});
 }

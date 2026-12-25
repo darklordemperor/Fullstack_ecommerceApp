@@ -2311,6 +2311,65 @@ paths:
                         items: { $ref: "#/components/schemas/StockAlert" }
         "403": { $ref: "#/components/responses/Error" }
 
+  /seller/products/{id}:
+    get:
+      operationId: getSellerProduct
+      tags: [seller]
+      summary: One of the seller's products, hidden or not
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/Product" } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /seller/products/{id}/hidden:
+    put:
+      operationId: hideSellerProduct
+      tags: [seller]
+      summary: Take a product off the shop without deleting it
+      description: >-
+        Shoppers no longer find or buy it: its page and a checkout with it
+        answer 404. Its reviews, sales history and wishlist entries stay, and
+        orders already placed go on as usual.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/Product" } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: showSellerProduct
+      tags: [seller]
+      summary: Put a hidden product back on the shop
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/Product" } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /seller/products/{id}/stock-alert:
     put:
       operationId: setSellerStockAlert
@@ -4867,6 +4926,9 @@ components:
         updated_at: { type: string, format: date-time }
         flash_sale:
           $ref: "#/components/schemas/ProductFlashSale"
+        hidden:
+          type: boolean
+          description: Taken off the shop by its seller; present only when true, for the seller and admins.
 
     ProductFlashSale:
       type: object

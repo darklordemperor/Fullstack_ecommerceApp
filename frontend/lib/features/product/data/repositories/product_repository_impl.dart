@@ -58,4 +58,16 @@ class ProductRepositoryImpl implements ProductRepository {
   Future<void> delete(String id) async {
     await _dio.delete<Object?>('/products/$id');
   }
+
+  @override
+  Future<ProductModel> own(String id) async {
+    final response = await _dio.get<Object?>('/seller/products/$id');
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
+  }
+
+  @override
+  Future<void> setHidden(String id, {required bool hidden}) async {
+    final path = '/seller/products/$id/hidden';
+    await (hidden ? _dio.put<Object?>(path) : _dio.delete<Object?>(path));
+  }
 }

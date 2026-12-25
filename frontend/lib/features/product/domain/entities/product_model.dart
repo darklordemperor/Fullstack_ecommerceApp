@@ -17,6 +17,7 @@ class ProductModel {
     this.wishlistCount = 0,
     this.uniqueViewCount = 0,
     this.flashSale,
+    this.hidden = false,
   });
 
   final String id;
@@ -36,6 +37,9 @@ class ProductModel {
 
   /// The running flash sale; null when the product sells at its price.
   final FlashSaleOffer? flashSale;
+
+  /// Taken off the shop by its seller; only they and admins see it.
+  final bool hidden;
 
   /// What one unit costs now: the variant's or the product's price, with
   /// the flash sale applied.
@@ -73,6 +77,7 @@ class ProductModel {
     wishlistCount: (json['wishlist_count'] as num? ?? 0).toInt(),
     uniqueViewCount: (json['unique_view_count'] as num? ?? 0).toInt(),
     flashSale: .fromJson(json['flash_sale']),
+    hidden: json['hidden'] as bool? ?? false,
   );
 
   Map<String, dynamic> toJson() => {

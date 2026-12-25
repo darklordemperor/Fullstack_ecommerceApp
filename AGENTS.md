@@ -256,6 +256,13 @@ product and seller detail links.
   They use the language the order was placed in (`Accept-Language`, which the
   app sends; both languages when missing) and never carry the address. A crash
   right after sending can repeat one. Migration v37.
+- Hidden products (`PUT`, `DELETE /seller/products/{id}/hidden`): `hidden` is
+  stored only when true (migration v40). `FlashSaleProducts` treats a hidden
+  product as missing, so every shopper read must go through it; reserving
+  stock checks the flag again. The seller reads their own at `GET
+  /seller/products/{id}`. Placed orders, reviews, the shop's rating and sales
+  figures keep counting it, and alerts about it are not sent. Catalog totals
+  subtract the hidden ones instead of filtering, so the count keeps its index.
 - Product questions (`/products/{id}/questions`) are public once asked and
   need sign-in to ask: 10-500 characters (400 `invalid_question`), never on
   your own product (403 `own_product_question`), at most 3 unanswered per

@@ -45,6 +45,9 @@
               >
                 Stock {{ product.stock }}
               </p>
+              @if (product.hidden) {
+                <p class="text-xs font-black text-muted">Hidden by the seller</p>
+              }
             </div>
             <button
               type="button"

@@ -2,8 +2,8 @@ import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
-import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/profile_screen.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_product_form_screen.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,7 +19,7 @@ void main() {
       ProviderScope(
         overrides: [
           appSettingsProvider.overrideWith(() => SettingsStub('en')),
-          productDetailProvider('lamp').overrideWithValue(
+          ownProductProvider('lamp').overrideWithValue(
             AsyncData(
               ProductModel.fromJson(const {
                 'id': 'lamp',

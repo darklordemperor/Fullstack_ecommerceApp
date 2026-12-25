@@ -8,6 +8,7 @@ import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/flash_sale/domain/entities/flash_sale_model.dart';
 import 'package:ecommerce_frontend/features/flash_sale/presentation/providers/flash_sale_provider.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -269,7 +270,11 @@ class _FlashSaleFormDialogState extends ConsumerState<FlashSaleFormDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final products = ref.watch(sellerProductsProvider).value?.items ?? const [];
+    final products = [
+      for (final product
+          in ref.watch(sellerProductsProvider).value?.items ?? const <ProductModel>[])
+        if (!product.hidden) product,
+    ];
     final busy = ref.watch(flashSaleEditorProvider.select((state) => state.running));
     final language = Localizations.localeOf(context).toLanguageTag();
     return AlertDialog(

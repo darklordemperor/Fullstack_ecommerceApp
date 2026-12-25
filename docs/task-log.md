@@ -1847,3 +1847,24 @@ photos, offline use, categories run by admins, shop staff.
   widgets another file uses. Go unit and architecture tests, `dart analyze`,
   the full Flutter tests and the deterministic journey.
 - **Not verified:** a native Android device.
+
+### 6. Hide a product without deleting it
+
+- **Problem:** the only way to take a product off the shop was to delete it,
+  with its place in wishlists and its page.
+- **Change:** a seller hides a product and shows it again from their product
+  list. While hidden it is missing from the catalog, search, suggestions,
+  recommendations, wishlists and flash sales; its page answers 404 and it
+  cannot be bought, also from a cart it is already in. Orders placed before go
+  on. Reviews, sales figures and the shop's rating stay. The seller keeps
+  editing it (new `GET /seller/products/{id}`), editing does not show it
+  again, and admins see "Hidden by the seller". Migration v40 adds a small
+  index for hidden products.
+- **Limits:** customers cannot open or write reviews of a hidden product. A
+  cart line of a hidden product looks normal until checkout, as with a
+  deleted one.
+- **Verified:** Go unit and architecture tests, golangci-lint, integration
+  tests (new: `TestHiddenProductLeavesTheShopButKeepsItsHistory`), `dart
+  analyze`, the full Flutter tests, the deterministic journey, and the
+  dashboard's checks, tests and build.
+- **Not verified:** a native Android device.

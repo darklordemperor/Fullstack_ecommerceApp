@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"maps"
 	"strings"
 	"sync"
 	"time"
@@ -103,10 +104,11 @@ func (r *ProductRepository) findPage(ctx context.Context, query model.ProductQue
 	if query.Limit < 1 || query.Limit > 50 {
 		query.Limit = 20
 	}
-	total, err := countMatching(ctx, r.collection, filter)
+	total, err := r.countVisible(ctx, filter)
 	if err != nil {
 		return nil, err
 	}
+	filter["hidden"] = notHidden
 	skip, limit := int64((query.Page-1)*query.Limit), int64(query.Limit)
 	var cursor *mongo.Cursor
 	if terms := searchTermsOf(query.Search); query.Sort == "relevance" && len(terms) > 0 {
@@ -146,6 +148,22 @@ func (r *ProductRepository) findPage(ctx context.Context, query model.ProductQue
 			HasNext: query.Page < totalPages, HasPrevious: query.Page > 1,
 		},
 	}, nil
+}
+
+// notHidden matches products their seller did not hide; most have no field.
+var notHidden = bson.M{"$ne": true}
+
+// countVisible takes the few hidden products off the count, so that the count
+// itself keeps using the catalog's indexes.
+func (r *ProductRepository) countVisible(ctx context.Context, filter bson.M) (int64, error) {
+	total, err := countMatching(ctx, r.collection, filter)
+	if err != nil || total == 0 {
+		return total, err
+	}
+	onlyHidden := maps.Clone(filter)
+	onlyHidden["hidden"] = true
+	hidden, err := r.collection.CountDocuments(ctx, onlyHidden)
+	return max(total-hidden, 0), err
 }
 
 func productSort(sort string, hasSearch bool) bson.D {
@@ -249,6 +267,20 @@ func (r *ProductRepository) Update(
 	return result.MatchedCount > 0, err
 }
 
+func (r *ProductRepository) SetHidden(ctx context.Context, id, sellerID model.ID, hidden bool) (bool, error) {
+	change := bson.M{"$set": bson.M{"updated_at": time.Now().UTC()}}
+	if hidden {
+		change["$set"] = bson.M{"hidden": true, "updated_at": time.Now().UTC()}
+	} else {
+		change["$unset"] = bson.M{"hidden": ""}
+	}
+	result, err := r.collection.UpdateOne(ctx, bson.M{"_id": id, "seller_id": sellerID}, change)
+	if err != nil {
+		return false, err
+	}
+	return result.MatchedCount > 0, nil
+}
+
 func (r *ProductRepository) Delete(ctx context.Context, id, sellerID model.ID) (bool, error) {
 	result, err := r.collection.DeleteOne(ctx, bson.M{"_id": id, "seller_id": sellerID})
 	return result.DeletedCount > 0, err
@@ -269,7 +301,7 @@ func (r *ProductRepository) ReserveStock(
 		result, err := r.collection.UpdateOne(
 			ctx,
 			bson.M{
-				"_id": id,
+				"_id": id, "hidden": notHidden,
 				"variants": bson.M{"$elemMatch": bson.M{
 					"id": variantID, "active": true, "stock": bson.M{"$gte": quantity},
 				}},
@@ -290,7 +322,7 @@ func (r *ProductRepository) ReserveStock(
 	result, err := r.collection.UpdateOne(
 		ctx,
 		bson.M{
-			"_id": id, "stock": bson.M{"$gte": quantity},
+			"_id": id, "hidden": notHidden, "stock": bson.M{"$gte": quantity},
 			"variants.0": bson.M{"$exists": false},
 		},
 		bson.M{"$inc": bson.M{"stock": -quantity}, "$set": bson.M{"updated_at": time.Now().UTC()}},
@@ -391,7 +423,7 @@ func (r *ProductRepository) CategoriesBySeller(
 	err := r.collection.Distinct(
 		ctx,
 		"category",
-		bson.M{"seller_id": sellerID, "category": bson.M{"$ne": ""}},
+		bson.M{"seller_id": sellerID, "category": bson.M{"$ne": ""}, "hidden": notHidden},
 	).Decode(&categories)
 	if categories == nil {
 		categories = []string{}

@@ -165,6 +165,9 @@ type ProductRepository interface {
 	FindBySeller(ctx context.Context, sellerID model.ID) ([]model.Product, error)
 	PageBySeller(ctx context.Context, sellerID model.ID, page model.PageRequest) ([]model.Product, model.PageMeta, error)
 	Update(ctx context.Context, id, sellerID model.ID, product model.Product) (bool, error)
+	// SetHidden takes a product off the shop or puts it back. It is false when
+	// the seller has no such product.
+	SetHidden(ctx context.Context, id, sellerID model.ID, hidden bool) (bool, error)
 	Delete(ctx context.Context, id, sellerID model.ID) (bool, error)
 	DeleteAny(ctx context.Context, id model.ID) (bool, error)
 	ReserveStock(ctx context.Context, id model.ID, variantID string, quantity int) (bool, error)

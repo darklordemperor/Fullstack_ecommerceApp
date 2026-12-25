@@ -41,6 +41,12 @@ void main() {
     expect(repository.updatedId, 'product-1');
     expect(repository.updatedName, 'Updated product');
     expect(container.read(sellerProductMutationProvider).successSerial, 2);
+
+    final hidden = await container
+        .read(sellerProductMutationProvider.notifier)
+        .setHidden('product-1', hidden: true);
+    expect(hidden, isTrue);
+    expect(repository.hidden, isTrue);
   });
 
   test('seller product delete exposes failure without false success', () async {
@@ -140,4 +146,12 @@ class _FakeProductRepository implements ProductRepository {
     updatedName = body['name'] as String?;
     return product;
   }
+
+  bool? hidden;
+
+  @override
+  Future<ProductModel> own(String id) async => product;
+
+  @override
+  Future<void> setHidden(String id, {required bool hidden}) async => this.hidden = hidden;
 }

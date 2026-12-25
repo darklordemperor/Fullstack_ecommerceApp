@@ -50,6 +50,16 @@ class SellerProductMutation extends _$SellerProductMutation {
     }, productId: productId);
   }
 
+  /// Takes the product off the shop, or puts it back.
+  Future<bool> setHidden(String productId, {required bool hidden}) {
+    final repository = ref.read(productRepositoryProvider);
+    return _run(
+      'hide:$productId',
+      () => repository.setHidden(productId, hidden: hidden),
+      productId: productId,
+    );
+  }
+
   Future<bool> _run(String operation, AsyncCallback action, {String? productId}) async {
     if (state.operation != null) return false;
     final sessionEpoch = ref.read(sessionEpochProvider);
@@ -84,7 +94,9 @@ class SellerProductMutation extends _$SellerProductMutation {
     ref.invalidate(sellerProductsProvider);
     ref.invalidate(productsProvider);
     if (productId != null) {
-      ref.invalidate(productDetailProvider(productId));
+      ref
+        ..invalidate(productDetailProvider(productId))
+        ..invalidate(ownProductProvider(productId));
     }
   }
 }

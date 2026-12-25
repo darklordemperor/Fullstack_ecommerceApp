@@ -7,8 +7,8 @@ import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
-import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_product_mutation_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -57,7 +57,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
     final saving = mutation.isSaving(widget.productId);
     final product = widget.productId == null
         ? null
-        : ref.watch(productDetailProvider(widget.productId!));
+        : ref.watch(ownProductProvider(widget.productId!));
     product?.whenData((p) {
       if (filled) return;
       filled = true;
@@ -86,7 +86,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
         AsyncValue(isLoading: true) => const Center(child: CircularProgressIndicator()),
         AsyncValue(:final error?) => AppErrorState(
           message: friendlyError(error, context.l10n),
-          onRetry: () => ref.invalidate(productDetailProvider(widget.productId!)),
+          onRetry: () => ref.invalidate(ownProductProvider(widget.productId!)),
         ),
         _ => Form(
           key: formKey,

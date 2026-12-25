@@ -235,6 +235,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		usecase.NewUserUsecase(userRepo).WithAddressBook(addressUsecase),
 	)
 	productUsecase := usecase.NewProductUsecase(pricedProducts, userRepo).
+		WithStoredProducts(productRepo).
 		WithFollowerFanout(notificationOutboxRepo, txManager)
 	productHandler := handler.NewProductHandler(productUsecase)
 	productImportHandler := handler.NewProductImportHandler(usecase.NewProductImportUsecase(
@@ -929,6 +930,9 @@ func registerRoutes(
 		middleware.RequireRole("seller", userRepo),
 	)
 	seller.GET("/products", h.seller.Products)
+	seller.GET("/products/:id", h.product.Own)
+	seller.PUT("/products/:id/hidden", h.product.Hide)
+	seller.DELETE("/products/:id/hidden", h.product.Show)
 	seller.POST("/images", h.image.UploadProductImage)
 	productFileLimit := userActionLimit(cfg, sharedLimits, "product-import")
 	seller.POST("/products/import", productFileLimit, h.productImport.Import)

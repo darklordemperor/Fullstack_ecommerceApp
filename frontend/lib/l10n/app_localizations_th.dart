@@ -3517,4 +3517,23 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get shopStatUnrated => 'ใหม่';
+
+  @override
+  String get hideProduct => 'ซ่อนจากร้าน';
+
+  @override
+  String get showProduct => 'แสดงในร้าน';
+
+  @override
+  String get productHiddenLabel => 'ซ่อนจากผู้ซื้ออยู่';
+
+  @override
+  String productHiddenDone(String name) {
+    return 'ซ่อน $name แล้ว รีวิวและประวัติการขายยังอยู่';
+  }
+
+  @override
+  String productShownDone(String name) {
+    return '$name กลับมาอยู่ในร้านแล้ว';
+  }
 }

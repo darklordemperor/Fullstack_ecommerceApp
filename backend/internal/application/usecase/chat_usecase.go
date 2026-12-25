@@ -290,7 +290,7 @@ func (u *ChatUsecase) productFor(ctx context.Context, raw string, sellerID model
 	if err != nil {
 		return nil, err
 	}
-	if product == nil || product.SellerID != sellerID {
+	if product == nil || product.Hidden || product.SellerID != sellerID {
 		return nil, domain.ErrNotFound
 	}
 	return &id, nil
