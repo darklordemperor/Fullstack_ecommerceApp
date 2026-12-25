@@ -10,8 +10,10 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
+import 'package:ecommerce_frontend/features/chat/presentation/widgets/chat_photo_widgets.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/widgets/quick_reply_picker.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/content_report_provider.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/review_photo_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/content_report_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,6 +54,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final body = _composer.text.trim();
     if (body.isEmpty) return;
     final sent = await ref.read(chatThreadProvider(widget.conversationId).notifier).send(body);
+    if (sent && context.mounted) _composer.clear();
+  }
+
+  /// Picks a photo, shows it and sends it with what is already written.
+  Future<void> _sendPhoto() async {
+    final context = this.context;
+    final picked = await ref.read(reviewPhotoPickerProvider).pick(context);
+    if (picked == null || !context.mounted) return;
+    final body = _composer.text.trim();
+    if (!await ChatPhotoPreview.confirm(context, picked.bytes, body)) return;
+    if (!context.mounted) return;
+    final sent = await ref
+        .read(chatThreadProvider(widget.conversationId).notifier)
+        .sendPhoto(picked.bytes, picked.name, body);
     if (sent && context.mounted) _composer.clear();
   }
 
@@ -207,6 +223,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         mine: mine,
                         sentAt: message.createdAt,
                         productId: message.productId,
+                        photoUrl: message.photoUrl,
+                        photoThumbnailUrl: message.photoThumbnailUrl,
                         removed: message.removed,
                         onReport: mine || message.removed ? null : () => _report(message.id),
                       );
@@ -241,6 +259,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           onPressed: _insertQuickReply,
                           icon: const Icon(Icons.quickreply_outlined),
                         ),
+                      IconButton(
+                        key: AppWidgetKeys.chatPhotoButton,
+                        tooltip: l10n.chatSendPhoto,
+                        onPressed: sending || thread.value == null ? null : _sendPhoto,
+                        icon: const Icon(Icons.add_photo_alternate_outlined),
+                      ),
                       Expanded(
                         child: TextField(
                           key: AppWidgetKeys.chatComposerField,
@@ -288,6 +312,8 @@ class ChatBubble extends StatelessWidget {
     required this.mine,
     required this.sentAt,
     required this.productId,
+    this.photoUrl,
+    this.photoThumbnailUrl,
     this.removed = false,
     this.onReport,
   });
@@ -298,6 +324,10 @@ class ChatBubble extends StatelessWidget {
 
   /// A product the customer wrote about, shown as a link.
   final String? productId;
+
+  /// The message's photo; tapping the thumbnail opens it.
+  final String? photoUrl;
+  final String? photoThumbnailUrl;
 
   /// An admin removed the message; a placeholder replaces its text.
   final bool removed;
@@ -312,6 +342,7 @@ class ChatBubble extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final productId = this.productId;
+    final photoUrl = this.photoUrl;
     final sentAt = this.sentAt;
     final onReport = this.onReport;
     final bubble = ConstrainedBox(
@@ -332,6 +363,8 @@ class ChatBubble extends StatelessWidget {
                 label: Text(context.l10n.chatAboutProduct),
                 onPressed: () => ProductDetailRoute(id: productId).push<void>(context),
               ),
+            if (photoUrl != null && !removed)
+              ChatPhotoThumbnail(photoUrl: photoUrl, thumbnailUrl: photoThumbnailUrl ?? photoUrl),
             if (removed)
               Text(
                 l10n.chatMessageRemoved,
@@ -340,7 +373,7 @@ class ChatBubble extends StatelessWidget {
                   color: colors.onSurfaceVariant,
                 ),
               )
-            else
+            else if (body.isNotEmpty)
               Text(
                 body,
                 style: text.bodyMedium?.copyWith(

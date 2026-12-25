@@ -1022,5 +1022,9 @@
   "showProduct": "แสดงในร้าน",
   "productHiddenLabel": "ซ่อนจากผู้ซื้ออยู่",
   "productHiddenDone": "ซ่อน {name} แล้ว รีวิวและประวัติการขายยังอยู่",
-  "productShownDone": "{name} กลับมาอยู่ในร้านแล้ว"
+  "productShownDone": "{name} กลับมาอยู่ในร้านแล้ว",
+  "chatSendPhoto": "ส่งรูปภาพ",
+  "chatSendPhotoTitle": "ส่งรูปนี้หรือไม่",
+  "chatPhoto": "รูปภาพ",
+  "chatPhotoSent": "ส่งรูปภาพ"
 }

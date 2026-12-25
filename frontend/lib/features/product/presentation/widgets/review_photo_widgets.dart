@@ -274,17 +274,30 @@ class ReviewPhotoStrip extends StatelessWidget {
 
 /// Full-screen review photos: swipe between them, pinch to zoom.
 class ReviewPhotoViewer extends StatefulWidget {
-  const ReviewPhotoViewer({super.key, required this.photoUrls, required this.initialIndex});
+  const ReviewPhotoViewer({
+    super.key,
+    required this.photoUrls,
+    required this.initialIndex,
+    this.label,
+  });
 
   final List<String> photoUrls;
   final int initialIndex;
 
-  static Future<void> open(BuildContext context, List<String> photoUrls, int initialIndex) =>
-      showDialog<void>(
-        context: context,
-        routeSettings: const RouteSettings(name: 'review-photos'),
-        builder: (_) => ReviewPhotoViewer(photoUrls: photoUrls, initialIndex: initialIndex),
-      );
+  /// What screen readers call a photo; "Review photo 1 of 3" when null.
+  final String? label;
+
+  static Future<void> open(
+    BuildContext context,
+    List<String> photoUrls,
+    int initialIndex, {
+    String? label,
+  }) => showDialog<void>(
+    context: context,
+    routeSettings: const RouteSettings(name: 'review-photos'),
+    builder: (_) =>
+        ReviewPhotoViewer(photoUrls: photoUrls, initialIndex: initialIndex, label: label),
+  );
 
   @override
   State<ReviewPhotoViewer> createState() => _ReviewPhotoViewerState();
@@ -317,7 +330,7 @@ class _ReviewPhotoViewerState extends State<ReviewPhotoViewer> {
               child: Center(
                 child: AppProductImage(
                   image: widget.photoUrls[page],
-                  semanticLabel: context.l10n.reviewPhotoLabel(page + 1, count),
+                  semanticLabel: widget.label ?? context.l10n.reviewPhotoLabel(page + 1, count),
                 ),
               ),
             ),

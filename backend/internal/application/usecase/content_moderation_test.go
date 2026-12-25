@@ -90,6 +90,10 @@ func (f *photoFilesFake) DeleteReviewPhotos(_ context.Context, urls []string) {
 	f.deleted = append(f.deleted, urls...)
 }
 
+func (f *photoFilesFake) DeleteChatPhotos(_ context.Context, urls []string) {
+	f.deleted = append(f.deleted, urls...)
+}
+
 type ratingProducts struct {
 	checkoutProductRepo
 	ratings map[model.ID]model.ReviewSummary

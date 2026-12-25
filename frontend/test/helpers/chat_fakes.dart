@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
@@ -98,6 +99,29 @@ class FakeChatRepository implements ChatRepository {
     sent.add(body);
     sendSerial++;
     return chatMessage('m9$sendSerial', body: body);
+  }
+
+  final sentPhotos = <({String fileName, String body})>[];
+
+  @override
+  Future<ChatMessageModel> sendPhoto(
+    String conversationId,
+    Uint8List bytes,
+    String fileName, {
+    String body = '',
+  }) async {
+    if (failWith case final error?) throw error;
+    sentPhotos.add((fileName: fileName, body: body));
+    return ChatMessageModel(
+      id: 'm9${++sendSerial}',
+      conversationId: conversationId,
+      senderSide: caller,
+      body: body,
+      productId: null,
+      createdAt: DateTime(2026, 12, 25),
+      photoUrl: '/media/images/chat/a.jpg',
+      photoThumbnailUrl: '/media/images/chat/a-thumb.jpg',
+    );
   }
 
   @override

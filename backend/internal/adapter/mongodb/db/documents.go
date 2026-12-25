@@ -284,6 +284,7 @@ type conversationDocument struct {
 	SellerID       model.ID  `bson:"seller_id"`
 	ShopName       string    `bson:"shop_name"`
 	LastMessage    string    `bson:"last_message"`
+	LastPhoto      bool      `bson:"last_photo,omitempty"`
 	LastSenderSide string    `bson:"last_sender_side,omitempty"`
 	LastMessageAt  time.Time `bson:"last_message_at"`
 	CustomerUnread int       `bson:"customer_unread"`
@@ -294,14 +295,15 @@ type conversationDocument struct {
 }
 
 type chatMessageDocument struct {
-	ID             model.ID  `bson:"_id,omitempty"`
-	ConversationID model.ID  `bson:"conversation_id"`
-	SenderID       model.ID  `bson:"sender_id"`
-	SenderSide     string    `bson:"sender_side"`
-	Body           string    `bson:"body"`
-	ProductID      *model.ID `bson:"product_id,omitempty"`
-	Removed        bool      `bson:"removed,omitempty"`
-	CreatedAt      time.Time `bson:"created_at"`
+	ID             model.ID           `bson:"_id,omitempty"`
+	ConversationID model.ID           `bson:"conversation_id"`
+	SenderID       model.ID           `bson:"sender_id"`
+	SenderSide     string             `bson:"sender_side"`
+	Body           string             `bson:"body"`
+	ProductID      *model.ID          `bson:"product_id,omitempty"`
+	Photo          *model.ReviewPhoto `bson:"photo,omitempty"`
+	Removed        bool               `bson:"removed,omitempty"`
+	CreatedAt      time.Time          `bson:"created_at"`
 }
 
 type returnRequestDocument struct {

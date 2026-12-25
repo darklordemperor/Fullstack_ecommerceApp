@@ -3536,4 +3536,16 @@ class AppLocalizationsTh extends AppLocalizations {
   String productShownDone(String name) {
     return '$name กลับมาอยู่ในร้านแล้ว';
   }
+
+  @override
+  String get chatSendPhoto => 'ส่งรูปภาพ';
+
+  @override
+  String get chatSendPhotoTitle => 'ส่งรูปนี้หรือไม่';
+
+  @override
+  String get chatPhoto => 'รูปภาพ';
+
+  @override
+  String get chatPhotoSent => 'ส่งรูปภาพ';
 }

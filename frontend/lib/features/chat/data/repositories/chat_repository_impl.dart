@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
@@ -52,6 +53,23 @@ class ChatRepositoryImpl implements ChatRepository {
     final response = await _dio.post<Object?>(
       '/conversations/$conversationId/messages',
       data: {'body': body},
+    );
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
+  }
+
+  @override
+  Future<ChatMessageModel> sendPhoto(
+    String conversationId,
+    Uint8List bytes,
+    String fileName, {
+    String body = '',
+  }) async {
+    final response = await _dio.post<Object?>(
+      '/conversations/$conversationId/photos',
+      data: FormData.fromMap({
+        'file': MultipartFile.fromBytes(bytes, filename: fileName),
+        if (body.isNotEmpty) 'body': body,
+      }),
     );
     return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }

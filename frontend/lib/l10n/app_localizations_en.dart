@@ -3679,4 +3679,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String productShownDone(String name) {
     return '$name is back in your shop.';
   }
+
+  @override
+  String get chatSendPhoto => 'Send a photo';
+
+  @override
+  String get chatSendPhotoTitle => 'Send this photo?';
+
+  @override
+  String get chatPhoto => 'Photo';
+
+  @override
+  String get chatPhotoSent => 'Sent a photo';
 }

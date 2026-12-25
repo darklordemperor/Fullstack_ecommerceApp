@@ -1297,5 +1297,9 @@
   "productHiddenDone": "{name} is hidden. Its reviews and sales history stay.",
   "@productHiddenDone": {"placeholders":{"name":{"type":"String"}}},
   "productShownDone": "{name} is back in your shop.",
-  "@productShownDone": {"placeholders":{"name":{"type":"String"}}}
+  "@productShownDone": {"placeholders":{"name":{"type":"String"}}},
+  "chatSendPhoto": "Send a photo",
+  "chatSendPhotoTitle": "Send this photo?",
+  "chatPhoto": "Photo",
+  "chatPhotoSent": "Sent a photo"
 }

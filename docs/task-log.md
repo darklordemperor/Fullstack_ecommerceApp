@@ -1868,3 +1868,11 @@ photos, offline use, categories run by admins, shop staff.
   analyze`, the full Flutter tests, the deterministic journey, and the
   dashboard's checks, tests and build.
 - **Not verified:** a native Android device.
+
+### 7. Photos in chat
+
+- **Problem:** a customer with a broken product could only describe it in words.
+- **Change:** `POST /conversations/{id}/photos` sends one photo with an optional text, from either side. The app has a photo button in the chat, shows the photo before it is sent, and opens it full screen. Lists and notifications say "Sent a photo" when there is no text. A reported message shows its photo to the admins in the app and the dashboard; removing the message deletes the files, and so does deleting the account. Photos are in the personal data export (format 17).
+- **Limits:** a photo's link works without signing in. The names are random, so nobody can guess one, but whoever has the link can open it. One photo per message; a new chat still starts with a text. If deleting a file fails, it is logged and the file stays.
+- **Verified:** Go unit tests, golangci-lint (0 issues), the chat, review photo, export and deletion integration tests on MongoDB and the S3 mock, `dart analyze`, 604 Flutter tests and the journey, Angular checks with 148 tests and the build.
+- **Not verified:** native Android with the real photo picker; the privacy policy text does not name chat photos yet (one policy update follows at the end of this list).

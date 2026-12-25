@@ -308,6 +308,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	}
 	chatEvents := chatLive.events
 	chatUsecase := usecase.NewChatUsecase(chatRepo, userRepo, productRepo, notificationRepo, txManager).
+		WithPhotos(imageUsecase).
 		WithEvents(chatEvents)
 	chatHandler := handler.NewChatHandler(chatUsecase).WithStreamSlots(chatLive.slots)
 	contentReportRepo := repository.NewContentReportRepository(mongoDB.Database)
@@ -617,6 +618,7 @@ var loadShedExemptRoutes = []string{
 var imageUploadRoutes = []string{
 	"/api/v1/users/me/profile-image",
 	"/api/v1/products/:id/reviews/photos",
+	"/api/v1/conversations/:id/photos",
 	"/api/v1/seller/images",
 }
 
@@ -911,6 +913,7 @@ func registerRoutes(
 	conversations.GET("/:id/messages", h.chat.Messages)
 	conversations.GET("/:id/events", h.chat.Events)
 	conversations.POST("/:id/messages", chatLimit, h.chat.Send)
+	conversations.POST("/:id/photos", chatLimit, h.chat.SendPhoto)
 	conversations.PUT("/:id/block", h.chat.Block)
 	conversations.DELETE("/:id/block", h.chat.Unblock)
 

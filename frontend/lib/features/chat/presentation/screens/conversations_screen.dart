@@ -69,9 +69,12 @@ class ConversationsScreen extends ConsumerWidget {
                     );
                   }
                   final conversation = page.items[index];
-                  final preview = conversation.lastSenderSide == side
-                      ? l10n.chatYouPrefix(conversation.lastMessage)
+                  final lastMessage = conversation.lastPhoto && conversation.lastMessage.isEmpty
+                      ? l10n.chatPhotoSent
                       : conversation.lastMessage;
+                  final preview = conversation.lastSenderSide == side
+                      ? l10n.chatYouPrefix(lastMessage)
+                      : lastMessage;
                   return ConversationTile(
                     conversationId: conversation.id,
                     name: conversation.counterpartName(side),

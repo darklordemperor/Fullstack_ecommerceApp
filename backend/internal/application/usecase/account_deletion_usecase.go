@@ -37,9 +37,10 @@ func (u *AccountDeletionUsecase) WithReturns(returns domain.ReturnRepository) *A
 	return u
 }
 
-// ReviewPhotoCleaner deletes review photo files no review shows any more.
+// ReviewPhotoCleaner deletes photo files no review or chat shows any more.
 type ReviewPhotoCleaner interface {
 	DeleteReviewPhotos(ctx context.Context, urls []string)
+	DeleteChatPhotos(ctx context.Context, urls []string)
 }
 
 // WithReviewPhotoCleanup deletes the erased customer's review photo files
@@ -101,6 +102,10 @@ func (u *AccountDeletionUsecase) DeleteAccount(ctx context.Context, userID model
 	if err != nil {
 		return err
 	}
+	chatPhotos, err := u.erasure.ChatPhotoURLs(ctx, userID)
+	if err != nil {
+		return err
+	}
 	at := u.now()
 	if err := u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
 		return u.erasure.EraseAccount(txCtx, userID, at, unusable)
@@ -109,6 +114,9 @@ func (u *AccountDeletionUsecase) DeleteAccount(ctx context.Context, userID model
 	}
 	slog.InfoContext(ctx, "account deleted by its owner", "user_id", userID.Hex())
 	u.deletePhotoFiles(ctx, photos)
+	if u.photos != nil {
+		u.photos.DeleteChatPhotos(ctx, chatPhotos)
+	}
 	return nil
 }
 

@@ -47,7 +47,7 @@ describe('AdminReportsPanelComponent', () => {
     expect(text()).toContain('Seller: Yes, see my site.');
     expect(text()).toContain('2 reported items');
     const photo = root().querySelector('img') as HTMLImageElement;
-    expect(photo.alt).toBe('Review photo 1');
+    expect(photo.alt).toBe('Reported photo 1');
     expect(photo.src).toBe('https://cdn/a-thumb.jpg');
   });
 

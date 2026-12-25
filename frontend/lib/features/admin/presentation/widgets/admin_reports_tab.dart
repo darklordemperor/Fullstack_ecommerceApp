@@ -220,13 +220,13 @@ class AdminReportCard extends ConsumerWidget {
                 askedBy: item.authorName,
                 answer: item.answer,
               ),
-            if (review && !item.contentMissing && item.photos.isNotEmpty) ...[
+            if (!item.contentMissing && item.photos.isNotEmpty) ...[
               AppSpace.gapXs,
               ReviewPhotoStrip(
                 photoUrls: [for (final photo in item.photos) photo.url],
                 thumbnailUrls: [for (final photo in item.photos) photo.thumbnailUrl],
               ),
-              if (open)
+              if (open && review)
                 Wrap(
                   spacing: AppSpace.sm,
                   children: [

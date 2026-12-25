@@ -6218,6 +6218,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} is back in your shop.'**
   String productShownDone(String name);
+
+  /// No description provided for @chatSendPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a photo'**
+  String get chatSendPhoto;
+
+  /// No description provided for @chatSendPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this photo?'**
+  String get chatSendPhotoTitle;
+
+  /// No description provided for @chatPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get chatPhoto;
+
+  /// No description provided for @chatPhotoSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent a photo'**
+  String get chatPhotoSent;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

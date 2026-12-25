@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
 
@@ -15,6 +17,14 @@ abstract interface class ChatRepository {
   Future<ChatMessagePage> messages(String conversationId, {String? beforeId});
 
   Future<ChatMessageModel> send(String conversationId, String body);
+
+  /// Sends a photo, with [body] under it unless that is empty.
+  Future<ChatMessageModel> sendPhoto(
+    String conversationId,
+    Uint8List bytes,
+    String fileName, {
+    String body = '',
+  });
 
   /// Unread messages across the user's conversations as [side].
   Future<int> unread(ChatSide side);

@@ -336,7 +336,7 @@ final class ChatThreadProvider
   }
 }
 
-String _$chatThreadHash() => r'e5c732344b03c4a051230ad93ca5772161d5df4e';
+String _$chatThreadHash() => r'86472ec78f90735261545d00bea390bfdf53cc7f';
 
 final class ChatThreadFamily extends $Family
     with

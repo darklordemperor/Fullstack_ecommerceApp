@@ -106,7 +106,7 @@ func (r *ChatRepository) AddMessage(
 		bson.M{"_id": message.ConversationID, "blocked_by": bson.M{"$in": bson.A{nil, ""}}},
 		bson.M{
 			"$set": bson.M{
-				"last_message": preview, "last_sender_side": message.SenderSide,
+				"last_message": preview, "last_photo": message.Photo != nil, "last_sender_side": message.SenderSide,
 				"last_message_at": message.CreatedAt, "updated_at": message.CreatedAt,
 			},
 			"$inc": bson.M{unreadField(recipient): 1},
@@ -173,7 +173,7 @@ func (r *ChatRepository) RemoveMessage(ctx context.Context, id model.ID) (bool, 
 	var message model.ChatMessage
 	err := r.messages.FindOneAndUpdate(ctx,
 		bson.M{"_id": id, "removed": bson.M{"$ne": true}},
-		bson.M{"$set": bson.M{"removed": true, "body": ""}},
+		bson.M{"$set": bson.M{"removed": true, "body": ""}, "$unset": bson.M{"photo": ""}},
 	).Decode(&message)
 	if errors.Is(err, mongo.ErrNoDocuments) {
 		return false, nil
@@ -192,7 +192,7 @@ func (r *ChatRepository) RemoveMessage(ctx context.Context, id model.ID) (bool, 
 	if newest.ID == id {
 		if _, err := r.conversations.UpdateOne(ctx,
 			bson.M{"_id": message.ConversationID},
-			bson.M{"$set": bson.M{"last_message": ""}}); err != nil {
+			bson.M{"$set": bson.M{"last_message": "", "last_photo": false}}); err != nil {
 			return false, err
 		}
 	}

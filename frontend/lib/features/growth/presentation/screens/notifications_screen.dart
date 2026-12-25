@@ -185,7 +185,10 @@ void _open(BuildContext context, AppNotificationModel item) {
 /// user's language; other notifications keep the server's text.
 (String, String) notificationText(AppLocalizations l10n, AppNotificationModel item) {
   if (item.type == 'chat_message' && (item.data['from'] ?? '').isNotEmpty) {
-    return (l10n.chatNotificationTitle(item.data['from']!), item.body);
+    return (
+      l10n.chatNotificationTitle(item.data['from']!),
+      item.data['photo'] == 'true' ? l10n.chatPhotoSent : item.body,
+    );
   }
   if ((item.type, item.data) case (
     'low_stock',

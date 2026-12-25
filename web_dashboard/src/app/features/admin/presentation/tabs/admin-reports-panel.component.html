@@ -181,15 +181,15 @@
             }
           </div>
           @if (row.photos.length && !row.content_missing) {
-            <ul class="mt-3 flex flex-wrap gap-3" aria-label="Review photos">
+            <ul class="mt-3 flex flex-wrap gap-3" aria-label="Reported photos">
               @for (photo of row.photos; track photo.url; let index = $index) {
                 <li class="grid gap-2">
                   <img
                     [src]="photoUrl(photo.thumbnail_url || photo.url)"
-                    [alt]="'Review photo ' + (index + 1)"
+                    [alt]="'Reported photo ' + (index + 1)"
                     class="h-24 w-24 rounded-2xl border border-line object-cover"
                   />
-                  @if (store.status() === 'open') {
+                  @if (store.status() === 'open' && row.target_type === 'review') {
                     <button
                       type="button"
                       (click)="store.removePhoto(row, photo.url)"

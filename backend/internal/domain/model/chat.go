@@ -24,12 +24,15 @@ const (
 // Conversation is the private chat between one customer and one shop. The
 // customer starts it; there is at most one per customer and shop.
 type Conversation struct {
-	ID             ID        `json:"id"`
-	CustomerID     ID        `json:"customer_id"`
-	CustomerName   string    `json:"customer_name"`
-	SellerID       ID        `json:"seller_id"`
-	ShopName       string    `json:"shop_name"`
-	LastMessage    string    `json:"last_message"`
+	ID           ID     `json:"id"`
+	CustomerID   ID     `json:"customer_id"`
+	CustomerName string `json:"customer_name"`
+	SellerID     ID     `json:"seller_id"`
+	ShopName     string `json:"shop_name"`
+	LastMessage  string `json:"last_message"`
+	// LastPhoto is true when the last message is a photo; LastMessage is then
+	// its text, if it has any.
+	LastPhoto      bool      `json:"last_photo,omitempty"`
 	LastSenderSide string    `json:"last_sender_side,omitempty"`
 	LastMessageAt  time.Time `json:"last_message_at"`
 	CustomerUnread int       `json:"customer_unread"`
@@ -50,8 +53,10 @@ type ChatMessage struct {
 	SenderSide     string `json:"sender_side"`
 	Body           string `json:"body"`
 	ProductID      *ID    `json:"product_id,omitempty"`
+	// Photo belongs to this message only; its file goes with the message.
+	Photo *ReviewPhoto `json:"photo,omitempty"`
 	// Removed is true when an admin removed the message after a report; its
-	// body is then empty.
+	// body is then empty and its photo gone.
 	Removed   bool      `json:"removed,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
 }

@@ -32,7 +32,20 @@ type ChatUsecase struct {
 	notifications domain.NotificationRepository
 	tx            domain.TransactionManager
 	events        domain.ChatEvents
+	photos        chatPhotos
 	now           func() time.Time
+}
+
+// chatPhotos stores the photos of private chats.
+type chatPhotos interface {
+	UploadChatPhoto(ctx context.Context, data []byte) (*model.ReviewPhoto, error)
+	DeleteChatPhotos(ctx context.Context, urls []string)
+}
+
+// WithPhotos lets both sides send photos; without it they are refused.
+func (u *ChatUsecase) WithPhotos(photos chatPhotos) *ChatUsecase {
+	u.photos = photos
+	return u
 }
 
 // WithEvents lets open chats hear about changes as they happen.
@@ -127,7 +140,9 @@ func (u *ChatUsecase) Start(
 	if conversation.BlockedBy != "" {
 		return nil, nil, domain.ErrChatBlocked
 	}
-	message, err := u.post(ctx, conversation, customerID, model.ChatSideCustomer, body, productID)
+	message, err := u.post(ctx, conversation, &model.ChatMessage{
+		SenderID: customerID, SenderSide: model.ChatSideCustomer, Body: body, ProductID: productID,
+	})
 	if err != nil {
 		return nil, nil, err
 	}
@@ -156,7 +171,42 @@ func (u *ChatUsecase) Send(
 	if err != nil {
 		return nil, err
 	}
-	return u.post(ctx, conversation, userID, side, body, productID)
+	return u.post(ctx, conversation, &model.ChatMessage{
+		SenderID: userID, SenderSide: side, Body: body, ProductID: productID,
+	})
+}
+
+// SendPhoto posts a photo, with a text if there is one. Upload and message
+// are one step, so no file waits for a message that never comes.
+func (u *ChatUsecase) SendPhoto(
+	ctx context.Context,
+	userID, conversationID model.ID,
+	data []byte,
+	text string,
+) (*model.ChatMessage, error) {
+	body := strings.TrimSpace(text)
+	if u.photos == nil || utf8.RuneCountInString(body) > model.ChatMessageMaxLength {
+		return nil, domain.ErrInvalidChatMessage
+	}
+	conversation, side, err := u.participant(ctx, userID, conversationID)
+	if err != nil {
+		return nil, err
+	}
+	if conversation.BlockedBy != "" {
+		return nil, domain.ErrChatBlocked
+	}
+	photo, err := u.photos.UploadChatPhoto(ctx, data)
+	if err != nil {
+		return nil, err
+	}
+	message, err := u.post(ctx, conversation, &model.ChatMessage{
+		SenderID: userID, SenderSide: side, Body: body, Photo: photo,
+	})
+	if err != nil {
+		u.photos.DeleteChatPhotos(context.WithoutCancel(ctx), []string{photo.URL})
+		return nil, err
+	}
+	return message, nil
 }
 
 // Messages returns a page of the conversation's messages, oldest first, and
@@ -299,18 +349,13 @@ func (u *ChatUsecase) productFor(ctx context.Context, raw string, sellerID model
 func (u *ChatUsecase) post(
 	ctx context.Context,
 	conversation *model.Conversation,
-	senderID model.ID,
-	side, body string,
-	productID *model.ID,
+	message *model.ChatMessage,
 ) (*model.ChatMessage, error) {
-	message := &model.ChatMessage{
-		ConversationID: conversation.ID, SenderID: senderID, SenderSide: side,
-		Body: body, ProductID: productID, CreatedAt: u.now(),
-	}
+	message.ConversationID, message.CreatedAt = conversation.ID, u.now()
 	var unread int
 	err := u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
 		var err error
-		unread, err = u.chats.AddMessage(txCtx, message, chatPreview(body))
+		unread, err = u.chats.AddMessage(txCtx, message, chatPreview(message.Body))
 		return err
 	})
 	if err != nil {
@@ -318,30 +363,36 @@ func (u *ChatUsecase) post(
 	}
 	u.publish(ctx, conversation.ID)
 	if unread == 1 {
-		u.notifyRecipient(ctx, conversation, side, body)
+		u.notifyRecipient(ctx, conversation, message)
 	}
 	return message, nil
 }
 
 // notifyRecipient is best effort: the message is stored either way.
-func (u *ChatUsecase) notifyRecipient(ctx context.Context, conversation *model.Conversation, senderSide, body string) {
+func (u *ChatUsecase) notifyRecipient(ctx context.Context, conversation *model.Conversation, message *model.ChatMessage) {
 	// "side" tells the app which inbox opens the conversation for the
 	// recipient: their shop inbox or their own chats.
 	recipient, recipientSide, from := conversation.SellerID, model.ChatSideSeller, conversation.CustomerName
-	if senderSide == model.ChatSideSeller {
+	if message.SenderSide == model.ChatSideSeller {
 		recipient, recipientSide, from = conversation.CustomerID, model.ChatSideCustomer, conversation.ShopName
+	}
+	data := map[string]string{
+		"conversation_id": conversation.ID.Hex(),
+		"side":            recipientSide,
+		// The app words the title in the user's language from this.
+		"from": from,
+	}
+	preview := chatPreview(message.Body)
+	if preview == "" {
+		// A photo without a text; the app says so in the user's language.
+		preview, data["photo"] = "Sent a photo", "true"
 	}
 	_ = u.notifications.CreateMany(ctx, []model.AppNotification{{
 		UserID: recipient,
 		Type:   model.NotificationTypeChatMessage,
 		Title:  "New message from " + from,
-		Body:   chatPreview(body),
-		Data: map[string]string{
-			"conversation_id": conversation.ID.Hex(),
-			"side":            recipientSide,
-			// The app words the title in the user's language from this.
-			"from": from,
-		},
+		Body:   preview,
+		Data:   data,
 	}})
 }
 

@@ -3349,6 +3349,38 @@ paths:
         "404": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/UserActionRateLimited" }
 
+  /conversations/{id}/photos:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: sendChatPhoto
+      tags: [chat]
+      summary: Send a photo in a conversation (customer or shop)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary, description: "JPEG, PNG or WebP, at most 10 MB" }
+                body: { type: string, maxLength: 1000, description: Optional text shown with the photo }
+      responses:
+        "201":
+          description: The stored message
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ChatMessage" } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { description: "`chat_blocked`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/UserActionRateLimited" }
+
   /notifications:
     get:
       tags: [notifications]
@@ -4716,7 +4748,7 @@ components:
             conversations and chat_messages, 10 added return_requests, 11
             added push_preferences.order_emails, 12 added review_votes,
             13 added cart_items and saved_items, 14 added quick_replies and
-            15 added sessions, 16 added known_devices; saved exports with an older version lack those fields.
+            15 added sessions, 16 added known_devices, 17 added photo to chat_messages; saved exports with an older version lack those fields.
         quick_replies: { type: array, items: { type: string }, description: Answers a seller saved for chats (since format 14) }
         sessions: { type: array, items: { $ref: "#/components/schemas/Session" }, description: Where the account is signed in (since format 15) }
         known_devices:
@@ -4836,6 +4868,7 @@ components:
         seller_id: { type: string }
         shop_name: { type: string }
         last_message: { type: string, description: The last message, cut to 120 characters }
+        last_photo: { type: boolean, description: The last message is a photo; last_message is then its text and can be empty }
         last_sender_side: { type: string, enum: [customer, seller] }
         last_message_at: { type: string, format: date-time }
         customer_unread: { type: integer }
@@ -4852,7 +4885,13 @@ components:
         sender_side: { type: string, enum: [customer, seller] }
         body: { type: string }
         product_id: { type: string, description: A product of the shop the message is about }
-        removed: { type: boolean, description: An admin removed the message after a report; body is then empty }
+        photo:
+          type: object
+          description: The message's photo. Its links are random and work without signing in.
+          properties:
+            url: { type: string }
+            thumbnail_url: { type: string }
+        removed: { type: boolean, description: An admin removed the message after a report; body is then empty and photo absent }
         created_at: { type: string, format: date-time }
     ChatMessagePage:
       type: object

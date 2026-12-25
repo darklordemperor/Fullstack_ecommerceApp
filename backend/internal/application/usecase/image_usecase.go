@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
@@ -73,13 +74,40 @@ func (u *ImageUsecase) UploadProfileImage(
 	return uploaded, nil
 }
 
+// UploadChatPhoto stores a photo of a private chat under a random name:
+// nobody can work out its address, and no other message shares the file, so
+// it can be deleted with its message.
+func (u *ImageUsecase) UploadChatPhoto(ctx context.Context, data []byte) (*model.ReviewPhoto, error) {
+	processed, err := u.processor.Normalize(data)
+	if err != nil {
+		return nil, err
+	}
+	name := make([]byte, 16)
+	if _, err := rand.Read(name); err != nil {
+		return nil, fmt.Errorf("name chat photo: %w", err)
+	}
+	uploaded, err := u.putAs(ctx, model.ImagePurposeChat, hex.EncodeToString(name), processed)
+	if err != nil {
+		return nil, err
+	}
+	return &model.ReviewPhoto{URL: uploaded.URL, ThumbnailURL: uploaded.ThumbnailURL}, nil
+}
+
 func (u *ImageUsecase) put(
 	ctx context.Context,
 	purpose string,
 	processed *model.ProcessedImage,
 ) (*model.UploadedImage, error) {
 	sum := sha256.Sum256(processed.Full)
-	base := "images/" + purpose + "/" + hex.EncodeToString(sum[:16])
+	return u.putAs(ctx, purpose, hex.EncodeToString(sum[:16]), processed)
+}
+
+func (u *ImageUsecase) putAs(
+	ctx context.Context,
+	purpose, name string,
+	processed *model.ProcessedImage,
+) (*model.UploadedImage, error) {
+	base := "images/" + purpose + "/" + name
 	fullKey, thumbKey := base+".jpg", base+"-thumb.jpg"
 	if err := u.store.Put(ctx, thumbKey, "image/jpeg", processed.Thumbnail); err != nil {
 		return nil, errors.Join(domain.ErrImageStorage, err)
@@ -196,25 +224,38 @@ var reviewPhotoName = regexp.MustCompile(`^[0-9a-f]{32}\.jpg$`)
 // issued, and false for anything else: other hosts, other purposes,
 // thumbnails and paths that try to leave the folder.
 func (u *ImageUsecase) ReviewPhotoKey(url string) (string, bool) {
-	prefix := u.store.PublicURL("images/" + model.ImagePurposeReview + "/")
-	name, ok := strings.CutPrefix(url, prefix)
+	return u.photoKey(model.ImagePurposeReview, url)
+}
+
+func (u *ImageUsecase) photoKey(purpose, url string) (string, bool) {
+	folder := "images/" + purpose + "/"
+	name, ok := strings.CutPrefix(url, u.store.PublicURL(folder))
 	if !ok || !reviewPhotoName.MatchString(name) {
 		return "", false
 	}
-	return "images/" + model.ImagePurposeReview + "/" + name, true
+	return folder + name, true
 }
 
 // DeleteReviewPhotos removes the photos' files and thumbnails. It is best
 // effort: a failure is logged and leaves an unreferenced file behind.
 func (u *ImageUsecase) DeleteReviewPhotos(ctx context.Context, urls []string) {
+	u.deletePhotos(ctx, model.ImagePurposeReview, urls)
+}
+
+// DeleteChatPhotos does the same for photos of chat messages.
+func (u *ImageUsecase) DeleteChatPhotos(ctx context.Context, urls []string) {
+	u.deletePhotos(ctx, model.ImagePurposeChat, urls)
+}
+
+func (u *ImageUsecase) deletePhotos(ctx context.Context, purpose string, urls []string) {
 	for _, url := range urls {
-		key, ok := u.ReviewPhotoKey(url)
+		key, ok := u.photoKey(purpose, url)
 		if !ok {
 			continue
 		}
 		for _, target := range []string{model.ThumbnailURLFor(key), key} {
 			if err := u.store.Delete(ctx, target); err != nil {
-				slog.WarnContext(ctx, "review photo could not be deleted", "key", target, "error", err)
+				slog.WarnContext(ctx, "photo could not be deleted", "key", target, "error", err)
 			}
 		}
 	}

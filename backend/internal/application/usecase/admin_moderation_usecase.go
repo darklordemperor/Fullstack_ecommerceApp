@@ -142,6 +142,9 @@ func (u *AdminUsecase) fillReportedChatMessage(ctx context.Context, row *model.R
 		return nil
 	}
 	row.ConversationID, row.Text = conversation.ID, message.Body
+	if message.Photo != nil {
+		row.Photos = []model.ReviewPhoto{*message.Photo}
+	}
 	row.AuthorName = conversation.CustomerName
 	if message.SenderSide == model.ChatSideSeller {
 		row.AuthorName = conversation.ShopName
@@ -200,6 +203,9 @@ func (u *AdminUsecase) RemoveChatMessageAs(
 			return u.notifyChatMessageRemoved(writeCtx, message, conversation, reason)
 		},
 	)
+	if err == nil && message.Photo != nil && u.moderation.PhotoFiles != nil {
+		u.moderation.PhotoFiles.DeleteChatPhotos(ctx, []string{message.Photo.URL})
+	}
 	if err == nil && u.moderation.ChatEvents != nil {
 		// Open chats replace the message with the removed placeholder.
 		u.moderation.ChatEvents.Publish(ctx, conversation.ID)

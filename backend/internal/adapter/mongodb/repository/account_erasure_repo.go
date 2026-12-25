@@ -220,6 +220,19 @@ func (r *AccountErasureRepository) ReviewPhotoURLs(ctx context.Context, userID m
 	return urls, nil
 }
 
+func (r *AccountErasureRepository) ChatPhotoURLs(ctx context.Context, userID model.ID) ([]string, error) {
+	conversationIDs, err := distinctIDs(ctx, r.db.Collection("conversations"), "_id", bson.M{"customer_id": userID})
+	if err != nil || len(conversationIDs) == 0 {
+		return nil, err
+	}
+	var urls []string
+	if err := r.db.Collection("chat_messages").Distinct(ctx, "photo.url",
+		bson.M{"conversation_id": bson.M{"$in": conversationIDs}}).Decode(&urls); err != nil {
+		return nil, fmt.Errorf("find chat photos: %w", err)
+	}
+	return urls, nil
+}
+
 func (r *AccountErasureRepository) ReviewPhotosInUse(ctx context.Context, urls []string) (map[string]bool, error) {
 	inUse := map[string]bool{}
 	if len(urls) == 0 {

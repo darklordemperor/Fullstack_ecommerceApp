@@ -24,6 +24,7 @@ class ConversationModel {
     required this.customerUnread,
     required this.sellerUnread,
     this.blockedBy,
+    this.lastPhoto = false,
   });
 
   final String id;
@@ -33,6 +34,9 @@ class ConversationModel {
 
   /// The last message, cut to 120 characters by the server.
   final String lastMessage;
+
+  /// The last message is a photo; [lastMessage] is then its text, if any.
+  final bool lastPhoto;
   final ChatSide? lastSenderSide;
   final DateTime? lastMessageAt;
   final int customerUnread;
@@ -52,6 +56,7 @@ class ConversationModel {
     sellerId: json['seller_id'] as String? ?? '',
     shopName: json['shop_name'] as String? ?? '',
     lastMessage: json['last_message'] as String? ?? '',
+    lastPhoto: json['last_photo'] == true,
     lastSenderSide: switch (json['last_sender_side']) {
       final String side when side.isNotEmpty => .fromApi(side),
       _ => null,
@@ -77,6 +82,8 @@ class ChatMessageModel {
     required this.productId,
     required this.createdAt,
     this.removed = false,
+    this.photoUrl,
+    this.photoThumbnailUrl,
   });
 
   final String id;
@@ -85,6 +92,10 @@ class ChatMessageModel {
   final String body;
   final String? productId;
   final DateTime? createdAt;
+
+  /// The message's photo at full size and as a thumbnail; null without one.
+  final String? photoUrl;
+  final String? photoThumbnailUrl;
 
   /// An admin removed the message after a report; [body] is then empty.
   final bool removed;
@@ -100,6 +111,8 @@ class ChatMessageModel {
     },
     createdAt: .tryParse(json['created_at'] as String? ?? '')?.toLocal(),
     removed: json['removed'] == true,
+    photoUrl: (json['photo'] as Map?)?['url'] as String?,
+    photoThumbnailUrl: (json['photo'] as Map?)?['thumbnail_url'] as String?,
   );
 }
 

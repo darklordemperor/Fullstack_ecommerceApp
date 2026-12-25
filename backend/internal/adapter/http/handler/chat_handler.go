@@ -215,6 +215,26 @@ func (h *ChatHandler) Send(c *gin.Context) {
 	c.JSON(http.StatusCreated, gin.H{"data": message, "message": "message sent"})
 }
 
+// SendPhoto answers POST /conversations/{id}/photos: the photo as multipart
+// field "file" and an optional text as "body".
+func (h *ChatHandler) SendPhoto(c *gin.Context) {
+	conversationID, ok := pathObjectID(c, "id")
+	if !ok {
+		return
+	}
+	data, ok := readImageUpload(c)
+	if !ok {
+		return
+	}
+	message, err := h.chats.SendPhoto(c.Request.Context(), c.MustGet("user_id").(model.ID),
+		conversationID, data, c.PostForm("body"))
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusCreated, gin.H{"data": message, "message": "photo sent"})
+}
+
 // Block answers PUT /conversations/{id}/block: either participant stops
 // both sides writing until they unblock.
 func (h *ChatHandler) Block(c *gin.Context) {

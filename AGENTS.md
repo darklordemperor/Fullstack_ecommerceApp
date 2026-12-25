@@ -299,6 +299,12 @@ product and seller detail links.
   unblocks it (`DELETE`; the other side gets 403 `chat_blocked`). The
   messages page repeats `blocked_by`, so an open chat sees a block as soon
   as its event arrives. The Account tab badges unread chat messages.
+- Chat photos (`POST /conversations/{id}/photos`, multipart `file` and an
+  optional `body`): either participant, one per message, sent in one step so
+  no file is left without a message. File names are random, never a content
+  hash: the links work without signing in, so nobody may guess one. The files
+  go with the message (admin removal) or the account; the report queue shows
+  the reported message's photo. Export format 17.
 - Quick replies (`GET`, `PUT /seller/quick-replies`): a shop's own list of at
   most 20 short chat answers (1-300 characters), saved whole; one bad text
   refuses the list. The app only inserts them into the message, it never sends

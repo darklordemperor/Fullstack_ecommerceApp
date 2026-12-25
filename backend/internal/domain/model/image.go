@@ -7,6 +7,7 @@ const (
 	ImagePurposeProduct = "product"
 	ImagePurposeProfile = "profile"
 	ImagePurposeReview  = "review"
+	ImagePurposeChat    = "chat"
 )
 
 // MaxImageUploadBytes bounds one uploaded file before decoding.

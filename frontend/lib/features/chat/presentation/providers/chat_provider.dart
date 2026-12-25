@@ -248,12 +248,18 @@ class ChatThread extends _$ChatThread {
   }
 
   /// Sends [body]; true when the server stored it.
-  Future<bool> send(String body) async {
+  Future<bool> send(String body) => _send((repository) => repository.send(conversationId, body));
+
+  /// Sends a photo with [body] under it; true when the server stored it.
+  Future<bool> sendPhoto(Uint8List bytes, String fileName, String body) =>
+      _send((repository) => repository.sendPhoto(conversationId, bytes, fileName, body: body));
+
+  Future<bool> _send(Future<ChatMessageModel> Function(ChatRepository repository) post) async {
     final current = state.value;
     if (current == null || current.sending) return false;
     state = AsyncData(current.copyWith(sending: true));
     try {
-      final message = await ref.read(chatRepositoryProvider).send(conversationId, body);
+      final message = await post(ref.read(chatRepositoryProvider));
       if (!ref.mounted) return true;
       final latest = state.value ?? current;
       state = AsyncData(
