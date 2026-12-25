@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/core/network/offline_status.dart';
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
 import 'package:ecommerce_frontend/features/product/data/repositories/product_repository_impl.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/catalog_sort.dart';
@@ -74,6 +75,7 @@ class ProductPage extends _$ProductPage {
 
 @riverpod
 Future<ProductPageModel> products(Ref ref) {
+  ref.watch(reconnectEpochProvider);
   final repo = ref.read(productRepositoryProvider);
   return repo.list(
     category: ref.watch(categoryProvider),
@@ -88,6 +90,7 @@ Future<ProductPageModel> products(Ref ref) {
 
 @riverpod
 Future<ProductModel> productDetail(Ref ref, String id) async {
+  ref.watch(reconnectEpochProvider);
   final product = await ref.read(productRepositoryProvider).detail(id);
   unawaited(
     AnalyticsLog.event(

@@ -1876,3 +1876,11 @@ photos, offline use, categories run by admins, shop staff.
 - **Limits:** a photo's link works without signing in. The names are random, so nobody can guess one, but whoever has the link can open it. One photo per message; a new chat still starts with a text. If deleting a file fails, it is logged and the file stays.
 - **Verified:** Go unit tests, golangci-lint (0 issues), the chat, review photo, export and deletion integration tests on MongoDB and the S3 mock, `dart analyze`, 604 Flutter tests and the journey, Angular checks with 148 tests and the build.
 - **Not verified:** native Android with the real photo picker; the privacy policy text does not name chat photos yet (one policy update follows at the end of this list).
+
+### 8. Use the app without internet
+
+- **Problem:** without a connection the app showed errors only, and opening it without one signed the customer out.
+- **Change:** the app keeps the last 60 answers for the catalog, product pages (with reviews and questions), orders and the own account in its cache folder, and shows them when the API cannot be reached. A bar on top says there is no connection and has a "Check again" button; the app also checks every 10 seconds, and reloads the shown pages once it is back. Add to cart, buy now, checkout and pay again are switched off meanwhile. Starting the app offline keeps the session. A session now ends only when the API refuses it, not when the API is unreachable or answers 5xx, also while renewing a token.
+- **Limits:** only pages opened before are there, and pictures only if they were loaded before. The file is not encrypted; it lies in the app's private folder, is left out of backups, and is deleted at sign-out and sign-in. It holds the customer's orders with addresses, but no tokens, codes or payments. Nothing is kept in a browser. Changes made offline are not queued.
+- **Verified:** `dart analyze`, 613 Flutter tests and the journey, with new tests for restart, sign-out, sign-in, the size limit, the bar and the buy buttons. The old test that expected a sign-out after a connection timeout was changed on purpose.
+- **Not verified:** native Android in airplane mode.

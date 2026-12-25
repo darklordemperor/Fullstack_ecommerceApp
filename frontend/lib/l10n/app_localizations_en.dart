@@ -3691,4 +3691,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatPhotoSent => 'Sent a photo';
+
+  @override
+  String get offlineNotice =>
+      'No connection. You see what was loaded before; buying works again once you are connected.';
+
+  @override
+  String get offlineCheck => 'Check again';
 }

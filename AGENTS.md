@@ -209,6 +209,13 @@ product and seller detail links.
   answer 409 `shop_on_holiday`, read with the shipping rates inside the
   checkout transaction. Placed orders can still be paid. A holiday that is
   over is never returned (dropped when a profile is read), so no job ends it.
+- Reading offline (`core/network/offline_*.dart`): the last answers of the
+  catalog, product, order and own-account requests are kept in the app's cache
+  folder and shown when the API cannot be reached, with a banner; buying is
+  switched off until it answers. `OfflineInterceptor` lists the paths: never
+  add payments, codes or tokens. The answers belong to the account: every
+  sign-out and sign-in clears them. No connection, or a 5xx, never ends a
+  session; only a refusal does.
 - Search suggestions (`GET /products/suggestions?q=`, public, cached): up to 6
   products and 3 shops whose name contains the text literally (2-60
   characters, Thai included), names starting with it first, then the most

@@ -3,6 +3,9 @@ import 'dart:developer';
 
 import 'package:ecommerce_frontend/core/media/image_upload.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/core/network/offline_cache.dart';
+import 'package:ecommerce_frontend/core/network/offline_interceptor.dart';
+import 'package:ecommerce_frontend/core/network/offline_status.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
 import 'package:ecommerce_frontend/core/storage/session_token_datasource.dart';
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
@@ -98,6 +101,9 @@ class Auth extends _$Auth {
 
   @override
   AuthState build() {
+    ref.listen(offlineProvider, (previous, offline) {
+      if (previous == true && !offline) unawaited(_afterReconnect());
+    });
     unawaited(_bootstrap());
     return const AuthInitial();
   }
@@ -113,6 +119,7 @@ class Auth extends _$Auth {
     final storedMessage = await tokens.takeAuthMessage();
     if (!ref.mounted) return;
     if (token == null) {
+      unawaited(_forgetOfflinePages());
       // Older app versions stored the sign-out text itself; any left means
       // the session expired. Reading it also clears it.
       _finishBootstrap(
@@ -137,9 +144,29 @@ class Auth extends _$Auth {
     } on Exception catch (error) {
       if (!ref.mounted) return;
       log('Auth bootstrap failed', name: 'auth', error: error);
-      await tokens.clearTokens();
+      // Without an answer the session may still be good: keep it for later.
+      if (!isApiUnreachable(error)) await _clearTokens();
       if (!ref.mounted) return;
       _finishBootstrap(const Unauthenticated(signOutReason: .sessionNotRestored));
+    }
+  }
+
+  /// Loads the current account after a time without a connection, and restores
+  /// a session that could not be checked at startup.
+  Future<void> _afterReconnect() async {
+    switch (state) {
+      case Authenticated(user: final before):
+        try {
+          final user = await _getCurrentUser();
+          if (ref.mounted && identical(state.user, before)) state = Authenticated(user);
+        } on Exception catch (error) {
+          log('Account not reloaded after reconnecting', name: 'auth', error: error);
+        }
+      case Unauthenticated(signOutReason: .sessionNotRestored):
+        if (await _tokens.readToken() == null || !ref.mounted) return;
+        state = const AuthInitial();
+        await _bootstrap();
+      default:
     }
   }
 
@@ -151,7 +178,25 @@ class Auth extends _$Auth {
   Future<void> _persistTokens(String token, String refreshToken) =>
       _tokens.saveTokens(token, refreshToken: refreshToken);
 
-  Future<void> _clearTokens() => _tokens.clearTokens();
+  /// Also forgets the pages kept for reading offline: they are this account's.
+  /// Signing out does not wait for their file; one left behind by a killed app
+  /// goes at the next start or sign-in.
+  Future<void> _clearTokens() async {
+    try {
+      await _tokens.clearTokens();
+    } finally {
+      // After the tokens: a request that still used one is then not kept.
+      if (ref.mounted) unawaited(_forgetOfflinePages());
+    }
+  }
+
+  Future<void> _forgetOfflinePages() async {
+    try {
+      await ref.read(offlineCacheProvider).clear();
+    } on Exception catch (error) {
+      log('Offline pages not deleted', name: 'auth', error: error);
+    }
+  }
 
   Future<void> login(String email, String password, {String? twoFactorCode}) async {
     final previous = state;

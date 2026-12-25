@@ -3548,4 +3548,11 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get chatPhotoSent => 'ส่งรูปภาพ';
+
+  @override
+  String get offlineNotice =>
+      'ไม่มีการเชื่อมต่อ กำลังแสดงข้อมูลที่โหลดไว้ก่อนหน้า และจะซื้อได้อีกครั้งเมื่อเชื่อมต่อแล้ว';
+
+  @override
+  String get offlineCheck => 'ตรวจสอบอีกครั้ง';
 }

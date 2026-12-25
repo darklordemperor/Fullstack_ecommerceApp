@@ -6,6 +6,9 @@ import 'package:ecommerce_frontend/core/device/device_name.dart';
 import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/network/active_api_base_url.dart';
 import 'package:ecommerce_frontend/core/network/http_status_codes.dart';
+import 'package:ecommerce_frontend/core/network/offline_cache.dart';
+import 'package:ecommerce_frontend/core/network/offline_interceptor.dart';
+import 'package:ecommerce_frontend/core/network/offline_status.dart';
 import 'package:ecommerce_frontend/core/network/trace_context.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
@@ -100,6 +103,17 @@ Dio dio(Ref ref) {
       ),
     );
   }
+  dio.interceptors.add(
+    OfflineInterceptor(
+      cache: ref.read(offlineCacheProvider),
+      // Read lazily: the status checks the connection through this client.
+      onLost: ({keptAnswer = false}) =>
+          ref.read(offlineProvider.notifier).lost(keptAnswer: keptAnswer),
+      onReached: () => ref.read(offlineProvider.notifier).reached(),
+      ignoredFlags: const {BaseUrlFailoverInterceptor.retriedFlag},
+      checkFlag: Offline.checkFlag,
+    ),
+  );
   // Keep this last so auth refresh and development failover get a chance to
   // recover before telemetry records the final user-visible outcome.
   dio.interceptors.add(ObservabilityInterceptor());
@@ -234,6 +248,8 @@ class ObservabilityInterceptor extends Interceptor {
   }
 }
 
+enum _RefreshOutcome { refreshed, refused, unanswered }
+
 /// Attaches the bearer access token to every request and, on a 401, transparently
 /// refreshes the session and retries once.
 ///
@@ -257,7 +273,7 @@ class AuthTokenInterceptor extends Interceptor {
 
   static const _retriedFlag = 'authRetried';
 
-  Future<bool>? _refreshing;
+  Future<_RefreshOutcome>? _refreshing;
 
   @override
   Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
@@ -278,8 +294,10 @@ class AuthTokenInterceptor extends Interceptor {
       return;
     }
 
-    if (!await _refreshOnce()) {
-      onUnauthorized();
+    final outcome = await _refreshOnce();
+    if (outcome != .refreshed) {
+      // No answer to the refresh is no refusal: the session stays.
+      if (outcome == .refused) onUnauthorized();
       handler.next(err);
       return;
     }
@@ -301,9 +319,9 @@ class AuthTokenInterceptor extends Interceptor {
   }
 
   /// Refreshes the token pair, collapsing concurrent callers onto one request.
-  Future<bool> _refreshOnce() => _refreshing ??= _refreshAndRelease();
+  Future<_RefreshOutcome> _refreshOnce() => _refreshing ??= _refreshAndRelease();
 
-  Future<bool> _refreshAndRelease() async {
+  Future<_RefreshOutcome> _refreshAndRelease() async {
     try {
       return await _performRefresh();
     } finally {
@@ -311,9 +329,9 @@ class AuthTokenInterceptor extends Interceptor {
     }
   }
 
-  Future<bool> _performRefresh() async {
+  Future<_RefreshOutcome> _performRefresh() async {
     final refreshToken = await tokens.readRefreshToken();
-    if (refreshToken == null || refreshToken.isEmpty) return false;
+    if (refreshToken == null || refreshToken.isEmpty) return .refused;
     final client = Dio(
       BaseOptions(
         baseUrl: _dio.options.baseUrl,
@@ -335,9 +353,9 @@ class AuthTokenInterceptor extends Interceptor {
         data['token'] as String,
         refreshToken: data['refresh_token'] as String,
       );
-      return true;
-    } on DioException {
-      return false;
+      return .refreshed;
+    } on DioException catch (error) {
+      return isApiUnreachable(error) ? .unanswered : .refused;
     } finally {
       client.close();
     }
@@ -356,7 +374,7 @@ class BaseUrlFailoverInterceptor extends Interceptor {
   /// Told the host that answered after a failover, so media paths follow it.
   final ValueChanged<String> onBaseUrlChanged;
 
-  static const _retriedFlag = 'baseUrlFailoverRetried';
+  static const retriedFlag = 'baseUrlFailoverRetried';
 
   final Dio _dio;
   final List<String> _candidates;
@@ -365,7 +383,7 @@ class BaseUrlFailoverInterceptor extends Interceptor {
   @override
   Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
     // Requests issued by this interceptor must not fan out recursively.
-    if (!_isConnectivityError(err) || err.requestOptions.extra[_retriedFlag] == true) {
+    if (!_isConnectivityError(err) || err.requestOptions.extra[retriedFlag] == true) {
       handler.next(err);
       return;
     }
@@ -379,7 +397,7 @@ class BaseUrlFailoverInterceptor extends Interceptor {
           final response = await _dio.fetch<Object?>(
             err.requestOptions.copyWith(
               baseUrl: nextBaseUrl,
-              extra: {...err.requestOptions.extra, _retriedFlag: true},
+              extra: {...err.requestOptions.extra, retriedFlag: true},
             ),
           );
           onBaseUrlChanged(nextBaseUrl);

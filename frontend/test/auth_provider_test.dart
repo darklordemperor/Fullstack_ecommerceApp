@@ -153,7 +153,7 @@ void main() {
       expect(await storage.read(key: StorageKeys.token), isNull);
     });
 
-    test('failed /me during restore clears the token and ends unauthenticated', () async {
+    test('no connection during restore keeps the token for the next start', () async {
       FlutterSecureStorage.setMockInitialValues({
         StorageKeys.token: _jwt(ttl: const Duration(hours: 1)),
       });
@@ -164,6 +164,18 @@ void main() {
 
       expect(repository.meCalled, isTrue);
       expect(state, isA<Unauthenticated>());
+      expect(state.signOutReason, SignOutReason.sessionNotRestored);
+      expect(await storage.read(key: StorageKeys.token), isNotNull);
+    });
+
+    test('a refused /me during restore clears the token', () async {
+      FlutterSecureStorage.setMockInitialValues({
+        StorageKeys.token: _jwt(ttl: const Duration(hours: 1)),
+      });
+      final container = containerWith(_RestoreAuthRepository(failMe: true, refused: true));
+
+      final state = await settle(container);
+
       expect(state.signOutReason, SignOutReason.sessionNotRestored);
       expect(await storage.read(key: StorageKeys.token), isNull);
     });
@@ -421,15 +433,26 @@ class _ImageUploadFake implements ImageUploadRepository {
 /// tests can assert the expired-token short circuit, and can be told to fail
 /// `/me` to simulate a network/server error during restore.
 class _RestoreAuthRepository extends _FakeAuthRepository {
-  _RestoreAuthRepository({this.failMe = false});
+  _RestoreAuthRepository({this.failMe = false, this.refused = false});
 
   final bool failMe;
+
+  /// The API answered and said no, instead of not answering.
+  final bool refused;
   bool meCalled = false;
 
   @override
   Future<UserModel> me() async {
     meCalled = true;
     if (failMe) {
+      final request = RequestOptions(path: '/users/me');
+      if (refused) {
+        throw DioException.badResponse(
+          statusCode: 401,
+          requestOptions: request,
+          response: Response(requestOptions: request, statusCode: 401),
+        );
+      }
       throw DioException.connectionTimeout(
         timeout: const Duration(seconds: 20),
         requestOptions: RequestOptions(path: '/users/me'),

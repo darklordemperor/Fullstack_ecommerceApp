@@ -8,6 +8,7 @@ import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
 import 'package:ecommerce_frontend/core/theme/app_fonts.dart';
 import 'package:ecommerce_frontend/core/theme/app_theme.dart';
 import 'package:ecommerce_frontend/core/widget/environment_banner.dart';
+import 'package:ecommerce_frontend/core/widget/offline_banner.dart';
 import 'package:ecommerce_frontend/features/push/presentation/widgets/push_bootstrap.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,7 +48,7 @@ class ShopApp extends ConsumerWidget {
       routerConfig: router,
       builder: (context, child) => EnvironmentBanner(
         label: EnvConfig.bannerLabel,
-        child: PushBootstrap(child: child ?? const SizedBox()),
+        child: OfflineBanner(child: PushBootstrap(child: child ?? const SizedBox())),
       ),
     );
   }

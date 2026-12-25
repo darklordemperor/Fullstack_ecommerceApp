@@ -1,6 +1,7 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
+import 'package:ecommerce_frontend/core/network/offline_status.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
@@ -26,6 +27,7 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
       customerCheckoutStatusProvider(orderId)
           .select((status) => status.value?.orderIds.length ?? 1),
     );
+    final offline = ref.watch(offlineProvider);
     const spinner = SizedBox.square(
       dimension: 18,
       child: CircularProgressIndicator(strokeWidth: 2),
@@ -53,7 +55,7 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
             AppSpace.gapMd,
             FilledButton.icon(
               key: AppWidgetKeys.orderPayAgainButton,
-              onPressed: running == null ? () => _payAgain(context, ref) : null,
+              onPressed: running == null && !offline ? () => _payAgain(context, ref) : null,
               icon: running == .payAgain ? spinner : const Icon(Icons.payment_outlined),
               label: Text(l10n.payAgainButton),
             ),

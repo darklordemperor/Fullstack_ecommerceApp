@@ -472,7 +472,7 @@ final class ProductsProvider
   }
 }
 
-String _$productsHash() => r'95e513dfe0c4732685bd21a6bd7fd81310c9fa9a';
+String _$productsHash() => r'6e89e6b296a9b00fc99db02b50fb4b6a734805ff';
 
 @ProviderFor(productDetail)
 final productDetailProvider = ProductDetailFamily._();
@@ -529,7 +529,7 @@ final class ProductDetailProvider
   }
 }
 
-String _$productDetailHash() => r'6217121121d3a820a9b472cdfa21e99ab1786ab0';
+String _$productDetailHash() => r'b72ef8686a78692f2b4d512c84041dcafd2a299f';
 
 final class ProductDetailFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<ProductModel>, String> {

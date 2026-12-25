@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/core/network/offline_status.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list_notifier.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
@@ -50,6 +51,7 @@ class CustomerOrders extends _$CustomerOrders with PagedListNotifierMixin<OrderM
   Future<PagedList<OrderModel>> build() async {
     ref
       ..watch(sessionEpochProvider)
+      ..watch(reconnectEpochProvider)
       ..watch(orderRepositoryProvider)
       ..watch(customerOrderFilterProvider)
       ..onDispose(() => _refreshTimer?.cancel());
@@ -83,7 +85,9 @@ class CustomerOrders extends _$CustomerOrders with PagedListNotifierMixin<OrderM
 class CustomerOrder extends _$CustomerOrder {
   @override
   Future<OrderModel> build(String id) async {
-    ref.watch(sessionEpochProvider);
+    ref
+      ..watch(sessionEpochProvider)
+      ..watch(reconnectEpochProvider);
     Timer? refresh;
     ref.onDispose(() => refresh?.cancel());
     final order = await ref.read(orderRepositoryProvider).detail(id);

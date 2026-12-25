@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
+import 'package:ecommerce_frontend/core/network/offline_status.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
@@ -51,7 +52,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                     ..addAll(checked ? value.items.map((item) => item.lineId) : const <String>[]);
                 });
               },
-              onCheckout: selectedCount == 0
+              onCheckout: selectedCount == 0 || ref.watch(offlineProvider)
                   ? null
                   : () {
                       unawaited(

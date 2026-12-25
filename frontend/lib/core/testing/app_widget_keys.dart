@@ -184,6 +184,8 @@ abstract final class AppWidgetKeys {
   static const productChatWithShopButton = ValueKey<String>('product-chat-with-shop-button');
   static const chatComposerField = ValueKey<String>('chat-composer-field');
   static const chatSendButton = ValueKey<String>('chat-send-button');
+  static const offlineBanner = ValueKey('offline-banner');
+  static const offlineCheckButton = ValueKey('offline-check');
   static const chatPhotoButton = ValueKey('chat-photo');
   static const chatPhotoThumbnail = ValueKey('chat-photo-thumbnail');
   static const chatPhotoSendButton = ValueKey('chat-photo-send');

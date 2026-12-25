@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/network/offline_status.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_holiday_banner.dart';
@@ -30,6 +31,7 @@ class ProductPurchaseBar extends ConsumerWidget {
             (summary.value?.profile.holidayUntil, summary.value?.profile.holidayMessage ?? ''),
       ),
     );
+    final offline = ref.watch(offlineProvider);
     return SafeArea(
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -61,14 +63,14 @@ class ProductPurchaseBar extends ConsumerWidget {
                 Expanded(
                   child: OutlinedButton(
                     key: AppWidgetKeys.productAddToCartButton,
-                    onPressed: enabled ? onAdd : null,
+                    onPressed: enabled && !offline ? onAdd : null,
                     child: Text(context.l10n.addToCart),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton(
-                    onPressed: enabled && until == null ? onBuy : null,
+                    onPressed: enabled && !offline && until == null ? onBuy : null,
                     child: Text(context.l10n.buyNow),
                   ),
                 ),

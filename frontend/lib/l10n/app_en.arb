@@ -1301,5 +1301,7 @@
   "chatSendPhoto": "Send a photo",
   "chatSendPhotoTitle": "Send this photo?",
   "chatPhoto": "Photo",
-  "chatPhotoSent": "Sent a photo"
+  "chatPhotoSent": "Sent a photo",
+  "offlineNotice": "No connection. You see what was loaded before; buying works again once you are connected.",
+  "offlineCheck": "Check again"
 }

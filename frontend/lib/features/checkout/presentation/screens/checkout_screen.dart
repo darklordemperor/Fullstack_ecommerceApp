@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
+import 'package:ecommerce_frontend/core/network/offline_status.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
@@ -164,7 +165,11 @@ class CheckoutScreen extends ConsumerWidget {
       appBar: AppBar(leading: const AppBackButton(), title: Text(context.l10n.checkout)),
       bottomNavigationBar: CheckoutFooter(
         total: total,
-        enabled: directIsValid && !shipping.isLoading && closedShops.isEmpty,
+        enabled:
+            directIsValid &&
+            !shipping.isLoading &&
+            closedShops.isEmpty &&
+            !ref.watch(offlineProvider),
         onPlaceOrder: () => _placeOrder(context, ref, subtotalSatang),
         isSubmitting: checkoutFlow.isSubmitting,
       ),

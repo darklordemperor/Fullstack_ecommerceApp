@@ -144,7 +144,7 @@ final class CustomerOrdersProvider
   CustomerOrders create() => CustomerOrders();
 }
 
-String _$customerOrdersHash() => r'4eaab1d9aeab4a68373ef2a5046ffde4794eed65';
+String _$customerOrdersHash() => r'169bd11d374bfaf9bb55a8db2bea7c9ebbc401ce';
 
 /// The customer's orders, a page at a time. While a loaded order is still
 /// active the loaded pages are re-fetched every 12 seconds, so status changes
@@ -214,7 +214,7 @@ final class CustomerOrderProvider
   }
 }
 
-String _$customerOrderHash() => r'1866c3300f0283398dfdeea702c53cbe2474abdb';
+String _$customerOrderHash() => r'2d61a4a92013b24bcb9439ab7f4af6ca62bfe80c';
 
 final class CustomerOrderFamily extends $Family
     with

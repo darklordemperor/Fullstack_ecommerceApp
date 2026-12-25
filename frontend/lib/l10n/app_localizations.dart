@@ -6242,6 +6242,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sent a photo'**
   String get chatPhotoSent;
+
+  /// No description provided for @offlineNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. You see what was loaded before; buying works again once you are connected.'**
+  String get offlineNotice;
+
+  /// No description provided for @offlineCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get offlineCheck;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

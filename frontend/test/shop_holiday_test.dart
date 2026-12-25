@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/network/offline_status.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_purchase_bar.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
@@ -59,6 +60,25 @@ void main() {
     expect(find.text('Gone fishing'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
     expect(tester.widget<OutlinedButton>(find.byType(OutlinedButton)).onPressed, isNotNull);
+  });
+
+  testWidgets('nothing can be bought without a connection', (tester) async {
+    await _pump(
+      tester,
+      ProductPurchaseBar(
+        sellerId: 's1',
+        enabled: true,
+        needsSelection: false,
+        onAdd: () {},
+        onBuy: () {},
+      ),
+      overrides: [
+        productSellerSummaryProvider('s1').overrideWith(_ClosedShop.new),
+        offlineProvider.overrideWithBuild((_, _) => true),
+      ],
+    );
+    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
+    expect(tester.widget<OutlinedButton>(find.byType(OutlinedButton)).onPressed, isNull);
   });
 }
 
