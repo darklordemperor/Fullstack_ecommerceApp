@@ -14,7 +14,12 @@ abstract interface class GrowthRepository {
   Future<void> unsubscribeRestockAlert(String productId);
   Future<List<ProductModel>> recentlyViewed();
   Future<void> recordView(String productId);
-  Future<ReviewPageModel> reviews(String productId, {int page = 1, ReviewOrder order = .newest});
+  Future<ReviewPageModel> reviews(
+    String productId, {
+    int page = 1,
+    ReviewOrder order = .newest,
+    ReviewFilter filter = const ReviewFilter(),
+  });
   Future<ReviewEligibilityModel> reviewEligibility(String productId);
 
   /// Saves the customer's review; [photos] (uploaded review photo URLs)

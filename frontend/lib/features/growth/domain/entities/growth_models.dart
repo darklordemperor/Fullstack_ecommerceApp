@@ -72,18 +72,37 @@ class ReviewModel {
 /// Which reviews of a product come first; the names are the API's.
 enum ReviewOrder { newest, helpful }
 
+/// Which reviews of a product to show; empty shows all.
+class ReviewFilter {
+  const ReviewFilter({this.stars, this.photosOnly = false});
+
+  /// Only reviews with exactly this many stars.
+  final int? stars;
+  final bool photosOnly;
+
+  bool get isEmpty => stars == null && !photosOnly;
+}
+
 class ReviewPageModel {
   const ReviewPageModel({
     required this.items,
     required this.meta,
     required this.average,
     required this.count,
+    this.stars = const {},
+    this.withPhotos = 0,
   });
 
   final List<ReviewModel> items;
   final PageMetaModel meta;
   final double average;
+
+  /// All reviews of the product, whatever the filter; so are the two below.
   final int count;
+
+  /// How many reviews gave each number of stars.
+  final Map<int, int> stars;
+  final int withPhotos;
 
   factory ReviewPageModel.fromJson(Map<String, dynamic> json) {
     final summary = Map<String, dynamic>.from(json['summary'] as Map? ?? const <String, Object?>{});
@@ -94,6 +113,12 @@ class ReviewPageModel {
       meta: .fromJson(.from(json['meta'] as Map? ?? const <String, Object?>{})),
       average: (summary['average'] as num? ?? 0).toDouble(),
       count: (summary['count'] as num? ?? 0).toInt(),
+      stars: {
+        for (final MapEntry(:key, :value)
+            in (summary['stars'] as Map? ?? const <String, Object?>{}).entries)
+          int.parse('$key'): (value as num).toInt(),
+      },
+      withPhotos: (summary['with_photos'] as num? ?? 0).toInt(),
     );
   }
 }

@@ -3596,4 +3596,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devicesSignedOut => 'Signed out.';
+
+  @override
+  String reviewFilterStars(int stars, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      stars,
+      locale: localeName,
+      other: '$stars stars',
+      one: '1 star',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String reviewFilterPhotos(int count) {
+    return 'With photos ($count)';
+  }
+
+  @override
+  String get reviewFilterEmpty => 'No reviews match this choice.';
+
+  @override
+  String get reviewFilterClear => 'Show all reviews';
 }

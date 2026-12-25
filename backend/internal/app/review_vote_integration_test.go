@@ -42,6 +42,25 @@ func TestReviewVotes(t *testing.T) {
 	}
 	requireError(t, server.request(t, http.MethodGet, path+"?sort=best", "", "", nil), http.StatusBadRequest, "validation_error")
 	older := list("newest")[1]
+	filtered := func(filter string, want int) model.ReviewPage {
+		t.Helper()
+		response := server.request(t, http.MethodGet, path+"?"+filter, "", "", nil)
+		requireSuccess(t, response, http.StatusOK)
+		var page model.ReviewPage
+		decodeJSON(t, response.Data, &page)
+		if len(page.Items) != want || page.Meta.Total != int64(want) || page.Summary.Count != 2 {
+			t.Fatalf("%s = %+v", filter, page)
+		}
+		return page
+	}
+	if summary := filtered("rating=4", 2).Summary; summary.Stars["4"] != 2 || summary.Stars["1"] != 0 || summary.WithPhotos != 0 {
+		t.Fatalf("summary = %+v", summary)
+	}
+	filtered("rating=1", 0)
+	filtered("photos=true", 0)
+	for _, bad := range []string{"rating=6", "rating=good", "photos=maybe"} {
+		requireError(t, server.request(t, http.MethodGet, path+"?"+bad, "", "", nil), http.StatusBadRequest, "validation_error")
+	}
 	helpful := "/api/v1/reviews/" + older.ID.Hex() + "/helpful"
 	registerCustomer(t, server, "voter@example.com")
 	voter := login(t, server, "voter@example.com", testPassword)

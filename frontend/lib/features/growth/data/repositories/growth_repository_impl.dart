@@ -58,10 +58,17 @@ class GrowthRepositoryImpl implements GrowthRepository {
     String productId, {
     int page = 1,
     ReviewOrder order = .newest,
+    ReviewFilter filter = const ReviewFilter(),
   }) async {
     final response = await _dio.get<Object?>(
       '/products/$productId/reviews',
-      queryParameters: {'page': page, 'limit': 20, 'sort': order.name},
+      queryParameters: {
+        'page': page,
+        'limit': 20,
+        'sort': order.name,
+        'rating': ?filter.stars,
+        if (filter.photosOnly) 'photos': true,
+      },
     );
     return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }

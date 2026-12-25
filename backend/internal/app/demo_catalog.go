@@ -315,7 +315,7 @@ func (s demoCatalogSeeder) seed(ctx context.Context) error {
 	}
 	// The seller reports a review and a question, so the admin report
 	// queue has work to show.
-	coffeeReviews, err := s.engagement.Reviews(ctx, products["Doi Chang Coffee Beans 500g"].ID, model.ReviewSortNewest, 1, 10)
+	coffeeReviews, err := s.engagement.Reviews(ctx, products["Doi Chang Coffee Beans 500g"].ID, model.ReviewQuery{Limit: 10})
 	if err != nil || len(coffeeReviews.Items) == 0 {
 		return fmt.Errorf("demo catalog: coffee review: %w", err)
 	}

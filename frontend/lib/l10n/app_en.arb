@@ -1272,5 +1272,11 @@
   "devicesSignOutBody": "It must sign in again with your password and gets no more notifications.",
   "devicesSignOutOthers": "Sign out all other devices",
   "devicesSignOutOthersConfirm": "Sign out all other devices?",
-  "devicesSignedOut": "Signed out."
+  "devicesSignedOut": "Signed out.",
+  "reviewFilterStars": "{stars, plural, one{1 star} other{{stars} stars}}, {count, plural, one{1 review} other{{count} reviews}}",
+  "@reviewFilterStars": {"placeholders":{"stars":{"type":"int"},"count":{"type":"int"}}},
+  "reviewFilterPhotos": "With photos ({count})",
+  "@reviewFilterPhotos": {"placeholders":{"count":{"type":"int"}}},
+  "reviewFilterEmpty": "No reviews match this choice.",
+  "reviewFilterClear": "Show all reviews"
 }

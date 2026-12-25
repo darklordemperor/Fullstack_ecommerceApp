@@ -76,8 +76,14 @@ type ReviewEligibility struct {
 type ReviewSummary struct {
 	Average float64 `json:"average"`
 	Count   int64   `json:"count"`
+	// Stars counts the reviews per rating, from "1" to "5".
+	Stars map[string]int64 `json:"stars"`
+	// WithPhotos counts the reviews that have a photo.
+	WithPhotos int64 `json:"with_photos"`
 }
 
+// ReviewPage is one page of a product's reviews. Meta follows the filter;
+// Summary always covers every review of the product.
 type ReviewPage struct {
 	Items   []Review      `json:"items"`
 	Meta    PageMeta      `json:"meta"`

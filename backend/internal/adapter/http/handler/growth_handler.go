@@ -102,20 +102,45 @@ func (h *EngagementHandler) Reviews(c *gin.Context) {
 	if !ok {
 		return
 	}
-	sort := c.DefaultQuery("sort", model.ReviewSortNewest)
-	if sort != model.ReviewSortNewest && sort != model.ReviewSortHelpful {
-		httpx.ValidationError(c, map[string]string{"sort": "must be newest or helpful"})
+	query, invalid := reviewQuery(c)
+	if len(invalid) > 0 {
+		httpx.ValidationError(c, invalid)
 		return
 	}
-	reviews, err := h.engagement.Reviews(
-		c.Request.Context(), productID, sort,
-		queryInt(c, "page", 1), queryInt(c, "limit", 20),
-	)
+	reviews, err := h.engagement.Reviews(c.Request.Context(), productID, query)
 	if err != nil {
 		respondError(c, err)
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"data": reviews, "message": "reviews loaded"})
+}
+
+// reviewQuery reads the order and filters of a review list, with a message for
+// every parameter it does not understand.
+func reviewQuery(c *gin.Context) (model.ReviewQuery, map[string]string) {
+	query := model.ReviewQuery{
+		Sort: c.DefaultQuery("sort", model.ReviewSortNewest),
+		Page: queryInt(c, "page", 1), Limit: queryInt(c, "limit", 20),
+	}
+	invalid := map[string]string{}
+	if query.Sort != model.ReviewSortNewest && query.Sort != model.ReviewSortHelpful {
+		invalid["sort"] = "must be newest or helpful"
+	}
+	if raw := c.Query("rating"); raw != "" {
+		rating, err := strconv.Atoi(raw)
+		if err != nil || rating < 1 || rating > 5 {
+			invalid["rating"] = "must be a whole number from 1 to 5"
+		}
+		query.Rating = rating
+	}
+	switch c.Query("photos") {
+	case "", "false":
+	case "true":
+		query.WithPhotos = true
+	default:
+		invalid["photos"] = "must be true or false"
+	}
+	return query, invalid
 }
 
 func (h *EngagementHandler) ReviewEligibility(c *gin.Context) {

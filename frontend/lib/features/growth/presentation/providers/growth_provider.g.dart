@@ -331,7 +331,7 @@ final class ReviewsProvider
   }
 }
 
-String _$reviewsHash() => r'afa30e0fd93b36a897ac89470dfe41daed8b2fde';
+String _$reviewsHash() => r'e4fbea26c2cc8abd21c41f2faf4dabb36bd96723';
 
 final class ReviewsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<ReviewPageModel>, String> {
@@ -452,6 +452,114 @@ abstract class _$ProductReviewOrder extends $Notifier<ReviewOrder> {
             as $ClassProviderElement<
               AnyNotifier<ReviewOrder, ReviewOrder>,
               ReviewOrder,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
+  }
+}
+
+/// Which of a product's reviews are shown.
+
+@ProviderFor(ProductReviewFilter)
+final productReviewFilterProvider = ProductReviewFilterFamily._();
+
+/// Which of a product's reviews are shown.
+final class ProductReviewFilterProvider
+    extends $NotifierProvider<ProductReviewFilter, ReviewFilter> {
+  /// Which of a product's reviews are shown.
+  ProductReviewFilterProvider._({
+    required ProductReviewFilterFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'productReviewFilterProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$productReviewFilterHash();
+
+  @override
+  String toString() {
+    return r'productReviewFilterProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  ProductReviewFilter create() => ProductReviewFilter();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ReviewFilter value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ReviewFilter>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ProductReviewFilterProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$productReviewFilterHash() =>
+    r'097d7e3d14977b1d006f742d30f4ab898d1a68cd';
+
+/// Which of a product's reviews are shown.
+
+final class ProductReviewFilterFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          ProductReviewFilter,
+          ReviewFilter,
+          ReviewFilter,
+          ReviewFilter,
+          String
+        > {
+  ProductReviewFilterFamily._()
+    : super(
+        retry: null,
+        name: r'productReviewFilterProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Which of a product's reviews are shown.
+
+  ProductReviewFilterProvider call(String productId) =>
+      ProductReviewFilterProvider._(argument: productId, from: this);
+
+  @override
+  String toString() => r'productReviewFilterProvider';
+}
+
+/// Which of a product's reviews are shown.
+
+abstract class _$ProductReviewFilter extends $Notifier<ReviewFilter> {
+  late final _$args = ref.$arg as String;
+  String get productId => _$args;
+
+  ReviewFilter build(String productId);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<ReviewFilter, ReviewFilter>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<ReviewFilter, ReviewFilter>,
+              ReviewFilter,
               Object?,
               Object?
             >;

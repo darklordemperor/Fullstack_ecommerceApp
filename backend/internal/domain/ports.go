@@ -679,8 +679,7 @@ type EngagementRepository interface {
 	// wishlisted the product.
 	ListWishlisterIDs(ctx context.Context, productID, afterID model.ID, limit int) ([]model.ID, error)
 	UpsertReview(ctx context.Context, review *model.Review) error
-	// ReviewPage lists reviews by model.ReviewSortNewest or ReviewSortHelpful.
-	ReviewPage(ctx context.Context, productID model.ID, sort string, page, limit int) (*model.ReviewPage, error)
+	ReviewPage(ctx context.Context, productID model.ID, query model.ReviewQuery) (*model.ReviewPage, error)
 	ReviewSummary(ctx context.Context, productID model.ID) (model.ReviewSummary, error)
 	FindReview(ctx context.Context, id model.ID) (*model.Review, error)
 	DeleteReview(ctx context.Context, id model.ID) (bool, error)

@@ -43,7 +43,11 @@ Future<List<ProductModel>> recentlyViewed(Ref ref) {
 @riverpod
 Future<ReviewPageModel> reviews(Ref ref, String productId) => ref
     .watch(growthRepositoryProvider)
-    .reviews(productId, order: ref.watch(productReviewOrderProvider(productId)));
+    .reviews(
+      productId,
+      order: ref.watch(productReviewOrderProvider(productId)),
+      filter: ref.watch(productReviewFilterProvider(productId)),
+    );
 
 /// Which of a product's reviews come first.
 @riverpod
@@ -52,6 +56,21 @@ class ProductReviewOrder extends _$ProductReviewOrder {
   ReviewOrder build(String productId) => .newest;
 
   void show(ReviewOrder order) => state = order;
+}
+
+/// Which of a product's reviews are shown.
+@riverpod
+class ProductReviewFilter extends _$ProductReviewFilter {
+  @override
+  ReviewFilter build(String productId) => const ReviewFilter();
+
+  /// Keeps only reviews with [stars]; null keeps every rating.
+  void showStars(int? stars) => state = ReviewFilter(stars: stars, photosOnly: state.photosOnly);
+
+  void showPhotosOnly({required bool only}) =>
+      state = ReviewFilter(stars: state.stars, photosOnly: only);
+
+  void clear() => state = const ReviewFilter();
 }
 
 @riverpod

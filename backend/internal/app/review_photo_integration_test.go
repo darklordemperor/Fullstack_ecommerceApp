@@ -61,6 +61,13 @@ func TestReviewPhotosFromUploadToErasure(t *testing.T) {
 		decodeJSON(t, response.Data, &page)
 		return page.Items
 	}
+	filtered := server.request(t, http.MethodGet, reviewPath+"?photos=true", "", "", nil)
+	requireSuccess(t, filtered, http.StatusOK)
+	var withPhotos model.ReviewPage
+	decodeJSON(t, filtered.Data, &withPhotos)
+	if len(withPhotos.Items) != 1 || withPhotos.Summary.WithPhotos != 1 {
+		t.Fatalf("reviews with photos = %+v", withPhotos)
+	}
 	listed := reviews()
 	if len(listed) != 1 || len(listed[0].Photos) != 3 ||
 		listed[0].Photos[0].URL != urls[0] || listed[0].Photos[0].ThumbnailURL != model.ThumbnailURLFor(urls[0]) {

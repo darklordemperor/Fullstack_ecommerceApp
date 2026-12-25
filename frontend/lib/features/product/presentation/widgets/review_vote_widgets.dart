@@ -89,3 +89,44 @@ class ReviewOrderBar extends ConsumerWidget {
     );
   }
 }
+
+/// Narrows a product's reviews to one number of stars or to those with photos.
+/// Offers only what some review has; tapping a chosen chip again undoes it.
+class ReviewFilterBar extends ConsumerWidget {
+  const ReviewFilterBar({required this.productId, required this.page, super.key});
+
+  final String productId;
+  final ReviewPageModel page;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final filter = ref.watch(productReviewFilterProvider(productId));
+    return Wrap(
+      spacing: AppSpace.sm,
+      children: [
+        for (int stars = 5; stars >= 1; stars--)
+          if (page.stars[stars] ?? 0 case final count when count > 0 || filter.stars == stars)
+            FilterChip(
+              key: AppWidgetKeys.reviewStars(stars),
+              label: Text(
+                '$stars ★ ($count)',
+                semanticsLabel: l10n.reviewFilterStars(stars, count),
+              ),
+              selected: filter.stars == stars,
+              onSelected: (on) => ref
+                  .read(productReviewFilterProvider(productId).notifier)
+                  .showStars(on ? stars : null),
+            ),
+        if (page.withPhotos > 0 || filter.photosOnly)
+          FilterChip(
+            key: AppWidgetKeys.reviewPhotosOnly,
+            label: Text(l10n.reviewFilterPhotos(page.withPhotos)),
+            selected: filter.photosOnly,
+            onSelected: (on) =>
+                ref.read(productReviewFilterProvider(productId).notifier).showPhotosOnly(only: on),
+          ),
+      ],
+    );
+  }
+}

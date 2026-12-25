@@ -809,7 +809,7 @@ func (f *engagementFake) UpsertReview(_ context.Context, review *model.Review) e
 	f.review = review
 	return nil
 }
-func (*engagementFake) ReviewPage(context.Context, model.ID, string, int, int) (*model.ReviewPage, error) {
+func (*engagementFake) ReviewPage(context.Context, model.ID, model.ReviewQuery) (*model.ReviewPage, error) {
 	return &model.ReviewPage{}, nil
 }
 func (f *engagementFake) FindReview(_ context.Context, id model.ID) (*model.Review, error) {

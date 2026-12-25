@@ -3465,4 +3465,20 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get devicesSignedOut => 'ออกจากระบบแล้ว';
+
+  @override
+  String reviewFilterStars(int stars, int count) {
+    return '$stars ดาว, $count รีวิว';
+  }
+
+  @override
+  String reviewFilterPhotos(int count) {
+    return 'มีรูปภาพ ($count)';
+  }
+
+  @override
+  String get reviewFilterEmpty => 'ไม่มีรีวิวที่ตรงกับตัวเลือกนี้';
+
+  @override
+  String get reviewFilterClear => 'ดูรีวิวทั้งหมด';
 }

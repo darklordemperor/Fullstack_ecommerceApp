@@ -402,6 +402,7 @@ class _JourneyGrowthRepository implements GrowthRepository {
     String productId, {
     int page = 1,
     ReviewOrder order = .newest,
+    ReviewFilter filter = const ReviewFilter(),
   }) async => const ReviewPageModel(items: [], meta: .empty, average: 0, count: 0);
 
   @override

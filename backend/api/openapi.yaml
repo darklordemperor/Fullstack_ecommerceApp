@@ -879,6 +879,8 @@ paths:
       parameters:
         - $ref: "#/components/parameters/IfNoneMatch"
         - { name: sort, in: query, description: "helpful lists the most votes first, then the newest", schema: { type: string, enum: [newest, helpful], default: newest } }
+        - { name: rating, in: query, description: Only reviews with exactly this many stars, schema: { type: integer, minimum: 1, maximum: 5 } }
+        - { name: photos, in: query, description: true keeps only reviews with a photo, schema: { type: boolean, default: false } }
         - { name: page, in: query, schema: { type: integer, default: 1 } }
         - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 50 } }
       responses:
@@ -6188,10 +6190,16 @@ components:
         meta: { $ref: "#/components/schemas/PageMeta" }
         summary:
           type: object
-          required: [average, count]
+          description: Covers every review of the product, whatever the filter
+          required: [average, count, stars, with_photos]
           properties:
             average: { type: number, format: double }
             count: { type: integer, format: int64 }
+            stars:
+              type: object
+              description: Reviews per rating, from "1" to "5"
+              additionalProperties: { type: integer, format: int64 }
+            with_photos: { type: integer, format: int64 }
 
     CouponQuoteRequest:
       type: object

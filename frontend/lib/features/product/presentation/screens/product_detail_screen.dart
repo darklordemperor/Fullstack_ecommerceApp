@@ -1026,6 +1026,7 @@ class ProductReviewsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final reviews = ref.watch(reviewsProvider(productId));
+    final filtered = !ref.watch(productReviewFilterProvider(productId)).isEmpty;
     final loggedIn = ref.watch(authProvider.select((state) => state.isLoggedIn));
     final eligibility = loggedIn ? ref.watch(reviewEligibilityProvider(productId)) : null;
     final access = reviewAccessOf(
@@ -1060,20 +1061,33 @@ class ProductReviewsSection extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           reviews.when(
+            // The chips stay in place while another choice loads.
+            skipLoadingOnReload: true,
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, _) => AppErrorState(
               message: friendlyError(error, context.l10n),
               onRetry: () => ref.invalidate(reviewsProvider(productId)),
             ),
             data: (page) {
-              if (page.items.isEmpty) {
+              if (page.items.isEmpty && !filtered) {
                 return Text(context.l10n.noReviewsYet);
               }
               return Column(
                 crossAxisAlignment: .start,
                 children: [
-                  if (page.count > 1) ReviewOrderBar(productId: productId),
-                  for (final review in page.items.take(5))
+                  if (page.count > 1) ...[
+                    ReviewOrderBar(productId: productId),
+                    ReviewFilterBar(productId: productId, page: page),
+                  ],
+                  if (page.items.isEmpty) ...[
+                    Text(context.l10n.reviewFilterEmpty),
+                    TextButton(
+                      onPressed: () =>
+                          ref.read(productReviewFilterProvider(productId).notifier).clear(),
+                      child: Text(context.l10n.reviewFilterClear),
+                    ),
+                  ],
+                  for (final review in filtered ? page.items : page.items.take(5))
                     ProductReviewTile(
                       customerName: review.customerName,
                       verifiedPurchase: review.verifiedPurchase,

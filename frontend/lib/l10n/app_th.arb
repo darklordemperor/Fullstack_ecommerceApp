@@ -1002,5 +1002,9 @@
   "devicesSignOutBody": "อุปกรณ์จะต้องเข้าสู่ระบบด้วยรหัสผ่านอีกครั้ง และจะไม่ได้รับการแจ้งเตือนอีก",
   "devicesSignOutOthers": "ออกจากระบบอุปกรณ์อื่นทั้งหมด",
   "devicesSignOutOthersConfirm": "ออกจากระบบอุปกรณ์อื่นทั้งหมดหรือไม่",
-  "devicesSignedOut": "ออกจากระบบแล้ว"
+  "devicesSignedOut": "ออกจากระบบแล้ว",
+  "reviewFilterStars": "{stars} ดาว, {count} รีวิว",
+  "reviewFilterPhotos": "มีรูปภาพ ({count})",
+  "reviewFilterEmpty": "ไม่มีรีวิวที่ตรงกับตัวเลือกนี้",
+  "reviewFilterClear": "ดูรีวิวทั้งหมด"
 }

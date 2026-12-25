@@ -6098,6 +6098,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Signed out.'**
   String get devicesSignedOut;
+
+  /// No description provided for @reviewFilterStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{stars, plural, one{1 star} other{{stars} stars}}, {count, plural, one{1 review} other{{count} reviews}}'**
+  String reviewFilterStars(int stars, int count);
+
+  /// No description provided for @reviewFilterPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'With photos ({count})'**
+  String reviewFilterPhotos(int count);
+
+  /// No description provided for @reviewFilterEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews match this choice.'**
+  String get reviewFilterEmpty;
+
+  /// No description provided for @reviewFilterClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all reviews'**
+  String get reviewFilterClear;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -190,10 +190,9 @@ func (u *EngagementUsecase) RecentlyViewed(
 func (u *EngagementUsecase) Reviews(
 	ctx context.Context,
 	productID model.ID,
-	sort string,
-	page, limit int,
+	query model.ReviewQuery,
 ) (*model.ReviewPage, error) {
-	return u.engagement.ReviewPage(ctx, productID, sort, page, limit)
+	return u.engagement.ReviewPage(ctx, productID, query)
 }
 
 func (u *EngagementUsecase) ReviewEligibility(

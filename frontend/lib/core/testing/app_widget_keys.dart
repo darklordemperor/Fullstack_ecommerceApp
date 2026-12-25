@@ -154,6 +154,8 @@ abstract final class AppWidgetKeys {
   static const ratingFilter = ValueKey<String>('catalog-rating-filter');
   static ValueKey<String> reviewHelpful(String id) => ValueKey<String>('review-helpful-$id');
   static ValueKey<String> reviewOrder(String order) => ValueKey<String>('review-order-$order');
+  static ValueKey<String> reviewStars(int stars) => ValueKey<String>('review-stars-$stars');
+  static const reviewPhotosOnly = ValueKey<String>('review-photos-only');
   static ValueKey<String> reviewReport(String id) => ValueKey<String>('review-report-$id');
   static ValueKey<String> questionReport(String id) => ValueKey<String>('question-report-$id');
   static ValueKey<String> reportReason(String reason) => ValueKey<String>('report-reason-$reason');

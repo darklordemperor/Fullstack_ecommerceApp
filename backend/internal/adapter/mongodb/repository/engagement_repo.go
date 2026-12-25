@@ -180,9 +180,9 @@ func (r *EngagementRepository) UpsertReview(ctx context.Context, review *model.R
 func (r *EngagementRepository) ReviewPage(
 	ctx context.Context,
 	productID model.ID,
-	sort string,
-	page, limit int,
+	query model.ReviewQuery,
 ) (*model.ReviewPage, error) {
+	page, limit := query.Page, query.Limit
 	if page < 1 {
 		page = 1
 	}
@@ -190,12 +190,18 @@ func (r *EngagementRepository) ReviewPage(
 		limit = 20
 	}
 	filter := bson.M{"product_id": productID}
+	if query.Rating > 0 {
+		filter["rating"] = query.Rating
+	}
+	if query.WithPhotos {
+		filter["photos.0"] = bson.M{"$exists": true}
+	}
 	total, err := r.reviews.CountDocuments(ctx, filter)
 	if err != nil {
 		return nil, err
 	}
 	order := bson.D{{Key: "created_at", Value: -1}, {Key: "_id", Value: -1}}
-	if sort == model.ReviewSortHelpful {
+	if query.Sort == model.ReviewSortHelpful {
 		order = append(bson.D{{Key: "helpful_count", Value: -1}}, order...)
 	}
 	cursor, err := r.reviews.Find(
@@ -239,24 +245,45 @@ func (r *EngagementRepository) ReviewSummary(
 	ctx context.Context,
 	productID model.ID,
 ) (model.ReviewSummary, error) {
+	starCount := func(star int) bson.M {
+		return bson.M{"$sum": bson.M{"$cond": bson.A{bson.M{"$eq": bson.A{"$rating", star}}, 1, 0}}}
+	}
 	cursor, err := r.reviews.Aggregate(ctx, mongo.Pipeline{
 		bson.D{{Key: "$match", Value: bson.M{"product_id": productID}}},
 		bson.D{{Key: "$group", Value: bson.M{
 			"_id": nil, "average": bson.M{"$avg": "$rating"}, "count": bson.M{"$sum": 1},
+			"star1": starCount(1), "star2": starCount(2), "star3": starCount(3),
+			"star4": starCount(4), "star5": starCount(5),
+			"with_photos": bson.M{"$sum": bson.M{"$cond": bson.A{
+				bson.M{"$gt": bson.A{bson.M{"$size": bson.M{"$ifNull": bson.A{"$photos", bson.A{}}}}, 0}}, 1, 0,
+			}}},
 		}}},
 	})
 	if err != nil {
 		return model.ReviewSummary{}, err
 	}
 	defer cursor.Close(ctx)
-	var summaries []model.ReviewSummary
-	if err := cursor.All(ctx, &summaries); err != nil {
+	var rows []struct {
+		Average    float64 `bson:"average"`
+		Count      int64   `bson:"count"`
+		WithPhotos int64   `bson:"with_photos"`
+		Star1      int64   `bson:"star1"`
+		Star2      int64   `bson:"star2"`
+		Star3      int64   `bson:"star3"`
+		Star4      int64   `bson:"star4"`
+		Star5      int64   `bson:"star5"`
+	}
+	if err := cursor.All(ctx, &rows); err != nil {
 		return model.ReviewSummary{}, err
 	}
-	if len(summaries) == 0 {
-		return model.ReviewSummary{}, nil
+	if len(rows) == 0 {
+		return model.ReviewSummary{Stars: map[string]int64{"1": 0, "2": 0, "3": 0, "4": 0, "5": 0}}, nil
 	}
-	return summaries[0], nil
+	row := rows[0]
+	return model.ReviewSummary{
+		Average: row.Average, Count: row.Count, WithPhotos: row.WithPhotos,
+		Stars: map[string]int64{"1": row.Star1, "2": row.Star2, "3": row.Star3, "4": row.Star4, "5": row.Star5},
+	}, nil
 }
 
 // reviewPhotos stores an empty list rather than null.

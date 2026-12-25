@@ -1755,3 +1755,25 @@ Ten follow-ups to the observability work.
   position, and an aborted run left an unread chat that the next one counted:
   use a fresh database for each complete run.
 - **Not verified:** a real phone, a real push, printing.
+
+## Ninth list (2026-12-25)
+
+Ten tasks, small to big, one commit each: review filters, order search, new
+sign-in alerts, lint rules, splitting large files, hidden products, chat
+photos, offline use, categories run by admins, shop staff.
+
+### 1. Filter reviews by stars and photos
+
+- **Problem:** a product's reviews could only be sorted. Someone looking for
+  the 1-star reviews, or for photos, had to read them all.
+- **Change:** `GET /products/{id}/reviews` takes `rating` (1-5) and `photos`
+  (`true`), else 400; the page's `meta` follows the filter. The summary now
+  counts the reviews per star and those with photos, always over all reviews.
+  The app shows a chip for each number of stars somebody gave and one for
+  photos, with counts; a filtered list shows up to 20 reviews instead of 5.
+  The chips stay in place while the next choice loads.
+- **Verified:** Go unit and architecture tests, golangci-lint (0 issues),
+  the review and demo-store integration tests, `dart analyze`, 594 Flutter
+  tests and the deterministic journey.
+- **Not verified:** on a native Android device. Reviews after the first 20 of
+  a choice are still not reachable in the app.

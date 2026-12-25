@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:ecommerce_frontend/features/growth/data/repositories/growth_repository_impl.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/product/data/repositories/review_vote_repository_impl.dart';
@@ -209,6 +210,72 @@ void main() {
     await tester.tap(find.byKey(AppWidgetKeys.reviewOrder('helpful')));
     await tester.pumpUntilSettled();
     expect(asked, [ReviewOrder.helpful]);
+  });
+
+  testWidgets('reviews are narrowed by stars and photos, and shown again', (tester) async {
+    tester.view
+      ..physicalSize = const Size(400, 1400)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final asked = <String>[];
+    final dio = Dio()
+      ..interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            final query = options.queryParameters;
+            asked.add('${query['rating']} ${query['photos']}');
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: {
+                  'data': {
+                    'items': [
+                      if (query['photos'] == null)
+                        {'id': 'r1', 'customer_name': 'Somchai', 'rating': 2, 'title': 'Dim'},
+                    ],
+                    'summary': {
+                      'average': 3.5,
+                      'count': 2,
+                      'stars': {'1': 0, '2': 1, '3': 0, '4': 0, '5': 1},
+                      'with_photos': 1,
+                    },
+                  },
+                },
+              ),
+            );
+          },
+        ),
+      );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [growthRepositoryProvider.overrideWithValue(GrowthRepositoryImpl(dio))],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ProductReviewsSection(productId: 'p1', onWriteReview: () {}),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpUntilSettled();
+    expect(find.byKey(AppWidgetKeys.reviewStars(5)), findsOneWidget);
+    expect(find.byKey(AppWidgetKeys.reviewStars(3)), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('2 stars, 1 review')), findsOneWidget);
+
+    await tester.tap(find.byKey(AppWidgetKeys.reviewStars(2)));
+    await tester.pumpUntilSettled();
+    expect(find.text('Dim'), findsOneWidget);
+    await tester.tap(find.byKey(AppWidgetKeys.reviewPhotosOnly));
+    await tester.pumpUntilSettled();
+    expect(find.text('No reviews match this choice.'), findsOneWidget);
+    await tester.tap(find.text('Show all reviews'));
+    await tester.pumpUntilSettled();
+    expect(find.text('Dim'), findsOneWidget);
+    expect(asked, ['null null', '2 null', '2 true', 'null null']);
   });
 
   test('a review without a count has no votes yet', () {
