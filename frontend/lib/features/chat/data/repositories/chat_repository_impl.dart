@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -95,26 +96,52 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
-  Stream<ChatStreamEvent> changes(String conversationId) async* {
-    final response = await _dio.get<ResponseBody>(
-      '/conversations/$conversationId/events',
-      options: Options(
-        responseType: .stream,
-        headers: {'Accept': 'text/event-stream'},
-        // The server sends a comment every 20 s; longer silence means the
-        // connection died, so the read fails and the caller reconnects.
-        receiveTimeout: const Duration(seconds: 45),
-      ),
-    );
-    final body = response.data;
-    if (body == null) return;
-    final lines = body.stream
-        .map((chunk) => chunk.toList())
-        .transform(utf8.decoder)
-        .transform(const LineSplitter());
-    await for (final line in lines) {
-      if (line == ': connected') yield ChatStreamEvent.connected;
-      if (line == 'event: changed') yield ChatStreamEvent.changed;
+  Stream<ChatStreamEvent> changes(String conversationId) {
+    // Dio ends a streamed answer only through its token, not when nobody
+    // listens any more. Without it every chat left behind would keep one of
+    // the account's few live requests for minutes.
+    // Both end in onListen's callback, or when the listener cancels.
+    // ignore: flutter_skill_lints/avoid_undisposed_instances
+    final left = CancelToken();
+    // ignore: flutter_skill_lints/avoid_undisposed_instances
+    final events = StreamController<ChatStreamEvent>(onCancel: left.cancel);
+    events.onListen = () async {
+      await _follow(conversationId, events.sink, left);
+      left.cancel();
+      await events.close();
+    };
+    return events.stream;
+  }
+
+  Future<void> _follow(
+    String conversationId,
+    StreamSink<ChatStreamEvent> events,
+    CancelToken left,
+  ) async {
+    try {
+      final response = await _dio.get<ResponseBody>(
+        '/conversations/$conversationId/events',
+        cancelToken: left,
+        options: Options(
+          responseType: .stream,
+          headers: {'Accept': 'text/event-stream'},
+          // The server sends a comment every 20 s; longer silence means the
+          // connection died, so the read fails and the caller reconnects.
+          receiveTimeout: const Duration(seconds: 45),
+        ),
+      );
+      final chunks = response.data?.stream ?? const Stream.empty();
+      final lines = chunks
+          .map((chunk) => chunk.toList())
+          .transform(utf8.decoder)
+          .transform(const LineSplitter());
+      await for (final line in lines) {
+        if (line == ': connected') events.add(.connected);
+        if (line == 'event: changed') events.add(.changed);
+      }
+    } on Exception catch (error, stackTrace) {
+      // Leaving the chat ends the request with an error of its own.
+      if (!left.isCancelled) events.addError(error, stackTrace);
     }
   }
 }

@@ -1907,3 +1907,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** the privacy policy (EN and TH, version `2026-12-25.2`) now names the photos in chats, the notice about a new sign-in, the pages kept on the phone for reading offline, and what shop staff see and what their work leaves behind. Everyone is asked to accept it once. `docs/feature-map.md` names the files that replaced `growth_usecase.go`.
 - **Verified:** the whole integration suite on MongoDB, S3 mock and Redis, Go unit tests, the dashboard's browser tests (10 passed, the real-backend one skipped as usual) and `dart analyze`.
 - **Not verified:** the text is still a draft that the operator must have reviewed.
+
+### Leaving a chat ends its live request
+
+- **Change:** the app now closes a chat's live-updates request when the chat is left. Dio ends a streamed answer only through a cancel token, which was missing, so each chat left behind kept one of the account's five live requests for up to five minutes, and a lost connection raised an uncaught error.
+- **Verified:** a new test against a local socket failed before the change (still open after 2 s) and passes now; the chat tests pass; found and confirmed on the Android emulator.
+- **Not verified:** a release build on a real phone.
