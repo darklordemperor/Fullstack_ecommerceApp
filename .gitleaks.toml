@@ -11,4 +11,6 @@ regexes = [
   '''sk_live_abc123DEF456''',
   '''(sk_test|pk_test|whsec)_alert_drill_only''',
   '''"integration-buy-again-0001"''',
+  '''"integration-low-stock-0001"''',
+  '''"integration-save-later-0001"''',
 ]
