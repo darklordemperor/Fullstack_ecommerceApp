@@ -3502,4 +3502,16 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get ordersShowAll => 'ดูคำสั่งซื้อทั้งหมด';
+
+  @override
+  String get newSignInTitle => 'มีการเข้าสู่ระบบใหม่ในบัญชีของคุณ';
+
+  @override
+  String newSignInBody(String device) {
+    return 'เข้าสู่ระบบบน $device หากไม่ใช่คุณ ให้เปลี่ยนรหัสผ่านและนำอุปกรณ์นั้นออกจากระบบ';
+  }
+
+  @override
+  String get newSignInBodyUnknown =>
+      'เข้าสู่ระบบบนอุปกรณ์ที่ไม่รู้จัก หากไม่ใช่คุณ ให้เปลี่ยนรหัสผ่านและนำอุปกรณ์นั้นออกจากระบบ';
 }

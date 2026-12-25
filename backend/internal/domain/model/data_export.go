@@ -13,8 +13,8 @@ import "time"
 // 12 added review_votes (reviews the user marked as helpful), 13 added
 // cart_items and saved_items (the cart and what is saved for later), 14 added
 // quick_replies (a shop's saved chat answers), 15 added sessions (where the
-// account is signed in).
-const DataExportFormatVersion = 15
+// account is signed in), 16 added known_devices (where it signed in before).
+const DataExportFormatVersion = 16
 
 // PersonalDataExport is everything the marketplace stores about a user that
 // the user can take with them (GET /users/me/export). Lists are never null.
@@ -52,6 +52,8 @@ type PersonalDataExport struct {
 	QuickReplies []string `json:"quick_replies"`
 	// Sessions are the signed-in devices, never their tokens.
 	Sessions []Session `json:"sessions"`
+	// KnownDevices are the devices whose sign-in is no longer news.
+	KnownDevices []KnownDevice `json:"known_devices"`
 }
 
 // PersonalActivity is the engagement data read for an export.

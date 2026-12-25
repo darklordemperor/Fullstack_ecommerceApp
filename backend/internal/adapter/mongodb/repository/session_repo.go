@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"ecommerce/backend/internal/domain"
@@ -85,5 +86,22 @@ func (r *SessionRepository) End(
 
 func (r *SessionRepository) ForgetPushDevices(ctx context.Context, userID, keep model.ID) error {
 	_, err := r.pushes.DeleteMany(ctx, bson.M{"user_id": userID, "session_id": bson.M{"$ne": keep}})
+	return err
+}
+
+func (r *SessionRepository) KnownDevices(ctx context.Context, userID model.ID) ([]model.KnownDevice, error) {
+	var user struct {
+		KnownDevices []model.KnownDevice `bson:"known_devices"`
+	}
+	err := r.users.FindOne(ctx, bson.M{"_id": userID},
+		options.FindOne().SetProjection(bson.M{"known_devices": 1})).Decode(&user)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return nil, nil
+	}
+	return user.KnownDevices, err
+}
+
+func (r *SessionRepository) SaveKnownDevices(ctx context.Context, userID model.ID, devices []model.KnownDevice) error {
+	_, err := r.users.UpdateOne(ctx, bson.M{"_id": userID}, bson.M{"$set": bson.M{"known_devices": devices}})
 	return err
 }

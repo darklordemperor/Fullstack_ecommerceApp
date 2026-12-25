@@ -1795,3 +1795,25 @@ photos, offline use, categories run by admins, shop staff.
   another account), the query plan test, `dart analyze`, 595 Flutter tests and
   the deterministic journey.
 - **Not verified:** on a native Android device.
+
+### 3. Tell an account about a new sign-in
+
+- **Problem:** the list of signed-in devices only helps somebody who looks at
+  it. Nothing said that a new device had signed in.
+- **Change:** the account remembers the names of the devices it signed in
+  with (at most 20, on the user, in the data export as format 16, erased with
+  the account). A password sign-in on another one writes a notification that
+  opens the signed-in devices, and an email in English and Thai when the
+  address is confirmed. The first device is no news, and accounts from before
+  this change trust the devices they are signed in on. The email goes through
+  the order email worker, so a mail outage delays it, and it has no off
+  switch. A failed notice is logged and never keeps the user out.
+- **Safety:** the device chooses its name, so messages keep only its letters,
+  digits and simple marks: no link can be smuggled into our email.
+- **Limits:** two phones of the same model count as one device. It is not
+  pushed.
+- **Verified:** Go unit tests, golangci-lint (0 issues), the whole
+  integration suite (new: `TestNewSignInNotice`,
+  `TestSignInNoticeForOlderAccounts`), `dart analyze`, the full Flutter tests
+  and the deterministic journey.
+- **Not verified:** a real mail provider; a native Android device.

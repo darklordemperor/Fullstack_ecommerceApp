@@ -22,6 +22,11 @@ type OrderEmail struct {
 	Orders []Order
 }
 
+// Mailed reports whether a notification is also sent by email.
+func (n AppNotification) Mailed() bool {
+	return n.Type == NotificationTypeNewSignIn || n.OrderEmailEvent() != ""
+}
+
 // OrderEmailEvent says which order email a notification is also sent as;
 // empty means none.
 func (n AppNotification) OrderEmailEvent() string {

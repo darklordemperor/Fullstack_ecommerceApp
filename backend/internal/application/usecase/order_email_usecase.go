@@ -27,7 +27,8 @@ var errOrderEmailNotDelivered = errors.New("order email not delivered after its 
 // OrderEmailDelivery mails customers about their orders: paid, shipped,
 // delivered and refunded. It sends the notifications stored in the same
 // transaction as the order's change, so an email never announces something
-// that did not happen. A crash right after sending can repeat one.
+// that did not happen. A crash right after sending can repeat one. Notices of a
+// new sign-in take the same way.
 type OrderEmailDelivery struct {
 	queue       domain.OrderEmailQueue
 	users       domain.UserRepository
@@ -113,7 +114,7 @@ func (d *OrderEmailDelivery) handle(ctx context.Context, notification *model.App
 // the account is gone, or nobody confirmed that the address is theirs.
 func (d *OrderEmailDelivery) message(ctx context.Context, notification *model.AppNotification) (*model.EmailMessage, error) {
 	event := notification.OrderEmailEvent()
-	if event == "" || d.now().Sub(notification.CreatedAt) > orderEmailMaxAge {
+	if !notification.Mailed() || d.now().Sub(notification.CreatedAt) > orderEmailMaxAge {
 		return nil, nil
 	}
 	user, err := d.users.FindByID(ctx, notification.UserID)
@@ -122,6 +123,11 @@ func (d *OrderEmailDelivery) message(ctx context.Context, notification *model.Ap
 	}
 	if user == nil || user.DeletedAt != nil || !user.EmailVerified {
 		return nil, nil
+	}
+	// About the account's safety, so the order email switch does not cover it.
+	if notification.Type == model.NotificationTypeNewSignIn {
+		message := signInEmailMessage(user.Email, notification)
+		return &message, nil
 	}
 	prefs, err := d.preferences.Get(ctx, notification.UserID)
 	if err != nil {

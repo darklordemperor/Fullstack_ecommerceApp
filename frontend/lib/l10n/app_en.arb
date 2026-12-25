@@ -1285,5 +1285,9 @@
   "orderGroupToShip": "To ship",
   "ordersNoMatch": "No orders match",
   "ordersNoMatchMessage": "Try another word or status.",
-  "ordersShowAll": "Show all orders"
+  "ordersShowAll": "Show all orders",
+  "newSignInTitle": "New sign-in to your account",
+  "newSignInBody": "Signed in on {device}. If this was not you, change your password and sign that device out.",
+  "@newSignInBody": {"placeholders":{"device":{"type":"String"}}},
+  "newSignInBodyUnknown": "Signed in on an unknown device. If this was not you, change your password and sign that device out."
 }

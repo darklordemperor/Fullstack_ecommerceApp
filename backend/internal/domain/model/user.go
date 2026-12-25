@@ -40,6 +40,8 @@ type User struct {
 	Consents []Consent `json:"consents,omitempty"`
 	// EndedSessions are the sign-ins signed out from another device lately.
 	EndedSessions []EndedSession `json:"-"`
+	// KnownDevices are those the account signed in with, latest first.
+	KnownDevices []KnownDevice `json:"-"`
 }
 
 // DeleteAccountRequest confirms account deletion with the current password.

@@ -99,6 +99,13 @@ product and seller detail links.
   checks, so it works at once. The name is the phone model the app sends
   (`X-Device-Name`, on requests that start a session only) or the browser
   from the user agent; never store the IP address. In the export (format 15).
+- New sign-in notices: a password sign-in on a device name the account does
+  not know (`known_devices` on the user, at most 20, export format 16) writes
+  a `new_sign_in` notification, never pushed, and mails it to a verified
+  address through the order email worker, whatever the order email switch
+  says. The first device is no news, and a failed notice never blocks the
+  sign-in. The device chose its name: pass it through `PlainDeviceName`, so
+  that no message carries its link.
 - Payment success comes from verified provider events, not a client callback.
   When a payment's webhook never arrives, expiry, cancel and pay-again ask the
   provider for it (`FindPayment`) and settle it with the webhook's own checks.

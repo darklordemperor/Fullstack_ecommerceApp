@@ -9,6 +9,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
+	"log/slog"
 	"strings"
 	"time"
 
@@ -38,6 +39,16 @@ type AuthUsecase struct {
 	accessTTL  time.Duration
 	refreshTTL time.Duration
 	secondStep func(ctx context.Context, userID model.ID, code string) error
+	signedIn   func(ctx context.Context, userID model.ID, session model.Session) error
+}
+
+// WithSignInNotice hears of every sign-in with a password. Its failure never
+// keeps the user out.
+func (u *AuthUsecase) WithSignInNotice(
+	notice func(ctx context.Context, userID model.ID, session model.Session) error,
+) *AuthUsecase {
+	u.signedIn = notice
+	return u
 }
 
 // WithSecondStep adds a check between the right password and the tokens.
@@ -137,7 +148,14 @@ func (u *AuthUsecase) Login(ctx context.Context, email, password, code, device s
 			return Tokens{}, nil, err
 		}
 	}
-	return u.issueTokens(ctx, user, model.Session{Device: device})
+	session := model.Session{ID: model.NewID(), Device: device, SignedInAt: time.Now()}
+	tokens, user, err := u.issueTokens(ctx, user, session)
+	if err == nil && u.signedIn != nil {
+		if noticeErr := u.signedIn(ctx, user.ID, session); noticeErr != nil {
+			slog.ErrorContext(ctx, "sign-in notice failed", "user_id", user.ID.Hex(), "error", noticeErr)
+		}
+	}
+	return tokens, user, err
 }
 
 // Refresh exchanges a valid refresh token for a new access + refresh pair,

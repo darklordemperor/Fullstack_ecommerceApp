@@ -6164,6 +6164,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show all orders'**
   String get ordersShowAll;
+
+  /// No description provided for @newSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New sign-in to your account'**
+  String get newSignInTitle;
+
+  /// No description provided for @newSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in on {device}. If this was not you, change your password and sign that device out.'**
+  String newSignInBody(String device);
+
+  /// No description provided for @newSignInBodyUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in on an unknown device. If this was not you, change your password and sign that device out.'**
+  String get newSignInBodyUnknown;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

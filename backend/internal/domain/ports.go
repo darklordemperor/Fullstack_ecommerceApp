@@ -871,6 +871,9 @@ type SessionRepository interface {
 	End(ctx context.Context, userID model.ID, sessionIDs []model.ID, now, forgetBefore time.Time) error
 	// ForgetPushDevices removes the push devices of every session but keep.
 	ForgetPushDevices(ctx context.Context, userID, keep model.ID) error
+	// KnownDevices are the devices the account signed in with, latest first.
+	KnownDevices(ctx context.Context, userID model.ID) ([]model.KnownDevice, error)
+	SaveKnownDevices(ctx context.Context, userID model.ID, devices []model.KnownDevice) error
 }
 
 // RefreshTokenRepository is the persistence port for refresh tokens.

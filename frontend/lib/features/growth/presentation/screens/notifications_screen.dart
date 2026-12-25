@@ -173,6 +173,8 @@ void _open(BuildContext context, AppNotificationModel item) {
           seller: item.data['side'] == 'seller',
         ).push<void>(context),
       );
+    case AppNotificationModel(type: 'new_sign_in'):
+      unawaited(const SignedInDevicesRoute().push<void>(context));
     case AppNotificationModel(opensShopReturns: final seller?):
       unawaited(ReturnsRoute(seller: seller).push<void>(context));
     default:
@@ -190,6 +192,13 @@ void _open(BuildContext context, AppNotificationModel item) {
     {'product_name': final String product, 'left': final String left},
   )) {
     return (l10n.lowStockNoticeTitle, l10n.lowStockNoticeBody(product, left));
+  }
+  if (item.type == 'new_sign_in') {
+    final device = item.data['device'] ?? '';
+    return (
+      l10n.newSignInTitle,
+      device.isEmpty ? l10n.newSignInBodyUnknown : l10n.newSignInBody(device),
+    );
   }
   if (item.type == 'return_update') {
     final title = switch (item.data['event']) {
@@ -271,6 +280,7 @@ class NotificationTile extends StatelessWidget {
     'wishlist_flash_sale' => Icons.bolt_outlined,
     'content_removed' => Icons.outlined_flag_rounded,
     'return_update' => Icons.assignment_return_outlined,
+    'new_sign_in' => Icons.gpp_maybe_outlined,
     'chat_message' => Icons.chat_bubble_outline_rounded,
     _ => Icons.notifications_outlined,
   };

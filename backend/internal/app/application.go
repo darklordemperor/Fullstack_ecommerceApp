@@ -209,7 +209,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		tokenIssuer,
 		cfg.AccessTokenTTL,
 		cfg.RefreshTokenTTL,
-	).WithSecondStep(twoFactorUsecase.Check))
+	).WithSecondStep(twoFactorUsecase.Check).WithSignInNotice(usecase.NewSignInNotice(
+		repository.NewSessionRepository(mongoDB.Database), notificationRepo, txManager,
+	).SignedIn))
 	accountHandler := handler.NewAccountHandler(usecase.NewAccountUsecase(
 		userRepo, accountCodeRepo, refreshTokenRepo, emailSender, cfg.JWTSecret,
 	))

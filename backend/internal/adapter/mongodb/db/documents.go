@@ -40,6 +40,7 @@ type userDocument struct {
 	DeletedAt         *time.Time           `bson:"deleted_at,omitempty"`
 	Consents          []model.Consent      `bson:"consents,omitempty"`
 	EndedSessions     []model.EndedSession `bson:"ended_sessions,omitempty"`
+	KnownDevices      []model.KnownDevice  `bson:"known_devices,omitempty"`
 }
 
 type accountCodeDocument struct {

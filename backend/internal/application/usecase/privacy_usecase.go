@@ -145,6 +145,7 @@ func (u *PrivacyUsecase) Export(ctx context.Context, userID model.ID) (*model.Pe
 		PayoutAccount:    activity.PayoutAccount,
 		QuickReplies:     nonNil(activity.QuickReplies),
 		Sessions:         nonNil(activity.Sessions),
+		KnownDevices:     nonNil(user.KnownDevices),
 	}, nil
 }
 

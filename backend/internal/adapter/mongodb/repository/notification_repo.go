@@ -44,7 +44,7 @@ func (r *NotificationRepository) CreateMany(
 		notifications[i].PushState = model.PushStatePending
 		notifications[i].PushAttempts = 0
 		notifications[i].PushAvailableAt = &now
-		if notifications[i].OrderEmailEvent() != "" {
+		if notifications[i].Mailed() {
 			notifications[i].EmailState = model.PushStatePending
 			notifications[i].EmailAvailableAt = &now
 		}
