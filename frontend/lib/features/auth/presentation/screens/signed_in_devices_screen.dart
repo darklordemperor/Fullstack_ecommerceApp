@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
@@ -9,7 +10,6 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/signed_in_device.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/signed_in_devices_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where the account is signed in (`/devices`), with a way to sign out one
@@ -134,7 +134,7 @@ class SignedInDeviceCard extends StatelessWidget {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
-    final time = DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).add_Hm();
+    final language = Localizations.localeOf(context).toLanguageTag();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.md),
@@ -154,8 +154,8 @@ class SignedInDeviceCard extends StatelessWidget {
                   if (device.current)
                     Text(l10n.deviceThisOne, style: TextStyle(color: colors.primary))
                   else
-                    Text(l10n.deviceLastUsed(time.format(device.lastUsedAt.toLocal()))),
-                  Text(l10n.deviceSignedIn(time.format(device.signedInAt.toLocal()))),
+                    Text(l10n.deviceLastUsed(device.lastUsedAt.mediumDateTime24(language))),
+                  Text(l10n.deviceSignedIn(device.signedInAt.mediumDateTime24(language))),
                   if (!device.current)
                     TextButton(
                       key: AppWidgetKeys.deviceSignOut(device.id),

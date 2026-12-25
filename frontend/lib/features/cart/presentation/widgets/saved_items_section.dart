@@ -1,11 +1,11 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What the customer set aside for later, under the cart.
@@ -66,7 +66,7 @@ class SavedItemTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
-    final money = NumberFormat.currency(locale: ref.watch(moneyLocaleProvider), symbol: '\u0E3F');
+    final moneyLocale = ref.watch(moneyLocaleProvider);
     final line = item.line;
     final soldOut = item.stock <= 0;
     return Padding(
@@ -99,7 +99,7 @@ class SavedItemTile extends ConsumerWidget {
                   spacing: 8,
                   children: [
                     Text(
-                      money.format(line.price),
+                      line.price.asCurrency(moneyLocale),
                       style: TextStyle(color: colors.primary, fontWeight: .w900),
                     ),
                     if (soldOut)

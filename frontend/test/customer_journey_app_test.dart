@@ -1,8 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import '../integration_test/customer_journey_test.dart' as customer_journey;
+import 'helpers/customer_journey.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  customer_journey.registerCustomerJourneyTests();
+  testWidgets(
+    'customer signs in, adds a product, checks out, and views the order',
+    runCustomerJourney,
+    tags: 'integration',
+  );
 }

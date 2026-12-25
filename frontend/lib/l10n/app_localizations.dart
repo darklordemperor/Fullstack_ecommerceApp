@@ -6182,6 +6182,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Signed in on an unknown device. If this was not you, change your password and sign that device out.'**
   String get newSignInBodyUnknown;
+
+  /// No description provided for @shopStatUnrated.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get shopStatUnrated;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

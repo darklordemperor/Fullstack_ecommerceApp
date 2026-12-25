@@ -3657,4 +3657,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get newSignInBodyUnknown =>
       'Signed in on an unknown device. If this was not you, change your password and sign that device out.';
+
+  @override
+  String get shopStatUnrated => 'New';
 }

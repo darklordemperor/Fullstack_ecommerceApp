@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
@@ -339,7 +340,7 @@ class Cart extends _$Cart {
   String _newIdempotencyKey() {
     final bytes = List<int>.generate(16, (_) => _idempotencyRandom.nextInt(256), growable: false);
     final randomHex = bytes.map((value) => value.toRadixString(16).padLeft(2, '0')).join();
-    return '${DateTime.now().microsecondsSinceEpoch}-$randomHex';
+    return '${DateTimeX.nowMicros()}-$randomHex';
   }
 
   Future<void> _applyOptimistically(

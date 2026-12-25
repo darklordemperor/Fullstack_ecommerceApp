@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/constants/api_constants.dart';
 import 'package:ecommerce_frontend/core/device/device_name.dart';
+import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/network/active_api_base_url.dart';
 import 'package:ecommerce_frontend/core/network/http_status_codes.dart';
 import 'package:ecommerce_frontend/core/network/trace_context.dart';
@@ -159,7 +160,7 @@ class ObservabilityInterceptor extends Interceptor {
     if (!TraceContext.isValidRequestId(existingRequestId)) {
       options.headers[TraceHeaders.requestId] = trace.requestId;
     }
-    options.extra.putIfAbsent(_startedAtKey, () => DateTime.now().microsecondsSinceEpoch);
+    options.extra.putIfAbsent(_startedAtKey, () => DateTimeX.nowMicros());
     handler.next(options);
   }
 
@@ -182,8 +183,8 @@ class ObservabilityInterceptor extends Interceptor {
     Response<Object?>? response,
     DioException? error,
   }) {
-    final startedAt = options.extra[_startedAtKey] as int? ?? DateTime.now().microsecondsSinceEpoch;
-    final durationMilliseconds = (DateTime.now().microsecondsSinceEpoch - startedAt) ~/ 1000;
+    final startedAt = options.extra[_startedAtKey] as int? ?? DateTimeX.nowMicros();
+    final durationMilliseconds = (DateTimeX.nowMicros() - startedAt) ~/ 1000;
     final successful = HttpStatusCodes.isSuccess(statusCode);
     final route = _normalizedRoute(options.uri);
     unawaited(

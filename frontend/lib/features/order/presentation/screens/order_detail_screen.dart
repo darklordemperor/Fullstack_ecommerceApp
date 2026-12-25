@@ -1,4 +1,6 @@
+import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
@@ -20,7 +22,6 @@ import 'package:ecommerce_frontend/features/returns/domain/entities/return_model
 import 'package:ecommerce_frontend/features/returns/presentation/providers/return_provider.dart';
 import 'package:ecommerce_frontend/features/returns/presentation/widgets/return_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OrderDetailScreen extends ConsumerWidget {
@@ -34,7 +35,7 @@ class OrderDetailScreen extends ConsumerWidget {
     final submitting = ref.watch(
       growthMutationProvider.select((state) => state.isRunning(.refund)),
     );
-    final money = NumberFormat.currency(locale: ref.watch(moneyLocaleProvider), symbol: '\u0E3F');
+    final moneyLocale = ref.watch(moneyLocaleProvider);
     ref.listen(growthMutationProvider.select((state) => state.errorSerialFor(.refund)), (
       previous,
       next,
@@ -133,7 +134,7 @@ class OrderDetailScreen extends ConsumerWidget {
                         if (item.variantName.isNotEmpty) item.variantName,
                         if (item.variantSku.isNotEmpty) item.variantSku,
                       ].join(' • '),
-                      price: money.format(item.priceSatang / 100),
+                      price: (item.priceSatang / 100).asCurrency(moneyLocale),
                       quantity: item.quantity,
                     ),
                   ),
@@ -144,14 +145,14 @@ class OrderDetailScreen extends ConsumerWidget {
                       if (value.discountSatang > 0 || value.shippingCostSatang > 0) ...[
                         ListTile(
                           title: Text(context.l10n.subtotal),
-                          trailing: Text(money.format(value.subtotalSatang / 100)),
+                          trailing: Text((value.subtotalSatang / 100).asCurrency(moneyLocale)),
                         ),
                       ],
                       if (value.shippingCostSatang > 0)
                         ListTile(
                           key: AppWidgetKeys.orderShippingRow,
                           title: Text(context.l10n.shippingLabel),
-                          trailing: Text(money.format(value.shippingCostSatang / 100)),
+                          trailing: Text((value.shippingCostSatang / 100).asCurrency(moneyLocale)),
                         ),
                       if (value.discountSatang > 0) ...[
                         ListTile(
@@ -161,7 +162,7 @@ class OrderDetailScreen extends ConsumerWidget {
                                 : context.l10n.promotionWithCode(value.couponCode),
                           ),
                           trailing: Text(
-                            '-${money.format(value.discountSatang / 100)}',
+                            '-${(value.discountSatang / 100).asCurrency(moneyLocale)}',
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.primary,
                               fontWeight: .w900,
@@ -178,7 +179,7 @@ class OrderDetailScreen extends ConsumerWidget {
                         ),
                         child: AppTotalRow(
                           label: context.l10n.total,
-                          amount: money.format(value.totalBaht),
+                          amount: value.totalBaht.asCurrency(moneyLocale),
                         ),
                       ),
                       if (value.refundedSatang > 0 && value.status != 'refunded')
@@ -190,7 +191,7 @@ class OrderDetailScreen extends ConsumerWidget {
                           ),
                           child: Text(
                             context.l10n.orderPartlyRefunded(
-                              money.format(value.refundedSatang / 100),
+                              (value.refundedSatang / 100).asCurrency(moneyLocale),
                             ),
                           ),
                         ),
@@ -221,7 +222,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 if (value.status == 'delivered' &&
                     value.paymentStatus == 'paid' &&
                     value.deliveredAt != null &&
-                    DateTime.now().difference(value.deliveredAt!) <= ReturnLimits.window) ...[
+                    DateTimeX.nowLocal().difference(value.deliveredAt!) <= ReturnLimits.window) ...[
                   AppSpace.gapSm,
                   OutlinedButton.icon(
                     key: AppWidgetKeys.orderReturnButton,

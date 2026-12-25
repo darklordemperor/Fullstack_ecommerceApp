@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
@@ -9,7 +10,6 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The user's chats with shops (`/chats`), or a shop's chats with its
@@ -143,7 +143,7 @@ class ConversationTile extends ConsumerWidget {
             if (when != null) ...[
               AppSpace.gapXs,
               Text(
-                DateFormat.MMMd(Localizations.localeOf(context).toLanguageTag()).format(when),
+                when.shortDate(Localizations.localeOf(context).toLanguageTag()),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],

@@ -1817,3 +1817,18 @@ photos, offline use, categories run by admins, shop staff.
   `TestSignInNoticeForOlderAccounts`), `dart analyze`, the full Flutter tests
   and the deterministic journey.
 - **Not verified:** a real mail provider; a native Android device.
+
+### 4. Three more Flutter lint rules, one place for numbers and dates
+
+- **Problem:** 25 places built their own money or date format. The shop page
+  always wrote voucher amounts the Thai way and said "New" in English.
+- **Change:** all formatting lives in `BahtFormatting` and
+  `DateTimeFormatting` and takes the app's language; "New" is translated.
+  `ad_hoc_intl_format`, `datetime_now_requires_timezone_intent` and
+  `avoid_top_level_members_in_tests` are now enforced. The shared customer
+  journey moved to `frontend/test/helpers/customer_journey.dart`.
+- **Still off:** 61 rules, each with its count in
+  `frontend/analysis_options.yaml`.
+- **Verified:** `dart analyze`, the full Flutter tests (new:
+  `number_and_date_format_test.dart`) and the deterministic journey.
+- **Not verified:** a native Android device.

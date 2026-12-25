@@ -25,7 +25,6 @@ import 'package:ecommerce_frontend/features/product/presentation/providers/produ
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_holiday_banner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Quotes the coupons; apply() keeps a refusal in the quote state it exposes.
@@ -577,16 +576,19 @@ class CheckoutSummary extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final money = NumberFormat.currency(locale: ref.watch(moneyLocaleProvider), symbol: '\u0E3F');
+    final moneyLocale = ref.watch(moneyLocaleProvider);
     return CheckoutSection(
       child: Column(
         children: [
-          ListTile(title: Text(context.l10n.subtotal), trailing: Text(money.format(subtotal))),
+          ListTile(
+            title: Text(context.l10n.subtotal),
+            trailing: Text(subtotal.asCurrency(moneyLocale)),
+          ),
           if (sellerDiscount > 0)
             ListTile(
               title: Text(context.l10n.shopVoucher),
               trailing: Text(
-                '-${money.format(sellerDiscount)}',
+                '-${sellerDiscount.asCurrency(moneyLocale)}',
                 style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: .w900),
               ),
             ),
@@ -594,7 +596,7 @@ class CheckoutSummary extends ConsumerWidget {
             ListTile(
               title: Text(context.l10n.platformVoucher),
               trailing: Text(
-                '-${money.format(platformDiscount)}',
+                '-${platformDiscount.asCurrency(moneyLocale)}',
                 style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: .w900),
               ),
             ),
@@ -604,14 +606,14 @@ class CheckoutSummary extends ConsumerWidget {
             trailing: Text(switch (shipping) {
               null => context.l10n.shippingCalculating,
               0 => context.l10n.shippingFree,
-              final amount => money.format(amount),
+              final amount => amount.asCurrency(moneyLocale),
             }),
           ),
           const Divider(height: 1),
           ListTile(
             title: Text(context.l10n.total),
             trailing: Text(
-              money.format(total),
+              total.asCurrency(moneyLocale),
               style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: .w900),
             ),
           ),

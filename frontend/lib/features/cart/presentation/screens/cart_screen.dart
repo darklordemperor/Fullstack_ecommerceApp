@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
@@ -13,7 +14,6 @@ import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/widgets/saved_items_section.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
@@ -339,7 +339,7 @@ class CartItemCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final money = NumberFormat.currency(locale: ref.watch(moneyLocaleProvider), symbol: '\u0E3F');
+    final moneyLocale = ref.watch(moneyLocaleProvider);
     final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(6, 12, 10, 12),
@@ -381,7 +381,7 @@ class CartItemCard extends ConsumerWidget {
                   crossAxisAlignment: .center,
                   children: [
                     Text(
-                      money.format(price),
+                      price.asCurrency(moneyLocale),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.primary,
                         fontWeight: .w900,
@@ -390,10 +390,10 @@ class CartItemCard extends ConsumerWidget {
                     ),
                     if (regularPrice case final regular?) ...[
                       Semantics(
-                        label: l10n.flashSaleRegularPrice(money.format(regular)),
+                        label: l10n.flashSaleRegularPrice(regular.asCurrency(moneyLocale)),
                         excludeSemantics: true,
                         child: Text(
-                          money.format(regular),
+                          regular.asCurrency(moneyLocale),
                           style: TextStyle(
                             color: colors.onSurfaceVariant,
                             decoration: .lineThrough,
@@ -502,7 +502,7 @@ class CartFooter extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final money = NumberFormat.currency(locale: ref.watch(moneyLocaleProvider), symbol: '\u0E3F');
+    final moneyLocale = ref.watch(moneyLocaleProvider);
     return AppActionBar(
       child: Column(
         mainAxisSize: .min,
@@ -530,7 +530,7 @@ class CartFooter extends ConsumerWidget {
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: AppGradientText(
-              money.format(selectedTotal),
+              selectedTotal.asCurrency(moneyLocale),
               style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
             ),
           ),

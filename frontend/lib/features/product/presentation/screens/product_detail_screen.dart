@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
@@ -31,7 +32,6 @@ import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_hol
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
@@ -356,7 +356,7 @@ class ProductDetailBody extends ConsumerWidget {
     final displayPrice = item.priceNow(selectedVariant);
     final sale = item.flashSale;
     final displayStock = selectedVariant?.stock ?? item.stock;
-    final money = NumberFormat.currency(locale: ref.watch(moneyLocaleProvider), symbol: '\u0E3F');
+    final moneyLocale = ref.watch(moneyLocaleProvider);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -396,16 +396,18 @@ class ProductDetailBody extends ConsumerWidget {
                         ),
                         const SizedBox(height: 8),
                         AppGradientText(
-                          money.format(displayPrice),
+                          displayPrice.asCurrency(moneyLocale),
                           style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(fontWeight: .w900),
                         ),
                         if (sale != null) ...[
                           Semantics(
-                            label: context.l10n.flashSaleRegularPrice(money.format(regularPrice)),
+                            label: context.l10n.flashSaleRegularPrice(
+                              regularPrice.asCurrency(moneyLocale),
+                            ),
                             excludeSemantics: true,
                             child: Text(
-                              money.format(regularPrice),
+                              regularPrice.asCurrency(moneyLocale),
                               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                                 decoration: .lineThrough,
@@ -476,7 +478,9 @@ class ProductDetailBody extends ConsumerWidget {
                             children: [
                               for (final option in item.variants)
                                 ChoiceChip(
-                                  label: Text('${option.name} • ${money.format(option.price)}'),
+                                  label: Text(
+                                    '${option.name} • ${option.price.asCurrency(moneyLocale)}',
+                                  ),
                                   selected: selectedVariantId == option.id,
                                   onSelected: option.isAvailable
                                       ? (_) => onVariantSelected(option.id)
@@ -935,8 +939,8 @@ class ProductSellerCard extends ConsumerWidget {
                     const SizedBox(height: 6),
                     Text(
                       context.l10n.shopFollowersProducts(
-                        NumberFormat.compact().format(profile.followerCount),
-                        NumberFormat.compact().format(profile.productCount),
+                        profile.followerCount.asCompact(ref.watch(moneyLocaleProvider)),
+                        profile.productCount.asCompact(ref.watch(moneyLocaleProvider)),
                       ),
                       style: Theme.of(context).textTheme.bodySmall
                           ?.copyWith(color: colors.onSurfaceVariant, fontWeight: .w700),

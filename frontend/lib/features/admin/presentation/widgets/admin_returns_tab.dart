@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
@@ -9,7 +10,6 @@ import 'package:ecommerce_frontend/features/admin/presentation/widgets/admin_mod
 import 'package:ecommerce_frontend/features/returns/presentation/widgets/return_widgets.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Every shop's returns, read only: the shops and customers act on them in
@@ -29,7 +29,7 @@ class AdminReturnsTab extends ConsumerWidget {
     final l10n = context.l10n;
     final returns = ref.watch(adminReturnsProvider);
     final filter = ref.watch(adminReturnStatusFilterProvider);
-    final money = NumberFormat.currency(locale: ref.watch(moneyLocaleProvider), symbol: '฿');
+    final moneyLocale = ref.watch(moneyLocaleProvider);
     final header = AdminFilterChips(
       options: AdminReturnFilter.values,
       keyPrefix: 'admin-return-filter',
@@ -59,7 +59,7 @@ class AdminReturnsTab extends ConsumerWidget {
               key: AppWidgetKeys.adminReturnCard(request.id),
               title: l10n.joinedFacts(
                 l10n.returnOrderShort(_shortId(request.orderId)),
-                money.format(request.orderTotalSatang / 100),
+                (request.orderTotalSatang / 100).asCurrency(moneyLocale),
               ),
               subtitle: l10n.joinedFacts(
                 returnKindLabel(l10n, request.kind),
@@ -72,7 +72,7 @@ class AdminReturnsTab extends ConsumerWidget {
                 if (request.partial && request.items.isNotEmpty)
                   l10n.returnPartOfOrder(request.items.map((item) => item.label).join(', ')),
                 if (request.kind == .refund && request.refundSatang > 0)
-                  l10n.returnRefundAmount(money.format(request.refundSatang / 100)),
+                  l10n.returnRefundAmount((request.refundSatang / 100).asCurrency(moneyLocale)),
                 if (request.note.isNotEmpty) request.note,
                 if (request.sellerNote.isNotEmpty) l10n.returnShopNote(request.sellerNote),
                 if (request.returnTracking.isNotEmpty)

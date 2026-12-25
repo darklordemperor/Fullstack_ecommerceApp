@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/extensions/num_extensions.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
@@ -9,7 +10,6 @@ import 'package:ecommerce_frontend/features/flash_sale/domain/entities/flash_sal
 import 'package:ecommerce_frontend/features/flash_sale/presentation/providers/flash_sale_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The seller's flash sales: status, units sold and the window, with
@@ -115,7 +115,7 @@ class SellerFlashSaleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final dates = DateFormat.MMMd(Localizations.localeOf(context).toLanguageTag()).add_Hm();
+    final language = Localizations.localeOf(context).toLanguageTag();
     final statusLabel = switch (status) {
       'active' => l10n.flashSaleStatusActive,
       'sold_out' => l10n.flashSaleStatusSoldOut,
@@ -154,7 +154,7 @@ class SellerFlashSaleCard extends StatelessWidget {
               ].join(' · '),
             ),
             Text(
-              '${dates.format(startsAt.toLocal())} – ${dates.format(endsAt.toLocal())}',
+              '${startsAt.shortDateTime24(language)} – ${endsAt.shortDateTime24(language)}',
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             if (onCancel case final cancel?)
@@ -223,7 +223,7 @@ class _FlashSaleFormDialogState extends ConsumerState<FlashSaleFormDialog> {
 
   Future<void> pickStart() async {
     final context = this.context;
-    final now = DateTime.now();
+    final now = DateTimeX.nowLocal();
     final day = await showDatePicker(
       context: context,
       routeSettings: const RouteSettings(name: 'flash-sale-start-date'),
@@ -271,7 +271,7 @@ class _FlashSaleFormDialogState extends ConsumerState<FlashSaleFormDialog> {
     final l10n = context.l10n;
     final products = ref.watch(sellerProductsProvider).value?.items ?? const [];
     final busy = ref.watch(flashSaleEditorProvider.select((state) => state.running));
-    final dates = DateFormat.MMMd(Localizations.localeOf(context).toLanguageTag()).add_Hm();
+    final language = Localizations.localeOf(context).toLanguageTag();
     return AlertDialog(
       title: Text(l10n.newFlashSale),
       content: SingleChildScrollView(
@@ -332,7 +332,7 @@ class _FlashSaleFormDialogState extends ConsumerState<FlashSaleFormDialog> {
                   ),
                   ChoiceChip(
                     label: Text(switch (startsLater) {
-                      final start? => l10n.flashSaleStartsAt(dates.format(start)),
+                      final start? => l10n.flashSaleStartsAt(start.shortDateTime24(language)),
                       null => l10n.flashSaleStartLater,
                     }),
                     selected: startsLater != null,

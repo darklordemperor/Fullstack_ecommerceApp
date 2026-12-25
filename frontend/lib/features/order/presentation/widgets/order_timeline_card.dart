@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
@@ -8,7 +9,6 @@ import 'package:ecommerce_frontend/features/order/presentation/providers/order_p
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The order's progress from placed to delivered (or cancelled/refunded),
@@ -26,7 +26,7 @@ class OrderTimelineCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final steps = orderTimeline(order);
     final lastReached = steps.lastIndexWhere((step) => step.reached);
-    final timeFormat = DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).add_Hm();
+    final language = Localizations.localeOf(context).toLanguageTag();
     final tracking = order.trackingNumber ?? '';
     final carrier = order.trackingCarrier ?? '';
     return Card(
@@ -72,7 +72,7 @@ class OrderTimelineCard extends ConsumerWidget {
                           ),
                           if (step.at != null)
                             Text(
-                              timeFormat.format(step.at!.toLocal()),
+                              step.at!.mediumDateTime24(language),
                               style: theme.textTheme.bodySmall,
                             ),
                           if (step.stage == .shipped && step.reached && tracking.isNotEmpty)
@@ -95,7 +95,7 @@ class OrderTimelineCard extends ConsumerWidget {
                             for (final event in order.parcelEvents)
                               Text(
                                 '${_parcelLabel(l10n, event.status)} · '
-                                '${timeFormat.format(event.at.toLocal())}',
+                                '${event.at.mediumDateTime24(language)}',
                                 style: theme.textTheme.bodySmall,
                               ),
                         ],

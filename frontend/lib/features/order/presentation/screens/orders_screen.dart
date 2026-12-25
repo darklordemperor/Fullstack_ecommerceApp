@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
@@ -9,7 +10,6 @@ import 'package:ecommerce_frontend/features/order/domain/entities/order_model.da
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/order_filter_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OrdersScreen extends ConsumerWidget {
@@ -18,7 +18,7 @@ class OrdersScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final orders = ref.watch(customerOrdersProvider);
-    final money = NumberFormat.currency(locale: ref.watch(moneyLocaleProvider), symbol: '\u0E3F');
+    final moneyLocale = ref.watch(moneyLocaleProvider);
     return Scaffold(
       appBar: AppBar(leading: const AppBackButton(), title: Text(context.l10n.myOrders)),
       body: RefreshIndicator(
@@ -50,7 +50,7 @@ class OrdersScreen extends ConsumerWidget {
                                 onLoadMore: () =>
                                     ref.read(customerOrdersProvider.notifier).loadMore(),
                               )
-                            : CustomerOrderCard(order: page.items[index], money: money),
+                            : CustomerOrderCard(order: page.items[index], moneyLocale: moneyLocale),
                       ),
                     ),
             ),
@@ -88,10 +88,12 @@ class CustomerOrdersEmpty extends ConsumerWidget {
 
 /// One order in the list; opens its page.
 class CustomerOrderCard extends StatelessWidget {
-  const CustomerOrderCard({required this.order, required this.money, super.key});
+  const CustomerOrderCard({required this.order, required this.moneyLocale, super.key});
 
   final OrderModel order;
-  final NumberFormat money;
+
+  /// The locale its amount is written in.
+  final String moneyLocale;
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +126,7 @@ class CustomerOrderCard extends StatelessWidget {
                 ),
               AppSpace.gapXs,
               AppGradientText(
-                money.format(order.totalBaht),
+                order.totalBaht.asCurrency(moneyLocale),
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w900),
               ),
               if (order.trackingNumber?.isNotEmpty == true) ...[

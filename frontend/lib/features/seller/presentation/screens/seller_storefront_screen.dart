@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
+import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/share/marketplace_share.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
@@ -14,7 +16,6 @@ import 'package:ecommerce_frontend/features/product/presentation/widgets/rating_
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_holiday_banner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SellerStorefrontScreen extends ConsumerWidget {
@@ -147,7 +148,7 @@ class SellerStorefrontContent extends ConsumerWidget {
     final data = ref.watch(sellerStorefrontProvider(sellerKey)).value;
     if (data == null) return const SellerStorefrontLoading();
     final products = data.products;
-    final money = NumberFormat.currency(locale: 'th_TH', symbol: '฿');
+    final moneyLocale = ref.watch(moneyLocaleProvider);
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
@@ -165,7 +166,9 @@ class SellerStorefrontContent extends ConsumerWidget {
                   ShopVoucherCard(
                     discount: voucher.discountType == 'percent'
                         ? context.l10n.percentOff(voucher.discountValue)
-                        : context.l10n.amountOff(money.format(voucher.discountValue / 100)),
+                        : context.l10n.amountOff(
+                            (voucher.discountValue / 100).asCurrency(moneyLocale),
+                          ),
                     description: voucher.description,
                     code: voucher.code,
                   ),
@@ -665,12 +668,12 @@ class SellerProfileHeader extends ConsumerWidget {
                     SellerStat(
                       label: context.l10n.shopStatRating,
                       value: profile.metrics.ratingCount == 0
-                          ? 'New'
+                          ? context.l10n.shopStatUnrated
                           : profile.metrics.ratingAverage.toStringAsFixed(1),
                     ),
                     SellerStat(
                       label: context.l10n.shopStatSold,
-                      value: NumberFormat.compact().format(profile.metrics.unitsSold),
+                      value: profile.metrics.unitsSold.asCompact(ref.watch(moneyLocaleProvider)),
                     ),
                     SellerStat(
                       label: context.l10n.shopStatResponse,
@@ -688,11 +691,11 @@ class SellerProfileHeader extends ConsumerWidget {
                     ),
                     SellerStat(
                       label: context.l10n.shopStatFollowers,
-                      value: NumberFormat.compact().format(profile.followerCount),
+                      value: profile.followerCount.asCompact(ref.watch(moneyLocaleProvider)),
                     ),
                     SellerStat(
                       label: context.l10n.products,
-                      value: NumberFormat.compact().format(profile.productCount),
+                      value: profile.productCount.asCompact(ref.watch(moneyLocaleProvider)),
                     ),
                   ],
                 ),

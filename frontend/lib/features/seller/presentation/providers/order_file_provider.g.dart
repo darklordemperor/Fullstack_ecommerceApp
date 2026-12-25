@@ -88,7 +88,7 @@ final class OrdersDownloaderProvider
   OrdersDownloader create() => OrdersDownloader();
 }
 
-String _$ordersDownloaderHash() => r'888a279fc345ca010384a6a359cc602d7f23f78d';
+String _$ordersDownloaderHash() => r'4a9a6688f1d616def0f40c83d6a223b81ca8aafd';
 
 /// Downloads the shop's orders as CSV and hands the file to the share sheet.
 /// The state is loading while it runs and holds the last error.

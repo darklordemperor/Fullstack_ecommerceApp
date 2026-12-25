@@ -11,8 +11,6 @@ plugins:
     # This is a backlog, not an exemption: fix a rule, delete its line, keep
     # dart analyze clean. Every rule not listed here is enforced now.
     diagnostics:
-      # The customer journey is shared by a widget and a device test.
-      avoid_top_level_members_in_tests: false # 1
       # Its 4 findings are test buttons, where fire_forget_in_tests and
       # prefer_async_await ask for exactly the async callback it rejects.
       avoid_passing_async_when_sync_expected: false # 4
@@ -39,13 +37,11 @@ plugins:
       riverpod_auto_dispose_keepalive_dependencies: false # 16
       avoid_long_records: false # 17
       router_raw_route_definition: false # 17
-      datetime_now_requires_timezone_intent: false # 18
       widget_top_level_function_boundary: false # 18
       network_raw_http_failure_in_widget_or_notifier: false # 20
       presentation_widget_navigation_forbidden: false # 20
       widget_try_catch_boundary: false # 20
       perf_build_work: false # 21
-      ad_hoc_intl_format: false # 26
       test_first_match_finder: false # 29
       test_uncontrolled_scope: false # 36
       test_text_label_selector: false # 37

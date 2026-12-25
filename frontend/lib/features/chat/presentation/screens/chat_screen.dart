@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
@@ -13,7 +14,6 @@ import 'package:ecommerce_frontend/features/chat/presentation/widgets/quick_repl
 import 'package:ecommerce_frontend/features/product/presentation/providers/content_report_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/content_report_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One conversation (`/chats/:id`), seen by the customer or, with [seller],
@@ -350,9 +350,7 @@ class ChatBubble extends StatelessWidget {
             if (sentAt != null) ...[
               const SizedBox(height: 2),
               Text(
-                DateFormat.MMMd(Localizations.localeOf(context).toLanguageTag())
-                    .add_Hm()
-                    .format(sentAt),
+                sentAt.shortDateTime24(Localizations.localeOf(context).toLanguageTag()),
                 style: text.labelSmall?.copyWith(color: colors.onSurfaceVariant),
               ),
             ],

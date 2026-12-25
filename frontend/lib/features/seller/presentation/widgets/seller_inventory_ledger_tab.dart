@@ -1,9 +1,9 @@
+import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SellerInventoryLedgerTab extends ConsumerWidget {
@@ -81,9 +81,7 @@ class InventoryMovementCard extends StatelessWidget {
           [
             l10n.inventoryMovementType(type),
             if (localTime != null)
-              DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag())
-                  .add_jm()
-                  .format(localTime),
+              localTime.mediumDateTime(Localizations.localeOf(context).toLanguageTag()),
           ].join(' • '),
         ),
         trailing: Semantics(

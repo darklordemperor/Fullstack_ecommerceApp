@@ -1,9 +1,9 @@
+import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/share/file_share.dart';
 import 'package:ecommerce_frontend/features/seller/data/repositories/order_file_repository_impl.dart';
 import 'package:ecommerce_frontend/features/seller/domain/repositories/order_file_repository.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'order_file_provider.g.dart';
@@ -26,8 +26,7 @@ class OrdersDownloader extends _$OrdersDownloader {
     final link = ref.keepAlive();
     try {
       final result = await AsyncValue.guard(() async {
-        final day = DateFormat('yyyy-MM-dd', 'en');
-        final (first, last) = (day.format(from), day.format(to));
+        final (first, last) = (from.isoDay(), to.isoDay());
         final bytes = await repository.orders(from: first, to: last);
         await share.shareFile(
           fileName: 'orders-$first-to-$last.csv',

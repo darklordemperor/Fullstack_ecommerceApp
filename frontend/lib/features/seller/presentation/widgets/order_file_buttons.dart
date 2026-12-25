@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/share/marketplace_share.dart';
@@ -28,7 +29,7 @@ class DownloadOrdersButton extends ConsumerWidget {
 
   Future<void> _choose(BuildContext context, WidgetRef ref) async {
     final origin = shareOriginForContext(context);
-    final now = DateTime.now();
+    final now = DateTimeX.nowLocal();
     final today = DateTime(now.year, now.month, now.day);
     final days = await showDateRangePicker(
       context: context,

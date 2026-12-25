@@ -1,13 +1,13 @@
+import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The day a shop takes orders again, written out in the app's language.
 String shopReturnDate(BuildContext context, String until) {
   final day = DateTime.tryParse(until);
   if (day == null) return until;
-  return DateFormat.yMMMMd(Localizations.localeOf(context).toLanguageTag()).format(day);
+  return day.longDay(Localizations.localeOf(context).toLanguageTag());
 }
 
 /// Says that a shop is on holiday, until when, and its own message.

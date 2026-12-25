@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
@@ -25,7 +26,6 @@ import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_o
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_reviews_tab.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/stock_alert_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SellerDashboardScreen extends ConsumerWidget {
@@ -500,9 +500,7 @@ class SellerCouponsTab extends ConsumerWidget {
                             if (coupon.endsAt != null)
                               Chip(
                                 label: Text(
-                                  context.l10n.couponEnds(
-                                    DateFormat.yMMMd(locale).format(coupon.endsAt!.toLocal()),
-                                  ),
+                                  context.l10n.couponEnds(coupon.endsAt!.mediumDate(locale)),
                                 ),
                               ),
                           ],
@@ -566,7 +564,7 @@ Future<SellerCouponDraft?> _showCouponDialog(BuildContext context, WidgetRef ref
   final maxUses = TextEditingController(text: '100');
   String discountType = 'percent';
   String visibility = 'public';
-  final now = DateTime.now().toUtc();
+  final now = DateTimeX.nowUtc();
   final result = await showDialog<SellerCouponDraft>(
     context: context,
     routeSettings: const RouteSettings(name: 'create-seller-coupon'),
@@ -703,8 +701,6 @@ class SellerAnalyticsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(moneyLocaleProvider);
     final l10n = context.l10n;
-    final money = NumberFormat.currency(locale: locale, symbol: '\u0E3F');
-    final percent = NumberFormat.decimalPercentPattern(locale: locale, decimalDigits: 1);
     final analytics = ref.watch(sellerAnalyticsProvider);
     return analytics.when(
       loading: () => const AppSkeletonList(rows: 4),
@@ -723,7 +719,7 @@ class SellerAnalyticsTab extends ConsumerWidget {
               children: [
                 SellerAnalyticsMetric(
                   label: l10n.revenue30Days,
-                  value: money.format(value.revenueSatang / 100),
+                  value: (value.revenueSatang / 100).asCurrency(locale),
                   icon: Icons.payments_outlined,
                 ),
                 SellerAnalyticsMetric(
@@ -738,7 +734,7 @@ class SellerAnalyticsTab extends ConsumerWidget {
                 ),
                 SellerAnalyticsMetric(
                   label: l10n.averageOrder,
-                  value: money.format(value.averageOrderSatang / 100),
+                  value: (value.averageOrderSatang / 100).asCurrency(locale),
                   icon: Icons.analytics_outlined,
                 ),
                 SellerAnalyticsMetric(
@@ -774,7 +770,7 @@ class SellerAnalyticsTab extends ConsumerWidget {
                       ListTile(
                         title: Text(product.name, maxLines: 1, overflow: .ellipsis),
                         subtitle: Text(l10n.unitsSoldCount(product.unitsSold)),
-                        trailing: Text(money.format(product.salesSatang / 100)),
+                        trailing: Text((product.salesSatang / 100).asCurrency(locale)),
                       ),
                   ],
                 ),
@@ -798,7 +794,7 @@ class SellerAnalyticsTab extends ConsumerWidget {
                             l10n.returnedOfSold(
                               product.unitsReturned,
                               product.unitsSold,
-                              percent.format(product.returnRateBps / 10000),
+                              (product.returnRateBps / 10000).asPercent(locale),
                             )
                           else
                             l10n.returnedUnits(product.unitsReturned),
@@ -828,7 +824,7 @@ class SellerAnalyticsTab extends ConsumerWidget {
                       dense: true,
                       title: Text(day.date),
                       subtitle: Text(l10n.orderCount(day.orders)),
-                      trailing: Text(money.format(day.revenueSatang / 100)),
+                      trailing: Text((day.revenueSatang / 100).asCurrency(locale)),
                     ),
                   if (value.daily.isEmpty) ListTile(title: Text(context.l10n.noDailySalesYet)),
                 ],

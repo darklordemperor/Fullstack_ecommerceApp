@@ -3514,4 +3514,7 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get newSignInBodyUnknown =>
       'เข้าสู่ระบบบนอุปกรณ์ที่ไม่รู้จัก หากไม่ใช่คุณ ให้เปลี่ยนรหัสผ่านและนำอุปกรณ์นั้นออกจากระบบ';
+
+  @override
+  String get shopStatUnrated => 'ใหม่';
 }

@@ -1,10 +1,11 @@
+import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RefundRequestsScreen extends ConsumerWidget {
@@ -14,7 +15,6 @@ class RefundRequestsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(moneyLocaleProvider);
     final requests = ref.watch(refundRequestsProvider);
-    final money = NumberFormat.currency(locale: locale, symbol: '\u0E3F');
     return Scaffold(
       appBar: AppBar(leading: const AppBackButton(), title: Text(context.l10n.refundRequests)),
       body: ResponsiveCenter(
@@ -104,7 +104,7 @@ class RefundRequestsScreen extends ConsumerWidget {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      money.format(request.amountSatang / 100),
+                                      (request.amountSatang / 100).asCurrency(locale),
                                       style: Theme.of(context).textTheme.titleMedium
                                           ?.copyWith(fontWeight: .w900),
                                     ),
@@ -128,9 +128,7 @@ class RefundRequestsScreen extends ConsumerWidget {
                             if (request.nextReconcileAt case final next?) ...[
                               const SizedBox(height: 8),
                               Text(
-                                context.l10n.nextStatusCheckAt(
-                                  DateFormat.yMMMd(locale).add_jm().format(next.toLocal()),
-                                ),
+                                context.l10n.nextStatusCheckAt(next.mediumDateTime(locale)),
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                             ],

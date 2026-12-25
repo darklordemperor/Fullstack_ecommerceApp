@@ -1,4 +1,6 @@
+import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
@@ -8,7 +10,6 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/payout/domain/entities/payout_models.dart';
 import 'package:ecommerce_frontend/features/payout/presentation/providers/payout_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The seller's money: pending, available and paid-out totals, the payout
@@ -33,9 +34,8 @@ class SellerPayoutsTab extends ConsumerWidget {
     final account = ref.watch(payoutAccountProvider).value;
     final ledger = ref.watch(sellerLedgerProvider);
     final locale = ref.watch(moneyLocaleProvider);
-    final money = NumberFormat.currency(locale: locale, symbol: '฿');
-    String baht(int satang) => money.format(satang / 100);
-    final dates = DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag());
+    String baht(int satang) => (satang / 100).asCurrency(locale);
+    final language = Localizations.localeOf(context).toLanguageTag();
 
     return summary.when(
       loading: () => const AppSkeletonList(),
@@ -58,7 +58,7 @@ class SellerPayoutsTab extends ConsumerWidget {
               paidOut: baht(totals.paidOutSatang),
               owed: totals.availableSatang < 0 ? baht(-totals.availableSatang) : null,
               terms: l10n.payoutTerms(
-                NumberFormat.decimalPattern(locale).format(totals.commissionBps / 100),
+                (totals.commissionBps / 100).asDecimal(locale),
                 totals.holdDays,
               ),
             ),
@@ -103,7 +103,7 @@ class SellerPayoutsTab extends ConsumerWidget {
                     net: baht(entry.netSatang),
                     negative: entry.netSatang < 0,
                     availableOn: entry.isSale && entry.availableAt.isAfter(.now())
-                        ? l10n.ledgerAvailableOn(dates.format(entry.availableAt.toLocal()))
+                        ? l10n.ledgerAvailableOn(entry.availableAt.mediumDate(language))
                         : null,
                   ),
                 AppLoadMoreFooter(

@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
@@ -9,7 +10,6 @@ import 'package:ecommerce_frontend/features/returns/domain/entities/return_model
 import 'package:ecommerce_frontend/features/returns/presentation/providers/return_provider.dart';
 import 'package:ecommerce_frontend/features/returns/presentation/widgets/return_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Returns and exchanges (`/returns`): the customer's own, or with [seller]
@@ -153,7 +153,7 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
     final provider = widget.seller ? sellerReturnsProvider(queue) : null;
     final page = provider == null ? ref.watch(customerReturnsProvider) : ref.watch(provider);
     final busy = ref.watch(returnActionsProvider.select((state) => state.runningId != null));
-    final money = NumberFormat.currency(locale: ref.watch(moneyLocaleProvider), symbol: '฿');
+    final moneyLocale = ref.watch(moneyLocaleProvider);
     ref.listen(returnActionsProvider, (previous, next) {
       final messenger = ref.read(appMessengerProvider);
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
@@ -231,7 +231,7 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
                           key: AppWidgetKeys.returnCard(request.id),
                           title: l10n.joinedFacts(
                             l10n.returnOrderShort(shortId),
-                            money.format(request.orderTotalSatang / 100),
+                            (request.orderTotalSatang / 100).asCurrency(moneyLocale),
                           ),
                           subtitle: l10n.joinedFacts(
                             returnKindLabel(l10n, request.kind),
@@ -248,7 +248,9 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
                                 request.items.map((item) => item.label).join(', '),
                               ),
                             if (request.kind == .refund && request.refundSatang > 0)
-                              l10n.returnRefundAmount(money.format(request.refundSatang / 100)),
+                              l10n.returnRefundAmount(
+                                (request.refundSatang / 100).asCurrency(moneyLocale),
+                              ),
                             if (request.note.isNotEmpty) request.note,
                             if (request.sellerNote.isNotEmpty)
                               l10n.returnShopNote(request.sellerNote),
