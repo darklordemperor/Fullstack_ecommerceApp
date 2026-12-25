@@ -66,8 +66,6 @@ String moneyLocale(Ref ref) =>
     : 'en_US';
 
 // Display labels for API values. Unknown values fall back to the raw value.
-String categoryLabel(BuildContext context, String category) => context.l10n.categoryName(category);
-
 String genderLabel(BuildContext context, String gender) => context.l10n.genderName(gender);
 
 String roleLabel(BuildContext context, String role) => context.l10n.roleName(role);

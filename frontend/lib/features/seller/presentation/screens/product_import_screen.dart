@@ -4,6 +4,7 @@ import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/share/marketplace_share.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/product_category_provider.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/product_import.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/product_import_provider.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
@@ -161,7 +162,7 @@ class ProductImportReview extends ConsumerWidget {
               title: Text(product.name, maxLines: 2, overflow: .ellipsis),
               subtitle: Text(
                 l10n.joinedFacts(
-                  categoryLabel(context, product.category),
+                  ref.categoryLabel(context, product.category),
                   l10n.stockCount(product.stock),
                 ),
               ),

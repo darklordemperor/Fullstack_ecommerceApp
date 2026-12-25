@@ -86,8 +86,7 @@ Future<ProviderContainer> _pump(
     routes: [
       GoRoute(
         path: '/',
-        builder: (_, _) =>
-            const Scaffold(body: CatalogSearchField(categories: ['Fashion', 'Food'])),
+        builder: (_, _) => const Scaffold(body: CatalogSearchField()),
       ),
       GoRoute(
         path: '/products/:id',

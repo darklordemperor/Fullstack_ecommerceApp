@@ -1303,20 +1303,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String categoryName(String category) {
-    String _temp0 = intl.Intl.selectLogic(category, {
-      'All': 'All',
-      'Electronics': 'Electronics',
-      'Fashion': 'Fashion',
-      'Food': 'Food',
-      'Sports': 'Sports',
-      'Beauty': 'Beauty',
-      'other': '$category',
-    });
-    return '$_temp0';
-  }
-
-  @override
   String genderName(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'Female': 'Female',
@@ -3108,7 +3094,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productImportUnknownCategory =>
-      'Use Electronics, Fashion, Food, Sports or Beauty as the category';
+      'This is not one of the shop\'s categories; the product form lists them';
 
   @override
   String get productImportInvalidPrice =>

@@ -1,0 +1,112 @@
+<section
+  class="mt-5 rounded-[28px] border border-line bg-surface shadow-card"
+  aria-labelledby="categories-title"
+>
+  <div class="border-b border-line p-5">
+    <h2 id="categories-title" class="text-lg font-black text-ink">Product categories</h2>
+    <p class="mt-1 max-w-3xl text-sm font-semibold text-muted">
+      Shoppers see them in this order. Renaming keeps the products in the category. A category that
+      products still use cannot be removed.
+    </p>
+  </div>
+
+  @if (store.error()) {
+    <p
+      class="m-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700"
+      role="alert"
+    >
+      {{ store.error() }}
+    </p>
+  }
+  @if (store.notice()) {
+    <p
+      class="m-5 rounded-2xl border border-line bg-info-soft p-4 text-sm font-bold text-info"
+      role="status"
+    >
+      {{ store.notice() }}
+    </p>
+  }
+
+  <ol class="divide-y divide-line">
+    @for (item of store.items(); track $index; let index = $index) {
+      <li class="flex flex-wrap items-end gap-3 p-5">
+        <label class="grid min-w-40 flex-1 gap-1 text-xs font-black text-muted">
+          English name
+          <input
+            type="text"
+            [value]="item.name_en"
+            [maxLength]="nameMaxLength"
+            (input)="store.rename(index, 'name_en', value($event))"
+            class="rounded-xl border border-line bg-surface px-3 py-2 text-sm font-bold text-ink"
+          />
+        </label>
+        <label class="grid min-w-40 flex-1 gap-1 text-xs font-black text-muted">
+          Thai name
+          <input
+            type="text"
+            [value]="item.name_th"
+            [maxLength]="nameMaxLength"
+            (input)="store.rename(index, 'name_th', value($event))"
+            class="rounded-xl border border-line bg-surface px-3 py-2 text-sm font-bold text-ink"
+          />
+        </label>
+        <div class="flex gap-2">
+          <button
+            type="button"
+            (click)="store.move(index, -1)"
+            [disabled]="store.busy() || $first"
+            [attr.aria-label]="'Move up ' + (item.name_en || 'new category')"
+            class="rounded-xl border border-line px-3 py-2 text-xs font-black text-ink disabled:opacity-40"
+          >
+            Up
+          </button>
+          <button
+            type="button"
+            (click)="store.move(index, 1)"
+            [disabled]="store.busy() || $last"
+            [attr.aria-label]="'Move down ' + (item.name_en || 'new category')"
+            class="rounded-xl border border-line px-3 py-2 text-xs font-black text-ink disabled:opacity-40"
+          >
+            Down
+          </button>
+          <button
+            type="button"
+            (click)="store.remove(index)"
+            [disabled]="store.busy() || store.items().length === 1"
+            [attr.aria-label]="'Remove ' + (item.name_en || 'new category')"
+            class="rounded-xl border border-line px-3 py-2 text-xs font-black text-ink disabled:opacity-40"
+          >
+            Remove
+          </button>
+        </div>
+      </li>
+    }
+  </ol>
+
+  <div class="flex flex-wrap gap-2 border-t border-line p-5">
+    <button
+      type="button"
+      (click)="store.add()"
+      [disabled]="store.busy() || store.full()"
+      class="rounded-xl border border-line px-4 py-2 text-xs font-black text-ink disabled:opacity-40"
+    >
+      Add category
+    </button>
+    <button
+      type="button"
+      (click)="store.load()"
+      [disabled]="store.busy()"
+      class="rounded-xl border border-line px-4 py-2 text-xs font-black text-ink disabled:opacity-40"
+    >
+      Reload
+    </button>
+    <button
+      type="button"
+      (click)="store.save()"
+      [disabled]="store.busy() || !store.changed()"
+      class="rounded-xl bg-accent-gradient shadow-raised px-4 py-2 text-xs font-black text-white disabled:opacity-40"
+    >
+      Save categories
+    </button>
+  </div>
+</section>

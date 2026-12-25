@@ -238,9 +238,10 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		WithStoredProducts(productRepo).
 		WithFollowerFanout(notificationOutboxRepo, txManager)
 	productHandler := handler.NewProductHandler(productUsecase)
+	categoryRepo := repository.NewProductCategoryRepository(mongoDB.Database)
 	productImportHandler := handler.NewProductImportHandler(usecase.NewProductImportUsecase(
 		repository.NewProductImportRepository(mongoDB.Database),
-		pricedProducts, userRepo, notificationOutboxRepo, txManager,
+		pricedProducts, userRepo, notificationOutboxRepo, txManager, categoryRepo,
 	), usecase.NewProductUpdateFileUsecase(
 		repository.NewProductImportRepository(mongoDB.Database), productRepo, notificationOutboxRepo, txManager,
 	))
@@ -320,6 +321,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		WithPayouts(payoutUsecase).
 		WithAdminAccess(userRepo, refreshTokenRepo).
 		WithRecovery(notificationOutboxRepo, stockReservationUsecase).
+		WithCategories(categoryRepo).
 		WithContentModeration(usecase.ContentModeration{
 			Reports:       contentReportRepo,
 			Chats:         chatRepo,
@@ -484,6 +486,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		session: handler.NewSessionHandler(
 			usecase.NewSessionUsecase(repository.NewSessionRepository(mongoDB.Database), txManager, cfg.RefreshTokenTTL),
 		),
+		category:   handler.NewProductCategoryHandler(usecase.NewProductCategoryUsecase(categoryRepo), adminUsecase),
 		stockAlert: handler.NewStockAlertHandler(stockAlertUsecase),
 		quickReply: handler.NewQuickReplyHandler(usecase.NewQuickReplyUsecase(
 			repository.NewQuickReplyRepository(mongoDB.Database),
@@ -669,6 +672,7 @@ type routeHandlers struct {
 	stockAlert      *handler.StockAlertHandler
 	session         *handler.SessionHandler
 	quickReply      *handler.QuickReplyHandler
+	category        *handler.ProductCategoryHandler
 	productQuestion *handler.ProductQuestionHandler
 	chat            *handler.ChatHandler
 	returns         *handler.ReturnHandler
@@ -781,6 +785,8 @@ func registerRoutes(
 		h.user.SellerApprove,
 	)
 
+	// Not cached: an admin reads the version to change from here.
+	api.GET("/categories", h.category.List)
 	api.GET("/flash-sales", cached, h.flashSale.Active)
 	products := api.Group("/products")
 	products.GET("", cached, h.product.List)
@@ -1028,6 +1034,7 @@ func registerRoutes(
 		h.twoFactor.Reset,
 	)
 	admin.PUT("/seller-applications/:id/approve", h.admin.ApproveSeller)
+	admin.PUT("/categories", h.category.Save)
 	admin.PUT("/users/:id/ban", h.admin.SetUserBanned)
 	admin.DELETE("/products/:id", h.admin.DeleteProduct)
 	admin.GET("/questions", h.productQuestion.AdminList)

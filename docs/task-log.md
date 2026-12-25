@@ -1884,3 +1884,11 @@ photos, offline use, categories run by admins, shop staff.
 - **Limits:** only pages opened before are there, and pictures only if they were loaded before. The file is not encrypted; it lies in the app's private folder, is left out of backups, and is deleted at sign-out and sign-in. It holds the customer's orders with addresses, but no tokens, codes or payments. Nothing is kept in a browser. Changes made offline are not queued.
 - **Verified:** `dart analyze`, 613 Flutter tests and the journey, with new tests for restart, sign-out, sign-in, the size limit, the bar and the buy buttons. The old test that expected a sign-out after a connection timeout was changed on purpose.
 - **Not verified:** native Android in airplane mode.
+
+### 9. Categories managed by admins
+
+- **Problem:** the five product categories were fixed in the API and in the app; a new one or another name needed a release.
+- **Change:** admins add, rename (English and Thai), reorder and remove categories in the dashboard's Products tab, and save the list as a whole (`PUT /admin/categories`, audited). The app reads it from `GET /categories` for the catalog chips, search, product form, product page and shop page, where the chips showed untranslated names before. Product files accept the names in both languages. Renaming touches no product: products store a code that never changes. A category in use cannot be removed, and an outdated list is refused, so two admins cannot undo each other.
+- **Limits:** only in the web dashboard, not in the app's admin pages. The app shows a change after a restart or after pulling the catalog down. Searching by a new category name works through the suggestions, not in the full-text search, which knows the code. The product API still accepts any category text, as before.
+- **Verified:** Go unit tests, golangci-lint (0 issues), integration tests on MongoDB (new: `TestAdminsManageProductCategories`), `dart analyze`, 616 Flutter tests and the journey, Angular checks with 150 tests and the build.
+- **Not verified:** the dashboard's browser tests (they run at the end of this list) and native Android.

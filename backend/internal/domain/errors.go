@@ -121,6 +121,11 @@ var (
 	ErrRestockUnavailable = errors.New("this return cannot be put back into stock")
 	ErrAlreadyRestocked   = errors.New("this return is already back in stock")
 
+	// Product categories
+	ErrInvalidCategories = errors.New("send 1-30 categories, each with an English and a Thai name of 1-40 characters that no other one uses")
+	ErrCategoriesChanged = errors.New("someone else changed the categories; reload them")
+	ErrCategoryInUse     = errors.New("products still use this category; it can be renamed but not removed")
+
 	// Chat
 	ErrInvalidChatMessage = errors.New("messages are 1-1000 characters")
 	ErrOwnShopChat        = errors.New("you cannot start a chat with your own shop")

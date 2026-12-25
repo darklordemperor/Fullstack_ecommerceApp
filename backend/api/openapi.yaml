@@ -2246,6 +2246,48 @@ paths:
                       meta: { $ref: "#/components/schemas/PageMeta" }
         "403": { $ref: "#/components/responses/Error" }
 
+  /categories:
+    get:
+      operationId: listProductCategories
+      tags: [products]
+      summary: The product categories, in the order to show them
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ProductCategoryList" } }
+
+  /admin/categories:
+    put:
+      operationId: saveProductCategories
+      tags: [admin]
+      summary: Add, rename, reorder or remove product categories (audited)
+      description: >-
+        Replaces the whole list. Send the version that was read; an item without
+        a code is new. Codes never change, so renaming does not touch products.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductCategoryList" }
+      responses:
+        "200":
+          description: The saved list with its new version
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ProductCategoryList" } }
+        "400": { description: "`invalid_categories`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { description: "`categories_changed` or `category_in_use`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+
   /seller/quick-replies:
     get:
       operationId: listSellerQuickReplies
@@ -4893,6 +4935,22 @@ components:
             thumbnail_url: { type: string }
         removed: { type: boolean, description: An admin removed the message after a report; body is then empty and photo absent }
         created_at: { type: string, format: date-time }
+    ProductCategoryList:
+      type: object
+      required: [version, items]
+      properties:
+        version: { type: integer, format: int64, description: Grows with every change; 0 until the first one }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            type: object
+            required: [name_en, name_th]
+            properties:
+              code: { type: string, description: What products store and the catalog filters by; never changes }
+              name_en: { type: string, minLength: 1, maxLength: 40 }
+              name_th: { type: string, minLength: 1, maxLength: 40 }
     ChatMessagePage:
       type: object
       properties:

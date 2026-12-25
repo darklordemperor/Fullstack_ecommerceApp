@@ -39,11 +39,14 @@ final class OfflineProvider extends $NotifierProvider<Offline, bool> {
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(bool value) {
-    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<bool>(value));
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
   }
 }
 
-String _$offlineHash() => r'9dbe957b46b50873286ffeb6e80e7430531155fd';
+String _$offlineHash() => r'7336f93ea530fb5ce92ca3f92516806d34d0aeb9';
 
 /// True while the API cannot be reached. Every request reports what it saw;
 /// while offline a small request checks again every few seconds.
@@ -55,7 +58,13 @@ abstract class _$Offline extends $Notifier<bool> {
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
-        ref.element as $ClassProviderElement<AnyNotifier<bool, bool>, bool, Object?, Object?>;
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }
@@ -68,7 +77,8 @@ final reconnectEpochProvider = ReconnectEpochProvider._();
 
 /// Changes when the app is back online after showing kept answers. Providers
 /// of those pages watch it, so they load the current ones.
-final class ReconnectEpochProvider extends $NotifierProvider<ReconnectEpoch, int> {
+final class ReconnectEpochProvider
+    extends $NotifierProvider<ReconnectEpoch, int> {
   /// Changes when the app is back online after showing kept answers. Providers
   /// of those pages watch it, so they load the current ones.
   ReconnectEpochProvider._()
@@ -91,7 +101,10 @@ final class ReconnectEpochProvider extends $NotifierProvider<ReconnectEpoch, int
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(int value) {
-    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<int>(value));
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
   }
 }
 
@@ -107,7 +120,13 @@ abstract class _$ReconnectEpoch extends $Notifier<int> {
   WhenComplete runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
-        ref.element as $ClassProviderElement<AnyNotifier<int, int>, int, Object?, Object?>;
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int, int>,
+              int,
+              Object?,
+              Object?
+            >;
     return element.handleCreate(ref, build);
   }
 }

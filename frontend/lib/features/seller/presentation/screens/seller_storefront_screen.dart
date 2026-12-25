@@ -11,6 +11,7 @@ import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/product_category_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/rating_filter_chip.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
@@ -293,7 +294,7 @@ class SellerStorefrontContent extends ConsumerWidget {
   }
 }
 
-class SellerCatalogToolbar extends StatelessWidget {
+class SellerCatalogToolbar extends ConsumerWidget {
   const SellerCatalogToolbar({
     super.key,
     required this.total,
@@ -321,7 +322,7 @@ class SellerCatalogToolbar extends StatelessWidget {
   final ValueChanged<int?> onMinRating;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.xl, AppSpace.lg, AppSpace.sm),
       child: Column(
@@ -358,7 +359,7 @@ class SellerCatalogToolbar extends StatelessWidget {
               ),
               for (final option in categories)
                 ChoiceChip(
-                  label: Text(option),
+                  label: Text(ref.categoryLabel(context, option)),
                   selected: category == option,
                   onSelected: (_) => onCategory(option),
                 ),

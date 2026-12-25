@@ -1,21 +1,17 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
-import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/search_option.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/product_category_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/search_suggestion_provider.dart';
-import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The catalog search. An empty field offers the recent searches; typed text
 /// is completed with categories, products and shops.
 class CatalogSearchField extends ConsumerStatefulWidget {
-  const CatalogSearchField({required this.categories, super.key});
-
-  /// API values of the categories to match.
-  final List<String> categories;
+  const CatalogSearchField({super.key});
 
   @override
   ConsumerState<CatalogSearchField> createState() => _CatalogSearchFieldState();
@@ -130,8 +126,8 @@ class _CatalogSearchFieldState extends ConsumerState<CatalogSearchField> {
       ];
     }
     final categories = [
-      for (final category in widget.categories)
-        if (_categoryMatches(category, text.toLowerCase())) CategoryOption(category),
+      for (final category in ref.read(productCategoriesProvider))
+        if (category.matches(text.toLowerCase())) CategoryOption(category.code),
     ];
     if (text.length < _shortestText) return categories;
     // Only the text left after a pause is worth a request.
@@ -144,11 +140,6 @@ class _CatalogSearchFieldState extends ConsumerState<CatalogSearchField> {
       return categories;
     }
   }
-
-  /// Compares with the category's name in every language of the app.
-  bool _categoryMatches(String category, String text) => AppLocalizations.supportedLocales.any(
-    (locale) => lookupAppLocalizations(locale).categoryName(category).toLowerCase().contains(text),
-  );
 
   Future<void> _open(SearchOption option) async {
     switch (option) {
@@ -184,20 +175,20 @@ class _CatalogSearchFieldState extends ConsumerState<CatalogSearchField> {
 }
 
 /// One suggestion, with an icon that says what it opens.
-class SearchOptionTile extends StatelessWidget {
+class SearchOptionTile extends ConsumerWidget {
   const SearchOptionTile({required this.option, required this.onTap, super.key});
 
   final SearchOption option;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final (icon, title, kind) = switch (option) {
       RecentSearchOption(:final text) => (Icons.history_rounded, text, null),
       CategoryOption(:final category) => (
         Icons.category_outlined,
-        categoryLabel(context, category),
+        ref.categoryLabel(context, category),
         l10n.searchKindCategory,
       ),
       ProductOption(:final name) => (Icons.search_rounded, name, null),

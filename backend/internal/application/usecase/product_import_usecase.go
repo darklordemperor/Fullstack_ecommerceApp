@@ -11,11 +11,12 @@ import (
 
 // ProductImportUsecase adds many products of a shop from a CSV file.
 type ProductImportUsecase struct {
-	imports  domain.ProductImportRepository
-	products domain.ProductRepository
-	users    domain.UserRepository
-	outbox   domain.NotificationOutboxRepository
-	tx       domain.TransactionManager
+	categories domain.ProductCategoryRepository
+	imports    domain.ProductImportRepository
+	products   domain.ProductRepository
+	users      domain.UserRepository
+	outbox     domain.NotificationOutboxRepository
+	tx         domain.TransactionManager
 }
 
 func NewProductImportUsecase(
@@ -24,8 +25,9 @@ func NewProductImportUsecase(
 	users domain.UserRepository,
 	outbox domain.NotificationOutboxRepository,
 	tx domain.TransactionManager,
+	categories domain.ProductCategoryRepository,
 ) *ProductImportUsecase {
-	return &ProductImportUsecase{imports: imports, products: products, users: users, outbox: outbox, tx: tx}
+	return &ProductImportUsecase{categories: categories, imports: imports, products: products, users: users, outbox: outbox, tx: tx}
 }
 
 // Import reads the file and, unless it is a dry run, adds every row without a
@@ -37,7 +39,11 @@ func (u *ProductImportUsecase) Import(
 	sellerID model.ID,
 	req model.ProductImportRequest,
 ) (*model.ProductImportResult, error) {
-	read, err := readProductImport(req.CSV)
+	categories, err := u.categories.Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	read, err := readProductImport(req.CSV, categories.Items)
 	if err != nil {
 		return nil, err
 	}

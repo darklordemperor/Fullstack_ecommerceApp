@@ -22,10 +22,6 @@ var (
 		"ชื่อสินค้า": "name", "ชื่อ": "name", "รายละเอียด": "description", "หมวดหมู่": "category",
 		"ราคา": "price", "สต็อก": "stock", "จำนวน": "stock",
 	}
-	importCategories = map[string]string{
-		"อิเล็กทรอนิกส์": "Electronics", "แฟชั่น": "Fashion", "อาหาร": "Food",
-		"กีฬา": "Sports", "ความงาม": "Beauty",
-	}
 
 	// A comma counts only between groups of three digits: 12,50 is not 1250.
 	importPrice = regexp.MustCompile(`^(\d{1,7}|\d{1,3}(,\d{3})+)(\.\d{1,2})?$`)
@@ -36,19 +32,31 @@ func init() {
 	for _, column := range importColumns {
 		importHeaders[column] = column
 	}
-	for _, category := range model.ProductCategories {
-		importCategories[strings.ToLower(category)] = category
+}
+
+// importCategories finds a category's code by its name in either language, or
+// by the code itself, in lower case. Names win over the code of a renamed one.
+func importCategories(known []model.ProductCategory) map[string]string {
+	codes := make(map[string]string, 3*len(known))
+	for _, category := range known {
+		codes[strings.ToLower(category.Code)] = category.Code
 	}
+	for _, category := range known {
+		codes[strings.ToLower(category.NameEN)] = category.Code
+		codes[strings.ToLower(category.NameTH)] = category.Code
+	}
+	return codes
 }
 
 // readProductImport reads the rows of a CSV file and refuses single cells. An
 // error means that the file as a whole cannot be used.
-func readProductImport(text string) (*model.ProductImportResult, error) {
+func readProductImport(text string, known []model.ProductCategory) (*model.ProductImportResult, error) {
+	categories := importCategories(known)
 	result := &model.ProductImportResult{Products: []model.ProductImportRow{}, Errors: []model.ProductImportError{}}
 	names := map[string]bool{}
 	rows, err := readCSVRows(text, importHeaders, len(importColumns), model.ProductImportMaxRows,
 		func(row int, cell func(string) string) {
-			product, refused := readImportRow(row, cell, names)
+			product, refused := readImportRow(row, cell, names, categories)
 			if len(refused) > 0 {
 				result.Errors = append(result.Errors, refused...)
 				return
@@ -136,6 +144,7 @@ func readImportRow(
 	row int,
 	cell func(string) string,
 	names map[string]bool,
+	categories map[string]string,
 ) (model.ProductImportRow, []model.ProductImportError) {
 	var refused []model.ProductImportError
 	refuse := func(column, code string) {
@@ -160,7 +169,7 @@ func readImportRow(
 		names[key] = true
 	}
 	product.Description = text("description", model.ProductImportMaxDescription)
-	if category, ok := importCategories[strings.ToLower(cell("category"))]; ok {
+	if category, ok := categories[strings.ToLower(cell("category"))]; ok {
 		product.Category = category
 	} else if cell("category") == "" {
 		refuse("category", model.ImportCodeRequired)

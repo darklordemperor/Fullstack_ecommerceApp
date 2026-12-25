@@ -3,10 +3,10 @@ import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/media/image_upload.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
-import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/product_category_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_product_mutation_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:flutter/services.dart';
@@ -36,8 +36,6 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
   String category = 'Electronics';
   bool useVariants = false;
   bool filled = false;
-
-  static const categories = ['Electronics', 'Fashion', 'Food', 'Sports', 'Beauty'];
 
   @override
   void dispose() {
@@ -216,8 +214,11 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                 initialValue: category,
                 items: [
                   // A category this list does not know stays as it is.
-                  for (final c in {...categories, category})
-                    DropdownMenuItem(value: c, child: Text(categoryLabel(context, c))),
+                  for (final c in {
+                    for (final item in ref.watch(productCategoriesProvider)) item.code,
+                    category,
+                  })
+                    DropdownMenuItem(value: c, child: Text(ref.categoryLabel(context, c))),
                 ],
                 onChanged: (v) => setState(() => category = v ?? category),
                 decoration: InputDecoration(

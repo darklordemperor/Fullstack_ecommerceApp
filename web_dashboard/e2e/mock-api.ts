@@ -223,6 +223,14 @@ export async function installApi(page: Page): Promise<{
       await route.fulfill({ json: { data: { ...buyer, banned: true } } });
       return;
     }
+    if (path === '/categories' && method === 'GET') {
+      await route.fulfill({
+        json: {
+          data: { version: 1, items: [{ code: 'Food', name_en: 'Food', name_th: 'อาหาร' }] },
+        },
+      });
+      return;
+    }
     if (path === '/admin/products' && method === 'GET') {
       await route.fulfill({ json: { data: [] } });
       return;

@@ -3,7 +3,6 @@ import 'package:ecommerce_frontend/core/extensions/scroll_insets.dart';
 import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
-import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
@@ -11,6 +10,7 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/flash_sale_widgets.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/catalog_sort.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/product_category_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/catalog_search_field.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
@@ -23,15 +23,13 @@ import 'package:material_ui/material_ui.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
-  static const categories = ['All', 'Electronics', 'Fashion', 'Food', 'Sports', 'Beauty'];
-
-  /// The filter a category chip selects: the first chip, All, clears it.
-  static String? filterFor(int index) => index == 0 ? null : categories[index];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final products = ref.watch(productsProvider);
     final selected = ref.watch(categoryProvider);
+    // The first chip, All, clears the filter.
+    final filters = [null, for (final item in ref.watch(productCategoriesProvider)) item.code];
     final search = ref.watch(searchProvider);
     final visuals = context.visuals;
     final colors = Theme.of(context).colorScheme;
@@ -56,7 +54,8 @@ class HomeScreen extends ConsumerWidget {
             onRefresh: () async {
               ref
                 ..invalidate(productsProvider)
-                ..invalidate(recommendationsProvider);
+                ..invalidate(recommendationsProvider)
+                ..invalidate(loadedCategoriesProvider);
             },
             child: CustomScrollView(
               slivers: [
@@ -80,8 +79,7 @@ class HomeScreen extends ConsumerWidget {
                               ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
                         ),
                         const SizedBox(height: 16),
-                        // The first chip, All, is not a category.
-                        CatalogSearchField(categories: categories.sublist(1)),
+                        const CatalogSearchField(),
                       ],
                     ),
                   ),
@@ -93,7 +91,7 @@ class HomeScreen extends ConsumerWidget {
                     child: ListView.separated(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       scrollDirection: .horizontal,
-                      itemCount: categories.length,
+                      itemCount: filters.length,
                       separatorBuilder: (_, _) => const SizedBox(width: 10),
                       itemBuilder: (_, i) => ChoiceChip(
                         // One line, drawn whole: chips fade text that passes
@@ -102,18 +100,21 @@ class HomeScreen extends ConsumerWidget {
                         // ("อาหาร" lost its last letter) and Thai marks reach
                         // past the line box (labels faded at the bottom).
                         label: Text(
-                          categoryLabel(context, categories[i]),
+                          switch (filters[i]) {
+                            null => context.l10n.all,
+                            final code => ref.categoryLabel(context, code),
+                          },
                           maxLines: 1,
                           softWrap: false,
                           overflow: .visible,
                         ),
-                        selected: selected == filterFor(i),
+                        selected: selected == filters[i],
                         showCheckmark: false,
-                        avatar: selected == filterFor(i)
+                        avatar: selected == filters[i]
                             ? const Icon(Icons.check_rounded, size: 16)
                             : null,
                         onSelected: (_) {
-                          ref.read(categoryProvider.notifier).set(filterFor(i));
+                          ref.read(categoryProvider.notifier).set(filters[i]);
                           ref.read(productPageProvider.notifier).set(1);
                         },
                       ),

@@ -244,8 +244,15 @@ product and seller detail links.
   result. Rows with a refused cell are never added; the others go in one
   transaction, under a per-shop lock (`product_imports`), and a name the shop
   already uses is refused, so a file sent twice adds nothing twice. Followers
-  get one notification per file. No photos or variants. The categories are
-  `model.ProductCategories`: keep them equal to the app's lists.
+  get one notification per file. No photos or variants. The category
+  is one of the shop's, by code or by its English or Thai name.
+- Product categories (`GET /categories`, `PUT /admin/categories`, Angular
+  Products tab): one list, saved whole with the version it was read at (409
+  `categories_changed`). Products store a category's `code`, which never
+  changes: a rename touches no product. A category that a product uses cannot
+  be removed (409 `category_in_use`). The defaults in
+  `model.DefaultProductCategories` and Flutter's `ProductCategory.initial`
+  stay equal. The product API itself still accepts any category text.
 - Price and stock files (`GET /seller/products/export`, `POST
   /seller/products/update-file`, Flutter `/seller/update-products`): the seller
   edits the downloaded CSV (at most 1,000 products and variants); `dry_run`

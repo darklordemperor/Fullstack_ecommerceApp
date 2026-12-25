@@ -2445,12 +2445,6 @@ abstract class AppLocalizations {
   /// **'{status, select, pending{Payment pending} paid{Payment confirmed} failed{Payment failed} cancelled{Payment cancelled} refunded{Payment refunded} other{{status}}}'**
   String paymentStatusName(String status);
 
-  /// Product category label
-  ///
-  /// In en, this message translates to:
-  /// **'{category, select, All{All} Electronics{Electronics} Fashion{Fashion} Food{Food} Sports{Sports} Beauty{Beauty} other{{category}}}'**
-  String categoryName(String category);
-
   /// Gender label
   ///
   /// In en, this message translates to:
@@ -5322,7 +5316,7 @@ abstract class AppLocalizations {
   /// No description provided for @productImportUnknownCategory.
   ///
   /// In en, this message translates to:
-  /// **'Use Electronics, Fashion, Food, Sports or Beauty as the category'**
+  /// **'This is not one of the shop\'s categories; the product form lists them'**
   String get productImportUnknownCategory;
 
   /// No description provided for @productImportInvalidPrice.

@@ -33,6 +33,7 @@ import type {
   ReportedContentModel,
   ReturnListFilter,
   ReturnRequestModel,
+  ProductCategoryListModel,
   RecordPayoutDraft,
   RefundRequestModel,
   SellerPayoutAccountModel,
@@ -266,6 +267,19 @@ export class AdminApiService {
   /** Cancels a sale that has not ended; the server records it in the audit log. */
   cancelFlashSale(saleId: string): Observable<unknown> {
     return this.http.post(`${this.baseUrl}/admin/flash-sales/${saleId}/cancel`, {});
+  }
+
+  productCategories(): Observable<ProductCategoryListModel> {
+    return this.http
+      .get<ApiEnvelope<ProductCategoryListModel>>(`${this.baseUrl}/categories`)
+      .pipe(map((response) => response.data));
+  }
+
+  /** Replaces the whole list; the server audits it and answers 409 for an old version. */
+  saveProductCategories(list: ProductCategoryListModel): Observable<ProductCategoryListModel> {
+    return this.http
+      .put<ApiEnvelope<ProductCategoryListModel>>(`${this.baseUrl}/admin/categories`, list)
+      .pipe(map((response) => response.data));
   }
 
   /** One page of sellers with money available to pay out. */

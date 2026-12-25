@@ -24,7 +24,7 @@ func TestReadProductImportReadsWhatSpreadsheetsWrite(t *testing.T) {
 	}
 	for name, file := range files {
 		t.Run(name, func(t *testing.T) {
-			result, err := readProductImport(file)
+			result, err := readProductImport(file, model.DefaultProductCategories().Items)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -36,15 +36,16 @@ func TestReadProductImportReadsWhatSpreadsheetsWrite(t *testing.T) {
 }
 
 func TestReadProductImportNamesEveryRefusedCell(t *testing.T) {
-	result, err := readProductImport(importHeader +
-		"Lamp,\"Two\nlines\",Electronics,100,1\n" + // spreadsheet line 2
-		"\n" + // 3
-		",,,,\n" + // 4
-		"lamp,Same name,Food,100,1\n" + // 5
-		",No name,Toys,\"12,50\",-1\n" + // 6
-		"Cup,Too cheap,Food,0.99,1.5\n" + // 7
-		"Short\n" + // 8
-		"Pen," + strings.Repeat("ก", model.ProductImportMaxDescription+1) + ",Beauty,1e3,1000001\n") // 9
+	result, err := readProductImport(importHeader+
+		"Lamp,\"Two\nlines\",Electronics,100,1\n"+ // spreadsheet line 2
+		"\n"+ // 3
+		",,,,\n"+ // 4
+		"lamp,Same name,Food,100,1\n"+ // 5
+		",No name,Toys,\"12,50\",-1\n"+ // 6
+		"Cup,Too cheap,Food,0.99,1.5\n"+ // 7
+		"Short\n"+ // 8
+		"Pen,"+strings.Repeat("ก", model.ProductImportMaxDescription+1)+",Beauty,1e3,1000001\n", // 9
+		model.DefaultProductCategories().Items)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -76,7 +77,7 @@ func TestReadProductImportRefusesUnusableFiles(t *testing.T) {
 	for i := range model.ProductImportMaxRows {
 		fmt.Fprintf(&full, "Item %d,Text,Food,10,1\n", i)
 	}
-	if result, err := readProductImport(full.String()); err != nil || len(result.Products) != model.ProductImportMaxRows {
+	if result, err := readProductImport(full.String(), model.DefaultProductCategories().Items); err != nil || len(result.Products) != model.ProductImportMaxRows {
 		t.Fatalf("a full file is accepted, got %v", err)
 	}
 	for name, test := range map[string]struct {
@@ -91,7 +92,7 @@ func TestReadProductImportRefusesUnusableFiles(t *testing.T) {
 		"open quote":    {importHeader + "\"A,B,Food,1,1\n", domain.ErrImportUnreadable},
 		"too many":      {full.String() + "One more,Text,Food,10,1\n", domain.ErrImportTooManyRows},
 	} {
-		if _, err := readProductImport(test.file); !errors.Is(err, test.want) {
+		if _, err := readProductImport(test.file, model.DefaultProductCategories().Items); !errors.Is(err, test.want) {
 			t.Errorf("%s: got %v, want %v", name, err, test.want)
 		}
 	}

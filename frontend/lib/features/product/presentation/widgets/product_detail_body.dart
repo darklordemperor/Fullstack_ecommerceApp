@@ -8,6 +8,7 @@ import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/flash_sale_widgets.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/product_category_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_detail_controls.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_image_gallery.dart';
@@ -154,7 +155,7 @@ class ProductDetailBody extends ConsumerWidget {
                             ),
                             ProductMetaChip(
                               icon: Icons.category_outlined,
-                              label: categoryLabel(context, item.category),
+                              label: ref.categoryLabel(context, item.category),
                               highlighted: true,
                             ),
                             if (item.ratingCount > 0)

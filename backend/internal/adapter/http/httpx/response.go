@@ -93,6 +93,10 @@ const (
 	CodePackingSlipUnavailable = "packing_slip_unavailable"
 	// CodeOrderExportTooLarge refuses a date range with too many orders.
 	CodeOrderExportTooLarge = "order_export_too_large"
+	// Product category refusals.
+	CodeInvalidCategories = "invalid_categories"
+	CodeCategoriesChanged = "categories_changed"
+	CodeCategoryInUse     = "category_in_use"
 	// Chat refusals.
 	CodeInvalidChatMessage = "invalid_chat_message"
 	CodeOwnShopChat        = "own_shop_chat"

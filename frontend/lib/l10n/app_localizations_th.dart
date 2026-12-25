@@ -1287,20 +1287,6 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String categoryName(String category) {
-    String _temp0 = intl.Intl.selectLogic(category, {
-      'All': 'ทั้งหมด',
-      'Electronics': 'อิเล็กทรอนิกส์',
-      'Fashion': 'แฟชั่น',
-      'Food': 'อาหาร',
-      'Sports': 'กีฬา',
-      'Beauty': 'ความงาม',
-      'other': '$category',
-    });
-    return '$_temp0';
-  }
-
-  @override
   String genderName(String gender) {
     String _temp0 = intl.Intl.selectLogic(gender, {
       'Female': 'หญิง',
@@ -2991,8 +2977,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get productImportUnknownCategory =>
-      'หมวดหมู่ต้องเป็น อิเล็กทรอนิกส์ แฟชั่น อาหาร กีฬา หรือความงาม';
+  String get productImportUnknownCategory => 'ไม่มีหมวดหมู่นี้ ดูรายชื่อได้ในแบบฟอร์มสินค้า';
 
   @override
   String get productImportInvalidPrice => 'กรอกราคาเป็นตัวเลขตั้งแต่ 1 ถึง 1,000,000 เช่น 1290.50';

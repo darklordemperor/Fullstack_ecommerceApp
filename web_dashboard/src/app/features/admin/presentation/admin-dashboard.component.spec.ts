@@ -268,6 +268,7 @@ function emptyDashboardApi(): Partial<AdminApiService> {
         meta: { ...meta, total: 1, total_pages: 1 },
       }),
     cancelFlashSale: () => of({ data: null }),
+    productCategories: () => of({ version: 0, items: [] }),
     payoutBalances: () => of({ items: [], meta }),
     payouts: () => of({ items: [], meta }),
     auditLogs: () => of({ items: [], meta }),

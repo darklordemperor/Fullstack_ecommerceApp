@@ -8,10 +8,6 @@ const (
 	ProductImportMaxDescription = 5000
 )
 
-// ProductCategories are the categories shoppers can filter by. Files must use
-// one of these; the product form offers the same list.
-var ProductCategories = []string{"Electronics", "Fashion", "Food", "Sports", "Beauty"}
-
 // Why a cell of an import file was refused.
 const (
 	ImportCodeRequired        = "required"

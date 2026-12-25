@@ -559,3 +559,17 @@ export interface TwoFactorSetupModel {
   secret: string;
   otpauth_uri: string;
 }
+
+/** A category shoppers filter by; products store `code`, which never changes. */
+export interface ProductCategoryModel {
+  /** Empty for a category that is not saved yet. */
+  readonly code: string;
+  readonly name_en: string;
+  readonly name_th: string;
+}
+
+/** The categories in shop order; `version` guards against overwriting another admin. */
+export interface ProductCategoryListModel {
+  readonly version: number;
+  readonly items: readonly ProductCategoryModel[];
+}
