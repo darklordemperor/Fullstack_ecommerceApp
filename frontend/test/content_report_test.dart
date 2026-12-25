@@ -9,9 +9,9 @@ import 'package:ecommerce_frontend/features/product/domain/entities/product_ques
 import 'package:ecommerce_frontend/features/product/domain/repositories/content_report_repository.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/content_report_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_question_provider.dart';
-import 'package:ecommerce_frontend/features/product/presentation/screens/product_detail_screen.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/content_report_widgets.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/product_reviews_section.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

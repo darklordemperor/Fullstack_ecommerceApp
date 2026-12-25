@@ -12,6 +12,8 @@ import 'package:ecommerce_frontend/features/product/domain/entities/product_mode
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_question_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/screens/product_detail_screen.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/product_detail_controls.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/restock_alert_control.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/inventory_movement.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_analytics_model.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';

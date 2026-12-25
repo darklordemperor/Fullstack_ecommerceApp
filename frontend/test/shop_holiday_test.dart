@@ -1,5 +1,5 @@
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
-import 'package:ecommerce_frontend/features/product/presentation/screens/product_detail_screen.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/product_purchase_bar.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/repositories/seller_repository.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_profile_editor_provider.dart';

@@ -1832,3 +1832,18 @@ photos, offline use, categories run by admins, shop staff.
 - **Verified:** `dart analyze`, the full Flutter tests (new:
   `number_and_date_format_test.dart`) and the deterministic journey.
 - **Not verified:** a native Android device.
+
+### 5. Split the two largest files
+
+- **Problem:** `growth_usecase.go` (1,750 lines) held five unrelated use
+  cases, and `product_detail_screen.dart` (1,432 lines) ten widgets.
+- **Change:** no behaviour change. Backend: `engagement_usecase.go`,
+  `coupon_usecase.go`, `coupon_quote_usecase.go`, `notification_usecase.go`,
+  `support_usecase.go` and `refund_usecase.go`. App: the screen keeps its
+  state (299 lines); body, gallery, purchase bar, seller card, reviews,
+  restock alert and small controls are files in `product/presentation/widgets`.
+- **Verified:** a line-by-line comparison shows the same code before and
+  after, except imports and `@visibleForTesting`, which no longer fits
+  widgets another file uses. Go unit and architecture tests, `dart analyze`,
+  the full Flutter tests and the deterministic journey.
+- **Not verified:** a native Android device.

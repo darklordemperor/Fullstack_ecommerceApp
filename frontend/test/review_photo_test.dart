@@ -9,7 +9,7 @@ import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_pro
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/review_photo_provider.dart';
-import 'package:ecommerce_frontend/features/product/presentation/screens/product_detail_screen.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/product_reviews_section.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/review_photo_widgets.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

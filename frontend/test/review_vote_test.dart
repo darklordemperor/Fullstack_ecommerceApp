@@ -8,7 +8,7 @@ import 'package:ecommerce_frontend/features/growth/presentation/providers/growth
 import 'package:ecommerce_frontend/features/product/data/repositories/review_vote_repository_impl.dart';
 import 'package:ecommerce_frontend/features/product/domain/repositories/review_vote_repository.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/review_vote_provider.dart';
-import 'package:ecommerce_frontend/features/product/presentation/screens/product_detail_screen.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/product_reviews_section.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/review_vote_widgets.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations_en.dart';
