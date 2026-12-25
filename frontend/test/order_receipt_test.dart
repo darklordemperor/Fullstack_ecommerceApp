@@ -10,6 +10,7 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
 import 'package:ecommerce_frontend/features/order/data/repositories/order_repository_impl.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/repositories/order_repository.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
@@ -176,7 +177,10 @@ class _ReceiptOrders implements OrderRepository {
   final requested = <(String, String)>[];
 
   @override
-  Future<PagedList<OrderModel>> list({int page = 1}) async => PagedList([await detail('order-1')]);
+  Future<PagedList<OrderModel>> list({
+    int page = 1,
+    OrderFilter filter = const OrderFilter(),
+  }) async => PagedList([await detail('order-1')]);
 
   @override
   Future<OrderModel> detail(String id) async => .fromJson({

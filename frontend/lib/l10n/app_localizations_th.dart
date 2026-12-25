@@ -3481,4 +3481,25 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get reviewFilterClear => 'ดูรีวิวทั้งหมด';
+
+  @override
+  String get ordersSearchHint => 'สินค้า ร้านค้า หรือเลขคำสั่งซื้อ';
+
+  @override
+  String get orderGroupAll => 'ทั้งหมด';
+
+  @override
+  String get orderGroupToPay => 'รอชำระเงิน';
+
+  @override
+  String get orderGroupToShip => 'รอจัดส่ง';
+
+  @override
+  String get ordersNoMatch => 'ไม่พบคำสั่งซื้อที่ตรงกัน';
+
+  @override
+  String get ordersNoMatchMessage => 'ลองใช้คำค้นหรือสถานะอื่น';
+
+  @override
+  String get ordersShowAll => 'ดูคำสั่งซื้อทั้งหมด';
 }

@@ -51,6 +51,65 @@ final class OrderRepositoryProvider
 
 String _$orderRepositoryHash() => r'b1d8d98cae14777b4529bc087dd7eaba6fbbeb45';
 
+/// What the customer looks for in their orders.
+
+@ProviderFor(CustomerOrderFilter)
+final customerOrderFilterProvider = CustomerOrderFilterProvider._();
+
+/// What the customer looks for in their orders.
+final class CustomerOrderFilterProvider
+    extends $NotifierProvider<CustomerOrderFilter, OrderFilter> {
+  /// What the customer looks for in their orders.
+  CustomerOrderFilterProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'customerOrderFilterProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$customerOrderFilterHash();
+
+  @$internal
+  @override
+  CustomerOrderFilter create() => CustomerOrderFilter();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(OrderFilter value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<OrderFilter>(value),
+    );
+  }
+}
+
+String _$customerOrderFilterHash() =>
+    r'4f666c59cc2411d10e616072f7660d464fa2accc';
+
+/// What the customer looks for in their orders.
+
+abstract class _$CustomerOrderFilter extends $Notifier<OrderFilter> {
+  OrderFilter build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<OrderFilter, OrderFilter>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<OrderFilter, OrderFilter>,
+              OrderFilter,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// The customer's orders, a page at a time. While a loaded order is still
 /// active the loaded pages are re-fetched every 12 seconds, so status changes
 /// show without collapsing the list back to its first page.
@@ -85,7 +144,7 @@ final class CustomerOrdersProvider
   CustomerOrders create() => CustomerOrders();
 }
 
-String _$customerOrdersHash() => r'c93d3e772010b10a24c220c22784cd13a63f8686';
+String _$customerOrdersHash() => r'4eaab1d9aeab4a68373ef2a5046ffde4794eed65';
 
 /// The customer's orders, a page at a time. While a loaded order is still
 /// active the loaded pages are re-fetched every 12 seconds, so status changes

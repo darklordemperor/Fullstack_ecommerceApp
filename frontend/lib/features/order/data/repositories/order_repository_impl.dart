@@ -6,6 +6,7 @@ import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/repositories/order_repository.dart';
 
@@ -15,8 +16,17 @@ class OrderRepositoryImpl implements OrderRepository {
   final Dio _dio;
 
   @override
-  Future<PagedList<OrderModel>> list({int page = 1}) async {
-    final response = await _dio.get<Object?>('/orders', queryParameters: listPageQuery(page));
+  Future<PagedList<OrderModel>> list({
+    int page = 1,
+    OrderFilter filter = const OrderFilter(),
+  }) async {
+    final response = await _dio.get<Object?>(
+      '/orders',
+      queryParameters: {
+        ...listPageQuery(page, search: filter.search),
+        if (filter.group.statuses.isNotEmpty) 'status': filter.group.statuses.join(','),
+      },
+    );
     return apiPagedList(response, OrderModel.fromJson);
   }
 

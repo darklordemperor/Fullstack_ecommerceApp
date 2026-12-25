@@ -219,6 +219,8 @@ abstract final class AppWidgetKeys {
   static const devicesSignOutOthers = ValueKey<String>('devices-sign-out-others');
   static const deviceSignOutConfirm = ValueKey<String>('device-sign-out-confirm');
   static ValueKey<String> deviceSignOut(String id) => ValueKey<String>('device-sign-out-$id');
+  static const orderSearch = ValueKey<String>('order-search');
+  static ValueKey<String> orderGroup(String group) => ValueKey<String>('order-group-$group');
   static const downloadOrders = ValueKey<String>('download-orders');
   static ValueKey<String> packingSlip(String orderId) => ValueKey<String>('packing-slip-$orderId');
   static const chatQuickReplies = ValueKey<String>('chat-quick-replies');

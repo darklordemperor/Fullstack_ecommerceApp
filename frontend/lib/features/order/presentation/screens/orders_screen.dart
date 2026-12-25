@@ -5,7 +5,9 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
+import 'package:ecommerce_frontend/features/order/presentation/widgets/order_filter_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,98 +21,124 @@ class OrdersScreen extends ConsumerWidget {
     final money = NumberFormat.currency(locale: ref.watch(moneyLocaleProvider), symbol: '\u0E3F');
     return Scaffold(
       appBar: AppBar(leading: const AppBackButton(), title: Text(context.l10n.myOrders)),
-      body: orders.when(
-        loading: () => const AppSkeletonList(),
-        error: (error, _) => AppErrorState(
-          message: friendlyError(error, context.l10n),
-          onRetry: () => ref.invalidate(customerOrdersProvider),
-        ),
-        data: (page) {
-          final items = page.items;
-          final footer = AppLoadMoreFooter(
-            hasMore: page.hasMore,
-            loading: page.loadingMore,
-            failed: page.loadMoreFailed,
-            onLoadMore: () => ref.read(customerOrdersProvider.notifier).loadMore(),
-          );
-          return RefreshIndicator(
-            onRefresh: () async => ref.refresh(customerOrdersProvider.future),
-            child: items.isEmpty
-                ? ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    children: [
-                      SizedBox(height: MediaQuery.sizeOf(context).height * .2),
-                      AppEmptyState(
-                        icon: Icons.receipt_long_outlined,
-                        title: context.l10n.noOrdersYet,
-                        message: context.l10n.placedOrdersWillAppearHerePull,
+      body: RefreshIndicator(
+        onRefresh: () async => ref.refresh(customerOrdersProvider.future),
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            const SliverToBoxAdapter(child: OrderFilterBar()),
+            orders.when(
+              loading: () => const SliverFillRemaining(child: AppSkeletonList()),
+              error: (error, _) => SliverToBoxAdapter(
+                child: AppErrorState(
+                  message: friendlyError(error, context.l10n),
+                  onRetry: () => ref.invalidate(customerOrdersProvider),
+                ),
+              ),
+              data: (page) => page.items.isEmpty
+                  ? const SliverToBoxAdapter(child: CustomerOrdersEmpty())
+                  : SliverPadding(
+                      padding: const EdgeInsets.all(AppSpace.md),
+                      sliver: SliverList.separated(
+                        itemCount: page.items.length + 1,
+                        separatorBuilder: (_, _) => AppSpace.gapSm,
+                        itemBuilder: (_, index) => index == page.items.length
+                            ? AppLoadMoreFooter(
+                                hasMore: page.hasMore,
+                                loading: page.loadingMore,
+                                failed: page.loadMoreFailed,
+                                onLoadMore: () =>
+                                    ref.read(customerOrdersProvider.notifier).loadMore(),
+                              )
+                            : CustomerOrderCard(order: page.items[index], money: money),
                       ),
-                    ],
-                  )
-                : ListView.separated(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(AppSpace.md),
-                    itemCount: items.length + 1,
-                    separatorBuilder: (_, _) => AppSpace.gapSm,
-                    itemBuilder: (context, index) {
-                      if (index == items.length) return footer;
-                      final order = items[index];
-                      return Card(
-                        child: InkWell(
-                          borderRadius: .circular(16),
-                          onTap: () => OrderDetailRoute(id: order.id).push<void>(context),
-                          child: Padding(
-                            padding: const EdgeInsets.all(AppSpace.md),
-                            child: Column(
-                              crossAxisAlignment: .start,
-                              children: [
-                                Wrap(
-                                  spacing: AppSpace.sm,
-                                  runSpacing: AppSpace.sm,
-                                  crossAxisAlignment: .center,
-                                  children: [
-                                    Text(
-                                      '#${order.shortId}',
-                                      style: const TextStyle(fontWeight: .w900),
-                                    ),
-                                    AppOrderStatusBadge(status: order.status),
-                                  ],
-                                ),
-                                Text(context.l10n.itemCount(order.items.length)),
-                                if (order.sellerName.isNotEmpty)
-                                  TextButton.icon(
-                                    onPressed: order.sellerId.isEmpty
-                                        ? null
-                                        : () =>
-                                              SellerProfileRoute(seller: order.sellerId)
-                                                  .push<void>(context),
-                                    icon: const Icon(Icons.storefront_outlined),
-                                    label: Text(order.sellerName),
-                                  ),
-                                AppSpace.gapXs,
-                                AppGradientText(
-                                  money.format(order.totalBaht),
-                                  style: Theme.of(context).textTheme.titleMedium
-                                      ?.copyWith(fontWeight: .w900),
-                                ),
-                                if (order.trackingNumber?.isNotEmpty == true) ...[
-                                  AppSpace.gapSm,
-                                  Text(
-                                    [
-                                      order.trackingCarrier ?? '',
-                                      order.trackingNumber ?? '',
-                                    ].where((part) => part.isNotEmpty).join(': '),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-          );
-        },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// No orders at all, or none that match the search and status.
+class CustomerOrdersEmpty extends ConsumerWidget {
+  const CustomerOrdersEmpty({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final everything = ref.watch(customerOrderFilterProvider.select((filter) => filter.isEmpty));
+    return Column(
+      children: [
+        AppEmptyState(
+          icon: everything ? Icons.receipt_long_outlined : Icons.search_off_rounded,
+          title: everything ? l10n.noOrdersYet : l10n.ordersNoMatch,
+          message: everything ? l10n.placedOrdersWillAppearHerePull : l10n.ordersNoMatchMessage,
+        ),
+        if (!everything)
+          TextButton(
+            onPressed: () => ref.read(customerOrderFilterProvider.notifier).clear(),
+            child: Text(l10n.ordersShowAll),
+          ),
+      ],
+    );
+  }
+}
+
+/// One order in the list; opens its page.
+class CustomerOrderCard extends StatelessWidget {
+  const CustomerOrderCard({required this.order, required this.money, super.key});
+
+  final OrderModel order;
+  final NumberFormat money;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: InkWell(
+        borderRadius: .circular(16),
+        onTap: () => OrderDetailRoute(id: order.id).push<void>(context),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.md),
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Wrap(
+                spacing: AppSpace.sm,
+                runSpacing: AppSpace.sm,
+                crossAxisAlignment: .center,
+                children: [
+                  Text('#${order.shortId}', style: const TextStyle(fontWeight: .w900)),
+                  AppOrderStatusBadge(status: order.status),
+                ],
+              ),
+              Text(context.l10n.itemCount(order.items.length)),
+              if (order.sellerName.isNotEmpty)
+                TextButton.icon(
+                  onPressed: order.sellerId.isEmpty
+                      ? null
+                      : () => SellerProfileRoute(seller: order.sellerId).push<void>(context),
+                  icon: const Icon(Icons.storefront_outlined),
+                  label: Text(order.sellerName),
+                ),
+              AppSpace.gapXs,
+              AppGradientText(
+                money.format(order.totalBaht),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w900),
+              ),
+              if (order.trackingNumber?.isNotEmpty == true) ...[
+                AppSpace.gapSm,
+                Text(
+                  [
+                    order.trackingCarrier ?? '',
+                    order.trackingNumber ?? '',
+                  ].where((part) => part.isNotEmpty).join(': '),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

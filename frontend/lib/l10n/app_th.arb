@@ -1006,5 +1006,12 @@
   "reviewFilterStars": "{stars} ดาว, {count} รีวิว",
   "reviewFilterPhotos": "มีรูปภาพ ({count})",
   "reviewFilterEmpty": "ไม่มีรีวิวที่ตรงกับตัวเลือกนี้",
-  "reviewFilterClear": "ดูรีวิวทั้งหมด"
+  "reviewFilterClear": "ดูรีวิวทั้งหมด",
+  "ordersSearchHint": "สินค้า ร้านค้า หรือเลขคำสั่งซื้อ",
+  "orderGroupAll": "ทั้งหมด",
+  "orderGroupToPay": "รอชำระเงิน",
+  "orderGroupToShip": "รอจัดส่ง",
+  "ordersNoMatch": "ไม่พบคำสั่งซื้อที่ตรงกัน",
+  "ordersNoMatchMessage": "ลองใช้คำค้นหรือสถานะอื่น",
+  "ordersShowAll": "ดูคำสั่งซื้อทั้งหมด"
 }

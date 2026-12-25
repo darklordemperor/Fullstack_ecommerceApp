@@ -12,6 +12,7 @@ import 'package:ecommerce_frontend/features/checkout/data/payment_presenter.dart
 import 'package:ecommerce_frontend/features/checkout/domain/entities/checkout_result.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/repositories/order_repository.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
@@ -261,7 +262,10 @@ class _OrderRepositoryFake implements OrderRepository {
   void markPaid() => status = ('paid', 'paid');
 
   @override
-  Future<PagedList<OrderModel>> list({int page = 1}) async => PagedList([await detail('order-1')]);
+  Future<PagedList<OrderModel>> list({
+    int page = 1,
+    OrderFilter filter = const OrderFilter(),
+  }) async => PagedList([await detail('order-1')]);
 
   @override
   Future<OrderModel> detail(String id) async {

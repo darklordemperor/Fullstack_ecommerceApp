@@ -18,8 +18,18 @@ func NewOrderHandler(orders *usecase.OrderUsecase) *OrderHandler {
 }
 
 func (h *OrderHandler) CustomerOrders(c *gin.Context) {
+	search, ok := listSearch(c)
+	if !ok {
+		return
+	}
+	statuses, ok := model.ParseOrderStatuses(c.Query("status"))
+	if !ok {
+		httpx.ValidationError(c, map[string]string{"status": "must be order statuses separated by commas"})
+		return
+	}
 	orders, meta, err := h.orders.CustomerOrders(
-		c.Request.Context(), c.MustGet("user_id").(model.ID), listPage(c),
+		c.Request.Context(), c.MustGet("user_id").(model.ID),
+		model.CustomerOrderQuery{Page: listPage(c), Search: search, Statuses: statuses},
 	)
 	if err != nil {
 		respondError(c, err)

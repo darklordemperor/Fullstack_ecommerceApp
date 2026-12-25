@@ -1777,3 +1777,21 @@ photos, offline use, categories run by admins, shop staff.
   tests and the deterministic journey.
 - **Not verified:** on a native Android device. Reviews after the first 20 of
   a choice are still not reachable in the app.
+
+### 2. Search and filter "My orders"
+
+- **Problem:** a customer could only scroll their orders, 20 at a time.
+- **Change:** `GET /orders` takes `search` (up to 5 words; each must be in a
+  product's name, the shop's name or the tracking number, or be the end of the
+  order number the app shows, "#" allowed) and `status` (one or more, separated
+  by commas), else 400. The screen has a search field that asks 350 ms after
+  the last letter, and chips: All, To pay, To ship (paid and processing),
+  Shipped, Delivered, Cancelled, Refunded. Search and chips scroll with the
+  list, so they do not cover it on a small phone. No match says so and offers
+  all orders again. The search reads only the customer's own orders, through
+  the index the list already used (query plan test).
+- **Verified:** Go unit tests, golangci-lint (0 issues), a new integration
+  test (`TestOrderSearch`: Thai, order number, statuses, text like `.*`,
+  another account), the query plan test, `dart analyze`, 595 Flutter tests and
+  the deterministic journey.
+- **Not verified:** on a native Android device.

@@ -8,6 +8,7 @@ import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/repositories/order_repository.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
@@ -177,11 +178,18 @@ void main() {
     expect(find.text('TH1'), findsOneWidget, reason: 'no "null:" for a missing carrier');
     expect(find.text('#order-2'), findsOneWidget);
     expect(find.text('#order-3'), findsNothing);
-    await tester.scrollUntilVisible(find.byKey(AppWidgetKeys.loadMoreButton), 200);
+    final list = find
+        .descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(
+      find.byKey(AppWidgetKeys.loadMoreButton),
+      200,
+      scrollable: list,
+    );
     await tester.tap(find.byKey(AppWidgetKeys.loadMoreButton));
     await tester.pumpUntilSettled();
 
-    await tester.scrollUntilVisible(find.text('#order-4'), 200);
+    await tester.scrollUntilVisible(find.text('#order-4'), 200, scrollable: list);
     expect(find.text('#order-4'), findsOneWidget);
     expect(find.byKey(AppWidgetKeys.loadMoreButton), findsNothing);
     expect(repository.requested, [1, 2]);
@@ -203,7 +211,10 @@ class _PagedOrderRepository implements OrderRepository {
   Completer<void>? hold;
 
   @override
-  Future<PagedList<OrderModel>> list({int page = 1}) async {
+  Future<PagedList<OrderModel>> list({
+    int page = 1,
+    OrderFilter filter = const OrderFilter(),
+  }) async {
     requested.add(page);
     final wait = hold;
     if (wait != null) await wait.future;

@@ -267,7 +267,7 @@ type OrderRepository interface {
 	FindBySeller(ctx context.Context, sellerID model.ID) ([]model.Order, error)
 	PageBySeller(ctx context.Context, sellerID model.ID, page model.PageRequest) ([]model.Order, model.PageMeta, error)
 	FindByCustomer(ctx context.Context, customerID model.ID) ([]model.Order, error)
-	PageByCustomer(ctx context.Context, customerID model.ID, page model.PageRequest) ([]model.Order, model.PageMeta, error)
+	PageByCustomer(ctx context.Context, customerID model.ID, query model.CustomerOrderQuery) ([]model.Order, model.PageMeta, error)
 	FindByCustomerAndID(ctx context.Context, customerID, orderID model.ID) (*model.Order, error)
 	FindBySellerAndID(ctx context.Context, sellerID, orderID model.ID) (*model.Order, error)
 	FindAll(ctx context.Context) ([]model.Order, error)

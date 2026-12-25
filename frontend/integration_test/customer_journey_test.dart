@@ -22,6 +22,7 @@ import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models
 import 'package:ecommerce_frontend/features/growth/domain/repositories/growth_repository.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/repositories/order_repository.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
@@ -349,7 +350,10 @@ class _JourneyOrderRepository implements OrderRepository {
   const _JourneyOrderRepository();
 
   @override
-  Future<PagedList<OrderModel>> list({int page = 1}) async => PagedList([_order]);
+  Future<PagedList<OrderModel>> list({
+    int page = 1,
+    OrderFilter filter = const OrderFilter(),
+  }) async => PagedList([_order]);
 
   @override
   Future<OrderModel> detail(String id) async => _order;

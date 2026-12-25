@@ -1278,5 +1278,12 @@
   "reviewFilterPhotos": "With photos ({count})",
   "@reviewFilterPhotos": {"placeholders":{"count":{"type":"int"}}},
   "reviewFilterEmpty": "No reviews match this choice.",
-  "reviewFilterClear": "Show all reviews"
+  "reviewFilterClear": "Show all reviews",
+  "ordersSearchHint": "Product, shop or order number",
+  "orderGroupAll": "All",
+  "orderGroupToPay": "To pay",
+  "orderGroupToShip": "To ship",
+  "ordersNoMatch": "No orders match",
+  "ordersNoMatchMessage": "Try another word or status.",
+  "ordersShowAll": "Show all orders"
 }

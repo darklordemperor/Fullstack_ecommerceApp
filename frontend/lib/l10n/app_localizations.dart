@@ -6122,6 +6122,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show all reviews'**
   String get reviewFilterClear;
+
+  /// No description provided for @ordersSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Product, shop or order number'**
+  String get ordersSearchHint;
+
+  /// No description provided for @orderGroupAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get orderGroupAll;
+
+  /// No description provided for @orderGroupToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get orderGroupToPay;
+
+  /// No description provided for @orderGroupToShip.
+  ///
+  /// In en, this message translates to:
+  /// **'To ship'**
+  String get orderGroupToShip;
+
+  /// No description provided for @ordersNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders match'**
+  String get ordersNoMatch;
+
+  /// No description provided for @ordersNoMatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word or status.'**
+  String get ordersNoMatchMessage;
+
+  /// No description provided for @ordersShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all orders'**
+  String get ordersShowAll;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

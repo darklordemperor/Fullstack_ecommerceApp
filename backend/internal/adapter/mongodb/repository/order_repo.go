@@ -3,6 +3,8 @@ package repository
 import (
 	"context"
 	"errors"
+	"regexp"
+	"strings"
 	"time"
 
 	"ecommerce/backend/internal/domain"
@@ -444,13 +446,38 @@ func (r *OrderRepository) PageBySeller(
 	return findPage[model.Order](ctx, r.collection, bson.M{"seller_id": sellerID}, newestOrdersFirst, page)
 }
 
-// PageByCustomer returns one page of a customer's orders, newest first.
+// PageByCustomer returns one page of a customer's orders, newest first. The
+// search reads only that customer's orders, so it needs no index of its own.
 func (r *OrderRepository) PageByCustomer(
 	ctx context.Context,
 	customerID model.ID,
-	page model.PageRequest,
+	query model.CustomerOrderQuery,
 ) ([]model.Order, model.PageMeta, error) {
-	return findPage[model.Order](ctx, r.collection, bson.M{"customer_id": customerID}, newestOrdersFirst, page)
+	filter := bson.M{"customer_id": customerID}
+	if len(query.Statuses) > 0 {
+		filter["status"] = bson.M{"$in": query.Statuses}
+	}
+	if terms := model.SearchTerms(query.Search); len(terms) > 0 {
+		clauses := make(bson.A, 0, len(terms))
+		for _, term := range terms {
+			pattern := bson.Regex{Pattern: regexp.QuoteMeta(term), Options: "i"}
+			fields := bson.A{
+				bson.M{"items.name": pattern},
+				bson.M{"seller_name": pattern},
+				bson.M{"tracking_number": pattern},
+			}
+			// The app shows "#" and the last characters of the order's id. A
+			// shorter end would match orders by chance.
+			if ending := strings.ToLower(strings.TrimPrefix(term, "#")); len(ending) >= 4 {
+				fields = append(fields, bson.M{"$expr": bson.M{"$regexMatch": bson.M{
+					"input": bson.M{"$toString": "$_id"}, "regex": regexp.QuoteMeta(ending) + "$",
+				}}})
+			}
+			clauses = append(clauses, bson.M{"$or": fields})
+		}
+		filter["$and"] = clauses
+	}
+	return findPage[model.Order](ctx, r.collection, filter, newestOrdersFirst, query.Page)
 }
 
 // Page returns one page of all orders matching search (order ID, customer,

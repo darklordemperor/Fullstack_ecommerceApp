@@ -10,6 +10,7 @@ import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/repositories/order_repository.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
@@ -107,7 +108,10 @@ class OrderRepositoryStub implements OrderRepository {
   final OrderModel order;
 
   @override
-  Future<PagedList<OrderModel>> list({int page = 1}) async => PagedList([order]);
+  Future<PagedList<OrderModel>> list({
+    int page = 1,
+    OrderFilter filter = const OrderFilter(),
+  }) async => PagedList([order]);
 
   @override
   Future<OrderModel> detail(String id) async => order;

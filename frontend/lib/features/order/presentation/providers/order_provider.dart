@@ -11,6 +11,7 @@ import 'package:ecommerce_frontend/features/checkout/data/payment_presenter.dart
 import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
 import 'package:ecommerce_frontend/features/order/data/repositories/order_repository_impl.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/repositories/order_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -20,6 +21,22 @@ part 'order_provider.g.dart';
 @riverpod
 OrderRepository orderRepository(Ref ref) {
   return OrderRepositoryImpl(ref.watch(dioProvider));
+}
+
+/// What the customer looks for in their orders.
+@riverpod
+class CustomerOrderFilter extends _$CustomerOrderFilter {
+  @override
+  OrderFilter build() => const OrderFilter();
+
+  void search(String text) {
+    final search = text.trim();
+    if (search != state.search) state = OrderFilter(search: search, group: state.group);
+  }
+
+  void show(OrderStatusGroup group) => state = OrderFilter(search: state.search, group: group);
+
+  void clear() => state = const OrderFilter();
 }
 
 /// The customer's orders, a page at a time. While a loaded order is still
@@ -34,6 +51,7 @@ class CustomerOrders extends _$CustomerOrders with PagedListNotifierMixin<OrderM
     ref
       ..watch(sessionEpochProvider)
       ..watch(orderRepositoryProvider)
+      ..watch(customerOrderFilterProvider)
       ..onDispose(() => _refreshTimer?.cancel());
     final first = await firstPage();
     _scheduleRefresh(first);
@@ -41,8 +59,9 @@ class CustomerOrders extends _$CustomerOrders with PagedListNotifierMixin<OrderM
   }
 
   @override
-  Future<PagedList<OrderModel>> fetchPage(int page) =>
-      ref.read(orderRepositoryProvider).list(page: page);
+  Future<PagedList<OrderModel>> fetchPage(int page) => ref
+      .read(orderRepositoryProvider)
+      .list(page: page, filter: ref.read(customerOrderFilterProvider));
 
   @override
   Object keyOf(OrderModel item) => item.id;

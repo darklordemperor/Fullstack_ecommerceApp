@@ -3624,4 +3624,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewFilterClear => 'Show all reviews';
+
+  @override
+  String get ordersSearchHint => 'Product, shop or order number';
+
+  @override
+  String get orderGroupAll => 'All';
+
+  @override
+  String get orderGroupToPay => 'To pay';
+
+  @override
+  String get orderGroupToShip => 'To ship';
+
+  @override
+  String get ordersNoMatch => 'No orders match';
+
+  @override
+  String get ordersNoMatchMessage => 'Try another word or status.';
+
+  @override
+  String get ordersShowAll => 'Show all orders';
 }
