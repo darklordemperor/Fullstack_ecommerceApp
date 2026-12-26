@@ -10,6 +10,15 @@ class ProductRepositoryImpl implements ProductRepository {
 
   final Dio _dio;
 
+  /// What a page of the whole catalog is asked with; also names the kept answer
+  /// (LastAnswers).
+  static Map<String, Object> pageQuery({String? sort, int? page, int? limit}) => {
+    if (sort != null && sort.isNotEmpty) 'sort': sort,
+    'page': page ?? 1,
+    'limit': limit ?? 20,
+    ...ApiPaths.cards,
+  };
+
   @override
   Future<ProductPageModel> list({
     String? category,
@@ -22,17 +31,14 @@ class ProductRepositoryImpl implements ProductRepository {
     int? limit,
   }) async {
     final response = await _dio.get<Object?>(
-      '/products',
+      ApiPaths.products,
       queryParameters: {
         'category': ?category,
         if (search != null && search.isNotEmpty) 'search': search,
-        if (sort != null && sort.isNotEmpty) 'sort': sort,
         'min_price': ?minPrice,
         'max_price': ?maxPrice,
         'min_rating': ?minRating,
-        'page': page ?? 1,
-        'limit': limit ?? 20,
-        ...ApiPaths.cards,
+        ...pageQuery(sort: sort, page: page, limit: limit),
       },
     );
     return .fromJson(apiPayload<Map<String, dynamic>>(response));

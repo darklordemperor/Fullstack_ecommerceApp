@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:ecommerce_frontend/core/media/image_upload.dart';
+import 'package:ecommerce_frontend/core/network/api_paths.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/core/network/last_answers.dart';
 import 'package:ecommerce_frontend/core/network/offline_cache.dart';
 import 'package:ecommerce_frontend/core/network/offline_interceptor.dart';
 import 'package:ecommerce_frontend/core/network/offline_status.dart';
@@ -115,9 +117,11 @@ class Auth extends _$Auth {
   Future<void> _bootstrap() async {
     final tokens = _tokens;
     final getCurrentUser = _getCurrentUser;
-    final token = await tokens.readToken();
-    final refreshToken = await tokens.readRefreshToken();
-    final storedMessage = await tokens.takeAuthMessage();
+    final (token, refreshToken, storedMessage) = await (
+      tokens.readToken(),
+      tokens.readRefreshToken(),
+      tokens.takeAuthMessage(),
+    ).wait;
     if (!ref.mounted) return;
     if (token == null) {
       unawaited(_forgetOfflinePages());
@@ -138,17 +142,26 @@ class Auth extends _$Auth {
       _finishBootstrap(const Unauthenticated(signOutReason: .sessionExpired));
       return;
     }
+    // The account as last seen opens the app; the check below corrects it, and
+    // the API decides about every request anyway.
+    final lastUser = await ref.read(lastAnswersProvider).read(ApiPaths.me, UserModel.fromJson);
+    final lastSeen = lastUser == null ? null : Authenticated(lastUser);
+    if (lastSeen != null) _finishBootstrap(lastSeen);
     try {
       final user = await getCurrentUser();
       if (!ref.mounted) return;
-      _finishBootstrap(Authenticated(user));
+      _finishBootstrap(Authenticated(user), lastSeen: lastSeen);
     } on Exception catch (error) {
       if (!ref.mounted) return;
       log('Auth bootstrap failed', name: 'auth', error: error);
+      final unreachable = isApiUnreachable(error);
       // Without an answer the session may still be good: keep it for later.
-      if (!isApiUnreachable(error)) await _clearTokens();
-      if (!ref.mounted) return;
-      _finishBootstrap(const Unauthenticated(signOutReason: .sessionNotRestored));
+      if (!unreachable) await _clearTokens();
+      if (!ref.mounted || (unreachable && lastSeen != null)) return;
+      _finishBootstrap(
+        const Unauthenticated(signOutReason: .sessionNotRestored),
+        lastSeen: lastSeen,
+      );
     }
   }
 
@@ -171,9 +184,9 @@ class Auth extends _$Auth {
     }
   }
 
-  void _finishBootstrap(AuthState result) {
+  void _finishBootstrap(AuthState result, {AuthState? lastSeen}) {
     if (!ref.mounted) return;
-    if (state is AuthInitial) state = result;
+    if (state is AuthInitial || identical(state, lastSeen)) state = result;
   }
 
   Future<void> _persistTokens(String token, String refreshToken) =>

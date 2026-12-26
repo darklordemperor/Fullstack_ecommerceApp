@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/network/api_paths.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
 import 'package:ecommerce_frontend/features/auth/domain/repositories/auth_repository.dart';
@@ -36,13 +37,13 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<UserModel> me() async {
-    final response = await _dio.get<Object?>('/users/me');
+    final response = await _dio.get<Object?>(ApiPaths.me);
     return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
   @override
   Future<UserModel> updateProfile(Map<String, dynamic> body) async {
-    final response = await _dio.put<Object?>('/users/me', data: body);
+    final response = await _dio.put<Object?>(ApiPaths.me, data: body);
     return .fromJson(apiPayload<Map<String, dynamic>>(response));
   }
 
@@ -121,7 +122,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> deleteAccount(String password) async {
-    await _dio.delete<Object?>('/users/me', data: {'password': password});
+    await _dio.delete<Object?>(ApiPaths.me, data: {'password': password});
   }
 
   @override

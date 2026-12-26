@@ -34,6 +34,10 @@ class _Server implements HttpClientAdapter {
   bool down = false;
   Object body = {'data': 'first'};
 
+  /// The version of [body]; a request that names it is answered without it.
+  String? etag;
+  final List<Object?> asked = [];
+
   /// Holds the answers back until it completes.
   Future<void> hold = .value();
 
@@ -41,11 +45,17 @@ class _Server implements HttpClientAdapter {
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? _, Future<void>? _) async {
     if (down) throw DioException.connectionError(requestOptions: options, reason: 'no network');
     await hold;
+    asked.add(options.headers['If-None-Match']);
+    if (etag != null && asked.last == etag) return .fromString('', 304);
     return .fromString(
       jsonEncode(body),
       200,
       headers: {
         Headers.contentTypeHeader: ['application/json'],
+        'etag': ?switch (etag) {
+          final etag? => [etag],
+          null => null,
+        },
       },
     );
   }
@@ -73,7 +83,9 @@ class _Fixture {
   final server = _Server();
   final seen = <String>[];
   late final cache = OfflineCache(store);
-  final dio = Dio(BaseOptions(baseUrl: 'http://shop.test'));
+  final dio = Dio(
+    BaseOptions(baseUrl: 'http://shop.test', validateStatus: OfflineInterceptor.isAnswer),
+  );
 }
 
 void main() {
@@ -86,6 +98,27 @@ void main() {
     final answer = await restarted.dio.get<Object?>(_order);
     expect(answer.data, {'data': 'first'});
     expect(restarted.seen, ['kept']);
+  });
+
+  test('an unchanged answer is confirmed, not sent again', () async {
+    final fixture = _Fixture();
+    fixture.server.etag = '"v1"';
+    await fixture.dio.get<Object?>(_order);
+    await pumpEventQueue();
+
+    final again = await fixture.dio.get<Object?>(_order);
+    expect(fixture.server.asked, [null, '"v1"']);
+    expect(again.statusCode, 200);
+    expect(again.data, {'data': 'first'});
+
+    fixture.server
+      ..body = {'data': 'second'}
+      ..etag = '"v2"';
+    final changed = await fixture.dio.get<Object?>(_order);
+    expect(changed.data, {'data': 'second'});
+    // Another query is another answer.
+    await fixture.dio.get<Object?>(_order, queryParameters: {'page': 2});
+    expect(fixture.server.asked.last, isNull);
   });
 
   test('other pages, other queries and writes still fail without a connection', () async {

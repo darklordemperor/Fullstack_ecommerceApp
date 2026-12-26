@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/network/api_paths.dart';
 import 'package:ecommerce_frontend/core/network/http_status_codes.dart';
 import 'package:ecommerce_frontend/core/network/offline_cache.dart';
 import 'package:flutter/foundation.dart';
@@ -24,7 +25,7 @@ class OfflineInterceptor extends Interceptor {
   });
 
   static const _sessionKey = 'offlineSession';
-  static const _me = '/users/me';
+  static const _heldKey = 'heldAnswer';
 
   /// Only what the pages below show. Never add payments, codes or tokens.
   static final _readable = RegExp(
@@ -41,29 +42,60 @@ class OfflineInterceptor extends Interceptor {
   final String checkFlag;
 
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+  Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
     options.extra.putIfAbsent(_sessionKey, () => cache.session);
+    // A browser asks for changes itself.
+    if (!kIsWeb && _isReadable(options)) await _askForChangesOnly(options);
     handler.next(options);
   }
+
+  /// Tells the API which version of the answer is here already: an unchanged
+  /// one is then confirmed without being sent again.
+  Future<void> _askForChangesOnly(RequestOptions options) async {
+    final held = await cache.readTagged(keyOf(options.path, options.queryParameters));
+    if (held case (:final etag?, :final answer)) {
+      options
+        ..headers['If-None-Match'] = etag
+        ..extra[_heldKey] = answer;
+    }
+  }
+
+  /// The client's `validateStatus`: "not modified" is an answer, no failure.
+  static bool isAnswer(int? status) =>
+      status != null &&
+      (status == HttpStatusCodes.notModified ||
+          status >= HttpStatusCodes.ok && status < HttpStatusCodes.multipleChoices);
 
   @override
   Future<void> onResponse(Response<Object?> response, ResponseInterceptorHandler handler) async {
     onReached();
-    handler.next(response);
     final options = response.requestOptions;
+    if (response.statusCode == HttpStatusCodes.notModified) {
+      handler.next(
+        Response<Object?>(
+          requestOptions: options,
+          statusCode: HttpStatusCodes.ok,
+          headers: response.headers,
+          data: options.extra[_heldKey],
+        ),
+      );
+      return;
+    }
+    handler.next(response);
     if (options.path == '/auth/login') {
       // A new account starts empty, with the user the login returned.
       final data = response.data;
       await cache.clear();
       if (data case {'data': {'user': final Object user}}) {
-        await cache.keep(_keyOf(_me, const {}), {'data': user}, session: cache.session);
+        await cache.keep(keyOf(ApiPaths.me, const {}), {'data': user}, session: cache.session);
       }
       return;
     }
     if (_isReadable(options)) {
       await cache.keep(
-        _keyOf(options.path, options.queryParameters),
+        keyOf(options.path, options.queryParameters),
         response.data,
+        etag: response.headers.value('etag'),
         session: options.extra[_sessionKey] as int? ?? cache.session,
       );
     }
@@ -83,7 +115,7 @@ class OfflineInterceptor extends Interceptor {
       return;
     }
     final answer = _isReadable(options)
-        ? await cache.read(_keyOf(options.path, options.queryParameters))
+        ? await cache.read(keyOf(options.path, options.queryParameters))
         : null;
     onLost(keptAnswer: answer != null);
     if (answer == null) {
@@ -100,6 +132,7 @@ class OfflineInterceptor extends Interceptor {
       options.extra[checkFlag] != true &&
       _readable.hasMatch(options.path);
 
-  static String _keyOf(String path, Map<String, Object?> query) =>
+  /// Names the kept answer to a GET of [path] with [query].
+  static String keyOf(String path, Map<String, Object?> query) =>
       '$path?${[for (final entry in query.entries) '${entry.key}=${entry.value ?? ''}'].join('&')}';
 }

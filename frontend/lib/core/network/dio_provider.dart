@@ -80,6 +80,7 @@ Dio dio(Ref ref) {
       connectTimeout: ApiConstants.connectTimeout,
       sendTimeout: ApiConstants.transferTimeout,
       receiveTimeout: ApiConstants.transferTimeout,
+      validateStatus: OfflineInterceptor.isAnswer,
     ),
   );
   dio.interceptors.add(LanguageInterceptor(() => ref.read(appSettingsProvider).languageCode));

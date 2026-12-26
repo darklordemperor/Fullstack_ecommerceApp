@@ -474,6 +474,52 @@ final class ProductsProvider
 
 String _$productsHash() => r'6e89e6b296a9b00fc99db02b50fb4b6a734805ff';
 
+/// The catalog's opening page as last seen: shown while the new one loads.
+
+@ProviderFor(lastCatalog)
+final lastCatalogProvider = LastCatalogProvider._();
+
+/// The catalog's opening page as last seen: shown while the new one loads.
+
+final class LastCatalogProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ProductPageModel?>,
+          ProductPageModel?,
+          FutureOr<ProductPageModel?>
+        >
+    with
+        $FutureModifier<ProductPageModel?>,
+        $FutureProvider<ProductPageModel?> {
+  /// The catalog's opening page as last seen: shown while the new one loads.
+  LastCatalogProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'lastCatalogProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$lastCatalogHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<ProductPageModel?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ProductPageModel?> create(Ref ref) {
+    return lastCatalog(ref);
+  }
+}
+
+String _$lastCatalogHash() => r'c532b60cc7bf742306b86abf67a7a39252ce261e';
+
 @ProviderFor(productDetail)
 final productDetailProvider = ProductDetailFamily._();
 

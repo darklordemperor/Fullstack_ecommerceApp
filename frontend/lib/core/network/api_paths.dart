@@ -5,6 +5,8 @@ abstract final class ApiPaths {
   /// the first. Lists only show cards; the product page loads the rest.
   static const cards = {'view': 'card'};
 
+  static const products = '/products';
+  static const me = '/users/me';
   static const addresses = '/users/me/addresses';
   static const badges = '/users/me/badges';
   static const savedVouchers = '/users/me/vouchers';

@@ -2060,3 +2060,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** the catalog, search, shop pages, wishlist, recently viewed, similar and suggested products and flash sales answer `?view=card` with cards: name, shop, price, sale, stock, rating and the first photo, in the fields a product always had. Descriptions, further photos and variants stay with the product page. The app asks for cards; without the parameter the answers are unchanged for older apps. Twenty products shrink from 54.3 KB to 6.7 KB (17.7 KB to 1.0 KB compressed), a wishlist of 15 from 40.6 KB to 4.9 KB.
 - **Verified:** Go unit tests of both views, the size limits against MongoDB, the API description's test, `dart analyze`, the affected Flutter tests.
 - **Not verified:** all Flutter tests run again with the next entries.
+
+## 2026-12-26: The app opens with what it showed last, and skips unchanged answers
+
+- **Change:** at the start the last known account and catalog show at once while the new ones load; a refused session still ends, and an unreachable API no longer signs a known account out of view. The kept pages remember the version the API gave them, so an answer that has not changed is confirmed with a 304 and no body. The three values that restore a session are read together.
+- **Verified:** Flutter tests of the 304 path, the restored account (corrected, kept while the API is down, dropped once refused) and the catalog's kept answer; `dart analyze`; all 657 Flutter tests and the customer journey, which also cover the small product cards.
+- **Not verified:** on the web the browser does this itself, so the app sends no version there; start times on Android come with this list's last entry.

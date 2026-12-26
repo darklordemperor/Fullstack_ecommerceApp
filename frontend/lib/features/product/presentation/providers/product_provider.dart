@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:ecommerce_frontend/core/network/api_paths.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
+import 'package:ecommerce_frontend/core/network/last_answers.dart';
 import 'package:ecommerce_frontend/core/network/offline_status.dart';
 import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
 import 'package:ecommerce_frontend/features/product/data/repositories/product_repository_impl.dart';
@@ -87,6 +89,16 @@ Future<ProductPageModel> products(Ref ref) {
     page: ref.watch(productPageProvider),
   );
 }
+
+/// The catalog's opening page as last seen: shown while the new one loads.
+@riverpod
+Future<ProductPageModel?> lastCatalog(Ref ref) => ref
+    .read(lastAnswersProvider)
+    .read(
+      ApiPaths.products,
+      ProductPageModel.fromJson,
+      query: ProductRepositoryImpl.pageQuery(sort: CatalogSort.relevance.apiValue),
+    );
 
 @riverpod
 Future<ProductModel> productDetail(Ref ref, String id) async {

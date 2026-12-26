@@ -16,7 +16,8 @@ class OfflineCache {
   final int maxEntries;
   final int maxCharacters;
 
-  /// JSON text by request, oldest first; filled from the store on first use.
+  /// JSON text of `[etag, answer]` by request, oldest first; filled from the
+  /// store on first use. Older app versions kept the answer alone.
   Map<String, String> _answers = {};
   bool _loaded = false;
   Future<void> _queue = .value();
@@ -25,15 +26,22 @@ class OfflineCache {
   /// Changes on every [clear]: an answer requested before it is not kept.
   int get session => _session;
 
-  Future<Object?> read(String key) async {
+  Future<Object?> read(String key) async => (await readTagged(key))?.answer;
+
+  /// The answer with the version the server gave it, if any.
+  Future<({String? etag, Object? answer})?> readTagged(String key) async {
     final answers = await _load();
     final text = answers[key];
-    return text == null ? null : jsonDecode(text);
+    if (text == null) return null;
+    return switch (jsonDecode(text)) {
+      [final String? etag, final answer] => (etag: etag, answer: answer),
+      final answer => (etag: null, answer: answer),
+    };
   }
 
-  Future<void> keep(String key, Object? answer, {required int session}) async {
+  Future<void> keep(String key, Object? answer, {required int session, String? etag}) async {
     if (session != _session) return;
-    final text = jsonEncode(answer);
+    final text = jsonEncode([etag, answer]);
     if (text.length > maxCharacters) return;
     final answers = await _load();
     if (session != _session || answers[key] == text) return;

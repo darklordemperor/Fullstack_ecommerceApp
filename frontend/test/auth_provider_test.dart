@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/media/image_upload.dart';
+import 'package:ecommerce_frontend/core/network/offline_cache.dart';
+import 'package:ecommerce_frontend/core/network/offline_store.dart';
 import 'package:ecommerce_frontend/core/storage/session_token_datasource.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/sign_out_reason.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
@@ -19,9 +21,13 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
   });
 
-  ProviderContainer containerWith(AuthRepository repository) {
+  ProviderContainer containerWith(AuthRepository repository, {String? lastSeen}) {
     final container = ProviderContainer(
-      overrides: [authRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        authRepositoryProvider.overrideWithValue(repository),
+        if (lastSeen != null)
+          offlineCacheProvider.overrideWithValue(OfflineCache(_KeptAccount(lastSeen))),
+      ],
     );
     addTearDown(container.dispose);
     return container;
@@ -135,6 +141,36 @@ void main() {
       expect(state, isA<Authenticated>());
       expect(state.isLoggedIn, isTrue);
       expect(state.bootstrapped, isTrue);
+    });
+
+    test('the account as last seen opens the app, and the API corrects it', () async {
+      FlutterSecureStorage.setMockInitialValues({
+        StorageKeys.token: _jwt(ttl: const Duration(hours: 1)),
+      });
+      final container = containerWith(_RestoreAuthRepository(), lastSeen: 'Before');
+      final names = <String?>[];
+      container.listen(authProvider, (_, next) => names.add(next.user?.name));
+      await pumpEventQueue();
+
+      expect(names, hasLength(2));
+      expect(names.first, 'Before');
+      expect(names.last, isNot('Before'));
+    });
+
+    test('the account as last seen stays while the API is unavailable, not once refused', () async {
+      for (final refused in [false, true]) {
+        FlutterSecureStorage.setMockInitialValues({
+          StorageKeys.token: _jwt(ttl: const Duration(hours: 1)),
+        });
+        final container = containerWith(
+          _RestoreAuthRepository(failMe: true, refused: refused),
+          lastSeen: 'Before',
+        )..listen(authProvider, (_, _) {});
+        await pumpEventQueue();
+
+        expect(container.read(authProvider).isLoggedIn, !refused);
+        expect(await storage.read(key: StorageKeys.token), refused ? isNull : isNotNull);
+      }
     });
 
     test('expired stored token ends unauthenticated and is cleared', () async {
@@ -478,4 +514,27 @@ UserModel _user(String email) {
     email: email,
     role: const ['customer'],
   );
+}
+
+/// The kept pages of an account called [name].
+class _KeptAccount implements OfflineStore {
+  _KeptAccount(this.name);
+
+  final String name;
+
+  @override
+  Future<String?> read() async => jsonEncode({
+    '/users/me?': jsonEncode([
+      null,
+      {
+        'data': {'id': 'u1', 'name': name},
+      },
+    ]),
+  });
+
+  @override
+  Future<void> write(String text) async {}
+
+  @override
+  Future<void> delete() async {}
 }

@@ -26,11 +26,15 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final products = ref.watch(productsProvider);
+    final loaded = ref.watch(productsProvider);
     final selected = ref.watch(categoryProvider);
     // The first chip, All, clears the filter.
     final filters = [null, for (final item in ref.watch(productCategoriesProvider)) item.code];
     final search = ref.watch(searchProvider);
+    // At the start the catalog as last seen stands in for the one on its way.
+    final opening = !loaded.hasValue && !loaded.hasError && selected == null && search.isEmpty;
+    final last = opening ? ref.watch(lastCatalogProvider).value : null;
+    final products = last == null ? loaded : AsyncData(last);
     final visuals = context.visuals;
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
