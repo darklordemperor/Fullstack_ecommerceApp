@@ -454,7 +454,7 @@ export interface AdminSalesReportModel {
  * What users can report. Reporting a question covers its seller answer; a
  * chat message is reported by the other participant of a private chat.
  */
-export type ContentReportTarget = 'review' | 'question' | 'chat_message';
+export type ContentReportTarget = 'review' | 'question' | 'chat_message' | 'shop_news';
 
 /** Why something was reported, and why an admin removed it. */
 export type ContentReportReason = 'spam' | 'offensive' | 'off_topic' | 'personal_info' | 'other';

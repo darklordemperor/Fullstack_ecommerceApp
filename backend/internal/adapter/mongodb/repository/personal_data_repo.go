@@ -94,6 +94,9 @@ func (r *PersonalDataRepository) PersonalActivity(ctx context.Context, userID mo
 	if activity.QuickReplies, err = NewQuickReplyRepository(r.db).Get(ctx, userID); err != nil {
 		return nil, fmt.Errorf("read quick_replies: %w", err)
 	}
+	if activity.ShopNews, err = NewShopNewsRepository(r.db).All(ctx, userID); err != nil {
+		return nil, fmt.Errorf("read shop_news: %w", err)
+	}
 	if activity.Sessions, err = NewSessionRepository(r.db).Active(ctx, userID, time.Now().UTC()); err != nil {
 		return nil, fmt.Errorf("read sessions: %w", err)
 	}

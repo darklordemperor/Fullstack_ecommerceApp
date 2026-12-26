@@ -81,10 +81,14 @@ func (r *AccountErasureRepository) EraseAccount(
 	}
 
 	// Left over when an account was an administrator or a seller once.
-	for _, collection := range []string{"two_factor", "quick_replies"} {
+	for _, collection := range []string{"two_factor", "quick_replies", "shop_news_locks"} {
 		if _, err := r.db.Collection(collection).DeleteOne(ctx, bson.M{"_id": userID}); err != nil {
 			return fmt.Errorf("delete %s: %w", collection, err)
 		}
+	}
+
+	if _, err := r.db.Collection("shop_news").DeleteMany(ctx, bson.M{"seller_id": userID}); err != nil {
+		return fmt.Errorf("delete shop_news: %w", err)
 	}
 
 	// Reports the user filed are theirs; reports about their content stay

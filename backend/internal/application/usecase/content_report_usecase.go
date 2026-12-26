@@ -16,6 +16,7 @@ type ContentReportUsecase struct {
 	reviews   domain.EngagementRepository
 	questions domain.ProductQuestionRepository
 	chats     domain.ChatRepository
+	news      domain.ShopNewsRepository
 	now       func() time.Time
 }
 
@@ -33,6 +34,12 @@ func NewContentReportUsecase(
 // WithChats lets participants report chat messages.
 func (u *ContentReportUsecase) WithChats(chats domain.ChatRepository) *ContentReportUsecase {
 	u.chats = chats
+	return u
+}
+
+// WithShopNews lets customers report what a shop sends its followers.
+func (u *ContentReportUsecase) WithShopNews(news domain.ShopNewsRepository) *ContentReportUsecase {
+	u.news = news
 	return u
 }
 
@@ -67,6 +74,21 @@ func (u *ContentReportUsecase) Report(
 		authorID, productID, err = u.chatMessageAuthor(ctx, reporterID, targetID)
 		if err != nil {
 			return nil, err
+		}
+	case model.ReportTargetShopNews:
+		if u.news == nil {
+			return nil, domain.ErrInvalidReport
+		}
+		news, err := u.news.FindByID(ctx, targetID)
+		if err != nil {
+			return nil, err
+		}
+		if news == nil || news.RemovedAt != nil {
+			return nil, domain.ErrNotFound
+		}
+		authorID = news.SellerID
+		if news.ProductID != nil {
+			productID = *news.ProductID
 		}
 	default:
 		question, err := u.questions.FindByID(ctx, targetID)

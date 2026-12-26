@@ -2156,3 +2156,19 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** a shop can give a discount to customers who buy several units of one product and option ("buy 3, save 10%"), set from its product list. The product page shows the offer and the price per unit; cart, checkout, vouchers, order and receipt all use the reduced unit price, and cart and receipt name the discount. Each option counts on its own, and a flash sale replaces the discount while it runs. New endpoint: `PUT`/`DELETE /seller/products/{id}/quantity-discount` (also for staff with the products permission).
 - **Verified:** Go unit tests (rounding, options, flash sale first), golangci-lint (0 issues), integration tests of cart, checkout, buy now, flash sale and an edit by an app that does not know the discount, plus the existing price-related ones (coupons, flash sales, checkout, returns); all 685 Flutter tests, the journey and `dart analyze`.
 - **Not verified:** native Android runs at the end of this list. A customer who returns part of a discounted purchase keeps the reduced price for the rest. While a cart quantity is being saved, the total shows the earlier unit price for a moment.
+
+## 2026-12-27: Shops send news to their followers
+
+- Change: a shop's owner sends followers a message of 5-300 characters with an
+  optional product, at most 2 in 7 days (removed ones count). It shows on the
+  shop's page and reaches followers as a notification, unless they switched
+  "News from shops" off. Customers report it; the shop or an admin removes it,
+  also from the followers' notifications. Migration v45, export format 21,
+  privacy policy text. The export's format number in `openapi.yaml` was still
+  19 and is now right.
+- Verified: Go unit tests, vet, golangci-lint (0 issues), the full
+  integration suite with a new
+  test from sending to removal, 690 Flutter tests and the customer journey,
+  `dart analyze`, 152 dashboard tests and its type check.
+- Not verified: a real push on a device, delivery to a very large number of
+  followers.

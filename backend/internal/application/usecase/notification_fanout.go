@@ -21,6 +21,8 @@ type NotificationFanoutWorker struct {
 	wishlists     WishlisterLister
 	flashSales    FlashSaleFinder
 	sellers       SellerFinder
+	news          domain.ShopNewsRepository
+	newsOff       ShopNewsPreferences
 	workerID      string
 	observer      func(string)
 	work          WorkObserver
@@ -39,6 +41,20 @@ type FlashSaleFinder interface {
 // SellerFinder reads the seller's account to check it can still sell.
 type SellerFinder interface {
 	FindByID(ctx context.Context, id model.ID) (*model.User, error)
+}
+
+// ShopNewsPreferences says which customers switched shop news off.
+type ShopNewsPreferences interface {
+	ShopNewsOff(ctx context.Context, userIDs []model.ID) (map[model.ID]bool, error)
+}
+
+// WithShopNews delivers shop news to followers who want it. Without it those
+// events complete unsent.
+func (w *NotificationFanoutWorker) WithShopNews(
+	news domain.ShopNewsRepository, preferences ShopNewsPreferences,
+) *NotificationFanoutWorker {
+	w.news, w.newsOff = news, preferences
+	return w
 }
 
 // WithWishlistAudience delivers price-drop and flash-sale events to the
@@ -226,8 +242,17 @@ func (w *NotificationFanoutWorker) deliver(
 		if len(userIDs) == 0 {
 			return nil
 		}
+		off := map[model.ID]bool{}
+		if event.Type == model.NotificationTypeShopNews {
+			if off, err = w.newsOff.ShopNewsOff(ctx, userIDs); err != nil {
+				return err
+			}
+		}
 		notifications := make([]model.AppNotification, 0, len(userIDs))
 		for _, userID := range userIDs {
+			if off[userID] {
+				continue
+			}
 			notifications = append(notifications, model.AppNotification{
 				UserID:    userID,
 				Type:      event.Type,
@@ -237,8 +262,10 @@ func (w *NotificationFanoutWorker) deliver(
 				DedupeKey: dedupeKey(userID),
 			})
 		}
-		if err := w.notifications.CreateMany(ctx, notifications); err != nil {
-			return err
+		if len(notifications) > 0 {
+			if err := w.notifications.CreateMany(ctx, notifications); err != nil {
+				return err
+			}
 		}
 		if len(userIDs) < 500 {
 			return nil
@@ -275,6 +302,16 @@ func (w *NotificationFanoutWorker) targetStillPublished(
 		}
 	}
 	switch event.Type {
+	case model.NotificationTypeShopNews:
+		if w.news == nil {
+			return false, nil
+		}
+		id, err := model.IDFromHex(event.Data["news_id"])
+		if err != nil {
+			return false, fmt.Errorf("invalid news target: %w", err)
+		}
+		news, err := w.news.FindByID(ctx, id)
+		return news != nil && news.RemovedAt == nil, err
 	case model.NotificationTypeProduct:
 		id, err := model.IDFromHex(event.Data["product_id"])
 		if err != nil {

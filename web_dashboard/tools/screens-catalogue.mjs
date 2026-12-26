@@ -176,6 +176,7 @@ export const SCREENS = [
     actions: [{ scroll: 900 }] },
   { id: 'f83a-seller-import', app: 'flutter', as: 'seller', section: SELLER, title: 'Add products from a file', route: '/seller/import', path: () => '/seller/import' },
   { id: 'f83c-seller-ship-orders', app: 'flutter', as: 'seller', section: SELLER, title: 'Ship many orders at once', route: '/seller/ship-orders', path: () => '/seller/ship-orders' },
+  { id: 'f83d-seller-news', app: 'flutter', as: 'seller', section: SELLER, title: 'Shop news to followers', route: '/seller/news', path: () => '/seller/news' },
   { id: 'f83b-seller-update-products', app: 'flutter', as: 'seller', section: SELLER, title: 'Change prices and stock from a file', route: '/seller/update-products', path: () => '/seller/update-products' },
   { id: 'f84-seller-profile-editor', app: 'flutter', as: 'seller', section: SELLER, title: 'Storefront profile editor', route: '/seller/profile', path: () => '/seller/profile' },
   { id: 'f85-seller-profile-editor-2', app: 'flutter', as: 'seller', section: SELLER, title: 'Storefront profile — shipping fee and policies', route: '/seller/profile',

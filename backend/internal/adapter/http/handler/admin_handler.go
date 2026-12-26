@@ -327,6 +327,19 @@ func (h *AdminHandler) DeleteChatMessage(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "chat message removed"})
 }
 
+// DeleteShopNews answers DELETE /admin/shop-news/{id}.
+func (h *AdminHandler) DeleteShopNews(c *gin.Context) {
+	id, ok := pathObjectID(c, "id")
+	if !ok {
+		return
+	}
+	if err := h.admin.RemoveShopNewsAs(c.Request.Context(), adminActor(c), id, c.Query("reason")); err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "shop news removed"})
+}
+
 func (h *AdminHandler) CancelFlashSale(c *gin.Context) {
 	id, ok := pathObjectID(c, "id")
 	if !ok {

@@ -296,6 +296,7 @@ class AppNotificationModel {
           'question_answered' ||
           'review_reply' ||
           'review_reminder' ||
+          'shop_news' ||
           'product_question' ||
           'content_removed',
       final String id,

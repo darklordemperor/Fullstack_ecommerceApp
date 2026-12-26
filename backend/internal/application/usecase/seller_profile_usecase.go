@@ -347,6 +347,11 @@ func (u *SellerProfileUsecase) Followed(
 	return u.profiles.ListFollowed(ctx, userID, page, limit)
 }
 
+// Resolve finds a shop by its id or slug.
+func (u *SellerProfileUsecase) Resolve(ctx context.Context, key string) (*model.SellerProfile, error) {
+	return u.resolveProfile(ctx, key)
+}
+
 func (u *SellerProfileUsecase) resolveProfile(
 	ctx context.Context,
 	key string,

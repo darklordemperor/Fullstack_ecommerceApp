@@ -56,7 +56,10 @@ class AdminRepositoryImpl implements AdminRepository {
   Future<PagedList<OrderModel>> orders({int page = 1, String search = ''}) async {
     final response = await _dio.get<Object?>(
       '/admin/orders',
-      queryParameters: {...listPageQuery(page, search: search), ...ApiPaths.cards},
+      queryParameters: {
+        ...listPageQuery(page, search: search),
+        ...ApiPaths.cards,
+      },
     );
     return apiPagedList(response, OrderModel.fromJson);
   }
@@ -199,6 +202,14 @@ class AdminRepositoryImpl implements AdminRepository {
   Future<void> removeReviewReply(String reviewId, ContentReportReason reason) async {
     await _dio.delete<Object?>(
       '/admin/reviews/$reviewId/reply',
+      queryParameters: {'reason': reason.apiValue},
+    );
+  }
+
+  @override
+  Future<void> removeShopNews(String newsId, ContentReportReason reason) async {
+    await _dio.delete<Object?>(
+      '/admin/shop-news/$newsId',
       queryParameters: {'reason': reason.apiValue},
     );
   }

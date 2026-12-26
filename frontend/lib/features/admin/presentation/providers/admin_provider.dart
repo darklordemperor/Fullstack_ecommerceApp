@@ -404,6 +404,7 @@ enum AdminModerationAction {
   reviewPhotoRemoved,
   reviewReplyRemoved,
   chatMessageRemoved,
+  shopNewsRemoved,
 }
 
 class AdminModerationState {
@@ -482,7 +483,7 @@ class AdminModeration extends _$AdminModeration {
     () => ref.invalidate(adminReportsProvider),
   );
 
-  /// Removes a reported review, question or chat message.
+  /// Removes a reported review, question, chat message or shop message.
   Future<void> removeReported(ReportedContentTarget item, ContentReportReason reason) =>
       switch (item.target) {
         .question => removeQuestion(item.id, reason: reason),
@@ -496,6 +497,12 @@ class AdminModeration extends _$AdminModeration {
           item.id,
           .chatMessageRemoved,
           () => _repository.removeChatMessage(item.id, reason),
+          () => ref.invalidate(adminReportsProvider),
+        ),
+        .shopNews => _run(
+          item.id,
+          .shopNewsRemoved,
+          () => _repository.removeShopNews(item.id, reason),
           () => ref.invalidate(adminReportsProvider),
         ),
       };

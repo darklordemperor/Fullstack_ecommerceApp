@@ -25,7 +25,10 @@ enum PushCategory {
 
   /// One reminder per order to review it, some days after delivery. Off, not
   /// even the inbox gets it.
-  reviewReminders('review_reminders');
+  reviewReminders('review_reminders'),
+
+  /// News from followed shops. Off, not even the inbox gets it.
+  shopNews('shop_news');
 
   const PushCategory(this.wireName);
 
@@ -46,6 +49,7 @@ class PushPreferences {
     this.wishlistDeals = true,
     this.orderEmails = true,
     this.reviewReminders = true,
+    this.shopNews = true,
   });
 
   factory PushPreferences.fromJson(Map<String, dynamic> json) => PushPreferences(
@@ -56,6 +60,7 @@ class PushPreferences {
     wishlistDeals: json[PushCategory.wishlistDeals.wireName] as bool? ?? true,
     orderEmails: json[PushCategory.orderEmails.wireName] as bool? ?? true,
     reviewReminders: json[PushCategory.reviewReminders.wireName] as bool? ?? true,
+    shopNews: json[PushCategory.shopNews.wireName] as bool? ?? true,
   );
 
   final bool orders;
@@ -65,6 +70,7 @@ class PushPreferences {
   final bool wishlistDeals;
   final bool orderEmails;
   final bool reviewReminders;
+  final bool shopNews;
 
   bool allows(PushCategory category) => switch (category) {
     .orders => orders,
@@ -74,6 +80,7 @@ class PushPreferences {
     .wishlistDeals => wishlistDeals,
     .orderEmails => orderEmails,
     .reviewReminders => reviewReminders,
+    .shopNews => shopNews,
   };
 
   /// These preferences with [category] turned on or off.
@@ -85,6 +92,7 @@ class PushPreferences {
     wishlistDeals: category == .wishlistDeals ? enabled : wishlistDeals,
     orderEmails: category == .orderEmails ? enabled : orderEmails,
     reviewReminders: category == .reviewReminders ? enabled : reviewReminders,
+    shopNews: category == .shopNews ? enabled : shopNews,
   );
 
   Map<String, Object> toJson() => {
@@ -100,7 +108,8 @@ class PushPreferences {
       other.shops == shops &&
       other.wishlistDeals == wishlistDeals &&
       other.orderEmails == orderEmails &&
-      other.reviewReminders == reviewReminders;
+      other.reviewReminders == reviewReminders &&
+      other.shopNews == shopNews;
 
   @override
   int get hashCode => Object.hash(
@@ -111,5 +120,6 @@ class PushPreferences {
     wishlistDeals,
     orderEmails,
     reviewReminders,
+    shopNews,
   );
 }

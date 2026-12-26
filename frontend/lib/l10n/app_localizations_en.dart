@@ -33,7 +33,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPolicyUseBody =>
-      'To run your account, deliver orders, take payments through our payment provider, handle refunds, returns and support, and keep the marketplace safe. We suggest products from the ones you viewed or saved, and from what many customers bought together; this stays inside the marketplace. At checkout we name the saved voucher that takes the most off. We email you about your orders and notify you on your device; you can turn both off under Notifications. A few days after a delivery we remind you once to review what you bought, unless you turn that off there. When you change your email address, we send a code to the new one and tell the old one. When a new device signs in to your account, we always tell you in the app and, once your address is confirmed, by email. The app keeps pages you opened on your device to show them without a connection, until you sign out. Marketing messages are sent only if you agree.';
+      'To run your account, deliver orders, take payments through our payment provider, handle refunds, returns and support, and keep the marketplace safe. We suggest products from the ones you viewed or saved, and from what many customers bought together; this stays inside the marketplace. At checkout we name the saved voucher that takes the most off. We email you about your orders and notify you on your device; you can turn both off under Notifications. A few days after a delivery we remind you once to review what you bought, unless you turn that off there. Shops you follow can send you short news, at most two a week each, which you can also turn off there. When you change your email address, we send a code to the new one and tell the old one. When a new device signs in to your account, we always tell you in the app and, once your address is confirmed, by email. The app keeps pages you opened on your device to show them without a connection, until you sign out. Marketing messages are sent only if you agree.';
 
   @override
   String get privacyPolicyShareTitle => 'Who sees it';
@@ -2616,6 +2616,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quantityDiscountSaved => 'Quantity discount updated';
+
+  @override
+  String get shopNewsTitle => 'Shop news';
+
+  @override
+  String get shopNewsHint => 'Tell your followers something new';
+
+  @override
+  String get shopNewsIntro =>
+      'Your followers get a notification, and the message appears on your shop page. You can send 2 messages in 7 days.';
+
+  @override
+  String get shopNewsText => 'Message';
+
+  @override
+  String get shopNewsInvalid => 'Write 5 to 300 characters';
+
+  @override
+  String get shopNewsLimitError => 'You already sent 2 messages in the last 7 days.';
+
+  @override
+  String get shopNewsProduct => 'Product (optional)';
+
+  @override
+  String get shopNewsNoProduct => 'No product';
+
+  @override
+  String get shopNewsSend => 'Send to followers';
+
+  @override
+  String get shopNewsSent => 'Sent. Your followers get it in a moment.';
+
+  @override
+  String get shopNewsRemoveTitle => 'Remove this message?';
+
+  @override
+  String get shopNewsRemoveBody =>
+      'It disappears from your shop page and from your followers\' notifications. It still counts towards the 2 messages in 7 days.';
+
+  @override
+  String get shopNewsRemoved => 'Message removed';
+
+  @override
+  String get shopNewsSection => 'News';
+
+  @override
+  String get shopNewsSwitchTitle => 'News from shops';
+
+  @override
+  String get shopNewsSwitchBody => 'Messages from the shops you follow, at most two a week each';
+
+  @override
+  String get reportShopNewsTitle => 'Report this message';
+
+  @override
+  String get contentRemovedNewsTitle => 'Your message to followers was removed';
+
+  @override
+  String get adminReportedShopNews => 'Shop news';
+
+  @override
+  String get adminRemoveShopNewsTitle => 'Remove this shop message?';
+
+  @override
+  String get adminRemoveShopNewsMessage =>
+      'It disappears from the shop page and the followers\' notifications. The shop is told the reason, and the removal is recorded in the audit log.';
+
+  @override
+  String get adminShopNewsRemoved => 'Shop message removed';
+
+  @override
+  String shopNewsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You can send $count more messages in these 7 days',
+      one: 'You can send 1 more message in these 7 days',
+      zero: 'You sent all messages for these 7 days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shopNewsNoticeTitle(String shop) {
+    return 'News from $shop';
+  }
 
   @override
   String get chatWithShop => 'Chat with shop';

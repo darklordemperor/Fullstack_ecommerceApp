@@ -113,6 +113,7 @@ type notificationPreferencesDocument struct {
 	WishlistDeals   bool `bson:"wishlist_deals"`
 	OrderEmails     bool `bson:"order_emails"`
 	ReviewReminders bool `bson:"review_reminders"`
+	ShopNews        bool `bson:"shop_news"`
 }
 
 func (r *NotificationPreferenceRepository) Get(
@@ -140,10 +141,32 @@ func (r *NotificationPreferenceRepository) Save(
 			"orders": prefs.Orders, "stock_alerts": prefs.StockAlerts,
 			"questions": prefs.Questions, "shops": prefs.Shops,
 			"wishlist_deals": prefs.WishlistDeals, "order_emails": prefs.OrderEmails,
-			"review_reminders": prefs.ReviewReminders,
-			"updated_at":       time.Now().UTC(),
+			"review_reminders": prefs.ReviewReminders, "shop_news": prefs.ShopNews,
+			"updated_at": time.Now().UTC(),
 		}},
 		options.UpdateOne().SetUpsert(true),
 	)
 	return err
+}
+
+// ShopNewsOff says which of these customers do not want shop news.
+func (r *NotificationPreferenceRepository) ShopNewsOff(
+	ctx context.Context, userIDs []model.ID,
+) (map[model.ID]bool, error) {
+	cursor, err := r.preferences.Find(ctx, bson.M{"user_id": bson.M{"$in": userIDs}, "shop_news": false},
+		options.Find().SetProjection(bson.M{"user_id": 1}))
+	if err != nil {
+		return nil, err
+	}
+	var stored []struct {
+		UserID model.ID `bson:"user_id"`
+	}
+	if err := cursor.All(ctx, &stored); err != nil {
+		return nil, err
+	}
+	off := make(map[model.ID]bool, len(stored))
+	for _, preference := range stored {
+		off[preference.UserID] = true
+	}
+	return off, nil
 }

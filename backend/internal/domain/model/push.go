@@ -109,13 +109,15 @@ type NotificationPreferences struct {
 	OrderEmails bool `json:"order_emails"`
 	// ReviewReminders is about the notification itself: off, none is written.
 	ReviewReminders bool `json:"review_reminders"`
+	// ShopNews is about the notification itself, too.
+	ShopNews bool `json:"shop_news"`
 }
 
 // DefaultNotificationPreferences pushes every category and mails orders.
 func DefaultNotificationPreferences() NotificationPreferences {
 	return NotificationPreferences{
 		Orders: true, StockAlerts: true, Questions: true, Shops: true, WishlistDeals: true, OrderEmails: true,
-		ReviewReminders: true,
+		ReviewReminders: true, ShopNews: true,
 	}
 }
 
@@ -138,6 +140,8 @@ func PushCategory(notificationType string) string {
 		return PushCategoryWishlistDeals
 	case NotificationTypeReviewReminder:
 		return PushCategoryReviewReminders
+	case NotificationTypeShopNews:
+		return PushCategoryShopNews
 	default:
 		return ""
 	}
@@ -158,6 +162,8 @@ func (p NotificationPreferences) Allows(notificationType string) bool {
 		return p.WishlistDeals
 	case PushCategoryReviewReminders:
 		return p.ReviewReminders
+	case PushCategoryShopNews:
+		return p.ShopNews
 	default:
 		return false
 	}

@@ -245,6 +245,10 @@ abstract final class AppWidgetKeys {
       ValueKey<String>('checkout-note-$sellerId');
   static const orderSearch = ValueKey<String>('order-search');
   static ValueKey<String> orderGroup(String group) => ValueKey<String>('order-group-$group');
+  static const shopNewsOpen = ValueKey<String>('shop-news-open');
+  static const shopNewsText = ValueKey<String>('shop-news-text');
+  static const shopNewsSend = ValueKey<String>('shop-news-send');
+  static const shopNewsSwitch = ValueKey<String>('shop-news-switch');
   static const shipOrdersOpen = ValueKey<String>('ship-orders-open');
   static const shipOrdersCheck = ValueKey<String>('ship-orders-check');
   static const shipOrdersConfirm = ValueKey<String>('ship-orders-confirm');

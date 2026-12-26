@@ -38,6 +38,7 @@
           <option value="chat_message" [selected]="store.type() === 'chat_message'">
             Chat messages
           </option>
+          <option value="shop_news" [selected]="store.type() === 'shop_news'">Shop news</option>
         </select>
       </label>
       <button
@@ -86,6 +87,8 @@
                 {{ targetTitle(row.target_type) }} ·
                 @if (row.target_type === 'chat_message') {
                   private chat{{ row.product_name ? ' about ' + row.product_name : '' }}
+                } @else if (row.target_type === 'shop_news') {
+                  {{ row.author_name }}
                 } @else {
                   {{ row.product_name || row.product_id }}
                 }

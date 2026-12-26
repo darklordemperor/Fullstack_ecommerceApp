@@ -559,6 +559,8 @@ String _friendlyError(Object error, AppLocalizations l10n) {
     }
     if (data case {'code': 'invalid_order_note'}) return l10n.invalidOrderNoteError;
     if (data case {'code': 'packing_slip_unavailable'}) return l10n.packingSlipUnavailable;
+    if (data case {'code': 'invalid_shop_news'}) return l10n.shopNewsInvalid;
+    if (data case {'code': 'shop_news_limit'}) return l10n.shopNewsLimitError;
     if (data case {'code': 'staff_exists'}) return l10n.staffExistsError;
     if (data case {'code': 'staff_limit'}) return l10n.staffLimitError;
     if (data case {'code': 'invalid_staff'}) return l10n.invalidStaffError;

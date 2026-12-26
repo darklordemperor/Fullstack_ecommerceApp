@@ -120,15 +120,22 @@ class AdminReportCard extends ConsumerWidget {
         l10n.adminRemoveChatMessageTitle,
         l10n.adminRemoveChatMessageMessage,
       ),
+      .shopNews => (
+        'confirm-admin-shop-news-remove',
+        l10n.adminRemoveShopNewsTitle,
+        l10n.adminRemoveShopNewsMessage,
+      ),
     };
     // A chat message belongs to a private chat, not to a product page.
     final heading = switch (item.target) {
       .review => l10n.adminReportedReview,
       .question => l10n.adminReportedQuestion,
       .chatMessage => l10n.adminReportedChatMessage,
+      .shopNews => l10n.adminReportedShopNews,
     };
     final where = switch (item) {
       _ when item.target == .chatMessage => l10n.adminReportPrivateChat,
+      _ when item.target == .shopNews => item.authorName,
       _ when item.productName.isEmpty => item.productId,
       _ => item.productName,
     };

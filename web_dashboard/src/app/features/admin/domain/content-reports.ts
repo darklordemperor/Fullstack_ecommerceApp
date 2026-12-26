@@ -25,6 +25,8 @@ export function reportTargetLabel(target: ContentReportTarget): string {
       return 'question';
     case 'chat_message':
       return 'chat message';
+    case 'shop_news':
+      return 'shop news';
   }
 }
 

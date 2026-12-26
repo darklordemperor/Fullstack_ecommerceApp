@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
+import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
@@ -32,6 +34,16 @@ class SellerCouponsTab extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
           children: [
+            Card(
+              child: ListTile(
+                key: AppWidgetKeys.shopNewsOpen,
+                leading: const Icon(Icons.campaign_outlined),
+                title: Text(context.l10n.shopNewsTitle),
+                subtitle: Text(context.l10n.shopNewsHint),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => const ShopNewsRoute().push<void>(context),
+              ),
+            ),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),

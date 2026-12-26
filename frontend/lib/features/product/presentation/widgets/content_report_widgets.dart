@@ -102,6 +102,7 @@ class _ContentReportDialogState extends State<ContentReportDialog> {
         .review => l10n.reportReviewTitle,
         .question => l10n.reportQuestionTitle,
         .chatMessage => l10n.reportChatMessageTitle,
+        .shopNews => l10n.reportShopNewsTitle,
       }),
       scrollable: true,
       content: SizedBox(

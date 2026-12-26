@@ -853,6 +853,21 @@ type ProductQuestionRepository interface {
 	Delete(ctx context.Context, id model.ID) (bool, error)
 }
 
+// ShopNewsRepository keeps the messages shops send to their followers.
+type ShopNewsRepository interface {
+	// Lock makes two messages of one shop sent at once wait for each other,
+	// inside a transaction, so that both count towards the limit.
+	Lock(ctx context.Context, sellerID model.ID) error
+	CountSince(ctx context.Context, sellerID model.ID, since time.Time) (int, error)
+	Create(ctx context.Context, news *model.ShopNews) error
+	FindByID(ctx context.Context, id model.ID) (*model.ShopNews, error)
+	// Latest leaves removed news out.
+	Latest(ctx context.Context, sellerID model.ID, limit int) ([]model.ShopNews, error)
+	Remove(ctx context.Context, id model.ID, at time.Time) (bool, error)
+	// DeleteNotifications takes removed news out of the followers' inboxes.
+	DeleteNotifications(ctx context.Context, id model.ID) error
+}
+
 type NotificationRepository interface {
 	CreateMany(ctx context.Context, notifications []model.AppNotification) error
 	List(ctx context.Context, userID model.ID, page, limit int, unreadOnly bool) (*model.NotificationPage, error)

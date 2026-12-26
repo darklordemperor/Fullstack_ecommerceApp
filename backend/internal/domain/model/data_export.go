@@ -17,8 +17,9 @@ import "time"
 // 17 added photo to chat_messages, 18 added shop_staff and
 // shop_staff_activity, 19 added customer_note to orders, review_reminders to
 // push_preferences and saved_vouchers, 20 added photos to return_requests
-// and to the messages of support_tickets.
-const DataExportFormatVersion = 20
+// and to the messages of support_tickets, 21 added shop_news (what a shop told
+// its followers) and shop_news to push_preferences.
+const DataExportFormatVersion = 21
 
 // PersonalDataExport is everything the marketplace stores about a user that
 // the user can take with them (GET /users/me/export). Lists are never null.
@@ -55,6 +56,8 @@ type PersonalDataExport struct {
 	PayoutAccount   *PayoutAccount          `json:"payout_account"`
 	// QuickReplies are the answers a seller saved for chats.
 	QuickReplies []string `json:"quick_replies"`
+	// ShopNews is what a seller told the shop's followers.
+	ShopNews []ShopNews `json:"shop_news"`
 	// Sessions are the signed-in devices, never their tokens.
 	Sessions []Session `json:"sessions"`
 	// KnownDevices are the devices whose sign-in is no longer news.
@@ -86,6 +89,7 @@ type PersonalActivity struct {
 	PushPreferences   NotificationPreferences
 	PayoutAccount     *PayoutAccount
 	QuickReplies      []string
+	ShopNews          []ShopNews
 	ShopStaff         []ShopStaff
 	ShopStaffActivity []ShopStaffActivity
 	Sessions          []Session

@@ -41,6 +41,7 @@ import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_p
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_profile_editor_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_storefront_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/ship_orders_screen.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/screens/shop_news_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/shop_staff_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/shop_work_screen.dart';
 import 'package:ecommerce_frontend/features/voucher/presentation/screens/voucher_wallet_screen.dart';
@@ -550,6 +551,15 @@ class ShipOrdersRoute extends GoRouteData with $ShipOrdersRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => const ShipOrdersScreen();
+}
+
+/// Tells the shop's followers something.
+@TypedGoRoute<ShopNewsRoute>(path: '/seller/news')
+class ShopNewsRoute extends GoRouteData with $ShopNewsRoute {
+  const ShopNewsRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const ShopNewsScreen();
 }
 
 /// Changes prices and stock of many products from a CSV file.

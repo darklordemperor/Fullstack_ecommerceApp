@@ -12,6 +12,7 @@ const (
 	ReportTargetReview      = "review"
 	ReportTargetQuestion    = "question"
 	ReportTargetChatMessage = "chat_message"
+	ReportTargetShopNews    = "shop_news"
 )
 
 // Why something was reported.
@@ -51,6 +52,7 @@ const (
 	RemovedReviewReply = "review_reply"
 	RemovedQuestion    = "question"
 	RemovedChatMessage = "chat_message"
+	RemovedShopNews    = "shop_news"
 )
 
 // RemovedTitle is the English notification title for what was removed;
@@ -65,6 +67,8 @@ func RemovedTitle(removed string) string {
 		return "Your question was removed"
 	case RemovedChatMessage:
 		return "A chat message of yours was removed"
+	case RemovedShopNews:
+		return "A message to your followers was removed"
 	default:
 		return "Your review was removed"
 	}
@@ -89,7 +93,7 @@ func ValidReportReason(reason string) bool {
 // ValidReportTarget reports whether targetType can be reported.
 func ValidReportTarget(targetType string) bool {
 	switch targetType {
-	case ReportTargetReview, ReportTargetQuestion, ReportTargetChatMessage:
+	case ReportTargetReview, ReportTargetQuestion, ReportTargetChatMessage, ReportTargetShopNews:
 		return true
 	}
 	return false

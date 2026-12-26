@@ -74,6 +74,9 @@ abstract interface class AdminRepository {
   /// removed and the author is told [reason].
   Future<void> removeChatMessage(String messageId, ContentReportReason reason);
 
+  /// Takes a shop's message to its followers down; the shop is told why.
+  Future<void> removeShopNews(String newsId, ContentReportReason reason);
+
   /// Every seller's flash sales, a page at a time, narrowed to [filter].
   Future<PagedList<FlashSaleModel>> flashSales({int page = 1, AdminFlashSaleFilter filter = .all});
   Future<void> cancelFlashSale(String saleId);

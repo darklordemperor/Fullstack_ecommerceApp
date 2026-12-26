@@ -336,10 +336,12 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			Notifications: notificationRepo,
 			PhotoUsage:    repository.NewAccountErasureRepository(mongoDB.Database),
 			PhotoFiles:    imageUsecase,
+			News:          repository.NewShopNewsRepository(mongoDB.Database),
 		})
 	adminHandler := handler.NewAdminHandler(adminUsecase)
 	contentReportUsecase := usecase.NewContentReportUsecase(contentReportRepo, engagementRepo, productQuestionRepo).
-		WithChats(chatRepo)
+		WithChats(chatRepo).
+		WithShopNews(repository.NewShopNewsRepository(mongoDB.Database))
 	contentReportHandler := handler.NewContentReportHandler(contentReportUsecase)
 	adminSalesHandler := handler.NewAdminSalesHandler(
 		usecase.NewAdminSalesUsecase(repository.NewSalesReportRepository(mongoDB.Database)),
@@ -505,6 +507,10 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		staffAccess: shopStaffUsecase,
 		category:    handler.NewProductCategoryHandler(usecase.NewProductCategoryUsecase(categoryRepo), adminUsecase),
 		stockAlert:  handler.NewStockAlertHandler(stockAlertUsecase),
+		shopNews: handler.NewShopNewsHandler(usecase.NewShopNewsUsecase(
+			repository.NewShopNewsRepository(mongoDB.Database), sellerProfileUsecase, productRepo,
+			notificationOutboxRepo, txManager,
+		)),
 		quickReply: handler.NewQuickReplyHandler(usecase.NewQuickReplyUsecase(
 			repository.NewQuickReplyRepository(mongoDB.Database),
 		)),
@@ -533,6 +539,8 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		couponRepo,
 		host+"-"+cfg.ServiceVersion,
 	).WithObserver(metrics.RecordNotificationFanout).
+		WithShopNews(repository.NewShopNewsRepository(mongoDB.Database),
+			repository.NewNotificationPreferenceRepository(mongoDB.Database)).
 		WithWorkObserver(observability.Workers{}).
 		WithWishlistAudience(engagementRepo, flashSaleRepo, userRepo)
 	reservationWorker := usecase.NewStockReservationExpiryWorker(
@@ -699,6 +707,7 @@ type routeHandlers struct {
 	stockAlert      *handler.StockAlertHandler
 	session         *handler.SessionHandler
 	quickReply      *handler.QuickReplyHandler
+	shopNews        *handler.ShopNewsHandler
 	category        *handler.ProductCategoryHandler
 	shopStaff       *handler.ShopStaffHandler
 	staffAccess     middleware.ShopStaff
@@ -877,6 +886,7 @@ func registerRoutes(
 	sellers.GET("/:seller", cached, h.sellerProfile.Profile)
 	sellers.GET("/:seller/products", cached, h.sellerProfile.Products)
 	sellers.GET("/:seller/vouchers", cached, h.sellerProfile.Vouchers)
+	sellers.GET("/:seller/news", cached, h.shopNews.OfShop)
 	sellers.GET(
 		"/:seller/follow-status",
 		authenticated,
@@ -1024,6 +1034,9 @@ func registerRoutes(
 	seller.POST("/returns/:id/received", h.returns.Receive)
 	seller.POST("/returns/:id/replacement", h.returns.ShipReplacement)
 	seller.POST("/returns/:id/restock", h.returns.Restock)
+	seller.GET("/news", h.shopNews.Mine)
+	seller.POST("/news", h.shopNews.Send)
+	seller.DELETE("/news/:id", h.shopNews.Remove)
 	seller.GET("/quick-replies", h.quickReply.List)
 	seller.PUT("/quick-replies", h.quickReply.Save)
 	seller.GET("/conversations", h.chat.SellerConversations)
@@ -1107,6 +1120,7 @@ func registerRoutes(
 	admin.POST("/flash-sales/:id/cancel", h.admin.CancelFlashSale)
 	admin.DELETE("/questions/:id", h.admin.DeleteQuestion)
 	admin.DELETE("/chat-messages/:id", h.admin.DeleteChatMessage)
+	admin.DELETE("/shop-news/:id", h.admin.DeleteShopNews)
 	admin.GET("/coupons", h.coupon.List)
 	admin.POST("/coupons", h.coupon.Create)
 	admin.PATCH("/coupons/:id/status", h.coupon.UpdateStatus)

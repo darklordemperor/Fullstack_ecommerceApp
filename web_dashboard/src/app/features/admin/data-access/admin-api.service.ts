@@ -196,7 +196,14 @@ export class AdminApiService {
     });
   }
 
-  /** One page of reported reviews, questions and chat messages with the given status. */
+  /** Takes a shop's message to its followers down; the shop is told why. */
+  deleteShopNews(newsId: string, reason: ContentReportReason = 'other'): Observable<unknown> {
+    return this.http.delete(`${this.baseUrl}/admin/shop-news/${newsId}`, {
+      params: new HttpParams().set('reason', reason),
+    });
+  }
+
+  /** One page of reported reviews, questions, shop news and chat messages with the given status. */
   reports(
     page = 1,
     status: ContentReportStatus = 'open',

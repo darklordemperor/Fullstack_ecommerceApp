@@ -89,6 +89,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           .reviewPhotoRemoved => l10n.adminReviewPhotoRemoved,
           .reviewReplyRemoved => l10n.adminReviewReplyRemoved,
           .chatMessageRemoved => l10n.adminChatMessageRemoved,
+          .shopNewsRemoved => l10n.adminShopNewsRemoved,
           null => null,
         };
         if (message != null) messenger.show(context, message);

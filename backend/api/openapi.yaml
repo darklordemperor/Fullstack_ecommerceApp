@@ -1575,6 +1575,31 @@ paths:
                   - properties: { data: { $ref: "#/components/schemas/ProductPage" } }
         "404": { $ref: "#/components/responses/Error" }
 
+  /sellers/{seller}/news:
+    get:
+      tags: [seller]
+      summary: List a shop's latest news, newest first
+      operationId: listShopNews
+      security: []
+      parameters:
+        - name: seller
+          in: path
+          required: true
+          description: Stable seller slug or seller ObjectID.
+          schema: { type: string }
+        - $ref: "#/components/parameters/IfNoneMatch"
+      responses:
+        "304": { $ref: "#/components/responses/NotModified" }
+        "200":
+          description: At most 10
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: array, items: { $ref: "#/components/schemas/ShopNews" } } }
+        "404": { $ref: "#/components/responses/Error" }
+
   /sellers/{seller}/vouchers:
     parameters:
       - name: seller
@@ -2482,6 +2507,65 @@ paths:
         "400": { description: "`invalid_categories`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
         "403": { $ref: "#/components/responses/Error" }
         "409": { description: "`categories_changed` or `category_in_use`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+
+  /seller/news:
+    get:
+      operationId: listMyShopNews
+      tags: [seller]
+      summary: List the shop's latest news and how many more it can send now
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ShopNewsOverview" } }
+        "403": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: sendShopNews
+      tags: [seller]
+      summary: Send a short message to the shop's followers
+      description: >-
+        Followers get one `shop_news` notification, unless they switched shop
+        news off. A shop can send 2 messages in 7 days, removed ones included
+        (409 `shop_news_limit`). Owner only, not for staff.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, minLength: 5, maxLength: 300 }
+                product_id: { type: string, description: One of the shop's visible products }
+      responses:
+        "201":
+          description: Stored and queued
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ShopNews" } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /seller/news/{id}:
+    delete:
+      operationId: removeMyShopNews
+      tags: [seller]
+      summary: Take a message back, out of the followers' inboxes too
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Removed }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
 
   /seller/quick-replies:
     get:
@@ -4899,6 +4983,27 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /admin/shop-news/{id}:
+    delete:
+      operationId: adminRemoveShopNews
+      tags: [admin]
+      summary: Remove a shop's message to its followers; recorded in the admin audit log
+      description: >-
+        It leaves the shop's page and the followers' inboxes. Closes its open
+        reports as actioned and sends the shop an in-app content_removed
+        notification. An unknown reason is 400 invalid_report.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - name: reason
+          in: query
+          description: Why it was removed (default other); named in the shop's notification.
+          schema: { type: string, enum: [spam, offensive, off_topic, personal_info, other] }
+      responses:
+        "200": { description: Removed }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /admin/reports:
     get:
       operationId: adminListReports
@@ -4912,7 +5017,7 @@ paths:
         content stays visible to shoppers until an admin removes it.
       parameters:
         - { name: status, in: query, schema: { type: string, enum: [open, dismissed, actioned], default: open } }
-        - { name: type, in: query, schema: { type: string, enum: [review, question, chat_message] } }
+        - { name: type, in: query, schema: { type: string, enum: [review, question, chat_message, shop_news] } }
         - { name: page, in: query, schema: { type: integer, default: 1, minimum: 1 } }
         - { name: limit, in: query, schema: { type: integer, default: 100, minimum: 1, maximum: 100 } }
       responses:
@@ -4964,7 +5069,7 @@ paths:
       tags: [admin]
       summary: Close an item's open reports and keep the item (audited)
       parameters:
-        - { name: type, in: path, required: true, schema: { type: string, enum: [review, question, chat_message] } }
+        - { name: type, in: path, required: true, schema: { type: string, enum: [review, question, chat_message, shop_news] } }
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
         "200": { description: Dismissed }
@@ -5363,6 +5468,11 @@ components:
             Emails, not pushes, when an order is paid, shipped, delivered or
             refunded, sent only to a verified address. Always present in
             responses (default true); optional in the PUT body.
+        shop_news:
+          type: boolean
+          description: >-
+            News from followed shops. Off, no notification is written. Always
+            present in responses (default true); optional in the PUT body.
         review_reminders:
           type: boolean
           description: >-
@@ -5382,7 +5492,7 @@ components:
       properties:
         format_version:
           type: integer
-          enum: [19]
+          enum: [21]
           description: >-
             2 added restock_alerts, 3 added product_questions, 4 added
             push_devices and push_preferences, 5 added payout_account, 6
@@ -5395,6 +5505,7 @@ components:
             18 added shop_staff and shop_staff_activity, 19 added customer_note to
             orders and push_preferences.review_reminders; saved exports with an older version lack those fields.
         quick_replies: { type: array, items: { type: string }, description: Answers a seller saved for chats (since format 14) }
+        shop_news: { type: array, items: { $ref: "#/components/schemas/ShopNews" }, description: What a shop told its followers (since format 21) }
         sessions: { type: array, items: { $ref: "#/components/schemas/Session" }, description: Where the account is signed in (since format 15) }
         shop_staff: { type: array, items: { $ref: "#/components/schemas/ShopStaff" }, description: The user's work for a shop and invitations (since format 18) }
         shop_staff_activity: { type: array, items: { $ref: "#/components/schemas/ShopStaffActivity" }, description: What the user did for a shop (since format 18) }
@@ -5722,6 +5833,21 @@ components:
         quantity_discount:
           $ref: "#/components/schemas/QuantityDiscount"
 
+    ShopNews:
+      type: object
+      properties:
+        id: { type: string }
+        seller_id: { type: string }
+        seller_name: { type: string }
+        text: { type: string }
+        product_id: { type: string }
+        created_at: { type: string, format: date-time }
+        removed_at: { type: string, format: date-time, description: Only in the data export }
+    ShopNewsOverview:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ShopNews" } }
+        left_this_week: { type: integer, minimum: 0, maximum: 2 }
     QuantityDiscount:
       type: object
       required: [min_quantity, discount_percent]
@@ -6345,7 +6471,7 @@ components:
       type: object
       required: [target_type, target_id, reason]
       properties:
-        target_type: { type: string, enum: [review, question, chat_message] }
+        target_type: { type: string, enum: [review, question, chat_message, shop_news] }
         target_id: { type: string }
         reason: { type: string, enum: [spam, offensive, off_topic, personal_info, other] }
         note: { type: string, maxLength: 500, description: Optional; at least 10 characters when reason is other }
@@ -6355,7 +6481,7 @@ components:
       required: [id, target_type, target_id, product_id, reason, status, created_at]
       properties:
         id: { type: string }
-        target_type: { type: string, enum: [review, question, chat_message] }
+        target_type: { type: string, enum: [review, question, chat_message, shop_news] }
         target_id: { type: string }
         product_id: { type: string }
         reason: { type: string, enum: [spam, offensive, off_topic, personal_info, other] }
@@ -6369,7 +6495,7 @@ components:
       required: [target_type, target_id, product_id, product_name, content_missing, author_name, text,
         photos, status, report_count, reasons, notes, first_reported_at, last_reported_at]
       properties:
-        target_type: { type: string, enum: [review, question, chat_message] }
+        target_type: { type: string, enum: [review, question, chat_message, shop_news] }
         target_id: { type: string }
         product_id: { type: string }
         product_name: { type: string }

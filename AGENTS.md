@@ -413,6 +413,15 @@ product and seller detail links.
   rounding in `ProductModel.priceNow`. The line keeps `quantity_discount_percent`
   and the regular price, so orders, receipts and returns use the price paid.
   Editing the product keeps the discount (older apps do not know it).
+- Shop news (`GET`, `POST /seller/news`, `DELETE /seller/news/{id}`, public `GET
+  /sellers/{seller}/news`, collection `shop_news`, migration v45): the owner sends
+  the followers 5-300 characters with an optional product, at most 2 in 7 days
+  (409 `shop_news_limit`; removed ones count, so the documents stay with
+  `removed_at`). It goes out through the notification outbox; the `shop_news`
+  preference (default on, optional in the PUT) switches the notification itself
+  off, not only its push. Customers report it (`shop_news` target); removing it,
+  by the shop or an admin (audited), also takes it out of the inboxes. Export
+  format 21.
 - Seller payouts are recorded, never executed: admins transfer off-platform
   and record the reference (`POST /admin/payouts`, audited). The ledger
   books a sale when an order is delivered (items less the shop's own

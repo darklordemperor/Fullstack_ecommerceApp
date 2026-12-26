@@ -126,7 +126,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyUseBody.
   ///
   /// In en, this message translates to:
-  /// **'To run your account, deliver orders, take payments through our payment provider, handle refunds, returns and support, and keep the marketplace safe. We suggest products from the ones you viewed or saved, and from what many customers bought together; this stays inside the marketplace. At checkout we name the saved voucher that takes the most off. We email you about your orders and notify you on your device; you can turn both off under Notifications. A few days after a delivery we remind you once to review what you bought, unless you turn that off there. When you change your email address, we send a code to the new one and tell the old one. When a new device signs in to your account, we always tell you in the app and, once your address is confirmed, by email. The app keeps pages you opened on your device to show them without a connection, until you sign out. Marketing messages are sent only if you agree.'**
+  /// **'To run your account, deliver orders, take payments through our payment provider, handle refunds, returns and support, and keep the marketplace safe. We suggest products from the ones you viewed or saved, and from what many customers bought together; this stays inside the marketplace. At checkout we name the saved voucher that takes the most off. We email you about your orders and notify you on your device; you can turn both off under Notifications. A few days after a delivery we remind you once to review what you bought, unless you turn that off there. Shops you follow can send you short news, at most two a week each, which you can also turn off there. When you change your email address, we send a code to the new one and tell the old one. When a new device signs in to your account, we always tell you in the app and, once your address is confirmed, by email. The app keeps pages you opened on your device to show them without a connection, until you sign out. Marketing messages are sent only if you agree.'**
   String get privacyPolicyUseBody;
 
   /// No description provided for @privacyPolicyShareTitle.
@@ -4490,6 +4490,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quantity discount updated'**
   String get quantityDiscountSaved;
+
+  /// No description provided for @shopNewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop news'**
+  String get shopNewsTitle;
+
+  /// No description provided for @shopNewsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell your followers something new'**
+  String get shopNewsHint;
+
+  /// No description provided for @shopNewsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your followers get a notification, and the message appears on your shop page. You can send 2 messages in 7 days.'**
+  String get shopNewsIntro;
+
+  /// No description provided for @shopNewsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get shopNewsText;
+
+  /// No description provided for @shopNewsInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Write 5 to 300 characters'**
+  String get shopNewsInvalid;
+
+  /// No description provided for @shopNewsLimitError.
+  ///
+  /// In en, this message translates to:
+  /// **'You already sent 2 messages in the last 7 days.'**
+  String get shopNewsLimitError;
+
+  /// No description provided for @shopNewsProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Product (optional)'**
+  String get shopNewsProduct;
+
+  /// No description provided for @shopNewsNoProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'No product'**
+  String get shopNewsNoProduct;
+
+  /// No description provided for @shopNewsSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to followers'**
+  String get shopNewsSend;
+
+  /// No description provided for @shopNewsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. Your followers get it in a moment.'**
+  String get shopNewsSent;
+
+  /// No description provided for @shopNewsRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this message?'**
+  String get shopNewsRemoveTitle;
+
+  /// No description provided for @shopNewsRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It disappears from your shop page and from your followers\' notifications. It still counts towards the 2 messages in 7 days.'**
+  String get shopNewsRemoveBody;
+
+  /// No description provided for @shopNewsRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Message removed'**
+  String get shopNewsRemoved;
+
+  /// No description provided for @shopNewsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get shopNewsSection;
+
+  /// No description provided for @shopNewsSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'News from shops'**
+  String get shopNewsSwitchTitle;
+
+  /// No description provided for @shopNewsSwitchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages from the shops you follow, at most two a week each'**
+  String get shopNewsSwitchBody;
+
+  /// No description provided for @reportShopNewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this message'**
+  String get reportShopNewsTitle;
+
+  /// No description provided for @contentRemovedNewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your message to followers was removed'**
+  String get contentRemovedNewsTitle;
+
+  /// No description provided for @adminReportedShopNews.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop news'**
+  String get adminReportedShopNews;
+
+  /// No description provided for @adminRemoveShopNewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this shop message?'**
+  String get adminRemoveShopNewsTitle;
+
+  /// No description provided for @adminRemoveShopNewsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It disappears from the shop page and the followers\' notifications. The shop is told the reason, and the removal is recorded in the audit log.'**
+  String get adminRemoveShopNewsMessage;
+
+  /// No description provided for @adminShopNewsRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop message removed'**
+  String get adminShopNewsRemoved;
+
+  /// No description provided for @shopNewsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{You sent all messages for these 7 days} =1{You can send 1 more message in these 7 days} other{You can send {count} more messages in these 7 days}}'**
+  String shopNewsLeft(int count);
+
+  /// No description provided for @shopNewsNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'News from {shop}'**
+  String shopNewsNoticeTitle(String shop);
 
   /// No description provided for @chatWithShop.
   ///

@@ -27,6 +27,7 @@ type ContentModeration struct {
 	Replies       domain.ReviewReplyRepository
 	PhotoUsage    ReviewPhotoUsage
 	PhotoFiles    ReviewPhotoCleaner
+	News          domain.ShopNewsRepository
 }
 
 // WithContentModeration enables the report queue and content removal.
@@ -89,6 +90,18 @@ func (u *AdminUsecase) ReportQueue(
 func (u *AdminUsecase) fillReportedContent(ctx context.Context, row *model.ReportedContent) error {
 	if row.TargetType == model.ReportTargetChatMessage {
 		return u.fillReportedChatMessage(ctx, row)
+	}
+	if row.TargetType == model.ReportTargetShopNews {
+		news, err := u.moderation.News.FindByID(ctx, row.TargetID)
+		if err != nil {
+			return err
+		}
+		if news == nil || news.RemovedAt != nil {
+			row.ContentMissing = true
+			return nil
+		}
+		row.AuthorName, row.Text = news.SellerName, news.Text
+		return nil
 	}
 	if row.TargetType == model.ReportTargetReview {
 		review, err := u.moderation.Reviews.FindReview(ctx, row.TargetID)
@@ -243,6 +256,52 @@ func (u *AdminUsecase) notifyChatMessageRemoved(
 			"target_type": model.ReportTargetChatMessage, "removed": model.RemovedChatMessage,
 		},
 	}})
+}
+
+// RemoveShopNewsAs takes a shop's message off its page and out of its
+// followers' inboxes, closes its reports as actioned and tells the shop.
+func (u *AdminUsecase) RemoveShopNewsAs(
+	ctx context.Context, actor model.AdminActor, newsID model.ID, reason string,
+) error {
+	reason, err := removalReason(reason)
+	if err != nil {
+		return err
+	}
+	news, err := u.moderation.News.FindByID(ctx, newsID)
+	if err != nil {
+		return err
+	}
+	if news == nil {
+		return domain.ErrNotFound
+	}
+	err = u.auditMutation(ctx, actor, "shop_news.removed", model.ReportTargetShopNews, newsID,
+		map[string]string{"seller_id": news.SellerID.Hex(), "reason": reason},
+		func(writeCtx context.Context) error {
+			now := time.Now().UTC()
+			removed, err := u.moderation.News.Remove(writeCtx, newsID, now)
+			if err != nil {
+				return err
+			}
+			if !removed {
+				return domain.ErrNotFound
+			}
+			if _, err := u.moderation.Reports.Resolve(writeCtx, model.ReportTargetShopNews, newsID,
+				model.ReportStatusActioned, actor.ID, now); err != nil {
+				return err
+			}
+			return u.moderation.Notifications.CreateMany(writeCtx, []model.AppNotification{{
+				UserID: news.SellerID, Type: model.NotificationTypeContentRemoved,
+				Title: model.RemovedTitle(model.RemovedShopNews),
+				Body:  fmt.Sprintf("%q, removed for %s.", news.Text, model.ReportReasonLabel(reason)),
+				Data: map[string]string{
+					"reason": reason, "target_type": model.ReportTargetShopNews, "removed": model.RemovedShopNews,
+				},
+			}})
+		})
+	if err != nil {
+		return err
+	}
+	return u.moderation.News.DeleteNotifications(ctx, newsID)
 }
 
 // DismissReportsAs closes an item's open reports without changing the item

@@ -169,6 +169,10 @@ var (
 	ErrInvalidShopHoliday = errors.New("the return date must be from tomorrow to 90 days ahead, and the message at most 200 characters")
 	// ErrVoucherWalletFull refuses to save another voucher.
 	ErrVoucherWalletFull = errors.New("you saved the most vouchers possible; take one out first")
+	// ErrInvalidShopNews refuses a text that is too short or too long, and
+	// ErrShopNewsLimit one more in the same week.
+	ErrInvalidShopNews = errors.New("shop news needs 5 to 300 characters")
+	ErrShopNewsLimit   = errors.New("a shop can send 2 messages in 7 days")
 	// ErrInvalidQuantityDiscount refuses a quantity discount.
 	ErrInvalidQuantityDiscount = errors.New("a quantity discount needs 2 to 100 units and 1 to 90 percent")
 	// ErrInvalidPublishTime refuses a product schedule.

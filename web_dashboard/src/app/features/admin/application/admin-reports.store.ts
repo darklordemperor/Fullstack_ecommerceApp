@@ -83,13 +83,14 @@ export class AdminReportsStore {
     );
   }
 
-  /** Removes the review, question or chat message after confirmation. */
+  /** Removes the review, question, chat message or shop news after confirmation. */
   remove(row: ReportedContentModel): void {
     const reason = this.reasonFor(row);
     const what = {
       review: 'review',
       question: 'question and its answer',
       chat_message: 'chat message',
+      shop_news: 'shop news',
     }[row.target_type];
     if (
       !window.confirm(
@@ -102,6 +103,7 @@ export class AdminReportsStore {
       review: () => this.api.deleteReview(row.target_id, reason),
       question: () => this.api.deleteQuestion(row.target_id, reason),
       chat_message: () => this.api.deleteChatMessage(row.target_id, reason),
+      shop_news: () => this.api.deleteShopNews(row.target_id, reason),
     }[row.target_type]();
     this.run(row, request, `The ${what} was removed and its author notified.`);
   }

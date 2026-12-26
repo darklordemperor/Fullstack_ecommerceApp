@@ -3,7 +3,8 @@
 enum ContentReportTarget {
   review('review'),
   question('question'),
-  chatMessage('chat_message');
+  chatMessage('chat_message'),
+  shopNews('shop_news');
 
   const ContentReportTarget(this.apiValue);
 

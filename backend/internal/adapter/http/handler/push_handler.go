@@ -54,9 +54,8 @@ func (h *PushHandler) Preferences(c *gin.Context) {
 }
 
 // SavePreferences replaces the categories. orders, stock_alerts, questions
-// and shops are required; wishlist_deals, order_emails and review_reminders,
-// added later, keep
-// their stored values when an older app leaves them out.
+// and shops are required; wishlist_deals, order_emails, review_reminders
+// and shop_news, added later, keep their stored values when an older app leaves them out.
 func (h *PushHandler) SavePreferences(c *gin.Context) {
 	var req struct {
 		Orders      *bool `json:"orders"`
@@ -67,6 +66,7 @@ func (h *PushHandler) SavePreferences(c *gin.Context) {
 		WishlistDeals   *bool `json:"wishlist_deals"`
 		OrderEmails     *bool `json:"order_emails"`
 		ReviewReminders *bool `json:"review_reminders"`
+		ShopNews        *bool `json:"shop_news"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
@@ -80,7 +80,8 @@ func (h *PushHandler) SavePreferences(c *gin.Context) {
 	}
 	userID := c.MustGet("user_id").(model.ID)
 	wishlistDeals, orderEmails, reviewReminders := req.WishlistDeals, req.OrderEmails, req.ReviewReminders
-	if wishlistDeals == nil || orderEmails == nil || reviewReminders == nil {
+	shopNews := req.ShopNews
+	if wishlistDeals == nil || orderEmails == nil || reviewReminders == nil || shopNews == nil {
 		current, err := h.settings.Preferences(c.Request.Context(), userID)
 		if err != nil {
 			respondError(c, err)
@@ -95,11 +96,15 @@ func (h *PushHandler) SavePreferences(c *gin.Context) {
 		if reviewReminders == nil {
 			reviewReminders = &current.ReviewReminders
 		}
+		if shopNews == nil {
+			shopNews = &current.ShopNews
+		}
 	}
 	prefs, err := h.settings.SavePreferences(c.Request.Context(), userID,
 		model.NotificationPreferences{
 			Orders: *req.Orders, StockAlerts: *req.StockAlerts, Questions: *req.Questions, Shops: *req.Shops,
 			WishlistDeals: *wishlistDeals, OrderEmails: *orderEmails, ReviewReminders: *reviewReminders,
+			ShopNews: *shopNews,
 		})
 	if err != nil {
 		respondError(c, err)

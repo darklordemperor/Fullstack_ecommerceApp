@@ -173,6 +173,8 @@ void _open(BuildContext context, AppNotificationModel item) {
           seller: item.data['side'] == 'seller',
         ).push<void>(context),
       );
+    case AppNotificationModel(type: 'shop_news', data: {'seller_id': final String shop}):
+      unawaited(SellerProfileRoute(seller: shop).push<void>(context));
     case AppNotificationModel(type: 'new_sign_in'):
       unawaited(const SignedInDevicesRoute().push<void>(context));
     case AppNotificationModel(type: 'email_changed'):
@@ -210,6 +212,9 @@ void _open(BuildContext context, AppNotificationModel item) {
           ? l10n.reviewReminderNoticeBodyMore(product, more)
           : l10n.reviewReminderNoticeBody(product),
     );
+  }
+  if ((item.type, item.data) case ('shop_news', {'shop': final String shop})) {
+    return (l10n.shopNewsNoticeTitle(shop), item.body);
   }
   if (item.type == 'new_sign_in') {
     final device = item.data['device'] ?? '';
@@ -249,6 +254,7 @@ void _open(BuildContext context, AppNotificationModel item) {
   final title = switch (item.data['removed']) {
     'review_photo' => l10n.contentRemovedPhotoTitle,
     'review_reply' => l10n.contentRemovedReplyTitle,
+    'shop_news' => l10n.contentRemovedNewsTitle,
     'question' => l10n.contentRemovedQuestionTitle,
     _ => l10n.contentRemovedReviewTitle,
   };
@@ -311,6 +317,7 @@ class NotificationTile extends StatelessWidget {
     'address_changed' => Icons.edit_location_alt_outlined,
     'new_sign_in' || 'email_changed' => Icons.gpp_maybe_outlined,
     'staff_invitation' => Icons.badge_outlined,
+    'shop_news' => Icons.campaign_outlined,
     'chat_message' => Icons.chat_bubble_outline_rounded,
     _ => Icons.notifications_outlined,
   };

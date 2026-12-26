@@ -17,6 +17,7 @@ import 'package:ecommerce_frontend/features/product/presentation/widgets/product
 import 'package:ecommerce_frontend/features/product/presentation/widgets/rating_filter_chip.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_holiday_banner.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_news_section.dart';
 import 'package:ecommerce_frontend/features/voucher/presentation/widgets/save_voucher_button.dart';
 import 'package:ecommerce_frontend/features/voucher/presentation/widgets/voucher_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -163,6 +164,7 @@ class SellerStorefrontContent extends ConsumerWidget {
             onNotifications: onNotifications,
           ),
         ),
+        SliverToBoxAdapter(child: ShopNewsSection(sellerKey: sellerKey)),
         if (data.vouchers.isNotEmpty)
           SliverToBoxAdapter(
             child: SellerVoucherSection(
