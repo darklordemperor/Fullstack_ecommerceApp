@@ -2102,3 +2102,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** the app keeps idle API connections for 30 seconds instead of Dio's 3, so opening the next page no longer waits for a new connection. The page-speed test also times the first content of the product page. The "after" numbers of this list are in `docs/perf-log.md`.
 - **Verified:** measured on Android (API 36 emulator, profile build, three runs): a product page is ready to buy in 126-145 ms instead of 819-911 ms; `dart analyze`; all 664 Flutter tests and the customer journey, which passed before a last rename in the connection code, and the affected tests after it; the web release build; the complete native Android run, including the airplane-mode step.
 - **Not verified:** a phone on a real mobile network, where a new connection costs less than on this emulator.
+
+## 2026-12-27: Repeat a read once when its connection was dead
+
+- **Change:** the app keeps connections for 30 seconds, so one can die unnoticed when the phone changes networks. A read whose connection broke is now repeated once on a new one. Orders, payments and every other write are never repeated this way, because they may have arrived.
+- **Verified:** Flutter tests against a local server that breaks connections: a read is repeated, only once, and a write never; the offline and connection tests; `dart analyze`.
+- **Not verified:** a real phone changing networks. The full app tests run at the end of this list.
