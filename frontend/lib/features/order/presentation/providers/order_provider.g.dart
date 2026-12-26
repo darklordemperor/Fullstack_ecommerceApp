@@ -111,20 +111,20 @@ abstract class _$CustomerOrderFilter extends $Notifier<OrderFilter> {
 }
 
 /// The customer's orders, a page at a time. While a loaded order is still
-/// active the loaded pages are re-fetched every 12 seconds, so status changes
-/// show without collapsing the list back to its first page.
+/// active the pages up to it are re-fetched while they are on screen: every 12
+/// seconds for a payment, 30 for a parcel. The list keeps its length.
 
 @ProviderFor(CustomerOrders)
 final customerOrdersProvider = CustomerOrdersProvider._();
 
 /// The customer's orders, a page at a time. While a loaded order is still
-/// active the loaded pages are re-fetched every 12 seconds, so status changes
-/// show without collapsing the list back to its first page.
+/// active the pages up to it are re-fetched while they are on screen: every 12
+/// seconds for a payment, 30 for a parcel. The list keeps its length.
 final class CustomerOrdersProvider
     extends $AsyncNotifierProvider<CustomerOrders, PagedList<OrderModel>> {
   /// The customer's orders, a page at a time. While a loaded order is still
-  /// active the loaded pages are re-fetched every 12 seconds, so status changes
-  /// show without collapsing the list back to its first page.
+  /// active the pages up to it are re-fetched while they are on screen: every 12
+  /// seconds for a payment, 30 for a parcel. The list keeps its length.
   CustomerOrdersProvider._()
     : super(
         from: null,
@@ -144,11 +144,11 @@ final class CustomerOrdersProvider
   CustomerOrders create() => CustomerOrders();
 }
 
-String _$customerOrdersHash() => r'169bd11d374bfaf9bb55a8db2bea7c9ebbc401ce';
+String _$customerOrdersHash() => r'f6cb08ac2baca3be18ed8ad3b8ba1bf43521ece1';
 
 /// The customer's orders, a page at a time. While a loaded order is still
-/// active the loaded pages are re-fetched every 12 seconds, so status changes
-/// show without collapsing the list back to its first page.
+/// active the pages up to it are re-fetched while they are on screen: every 12
+/// seconds for a payment, 30 for a parcel. The list keeps its length.
 
 abstract class _$CustomerOrders extends $AsyncNotifier<PagedList<OrderModel>> {
   FutureOr<PagedList<OrderModel>> build();
@@ -214,7 +214,7 @@ final class CustomerOrderProvider
   }
 }
 
-String _$customerOrderHash() => r'2d61a4a92013b24bcb9439ab7f4af6ca62bfe80c';
+String _$customerOrderHash() => r'a79d3993ee3a0c4b60e24800946e45a811417ad7';
 
 final class CustomerOrderFamily extends $Family
     with

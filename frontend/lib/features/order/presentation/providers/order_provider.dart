@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:ecommerce_frontend/core/lifecycle/shown_timer.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/network/offline_status.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
@@ -41,11 +42,11 @@ class CustomerOrderFilter extends _$CustomerOrderFilter {
 }
 
 /// The customer's orders, a page at a time. While a loaded order is still
-/// active the loaded pages are re-fetched every 12 seconds, so status changes
-/// show without collapsing the list back to its first page.
+/// active the pages up to it are re-fetched while they are on screen: every 12
+/// seconds for a payment, 30 for a parcel. The list keeps its length.
 @riverpod
 class CustomerOrders extends _$CustomerOrders with PagedListNotifierMixin<OrderModel> {
-  Timer? _refreshTimer;
+  ShownTimer? _refreshTimer;
 
   @override
   Future<PagedList<OrderModel>> build() async {
@@ -53,8 +54,7 @@ class CustomerOrders extends _$CustomerOrders with PagedListNotifierMixin<OrderM
       ..watch(sessionEpochProvider)
       ..watch(reconnectEpochProvider)
       ..watch(orderRepositoryProvider)
-      ..watch(customerOrderFilterProvider)
-      ..onDispose(() => _refreshTimer?.cancel());
+      ..watch(customerOrderFilterProvider);
     final first = await firstPage();
     _scheduleRefresh(first);
     return first;
@@ -70,12 +70,14 @@ class CustomerOrders extends _$CustomerOrders with PagedListNotifierMixin<OrderM
 
   void _scheduleRefresh(PagedList<OrderModel> orders) {
     _refreshTimer?.cancel();
-    if (!orders.items.any(_isActive)) return;
-    _refreshTimer = Timer(const Duration(seconds: 12), () => unawaited(_refresh()));
+    final active = orders.items.where(_isActive);
+    if (active.isEmpty) return;
+    final delay = Duration(seconds: active.any(_isUnpaid) ? 12 : 30);
+    _refreshTimer = ShownTimer(ref, delay, () => unawaited(_refresh()));
   }
 
   Future<void> _refresh() async {
-    await reloadLoadedPages();
+    await reloadLoadedPages(stillChanging: _isActive);
     final current = ref.mounted ? state.value : null;
     if (current != null) _scheduleRefresh(current);
   }
@@ -88,15 +90,10 @@ class CustomerOrder extends _$CustomerOrder {
     ref
       ..watch(sessionEpochProvider)
       ..watch(reconnectEpochProvider);
-    Timer? refresh;
-    ref.onDispose(() => refresh?.cancel());
     final order = await ref.read(orderRepositoryProvider).detail(id);
     // Closed while loading: a timer started now would outlive the provider.
     if (ref.mounted && _isActive(order)) {
-      final delay = order.paymentStatus == 'pending'
-          ? const Duration(seconds: 5)
-          : const Duration(seconds: 12);
-      refresh = Timer(delay, () {
+      ShownTimer(ref, Duration(seconds: _isUnpaid(order) ? 5 : 30), () {
         ref.invalidateSelf();
         ref.invalidate(customerCheckoutStatusProvider(id));
       });
@@ -110,6 +107,8 @@ Future<CheckoutInventoryStatus> customerCheckoutStatus(Ref ref, String orderId) 
   ref.watch(sessionEpochProvider);
   return ref.watch(orderRepositoryProvider).checkoutStatus(orderId);
 }
+
+bool _isUnpaid(OrderModel order) => order.paymentStatus == 'pending';
 
 bool _isActive(OrderModel order) {
   return order.status != 'delivered' && order.status != 'cancelled' && order.status != 'refunded';

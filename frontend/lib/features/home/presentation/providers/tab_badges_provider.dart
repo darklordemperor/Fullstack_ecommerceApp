@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ecommerce_frontend/core/lifecycle/app_shown.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
 import 'package:ecommerce_frontend/features/home/data/repositories/tab_badge_repository_impl.dart';
@@ -25,7 +26,12 @@ class TabBadges extends _$TabBadges {
 
   @override
   TabBadgeCounts build() {
-    ref.watch(sessionEpochProvider);
+    ref
+      ..watch(sessionEpochProvider)
+      // Something may have arrived while the app was in the background.
+      ..listen(appShownProvider, (_, shown) {
+        if (shown) unawaited(reload());
+      });
     unawaited(reload());
     return const TabBadgeCounts();
   }

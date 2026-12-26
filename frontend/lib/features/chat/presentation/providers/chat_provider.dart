@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:ecommerce_frontend/core/lifecycle/app_shown.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list_notifier.dart';
@@ -149,12 +150,14 @@ class ChatThread extends _$ChatThread {
     ref
       ..watch(sessionEpochProvider)
       ..watch(chatRepositoryProvider)
-      ..onDispose(_stopListening);
+      ..onDispose(_stopListening)
+      // Reading a message marks it read: not while nobody can see it.
+      ..listen(appShownProvider, (_, shown) => shown ? _catchUp() : _stopListening());
     final page = await ref.read(chatRepositoryProvider).messages(conversationId);
     // Reading the newest page marked the conversation read on the server.
     if (ref.mounted) {
       ref.invalidate(chatUnreadProvider);
-      _listen();
+      if (ref.read(appShownProvider)) _listen();
     }
     return ChatThreadState(
       messages: page.items,
@@ -193,10 +196,14 @@ class ChatThread extends _$ChatThread {
     _failures++;
     _reconnect?.cancel();
     _reconnect = Timer(delay, () {
-      if (!ref.mounted) return;
-      unawaited(poll());
-      _listen();
+      if (ref.mounted) _catchUp();
     });
+  }
+
+  void _catchUp() {
+    _stopListening();
+    unawaited(poll());
+    _listen();
   }
 
   void _stopListening() {

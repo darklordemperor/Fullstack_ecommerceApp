@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ecommerce_frontend/core/lifecycle/shown_timer.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list_notifier.dart';
@@ -108,17 +109,17 @@ class SupportTickets extends _$SupportTickets with PagedListNotifierMixin<Suppor
 }
 
 /// The customer's refund requests, a page at a time. While one is being
-/// processed the loaded pages are re-fetched every 10 seconds.
+/// processed and the page is open, the pages up to it are re-fetched every 10
+/// seconds.
 @Riverpod(keepAlive: true)
 class RefundRequests extends _$RefundRequests with PagedListNotifierMixin<RefundRequestModel> {
-  Timer? _refreshTimer;
+  ShownTimer? _refreshTimer;
 
   @override
   Future<PagedList<RefundRequestModel>> build() async {
     ref
       ..watch(sessionEpochProvider)
-      ..watch(growthRepositoryProvider)
-      ..onDispose(() => _refreshTimer?.cancel());
+      ..watch(growthRepositoryProvider);
     final first = await firstPage();
     _scheduleRefresh(first);
     return first;
@@ -134,11 +135,11 @@ class RefundRequests extends _$RefundRequests with PagedListNotifierMixin<Refund
   void _scheduleRefresh(PagedList<RefundRequestModel> requests) {
     _refreshTimer?.cancel();
     if (!requests.items.any((request) => request.isProcessing)) return;
-    _refreshTimer = Timer(const Duration(seconds: 10), () => unawaited(_refresh()));
+    _refreshTimer = ShownTimer(ref, const Duration(seconds: 10), () => unawaited(_refresh()));
   }
 
   Future<void> _refresh() async {
-    await reloadLoadedPages();
+    await reloadLoadedPages(stillChanging: (request) => request.isProcessing);
     final current = ref.mounted ? state.value : null;
     if (current != null) _scheduleRefresh(current);
   }

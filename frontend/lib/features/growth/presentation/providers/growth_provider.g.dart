@@ -746,18 +746,21 @@ abstract class _$SupportTickets
 }
 
 /// The customer's refund requests, a page at a time. While one is being
-/// processed the loaded pages are re-fetched every 10 seconds.
+/// processed and the page is open, the pages up to it are re-fetched every 10
+/// seconds.
 
 @ProviderFor(RefundRequests)
 final refundRequestsProvider = RefundRequestsProvider._();
 
 /// The customer's refund requests, a page at a time. While one is being
-/// processed the loaded pages are re-fetched every 10 seconds.
+/// processed and the page is open, the pages up to it are re-fetched every 10
+/// seconds.
 final class RefundRequestsProvider
     extends
         $AsyncNotifierProvider<RefundRequests, PagedList<RefundRequestModel>> {
   /// The customer's refund requests, a page at a time. While one is being
-  /// processed the loaded pages are re-fetched every 10 seconds.
+  /// processed and the page is open, the pages up to it are re-fetched every 10
+  /// seconds.
   RefundRequestsProvider._()
     : super(
         from: null,
@@ -777,10 +780,11 @@ final class RefundRequestsProvider
   RefundRequests create() => RefundRequests();
 }
 
-String _$refundRequestsHash() => r'9733af032a8ea7029efc50ed698bf3a160e48a8d';
+String _$refundRequestsHash() => r'253e4908d3e54cbfafd5ab9a627a2bb1788bc436';
 
 /// The customer's refund requests, a page at a time. While one is being
-/// processed the loaded pages are re-fetched every 10 seconds.
+/// processed and the page is open, the pages up to it are re-fetched every 10
+/// seconds.
 
 abstract class _$RefundRequests
     extends $AsyncNotifier<PagedList<RefundRequestModel>> {

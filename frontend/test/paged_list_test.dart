@@ -124,17 +124,22 @@ void main() {
       expect(list.loadMoreFailed, isFalse);
     });
 
-    test('a background refresh re-fetches every loaded page', () async {
+    test('a background refresh re-fetches the pages up to the last changing order', () async {
       final sub = container.listen(customerOrdersProvider, (_, _) {});
       addTearDown(sub.close);
       await container.read(customerOrdersProvider.future);
       await container.read(customerOrdersProvider.notifier).loadMore();
 
-      await container.read(customerOrdersProvider.notifier).reloadLoadedPages();
-      final list = container.read(customerOrdersProvider).requireValue;
-      expect(list.items, hasLength(4));
-      expect(list.page, 2);
+      final orders = container.read(customerOrdersProvider.notifier);
+      await orders.reloadLoadedPages(stillChanging: (order) => order.id == 'order-3');
       expect(repository.requested, [1, 2, 1, 2]);
+
+      await orders.reloadLoadedPages(stillChanging: (order) => order.id == 'order-1');
+      expect(repository.requested, [1, 2, 1, 2, 1]);
+      final list = container.read(customerOrdersProvider).requireValue;
+      expect(list.items.map((order) => order.id), ['order-1', 'order-2', 'order-3', 'order-4']);
+      expect(list.page, 2);
+      expect(list.hasMore, isTrue);
     });
 
     test('a page that arrives after a refresh is dropped', () async {

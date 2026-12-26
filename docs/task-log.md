@@ -2066,3 +2066,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** at the start the last known account and catalog show at once while the new ones load; a refused session still ends, and an unreachable API no longer signs a known account out of view. The kept pages remember the version the API gave them, so an answer that has not changed is confirmed with a 304 and no body. The three values that restore a session are read together.
 - **Verified:** Flutter tests of the 304 path, the restored account (corrected, kept while the API is down, dropped once refused) and the catalog's kept answer; `dart analyze`; all 657 Flutter tests and the customer journey, which also cover the small product cards.
 - **Not verified:** on the web the browser does this itself, so the app sends no version there; start times on Android come with this list's last entry.
+
+## 2026-12-26: Refresh only what somebody can see
+
+- **Change:** the timers behind My orders, an open order and the refunds page wait while the app is in the background or their page is not on screen, and run on return. My orders re-reads its pages only up to the last order that can still change, every 12 seconds for an unpaid order and 30 for a parcel (an open order: 5 and 30). An open chat ends its live stream in the background, so it no longer marks messages read that nobody saw, and catches up on return; the badges reload on return too.
+- **Verified:** Flutter tests of the pause in the background and off screen, the refresh on return and the pages a refresh reads; `dart analyze`; all Flutter tests and the customer journey.
+- **Not verified:** battery use on a phone was not measured.
