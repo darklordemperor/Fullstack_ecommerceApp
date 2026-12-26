@@ -41,6 +41,11 @@ export class AdminDashboardComponent {
     this.store.loadDashboard();
   }
 
+  show(tab: DashboardTab): void {
+    this.activeTab.set(tab);
+    this.store.openTab(tab);
+  }
+
   logout(): void {
     this.store.reset();
     this.activeTab.set('users');

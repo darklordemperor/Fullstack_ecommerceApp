@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, Subscription, catchError, forkJoin, of } from 'rxjs';
+import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
 
 import { apiErrorMessage } from '../../../core/http/api-error-message';
 import type { UserModel } from '../../../shared/domain/user.model';
@@ -39,6 +39,7 @@ export const ADMIN_SEARCH_MAX_LENGTH = 100;
 export class AdminDashboardStore {
   private readonly api = inject(AdminApiService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly openedTabs = new Set<string>();
   private searchTimer: ReturnType<typeof setTimeout> | undefined;
   private userRequest: Subscription | undefined;
   private productRequest: Subscription | undefined;
@@ -144,6 +145,7 @@ export class AdminDashboardStore {
   );
 
   reset(): void {
+    this.openedTabs.clear();
     this.users.set([]);
     this.products.set([]);
     this.userMeta.set(this.emptyMeta());
@@ -189,94 +191,115 @@ export class AdminDashboardStore {
     this.loadProducts(1);
   }
 
+  /**
+   * Reads what a tab shows the first time it opens; until then nobody waits
+   * for its lists. The users and products come with the dashboard itself.
+   */
+  openTab(tab: string): void {
+    if ((tab !== 'orders' && tab !== 'operations') || this.openedTabs.has(tab)) return;
+    this.openedTabs.add(tab);
+    this.run([tab === 'orders' ? this.readOrders() : this.readOperations()]);
+  }
+
+  /** Reads the figures, users and products, and the lists of opened tabs. */
   loadDashboard(): void {
     this.error.set('');
     this.sectionErrors.set({});
+    const parts = [this.readOverview()];
+    if (this.openedTabs.has('orders')) parts.push(this.readOrders());
+    if (this.openedTabs.has('operations')) parts.push(this.readOperations());
+    this.run(parts);
+  }
+
+  private run(parts: Observable<void>[]): void {
     this.loading.set(true);
-    forkJoin({
-      userPage: this.recoverSection(
-        'Users',
-        this.api.users(1, this.appliedSearch(), this.userFilter()),
-        {
-          items: [],
-          meta: this.emptyMeta(),
-        },
-      ),
-      productPage: this.recoverSection('Products', this.api.products(1, this.appliedSearch()), {
-        items: [],
-        meta: this.emptyMeta(),
-      }),
-      couponPage: this.recoverSection('Coupons', this.api.couponPage(1), {
-        items: [],
-        meta: this.emptyMeta(),
-      }),
-      supportTickets: this.recoverSection('Support', this.api.supportTickets(), []),
-      refundRequests: this.recoverSection('Refunds', this.api.refundRequests(), []),
-      operations: this.recoverSection(
-        'Operations monitoring',
-        this.api.operationsSummary(),
-        this.emptyOperationsSummary(),
-      ),
-      orderPage: this.recoverSection(
-        'Transactions and transport',
-        this.api.operationOrders(1, this.orderStatus(), this.paymentStatus()),
-        { items: [], meta: this.emptyMeta() },
-      ),
-      auditPage: this.recoverSection('Admin audit', this.api.auditLogs(), {
-        items: [],
-        meta: this.emptyMeta(),
-      }),
-      reservationPage: this.recoverSection(
-        'Inventory reservations',
-        this.api.reservationIssues(1),
-        { items: [], meta: this.emptyMeta() },
-      ),
-    })
+    forkJoin(parts)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({
-          userPage,
-          productPage,
-          couponPage,
-          supportTickets,
-          refundRequests,
-          operations,
-          orderPage,
-          auditPage,
-          reservationPage,
-        }) => {
-          // While a search or status is applied, the page totals count
-          // matches, not every account or product, so the KPIs keep their
-          // last full totals.
-          const searching = this.appliedSearch() !== '';
-          const usersNarrowed = searching || this.userFilter() !== 'all';
-          this.stats.set({
-            total_users: usersNarrowed ? this.stats().total_users : userPage.meta.total,
-            total_products: searching ? this.stats().total_products : productPage.meta.total,
-            total_orders: operations.orders.total,
-            total_revenue: operations.orders.paid_gmv_satang / 100,
-          });
-          this.users.set(userPage.items);
-          this.userMeta.set(userPage.meta);
-          this.products.set(productPage.items);
-          this.productMeta.set(productPage.meta);
-          this.coupons.set(couponPage.items);
-          this.couponMeta.set(couponPage.meta);
-          this.supportTickets.set(supportTickets);
-          this.refundRequests.set(refundRequests);
-          this.operationsSummary.set(operations);
-          this.orders.set(orderPage.items);
-          this.orderMeta.set(orderPage.meta);
-          this.auditLogs.set(auditPage.items);
-          this.reservationIssues.set(reservationPage.items);
-          this.reservationIssueMeta.set(reservationPage.meta);
-          this.loading.set(false);
-        },
+        next: () => this.loading.set(false),
         error: (error: HttpErrorResponse) => {
           this.error.set(apiErrorMessage(error, 'Unable to load dashboard.'));
           this.loading.set(false);
         },
       });
+  }
+
+  private readOverview(): Observable<void> {
+    const noItems = { items: [], meta: this.emptyMeta() };
+    return forkJoin({
+      userPage: this.recoverSection(
+        'Users',
+        this.api.users(1, this.appliedSearch(), this.userFilter()),
+        noItems,
+      ),
+      productPage: this.recoverSection(
+        'Products',
+        this.api.products(1, this.appliedSearch()),
+        noItems,
+      ),
+      operations: this.recoverSection(
+        'Operations monitoring',
+        this.api.operationsSummary(),
+        this.emptyOperationsSummary(),
+      ),
+    }).pipe(
+      map(({ userPage, productPage, operations }) => {
+        // While a search or status is applied, the page totals count
+        // matches, not every account or product, so the KPIs keep their
+        // last full totals.
+        const searching = this.appliedSearch() !== '';
+        const usersNarrowed = searching || this.userFilter() !== 'all';
+        this.stats.set({
+          total_users: usersNarrowed ? this.stats().total_users : userPage.meta.total,
+          total_products: searching ? this.stats().total_products : productPage.meta.total,
+          total_orders: operations.orders.total,
+          total_revenue: operations.orders.paid_gmv_satang / 100,
+        });
+        this.users.set(userPage.items);
+        this.userMeta.set(userPage.meta);
+        this.products.set(productPage.items);
+        this.productMeta.set(productPage.meta);
+        this.operationsSummary.set(operations);
+      }),
+    );
+  }
+
+  private readOrders(): Observable<void> {
+    return this.recoverSection(
+      'Transactions and transport',
+      this.api.operationOrders(1, this.orderStatus(), this.paymentStatus()),
+      { items: [], meta: this.emptyMeta() },
+    ).pipe(
+      map((page) => {
+        this.orders.set(page.items);
+        this.orderMeta.set(page.meta);
+      }),
+    );
+  }
+
+  private readOperations(): Observable<void> {
+    const noItems = { items: [], meta: this.emptyMeta() };
+    return forkJoin({
+      couponPage: this.recoverSection('Coupons', this.api.couponPage(1), noItems),
+      supportTickets: this.recoverSection('Support', this.api.supportTickets(), []),
+      refundRequests: this.recoverSection('Refunds', this.api.refundRequests(), []),
+      auditPage: this.recoverSection('Admin audit', this.api.auditLogs(), noItems),
+      reservationPage: this.recoverSection(
+        'Inventory reservations',
+        this.api.reservationIssues(1),
+        noItems,
+      ),
+    }).pipe(
+      map(({ couponPage, supportTickets, refundRequests, auditPage, reservationPage }) => {
+        this.coupons.set(couponPage.items);
+        this.couponMeta.set(couponPage.meta);
+        this.supportTickets.set(supportTickets);
+        this.refundRequests.set(refundRequests);
+        this.auditLogs.set(auditPage.items);
+        this.reservationIssues.set(reservationPage.items);
+        this.reservationIssueMeta.set(reservationPage.meta);
+      }),
+    );
   }
 
   setUserBanned(user: UserModel, banned: boolean): void {

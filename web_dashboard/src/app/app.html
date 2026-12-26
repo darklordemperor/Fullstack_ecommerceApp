@@ -1,7 +1,11 @@
 @if (auth.isAdmin()) {
-  <app-admin-dashboard [admin]="auth.user()!" (logoutRequested)="auth.logout()" />
+  @defer (on immediate) {
+    <app-admin-dashboard [admin]="auth.user()!" (logoutRequested)="auth.logout()" />
+  }
 } @else if (auth.isSeller()) {
-  <app-seller-dashboard [seller]="auth.user()!" (logoutRequested)="auth.logout()" />
+  @defer (on immediate) {
+    <app-seller-dashboard [seller]="auth.user()!" (logoutRequested)="auth.logout()" />
+  }
 } @else {
   <app-admin-login />
 }

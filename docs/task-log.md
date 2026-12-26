@@ -2048,3 +2048,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** `GET /users/me/badges` answers the two numbers on the tab bar (80 bytes). The app used to load the whole cart and a page of notifications for them at every start; both now load when their tab opens, and tell the tab bar their number from then on. Adding a product to a cart that was never opened keeps the newer answer. Analytics starts after the first frame.
 - **Verified:** integration test (a product in two variants counts once, reading all, 401 without a session), the size limit, the API description's test, five new Flutter tests, `dart analyze`, all Flutter tests and the customer journey.
 - **Not verified:** the Android start with this change comes with this list's last entry; analytics needs a Firebase project.
+
+## 2026-12-26: The admin dashboard loads a tab when it opens
+
+- **Change:** the admin and seller dashboards and each admin tab are files of their own that load when they open, so signing in loads 281 KB of code and styles instead of 455 KB (74 KB instead of about 103 KB compressed). Opening the dashboard asks for the figures, users and products only (3 requests instead of 9); orders, and the operations lists, are asked for when their tab first opens and refresh with the dashboard from then on. The Operations tab's number comes from the figures: open tickets and pending refunds.
+- **Verified:** 151 dashboard tests, type and architecture checks, the production build.
+- **Not verified:** the browser tests run with this list's last checks.

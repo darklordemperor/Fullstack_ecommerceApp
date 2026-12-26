@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
 import { AdminApiService } from '../data-access/admin-api.service';
@@ -17,21 +17,21 @@ describe('AdminDashboardComponent', () => {
     }).compileComponents();
   });
 
-  it('composes one focused tab at a time', () => {
+  it('composes one focused tab at a time', async () => {
     const fixture = TestBed.createComponent(AdminDashboardComponent);
     fixture.componentRef.setInput('admin', adminUser());
-    fixture.detectChanges();
+    await shown(fixture);
 
     expect(fixture.nativeElement.querySelector('app-admin-users-tab')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('app-admin-products-tab')).toBeNull();
 
-    fixture.componentInstance.activeTab.set('products');
-    fixture.detectChanges();
+    fixture.componentInstance.show('products');
+    await shown(fixture);
 
     expect(fixture.nativeElement.querySelector('app-admin-users-tab')).toBeNull();
     expect(fixture.nativeElement.querySelector('app-admin-products-tab')).toBeTruthy();
 
-    fixture.componentInstance.activeTab.set('operations');
+    fixture.componentInstance.show('operations');
     fixture.componentInstance.store.reservationIssues.set([
       {
         id: 'reservation-1',
@@ -50,7 +50,7 @@ describe('AdminDashboardComponent', () => {
         updated_at: '2026-11-05T00:00:00Z',
       },
     ]);
-    fixture.detectChanges();
+    await shown(fixture);
 
     expect(fixture.nativeElement.querySelector('app-admin-monitoring-panel')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('app-admin-coupons-panel')).toBeTruthy();
@@ -62,17 +62,17 @@ describe('AdminDashboardComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('10m');
   });
 
-  it('opens the sales tab from the navigation', () => {
+  it('opens the sales tab from the navigation', async () => {
     const fixture = TestBed.createComponent(AdminDashboardComponent);
     fixture.componentRef.setInput('admin', adminUser());
-    fixture.detectChanges();
+    await shown(fixture);
 
     const salesButtons = [...fixture.nativeElement.querySelectorAll('button')].filter(
       (button: HTMLButtonElement) => button.textContent?.trim() === 'Sales',
     ) as HTMLButtonElement[];
     expect(salesButtons).toHaveLength(2); // sidebar and mobile navigation
     salesButtons[1].click();
-    fixture.detectChanges();
+    await shown(fixture);
 
     expect(fixture.componentInstance.activeTab()).toBe('sales');
     expect(salesButtons[1].getAttribute('aria-current')).toBe('page');
@@ -80,29 +80,29 @@ describe('AdminDashboardComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Sales dashboard');
   });
 
-  it('labels the orders tab paging and empty state in plain words', () => {
+  it('labels the orders tab paging and empty state in plain words', async () => {
     const fixture = TestBed.createComponent(AdminDashboardComponent);
     fixture.componentRef.setInput('admin', adminUser());
-    fixture.componentInstance.activeTab.set('orders');
-    fixture.detectChanges();
+    fixture.componentInstance.show('orders');
+    await shown(fixture);
 
     const text = fixture.nativeElement.textContent.replace(/\s+/g, ' ');
     expect(text).toContain('No orders match these filters.');
     expect(text).toContain('Page 1 of 1 · 0 orders');
     expect(text).not.toContain('store.orders');
 
-    fixture.componentInstance.activeTab.set('operations');
-    fixture.detectChanges();
+    fixture.componentInstance.show('operations');
+    await shown(fixture);
     const operationsText = fixture.nativeElement.textContent.replace(/\s+/g, ' ');
     expect(operationsText).toContain('No coupons created.');
     expect(operationsText).not.toContain('store.coupons');
   });
 
-  it('moderates product questions from the operations tab', () => {
+  it('moderates product questions from the operations tab', async () => {
     const fixture = TestBed.createComponent(AdminDashboardComponent);
     fixture.componentRef.setInput('admin', adminUser());
-    fixture.componentInstance.activeTab.set('operations');
-    fixture.detectChanges();
+    fixture.componentInstance.show('operations');
+    await shown(fixture);
 
     const panel = fixture.nativeElement.querySelector(
       '[aria-labelledby="product-questions-title"]',
@@ -121,11 +121,11 @@ describe('AdminDashboardComponent', () => {
     expect(deleted).toHaveBeenCalledWith('q1', 'other');
   });
 
-  it('lists and cancels flash sales from the operations tab', () => {
+  it('lists and cancels flash sales from the operations tab', async () => {
     const fixture = TestBed.createComponent(AdminDashboardComponent);
     fixture.componentRef.setInput('admin', adminUser());
-    fixture.componentInstance.activeTab.set('operations');
-    fixture.detectChanges();
+    fixture.componentInstance.show('operations');
+    await shown(fixture);
 
     const panel = fixture.nativeElement.querySelector('[aria-labelledby="flash-sales-title"]');
     expect(panel.textContent).toContain('Running Sneakers');
@@ -148,7 +148,7 @@ describe('AdminDashboardComponent', () => {
     expect(cancelled).toHaveBeenCalledWith('s1');
   });
 
-  it('emits logout and clears dashboard state', () => {
+  it('emits logout and clears dashboard state', async () => {
     const fixture = TestBed.createComponent(AdminDashboardComponent);
     fixture.componentRef.setInput('admin', adminUser());
     let emitted = false;
@@ -162,10 +162,10 @@ describe('AdminDashboardComponent', () => {
     expect(fixture.componentInstance.activeTab()).toBe('users');
   });
 
-  it('shows provider recovery without offering a second refund', () => {
+  it('shows provider recovery without offering a second refund', async () => {
     const fixture = TestBed.createComponent(AdminDashboardComponent);
     fixture.componentRef.setInput('admin', adminUser());
-    fixture.componentInstance.activeTab.set('operations');
+    fixture.componentInstance.show('operations');
     fixture.componentInstance.store.refundRequests.set([
       {
         id: 'refund-1',
@@ -186,7 +186,7 @@ describe('AdminDashboardComponent', () => {
       },
     ]);
 
-    fixture.detectChanges();
+    await shown(fixture);
 
     expect(fixture.nativeElement.textContent).toContain('Recheck existing provider refund');
     expect(fixture.nativeElement.textContent).toContain('It never issues a second payment refund');
@@ -308,4 +308,11 @@ function adminUser() {
     role: ['admin', 'admin_manager'],
     banned: false,
   };
+}
+
+/** Renders [fixture] together with the tab whose code loads when it opens. */
+async function shown(fixture: ComponentFixture<AdminDashboardComponent>): Promise<void> {
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
 }

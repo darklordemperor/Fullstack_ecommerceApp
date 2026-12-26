@@ -36,6 +36,7 @@ describe('AdminDashboardStore', () => {
   it('loads dashboard sections into signal state', () => {
     const store = TestBed.inject(AdminDashboardStore);
 
+    store.openTab('operations');
     store.loadDashboard();
 
     expect(store.loading()).toBe(false);
@@ -48,6 +49,27 @@ describe('AdminDashboardStore', () => {
       total_revenue: 1234.56,
     });
     expect(store.reservationIssues()[0]?.issue).toBe('stuck');
+  });
+
+  it('reads the lists of a tab once it opens, and again with the dashboard', () => {
+    const api = TestBed.inject(AdminApiService);
+    const orders = vi.spyOn(api, 'operationOrders');
+    const refunds = vi.spyOn(api, 'refundRequests');
+    const store = TestBed.inject(AdminDashboardStore);
+
+    store.loadDashboard();
+    expect(orders).not.toHaveBeenCalled();
+    expect(refunds).not.toHaveBeenCalled();
+
+    store.openTab('orders');
+    store.openTab('orders');
+    expect(orders).toHaveBeenCalledTimes(1);
+    expect(refunds).not.toHaveBeenCalled();
+    expect(store.loading()).toBe(false);
+
+    store.loadDashboard();
+    expect(orders).toHaveBeenCalledTimes(2);
+    expect(refunds).not.toHaveBeenCalled();
   });
 
   it('totals users and products from meta and pages through them', () => {
@@ -262,7 +284,7 @@ describe('AdminDashboardStore', () => {
 
   it('reconciles a stuck reservation and replays a dead letter', () => {
     const store = TestBed.inject(AdminDashboardStore);
-    store.loadDashboard();
+    store.openTab('operations');
     const reservation = store.reservationIssues()[0];
     expect(reservation).toBeDefined();
 

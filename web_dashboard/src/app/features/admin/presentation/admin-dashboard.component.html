@@ -17,7 +17,7 @@
       <nav class="mt-8 space-y-2">
         <button
           type="button"
-          (click)="activeTab.set('users')"
+          (click)="show('users')"
           [class.bg-brand-gradient]="activeTab() === 'users'"
           [class.shadow-raised]="activeTab() === 'users'"
           [class.text-white]="activeTab() === 'users'"
@@ -30,7 +30,7 @@
         </button>
         <button
           type="button"
-          (click)="activeTab.set('products')"
+          (click)="show('products')"
           [class.bg-brand-gradient]="activeTab() === 'products'"
           [class.shadow-raised]="activeTab() === 'products'"
           [class.text-white]="activeTab() === 'products'"
@@ -43,7 +43,7 @@
         </button>
         <button
           type="button"
-          (click)="activeTab.set('orders')"
+          (click)="show('orders')"
           [class.bg-brand-gradient]="activeTab() === 'orders'"
           [class.shadow-raised]="activeTab() === 'orders'"
           [class.text-white]="activeTab() === 'orders'"
@@ -57,7 +57,7 @@
         </button>
         <button
           type="button"
-          (click)="activeTab.set('sales')"
+          (click)="show('sales')"
           [class.bg-brand-gradient]="activeTab() === 'sales'"
           [class.shadow-raised]="activeTab() === 'sales'"
           [class.text-white]="activeTab() === 'sales'"
@@ -67,7 +67,7 @@
         </button>
         <button
           type="button"
-          (click)="activeTab.set('operations')"
+          (click)="show('operations')"
           [class.bg-brand-gradient]="activeTab() === 'operations'"
           [class.shadow-raised]="activeTab() === 'operations'"
           [class.text-white]="activeTab() === 'operations'"
@@ -75,7 +75,8 @@
         >
           <span>Operations</span>
           <span class="ml-auto rounded-full bg-white/20 px-2 py-0.5 text-xs">{{
-            store.supportTickets().length + store.refundRequests().length
+            store.operationsSummary().review_queue.open_support_tickets +
+              store.operationsSummary().review_queue.pending_refunds
           }}</span>
         </button>
       </nav>
@@ -141,7 +142,7 @@
       >
         <button
           type="button"
-          (click)="activeTab.set('orders')"
+          (click)="show('orders')"
           [attr.aria-current]="activeTab() === 'orders' ? 'page' : null"
           [class.bg-brand-gradient]="activeTab() === 'orders'"
           [class.shadow-raised]="activeTab() === 'orders'"
@@ -152,7 +153,7 @@
         </button>
         <button
           type="button"
-          (click)="activeTab.set('users')"
+          (click)="show('users')"
           [attr.aria-current]="activeTab() === 'users' ? 'page' : null"
           [class.bg-brand-gradient]="activeTab() === 'users'"
           [class.shadow-raised]="activeTab() === 'users'"
@@ -163,7 +164,7 @@
         </button>
         <button
           type="button"
-          (click)="activeTab.set('products')"
+          (click)="show('products')"
           [attr.aria-current]="activeTab() === 'products' ? 'page' : null"
           [class.bg-brand-gradient]="activeTab() === 'products'"
           [class.shadow-raised]="activeTab() === 'products'"
@@ -174,7 +175,7 @@
         </button>
         <button
           type="button"
-          (click)="activeTab.set('sales')"
+          (click)="show('sales')"
           [attr.aria-current]="activeTab() === 'sales' ? 'page' : null"
           [class.bg-brand-gradient]="activeTab() === 'sales'"
           [class.shadow-raised]="activeTab() === 'sales'"
@@ -185,7 +186,7 @@
         </button>
         <button
           type="button"
-          (click)="activeTab.set('operations')"
+          (click)="show('operations')"
           [attr.aria-current]="activeTab() === 'operations' ? 'page' : null"
           [class.bg-brand-gradient]="activeTab() === 'operations'"
           [class.shadow-raised]="activeTab() === 'operations'"
@@ -296,19 +297,29 @@
 
       @switch (activeTab()) {
         @case ('users') {
-          <app-admin-users-tab [admin]="admin()" />
+          @defer (on immediate) {
+            <app-admin-users-tab [admin]="admin()" />
+          }
         }
         @case ('products') {
-          <app-admin-products-tab />
+          @defer (on immediate) {
+            <app-admin-products-tab />
+          }
         }
         @case ('orders') {
-          <app-admin-orders-tab />
+          @defer (on immediate) {
+            <app-admin-orders-tab />
+          }
         }
         @case ('sales') {
-          <app-admin-sales-tab />
+          @defer (on immediate) {
+            <app-admin-sales-tab />
+          }
         }
         @case ('operations') {
-          <app-admin-operations-tab />
+          @defer (on immediate) {
+            <app-admin-operations-tab />
+          }
         }
       }
     </section>
