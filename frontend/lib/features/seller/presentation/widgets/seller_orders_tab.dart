@@ -1,0 +1,216 @@
+import 'dart:async';
+
+import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
+import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
+import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
+import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/order_file_buttons.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/parcel_carrier_field.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_order_recipient.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The shop's orders, with the parcel steps.
+class SellerOrdersTab extends ConsumerWidget {
+  const SellerOrdersTab({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(moneyLocaleProvider);
+    final orders = ref.watch(sellerOrdersProvider);
+    return orders.when(
+      loading: () => const AppSkeletonList(),
+      error: (e, _) => AppErrorState(
+        message: friendlyError(e, context.l10n),
+        onRetry: () => ref.invalidate(sellerOrdersProvider),
+      ),
+      data: (page) {
+        final items = page.items;
+        final footer = AppLoadMoreFooter(
+          hasMore: page.hasMore,
+          loading: page.loadingMore,
+          failed: page.loadMoreFailed,
+          onLoadMore: () => ref.read(sellerOrdersProvider.notifier).loadMore(),
+        );
+        if (items.isEmpty) {
+          return AppEmptyState(
+            icon: Icons.receipt_long_outlined,
+            title: context.l10n.noOrdersYet,
+            message: context.l10n.ordersFromCustomersWillAppearHere,
+          );
+        }
+        return ListView.builder(
+          padding: const EdgeInsets.all(AppSpace.md),
+          itemCount: items.length + 2,
+          itemBuilder: (_, row) {
+            if (row == 0) return const DownloadOrdersButton();
+            if (row > items.length) return footer;
+            final order = items[row - 1];
+            return Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpace.sm),
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    Column(
+                      crossAxisAlignment: .start,
+                      children: [
+                        Wrap(
+                          spacing: AppSpace.sm,
+                          runSpacing: AppSpace.xs,
+                          crossAxisAlignment: .center,
+                          children: [
+                            Text(
+                              '#${order.shortId}',
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(fontWeight: .w900),
+                            ),
+                            AppOrderStatusBadge(status: order.status),
+                          ],
+                        ),
+                        AppSpace.gapXs,
+                        Text(
+                          order.customerName.isEmpty ? context.l10n.customer : order.customerName,
+                        ),
+                        Text(
+                          context.l10n.joinedFacts(
+                            context.l10n.itemCount(order.items.length),
+                            order.totalBaht.asCurrency(locale),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SellerOrderRecipient(
+                      recipient: order.shippingRecipient,
+                      phone: order.shippingPhone,
+                      address: order.deliveryAddress,
+                    ),
+                    if (order.customerNote.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpace.xs),
+                        child: Row(
+                          crossAxisAlignment: .start,
+                          spacing: AppSpace.xs,
+                          children: [
+                            const Icon(Icons.edit_note_rounded, size: 20),
+                            Expanded(child: Text(order.customerNote)),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: AppSpace.sm),
+                    Wrap(
+                      alignment: .end,
+                      crossAxisAlignment: .center,
+                      spacing: AppSpace.sm,
+                      children: [
+                        PackingSlipButton(orderId: order.id, status: order.status),
+                        SellerFulfillmentAction(orderId: order.id, status: order.status),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+@visibleForTesting
+class SellerFulfillmentAction extends ConsumerWidget {
+  const SellerFulfillmentAction({super.key, required this.orderId, required this.status});
+
+  final String orderId;
+  final String status;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final updating = ref.watch(sellerFulfillmentProvider).updatingOrderId == orderId;
+    final nextStatus = switch (status) {
+      'paid' => 'processing',
+      'processing' => 'shipped',
+      'shipped' => 'delivered',
+      _ => null,
+    };
+    if (nextStatus == null) return const SizedBox.shrink();
+    final label = switch (nextStatus) {
+      'processing' => context.l10n.startProcessing,
+      'shipped' => context.l10n.addTrackingShip,
+      _ => context.l10n.markDelivered,
+    };
+    return FilledButton.tonalIcon(
+      onPressed: updating
+          ? null
+          : () {
+              if (nextStatus == 'shipped') {
+                unawaited(_showShippingDialog(context, ref));
+              } else {
+                unawaited(ref.read(sellerFulfillmentProvider.notifier).update(orderId, nextStatus));
+              }
+            },
+      icon: updating
+          ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
+          : const Icon(Icons.arrow_forward_rounded),
+      label: Text(label),
+    );
+  }
+
+  Future<void> _showShippingDialog(BuildContext context, WidgetRef ref) async {
+    final carrier = TextEditingController();
+    final tracking = TextEditingController();
+    final result = await showDialog<(String, String)>(
+      context: context,
+      routeSettings: const RouteSettings(name: 'seller-shipping-details'),
+      builder: (dialogContext) => AlertDialog(
+        scrollable: true,
+        title: Text(dialogContext.l10n.shippingDetails),
+        content: Column(
+          mainAxisSize: .min,
+          children: [
+            ParcelCarrierField(controller: carrier),
+            AppSpace.gapSm,
+            TextField(
+              controller: tracking,
+              decoration: InputDecoration(labelText: dialogContext.l10n.trackingNumber),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(dialogContext.l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () {
+              final carrierValue = carrier.text.trim();
+              final trackingValue = tracking.text.trim();
+              if (carrierValue.isEmpty || trackingValue.isEmpty) return;
+              Navigator.pop(dialogContext, (carrierValue, trackingValue));
+            },
+            child: Text(dialogContext.l10n.shipOrder),
+          ),
+        ],
+      ),
+    );
+    carrier.dispose();
+    tracking.dispose();
+    if (!context.mounted || result == null) return;
+    final (trackingCarrier, trackingNumber) = result;
+    unawaited(
+      ref
+          .read(sellerFulfillmentProvider.notifier)
+          .update(
+            orderId,
+            'shipped',
+            trackingCarrier: trackingCarrier,
+            trackingNumber: trackingNumber,
+          ),
+    );
+  }
+}

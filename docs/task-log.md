@@ -1955,3 +1955,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Faster:** the products of all lines are read in one query instead of two per line. On this computer, a cart with 30 lines opens in 4 ms instead of 78 to 125 ms, and its delivery quote takes 5 ms instead of 76 to 169 ms (middle value of 40 requests, two rounds).
 - **Verified:** unit tests, integration tests with 8 products added while the cart is read (existing cart, first cart) and during a checkout, the full integration suite, golangci-lint without findings.
 - **Not verified:** under load on several servers.
+
+## 2026-12-26: Two long files split
+
+- **Done:** the seller dashboard screen (1,192 lines) keeps only the page and its tabs (154); each tab has its own file in `seller/presentation/widgets`. `cart_usecase.go` (1,086 lines) keeps reading and changing the cart (145); checkout, lines and prices, coupons, delivery and fingerprints moved to `cart_checkout.go`, `cart_lines.go`, `cart_coupons.go`, `cart_shipping.go` and `checkout_fingerprint.go`.
+- **Behaviour:** unchanged. The lines before and after were compared: only imports differ.
+- **Verified:** Go unit and architecture tests, `dart analyze`, all Flutter tests and the customer journey.

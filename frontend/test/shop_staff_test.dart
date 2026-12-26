@@ -10,6 +10,8 @@ import 'package:ecommerce_frontend/features/seller/presentation/providers/shop_s
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_dashboard_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/shop_staff_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/shop_work_screen.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_orders_tab.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_stats_header.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';

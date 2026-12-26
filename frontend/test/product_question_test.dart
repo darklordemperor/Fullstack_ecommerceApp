@@ -2,7 +2,7 @@ import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_question_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_question_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
-import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_dashboard_screen.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_questions_tab.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
