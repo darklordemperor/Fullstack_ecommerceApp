@@ -244,6 +244,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           AppSpace.gapSm,
           OutlinedButton.icon(
+            key: AppWidgetKeys.profileChangeEmailButton,
+            icon: const Icon(Icons.alternate_email),
+            onPressed: () => const ChangeEmailRoute().push<void>(context),
+            label: Text(context.l10n.changeEmailTitle),
+          ),
+          AppSpace.gapSm,
+          OutlinedButton.icon(
             key: AppWidgetKeys.profileDevicesButton,
             icon: const Icon(Icons.devices_outlined),
             onPressed: () => const SignedInDevicesRoute().push<void>(context),

@@ -28,6 +28,14 @@ type UserRepository interface {
 	MarkEmailVerified(ctx context.Context, id model.ID, verifiedAt time.Time) error
 }
 
+// EmailChangeRepository moves an account to another address.
+type EmailChangeRepository interface {
+	// ChangeEmail replaces from with to, which counts as confirmed. It returns
+	// ErrEmailAlreadyExists when another account has it by now, and ErrNotFound
+	// when the account is gone or no longer uses from.
+	ChangeEmail(ctx context.Context, id model.ID, from, to string, at time.Time) error
+}
+
 // AdminAccessRepository changes a user's roles for admin access management.
 type AdminAccessRepository interface {
 	// ReplaceRoles sets the user's roles to `to` only while they are still

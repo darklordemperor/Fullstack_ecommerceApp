@@ -353,3 +353,59 @@ func (m *recordingMail) Send(_ context.Context, message model.EmailMessage) erro
 	m.sent = append(m.sent, message)
 	return nil
 }
+
+func TestEmailChangeNeedsThePasswordAndTheCode(t *testing.T) {
+	f := newAccountFixture(t, accountUser(t))
+	f.users.user.EmailVerified = true
+	notices := &notificationFake{}
+	f.uc.WithEmailChange(f.users, notices, checkoutTx{})
+	ctx, id := context.Background(), f.users.user.ID
+	ask := func(email, password string) error {
+		return f.uc.RequestEmailChange(ctx, id, model.ChangeEmailRequest{NewEmail: email, Password: password})
+	}
+
+	if err := ask("new@example.com", "wrong"); !errors.Is(err, domain.ErrCurrentPasswordIncorrect) {
+		t.Fatalf("wrong password: %v", err)
+	}
+	if err := ask(" ADA@example.com", "abc12345"); !errors.Is(err, domain.ErrEmailUnchanged) {
+		t.Fatalf("the same address: %v", err)
+	}
+	if len(f.mail.sent) != 0 {
+		t.Fatalf("no code should be sent yet: %+v", f.mail.sent)
+	}
+	if err := f.uc.RequestPasswordReset(ctx, "ada@example.com"); err != nil {
+		t.Fatal(err)
+	}
+	f.nextKey = "654321"
+	if err := ask(" New@Example.com ", "abc12345"); err != nil {
+		t.Fatal(err)
+	}
+	if sent := f.mail.sent[1]; sent.To != "new@example.com" || !strings.Contains(sent.Text, "654321") {
+		t.Fatalf("the code goes to the new address, got %+v", sent)
+	}
+	if _, err := f.uc.ConfirmEmailChange(ctx, id, "123456"); !errors.Is(err, domain.ErrInvalidAccountCode) {
+		t.Fatalf("a reset code must not change the address: %v", err)
+	}
+	if f.users.user.Email != "ada@example.com" {
+		t.Fatal("the address changed without its code")
+	}
+	user, err := f.uc.ConfirmEmailChange(ctx, id, "654321")
+	if err != nil || user.Email != "new@example.com" || !user.EmailVerified {
+		t.Fatalf("user %+v, err %v", user, err)
+	}
+	if len(f.codes.items) != 0 {
+		t.Fatal("codes mailed to the old address must stop working")
+	}
+	if len(notices.created) != 1 || notices.created[0].EmailTo != "ada@example.com" ||
+		notices.created[0].Data["email"] != "n***@example.com" {
+		t.Fatalf("notice = %+v", notices.created)
+	}
+}
+
+func (s *accountUsers) ChangeEmail(_ context.Context, _ model.ID, from, to string, at time.Time) error {
+	if s.user.Email != from {
+		return domain.ErrNotFound
+	}
+	s.user.Email, s.user.EmailVerified, s.user.EmailVerifiedAt = to, true, &at
+	return nil
+}

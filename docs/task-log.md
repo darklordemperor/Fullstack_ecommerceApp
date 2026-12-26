@@ -1961,3 +1961,10 @@ photos, offline use, categories run by admins, shop staff.
 - **Done:** the seller dashboard screen (1,192 lines) keeps only the page and its tabs (154); each tab has its own file in `seller/presentation/widgets`. `cart_usecase.go` (1,086 lines) keeps reading and changing the cart (145); checkout, lines and prices, coupons, delivery and fingerprints moved to `cart_checkout.go`, `cart_lines.go`, `cart_coupons.go`, `cart_shipping.go` and `checkout_fingerprint.go`.
 - **Behaviour:** unchanged. The lines before and after were compared: only imports differ.
 - **Verified:** Go unit and architecture tests, `dart analyze`, all Flutter tests and the customer journey.
+
+## 2026-12-26: Change the email address
+
+- **Done:** customers, sellers and admins can move their account to another address: password first, then a 6-digit code mailed to the new address. The old address gets a warning (if it was verified) and the app shows a notice.
+- **How:** the account keeps its address until the code comes back; pending reset and verification codes stop working then. The warning goes out through the existing email worker, so a mail server that is down does not lose it. The field is called `new_email`, so the limit counts per account and not per typed address.
+- **Verified:** unit tests, an integration test of the whole change (wrong password, taken address, wrong and used code, sign-in with the old and the new address), golangci-lint (0 issues), `dart analyze`, 633 Flutter tests and the customer journey.
+- **Not verified:** delivery through a real mail server; the screen on an Android device (planned at the end of this list).

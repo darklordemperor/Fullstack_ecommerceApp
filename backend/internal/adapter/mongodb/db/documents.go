@@ -47,6 +47,7 @@ type accountCodeDocument struct {
 	ID        model.ID  `bson:"_id,omitempty"`
 	UserID    model.ID  `bson:"user_id"`
 	Purpose   string    `bson:"purpose"`
+	Email     string    `bson:"email,omitempty"`
 	CodeHash  string    `bson:"code_hash"`
 	Attempts  int       `bson:"attempts"`
 	ExpiresAt time.Time `bson:"expires_at"`
@@ -463,6 +464,7 @@ type appNotificationDocument struct {
 	EmailState       string     `bson:"email_state,omitempty"`
 	EmailAttempts    int        `bson:"email_attempts,omitempty"`
 	EmailAvailableAt *time.Time `bson:"email_available_at,omitempty"`
+	EmailTo          string     `bson:"email_to,omitempty"`
 }
 
 type sellerLedgerEntryDocument struct {

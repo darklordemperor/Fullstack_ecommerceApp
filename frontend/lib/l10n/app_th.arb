@@ -1072,5 +1072,15 @@
   "reviewRemindersBody": "เตือนหนึ่งครั้งต่อคำสั่งซื้อ หลังได้รับสินค้าสามวัน",
   "reviewReminderNoticeTitle": "ให้คะแนนสินค้าที่ซื้อ",
   "reviewReminderNoticeBody": "คุณชอบ {product} ไหม รีวิวของคุณช่วยผู้ซื้อคนอื่นได้",
-  "reviewReminderNoticeBodyMore": "คุณชอบ {product} และสินค้าอีก {count} รายการไหม รีวิวของคุณช่วยผู้ซื้อคนอื่นได้"
+  "reviewReminderNoticeBodyMore": "คุณชอบ {product} และสินค้าอีก {count} รายการไหม รีวิวของคุณช่วยผู้ซื้อคนอื่นได้",
+  "changeEmailTitle": "เปลี่ยนอีเมล",
+  "changeEmailIntro": "ตอนนี้คุณเข้าสู่ระบบด้วย {email} เราจะส่งรหัส 6 หลักไปที่อีเมลใหม่ และจะเปลี่ยนให้เมื่อคุณกรอกรหัสแล้วเท่านั้น",
+  "changeEmailNewLabel": "อีเมลใหม่",
+  "changeEmailUnchanged": "บัญชีของคุณใช้อีเมลนี้อยู่แล้ว",
+  "changeEmailTaken": "มีบัญชีอื่นใช้อีเมลนี้แล้ว",
+  "changeEmailCodeSent": "เราส่งรหัสไปที่ {email} แล้ว รหัสใช้ได้ภายใน 10 นาที",
+  "changeEmailTooSoon": "ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่",
+  "changeEmailDone": "ต่อไปนี้ให้เข้าสู่ระบบด้วย {email}",
+  "emailChangedNoticeTitle": "อีเมลของบัญชีคุณถูกเปลี่ยน",
+  "emailChangedNoticeBody": "ตอนนี้บัญชีของคุณเข้าสู่ระบบด้วย {email} หากไม่ใช่คุณ ให้เปลี่ยนรหัสผ่านและติดต่อฝ่ายช่วยเหลือ"
 }

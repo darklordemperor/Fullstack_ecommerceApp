@@ -16,6 +16,70 @@ import 'helpers/settle.dart';
 void main() {
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
 
+  group('ChangeEmailScreen', () {
+    Future<void> open(
+      WidgetTester tester,
+      _AccountRepository repository, {
+      Locale? locale,
+      double scale = 1,
+    }) => _pump(
+      tester,
+      repository,
+      signedIn: _user(verified: true),
+      locale: locale ?? const Locale('en'),
+      textScale: scale,
+      open: (c) => const ChangeEmailRoute().push<void>(c),
+    );
+
+    testWidgets('moves the account once the code from the new address is entered', (tester) async {
+      final repository = _AccountRepository();
+      await open(tester, repository);
+      await _askForEmailChange(tester, email: 'ada@example.com');
+      expect(find.text('Your account uses this email already'), findsOneWidget);
+      expect(repository.emailChanges, isEmpty);
+
+      await _askForEmailChange(tester);
+      expect(repository.emailChanges, [('new@example.com', 'abc12345')]);
+      await tester.enterText(find.byKey(AppWidgetKeys.changeEmailCodeField), '123456');
+      await _tap(tester, AppWidgetKeys.changeEmailConfirmButton);
+      expect(find.text('Sign in stub'), findsOneWidget);
+      expect(find.text('You sign in with new@example.com from now on.'), findsOneWidget);
+    });
+
+    testWidgets('says on the right field what the server refused', (tester) async {
+      final repository = _AccountRepository()
+        ..changeFailure = _validationError('/users/me/email/change', {'password': 'incorrect'});
+      await open(tester, repository);
+      await _askForEmailChange(tester, password: 'wrong');
+      expect(find.text('Current password is incorrect'), findsOneWidget);
+
+      repository.changeFailure = _error('/users/me/email/change', 409, 'conflict');
+      await _askForEmailChange(tester);
+      expect(find.text('Another account uses this email'), findsOneWidget);
+
+      repository.changeFailure = null;
+      await _askForEmailChange(tester, email: 'free@example.com');
+      repository.changeFailure = _validationError('/users/me/email/change/confirm', {
+        'code': 'wrong',
+      });
+      await tester.enterText(find.byKey(AppWidgetKeys.changeEmailCodeField), '000000');
+      await _tap(tester, AppWidgetKeys.changeEmailConfirmButton);
+      expect(
+        find.text('The code is wrong or has expired. Request a new one if needed.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('fits a small phone with large Thai text', (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await open(tester, _AccountRepository(), locale: const Locale('th'), scale: 2);
+      await _scrollTo(tester, find.byKey(AppWidgetKeys.changeEmailSendButton));
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('ForgotPasswordScreen', () {
     testWidgets('validates the email before asking for a code', (tester) async {
       final repository = _AccountRepository();
@@ -183,16 +247,27 @@ void main() {
   });
 }
 
-UserModel _user({required bool verified}) => UserModel(
+UserModel _user({required bool verified, String email = 'ada@example.com'}) => UserModel(
   id: 'u1',
   name: 'Ada',
   lastname: 'Lovelace',
   age: 30,
   gender: 'Other',
-  email: 'ada@example.com',
+  email: email,
   role: const ['customer'],
   emailVerified: verified,
 );
+
+Future<void> _askForEmailChange(
+  WidgetTester tester, {
+  String email = 'new@example.com',
+  String password = 'abc12345',
+}) async {
+  await tester.enterText(find.byKey(AppWidgetKeys.changeEmailNewField), email);
+  await tester.enterText(find.byKey(AppWidgetKeys.changeEmailPasswordField), password);
+  await tester.pump(); // Editing takes the last refusal away.
+  await _tap(tester, AppWidgetKeys.changeEmailSendButton);
+}
 
 Future<void> _pump(
   WidgetTester tester,
@@ -214,6 +289,7 @@ Future<void> _pump(
       ),
       $forgotPasswordRoute,
       $verifyEmailRoute,
+      $changeEmailRoute,
     ],
   );
   addTearDown(router.dispose);
@@ -367,4 +443,20 @@ class _AccountRepository implements AuthRepository {
 
   @override
   Future<void> logout(String refreshToken) => throw UnimplementedError();
+
+  final List<(String, String)> emailChanges = [];
+  DioException? changeFailure;
+
+  @override
+  Future<void> requestEmailChange(String newEmail, String password) async {
+    if (changeFailure case final failure?) throw failure;
+    emailChanges.add((newEmail, password));
+  }
+
+  @override
+  Future<UserModel> confirmEmailChange(String code) async {
+    if (changeFailure case final failure?) throw failure;
+    final (email, _) = emailChanges.last;
+    return _user(verified: true, email: email);
+  }
 }

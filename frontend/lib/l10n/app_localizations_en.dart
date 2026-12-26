@@ -3867,4 +3867,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String reviewReminderNoticeBodyMore(String product, int count) {
     return 'How do you like $product and $count more? Your review helps other shoppers.';
   }
+
+  @override
+  String get changeEmailTitle => 'Change email';
+
+  @override
+  String changeEmailIntro(String email) {
+    return 'You sign in with $email. We send a 6-digit code to the new address; the account changes only once you enter it.';
+  }
+
+  @override
+  String get changeEmailNewLabel => 'New email';
+
+  @override
+  String get changeEmailUnchanged => 'Your account uses this email already';
+
+  @override
+  String get changeEmailTaken => 'Another account uses this email';
+
+  @override
+  String changeEmailCodeSent(String email) {
+    return 'A code is on its way to $email. It expires in 10 minutes.';
+  }
+
+  @override
+  String get changeEmailTooSoon => 'Too many tries. Wait a minute and try again.';
+
+  @override
+  String changeEmailDone(String email) {
+    return 'You sign in with $email from now on.';
+  }
+
+  @override
+  String get emailChangedNoticeTitle => 'Your email address was changed';
+
+  @override
+  String emailChangedNoticeBody(String email) {
+    return 'You sign in with $email now. If this was not you, change your password and contact support.';
+  }
 }

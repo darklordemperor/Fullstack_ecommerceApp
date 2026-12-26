@@ -152,6 +152,7 @@ Route sources:
 | `/profile`, `/seller-apply` | Account editing and seller application |
 | `/change-password` | Signed-in password change (typed route, opened from profile) |
 | `/forgot-password` | Signed-out password reset with an emailed code (typed route from login; allowed without a session) |
+| `/change-email` | Signed-in email address change with a code to the new address (typed route, opened from profile) |
 | `/verify-email` | Signed-in email verification (typed route from profile and seller application) |
 | `/delete-account` | Signed-in customer account deletion (typed route from profile; hidden for admins) |
 | `/privacy-policy` | Privacy policy text (typed route; public for signed-in and signed-out users, linked from registration) |

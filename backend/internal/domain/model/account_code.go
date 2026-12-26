@@ -11,9 +11,11 @@ const (
 // AccountCode is a short-lived one-time code sent by email. Only an HMAC of
 // the code is stored, so a database read does not reveal usable codes.
 type AccountCode struct {
-	ID        ID        `json:"-"`
-	UserID    ID        `json:"-"`
-	Purpose   string    `json:"-"`
+	ID      ID     `json:"-"`
+	UserID  ID     `json:"-"`
+	Purpose string `json:"-"`
+	// Email is the new address an email change is for; empty otherwise.
+	Email     string    `json:"-"`
 	CodeHash  string    `json:"-"`
 	Attempts  int       `json:"-"`
 	ExpiresAt time.Time `json:"-"`

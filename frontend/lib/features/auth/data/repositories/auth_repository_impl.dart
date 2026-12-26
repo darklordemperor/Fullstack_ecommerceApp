@@ -103,6 +103,23 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<void> requestEmailChange(String newEmail, String password) async {
+    await _dio.post<Object?>(
+      '/users/me/email/change',
+      data: {'new_email': newEmail.trim(), 'password': password},
+    );
+  }
+
+  @override
+  Future<UserModel> confirmEmailChange(String code) async {
+    final response = await _dio.post<Object?>(
+      '/users/me/email/change/confirm',
+      data: {'code': code.trim()},
+    );
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
+  }
+
+  @override
   Future<void> deleteAccount(String password) async {
     await _dio.delete<Object?>('/users/me', data: {'password': password});
   }

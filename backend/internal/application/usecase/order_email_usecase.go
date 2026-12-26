@@ -124,6 +124,10 @@ func (d *OrderEmailDelivery) message(ctx context.Context, notification *model.Ap
 	if user == nil || user.DeletedAt != nil || !user.EmailVerified {
 		return nil, nil
 	}
+	if notification.Type == model.NotificationTypeEmailChanged {
+		message := emailChangedMessage(notification)
+		return &message, nil
+	}
 	// About the account's safety, so the order email switch does not cover it.
 	if notification.Type == model.NotificationTypeNewSignIn {
 		message := signInEmailMessage(user.Email, notification)

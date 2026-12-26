@@ -88,7 +88,7 @@ final class ProductUpdateProvider
   ProductUpdate create() => ProductUpdate();
 }
 
-String _$productUpdateHash() => r'ac3fd4e688b212922bcc005ba3c936dd000f5a72';
+String _$productUpdateHash() => r'8c9f53a593cffbde42c15a5090a026f48b7f35f2';
 
 /// The edited file: nothing yet, what the check found, or what was saved.
 /// Loading and errors are those of the last step.

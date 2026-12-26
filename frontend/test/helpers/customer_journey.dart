@@ -200,6 +200,12 @@ class _JourneyAuthRepository implements AuthRepository {
     String currentPassword,
     String newPassword,
   ) async => (token: 'test-token', refreshToken: 'test-refresh-token', user: _customer);
+
+  @override
+  Future<void> requestEmailChange(String newEmail, String password) => throw UnimplementedError();
+
+  @override
+  Future<UserModel> confirmEmailChange(String code) => throw UnimplementedError();
 }
 
 class _JourneyProductRepository implements ProductRepository {

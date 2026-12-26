@@ -72,6 +72,12 @@ abstract final class AppWidgetKeys {
   static const verifyEmailSendButton = ValueKey<String>('verify-email-send-button');
   static const verifyEmailCodeField = ValueKey<String>('verify-email-code-field');
   static const verifyEmailSubmitButton = ValueKey<String>('verify-email-submit-button');
+  static const profileChangeEmailButton = ValueKey<String>('profile-change-email-button');
+  static const changeEmailNewField = ValueKey<String>('change-email-new-field');
+  static const changeEmailPasswordField = ValueKey<String>('change-email-password-field');
+  static const changeEmailSendButton = ValueKey<String>('change-email-send-button');
+  static const changeEmailCodeField = ValueKey<String>('change-email-code-field');
+  static const changeEmailConfirmButton = ValueKey<String>('change-email-confirm-button');
   static const profileVerifyEmailButton = ValueKey<String>('profile-verify-email-button');
   static const sellerApplyVerifyEmailButton = ValueKey<String>('seller-apply-verify-email-button');
   static const profileDeleteAccountButton = ValueKey<String>('profile-delete-account-button');

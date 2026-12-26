@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"regexp"
@@ -15,6 +16,7 @@ import (
 
 var (
 	accountCodePattern = regexp.MustCompile(`^[0-9]{6}$`)
+	emailPattern       = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
 )
 
 // AccountHandler serves emailed-code flows: password reset (signed out) and
@@ -36,7 +38,7 @@ func (h *AccountHandler) ForgotPassword(c *gin.Context) {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
 		return
 	}
-	if !regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`).MatchString(strings.TrimSpace(req.Email)) {
+	if !emailPattern.MatchString(strings.TrimSpace(req.Email)) {
 		httpx.ValidationError(c, map[string]string{"email": "valid email is required"})
 		return
 	}
@@ -91,7 +93,50 @@ func (h *AccountHandler) RequestEmailVerification(c *gin.Context) {
 	c.JSON(http.StatusAccepted, gin.H{"data": nil, "message": "verification code sent"})
 }
 
+func (h *AccountHandler) RequestEmailChange(c *gin.Context) {
+	var req model.ChangeEmailRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
+		return
+	}
+	fields := map[string]string{}
+	email := strings.TrimSpace(req.NewEmail)
+	if !emailPattern.MatchString(email) || len(email) > model.MaxEmailLength {
+		fields["new_email"] = "valid email is required"
+	}
+	if req.Password == "" {
+		fields["password"] = "password is required"
+	}
+	if len(fields) > 0 {
+		httpx.ValidationError(c, fields)
+		return
+	}
+	switch err := h.accounts.RequestEmailChange(c.Request.Context(), c.MustGet("user_id").(model.ID), req); {
+	case errors.Is(err, domain.ErrCurrentPasswordIncorrect):
+		httpx.ValidationError(c, map[string]string{"password": "password is incorrect"})
+	case errors.Is(err, domain.ErrEmailUnchanged):
+		httpx.ValidationError(c, map[string]string{"new_email": err.Error()})
+	case err != nil:
+		respondError(c, err)
+	default:
+		c.JSON(http.StatusAccepted, gin.H{"data": nil, "message": "code sent to the new address"})
+	}
+}
+
+func (h *AccountHandler) ConfirmEmailChange(c *gin.Context) {
+	h.redeemCode(c, h.accounts.ConfirmEmailChange, "email changed")
+}
+
 func (h *AccountHandler) VerifyEmail(c *gin.Context) {
+	h.redeemCode(c, h.accounts.VerifyEmail, "email verified")
+}
+
+// redeemCode answers a signed-in user's emailed code with the updated user.
+func (h *AccountHandler) redeemCode(
+	c *gin.Context,
+	redeem func(ctx context.Context, userID model.ID, code string) (*model.User, error),
+	message string,
+) {
 	var req model.VerifyEmailRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
@@ -101,7 +146,7 @@ func (h *AccountHandler) VerifyEmail(c *gin.Context) {
 		httpx.ValidationError(c, map[string]string{"code": "code must be 6 digits"})
 		return
 	}
-	user, err := h.accounts.VerifyEmail(c.Request.Context(), c.MustGet("user_id").(model.ID), req.Code)
+	user, err := redeem(c.Request.Context(), c.MustGet("user_id").(model.ID), req.Code)
 	if err != nil {
 		if errors.Is(err, domain.ErrInvalidAccountCode) {
 			httpx.ValidationError(c, map[string]string{"code": err.Error()})
@@ -110,5 +155,5 @@ func (h *AccountHandler) VerifyEmail(c *gin.Context) {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": user, "message": "email verified"})
+	c.JSON(http.StatusOK, gin.H{"data": user, "message": message})
 }

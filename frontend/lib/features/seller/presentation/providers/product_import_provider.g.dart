@@ -88,7 +88,7 @@ final class ProductImportProvider
   ProductImport create() => ProductImport();
 }
 
-String _$productImportHash() => r'b87972d19cdeb349e7f586764e5084e95fc97924';
+String _$productImportHash() => r'e8621d4b6beaa09b2c38cffa1102d7fd773d47ff';
 
 /// The file being added: nothing yet, what the check found, or what was
 /// added. Loading and errors are those of the last step.

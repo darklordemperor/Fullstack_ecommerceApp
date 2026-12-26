@@ -26,7 +26,7 @@ const (
 )
 
 // AccountUsecase owns emailed one-time codes: password reset for signed-out
-// users and email verification for signed-in users.
+// users, email verification and a new address for signed-in users.
 //
 // Codes are 6 random digits, valid for 10 minutes, usable once, and accept at
 // most 5 guesses in total. Only HMAC-SHA256(secret, purpose|user|code) is
@@ -40,6 +40,11 @@ type AccountUsecase struct {
 	secret  []byte
 	now     func() time.Time
 	newCode func() (string, error)
+
+	// For changing the address; see WithEmailChange.
+	emails        domain.EmailChangeRepository
+	notifications domain.NotificationRepository
+	tx            domain.TransactionManager
 }
 
 func NewAccountUsecase(
@@ -91,7 +96,7 @@ func (u *AccountUsecase) ResetPassword(ctx context.Context, req model.ResetPassw
 	if user == nil || user.Banned {
 		return domain.ErrInvalidAccountCode
 	}
-	if err := u.redeem(ctx, user, model.AccountCodePasswordReset, req.Code); err != nil {
+	if _, err := u.redeem(ctx, user, model.AccountCodePasswordReset, req.Code); err != nil {
 		return err
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), bcrypt.DefaultCost)
@@ -135,7 +140,7 @@ func (u *AccountUsecase) VerifyEmail(ctx context.Context, userID model.ID, code 
 	if user.EmailVerified {
 		return user, nil
 	}
-	if err := u.redeem(ctx, user, model.AccountCodeEmailVerification, code); err != nil {
+	if _, err := u.redeem(ctx, user, model.AccountCodeEmailVerification, code); err != nil {
 		return nil, err
 	}
 	if err := u.users.MarkEmailVerified(ctx, user.ID, u.now()); err != nil {
@@ -147,6 +152,12 @@ func (u *AccountUsecase) VerifyEmail(ctx context.Context, userID model.ID, code 
 // issue stores a fresh code and emails it, unless one was sent within the
 // cooldown. A code is stored before sending so a delivered code always works.
 func (u *AccountUsecase) issue(ctx context.Context, user *model.User, purpose string) error {
+	return u.issueTo(ctx, user, purpose, "")
+}
+
+// issueTo mails the code to newEmail instead of the account's address when
+// there is one, and ties the code to it.
+func (u *AccountUsecase) issueTo(ctx context.Context, user *model.User, purpose, newEmail string) error {
 	now := u.now()
 	existing, err := u.codes.Find(ctx, user.ID, purpose)
 	if err != nil {
@@ -160,14 +171,18 @@ func (u *AccountUsecase) issue(ctx context.Context, user *model.User, purpose st
 		return err
 	}
 	record := &model.AccountCode{
-		UserID: user.ID, Purpose: purpose,
-		CodeHash:  u.hash(purpose, user.ID, code),
+		UserID: user.ID, Purpose: purpose, Email: newEmail,
+		CodeHash:  u.hash(purpose, user.ID, newEmail, code),
 		ExpiresAt: now.Add(accountCodeTTL), CreatedAt: now,
 	}
 	if err := u.codes.Replace(ctx, record); err != nil {
 		return err
 	}
-	if err := u.email.Send(ctx, accountCodeEmail(user.Email, purpose, code)); err != nil {
+	message := accountCodeEmail(user.Email, purpose, code)
+	if newEmail != "" {
+		message = emailChangeCodeEmail(newEmail, code)
+	}
+	if err := u.email.Send(ctx, message); err != nil {
 		if purpose == model.AccountCodePasswordReset {
 			// Reporting this would reveal that the address has an account.
 			slog.ErrorContext(ctx, "password reset email failed", "user_id", user.ID.Hex(), "error", err)
@@ -180,35 +195,40 @@ func (u *AccountUsecase) issue(ctx context.Context, user *model.User, purpose st
 
 // redeem spends one attempt, compares in constant time and consumes the code
 // on success. Any failure is ErrInvalidAccountCode.
-func (u *AccountUsecase) redeem(ctx context.Context, user *model.User, purpose, code string) error {
+func (u *AccountUsecase) redeem(
+	ctx context.Context, user *model.User, purpose, code string,
+) (*model.AccountCode, error) {
 	code = strings.TrimSpace(code)
 	stored, err := u.codes.Find(ctx, user.ID, purpose)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if stored == nil || len(code) != accountCodeDigits {
-		return domain.ErrInvalidAccountCode
+		return nil, domain.ErrInvalidAccountCode
 	}
 	claimed, err := u.codes.ClaimAttempt(ctx, stored.ID, accountCodeMaxAttempts, u.now())
 	if err != nil {
-		return err
+		return nil, err
 	}
-	if !claimed || !hmac.Equal([]byte(stored.CodeHash), []byte(u.hash(purpose, user.ID, code))) {
-		return domain.ErrInvalidAccountCode
+	if !claimed || !hmac.Equal([]byte(stored.CodeHash), []byte(u.hash(purpose, user.ID, stored.Email, code))) {
+		return nil, domain.ErrInvalidAccountCode
 	}
 	consumed, err := u.codes.Consume(ctx, stored.ID)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if !consumed {
-		return domain.ErrInvalidAccountCode
+		return nil, domain.ErrInvalidAccountCode
 	}
-	return nil
+	return stored, nil
 }
 
-func (u *AccountUsecase) hash(purpose string, userID model.ID, code string) string {
+func (u *AccountUsecase) hash(purpose string, userID model.ID, newEmail, code string) string {
 	mac := hmac.New(sha256.New, u.secret)
 	mac.Write([]byte(purpose + "|" + userID.Hex() + "|" + code))
+	if newEmail != "" {
+		mac.Write([]byte("|" + newEmail))
+	}
 	return hex.EncodeToString(mac.Sum(nil))
 }
 

@@ -6,6 +6,7 @@ import 'package:ecommerce_frontend/core/telemetry/telemetry.dart';
 import 'package:ecommerce_frontend/features/address/presentation/screens/address_book_screen.dart';
 import 'package:ecommerce_frontend/features/address/presentation/screens/address_form_screen.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/screens/admin_dashboard_screen.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/screens/change_email_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/change_password_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/delete_account_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/forgot_password_screen.dart';
@@ -199,6 +200,15 @@ class ChangePasswordRoute extends GoRouteData with $ChangePasswordRoute {
   Widget build(BuildContext context, GoRouterState state) {
     return const ChangePasswordScreen();
   }
+}
+
+/// Signed-in email address change; reached from the profile screen.
+@TypedGoRoute<ChangeEmailRoute>(path: '/change-email')
+class ChangeEmailRoute extends GoRouteData with $ChangeEmailRoute {
+  const ChangeEmailRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const ChangeEmailScreen();
 }
 
 /// Where the account is signed in; reached from the profile screen.

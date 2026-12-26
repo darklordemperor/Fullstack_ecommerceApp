@@ -6518,6 +6518,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How do you like {product} and {count} more? Your review helps other shoppers.'**
   String reviewReminderNoticeBodyMore(String product, int count);
+
+  /// No description provided for @changeEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get changeEmailTitle;
+
+  /// No description provided for @changeEmailIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in with {email}. We send a 6-digit code to the new address; the account changes only once you enter it.'**
+  String changeEmailIntro(String email);
+
+  /// No description provided for @changeEmailNewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New email'**
+  String get changeEmailNewLabel;
+
+  /// No description provided for @changeEmailUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account uses this email already'**
+  String get changeEmailUnchanged;
+
+  /// No description provided for @changeEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Another account uses this email'**
+  String get changeEmailTaken;
+
+  /// No description provided for @changeEmailCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'A code is on its way to {email}. It expires in 10 minutes.'**
+  String changeEmailCodeSent(String email);
+
+  /// No description provided for @changeEmailTooSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait a minute and try again.'**
+  String get changeEmailTooSoon;
+
+  /// No description provided for @changeEmailDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in with {email} from now on.'**
+  String changeEmailDone(String email);
+
+  /// No description provided for @emailChangedNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email address was changed'**
+  String get emailChangedNoticeTitle;
+
+  /// No description provided for @emailChangedNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in with {email} now. If this was not you, change your password and contact support.'**
+  String emailChangedNoticeBody(String email);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

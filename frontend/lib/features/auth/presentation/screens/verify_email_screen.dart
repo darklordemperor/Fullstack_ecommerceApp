@@ -6,8 +6,8 @@ import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/widgets/emailed_code_field.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/widgets/resend_code_button.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,26 +71,14 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                     AppSpace.gapMd,
                     Form(
                       key: _formKey,
-                      child: TextFormField(
-                        key: AppWidgetKeys.verifyEmailCodeField,
+                      child: EmailedCodeField(
+                        fieldKey: AppWidgetKeys.verifyEmailCodeField,
                         controller: _code,
-                        keyboardType: .number,
-                        autofillHints: const [AutofillHints.oneTimeCode],
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(6),
-                        ],
-                        onChanged: (_) {
+                        error: _codeError,
+                        onEdited: () {
                           if (_codeError != null) setState(() => _codeError = null);
                         },
-                        onFieldSubmitted: (_) => _verify(),
-                        forceErrorText: _codeError,
-                        decoration: InputDecoration(
-                          labelText: l10n.codeLabel,
-                          errorMaxLines: 3,
-                          prefixIcon: const Icon(Icons.pin_outlined),
-                        ),
-                        validator: (value) => (value ?? '').length == 6 ? null : l10n.codeInvalid,
+                        onSubmitted: _verify,
                       ),
                     ),
                     AppSpace.gapLg,

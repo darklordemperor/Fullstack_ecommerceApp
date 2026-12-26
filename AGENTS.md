@@ -99,6 +99,14 @@ product and seller detail links.
   checks, so it works at once. The name is the phone model the app sends
   (`X-Device-Name`, on requests that start a session only) or the browser
   from the user agent; never store the IP address. In the export (format 15).
+- Changing the email address (`POST /users/me/email/change`, `/confirm`): the
+  password and a code mailed to the new address (`new_email`, never `email`: the
+  limit on emailed codes would count per address and leave password guesses
+  unlimited). The address changes only on confirming, counts as verified, and
+  drops pending codes; sessions stay. The old address, if verified, is told by
+  the order email worker through the notification's `email_to`, which is never
+  in the API and is removed once the mail is done. A staff invitation keeps the
+  address it was sent to.
 - New sign-in notices: a password sign-in on a device name the account does
   not know (`known_devices` on the user, at most 20, export format 16) writes
   a `new_sign_in` notification, never pushed, and mails it to a verified

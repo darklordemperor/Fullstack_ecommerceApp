@@ -12,6 +12,7 @@ import "errors"
 // live in one place instead of being scattered as string comparisons.
 var (
 	ErrEmailAlreadyExists  = errors.New("email already registered")
+	ErrEmailUnchanged      = errors.New("choose an address the account does not use yet")
 	ErrInvalidCredentials  = errors.New("invalid email or password")
 	ErrInvalidRefreshToken = errors.New("invalid or expired refresh token")
 	ErrAccountBanned       = errors.New("this account has been banned")

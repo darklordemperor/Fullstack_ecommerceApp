@@ -43,7 +43,7 @@ final class CouponStackProvider
   }
 }
 
-String _$couponStackHash() => r'49e9a75dceb9dc511bce2431f3324c498eb47823';
+String _$couponStackHash() => r'08a3037166704d04359df46cc8f9b26fcfec828f';
 
 abstract class _$CouponStack
     extends $Notifier<AsyncValue<CouponStackQuoteModel?>> {

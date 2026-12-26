@@ -795,6 +795,62 @@ paths:
         "401": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/AccountRateLimited" }
 
+  /users/me/email/change:
+    post:
+      operationId: requestEmailChange
+      tags: [users]
+      summary: Email a code to a new address for the account
+      description: >-
+        The account keeps its address until the code is confirmed. A new code
+        replaces the one before, whichever address that was for.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [new_email, password]
+              properties:
+                new_email: { type: string, format: email, maxLength: 254 }
+                password: { type: string, format: password }
+      responses:
+        "202": { description: Code sent to the new address }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Error" }
+        "409": { description: "`conflict`: another account uses the address", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "429":
+          description: >-
+            A code was sent within the last minute, or the per-account limit on
+            auth and emailed-code requests was reached; code `rate_limited`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+
+  /users/me/email/change/confirm:
+    post:
+      operationId: confirmEmailChange
+      tags: [users]
+      summary: Move the account to the new address with the emailed code
+      description: >-
+        The new address counts as verified, sessions stay signed in, and the
+        address before is told by email if it was verified.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VerifyEmailRequest" }
+      responses:
+        "200":
+          description: Changed; returns the updated user
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/User" } }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Error" }
+        "409": { description: "`conflict`: another account uses the address by now", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "429": { $ref: "#/components/responses/AccountRateLimited" }
+
   /users/seller-approve/{id}:
     post:
       tags: [admin]
@@ -6867,7 +6923,7 @@ components:
         id: { type: string }
         type:
           type: string
-          enum: [payment, shipment, support, refund, product, voucher, follow_reward, back_in_stock, low_stock, new_sign_in,
+          enum: [payment, shipment, support, refund, product, voucher, follow_reward, back_in_stock, low_stock, new_sign_in, email_changed,
             product_question, question_answered, review_reply, price_drop, wishlist_flash_sale, content_removed, review_reminder]
           description: >-
             price_drop (a wishlisted product's regular price fell at least 5%;

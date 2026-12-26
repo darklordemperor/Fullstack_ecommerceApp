@@ -285,6 +285,9 @@ type AppNotification struct {
 	EmailState       string     `json:"-"`
 	EmailAttempts    int        `json:"-"`
 	EmailAvailableAt *time.Time `json:"-"`
+	// EmailTo is an address the email goes to instead of the account's. It is
+	// forgotten once the email is done.
+	EmailTo string `json:"-"`
 }
 
 const (

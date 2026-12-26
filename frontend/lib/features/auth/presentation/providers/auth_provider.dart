@@ -97,6 +97,7 @@ class Auth extends _$Auth {
   ChangePasswordUseCase get _changePassword => ChangePasswordUseCase(_repository);
   ResetPasswordUseCase get _resetPassword => ResetPasswordUseCase(_repository);
   VerifyEmailUseCase get _verifyEmail => VerifyEmailUseCase(_repository);
+  ChangeEmailUseCase get _changeEmail => ChangeEmailUseCase(_repository);
   DeleteAccountUseCase get _deleteAccount => DeleteAccountUseCase(_repository);
 
   @override
@@ -282,6 +283,17 @@ class Auth extends _$Auth {
   /// Confirms the email and keeps the session with the updated user.
   Future<void> verifyEmail(String code) async {
     final user = await _verifyEmail(code);
+    if (!ref.mounted) return;
+    state = Authenticated(user);
+  }
+
+  /// Emails a code to the address the account should move to.
+  Future<void> requestEmailChange(String newEmail, String password) =>
+      _changeEmail.requestCode(newEmail, password);
+
+  /// Moves the account to the new address and keeps the session.
+  Future<void> confirmEmailChange(String code) async {
+    final user = await _changeEmail(code);
     if (!ref.mounted) return;
     state = Authenticated(user);
   }

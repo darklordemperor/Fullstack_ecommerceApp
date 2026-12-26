@@ -142,7 +142,7 @@ final class PersonalDataExporterProvider
 }
 
 String _$personalDataExporterHash() =>
-    r'290733be0cc7cefc30657c66caf744ece8dca194';
+    r'8169684f60c56dbc86b7338c0d84486df3cb6058';
 
 /// Downloads the personal-data export and hands it to the share sheet as a
 /// JSON file. The state is loading while it runs and holds the last error.

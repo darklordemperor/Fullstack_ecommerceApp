@@ -65,6 +65,17 @@ class VerifyEmailUseCase {
   Future<UserModel> call(String code) => _repository.verifyEmail(code);
 }
 
+/// Moves the account to another email address with a code sent there.
+class ChangeEmailUseCase {
+  const ChangeEmailUseCase(this._repository);
+  final AuthRepository _repository;
+
+  Future<void> requestCode(String newEmail, String password) =>
+      _repository.requestEmailChange(newEmail, password);
+
+  Future<UserModel> call(String code) => _repository.confirmEmailChange(code);
+}
+
 /// Permanently deletes the signed-in customer's account.
 class DeleteAccountUseCase {
   const DeleteAccountUseCase(this._repository);

@@ -1353,5 +1353,19 @@
   "reviewReminderNoticeBody": "How do you like {product}? Your review helps other shoppers.",
   "@reviewReminderNoticeBody": {"placeholders":{"product":{"type":"String"}}},
   "reviewReminderNoticeBodyMore": "How do you like {product} and {count} more? Your review helps other shoppers.",
-  "@reviewReminderNoticeBodyMore": {"placeholders":{"product":{"type":"String"},"count":{"type":"int"}}}
+  "@reviewReminderNoticeBodyMore": {"placeholders":{"product":{"type":"String"},"count":{"type":"int"}}},
+  "changeEmailTitle": "Change email",
+  "changeEmailIntro": "You sign in with {email}. We send a 6-digit code to the new address; the account changes only once you enter it.",
+  "@changeEmailIntro": {"placeholders":{"email":{"type":"String"}}},
+  "changeEmailNewLabel": "New email",
+  "changeEmailUnchanged": "Your account uses this email already",
+  "changeEmailTaken": "Another account uses this email",
+  "changeEmailCodeSent": "A code is on its way to {email}. It expires in 10 minutes.",
+  "@changeEmailCodeSent": {"placeholders":{"email":{"type":"String"}}},
+  "changeEmailTooSoon": "Too many tries. Wait a minute and try again.",
+  "changeEmailDone": "You sign in with {email} from now on.",
+  "@changeEmailDone": {"placeholders":{"email":{"type":"String"}}},
+  "emailChangedNoticeTitle": "Your email address was changed",
+  "emailChangedNoticeBody": "You sign in with {email} now. If this was not you, change your password and contact support.",
+  "@emailChangedNoticeBody": {"placeholders":{"email":{"type":"String"}}}
 }

@@ -165,6 +165,26 @@ func (r *UserRepository) MarkEmailVerified(ctx context.Context, id model.ID, ver
 	return nil
 }
 
+func (r *UserRepository) ChangeEmail(ctx context.Context, id model.ID, from, to string, at time.Time) error {
+	at = at.UTC()
+	result, err := r.collection.UpdateOne(ctx, bson.M{"_id": id, "email": from}, bson.M{"$set": bson.M{
+		"email":             to,
+		"email_verified":    true,
+		"email_verified_at": at,
+		"updated_at":        at,
+	}})
+	if mongo.IsDuplicateKeyError(err) {
+		return domain.ErrEmailAlreadyExists
+	}
+	if err != nil {
+		return err
+	}
+	if result.MatchedCount == 0 {
+		return domain.ErrNotFound
+	}
+	return nil
+}
+
 func (r *UserRepository) ReplaceRoles(ctx context.Context, id model.ID, from, to []string) (bool, error) {
 	if from == nil {
 		from = []string{}

@@ -227,7 +227,7 @@ func (r *NotificationRepository) claim(
 
 func (r *NotificationRepository) finish(ctx context.Context, channel string, notificationID model.ID, state string) error {
 	_, err := r.collection.UpdateOne(ctx, bson.M{"_id": notificationID},
-		bson.M{"$set": bson.M{channel + "_state": state}, "$unset": bson.M{channel + "_available_at": ""}})
+		bson.M{"$set": bson.M{channel + "_state": state}, "$unset": bson.M{channel + "_available_at": "", channel + "_to": ""}})
 	return err
 }
 

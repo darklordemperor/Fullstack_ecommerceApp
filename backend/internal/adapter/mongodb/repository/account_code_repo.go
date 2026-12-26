@@ -35,6 +35,7 @@ func (r *AccountCodeRepository) Replace(ctx context.Context, code *model.Account
 		bson.M{
 			"$set": bson.M{
 				"code_hash":  code.CodeHash,
+				"email":      code.Email,
 				"attempts":   0,
 				"expires_at": code.ExpiresAt.UTC(),
 				"created_at": code.CreatedAt.UTC(),

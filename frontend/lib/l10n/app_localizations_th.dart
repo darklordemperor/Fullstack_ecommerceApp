@@ -3719,4 +3719,42 @@ class AppLocalizationsTh extends AppLocalizations {
   String reviewReminderNoticeBodyMore(String product, int count) {
     return 'คุณชอบ $product และสินค้าอีก $count รายการไหม รีวิวของคุณช่วยผู้ซื้อคนอื่นได้';
   }
+
+  @override
+  String get changeEmailTitle => 'เปลี่ยนอีเมล';
+
+  @override
+  String changeEmailIntro(String email) {
+    return 'ตอนนี้คุณเข้าสู่ระบบด้วย $email เราจะส่งรหัส 6 หลักไปที่อีเมลใหม่ และจะเปลี่ยนให้เมื่อคุณกรอกรหัสแล้วเท่านั้น';
+  }
+
+  @override
+  String get changeEmailNewLabel => 'อีเมลใหม่';
+
+  @override
+  String get changeEmailUnchanged => 'บัญชีของคุณใช้อีเมลนี้อยู่แล้ว';
+
+  @override
+  String get changeEmailTaken => 'มีบัญชีอื่นใช้อีเมลนี้แล้ว';
+
+  @override
+  String changeEmailCodeSent(String email) {
+    return 'เราส่งรหัสไปที่ $email แล้ว รหัสใช้ได้ภายใน 10 นาที';
+  }
+
+  @override
+  String get changeEmailTooSoon => 'ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่';
+
+  @override
+  String changeEmailDone(String email) {
+    return 'ต่อไปนี้ให้เข้าสู่ระบบด้วย $email';
+  }
+
+  @override
+  String get emailChangedNoticeTitle => 'อีเมลของบัญชีคุณถูกเปลี่ยน';
+
+  @override
+  String emailChangedNoticeBody(String email) {
+    return 'ตอนนี้บัญชีของคุณเข้าสู่ระบบด้วย $email หากไม่ใช่คุณ ให้เปลี่ยนรหัสผ่านและติดต่อฝ่ายช่วยเหลือ';
+  }
 }

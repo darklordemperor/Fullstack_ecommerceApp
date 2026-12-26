@@ -214,7 +214,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	).SignedIn))
 	accountHandler := handler.NewAccountHandler(usecase.NewAccountUsecase(
 		userRepo, accountCodeRepo, refreshTokenRepo, emailSender, cfg.JWTSecret,
-	))
+	).WithEmailChange(userRepo, notificationRepo, txManager))
 	imageStore, mediaDir, err := newImageStore(cfg)
 	if err != nil {
 		return nil, err
@@ -786,6 +786,8 @@ func registerRoutes(
 	users.PUT("/me/notification-preferences", h.push.SavePreferences)
 	users.POST("/me/email/verification", perAccount, h.account.RequestEmailVerification)
 	users.POST("/me/email/verify", perAccount, h.account.VerifyEmail)
+	users.POST("/me/email/change", perAccount, h.account.RequestEmailChange)
+	users.POST("/me/email/change/confirm", perAccount, h.account.ConfirmEmailChange)
 	users.GET("/me/addresses", h.address.List)
 	users.POST("/me/addresses", h.address.Create)
 	users.PUT("/me/addresses/:id", h.address.Update)

@@ -146,4 +146,10 @@ class _SellerApplyRepository implements AuthRepository {
 
   @override
   Future<void> logout(String refreshToken) => throw UnimplementedError();
+
+  @override
+  Future<void> requestEmailChange(String newEmail, String password) => throw UnimplementedError();
+
+  @override
+  Future<UserModel> confirmEmailChange(String code) => throw UnimplementedError();
 }
