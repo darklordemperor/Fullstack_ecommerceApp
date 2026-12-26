@@ -493,12 +493,14 @@ product and seller detail links.
   back to `$text` alone, which misses a Thai word inside a name. Product
   search sorted by `relevance` (the app's default; without a search it is
   newest first) ranks in an aggregation: name 8, name prefix +4, category 3,
-  description 1 per term, plus twice the text score, then sold count. A first
-  page with no results retries with misspelled non-Thai words (4+ letters)
+  description 1 per term, plus twice the text score, then sold count. A search
+  without results retries with misspelled non-Thai words (4+ letters)
   corrected to the closest catalog word (1 edit up to 6 letters, 2 above;
   vocabulary from up to 5,000 products, cached 5 minutes) and returns
-  `corrected_query`. Thai word splitting and Thai typo correction are not
-  done: they would need a dictionary segmenter.
+  `corrected_query`. Thai needs no dictionary: `thai_search.go` lays the text
+  over the catalog's names letter by letter, so a typo or words in another
+  order become parts of one name (at most 2 letters and 3 jumps). Hidden
+  products' names are never used for corrections.
 - Customer, seller and admin lists are paged (`page`, `limit` default/max
   100): `data` stays the array older clients read and `meta` sits beside it.
   Flutter reads them through `PagedList`/`PagedListNotifier` (Load more) and

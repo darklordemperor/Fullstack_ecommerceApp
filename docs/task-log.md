@@ -2003,3 +2003,12 @@ photos, offline use, categories run by admins, shop staff.
 - **How:** collection `coupon_wallet` (migration v44; entries go by themselves 30 days after the voucher's end), at most 50 per customer. The suggestion uses the rules of the quote, which were split into small functions for it, and reads all vouchers and their use in a few queries. Applying still goes through the quote and checkout. Saved vouchers are in the data export (format 19) and are erased with the account. The demo store's customer has one saved.
 - **Verified:** Go unit tests, a MongoDB test (save twice, suggestion, use, export, remove), golangci-lint (0 issues), all Flutter tests and the customer journey, `dart analyze`, the screens catalogue's tests.
 - **Not verified:** on a native Android device.
+
+## 2026-12-26: Thai search forgives typos and word order
+
+- **Done:** a Thai search that finds nothing is matched against the names in the catalog. "เสื้อยึด" finds "เสื้อยืด", and "ผ้าฝ้ายสีขาว" finds "เสื้อยืดสีขาว ผ้าฝ้าย". The app says which search it shows, as it already did for English.
+- **How:** no Thai word list: the shop's own names say what the words are, which also covers brands and needs no licence. The search is laid over each name letter by letter; it may differ in one letter (two from ten letters on) and be split in up to four parts (`thai_search.go`). Names without the letters are skipped at once.
+- **Also fixed:** page 2 of a corrected search was empty, for English too. Names of hidden products are no longer used for corrections.
+- **Measured** (20,000 products, one computer): a search with results 82 ms before, 84 ms after; a corrected one about 180 ms, because it searches twice; one without results about 70-107 ms before, 92-100 ms after. The matching itself takes up to 2.5 ms for 5,000 names (30-50 ms in the first version).
+- **Verified:** Go unit tests and a benchmark, MongoDB tests (typo, order, second page, hidden product), golangci-lint (0 issues).
+- **Limits:** only product names and categories correct a search, not descriptions, and only of the 5,000 products that are read for it. A Thai search that finds something is never widened.

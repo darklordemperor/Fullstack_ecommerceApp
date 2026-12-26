@@ -5684,9 +5684,11 @@ components:
         corrected_query:
           type: string
           description: >-
-            Set when a first page had no results as typed and these are the
-            results for the search with misspelled non-Thai words corrected
-            to catalog words (one edit for up to six letters, two for longer).
+            Set when nothing was found as typed and these are the results for a
+            corrected search. Non-Thai words become catalog words (one edit for
+            up to six letters, two for longer). Thai text becomes the parts of
+            a product's name that it fits, split where the words stand in
+            another order (one edit from four letters, two from ten).
 
     CartItem:
       type: object

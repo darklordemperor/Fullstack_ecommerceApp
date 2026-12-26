@@ -26,8 +26,15 @@ type ProductRepository struct {
 	// The words of product names and categories, for correcting misspelled
 	// searches; rebuilt at most every searchVocabularyTTL.
 	vocabularyMu    sync.Mutex
-	vocabulary      map[string]int
+	vocabulary      *searchVocabulary
 	vocabularyBuilt time.Time
+}
+
+// searchVocabulary is what a search that found nothing is corrected to: how
+// often each non-Thai word appears, and the names that contain Thai.
+type searchVocabulary struct {
+	words map[string]int
+	thai  []thaiText
 }
 
 const (
@@ -57,15 +64,16 @@ func (r *ProductRepository) Create(ctx context.Context, product *model.Product) 
 // corrected, and CorrectedQuery says so.
 func (r *ProductRepository) FindPage(ctx context.Context, query model.ProductQuery) (*model.ProductPage, error) {
 	page, err := r.findPage(ctx, query)
-	if err != nil || page.Meta.Total > 0 || strings.TrimSpace(query.Search) == "" || query.Page > 1 {
+	if err != nil || page.Meta.Total > 0 || strings.TrimSpace(query.Search) == "" {
 		return page, err
 	}
-	vocabulary, err := r.searchVocabulary(ctx)
+	vocabulary, err := r.loadSearchVocabulary(ctx)
 	if err != nil {
 		return nil, err
 	}
-	corrected, changed := correctSearch(searchTermsOf(query.Search), vocabulary)
-	if !changed {
+	corrected, changed := correctSearch(searchTermsOf(query.Search), vocabulary.words)
+	corrected, thaiChanged := correctThaiSearch(corrected, vocabulary.thai)
+	if !changed && !thaiChanged {
 		return page, nil
 	}
 	query.Search = strings.Join(corrected, " ")
@@ -588,23 +596,23 @@ func (r *ProductRepository) PageBySeller(
 		bson.D{{Key: "updated_at", Value: -1}, {Key: "_id", Value: -1}}, page)
 }
 
-// searchVocabulary returns how often each word appears in product names and
-// categories, reading at most searchVocabularyProducts products and caching
-// the result for searchVocabularyTTL.
-func (r *ProductRepository) searchVocabulary(ctx context.Context) (map[string]int, error) {
+// loadSearchVocabulary reads the names and categories of at most
+// searchVocabularyProducts products on sale and keeps them for
+// searchVocabularyTTL.
+func (r *ProductRepository) loadSearchVocabulary(ctx context.Context) (*searchVocabulary, error) {
 	r.vocabularyMu.Lock()
 	defer r.vocabularyMu.Unlock()
 	if r.vocabulary != nil && time.Since(r.vocabularyBuilt) < searchVocabularyTTL {
 		return r.vocabulary, nil
 	}
-	cursor, err := r.collection.Find(ctx, bson.M{}, options.Find().
+	cursor, err := r.collection.Find(ctx, bson.M{"hidden": bson.M{"$ne": true}}, options.Find().
 		SetProjection(bson.M{"name": 1, "category": 1}).
 		SetLimit(searchVocabularyProducts))
 	if err != nil {
 		return nil, err
 	}
 	defer cursor.Close(ctx)
-	vocabulary := map[string]int{}
+	vocabulary := &searchVocabulary{words: map[string]int{}}
 	for cursor.Next(ctx) {
 		var product struct {
 			Name     string `bson:"name"`
@@ -614,7 +622,10 @@ func (r *ProductRepository) searchVocabulary(ctx context.Context) (map[string]in
 			return nil, err
 		}
 		for _, word := range searchVocabularyWords(product.Name, product.Category) {
-			vocabulary[word]++
+			vocabulary.words[word]++
+		}
+		if text := product.Name + "\n" + product.Category; strings.ContainsFunc(text, isThai) {
+			vocabulary.thai = append(vocabulary.thai, newThaiText(text))
 		}
 	}
 	if err := cursor.Err(); err != nil {
