@@ -58,14 +58,15 @@ func (u *ProductUsecase) Own(ctx context.Context, id, sellerID model.ID) (*model
 	return product, nil
 }
 
-// SetHidden takes a product off the shop, or puts it back. Orders already
-// placed for it go on as usual.
-func (u *ProductUsecase) SetHidden(
-	ctx context.Context,
-	id, sellerID model.ID,
-	hidden bool,
+// Hide takes a product off the shop, until publishAt if that is set. Orders
+// already placed for it go on as usual.
+func (u *ProductUsecase) Hide(
+	ctx context.Context, id, sellerID model.ID, publishAt *time.Time,
 ) (*model.Product, error) {
-	found, err := u.products.SetHidden(ctx, id, sellerID, hidden)
+	if err := checkPublishTime(publishAt, time.Now()); err != nil {
+		return nil, err
+	}
+	found, err := u.products.SetHidden(ctx, id, sellerID, true, publishAt)
 	if err != nil {
 		return nil, err
 	}
@@ -73,6 +74,39 @@ func (u *ProductUsecase) SetHidden(
 		return nil, domain.ErrProductNotOwned
 	}
 	return u.Own(ctx, id, sellerID)
+}
+
+// Show puts a hidden product on the shop. One that was scheduled goes on sale
+// early, which its shop's followers hear about.
+func (u *ProductUsecase) Show(ctx context.Context, id, sellerID model.ID) (*model.Product, error) {
+	product, err := u.Own(ctx, id, sellerID)
+	if err != nil {
+		return nil, err
+	}
+	err = u.inTransaction(ctx, func(ctx context.Context) error {
+		found, err := u.products.SetHidden(ctx, id, sellerID, false, nil)
+		if err != nil {
+			return err
+		}
+		if !found {
+			return domain.ErrProductNotOwned
+		}
+		if product.PublishAt == nil || u.outbox == nil {
+			return nil
+		}
+		return u.outbox.Enqueue(ctx, productPublishedEvent(product, product.Name))
+	})
+	if err != nil {
+		return nil, err
+	}
+	return u.Own(ctx, id, sellerID)
+}
+
+func (u *ProductUsecase) inTransaction(ctx context.Context, write func(context.Context) error) error {
+	if u.tx == nil {
+		return write(ctx)
+	}
+	return u.tx.WithinTransaction(ctx, write)
 }
 
 // List returns a filtered storefront page with stable pagination metadata.
@@ -105,6 +139,9 @@ func (u *ProductUsecase) Get(ctx context.Context, id model.ID) (*model.Product, 
 // Create publishes a new product for the seller, stamping the shop/display name
 // from the seller's profile.
 func (u *ProductUsecase) Create(ctx context.Context, sellerID model.ID, req model.ProductRequest) (*model.Product, error) {
+	if err := checkPublishTime(req.PublishAt, time.Now()); err != nil {
+		return nil, err
+	}
 	user, err := u.users.FindByID(ctx, sellerID)
 	if err != nil {
 		return nil, err
@@ -133,21 +170,20 @@ func (u *ProductUsecase) Create(ctx context.Context, sellerID model.ID, req mode
 		Category:    canonical.Category,
 		Images:      canonical.Images,
 		Variants:    canonical.Variants,
+		Hidden:      req.PublishAt != nil,
+		PublishAt:   req.PublishAt,
 	}
 	create := func(writeCtx context.Context) error {
 		if err := u.products.Create(writeCtx, product); err != nil {
 			return err
 		}
-		if u.outbox == nil {
+		// Followers hear about a scheduled product when it goes on sale.
+		if u.outbox == nil || product.Hidden {
 			return nil
 		}
 		return u.outbox.Enqueue(writeCtx, productPublishedEvent(product, product.Name))
 	}
-	if u.tx != nil {
-		if err := u.tx.WithinTransaction(ctx, create); err != nil {
-			return nil, err
-		}
-	} else if err := create(ctx); err != nil {
+	if err := u.inTransaction(ctx, create); err != nil {
 		return nil, err
 	}
 	return product, nil
@@ -209,12 +245,7 @@ func (u *ProductUsecase) Update(ctx context.Context, id, sellerID model.ID, req 
 		}
 		return enqueuePriceDrop(writeCtx, u.outbox, current, canonical)
 	}
-	if u.tx != nil {
-		err = u.tx.WithinTransaction(ctx, update)
-	} else {
-		err = update(ctx)
-	}
-	if err != nil {
+	if err := u.inTransaction(ctx, update); err != nil {
 		return nil, err
 	}
 	return u.Own(ctx, id, sellerID)

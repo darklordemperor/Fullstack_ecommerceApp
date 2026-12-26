@@ -240,6 +240,9 @@ class _JourneyProductRepository implements ProductRepository {
 
   @override
   Future<void> setHidden(String id, {required bool hidden}) => throw UnimplementedError();
+
+  @override
+  Future<void> schedule(String id, DateTime publishAt) => throw UnimplementedError();
 }
 
 class _JourneyCartRepository implements CartRepository {

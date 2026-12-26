@@ -245,6 +245,8 @@ abstract final class AppWidgetKeys {
 
   static ValueKey<String> stockAlertButton(String productId) =>
       ValueKey<String>('stock-alert-$productId');
+  static const productStartLater = ValueKey<String>('product-start-later');
+  static Key scheduleProductButton(String productId) => ValueKey('schedule-product-$productId');
   static Key hideProductButton(String productId) => ValueKey('hide-product-$productId');
 
   static ValueKey<String> saveForLater(String lineId) =>

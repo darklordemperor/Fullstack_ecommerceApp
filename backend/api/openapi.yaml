@@ -2609,9 +2609,19 @@ paths:
       description: >-
         Shoppers no longer find or buy it: its page and a checkout with it
         answer 404. Its reviews, sales history and wishlist entries stay, and
-        orders already placed go on as usual.
+        orders already placed go on as usual. With `publish_at` it goes on
+        sale by itself then (within a minute), and the shop's followers hear
+        about it unless they did before; without it, a planned time is dropped.
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                publish_at: { type: string, format: date-time, description: "In the future, at most 90 days ahead (400 `invalid_publish_time`)" }
       responses:
         "200":
           description: OK
@@ -5288,6 +5298,10 @@ components:
         hidden:
           type: boolean
           description: Taken off the shop by its seller; present only when true, for the seller and admins.
+        publish_at:
+          type: string
+          format: date-time
+          description: When a hidden product goes on sale by itself; missing when nothing is planned.
 
     ProductFlashSale:
       type: object
@@ -6359,6 +6373,13 @@ components:
           maxItems: 50
           description: When non-empty, each active SKU is stocked and priced independently; top-level price and stock are derived.
           items: { $ref: "#/components/schemas/ProductVariantRequest" }
+        publish_at:
+          type: string
+          format: date-time
+          description: >-
+            Only when creating: the product stays hidden until then, at most 90
+            days ahead (400 `invalid_publish_time`). An edit ignores it; change
+            the time with PUT /seller/products/{id}/hidden.
 
     ProductVariantRequest:
       type: object

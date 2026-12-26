@@ -1085,5 +1085,14 @@
   "emailChangedNoticeBody": "ตอนนี้บัญชีของคุณเข้าสู่ระบบด้วย {email} หากไม่ใช่คุณ ให้เปลี่ยนรหัสผ่านและติดต่อฝ่ายช่วยเหลือ",
   "variantPhoto": "รูปของตัวเลือกนี้ (ไม่บังคับ)",
   "variantPhotoAddFirst": "เพิ่มรูปสินค้าด้านล่างก่อน แล้วเลือกรูปที่ตรงกับตัวเลือกนี้",
-  "variantPhotoNumber": "รูปที่ {number}"
+  "variantPhotoNumber": "รูปที่ {number}",
+  "productStartTitle": "เริ่มขาย",
+  "productStartNow": "ทันที",
+  "productStartLater": "ตั้งเวลา",
+  "productStartHelp": "ผู้ซื้อจะยังไม่เห็นสินค้าก่อนเวลานี้ และผู้ติดตามร้านจะได้รับแจ้งเมื่อเริ่มขาย",
+  "productStartPassed": "เลือกเวลาที่ยังมาไม่ถึง",
+  "productPlanStart": "ตั้งเวลาเริ่มขาย",
+  "productChangeStart": "เปลี่ยนเวลาเริ่มขาย",
+  "productPlannedLabel": "เริ่มขาย {time}",
+  "productPlannedDone": "{name} จะเริ่มขาย {time}"
 }

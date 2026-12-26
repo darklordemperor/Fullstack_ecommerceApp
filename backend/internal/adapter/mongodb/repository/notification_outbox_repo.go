@@ -47,10 +47,9 @@ func (r *NotificationOutboxRepository) Enqueue(
 	if event.Data == nil {
 		event.Data = map[string]string{}
 	}
-	_, err := r.events.InsertOne(ctx, event)
-	if mongo.IsDuplicateKeyError(err) {
-		return nil
-	}
+	// An insert that meets the same key would end the transaction it runs in.
+	_, err := r.events.UpdateOne(ctx,
+		bson.M{"event_key": event.EventKey}, bson.M{"$setOnInsert": event}, options.UpdateOne().SetUpsert(true))
 	return err
 }
 

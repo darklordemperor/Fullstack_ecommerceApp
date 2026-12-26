@@ -22,4 +22,7 @@ abstract interface class ProductRepository {
 
   /// Takes a product off the shop, or puts it back.
   Future<void> setHidden(String id, {required bool hidden});
+
+  /// Keeps a product off the shop until [publishAt].
+  Future<void> schedule(String id, DateTime publishAt);
 }

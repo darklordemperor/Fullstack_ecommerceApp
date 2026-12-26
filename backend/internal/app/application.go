@@ -558,6 +558,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 				repository.NewReviewReminderRepository(mongoDB.Database), pricedProducts, pushPreferenceRepo,
 				notificationRepo, cfg.ReviewReminderDelay, observability.Workers{},
 			).Run(cfg.RestockAlertSweepInterval),
+			usecase.NewProductScheduleUsecase(
+				productRepo, notificationOutboxRepo, txManager, observability.Workers{},
+			).Run(cfg.RestockAlertSweepInterval),
 			salesWorker.Run,
 			refundWorker.Run,
 			mediaBackfill(cfg, imageUsecase),

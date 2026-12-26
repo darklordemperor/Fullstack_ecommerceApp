@@ -3768,4 +3768,36 @@ class AppLocalizationsTh extends AppLocalizations {
   String variantPhotoNumber(int number) {
     return 'รูปที่ $number';
   }
+
+  @override
+  String get productStartTitle => 'เริ่มขาย';
+
+  @override
+  String get productStartNow => 'ทันที';
+
+  @override
+  String get productStartLater => 'ตั้งเวลา';
+
+  @override
+  String get productStartHelp =>
+      'ผู้ซื้อจะยังไม่เห็นสินค้าก่อนเวลานี้ และผู้ติดตามร้านจะได้รับแจ้งเมื่อเริ่มขาย';
+
+  @override
+  String get productStartPassed => 'เลือกเวลาที่ยังมาไม่ถึง';
+
+  @override
+  String get productPlanStart => 'ตั้งเวลาเริ่มขาย';
+
+  @override
+  String get productChangeStart => 'เปลี่ยนเวลาเริ่มขาย';
+
+  @override
+  String productPlannedLabel(String time) {
+    return 'เริ่มขาย $time';
+  }
+
+  @override
+  String productPlannedDone(String name, String time) {
+    return '$name จะเริ่มขาย $time';
+  }
 }

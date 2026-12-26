@@ -1976,3 +1976,11 @@ photos, offline use, categories run by admins, shop staff.
 - **Also fixed:** the buy-now checkout showed the regular price on the product line during a flash sale; the total was already right.
 - **Verified:** unit tests, an integration test from the product to the order, `dart analyze`, all Flutter tests and the customer journey.
 - **Not verified:** the screens on an Android device (planned at the end of this list).
+
+## 2026-12-26: Products that go on sale at a set time
+
+- **Done:** a seller plans when a new product goes on sale (up to 90 days ahead), or plans the return of a hidden one. Until then shoppers cannot find or buy it; at that time it appears and the shop's followers are told. Showing it early tells them then.
+- **How:** a planned product is a hidden product with `publish_at`, so every rule about hidden products already applies. A worker (same interval as the back-in-stock alerts, one minute by default) shows it and queues the news in one transaction. Migration v43.
+- **Also fixed:** queuing the same news twice inside a transaction would have ended that transaction; the outbox now skips an existing entry instead of running into it.
+- **Verified:** unit tests, an integration test (past time refused, hidden until its time, followers told once, shown early, planned again, plan dropped), golangci-lint (0 issues), `dart analyze`, 638 Flutter tests and the customer journey.
+- **Not verified:** the pickers on an Android device (planned at the end of this list).

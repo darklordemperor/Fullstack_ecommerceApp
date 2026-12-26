@@ -3917,4 +3917,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String variantPhotoNumber(int number) {
     return 'Photo $number';
   }
+
+  @override
+  String get productStartTitle => 'Goes on sale';
+
+  @override
+  String get productStartNow => 'Right away';
+
+  @override
+  String get productStartLater => 'At a set time';
+
+  @override
+  String get productStartHelp =>
+      'Shoppers cannot see it before then. Your followers hear about it at that moment.';
+
+  @override
+  String get productStartPassed => 'Choose a time that has not passed yet.';
+
+  @override
+  String get productPlanStart => 'Plan a start';
+
+  @override
+  String get productChangeStart => 'Change the start';
+
+  @override
+  String productPlannedLabel(String time) {
+    return 'On sale from $time';
+  }
+
+  @override
+  String productPlannedDone(String name, String time) {
+    return '$name goes on sale $time.';
+  }
 }

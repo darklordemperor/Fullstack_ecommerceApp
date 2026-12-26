@@ -23,20 +23,32 @@ type Product struct {
 	Variants    []ProductVariant `json:"variants"`
 	// Hidden products left the shop but keep their reviews, sales history and
 	// place in wishlists. Only their seller and admins see them.
-	Hidden          bool      `json:"hidden,omitempty"`
-	RatingAverage   float64   `json:"rating_average"`
-	RatingCount     int64     `json:"rating_count"`
-	WishlistCount   int64     `json:"wishlist_count"`
-	UniqueViewCount int64     `json:"unique_view_count"`
-	SoldCount       int64     `json:"sold_count"`
-	CreatedAt       time.Time `json:"created_at"`
-	UpdatedAt       time.Time `json:"updated_at"`
+	Hidden bool `json:"hidden,omitempty"`
+	// PublishAt is when a hidden product goes on sale by itself.
+	PublishAt       *time.Time `json:"publish_at,omitempty"`
+	RatingAverage   float64    `json:"rating_average"`
+	RatingCount     int64      `json:"rating_count"`
+	WishlistCount   int64      `json:"wishlist_count"`
+	UniqueViewCount int64      `json:"unique_view_count"`
+	SoldCount       int64      `json:"sold_count"`
+	CreatedAt       time.Time  `json:"created_at"`
+	UpdatedAt       time.Time  `json:"updated_at"`
 	// FlashSale is the product's active flash sale, attached when the
 	// product is read for shoppers. It is never stored on the product.
 	FlashSale *ProductFlashSale `json:"flash_sale,omitempty"`
 }
 
+// ProductScheduleDays is how far ahead a product can be scheduled.
+const ProductScheduleDays = 90
+
+// HideProductRequest optionally says when the hidden product comes back.
+type HideProductRequest struct {
+	PublishAt *time.Time `json:"publish_at"`
+}
+
 type ProductRequest struct {
+	// PublishAt keeps a new product hidden until then; edits ignore it.
+	PublishAt   *time.Time              `json:"publish_at"`
 	Name        string                  `json:"name"`
 	Description string                  `json:"description"`
 	Price       float64                 `json:"price"`

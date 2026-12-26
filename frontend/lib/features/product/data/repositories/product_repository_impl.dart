@@ -70,4 +70,12 @@ class ProductRepositoryImpl implements ProductRepository {
     final path = '/seller/products/$id/hidden';
     await (hidden ? _dio.put<Object?>(path) : _dio.delete<Object?>(path));
   }
+
+  @override
+  Future<void> schedule(String id, DateTime publishAt) async {
+    await _dio.put<Object?>(
+      '/seller/products/$id/hidden',
+      data: {'publish_at': publishAt.toUtc().toIso8601String()},
+    );
+  }
 }

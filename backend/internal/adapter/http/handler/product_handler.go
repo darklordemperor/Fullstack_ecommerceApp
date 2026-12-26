@@ -2,6 +2,8 @@ package handler
 
 import (
 	"context"
+	"errors"
+	"io"
 	"math"
 	"net/http"
 	"strconv"
@@ -129,18 +131,22 @@ func (h *ProductHandler) Own(c *gin.Context) {
 	h.respondOwn(c, "product loaded", h.products.Own)
 }
 
-// Hide takes a product off the shop without deleting it.
+// Hide takes a product off the shop without deleting it. The body is
+// optional: it can say when the product comes back by itself.
 func (h *ProductHandler) Hide(c *gin.Context) {
+	var req model.HideProductRequest
+	if err := c.ShouldBindJSON(&req); err != nil && !errors.Is(err, io.EOF) {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
+		return
+	}
 	h.respondOwn(c, "product hidden", func(ctx context.Context, id, sellerID model.ID) (*model.Product, error) {
-		return h.products.SetHidden(ctx, id, sellerID, true)
+		return h.products.Hide(ctx, id, sellerID, req.PublishAt)
 	})
 }
 
 // Show puts a hidden product back.
 func (h *ProductHandler) Show(c *gin.Context) {
-	h.respondOwn(c, "product shown", func(ctx context.Context, id, sellerID model.ID) (*model.Product, error) {
-		return h.products.SetHidden(ctx, id, sellerID, false)
-	})
+	h.respondOwn(c, "product shown", h.products.Show)
 }
 
 func (h *ProductHandler) respondOwn(

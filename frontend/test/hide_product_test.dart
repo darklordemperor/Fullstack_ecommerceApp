@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'helpers/settle.dart';
+
 void main() {
   for (final hidden in [false, true]) {
     testWidgets('a product that is hidden: $hidden can be switched', (tester) async {
@@ -31,6 +33,46 @@ void main() {
     });
   }
 
+  testWidgets('a hidden product can be planned for a time', (tester) async {
+    final planned = <DateTime>[];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sellerProductMutationProvider.overrideWith(() => _FakeMutation([], planned: planned)),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: HideProductButton(productId: 'p1', productName: 'Mug', hidden: true),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(AppWidgetKeys.scheduleProductButton('p1')));
+    await tester.pumpUntilSettled();
+    // The first of next month is always ahead and within the ninety days.
+    await tester.tap(find.byTooltip('Next month'));
+    await tester.pumpUntilSettled();
+    await tester.tap(find.text('1'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpUntilSettled();
+    await tester.tap(find.text('OK'));
+    await tester.pumpUntilSettled();
+    expect(planned.single.isAfter(.now()), isTrue);
+    expect(planned.single.day, 1);
+    expect(find.textContaining('Mug goes on sale'), findsOneWidget);
+  });
+
+  test('a planned product carries its time', () {
+    final product = ProductModel.fromJson(const {
+      'id': 'p1',
+      'hidden': true,
+      'publish_at': '2027-01-01T03:00:00Z',
+    });
+    expect(product.publishAt?.toUtc(), DateTime.utc(2027, 1, 1, 3));
+  });
+
   test('older servers send no hidden flag', () {
     expect(ProductModel.fromJson(const {'id': 'p1'}).hidden, isFalse);
     expect(ProductModel.fromJson(const {'id': 'p1', 'hidden': true}).hidden, isTrue);
@@ -38,9 +80,16 @@ void main() {
 }
 
 class _FakeMutation extends SellerProductMutation {
-  _FakeMutation(this.calls);
+  _FakeMutation(this.calls, {this.planned = const []});
 
   final List<(String, bool)> calls;
+  final List<DateTime> planned;
+
+  @override
+  Future<bool> schedule(String productId, DateTime publishAt) async {
+    planned.add(publishAt);
+    return true;
+  }
 
   @override
   SellerProductMutationState build() => const SellerProductMutationState();

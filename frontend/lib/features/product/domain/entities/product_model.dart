@@ -18,6 +18,7 @@ class ProductModel {
     this.uniqueViewCount = 0,
     this.flashSale,
     this.hidden = false,
+    this.publishAt,
   });
 
   final String id;
@@ -40,6 +41,9 @@ class ProductModel {
 
   /// Taken off the shop by its seller; only they and admins see it.
   final bool hidden;
+
+  /// When a hidden product goes on sale by itself; null when nothing is planned.
+  final DateTime? publishAt;
 
   /// What one unit costs now: the variant's or the product's price, with
   /// the flash sale applied.
@@ -81,6 +85,7 @@ class ProductModel {
     uniqueViewCount: (json['unique_view_count'] as num? ?? 0).toInt(),
     flashSale: .fromJson(json['flash_sale']),
     hidden: json['hidden'] as bool? ?? false,
+    publishAt: .tryParse(json['publish_at'] as String? ?? '')?.toLocal(),
   );
 
   Map<String, dynamic> toJson() => {

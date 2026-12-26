@@ -643,7 +643,7 @@ func (*checkoutProductRepo) Update(context.Context, model.ID, model.ID, model.Pr
 func (*checkoutProductRepo) Delete(context.Context, model.ID, model.ID) (bool, error) {
 	return false, nil
 }
-func (*checkoutProductRepo) SetHidden(context.Context, model.ID, model.ID, bool) (bool, error) {
+func (*checkoutProductRepo) SetHidden(context.Context, model.ID, model.ID, bool, *time.Time) (bool, error) {
 	panic("unexpected SetHidden call")
 }
 

@@ -316,6 +316,13 @@ product and seller detail links.
   /seller/products/{id}`. Placed orders, reviews, the shop's rating and sales
   figures keep counting it, and alerts about it are not sent. Catalog totals
   subtract the hidden ones instead of filtering, so the count keeps its index.
+- Scheduled products: `publish_at` (future, at most 90 days, 400
+  `invalid_publish_time`) on a new product or in `PUT
+  /seller/products/{id}/hidden` keeps it `hidden` until a worker shows it
+  (`usecase/product_schedule_usecase.go`, migration v43). Never show it by
+  comparing times when reading. Followers hear about a product once, when it
+  first goes on sale (the outbox event key is per product). Hiding it without a
+  time drops the plan; an edit ignores the field.
 - Product questions (`/products/{id}/questions`) are public once asked and
   need sign-in to ask: 10-500 characters (400 `invalid_question`), never on
   your own product (403 `own_product_question`), at most 3 unanswered per

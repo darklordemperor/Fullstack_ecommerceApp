@@ -163,6 +163,8 @@ var (
 	// ErrShopOnHoliday refuses a checkout with products of a closed shop.
 	ErrShopOnHoliday      = errors.New("this shop is on holiday and takes no orders until it is back")
 	ErrInvalidShopHoliday = errors.New("the return date must be from tomorrow to 90 days ahead, and the message at most 200 characters")
+	// ErrInvalidPublishTime refuses a product schedule.
+	ErrInvalidPublishTime = errors.New("the time a product goes on sale must be in the future, at most 90 days ahead")
 	// ErrCheckoutClosed answers a retried checkout whose orders were
 	// cancelled or expired: it can never be paid, so buying needs a new key.
 	ErrCheckoutClosed = errors.New("this checkout was cancelled or has expired; start a new one")

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/media/image_upload.dart';
@@ -9,6 +10,7 @@ import 'package:ecommerce_frontend/features/product/domain/entities/product_mode
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_category_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_product_mutation_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/product_start_field.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/variant_photo_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,6 +39,9 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
   String category = 'Electronics';
   bool useVariants = false;
   bool filled = false;
+
+  /// When a new product goes on sale; null is right away.
+  DateTime? startsAt;
 
   @override
   void dispose() {
@@ -299,6 +304,13 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                   ),
                 ],
               ),
+              if (widget.productId == null) ...[
+                AppSpace.gapLg,
+                ProductStartField(
+                  startsAt: startsAt,
+                  onChanged: (start) => setState(() => startsAt = start),
+                ),
+              ],
               const SizedBox(height: 20),
               ElevatedButton(
                 onPressed: saving || uploadingImage ? null : save,
@@ -360,7 +372,13 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
       return;
     }
 
+    if (startsAt case final start? when !start.isAfter(DateTimeX.nowLocal())) {
+      ref.read(appMessengerProvider).show(context, context.l10n.productStartPassed);
+      return;
+    }
+
     final body = {
+      'publish_at': ?startsAt?.toUtc().toIso8601String(),
       'name': name.text.trim(),
       'description': description.text.trim(),
       'price': useVariants ? 0 : double.parse(price.text),

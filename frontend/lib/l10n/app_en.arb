@@ -1371,5 +1371,16 @@
   "variantPhoto": "Photo of this option (optional)",
   "variantPhotoAddFirst": "Add product photos below, then choose the one that shows this option.",
   "variantPhotoNumber": "Photo {number}",
-  "@variantPhotoNumber": {"placeholders":{"number":{"type":"int"}}}
+  "@variantPhotoNumber": {"placeholders":{"number":{"type":"int"}}},
+  "productStartTitle": "Goes on sale",
+  "productStartNow": "Right away",
+  "productStartLater": "At a set time",
+  "productStartHelp": "Shoppers cannot see it before then. Your followers hear about it at that moment.",
+  "productStartPassed": "Choose a time that has not passed yet.",
+  "productPlanStart": "Plan a start",
+  "productChangeStart": "Change the start",
+  "productPlannedLabel": "On sale from {time}",
+  "@productPlannedLabel": {"placeholders":{"time":{"type":"String"}}},
+  "productPlannedDone": "{name} goes on sale {time}.",
+  "@productPlannedDone": {"placeholders":{"name":{"type":"String"},"time":{"type":"String"}}}
 }

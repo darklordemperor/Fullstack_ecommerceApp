@@ -60,6 +60,16 @@ class SellerProductMutation extends _$SellerProductMutation {
     );
   }
 
+  /// Keeps the product off the shop until [publishAt].
+  Future<bool> schedule(String productId, DateTime publishAt) {
+    final repository = ref.read(productRepositoryProvider);
+    return _run(
+      'schedule:$productId',
+      () => repository.schedule(productId, publishAt),
+      productId: productId,
+    );
+  }
+
   Future<bool> _run(String operation, AsyncCallback action, {String? productId}) async {
     if (state.operation != null) return false;
     final sessionEpoch = ref.read(sessionEpochProvider);

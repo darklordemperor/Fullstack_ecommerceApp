@@ -6,6 +6,7 @@ import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/core/widget/date_time_picker.dart';
 import 'package:ecommerce_frontend/features/flash_sale/domain/entities/flash_sale_model.dart';
 import 'package:ecommerce_frontend/features/flash_sale/presentation/providers/flash_sale_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
@@ -224,23 +225,14 @@ class _FlashSaleFormDialogState extends ConsumerState<FlashSaleFormDialog> {
 
   Future<void> pickStart() async {
     final context = this.context;
-    final now = DateTimeX.nowLocal();
-    final day = await showDatePicker(
-      context: context,
-      routeSettings: const RouteSettings(name: 'flash-sale-start-date'),
-      firstDate: now,
-      lastDate: now.add(const Duration(days: 30)),
-      initialDate: startsLater ?? now,
-    );
-    if (day == null || !context.mounted) return;
-    final time = await showTimePicker(
-      context: context,
-      routeSettings: const RouteSettings(name: 'flash-sale-start-time'),
-      initialTime: .fromDateTime(startsLater ?? now.add(const Duration(hours: 1))),
+    final picked = await pickDateAndTime(
+      context,
+      name: 'flash-sale-start',
+      days: 30,
+      initial: startsLater,
     );
     if (!context.mounted) return;
-    if (time == null) return;
-    setState(() => startsLater = DateTime(day.year, day.month, day.day, time.hour, time.minute));
+    if (picked != null) setState(() => startsLater = picked);
   }
 
   Future<void> save() async {

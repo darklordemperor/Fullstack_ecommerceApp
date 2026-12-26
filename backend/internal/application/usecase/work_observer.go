@@ -13,6 +13,7 @@ const (
 	WorkerReservationExpiry   = "reservation_expiry"
 	WorkerRestockNotification = "restock_notification"
 	WorkerReviewReminder      = "review_reminder"
+	WorkerProductSchedule     = "product_schedule"
 	WorkerSalesProjection     = "sales_projection"
 )
 

@@ -154,4 +154,9 @@ class _FakeProductRepository implements ProductRepository {
 
   @override
   Future<void> setHidden(String id, {required bool hidden}) async => this.hidden = hidden;
+
+  DateTime? scheduled;
+
+  @override
+  Future<void> schedule(String id, DateTime publishAt) async => scheduled = publishAt;
 }

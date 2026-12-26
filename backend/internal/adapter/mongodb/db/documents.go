@@ -106,6 +106,7 @@ type productDocument struct {
 	Images          []string               `bson:"images"`
 	Variants        []model.ProductVariant `bson:"variants,omitempty"`
 	Hidden          bool                   `bson:"hidden,omitempty"`
+	PublishAt       *time.Time             `bson:"publish_at,omitempty"`
 	RatingAverage   float64                `bson:"rating_average"`
 	RatingCount     int64                  `bson:"rating_count"`
 	WishlistCount   int64                  `bson:"wishlist_count"`

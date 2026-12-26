@@ -267,18 +267,43 @@ func (r *ProductRepository) Update(
 	return result.MatchedCount > 0, err
 }
 
-func (r *ProductRepository) SetHidden(ctx context.Context, id, sellerID model.ID, hidden bool) (bool, error) {
-	change := bson.M{"$set": bson.M{"updated_at": time.Now().UTC()}}
+func (r *ProductRepository) SetHidden(ctx context.Context, id, sellerID model.ID, hidden bool, publishAt *time.Time) (bool, error) {
+	set, unset := bson.M{"updated_at": time.Now().UTC()}, bson.M{}
 	if hidden {
-		change["$set"] = bson.M{"hidden": true, "updated_at": time.Now().UTC()}
+		set["hidden"] = true
 	} else {
-		change["$unset"] = bson.M{"hidden": ""}
+		unset["hidden"] = ""
+	}
+	if hidden && publishAt != nil {
+		set["publish_at"] = publishAt.UTC()
+	} else {
+		unset["publish_at"] = ""
+	}
+	change := bson.M{"$set": set}
+	if len(unset) > 0 {
+		change["$unset"] = unset
 	}
 	result, err := r.collection.UpdateOne(ctx, bson.M{"_id": id, "seller_id": sellerID}, change)
 	if err != nil {
 		return false, err
 	}
 	return result.MatchedCount > 0, nil
+}
+
+func (r *ProductRepository) PublishDue(ctx context.Context, now time.Time) (*model.Product, error) {
+	var product model.Product
+	err := r.collection.FindOneAndUpdate(ctx,
+		bson.M{"publish_at": bson.M{"$lte": now.UTC()}, "hidden": true},
+		bson.M{"$set": bson.M{"updated_at": now.UTC()}, "$unset": bson.M{"hidden": "", "publish_at": ""}},
+		options.FindOneAndUpdate().SetSort(bson.D{{Key: "publish_at", Value: 1}}).SetReturnDocument(options.After),
+	).Decode(&product)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &product, nil
 }
 
 func (r *ProductRepository) Delete(ctx context.Context, id, sellerID model.ID) (bool, error) {

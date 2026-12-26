@@ -6596,6 +6596,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo {number}'**
   String variantPhotoNumber(int number);
+
+  /// No description provided for @productStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes on sale'**
+  String get productStartTitle;
+
+  /// No description provided for @productStartNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Right away'**
+  String get productStartNow;
+
+  /// No description provided for @productStartLater.
+  ///
+  /// In en, this message translates to:
+  /// **'At a set time'**
+  String get productStartLater;
+
+  /// No description provided for @productStartHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoppers cannot see it before then. Your followers hear about it at that moment.'**
+  String get productStartHelp;
+
+  /// No description provided for @productStartPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time that has not passed yet.'**
+  String get productStartPassed;
+
+  /// No description provided for @productPlanStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a start'**
+  String get productPlanStart;
+
+  /// No description provided for @productChangeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the start'**
+  String get productChangeStart;
+
+  /// No description provided for @productPlannedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'On sale from {time}'**
+  String productPlannedLabel(String time);
+
+  /// No description provided for @productPlannedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} goes on sale {time}.'**
+  String productPlannedDone(String name, String time);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -176,9 +176,9 @@ type ProductRepository interface {
 	FindBySeller(ctx context.Context, sellerID model.ID) ([]model.Product, error)
 	PageBySeller(ctx context.Context, sellerID model.ID, page model.PageRequest) ([]model.Product, model.PageMeta, error)
 	Update(ctx context.Context, id, sellerID model.ID, product model.Product) (bool, error)
-	// SetHidden takes a product off the shop or puts it back. It is false when
-	// the seller has no such product.
-	SetHidden(ctx context.Context, id, sellerID model.ID, hidden bool) (bool, error)
+	// SetHidden takes a product off the shop, until publishAt if that is set,
+	// or puts it back. It is false when the seller has no such product.
+	SetHidden(ctx context.Context, id, sellerID model.ID, hidden bool, publishAt *time.Time) (bool, error)
 	Delete(ctx context.Context, id, sellerID model.ID) (bool, error)
 	DeleteAny(ctx context.Context, id model.ID) (bool, error)
 	ReserveStock(ctx context.Context, id model.ID, variantID string, quantity int) (bool, error)
@@ -189,6 +189,13 @@ type ProductRepository interface {
 	CountBySeller(ctx context.Context, sellerID model.ID, lowStockThreshold int) (int64, int64, error)
 	CategoriesBySeller(ctx context.Context, sellerID model.ID) ([]string, error)
 	RecordPaidSales(ctx context.Context, checkoutID model.ID, orderIDs []model.ID) error
+}
+
+// ScheduledProductRepository puts products on sale when their time has come.
+type ScheduledProductRepository interface {
+	// PublishDue shows the hidden product whose time came first and returns
+	// it, or nil when none is due at now.
+	PublishDue(ctx context.Context, now time.Time) (*model.Product, error)
 }
 
 // SearchSuggestionRepository finds names containing the text typed so far:

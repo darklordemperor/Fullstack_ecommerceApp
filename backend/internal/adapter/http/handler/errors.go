@@ -30,6 +30,8 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusConflict, httpx.CodeShopOnHoliday, err.Error())
 	case errors.Is(err, domain.ErrInvalidShopHoliday):
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidShopHoliday, err.Error())
+	case errors.Is(err, domain.ErrInvalidPublishTime):
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidPublishTime, err.Error())
 	case errors.Is(err, domain.ErrCheckoutClosed):
 		httpx.Error(c, http.StatusConflict, httpx.CodeCheckoutClosed, err.Error())
 	case errors.Is(err, domain.ErrOrderNotPending):
