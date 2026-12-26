@@ -18,6 +18,18 @@ type OrderCard struct {
 	TrackingCarrier string          `json:"tracking_carrier,omitempty"`
 	TrackingNumber  string          `json:"tracking_number,omitempty"`
 	CreatedAt       time.Time       `json:"created_at"`
+	// Who gets it, for the lists of shops and admins only.
+	CustomerName string `json:"customer_name,omitempty"`
+	// Where it goes and what the customer wrote, for the shop only.
+	CustomerNote    string         `json:"customer_note,omitempty"`
+	DeliveryAddress string         `json:"delivery_address,omitempty"`
+	Recipient       *CardRecipient `json:"shipping_address,omitempty"`
+}
+
+// CardRecipient is the part of a ShippingAddress that a shop's list shows.
+type CardRecipient struct {
+	RecipientName string `json:"recipient_name"`
+	Phone         string `json:"phone,omitempty"`
 }
 
 type OrderCardItem struct {
@@ -45,6 +57,29 @@ func OrderCards(orders []Order) []OrderCard {
 			TotalSatang: order.TotalSatang, RefundedSatang: order.RefundedSatang,
 			Status: order.Status, PaymentStatus: order.PaymentStatus, ShippingMethod: order.ShippingMethod,
 			TrackingCarrier: order.TrackingCarrier, TrackingNumber: order.TrackingNumber, CreatedAt: order.CreatedAt,
+		}
+	}
+	return cards
+}
+
+// AdminOrderCards are the cards of orders with their customers' names.
+func AdminOrderCards(orders []Order) []OrderCard {
+	cards := OrderCards(orders)
+	for i, order := range orders {
+		cards[i].CustomerName = order.CustomerName
+	}
+	return cards
+}
+
+// ShopOrderCards are the cards of a shop's own orders: they also say whom to
+// send the parcel to.
+func ShopOrderCards(orders []Order) []OrderCard {
+	cards := AdminOrderCards(orders)
+	for i, order := range orders {
+		cards[i].CustomerNote = order.CustomerNote
+		cards[i].DeliveryAddress = order.DeliveryAddress
+		if address := order.ShippingAddress; address != nil {
+			cards[i].Recipient = &CardRecipient{RecipientName: address.RecipientName, Phone: address.Phone}
 		}
 	}
 	return cards

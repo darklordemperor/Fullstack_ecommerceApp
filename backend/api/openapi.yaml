@@ -2700,6 +2700,7 @@ paths:
       tags: [seller]
       summary: List the seller's orders
       parameters:
+        - $ref: "#/components/parameters/OrderView"
         - $ref: "#/components/parameters/ListPage"
         - $ref: "#/components/parameters/ListLimit"
       responses:
@@ -4144,6 +4145,7 @@ paths:
       tags: [admin]
       summary: List all platform orders
       parameters:
+        - $ref: "#/components/parameters/OrderView"
         - $ref: "#/components/parameters/ListPage"
         - $ref: "#/components/parameters/ListLimit"
         - $ref: "#/components/parameters/AdminListSearch"
@@ -4840,7 +4842,7 @@ components:
       in: query
       description: >-
         `card` answers each order as an OrderCard: what a list shows, without
-        the address, coupons and parcel steps.
+        coupons, parcel steps and times.
       schema: { type: string, enum: [card] }
     ProductView:
       name: view
@@ -5445,6 +5447,15 @@ components:
         tracking_carrier: { type: string }
         tracking_number: { type: string }
         created_at: { type: string, format: date-time }
+        customer_name: { type: string, description: Only in the lists of shops and admins. }
+        customer_note: { type: string, description: Only in the shop's list. }
+        delivery_address: { type: string, description: Only in the shop's list. }
+        shipping_address:
+          type: object
+          description: Only in the shop's list.
+          properties:
+            recipient_name: { type: string }
+            phone: { type: string }
     ProductCard:
       type: object
       description: A Product as lists show it, with the same field names.

@@ -52,6 +52,8 @@ func TestResponseSizesStayWithinTheirLimits(t *testing.T) {
 		{"shop orders", "/seller/orders?page=1&limit=20", seller.Token, 14_000},
 		{"own products", "/seller/products?page=1&limit=20", seller.Token, 57_000},
 		{"admin products", "/admin/products?page=1&limit=20", admin.Token, 57_000},
+		{"shop order cards", "/seller/orders?page=1&limit=20&view=card", seller.Token, 8_000},
+		{"admin order cards", "/admin/orders?page=1&limit=20&view=card", admin.Token, 6_500},
 		{"admin orders", "/admin/operations/orders?page=1&limit=20", admin.Token, 8_500},
 	} {
 		response := server.request(t, http.MethodGet, "/api/v1"+page.path, page.token, "", nil)

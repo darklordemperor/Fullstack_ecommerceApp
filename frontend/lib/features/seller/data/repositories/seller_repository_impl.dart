@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/network/api_paths.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
@@ -41,7 +42,7 @@ class SellerRepositoryImpl implements SellerRepository {
   Future<PagedList<OrderModel>> orders({int page = 1}) async {
     final response = await _dio.get<Object?>(
       '/seller/orders',
-      queryParameters: listPageQuery(page),
+      queryParameters: {...listPageQuery(page), ...ApiPaths.cards},
     );
     return apiPagedList(response, OrderModel.fromJson);
   }

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/network/api_paths.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_moderation_filters.dart';
@@ -55,7 +56,7 @@ class AdminRepositoryImpl implements AdminRepository {
   Future<PagedList<OrderModel>> orders({int page = 1, String search = ''}) async {
     final response = await _dio.get<Object?>(
       '/admin/orders',
-      queryParameters: listPageQuery(page, search: search),
+      queryParameters: {...listPageQuery(page, search: search), ...ApiPaths.cards},
     );
     return apiPagedList(response, OrderModel.fromJson);
   }

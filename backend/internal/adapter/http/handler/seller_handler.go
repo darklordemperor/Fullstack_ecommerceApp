@@ -67,7 +67,7 @@ func (h *SellerHandler) Orders(c *gin.Context) {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": orders, "meta": meta, "message": "seller orders loaded"})
+	c.JSON(http.StatusOK, gin.H{"data": ordersView(c, orders, model.ShopOrderCards), "meta": meta, "message": "seller orders loaded"})
 }
 
 func (h *SellerHandler) InventoryMovements(c *gin.Context) {

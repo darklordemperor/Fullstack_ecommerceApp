@@ -10,11 +10,12 @@ import (
 // Without it the answer is what clients have always read.
 func wantsCards(c *gin.Context) bool { return c.Query("view") == "card" }
 
-func ordersView(c *gin.Context, orders []model.Order) any {
+// ordersView answers orders whole, or as the cards their reader may see.
+func ordersView(c *gin.Context, orders []model.Order, cards func([]model.Order) []model.OrderCard) any {
 	if !wantsCards(c) {
 		return orders
 	}
-	return model.OrderCards(orders)
+	return cards(orders)
 }
 
 func productsView(c *gin.Context, products []model.Product) any {

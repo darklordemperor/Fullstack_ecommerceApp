@@ -73,7 +73,7 @@ func (h *AdminHandler) Orders(c *gin.Context) {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": orders, "meta": meta, "message": "orders loaded"})
+	c.JSON(http.StatusOK, gin.H{"data": ordersView(c, orders, model.AdminOrderCards), "meta": meta, "message": "orders loaded"})
 }
 
 func (h *AdminHandler) OperationsSummary(c *gin.Context) {

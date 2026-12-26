@@ -2108,3 +2108,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** the app keeps connections for 30 seconds, so one can die unnoticed when the phone changes networks. A read whose connection broke is now repeated once on a new one. Orders, payments and every other write are never repeated this way, because they may have arrived.
 - **Verified:** Flutter tests against a local server that breaks connections: a read is repeated, only once, and a write never; the offline and connection tests; `dart analyze`.
 - **Not verified:** a real phone changing networks. The full app tests run at the end of this list.
+
+## 2026-12-27: Smaller order lists for shops and admins
+
+- **Change:** `view=card` now also works on `GET /seller/orders` and `GET /admin/orders`, and the app's shop and admin lists ask for it. Admin cards add the customer's name; shop cards also the address, recipient, phone and note their page shows. Ten orders went from 12,941 to 6,741 bytes for a shop and 5,804 for an admin. Requests without it get full orders as before.
+- **Verified:** a unit test that each reader's card holds only the personal data meant for them; the size limits against MongoDB; the OpenAPI check, handler tests and `go vet`; the app's admin and seller tests; `dart analyze`.
+- **Not verified:** the Angular dashboard is unchanged, since its order list was already a small one of its own.
