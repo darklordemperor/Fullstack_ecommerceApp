@@ -10,6 +10,7 @@ import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/flas
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_category_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/product_compare_button.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_detail_controls.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_image_gallery.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
@@ -213,6 +214,7 @@ class ProductDetailBody extends ConsumerWidget {
                               ),
                           ],
                         ),
+                        ProductCompareButton(productId: item.id),
                         if (item.variants.isNotEmpty) ...[
                           const SizedBox(height: 22),
                           Text(

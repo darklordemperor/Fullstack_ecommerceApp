@@ -87,6 +87,8 @@ export const SCREENS = [
     path: (ids) => `/products/${ids.product.sneakers}` },
   { id: 'f21-product-soldout', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Sold-out product', route: '/products/:id',
     path: (ids) => `/products/${ids.product.serum}` },
+  { id: 'f21b-compare', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Compare products', route: '/compare',
+    path: () => '/compare' },
   { id: 'f22-seller-storefront', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Seller storefront', route: '/sellers/:seller',
     path: (ids) => `/sellers/${ids.seller}` },
   { id: 'f23-seller-storefront-2', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Seller storefront — vouchers and products', route: '/sellers/:seller',

@@ -18,6 +18,7 @@ List<RouteBase> get $appRoutes => [
   $privacySettingsRoute,
   $changePasswordRoute,
   $changeEmailRoute,
+  $compareRoute,
   $voucherWalletRoute,
   $signedInDevicesRoute,
   $ordersRoute,
@@ -367,6 +368,32 @@ mixin $ChangeEmailRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/change-email');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $compareRoute => GoRouteData.$route(
+  path: '/compare',
+  hasOverriddenOnExit: false,
+  factory: $CompareRoute._fromState,
+);
+
+mixin $CompareRoute on GoRouteData {
+  static CompareRoute _fromState(GoRouterState state) => const CompareRoute();
+
+  @override
+  String get location => GoRouteData.$location('/compare');
 
   @override
   void go(BuildContext context) => context.go(location);

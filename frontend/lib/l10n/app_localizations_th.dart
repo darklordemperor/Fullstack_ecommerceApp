@@ -2318,6 +2318,54 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get compareAdd => 'เปรียบเทียบ';
+
+  @override
+  String compareOpen(int count) {
+    return 'เปรียบเทียบ $count สินค้า';
+  }
+
+  @override
+  String compareFull(int max) {
+    return 'เปรียบเทียบได้ครั้งละ $max สินค้า กรุณานำออกก่อนหนึ่งรายการ';
+  }
+
+  @override
+  String get compareTitle => 'เปรียบเทียบสินค้า';
+
+  @override
+  String get compareClear => 'นำสินค้าออกทั้งหมด';
+
+  @override
+  String compareRemove(String product) {
+    return 'นำ $product ออกจากการเปรียบเทียบ';
+  }
+
+  @override
+  String get compareEmptyTitle => 'ยังไม่มีสินค้าให้เปรียบเทียบ';
+
+  @override
+  String get compareEmptyBody => 'เปิดหน้าสินค้าแล้วแตะ เปรียบเทียบ เพื่อเพิ่มที่นี่';
+
+  @override
+  String get compareNotLoaded => 'โหลดไม่สำเร็จ';
+
+  @override
+  String get compareRating => 'คะแนน';
+
+  @override
+  String get compareNoRating => 'ยังไม่มีคะแนน';
+
+  @override
+  String get compareStock => 'สินค้าคงเหลือ';
+
+  @override
+  String get compareOptions => 'ตัวเลือก';
+
+  @override
+  String get compareShop => 'ร้านค้า';
+
+  @override
   String get chatWithShop => 'แชทกับร้านค้า';
 
   @override

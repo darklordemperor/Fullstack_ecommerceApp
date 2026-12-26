@@ -2415,6 +2415,60 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get compareAdd => 'Compare';
+
+  @override
+  String compareOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return 'Compare $_temp0';
+  }
+
+  @override
+  String compareFull(int max) {
+    return 'You can compare $max products at a time. Take one out first.';
+  }
+
+  @override
+  String get compareTitle => 'Compare products';
+
+  @override
+  String get compareClear => 'Take out all products';
+
+  @override
+  String compareRemove(String product) {
+    return 'Take $product out of the comparison';
+  }
+
+  @override
+  String get compareEmptyTitle => 'Nothing to compare yet';
+
+  @override
+  String get compareEmptyBody => 'Open a product and tap Compare to place it here.';
+
+  @override
+  String get compareNotLoaded => 'Could not be loaded';
+
+  @override
+  String get compareRating => 'Rating';
+
+  @override
+  String get compareNoRating => 'No ratings yet';
+
+  @override
+  String get compareStock => 'In stock';
+
+  @override
+  String get compareOptions => 'Options';
+
+  @override
+  String get compareShop => 'Shop';
+
+  @override
   String get chatWithShop => 'Chat with shop';
 
   @override

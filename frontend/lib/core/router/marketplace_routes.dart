@@ -27,6 +27,7 @@ import 'package:ecommerce_frontend/features/order/presentation/screens/order_det
 import 'package:ecommerce_frontend/features/order/presentation/screens/orders_screen.dart';
 import 'package:ecommerce_frontend/features/privacy/presentation/screens/privacy_policy_screen.dart';
 import 'package:ecommerce_frontend/features/privacy/presentation/screens/privacy_settings_screen.dart';
+import 'package:ecommerce_frontend/features/product/presentation/screens/product_compare_screen.dart';
 import 'package:ecommerce_frontend/features/product/presentation/screens/product_detail_screen.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/profile_screen.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/seller_apply_screen.dart';
@@ -210,6 +211,15 @@ class ChangeEmailRoute extends GoRouteData with $ChangeEmailRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => const ChangeEmailScreen();
+}
+
+/// The products the customer chose to compare.
+@TypedGoRoute<CompareRoute>(path: '/compare')
+class CompareRoute extends GoRouteData with $CompareRoute {
+  const CompareRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const ProductCompareScreen();
 }
 
 /// The customer's saved vouchers.

@@ -255,6 +255,8 @@ product and seller detail links.
   add payments, codes or tokens. The answers belong to the account: every
   sign-out and sign-in clears them. No connection, or a 5xx, never ends a
   session; only a refusal does.
+- Comparing products (`/compare`, app only): at most 4 ids, kept in memory and
+  forgotten at sign-out. Nothing is sent to the server but the product reads.
 - Search suggestions (`GET /products/suggestions?q=`, public, cached): up to 6
   products and 3 shops whose name contains the text literally (2-60
   characters, Thai included), names starting with it first, then the most

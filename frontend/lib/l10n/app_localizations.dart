@@ -4227,6 +4227,90 @@ abstract class AppLocalizations {
   /// **'The customer changed the address of order #{order}. Check it before you pack.'**
   String addressChangedNoticeBody(String order);
 
+  /// No description provided for @compareAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get compareAdd;
+
+  /// No description provided for @compareOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare {count, plural, =1{1 product} other{{count} products}}'**
+  String compareOpen(int count);
+
+  /// No description provided for @compareFull.
+  ///
+  /// In en, this message translates to:
+  /// **'You can compare {max} products at a time. Take one out first.'**
+  String compareFull(int max);
+
+  /// No description provided for @compareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare products'**
+  String get compareTitle;
+
+  /// No description provided for @compareClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out all products'**
+  String get compareClear;
+
+  /// No description provided for @compareRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Take {product} out of the comparison'**
+  String compareRemove(String product);
+
+  /// No description provided for @compareEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to compare yet'**
+  String get compareEmptyTitle;
+
+  /// No description provided for @compareEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a product and tap Compare to place it here.'**
+  String get compareEmptyBody;
+
+  /// No description provided for @compareNotLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not be loaded'**
+  String get compareNotLoaded;
+
+  /// No description provided for @compareRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get compareRating;
+
+  /// No description provided for @compareNoRating.
+  ///
+  /// In en, this message translates to:
+  /// **'No ratings yet'**
+  String get compareNoRating;
+
+  /// No description provided for @compareStock.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock'**
+  String get compareStock;
+
+  /// No description provided for @compareOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get compareOptions;
+
+  /// No description provided for @compareShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get compareShop;
+
   /// No description provided for @chatWithShop.
   ///
   /// In en, this message translates to:
