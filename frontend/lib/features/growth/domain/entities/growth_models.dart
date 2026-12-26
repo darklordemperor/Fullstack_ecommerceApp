@@ -366,11 +366,15 @@ class SupportMessageModel {
     required this.authorRole,
     required this.body,
     required this.createdAt,
+    this.photo,
   });
 
   final String id;
   final String authorRole;
+
+  /// Empty when the message is only a [photo].
   final String body;
+  final ReviewPhotoModel? photo;
   final DateTime? createdAt;
 
   factory SupportMessageModel.fromJson(Map<String, dynamic> json) => SupportMessageModel(
@@ -378,6 +382,10 @@ class SupportMessageModel {
     authorRole: json['author_role'] as String? ?? '',
     body: json['body'] as String? ?? '',
     createdAt: .tryParse(json['created_at'] as String? ?? ''),
+    photo: switch (json['photo']) {
+      final Map<String, dynamic> photo => .fromJson(photo),
+      _ => null,
+    },
   );
 }
 

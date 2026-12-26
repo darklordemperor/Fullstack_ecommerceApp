@@ -477,6 +477,25 @@ func (h *SupportHandler) CustomerReply(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "reply added"})
 }
 
+// CustomerPhoto takes a photo as multipart field "file" and an optional text
+// as "body".
+func (h *SupportHandler) CustomerPhoto(c *gin.Context) {
+	ticketID, ok := pathObjectID(c, "id")
+	if !ok {
+		return
+	}
+	data, ok := readImageUpload(c)
+	if !ok {
+		return
+	}
+	if err := h.support.SendPhoto(c.Request.Context(), c.MustGet("user_id").(model.ID),
+		ticketID, data, c.PostForm("body")); err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "photo added"})
+}
+
 func (h *SupportHandler) AdminTickets(c *gin.Context) {
 	tickets, meta, err := h.support.AdminTickets(
 		c.Request.Context(), c.Query("status"),

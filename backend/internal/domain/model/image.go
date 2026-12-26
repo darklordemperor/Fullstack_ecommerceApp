@@ -9,11 +9,12 @@ const (
 	ImagePurposeReview  = "review"
 	ImagePurposeChat    = "chat"
 	ImagePurposeReturn  = "return"
+	ImagePurposeSupport = "support"
 )
 
 // PrivateImagePurposes are the photos only the people involved may see. Their
 // links work without signing in, so their names are random.
-var PrivateImagePurposes = []string{ImagePurposeChat, ImagePurposeReturn}
+var PrivateImagePurposes = []string{ImagePurposeChat, ImagePurposeReturn, ImagePurposeSupport}
 
 // MaxImageUploadBytes bounds one uploaded file before decoding.
 const MaxImageUploadBytes = 10 << 20

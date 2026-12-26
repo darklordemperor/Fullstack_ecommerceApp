@@ -377,7 +377,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	tabBadgesHandler := handler.NewTabBadgesHandler(
 		usecase.NewTabBadgesUsecase(cartRepo, notificationRepo),
 	)
-	supportUsecase := usecase.NewSupportUsecase(supportRepo, notificationRepo)
+	supportUsecase := usecase.NewSupportUsecase(supportRepo, notificationRepo).WithPhotos(imageUsecase)
 	supportHandler := handler.NewSupportHandler(supportUsecase)
 	refundHandler := handler.NewRefundHandler(refundUsecase)
 	restockAlertUsecase := usecase.NewRestockAlertUsecase(
@@ -979,6 +979,7 @@ func registerRoutes(
 	support.GET("/tickets", h.support.CustomerTickets)
 	support.POST("/tickets", h.support.Create)
 	support.POST("/tickets/:id/messages", h.support.CustomerReply)
+	support.POST("/tickets/:id/photos", userActionLimit(cfg, sharedLimits, "support_photos"), h.support.CustomerPhoto)
 
 	seller := api.Group(
 		"/seller",

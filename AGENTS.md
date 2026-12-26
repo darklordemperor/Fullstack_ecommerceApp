@@ -386,6 +386,10 @@ product and seller detail links.
   hash: the links work without signing in, so nobody may guess one. The files
   go with the message (admin removal) or the account; the report queue shows
   the reported message's photo. Export format 17.
+- Support photos (`POST /support/tickets/{id}/photos`, customer only, one per
+  message, with an optional `body`) use the same private storage and are
+  refused once the request is closed. Both admin tools show them. Deleting an
+  account deletes its support requests and their photos.
 - Quick replies (`GET`, `PUT /seller/quick-replies`): a shop's own list of at
   most 20 short chat answers (1-300 characters), saved whole; one bad text
   refuses the list. The app only inserts them into the message, it never sends

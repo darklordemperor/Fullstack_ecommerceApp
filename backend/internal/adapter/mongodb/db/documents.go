@@ -534,11 +534,12 @@ type notificationOutboxEventDocument struct {
 }
 
 type supportMessageDocument struct {
-	ID         model.ID  `bson:"id"`
-	AuthorID   model.ID  `bson:"author_id"`
-	AuthorRole string    `bson:"author_role"`
-	Body       string    `bson:"body"`
-	CreatedAt  time.Time `bson:"created_at"`
+	ID         model.ID           `bson:"id"`
+	AuthorID   model.ID           `bson:"author_id"`
+	AuthorRole string             `bson:"author_role"`
+	Body       string             `bson:"body"`
+	Photo      *model.ReviewPhoto `bson:"photo,omitempty"`
+	CreatedAt  time.Time          `bson:"created_at"`
 }
 
 type supportTicketDocument struct {

@@ -268,6 +268,15 @@ class GrowthMutation extends _$GrowthMutation {
     });
   }
 
+  Future<void> sendSupportPhoto(String id, Uint8List bytes, String fileName) async {
+    final repository = ref.read(growthRepositoryProvider);
+    await _run(.support, () async {
+      await repository.sendSupportPhoto(id, bytes, fileName);
+      if (!ref.mounted) return;
+      ref.invalidate(supportTicketsProvider);
+    });
+  }
+
   Future<void> createRefundRequest(String orderId, String reason) async {
     final repository = ref.read(growthRepositoryProvider);
     await _run(.refund, () async {

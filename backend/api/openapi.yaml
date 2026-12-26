@@ -3930,6 +3930,32 @@ paths:
         "200": { description: Reply added }
         "403": { $ref: "#/components/responses/Error" }
 
+  /support/tickets/{id}/photos:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: sendSupportPhoto
+      tags: [support]
+      summary: Send a photo in an owned support ticket
+      description: Refused once the ticket is closed. Only the customer and the admins see it.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary, description: "JPEG, PNG or WebP, at most 10 MB" }
+                body: { type: string, maxLength: 4000, description: Optional text shown with the photo }
+      responses:
+        "200": { description: Photo added }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/UserActionRateLimited" }
+
   /orders/{id}/refund-requests:
     post:
       tags: [refunds]

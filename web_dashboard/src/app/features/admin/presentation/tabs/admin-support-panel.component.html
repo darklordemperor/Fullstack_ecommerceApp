@@ -28,7 +28,18 @@
               "
             >
               <p class="text-[10px] font-black uppercase">{{ message.author_role }}</p>
-              <p class="mt-1 leading-5">{{ message.body }}</p>
+              @if (message.photo; as photo) {
+                <a [href]="photoUrl(photo.url)" target="_blank" rel="noopener noreferrer">
+                  <img
+                    [src]="photoUrl(photo.thumbnail_url || photo.url)"
+                    alt="Open the photo in this message"
+                    class="mt-1 h-24 w-24 rounded-2xl border border-line object-cover"
+                  />
+                </a>
+              }
+              @if (message.body) {
+                <p class="mt-1 leading-5">{{ message.body }}</p>
+              }
             </div>
           }
         </div>

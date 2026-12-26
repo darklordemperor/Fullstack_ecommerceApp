@@ -1,8 +1,13 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/chat/presentation/widgets/chat_photo_widgets.dart';
+import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/review_photo_provider.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/review_photo_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -79,11 +84,15 @@ class SupportScreen extends ConsumerWidget {
                         SupportMessageBubble(
                           body: message.body,
                           fromCustomer: message.authorRole == 'customer',
+                          photo: message.photo,
                         ),
                     ],
                     onReply: ticket.status == 'closed' || submitting
                         ? null
                         : () => _reply(context, ref, ticket.id, ticket.subject),
+                    onPhoto: ticket.status == 'closed' || submitting
+                        ? null
+                        : () => _sendPhoto(context, ref, ticket.id),
                   );
                 },
               );
@@ -106,6 +115,15 @@ class SupportScreen extends ConsumerWidget {
         .createSupportTicket(draft.subject, draft.category, draft.message);
   }
 
+  Future<void> _sendPhoto(BuildContext context, WidgetRef ref, String ticketId) async {
+    final picked = await ref.read(reviewPhotoPickerProvider).pick(context);
+    if (picked == null || !context.mounted) return;
+    if (!await ChatPhotoPreview.confirm(context, picked.bytes, '')) return;
+    await ref
+        .read(growthMutationProvider.notifier)
+        .sendSupportPhoto(ticketId, picked.bytes, picked.name);
+  }
+
   Future<void> _reply(BuildContext context, WidgetRef ref, String ticketId, String subject) async {
     final message = await showDialog<String>(
       context: context,
@@ -126,6 +144,7 @@ class SupportTicketCard extends StatelessWidget {
     required this.status,
     required this.messages,
     required this.onReply,
+    required this.onPhoto,
   });
 
   final String subject;
@@ -135,6 +154,7 @@ class SupportTicketCard extends StatelessWidget {
   /// The conversation, one [SupportMessageBubble] per message.
   final List<Widget> messages;
   final VoidCallback? onReply;
+  final VoidCallback? onPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -153,10 +173,22 @@ class SupportTicketCard extends StatelessWidget {
           const SizedBox(height: 12),
           Align(
             alignment: Alignment.centerRight,
-            child: OutlinedButton.icon(
-              onPressed: onReply,
-              icon: const Icon(Icons.reply_rounded),
-              label: Text(context.l10n.reply),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  key: AppWidgetKeys.supportSendPhotoButton,
+                  onPressed: onPhoto,
+                  icon: const Icon(Icons.add_a_photo_outlined),
+                  label: Text(context.l10n.chatSendPhoto),
+                ),
+                OutlinedButton.icon(
+                  onPressed: onReply,
+                  icon: const Icon(Icons.reply_rounded),
+                  label: Text(context.l10n.reply),
+                ),
+              ],
             ),
           ),
         ],
@@ -168,8 +200,14 @@ class SupportTicketCard extends StatelessWidget {
 /// One support message, on the right when the customer wrote it.
 @visibleForTesting
 class SupportMessageBubble extends StatelessWidget {
-  const SupportMessageBubble({super.key, required this.body, required this.fromCustomer});
+  const SupportMessageBubble({
+    super.key,
+    required this.body,
+    required this.fromCustomer,
+    this.photo,
+  });
 
+  final ReviewPhotoModel? photo;
   final String body;
   final bool fromCustomer;
 
@@ -186,7 +224,15 @@ class SupportMessageBubble extends StatelessWidget {
           color: fromCustomer ? colors.primaryContainer : colors.surfaceContainerHighest,
           borderRadius: const BorderRadius.all(.circular(16)),
         ),
-        child: Text(body),
+        child: Column(
+          crossAxisAlignment: .start,
+          spacing: 8,
+          children: [
+            if (photo case final photo?)
+              ReviewPhotoStrip(photoUrls: [photo.url], thumbnailUrls: [photo.thumbnailUrl]),
+            if (body.isNotEmpty) Text(body),
+          ],
+        ),
       ),
     );
   }

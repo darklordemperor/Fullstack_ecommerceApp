@@ -489,6 +489,10 @@ class _JourneyGrowthRepository implements GrowthRepository {
   Future<void> replySupportTicket(String id, String message) => throw UnimplementedError();
 
   @override
+  Future<void> sendSupportPhoto(String id, Uint8List bytes, String fileName) =>
+      throw UnimplementedError();
+
+  @override
   Future<PagedList<RefundRequestModel>> refundRequests({int page = 1}) async => const PagedList([]);
 
   @override

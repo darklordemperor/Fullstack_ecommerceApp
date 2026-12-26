@@ -6,6 +6,8 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_moderation_filters.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/providers/admin_provider.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/widgets/admin_moderation_widgets.dart';
+import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/review_photo_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -57,7 +59,10 @@ class AdminSupportTab extends ConsumerWidget {
               category: ticket.category,
               status: ticket.status,
               priority: ticket.priority,
-              messages: [for (final message in ticket.messages) (message.authorRole, message.body)],
+              messages: [
+                for (final message in ticket.messages)
+                  (message.authorRole, message.body, message.photo),
+              ],
               busy: runningId != null,
               onReply: (text) =>
                   ref.read(adminModerationProvider.notifier).replyTicket(ticket.id, text),
@@ -91,8 +96,8 @@ class AdminTicketCard extends StatefulWidget {
   final String status;
   final String priority;
 
-  /// The thread as (author role, body), oldest first.
-  final List<(String, String)> messages;
+  /// The thread as (author role, body, photo), oldest first.
+  final List<(String, String, ReviewPhotoModel?)> messages;
   final bool busy;
   final Future<void> Function(String reply) onReply;
   final Future<void> Function(String status, String priority) onSave;
@@ -158,7 +163,7 @@ class _AdminTicketCardState extends State<AdminTicketCard> {
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             AppSpace.gapSm,
-            for (final (role, body) in widget.messages)
+            for (final (role, body, photo) in widget.messages) ...[
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpace.xs),
                 child: Text.rich(
@@ -174,6 +179,15 @@ class _AdminTicketCardState extends State<AdminTicketCard> {
                   ),
                 ),
               ),
+              if (photo != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpace.xs),
+                  child: ReviewPhotoStrip(
+                    photoUrls: [photo.url],
+                    thumbnailUrls: [photo.thumbnailUrl],
+                  ),
+                ),
+            ],
             AppSpace.gapSm,
             TextField(
               key: AppWidgetKeys.adminTicketReply(widget.ticketId),

@@ -9,9 +9,18 @@ import (
 	"ecommerce/backend/internal/domain/model"
 )
 
+const maxSupportMessageBytes = 4_000
+
 type SupportUsecase struct {
 	tickets       domain.SupportRepository
 	notifications domain.NotificationRepository
+	photos        privatePhotos
+}
+
+// WithPhotos lets customers send photos with a support request.
+func (u *SupportUsecase) WithPhotos(photos privatePhotos) *SupportUsecase {
+	u.photos = photos
+	return u
 }
 
 func NewSupportUsecase(
@@ -30,7 +39,7 @@ func (u *SupportUsecase) Create(
 	req.Category = strings.TrimSpace(req.Category)
 	req.Message = strings.TrimSpace(req.Message)
 	if len(req.Subject) < 5 || len(req.Subject) > 160 ||
-		len(req.Message) < 10 || len(req.Message) > 4_000 ||
+		len(req.Message) < 10 || len(req.Message) > maxSupportMessageBytes ||
 		!allowedSupportCategory(req.Category) {
 		return nil, domain.ErrInvalidTicketStatus
 	}
@@ -71,17 +80,53 @@ func (u *SupportUsecase) CustomerReply(
 	customerID, ticketID model.ID,
 	body string,
 ) error {
-	ticket, err := u.tickets.FindByID(ctx, ticketID)
+	if _, err := u.ownTicket(ctx, customerID, ticketID); err != nil {
+		return err
+	}
+	return u.addMessage(ctx, ticketID, customerID, "customer", body)
+}
+
+// SendPhoto adds a photo to the customer's request, with a text if there is
+// one. A photo whose message is refused is deleted again.
+func (u *SupportUsecase) SendPhoto(
+	ctx context.Context,
+	customerID, ticketID model.ID,
+	data []byte,
+	body string,
+) error {
+	ticket, err := u.ownTicket(ctx, customerID, ticketID)
 	if err != nil {
 		return err
 	}
+	body = strings.TrimSpace(body)
+	if u.photos == nil || ticket.Status == model.TicketStatusClosed || len(body) > maxSupportMessageBytes {
+		return domain.ErrInvalidTicketStatus
+	}
+	photo, err := u.photos.UploadPrivatePhoto(ctx, model.ImagePurposeSupport, data)
+	if err != nil {
+		return err
+	}
+	err = u.store(ctx, ticketID, model.SupportMessage{
+		AuthorID: customerID, AuthorRole: "customer", Body: body, Photo: photo,
+	})
+	if err != nil {
+		u.photos.DeletePrivatePhotos(context.WithoutCancel(ctx), []string{photo.URL})
+	}
+	return err
+}
+
+func (u *SupportUsecase) ownTicket(ctx context.Context, customerID, ticketID model.ID) (*model.SupportTicket, error) {
+	ticket, err := u.tickets.FindByID(ctx, ticketID)
+	if err != nil {
+		return nil, err
+	}
 	if ticket == nil {
-		return domain.ErrNotFound
+		return nil, domain.ErrNotFound
 	}
 	if ticket.CustomerID != customerID {
-		return domain.ErrForbidden
+		return nil, domain.ErrForbidden
 	}
-	return u.addMessage(ctx, ticketID, customerID, "customer", body)
+	return ticket, nil
 }
 
 func (u *SupportUsecase) AdminTickets(
@@ -120,13 +165,15 @@ func (u *SupportUsecase) addMessage(
 	role, body string,
 ) error {
 	body = strings.TrimSpace(body)
-	if len(body) < 1 || len(body) > 4_000 {
+	if len(body) < 1 || len(body) > maxSupportMessageBytes {
 		return domain.ErrInvalidTicketStatus
 	}
-	updated, err := u.tickets.AddMessage(ctx, ticketID, model.SupportMessage{
-		ID: model.NewID(), AuthorID: authorID, AuthorRole: role,
-		Body: body, CreatedAt: time.Now().UTC(),
-	})
+	return u.store(ctx, ticketID, model.SupportMessage{AuthorID: authorID, AuthorRole: role, Body: body})
+}
+
+func (u *SupportUsecase) store(ctx context.Context, ticketID model.ID, message model.SupportMessage) error {
+	message.ID, message.CreatedAt = model.NewID(), time.Now().UTC()
+	updated, err := u.tickets.AddMessage(ctx, ticketID, message)
 	if err != nil {
 		return err
 	}

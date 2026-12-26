@@ -424,11 +424,13 @@ const (
 )
 
 type SupportMessage struct {
-	ID         ID        `json:"id"`
-	AuthorID   ID        `json:"-"`
-	AuthorRole string    `json:"author_role"`
-	Body       string    `json:"body"`
-	CreatedAt  time.Time `json:"created_at"`
+	ID         ID     `json:"id"`
+	AuthorID   ID     `json:"-"`
+	AuthorRole string `json:"author_role"`
+	// Body can be empty when the message is a photo.
+	Body      string       `json:"body"`
+	Photo     *ReviewPhoto `json:"photo,omitempty"`
+	CreatedAt time.Time    `json:"created_at"`
 }
 
 type SupportTicket struct {

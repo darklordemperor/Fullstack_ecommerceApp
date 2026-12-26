@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
@@ -315,6 +316,9 @@ class _GrowthRepository implements GrowthRepository {
 
   @override
   Future<void> replySupportTicket(String id, String message) async {}
+
+  @override
+  Future<void> sendSupportPhoto(String id, Uint8List bytes, String fileName) async {}
 
   @override
   Future<ReviewPageModel> reviews(

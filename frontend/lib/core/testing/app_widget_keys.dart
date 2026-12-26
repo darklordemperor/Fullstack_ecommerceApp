@@ -193,6 +193,7 @@ abstract final class AppWidgetKeys {
   static const productRestockCancelButton = ValueKey<String>('product-restock-cancel-button');
   static const productQuestionsSection = ValueKey<String>('product-questions-section');
   static const productAskQuestionButton = ValueKey<String>('product-ask-question-button');
+  static const supportSendPhotoButton = ValueKey<String>('support-send-photo-button');
   static const orderChangeAddressButton = ValueKey<String>('order-change-address-button');
   static const productChatWithShopButton = ValueKey<String>('product-chat-with-shop-button');
   static const chatComposerField = ValueKey<String>('chat-composer-field');

@@ -122,7 +122,7 @@ type AccountErasureRepository interface {
 	// ReviewPhotosInUse reports which of urls another review still shows:
 	// keys are content hashes, so two reviews can share one file.
 	ReviewPhotosInUse(ctx context.Context, urls []string) (map[string]bool, error)
-	// PrivatePhotoURLs lists the photos in the user's returns and chats, both sides, read
+	// PrivatePhotoURLs lists the photos in the user's returns, support requests and chats (both sides), read
 	// before erasure like the review photos.
 	PrivatePhotoURLs(ctx context.Context, userID model.ID) ([]string, error)
 }

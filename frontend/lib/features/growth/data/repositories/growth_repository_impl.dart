@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/api_paths.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
@@ -147,6 +149,12 @@ class GrowthRepositoryImpl implements GrowthRepository {
   @override
   Future<void> replySupportTicket(String id, String message) =>
       _dio.post<Object?>('/support/tickets/$id/messages', data: {'message': message});
+
+  @override
+  Future<void> sendSupportPhoto(String id, Uint8List bytes, String fileName) => _dio.post<Object?>(
+    '/support/tickets/$id/photos',
+    data: FormData.fromMap({'file': MultipartFile.fromBytes(bytes, filename: fileName)}),
+  );
 
   @override
   Future<PagedList<RefundRequestModel>> refundRequests({int page = 1}) async {

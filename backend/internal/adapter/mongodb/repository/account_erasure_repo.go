@@ -193,6 +193,9 @@ func (r *AccountErasureRepository) EraseAccount(
 	if _, err := r.db.Collection("return_requests").DeleteMany(ctx, byCustomer); err != nil {
 		return fmt.Errorf("delete return requests: %w", err)
 	}
+	if _, err := r.db.Collection("support_tickets").DeleteMany(ctx, byCustomer); err != nil {
+		return fmt.Errorf("delete support tickets: %w", err)
+	}
 	return nil
 }
 
@@ -226,12 +229,16 @@ func (r *AccountErasureRepository) ReviewPhotoURLs(ctx context.Context, userID m
 }
 
 func (r *AccountErasureRepository) PrivatePhotoURLs(ctx context.Context, userID model.ID) ([]string, error) {
-	var urls []string
-	if err := r.db.Collection("return_requests").Distinct(ctx, "photos.url",
-		bson.M{"customer_id": userID}).Decode(&urls); err != nil {
+	var urls, support []string
+	byCustomer := bson.M{"customer_id": userID}
+	if err := r.db.Collection("return_requests").Distinct(ctx, "photos.url", byCustomer).Decode(&urls); err != nil {
 		return nil, fmt.Errorf("find return photos: %w", err)
 	}
-	conversationIDs, err := distinctIDs(ctx, r.db.Collection("conversations"), "_id", bson.M{"customer_id": userID})
+	if err := r.db.Collection("support_tickets").Distinct(ctx, "messages.photo.url", byCustomer).Decode(&support); err != nil {
+		return nil, fmt.Errorf("find support photos: %w", err)
+	}
+	urls = append(urls, support...)
+	conversationIDs, err := distinctIDs(ctx, r.db.Collection("conversations"), "_id", byCustomer)
 	if err != nil || len(conversationIDs) == 0 {
 		return urls, err
 	}

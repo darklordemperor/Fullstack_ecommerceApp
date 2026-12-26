@@ -16,7 +16,8 @@ import "time"
 // account is signed in), 16 added known_devices (where it signed in before),
 // 17 added photo to chat_messages, 18 added shop_staff and
 // shop_staff_activity, 19 added customer_note to orders, review_reminders to
-// push_preferences and saved_vouchers, 20 added photos to return_requests.
+// push_preferences and saved_vouchers, 20 added photos to return_requests
+// and to the messages of support_tickets.
 const DataExportFormatVersion = 20
 
 // PersonalDataExport is everything the marketplace stores about a user that

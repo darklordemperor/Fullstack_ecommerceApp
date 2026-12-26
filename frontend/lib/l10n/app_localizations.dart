@@ -114,7 +114,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyCollectBody.
   ///
   /// In en, this message translates to:
-  /// **'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders and your notes to the shop, saved vouchers, returns and the photos in them, reviews and their photos, questions, chats with shops and the photos in them, reports, wishlist, followed shops, support messages, the products you view, the app language when you order, the devices you sign in on (model or browser, and when), your work for a shop and what you do there, and an identifier of your device for notifications.'**
+  /// **'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders and your notes to the shop, saved vouchers, returns and the photos in them, reviews and their photos, questions, chats with shops and the photos in them, reports, wishlist, followed shops, support messages and the photos in them, the products you view, the app language when you order, the devices you sign in on (model or browser, and when), your work for a shop and what you do there, and an identifier of your device for notifications.'**
   String get privacyPolicyCollectBody;
 
   /// No description provided for @privacyPolicyUseTitle.
@@ -276,7 +276,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountErased.
   ///
   /// In en, this message translates to:
-  /// **'Your profile, saved addresses, cart, wishlist, followed shops and notifications are deleted, and you are signed out everywhere.'**
+  /// **'Your profile, saved addresses, cart, wishlist, followed shops, support messages and notifications are deleted, and you are signed out everywhere.'**
   String get deleteAccountErased;
 
   /// No description provided for @deleteAccountKept.

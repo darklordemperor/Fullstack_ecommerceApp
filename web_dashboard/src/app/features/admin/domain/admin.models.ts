@@ -87,7 +87,9 @@ export interface CouponDraft {
 export interface SupportMessageModel {
   id: string;
   author_role: string;
+  /** Empty when the message is only a photo. */
   body: string;
+  photo?: ReviewPhotoModel;
   created_at: string;
 }
 
