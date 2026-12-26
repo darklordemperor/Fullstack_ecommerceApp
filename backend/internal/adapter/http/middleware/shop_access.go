@@ -49,6 +49,9 @@ var StaffRoutes = map[string]StaffRoute{
 
 	"GET /seller/orders":                   {Permission: model.StaffOrders},
 	"GET /seller/orders/export":            {model.StaffOrders, "orders_downloaded"},
+	"GET /seller/orders/to-ship":           {Permission: model.StaffOrders},
+	"GET /seller/orders/ship-file":         {model.StaffOrders, "orders_downloaded"},
+	"POST /seller/orders/ship":             {model.StaffOrders, "orders_shipped"},
 	"GET /seller/orders/:id/packing-slip":  {model.StaffOrders, "packing_slip_downloaded"},
 	"PUT /seller/orders/:id/fulfillment":   {model.StaffOrders, "order_updated"},
 	"GET /seller/parcel-carriers":          {Permission: model.StaffOrders},

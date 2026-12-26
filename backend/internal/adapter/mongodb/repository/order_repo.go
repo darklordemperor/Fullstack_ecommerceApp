@@ -66,6 +66,30 @@ func (r *OrderRepository) FindBySeller(ctx context.Context, sellerID model.ID) (
 	return orders, nil
 }
 
+// FindForShipping lists the shop's orders with these ids; without ids, the
+// paid ones that wait for their parcel, oldest first.
+func (r *OrderRepository) FindForShipping(
+	ctx context.Context, sellerID model.ID, ids []model.ID, limit int,
+) ([]model.Order, error) {
+	filter := bson.M{"seller_id": sellerID}
+	if ids != nil {
+		filter["_id"] = bson.M{"$in": ids}
+	} else {
+		filter["payment_status"] = model.PaymentStatusPaid
+		filter["status"] = bson.M{"$in": bson.A{model.OrderStatusPaid, model.OrderStatusProcessing}}
+	}
+	cursor, err := r.collection.Find(ctx, filter,
+		options.Find().SetSort(bson.D{{Key: "created_at", Value: 1}, {Key: "_id", Value: 1}}).SetLimit(int64(limit)))
+	if err != nil {
+		return nil, err
+	}
+	var orders []model.Order
+	if err := cursor.All(ctx, &orders); err != nil {
+		return nil, err
+	}
+	return orders, nil
+}
+
 // FindBySellerBetween lists at most limit orders placed in [from, to), oldest
 // first.
 func (r *OrderRepository) FindBySellerBetween(

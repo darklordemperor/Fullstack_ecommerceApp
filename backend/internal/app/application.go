@@ -439,7 +439,8 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		// fast rather than queued until its timeout.
 		middleware.LoadShed(cfg.MaxInFlightRequests, cfg.LoadShedWait, metrics.RecordShed, loadShedExemptRoutes...),
 		middleware.TimeoutWithOverrides(cfg.RequestTimeout, map[string]time.Duration{
-			"/api/v1/admin/sales": cfg.ReportRequestTimeout,
+			"/api/v1/admin/sales":        cfg.ReportRequestTimeout,
+			"/api/v1/seller/orders/ship": cfg.ReportRequestTimeout,
 		}),
 		// The image uploads set their own, larger body limit.
 		middleware.BodyLimit(cfg.RequestBodyLimit, imageUploadRoutes...),
@@ -513,6 +514,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		receipt:         receiptHandler,
 		sellerOrderFile: handler.NewSellerOrderFileHandler(
 			usecase.NewSellerOrderFileUsecase(orderRepo, receiptRenderer),
+			usecase.NewShipOrdersUsecase(orderRepo, orderUsecase),
 		),
 		payout:    payoutHandler,
 		push:      pushHandler,
@@ -1004,6 +1006,9 @@ func registerRoutes(
 	seller.GET("/orders", h.seller.Orders)
 	orderFileLimit := userActionLimit(cfg, sharedLimits, "order-files")
 	seller.GET("/orders/export", orderFileLimit, h.sellerOrderFile.Export)
+	seller.GET("/orders/to-ship", h.sellerOrderFile.Waiting)
+	seller.GET("/orders/ship-file", orderFileLimit, h.sellerOrderFile.ShipFile)
+	seller.POST("/orders/ship", orderFileLimit, h.sellerOrderFile.Ship)
 	seller.GET("/orders/:id/packing-slip", orderFileLimit, h.sellerOrderFile.PackingSlip)
 	seller.GET("/inventory-movements", h.seller.InventoryMovements)
 	seller.GET("/restock-demand", h.restockAlert.SellerDemand)

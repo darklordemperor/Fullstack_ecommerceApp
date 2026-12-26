@@ -4311,6 +4311,114 @@ abstract class AppLocalizations {
   /// **'Shop'**
   String get compareShop;
 
+  /// No description provided for @shipOrdersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ship many orders'**
+  String get shipOrdersTitle;
+
+  /// No description provided for @shipOrdersHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the orders that wait for a parcel, fill in the carrier and tracking_number columns, save as CSV and choose the file. Lines you leave empty stay as they are. Keep tracking numbers as text, or a spreadsheet rounds long ones.'**
+  String get shipOrdersHelp;
+
+  /// No description provided for @shipOrdersDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download orders to ship'**
+  String get shipOrdersDownload;
+
+  /// No description provided for @shipOrdersTypeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Or type the numbers here: one carrier, and a tracking number for each order you ship now.'**
+  String get shipOrdersTypeHelp;
+
+  /// No description provided for @shipOrdersCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Enter carrier and numbers} =1{Check 1 parcel} other{Check {count} parcels}}'**
+  String shipOrdersCheck(int count);
+
+  /// No description provided for @shipOrdersConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Ship 1 order} other{Ship {count} orders}}'**
+  String shipOrdersConfirm(int count);
+
+  /// No description provided for @shipOrdersReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No order can be shipped} =1{1 order ready, not shipped yet} other{{count} orders ready, not shipped yet}}'**
+  String shipOrdersReady(int count);
+
+  /// No description provided for @shipOrdersDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No order was shipped} =1{1 order shipped} other{{count} orders shipped}}'**
+  String shipOrdersDone(int count);
+
+  /// No description provided for @shipOrdersRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 order has a problem and stays as it is.} other{{count} orders have a problem and stay as they are.}}'**
+  String shipOrdersRefused(int count);
+
+  /// No description provided for @shipOrdersBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the list'**
+  String get shipOrdersBack;
+
+  /// No description provided for @shipOrdersNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to ship'**
+  String get shipOrdersNoneTitle;
+
+  /// No description provided for @shipOrdersNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid orders that wait for a parcel appear here.'**
+  String get shipOrdersNoneBody;
+
+  /// No description provided for @shipOrdersUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop has no order with this number'**
+  String get shipOrdersUnknown;
+
+  /// No description provided for @shipOrdersNotWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'This order does not wait for a parcel: it is unpaid, closed or already shipped'**
+  String get shipOrdersNotWaiting;
+
+  /// No description provided for @shipOrdersDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This order is in the list twice'**
+  String get shipOrdersDuplicate;
+
+  /// No description provided for @shipOrdersRounded.
+  ///
+  /// In en, this message translates to:
+  /// **'The spreadsheet rounded this number. Format the column as text and enter it again'**
+  String get shipOrdersRounded;
+
+  /// No description provided for @shipOrdersRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'{column} is missing'**
+  String shipOrdersRequired(String column);
+
+  /// No description provided for @shipOrdersTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'{column} is longer than 100 characters'**
+  String shipOrdersTooLong(String column);
+
   /// No description provided for @chatWithShop.
   ///
   /// In en, this message translates to:
@@ -5478,13 +5586,13 @@ abstract class AppLocalizations {
   /// No description provided for @productImportColumns.
   ///
   /// In en, this message translates to:
-  /// **'The first line must have the column titles of the template.'**
+  /// **'The first line must have the column titles of the file you downloaded.'**
   String get productImportColumns;
 
   /// No description provided for @productImportTooManyRows.
   ///
   /// In en, this message translates to:
-  /// **'The file is too large. Use at most 200 products per file.'**
+  /// **'The file is too large. Split it into smaller files.'**
   String get productImportTooManyRows;
 
   /// No description provided for @recommendedForYou.
@@ -6486,7 +6594,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffAction.
   ///
   /// In en, this message translates to:
-  /// **'{action, select, product_created{Added a product} product_updated{Changed a product} product_deleted{Deleted a product} product_hidden{Hid a product} product_shown{Showed a hidden product} products_imported{Added products from a file} products_downloaded{Downloaded the product file} products_file_updated{Changed products with a file} stock_alert_changed{Changed a low-stock alert} orders_downloaded{Downloaded orders} packing_slip_downloaded{Downloaded a packing slip} order_updated{Updated an order} return_approved{Approved a return} return_rejected{Declined a return} return_received{Received a return} replacement_sent{Sent a replacement} return_restocked{Put a return back into stock} quick_replies_changed{Changed the quick replies} question_answered{Answered a question} review_replied{Replied to a review} review_reply_removed{Removed a reply to a review} message_sent{Sent a chat message} chat_blocked{Blocked a chat} chat_unblocked{Unblocked a chat} other{{action}}}'**
+  /// **'{action, select, product_created{Added a product} product_updated{Changed a product} product_deleted{Deleted a product} product_hidden{Hid a product} product_shown{Showed a hidden product} products_imported{Added products from a file} products_downloaded{Downloaded the product file} products_file_updated{Changed products with a file} stock_alert_changed{Changed a low-stock alert} orders_downloaded{Downloaded orders} orders_shipped{Shipped several orders} packing_slip_downloaded{Downloaded a packing slip} order_updated{Updated an order} return_approved{Approved a return} return_rejected{Declined a return} return_received{Received a return} replacement_sent{Sent a replacement} return_restocked{Put a return back into stock} quick_replies_changed{Changed the quick replies} question_answered{Answered a question} review_replied{Replied to a review} review_reply_removed{Removed a reply to a review} message_sent{Sent a chat message} chat_blocked{Blocked a chat} chat_unblocked{Unblocked a chat} other{{action}}}'**
   String staffAction(String action);
 
   /// No description provided for @shopWorkTitle.

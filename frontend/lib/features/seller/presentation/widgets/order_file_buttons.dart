@@ -16,14 +16,11 @@ class DownloadOrdersButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final downloading = ref.watch(ordersDownloaderProvider).isLoading;
     ref.listen(ordersDownloaderProvider, (_, next) => _reportError(context, ref, next));
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: OutlinedButton.icon(
-        key: AppWidgetKeys.downloadOrders,
-        onPressed: downloading ? null : () => _choose(context, ref),
-        icon: DownloadButtonIcon(icon: Icons.table_view_outlined, busy: downloading),
-        label: Text(context.l10n.downloadOrders),
-      ),
+    return OutlinedButton.icon(
+      key: AppWidgetKeys.downloadOrders,
+      onPressed: downloading ? null : () => _choose(context, ref),
+      icon: DownloadButtonIcon(icon: Icons.table_view_outlined, busy: downloading),
+      label: Text(context.l10n.downloadOrders),
     );
   }
 

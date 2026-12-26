@@ -501,6 +501,13 @@ product and seller detail links.
   (`core/theme/app_fonts.dart`, variable fonts in `frontend/assets/fonts/`).
   Keep their OFL texts there: `AppFonts.registerLicenses` shows them on
   the licences page. Widget tests and goldens draw with the test font.
+- Shipping many orders (`POST /seller/orders/ship`, Flutter `/seller/ship-orders`):
+  a filled-in CSV (`GET /seller/orders/ship-file`) or a list, at most 200 orders.
+  The app always sends `dry_run` first. Each order goes through
+  `OrderUsecase.UpdateFulfillment` on its own, never one write for all, so ledger,
+  notifications and tracking stay the same; an order that no longer waits is
+  refused (`not_waiting`), so a list sent twice ships nothing twice. The file and
+  the list leave out addresses and prices.
 - Changing an order's address (`PUT /orders/{id}/shipping-address`, an entry of
   the customer's own address book): while the order waits for payment or is
   `paid`; from `processing` on 409 `address_change_closed`, decided by the

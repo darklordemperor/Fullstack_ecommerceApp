@@ -69,6 +69,8 @@ var (
 	ErrImportEmpty       = errors.New("the file has no products")
 	ErrImportColumns     = errors.New("the first line must name the columns name, description, category, price and stock")
 	ErrImportTooManyRows = errors.New("a file may hold at most 200 products and 1 MB")
+	ErrShipColumns       = errors.New("the first line must name the columns order_id, carrier and tracking_number")
+	ErrShipTooManyOrders = errors.New("at most 200 orders can be shipped at once")
 	ErrUpdateColumns     = errors.New("the first line must have the titles of the downloaded file")
 	ErrUpdateTooManyRows = errors.New("a file may hold at most 1000 products and variants, and 1 MB")
 	ErrVariantRequired   = errors.New("select a product variant")

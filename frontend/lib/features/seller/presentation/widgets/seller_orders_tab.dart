@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
+import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
@@ -47,7 +49,21 @@ class SellerOrdersTab extends ConsumerWidget {
           padding: const EdgeInsets.all(AppSpace.md),
           itemCount: items.length + 2,
           itemBuilder: (_, row) {
-            if (row == 0) return const DownloadOrdersButton();
+            if (row == 0) {
+              return Wrap(
+                spacing: AppSpace.sm,
+                runSpacing: AppSpace.xs,
+                children: [
+                  OutlinedButton.icon(
+                    key: AppWidgetKeys.shipOrdersOpen,
+                    onPressed: () => const ShipOrdersRoute().push<void>(context),
+                    icon: const Icon(Icons.local_shipping_outlined),
+                    label: Text(context.l10n.shipOrdersTitle),
+                  ),
+                  const DownloadOrdersButton(),
+                ],
+              );
+            }
             if (row > items.length) return footer;
             final order = items[row - 1];
             return Card(

@@ -2366,6 +2366,105 @@ class AppLocalizationsTh extends AppLocalizations {
   String get compareShop => 'ร้านค้า';
 
   @override
+  String get shipOrdersTitle => 'จัดส่งหลายคำสั่งซื้อ';
+
+  @override
+  String get shipOrdersHelp =>
+      'ดาวน์โหลดคำสั่งซื้อที่รอจัดส่ง กรอกคอลัมน์ carrier และ tracking_number บันทึกเป็น CSV แล้วเลือกไฟล์ บรรทัดที่เว้นว่างจะไม่เปลี่ยนแปลง ให้เก็บเลขพัสดุเป็นข้อความ มิฉะนั้นโปรแกรมตารางจะปัดเลขยาว';
+
+  @override
+  String get shipOrdersDownload => 'ดาวน์โหลดคำสั่งซื้อที่รอส่ง';
+
+  @override
+  String get shipOrdersTypeHelp =>
+      'หรือกรอกที่นี่: บริษัทขนส่งหนึ่งแห่ง และเลขพัสดุของแต่ละคำสั่งซื้อที่จะส่งตอนนี้';
+
+  @override
+  String shipOrdersCheck(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ตรวจสอบ $count พัสดุ',
+      zero: 'กรอกบริษัทขนส่งและเลขพัสดุ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shipOrdersConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'จัดส่ง $count คำสั่งซื้อ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shipOrdersReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'พร้อมส่ง $count คำสั่งซื้อ ยังไม่ได้จัดส่ง',
+      zero: 'ไม่มีคำสั่งซื้อที่จัดส่งได้',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shipOrdersDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'จัดส่งแล้ว $count คำสั่งซื้อ',
+      zero: 'ไม่มีคำสั่งซื้อที่จัดส่ง',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shipOrdersRefused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'มี $count คำสั่งซื้อที่มีปัญหาและจะไม่เปลี่ยนแปลง',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shipOrdersBack => 'กลับไปที่รายการ';
+
+  @override
+  String get shipOrdersNoneTitle => 'ไม่มีคำสั่งซื้อที่ต้องส่ง';
+
+  @override
+  String get shipOrdersNoneBody => 'คำสั่งซื้อที่ชำระเงินแล้วและรอจัดส่งจะแสดงที่นี่';
+
+  @override
+  String get shipOrdersUnknown => 'ร้านของคุณไม่มีคำสั่งซื้อหมายเลขนี้';
+
+  @override
+  String get shipOrdersNotWaiting =>
+      'คำสั่งซื้อนี้ไม่ได้รอจัดส่ง: ยังไม่ชำระเงิน ปิดแล้ว หรือจัดส่งแล้ว';
+
+  @override
+  String get shipOrdersDuplicate => 'คำสั่งซื้อนี้อยู่ในรายการสองครั้ง';
+
+  @override
+  String get shipOrdersRounded => 'โปรแกรมตารางปัดเลขนี้ ให้ตั้งคอลัมน์เป็นข้อความแล้วกรอกใหม่';
+
+  @override
+  String shipOrdersRequired(String column) {
+    return 'ยังไม่มี$column';
+  }
+
+  @override
+  String shipOrdersTooLong(String column) {
+    return '$columnยาวเกิน 100 ตัวอักษร';
+  }
+
+  @override
   String get chatWithShop => 'แชทกับร้านค้า';
 
   @override
@@ -3067,10 +3166,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get productImportEmpty => 'ไม่มีสินค้าในไฟล์';
 
   @override
-  String get productImportColumns => 'บรรทัดแรกต้องมีหัวคอลัมน์เหมือนไฟล์ตัวอย่าง';
+  String get productImportColumns => 'บรรทัดแรกต้องมีหัวคอลัมน์เหมือนไฟล์ที่ดาวน์โหลด';
 
   @override
-  String get productImportTooManyRows => 'ไฟล์ใหญ่เกินไป ใส่ได้ไม่เกิน 200 รายการต่อไฟล์';
+  String get productImportTooManyRows => 'ไฟล์ใหญ่เกินไป กรุณาแบ่งเป็นหลายไฟล์';
 
   @override
   String get recommendedForYou => 'แนะนำสำหรับคุณ';
@@ -3685,6 +3784,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'products_file_updated': 'แก้ไขสินค้าด้วยไฟล์',
       'stock_alert_changed': 'แก้ไขการแจ้งเตือนสต็อกต่ำ',
       'orders_downloaded': 'ดาวน์โหลดคำสั่งซื้อ',
+      'orders_shipped': 'จัดส่งหลายคำสั่งซื้อ',
       'packing_slip_downloaded': 'ดาวน์โหลดใบแพ็กสินค้า',
       'order_updated': 'อัปเดตคำสั่งซื้อ',
       'return_approved': 'อนุมัติการคืนสินค้า',

@@ -2469,6 +2469,111 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compareShop => 'Shop';
 
   @override
+  String get shipOrdersTitle => 'Ship many orders';
+
+  @override
+  String get shipOrdersHelp =>
+      'Download the orders that wait for a parcel, fill in the carrier and tracking_number columns, save as CSV and choose the file. Lines you leave empty stay as they are. Keep tracking numbers as text, or a spreadsheet rounds long ones.';
+
+  @override
+  String get shipOrdersDownload => 'Download orders to ship';
+
+  @override
+  String get shipOrdersTypeHelp =>
+      'Or type the numbers here: one carrier, and a tracking number for each order you ship now.';
+
+  @override
+  String shipOrdersCheck(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Check $count parcels',
+      one: 'Check 1 parcel',
+      zero: 'Enter carrier and numbers',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shipOrdersConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ship $count orders',
+      one: 'Ship 1 order',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shipOrdersReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders ready, not shipped yet',
+      one: '1 order ready, not shipped yet',
+      zero: 'No order can be shipped',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shipOrdersDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders shipped',
+      one: '1 order shipped',
+      zero: 'No order was shipped',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shipOrdersRefused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders have a problem and stay as they are.',
+      one: '1 order has a problem and stays as it is.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shipOrdersBack => 'Back to the list';
+
+  @override
+  String get shipOrdersNoneTitle => 'Nothing to ship';
+
+  @override
+  String get shipOrdersNoneBody => 'Paid orders that wait for a parcel appear here.';
+
+  @override
+  String get shipOrdersUnknown => 'Your shop has no order with this number';
+
+  @override
+  String get shipOrdersNotWaiting =>
+      'This order does not wait for a parcel: it is unpaid, closed or already shipped';
+
+  @override
+  String get shipOrdersDuplicate => 'This order is in the list twice';
+
+  @override
+  String get shipOrdersRounded =>
+      'The spreadsheet rounded this number. Format the column as text and enter it again';
+
+  @override
+  String shipOrdersRequired(String column) {
+    return '$column is missing';
+  }
+
+  @override
+  String shipOrdersTooLong(String column) {
+    return '$column is longer than 100 characters';
+  }
+
+  @override
   String get chatWithShop => 'Chat with shop';
 
   @override
@@ -3192,11 +3297,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productImportEmpty => 'The file has no products.';
 
   @override
-  String get productImportColumns => 'The first line must have the column titles of the template.';
+  String get productImportColumns =>
+      'The first line must have the column titles of the file you downloaded.';
 
   @override
-  String get productImportTooManyRows =>
-      'The file is too large. Use at most 200 products per file.';
+  String get productImportTooManyRows => 'The file is too large. Split it into smaller files.';
 
   @override
   String get recommendedForYou => 'Recommended for you';
@@ -3836,6 +3941,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'products_file_updated': 'Changed products with a file',
       'stock_alert_changed': 'Changed a low-stock alert',
       'orders_downloaded': 'Downloaded orders',
+      'orders_shipped': 'Shipped several orders',
       'packing_slip_downloaded': 'Downloaded a packing slip',
       'order_updated': 'Updated an order',
       'return_approved': 'Approved a return',

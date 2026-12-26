@@ -37,7 +37,8 @@ type Config struct {
 	MongoMaxConnIdle      time.Duration
 	MongoMaxConnecting    uint64
 	MongoOperationTimeout time.Duration
-	// ReportRequestTimeout replaces RequestTimeout for the admin reports
+	// ReportRequestTimeout replaces RequestTimeout for the admin reports and for
+	// shipping many orders
 	// (sales), which aggregate a whole date range.
 	ReportRequestTimeout time.Duration
 	RequestTimeout       time.Duration
