@@ -27,7 +27,7 @@ func (h *FlashSaleHandler) Active(c *gin.Context) {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": products, "meta": meta, "message": "flash sales loaded"})
+	c.JSON(http.StatusOK, gin.H{"data": productsView(c, products), "meta": meta, "message": "flash sales loaded"})
 }
 
 func (h *FlashSaleHandler) SellerList(c *gin.Context) {

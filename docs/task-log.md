@@ -2054,3 +2054,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** the admin and seller dashboards and each admin tab are files of their own that load when they open, so signing in loads 281 KB of code and styles instead of 455 KB (74 KB instead of about 103 KB compressed). Opening the dashboard asks for the figures, users and products only (3 requests instead of 9); orders, and the operations lists, are asked for when their tab first opens and refresh with the dashboard from then on. The Operations tab's number comes from the figures: open tickets and pending refunds.
 - **Verified:** 151 dashboard tests, type and architecture checks, the production build.
 - **Not verified:** the browser tests run with this list's last checks.
+
+## 2026-12-26: Product lists send only what a card shows
+
+- **Change:** the catalog, search, shop pages, wishlist, recently viewed, similar and suggested products and flash sales answer `?view=card` with cards: name, shop, price, sale, stock, rating and the first photo, in the fields a product always had. Descriptions, further photos and variants stay with the product page. The app asks for cards; without the parameter the answers are unchanged for older apps. Twenty products shrink from 54.3 KB to 6.7 KB (17.7 KB to 1.0 KB compressed), a wishlist of 15 from 40.6 KB to 4.9 KB.
+- **Verified:** Go unit tests of both views, the size limits against MongoDB, the API description's test, `dart analyze`, the affected Flutter tests.
+- **Not verified:** all Flutter tests run again with the next entries.

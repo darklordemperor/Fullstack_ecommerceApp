@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/network/api_paths.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/flash_sale/domain/entities/flash_sale_model.dart';
@@ -12,7 +13,10 @@ class FlashSaleRepositoryImpl implements FlashSaleRepository {
 
   @override
   Future<List<ProductModel>> activeProducts({int limit = 20}) async {
-    final response = await _dio.get<Object?>('/flash-sales', queryParameters: {'limit': limit});
+    final response = await _dio.get<Object?>(
+      '/flash-sales',
+      queryParameters: {'limit': limit, ...ApiPaths.cards},
+    );
     return apiPayload<List<dynamic>>(response)
         .map((item) => ProductModel.fromJson(.from(item as Map)))
         .toList(growable: false);

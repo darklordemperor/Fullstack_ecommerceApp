@@ -50,7 +50,7 @@ func (h *ProductHandler) List(c *gin.Context) {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": products, "message": "products loaded"})
+	c.JSON(http.StatusOK, gin.H{"data": productPageView(c, products), "message": "products loaded"})
 }
 
 // queryMinRating reads min_rating, whole stars from 1 to 5; 0 without it.

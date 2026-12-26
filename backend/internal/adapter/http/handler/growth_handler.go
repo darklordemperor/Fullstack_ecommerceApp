@@ -26,7 +26,7 @@ func (h *EngagementHandler) Wishlist(c *gin.Context) {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": products, "message": "wishlist loaded"})
+	c.JSON(http.StatusOK, gin.H{"data": productsView(c, products), "message": "wishlist loaded"})
 }
 
 func (h *EngagementHandler) WishlistStatus(c *gin.Context) {
@@ -94,7 +94,7 @@ func (h *EngagementHandler) RecentlyViewed(c *gin.Context) {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": products, "message": "recent products loaded"})
+	c.JSON(http.StatusOK, gin.H{"data": productsView(c, products), "message": "recent products loaded"})
 }
 
 func (h *EngagementHandler) Reviews(c *gin.Context) {

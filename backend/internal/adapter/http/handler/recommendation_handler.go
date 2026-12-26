@@ -27,7 +27,7 @@ func (h *RecommendationHandler) Related(c *gin.Context) {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": related, "message": "related products loaded"})
+	c.JSON(http.StatusOK, gin.H{"data": relatedProductsView(c, related), "message": "related products loaded"})
 }
 
 // ForUser suggests products to the signed-in user.
@@ -37,5 +37,5 @@ func (h *RecommendationHandler) ForUser(c *gin.Context) {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": products, "message": "recommendations loaded"})
+	c.JSON(http.StatusOK, gin.H{"data": productsView(c, products), "message": "recommendations loaded"})
 }

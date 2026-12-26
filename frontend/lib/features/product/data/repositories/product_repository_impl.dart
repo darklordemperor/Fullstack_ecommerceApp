@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/network/api_paths.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/repositories/product_repository.dart';
@@ -31,6 +32,7 @@ class ProductRepositoryImpl implements ProductRepository {
         'min_rating': ?minRating,
         'page': page ?? 1,
         'limit': limit ?? 20,
+        ...ApiPaths.cards,
       },
     );
     return .fromJson(apiPayload<Map<String, dynamic>>(response));

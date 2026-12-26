@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/network/api_paths.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
@@ -34,6 +35,7 @@ class SellerStorefrontRepositoryImpl implements SellerStorefrontRepository {
         'min_rating': ?minRating,
         if (search.trim().isNotEmpty) 'search': search.trim(),
         if (category.trim().isNotEmpty) 'category': category.trim(),
+        ...ApiPaths.cards,
       },
     );
     return .fromJson(apiPayload<Map<String, dynamic>>(response));

@@ -32,12 +32,18 @@ func TestResponseSizesStayWithinTheirLimits(t *testing.T) {
 		limit             int
 	}{
 		{"catalog", "/products?page=1&limit=20", "", 57_000},
+		{"catalog cards", "/products?page=1&limit=20&view=card", "", 9000},
 		{"catalog search", "/products?page=1&limit=20&search=mug&sort=relevance", "", 57_000},
+		{"catalog search cards", "/products?page=1&limit=20&search=mug&sort=relevance&view=card", "", 9000},
 		{"product", "/products/" + first, "", 3_000},
 		{"similar products", "/products/" + first + "/related", "", 29_000},
+		{"similar products cards", "/products/" + first + "/related?view=card", "", 9000},
 		{"recommendations", "/recommendations", customer.Token, 15_000},
+		{"recommendations cards", "/recommendations?view=card", customer.Token, 9000},
 		{"shop products", "/sellers/" + products[0].SellerID.Hex() + "/products", "", 57_000},
+		{"shop products cards", "/sellers/" + products[0].SellerID.Hex() + "/products?view=card", "", 9000},
 		{"wishlist", "/wishlist", customer.Token, 43_000},
+		{"wishlist cards", "/wishlist?view=card", customer.Token, 9000},
 		{"tab badges", "/users/me/badges", customer.Token, 120},
 		{"cart", "/cart", customer.Token, 1_400},
 		{"notifications", "/notifications?page=1&limit=20", customer.Token, 6_000},

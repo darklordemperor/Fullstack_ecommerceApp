@@ -870,6 +870,7 @@ paths:
       description: Public. Each product carries its `flash_sale` offer; sold-out sales are left out.
       parameters:
         - $ref: "#/components/parameters/IfNoneMatch"
+        - $ref: "#/components/parameters/ProductView"
         - $ref: "#/components/parameters/ListPage"
         - $ref: "#/components/parameters/ListLimit"
       responses:
@@ -892,6 +893,7 @@ paths:
       security: []
       parameters:
         - $ref: "#/components/parameters/IfNoneMatch"
+        - $ref: "#/components/parameters/ProductView"
         - { name: category, in: query, schema: { type: string } }
         - { name: search, in: query, schema: { type: string } }
         - name: sort
@@ -1549,6 +1551,7 @@ paths:
       security: []
       parameters:
         - $ref: "#/components/parameters/IfNoneMatch"
+        - $ref: "#/components/parameters/ProductView"
         - { name: category, in: query, schema: { type: string } }
         - { name: search, in: query, schema: { type: string } }
         - { name: sort, in: query, schema: { type: string, enum: [relevance, newest, price_asc, price_desc, rating, popular, bestseller] } }
@@ -3180,6 +3183,8 @@ paths:
     get:
       tags: [engagement]
       summary: List the current customer's wishlisted products
+      parameters:
+        - $ref: "#/components/parameters/ProductView"
       responses:
         "200":
           description: Wishlist products
@@ -3227,6 +3232,7 @@ paths:
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
         - $ref: "#/components/parameters/IfNoneMatch"
+        - $ref: "#/components/parameters/ProductView"
       responses:
         "200":
           description: OK
@@ -3366,6 +3372,8 @@ paths:
         what others bought with them, and best sellers of the same categories
         at about the same price. Empty without either. Leaves out sold-out
         products, those already seen, and the user's own.
+      parameters:
+        - $ref: "#/components/parameters/ProductView"
       responses:
         "200":
           description: OK
@@ -3381,6 +3389,8 @@ paths:
     get:
       tags: [engagement]
       summary: List recently viewed products
+      parameters:
+        - $ref: "#/components/parameters/ProductView"
       responses:
         "200": { description: "Recently viewed products, newest first" }
 
@@ -4820,6 +4830,13 @@ paths:
 
 components:
   parameters:
+    ProductView:
+      name: view
+      in: query
+      description: >-
+        `card` answers each product as a ProductCard: what a list shows,
+        without the description, further photos and variants.
+      schema: { type: string, enum: [card] }
     ListPage:
       name: page
       in: query
@@ -5388,6 +5405,23 @@ components:
         role: { type: array, items: { type: string } }
         sessions_ended: { type: boolean }
 
+    ProductCard:
+      type: object
+      description: A Product as lists show it, with the same field names.
+      required: [id, seller_id, seller_name, name, price_satang, stock, category, images, rating_average, rating_count, sold_count]
+      properties:
+        id: { type: string }
+        seller_id: { type: string }
+        seller_name: { type: string }
+        name: { type: string }
+        price_satang: { type: integer, format: int64 }
+        stock: { type: integer }
+        category: { type: string }
+        images: { type: array, maxItems: 1, items: { type: string }, description: The first photo only }
+        rating_average: { type: number }
+        rating_count: { type: integer }
+        sold_count: { type: integer }
+        flash_sale: { $ref: "#/components/schemas/ProductFlashSale" }
     Product:
       type: object
       properties:

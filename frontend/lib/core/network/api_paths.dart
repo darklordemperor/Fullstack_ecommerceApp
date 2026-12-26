@@ -1,6 +1,10 @@
 /// API paths for the signed-in user's own resources, relative to the base
 /// URL, kept in one owner so repositories and tests agree on them.
 abstract final class ApiPaths {
+  /// Asks a product list for cards: no descriptions, variants or photos after
+  /// the first. Lists only show cards; the product page loads the rest.
+  static const cards = {'view': 'card'};
+
   static const addresses = '/users/me/addresses';
   static const badges = '/users/me/badges';
   static const savedVouchers = '/users/me/vouchers';

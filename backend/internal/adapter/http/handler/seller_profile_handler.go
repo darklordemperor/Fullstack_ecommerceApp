@@ -77,7 +77,7 @@ func (h *SellerProfileHandler) Products(c *gin.Context) {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": page, "message": "seller products loaded"})
+	c.JSON(http.StatusOK, gin.H{"data": productPageView(c, page), "message": "seller products loaded"})
 }
 
 func (h *SellerProfileHandler) Vouchers(c *gin.Context) {

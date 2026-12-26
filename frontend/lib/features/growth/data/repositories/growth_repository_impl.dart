@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/network/api_paths.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
@@ -48,7 +49,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
   Future<void> recordView(String productId) => _dio.put<Object?>('/recently-viewed/$productId');
 
   Future<List<ProductModel>> _productList(String path) async {
-    final response = await _dio.get<Object?>(path);
+    final response = await _dio.get<Object?>(path, queryParameters: ApiPaths.cards);
     final data = apiPayload<List<dynamic>?>(response) ?? const <dynamic>[];
     return data.map((item) => ProductModel.fromJson(.from(item as Map))).toList(growable: false);
   }
