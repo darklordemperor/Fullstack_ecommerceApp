@@ -64,145 +64,140 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             constraints: const BoxConstraints(maxWidth: 560),
             child: ListView(
               padding: const EdgeInsets.all(AppSpace.lg),
-              children: [if (!_codeSent) ..._emailStep(context) else ..._resetStep(context)],
+              children: [
+                if (!_codeSent) ...[
+                  Text(l10n.forgotPasswordIntro),
+                  AppSpace.gapLg,
+                  Form(
+                    key: _emailForm,
+                    child: TextFormField(
+                      key: AppWidgetKeys.forgotEmailField,
+                      controller: _email,
+                      keyboardType: .emailAddress,
+                      autofillHints: const [AutofillHints.email],
+                      textInputAction: .done,
+                      onFieldSubmitted: (_) => _sendCode(),
+                      decoration: InputDecoration(
+                        labelText: l10n.emailLabel,
+                        prefixIcon: const Icon(Icons.alternate_email),
+                      ),
+                      validator: (value) =>
+                          _emailPattern.hasMatch(value?.trim() ?? '') ? null : l10n.emailInvalid,
+                    ),
+                  ),
+                  AppSpace.gapXl,
+                  FilledButton(
+                    key: AppWidgetKeys.forgotSendCodeButton,
+                    onPressed: _busy ? null : _sendCode,
+                    child: AppBusyLabel(l10n.sendCode, busy: _busy),
+                  ),
+                ] else ...[
+                  Text(l10n.codeSentTo(_email.text.trim())),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      onPressed: _busy ? null : () => setState(() => _codeSent = false),
+                      child: Text(l10n.changeEmail),
+                    ),
+                  ),
+                  AppSpace.gapSm,
+                  Form(
+                    key: _resetForm,
+                    child: AutofillGroup(
+                      child: Column(
+                        crossAxisAlignment: .stretch,
+                        children: [
+                          TextFormField(
+                            key: AppWidgetKeys.forgotCodeField,
+                            controller: _code,
+                            keyboardType: .number,
+                            autofillHints: const [AutofillHints.oneTimeCode],
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(6),
+                            ],
+                            onChanged: (_) {
+                              if (_codeError != null) setState(() => _codeError = null);
+                            },
+                            forceErrorText: _codeError,
+                            decoration: InputDecoration(
+                              labelText: l10n.codeLabel,
+                              errorMaxLines: 3,
+                              prefixIcon: const Icon(Icons.pin_outlined),
+                            ),
+                            validator: (value) =>
+                                (value ?? '').length == 6 ? null : l10n.codeInvalid,
+                          ),
+                          AppSpace.gapMd,
+                          TextFormField(
+                            key: AppWidgetKeys.forgotNewPasswordField,
+                            controller: _next,
+                            obscureText: _obscureNext,
+                            autofillHints: const [AutofillHints.newPassword],
+                            onChanged: (_) {
+                              if (_passwordError != null) setState(() => _passwordError = null);
+                            },
+                            forceErrorText: _passwordError,
+                            decoration: InputDecoration(
+                              labelText: l10n.newPasswordLabel,
+                              helperText: l10n.passwordPolicyHint,
+                              helperMaxLines: 3,
+                              errorMaxLines: 3,
+                              prefixIcon: const Icon(Icons.password_rounded),
+                              suffixIcon: PasswordVisibilityToggle(
+                                obscured: _obscureNext,
+                                onPressed: () => setState(() => _obscureNext = !_obscureNext),
+                              ),
+                            ),
+                            validator: (value) => PasswordPolicy.isValid(value ?? '')
+                                ? null
+                                : l10n.passwordPolicyError,
+                          ),
+                          AppSpace.gapMd,
+                          TextFormField(
+                            key: AppWidgetKeys.forgotConfirmPasswordField,
+                            controller: _confirm,
+                            obscureText: _obscureConfirm,
+                            autofillHints: const [AutofillHints.newPassword],
+                            onFieldSubmitted: (_) => _reset(),
+                            decoration: InputDecoration(
+                              labelText: l10n.confirmNewPasswordLabel,
+                              errorMaxLines: 3,
+                              prefixIcon: const Icon(Icons.verified_user_outlined),
+                              suffixIcon: PasswordVisibilityToggle(
+                                obscured: _obscureConfirm,
+                                onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                              ),
+                            ),
+                            validator: (value) =>
+                                value == _next.text ? null : l10n.passwordsMustMatch,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  AppSpace.gapXl,
+                  FilledButton(
+                    key: AppWidgetKeys.forgotResetButton,
+                    onPressed: _busy ? null : _reset,
+                    child: AppBusyLabel(l10n.forgotPasswordTitle, busy: _busy),
+                  ),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: ResendCodeButton(
+                      availableAt: _resendAt,
+                      onResend: _sendCode,
+                      busy: _busy,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ),
       ),
     );
   }
-
-  List<Widget> _emailStep(BuildContext context) {
-    final l10n = context.l10n;
-    return [
-      Text(l10n.forgotPasswordIntro),
-      AppSpace.gapLg,
-      Form(
-        key: _emailForm,
-        child: TextFormField(
-          key: AppWidgetKeys.forgotEmailField,
-          controller: _email,
-          keyboardType: .emailAddress,
-          autofillHints: const [AutofillHints.email],
-          textInputAction: .done,
-          onFieldSubmitted: (_) => _sendCode(),
-          decoration: InputDecoration(
-            labelText: l10n.emailLabel,
-            prefixIcon: const Icon(Icons.alternate_email),
-          ),
-          validator: (value) =>
-              _emailPattern.hasMatch(value?.trim() ?? '') ? null : l10n.emailInvalid,
-        ),
-      ),
-      AppSpace.gapXl,
-      FilledButton(
-        key: AppWidgetKeys.forgotSendCodeButton,
-        onPressed: _busy ? null : _sendCode,
-        child: _busyLabel(l10n.sendCode),
-      ),
-    ];
-  }
-
-  List<Widget> _resetStep(BuildContext context) {
-    final l10n = context.l10n;
-    return [
-      Text(l10n.codeSentTo(_email.text.trim())),
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: TextButton(
-          onPressed: _busy ? null : () => setState(() => _codeSent = false),
-          child: Text(l10n.changeEmail),
-        ),
-      ),
-      AppSpace.gapSm,
-      Form(
-        key: _resetForm,
-        child: AutofillGroup(
-          child: Column(
-            crossAxisAlignment: .stretch,
-            children: [
-              TextFormField(
-                key: AppWidgetKeys.forgotCodeField,
-                controller: _code,
-                keyboardType: .number,
-                autofillHints: const [AutofillHints.oneTimeCode],
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(6),
-                ],
-                onChanged: (_) {
-                  if (_codeError != null) setState(() => _codeError = null);
-                },
-                forceErrorText: _codeError,
-                decoration: InputDecoration(
-                  labelText: l10n.codeLabel,
-                  errorMaxLines: 3,
-                  prefixIcon: const Icon(Icons.pin_outlined),
-                ),
-                validator: (value) => (value ?? '').length == 6 ? null : l10n.codeInvalid,
-              ),
-              AppSpace.gapMd,
-              TextFormField(
-                key: AppWidgetKeys.forgotNewPasswordField,
-                controller: _next,
-                obscureText: _obscureNext,
-                autofillHints: const [AutofillHints.newPassword],
-                onChanged: (_) {
-                  if (_passwordError != null) setState(() => _passwordError = null);
-                },
-                forceErrorText: _passwordError,
-                decoration: InputDecoration(
-                  labelText: l10n.newPasswordLabel,
-                  helperText: l10n.passwordPolicyHint,
-                  helperMaxLines: 3,
-                  errorMaxLines: 3,
-                  prefixIcon: const Icon(Icons.password_rounded),
-                  suffixIcon: PasswordVisibilityToggle(
-                    obscured: _obscureNext,
-                    onPressed: () => setState(() => _obscureNext = !_obscureNext),
-                  ),
-                ),
-                validator: (value) =>
-                    PasswordPolicy.isValid(value ?? '') ? null : l10n.passwordPolicyError,
-              ),
-              AppSpace.gapMd,
-              TextFormField(
-                key: AppWidgetKeys.forgotConfirmPasswordField,
-                controller: _confirm,
-                obscureText: _obscureConfirm,
-                autofillHints: const [AutofillHints.newPassword],
-                onFieldSubmitted: (_) => _reset(),
-                decoration: InputDecoration(
-                  labelText: l10n.confirmNewPasswordLabel,
-                  errorMaxLines: 3,
-                  prefixIcon: const Icon(Icons.verified_user_outlined),
-                  suffixIcon: PasswordVisibilityToggle(
-                    obscured: _obscureConfirm,
-                    onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
-                  ),
-                ),
-                validator: (value) => value == _next.text ? null : l10n.passwordsMustMatch,
-              ),
-            ],
-          ),
-        ),
-      ),
-      AppSpace.gapXl,
-      FilledButton(
-        key: AppWidgetKeys.forgotResetButton,
-        onPressed: _busy ? null : _reset,
-        child: _busyLabel(l10n.forgotPasswordTitle),
-      ),
-      Align(
-        alignment: AlignmentDirectional.centerEnd,
-        child: ResendCodeButton(availableAt: _resendAt, onResend: _sendCode, busy: _busy),
-      ),
-    ];
-  }
-
-  Widget _busyLabel(String label) => _busy
-      ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-      : Text(label);
 
   Future<void> _sendCode() async {
     if (_busy) return;

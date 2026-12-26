@@ -63,7 +63,8 @@ class ProductUpdate extends _$ProductUpdate {
     final link = ref.keepAlive();
     state = const AsyncLoading();
     final result = await AsyncValue.guard(step);
-    if (ref.mounted && ref.read(sessionEpochProvider) == epoch) state = result;
     link.close();
+    if (!ref.mounted || ref.read(sessionEpochProvider) != epoch) return;
+    state = result;
   }
 }

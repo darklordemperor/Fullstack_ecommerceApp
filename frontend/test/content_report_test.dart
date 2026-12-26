@@ -247,8 +247,9 @@ void main() {
       'Removed for: Personal information. Tap to open the product.',
     ));
     final th = notificationText(lookupAppLocalizations(const Locale('th')), removed);
-    expect(th.$1, 'รูปในรีวิวของคุณถูกลบ');
-    expect(th.$2, contains('ข้อมูลส่วนตัว'));
+    final (title, body) = th;
+    expect(title, 'รูปในรีวิวของคุณถูกลบ');
+    expect(body, contains('ข้อมูลส่วนตัว'));
 
     const other = AppNotificationModel(
       id: 'n2',

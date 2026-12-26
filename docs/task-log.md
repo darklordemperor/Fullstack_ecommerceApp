@@ -1940,3 +1940,10 @@ photos, offline use, categories run by admins, shop staff.
 - **Contract:** `review_reminders` in the notification preferences (default on, optional in the PUT); notification type `review_reminder`; export format 19.
 - **Verified:** Go unit tests, an integration test through the API and the worker, `dart analyze`, all Flutter tests.
 - **Not verified:** a real push on a phone; native Android (planned for the end of this list).
+
+## 2026-12-26: Three more Flutter lint rules
+
+- **Done:** three more `flutter_skill_lints` rules are on (57 are still off): helper methods that return widgets became real widget classes (address form, emailed codes, product image, returns, the admin lists), record fields are read by name instead of by number, and state set after a wait is checked to still be in use.
+- **Behaviour:** when the app tries a second API address, requests sent meanwhile keep the first address until the second has answered. Nothing else changes for users.
+- **Verified:** `dart analyze` without findings, a new test for the admin lists, all Flutter tests and the customer journey.
+- **Not verified:** native Android (planned for the end of this list).

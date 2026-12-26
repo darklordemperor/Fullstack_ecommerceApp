@@ -64,7 +64,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                     FilledButton(
                       key: AppWidgetKeys.verifyEmailSendButton,
                       onPressed: _busy ? null : _sendCode,
-                      child: _busyLabel(l10n.sendCode),
+                      child: AppBusyLabel(l10n.sendCode, busy: _busy),
                     )
                   else ...[
                     Text(l10n.verifyEmailSent),
@@ -97,7 +97,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
                     FilledButton(
                       key: AppWidgetKeys.verifyEmailSubmitButton,
                       onPressed: _busy ? null : _verify,
-                      child: _busyLabel(l10n.verifyEmailSubmit),
+                      child: AppBusyLabel(l10n.verifyEmailSubmit, busy: _busy),
                     ),
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
@@ -116,10 +116,6 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       ),
     );
   }
-
-  Widget _busyLabel(String label) => _busy
-      ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-      : Text(label);
 
   Future<void> _sendCode() async {
     if (_busy) return;

@@ -392,7 +392,7 @@ class BaseUrlFailoverInterceptor extends Interceptor {
       _activeIndex = (_activeIndex + 1) % _candidates.length;
       final nextBaseUrl = _candidates[_activeIndex];
       if (nextBaseUrl != previousBaseUrl) {
-        _dio.options.baseUrl = nextBaseUrl;
+        // Other requests keep the address they have until this one answered.
         try {
           final response = await _dio.fetch<Object?>(
             err.requestOptions.copyWith(
@@ -400,18 +400,19 @@ class BaseUrlFailoverInterceptor extends Interceptor {
               extra: {...err.requestOptions.extra, retriedFlag: true},
             ),
           );
+          _dio.options.baseUrl = nextBaseUrl;
           onBaseUrlChanged(nextBaseUrl);
           handler.resolve(response);
           return;
         } on DioException catch (nextError) {
           if (!_isConnectivityError(nextError)) {
+            _dio.options.baseUrl = nextBaseUrl;
             handler.next(nextError);
             return;
           }
         }
       }
     }
-    _dio.options.baseUrl = previousBaseUrl;
     handler.next(err);
   }
 

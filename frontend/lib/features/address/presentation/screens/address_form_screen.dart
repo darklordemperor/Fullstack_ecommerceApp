@@ -8,6 +8,7 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/address/domain/entities/address_model.dart';
 import 'package:ecommerce_frontend/features/address/presentation/providers/address_provider.dart';
+import 'package:ecommerce_frontend/features/address/presentation/widgets/address_text_field.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -73,7 +74,124 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
               onRetry: () => ref.invalidate(addressBookProvider),
             );
     } else {
-      body = _form(context);
+      String? required(String? value) =>
+          value == null || value.trim().isEmpty ? l10n.addressRequiredError : null;
+      body = Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: Form(
+            key: _formKey,
+            child: AutofillGroup(
+              child: ListView(
+                padding: const EdgeInsets.all(AppSpace.lg),
+                children: [
+                  AddressTextField(
+                    fieldKey: AppWidgetKeys.addressRecipientField,
+                    error: _serverMessage('recipient_name'),
+                    onEdited: () => _clearServerError('recipient_name'),
+                    controller: _recipient,
+                    label: l10n.addressRecipientLabel,
+                    autofill: AutofillHints.name,
+                    validator: required,
+                  ),
+                  AddressTextField(
+                    fieldKey: AppWidgetKeys.addressPhoneField,
+                    error: _serverMessage('phone'),
+                    onEdited: () => _clearServerError('phone'),
+                    controller: _phone,
+                    label: l10n.addressPhoneLabel,
+                    hint: l10n.addressPhoneHint,
+                    autofill: AutofillHints.telephoneNumber,
+                    keyboardType: .phone,
+                    validator: (value) =>
+                        AddressRules.isValidPhone(value ?? '') ? null : l10n.addressPhoneError,
+                  ),
+                  AddressTextField(
+                    fieldKey: AppWidgetKeys.addressLine1Field,
+                    error: _serverMessage('line1'),
+                    onEdited: () => _clearServerError('line1'),
+                    controller: _line1,
+                    label: l10n.addressLine1Label,
+                    autofill: AutofillHints.streetAddressLine1,
+                    validator: required,
+                  ),
+                  AddressTextField(
+                    fieldKey: AppWidgetKeys.addressLine2Field,
+                    error: _serverMessage('line2'),
+                    onEdited: () => _clearServerError('line2'),
+                    controller: _line2,
+                    label: l10n.addressLine2Label,
+                    autofill: AutofillHints.streetAddressLine2,
+                  ),
+                  AddressTextField(
+                    fieldKey: AppWidgetKeys.addressSubdistrictField,
+                    error: _serverMessage('subdistrict'),
+                    onEdited: () => _clearServerError('subdistrict'),
+                    controller: _subdistrict,
+                    label: l10n.addressSubdistrictLabel,
+                    autofill: AutofillHints.sublocality,
+                    validator: required,
+                  ),
+                  AddressTextField(
+                    fieldKey: AppWidgetKeys.addressDistrictField,
+                    error: _serverMessage('district'),
+                    onEdited: () => _clearServerError('district'),
+                    controller: _district,
+                    label: l10n.addressDistrictLabel,
+                    autofill: AutofillHints.addressCity,
+                    validator: required,
+                  ),
+                  AddressTextField(
+                    fieldKey: AppWidgetKeys.addressProvinceField,
+                    error: _serverMessage('province'),
+                    onEdited: () => _clearServerError('province'),
+                    controller: _province,
+                    label: l10n.addressProvinceLabel,
+                    autofill: AutofillHints.addressState,
+                    validator: required,
+                  ),
+                  AddressTextField(
+                    fieldKey: AppWidgetKeys.addressPostalCodeField,
+                    error: _serverMessage('postal_code'),
+                    onEdited: () => _clearServerError('postal_code'),
+                    controller: _postalCode,
+                    label: l10n.addressPostalCodeLabel,
+                    autofill: AutofillHints.postalCode,
+                    keyboardType: .number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(5),
+                    ],
+                    validator: (value) => AddressRules.isValidPostalCode(value ?? '')
+                        ? null
+                        : l10n.addressPostalCodeError,
+                    last: true,
+                  ),
+                  SwitchListTile(
+                    key: AppWidgetKeys.addressDefaultSwitch,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.addressMakeDefaultLabel),
+                    value: _makeDefault,
+                    // The current default stays default until another is chosen.
+                    onChanged: _wasDefault ? null : (value) => setState(() => _makeDefault = value),
+                  ),
+                  AppSpace.gapLg,
+                  FilledButton(
+                    key: AppWidgetKeys.addressSaveButton,
+                    onPressed: _saving ? null : _save,
+                    child: _saving
+                        ? const SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(l10n.addressSave),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
     }
     return Scaffold(
       appBar: AppBar(
@@ -84,153 +202,13 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
     );
   }
 
-  Widget _form(BuildContext context) {
-    final l10n = context.l10n;
-    String? required(String? value) =>
-        value == null || value.trim().isEmpty ? l10n.addressRequiredError : null;
-
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: Form(
-          key: _formKey,
-          child: AutofillGroup(
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpace.lg),
-              children: [
-                _field(
-                  key: AppWidgetKeys.addressRecipientField,
-                  apiField: 'recipient_name',
-                  controller: _recipient,
-                  label: l10n.addressRecipientLabel,
-                  autofill: AutofillHints.name,
-                  validator: required,
-                ),
-                _field(
-                  key: AppWidgetKeys.addressPhoneField,
-                  apiField: 'phone',
-                  controller: _phone,
-                  label: l10n.addressPhoneLabel,
-                  hint: l10n.addressPhoneHint,
-                  autofill: AutofillHints.telephoneNumber,
-                  keyboardType: .phone,
-                  validator: (value) =>
-                      AddressRules.isValidPhone(value ?? '') ? null : l10n.addressPhoneError,
-                ),
-                _field(
-                  key: AppWidgetKeys.addressLine1Field,
-                  apiField: 'line1',
-                  controller: _line1,
-                  label: l10n.addressLine1Label,
-                  autofill: AutofillHints.streetAddressLine1,
-                  validator: required,
-                ),
-                _field(
-                  key: AppWidgetKeys.addressLine2Field,
-                  apiField: 'line2',
-                  controller: _line2,
-                  label: l10n.addressLine2Label,
-                  autofill: AutofillHints.streetAddressLine2,
-                ),
-                _field(
-                  key: AppWidgetKeys.addressSubdistrictField,
-                  apiField: 'subdistrict',
-                  controller: _subdistrict,
-                  label: l10n.addressSubdistrictLabel,
-                  autofill: AutofillHints.sublocality,
-                  validator: required,
-                ),
-                _field(
-                  key: AppWidgetKeys.addressDistrictField,
-                  apiField: 'district',
-                  controller: _district,
-                  label: l10n.addressDistrictLabel,
-                  autofill: AutofillHints.addressCity,
-                  validator: required,
-                ),
-                _field(
-                  key: AppWidgetKeys.addressProvinceField,
-                  apiField: 'province',
-                  controller: _province,
-                  label: l10n.addressProvinceLabel,
-                  autofill: AutofillHints.addressState,
-                  validator: required,
-                ),
-                _field(
-                  key: AppWidgetKeys.addressPostalCodeField,
-                  apiField: 'postal_code',
-                  controller: _postalCode,
-                  label: l10n.addressPostalCodeLabel,
-                  autofill: AutofillHints.postalCode,
-                  keyboardType: .number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(5),
-                  ],
-                  validator: (value) => AddressRules.isValidPostalCode(value ?? '')
-                      ? null
-                      : l10n.addressPostalCodeError,
-                  last: true,
-                ),
-                SwitchListTile(
-                  key: AppWidgetKeys.addressDefaultSwitch,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.addressMakeDefaultLabel),
-                  value: _makeDefault,
-                  // The current default stays default until another is chosen.
-                  onChanged: _wasDefault ? null : (value) => setState(() => _makeDefault = value),
-                ),
-                AppSpace.gapLg,
-                FilledButton(
-                  key: AppWidgetKeys.addressSaveButton,
-                  onPressed: _saving ? null : _save,
-                  child: _saving
-                      ? const SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(l10n.addressSave),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+  void _clearServerError(String apiField) {
+    if (_serverErrors.contains(apiField)) setState(() => _serverErrors.remove(apiField));
   }
 
-  Widget _field({
-    required Key key,
-    required String apiField,
-    required TextEditingController controller,
-    required String label,
-    String? hint,
-    String? autofill,
-    TextInputType? keyboardType,
-    List<TextInputFormatter>? inputFormatters,
-    String? Function(String?)? validator,
-    bool last = false,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpace.md),
-      child: TextFormField(
-        key: key,
-        controller: controller,
-        keyboardType: keyboardType,
-        inputFormatters: inputFormatters,
-        textInputAction: last ? .done : .next,
-        autofillHints: autofill == null ? null : [autofill],
-        onChanged: (_) {
-          if (_serverErrors.contains(apiField)) setState(() => _serverErrors.remove(apiField));
-        },
-        forceErrorText: _serverErrors.contains(apiField) ? _serverMessage(apiField) : null,
-        decoration: InputDecoration(labelText: label, hintText: hint, errorMaxLines: 3),
-        validator: validator,
-      ),
-    );
-  }
-
-  String _serverMessage(String apiField) {
+  /// What the server refused about a field; null when nothing.
+  String? _serverMessage(String apiField) {
+    if (!_serverErrors.contains(apiField)) return null;
     final l10n = context.l10n;
     return switch (apiField) {
       'phone' => l10n.addressPhoneError,

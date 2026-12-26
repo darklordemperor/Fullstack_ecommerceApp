@@ -94,15 +94,19 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
   }
 
   /// The step this viewer can take on [request], if any.
-  List<Widget> _actions(ReturnRequestModel request, bool busy) {
+  List<ReturnStep> _steps(ReturnRequestModel request, bool busy) {
     final l10n = context.l10n;
-    Widget button(String action, String label, VoidCallback onPressed, {bool primary = false}) {
-      final key = AppWidgetKeys.returnAction(request.id, action);
-      final child = Text(label);
-      return primary
-          ? FilledButton(key: key, onPressed: busy ? null : onPressed, child: child)
-          : OutlinedButton(key: key, onPressed: busy ? null : onPressed, child: child);
-    }
+    ReturnStep button(
+      String action,
+      String label,
+      VoidCallback onPressed, {
+      bool primary = false,
+    }) => ReturnStep(
+      action: action,
+      label: label,
+      onPressed: busy ? null : onPressed,
+      primary: primary,
+    );
 
     if (!widget.seller) {
       return switch (request.status) {
@@ -260,7 +264,13 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
                               '${request.replacementCarrier} ${request.replacementTracking}',
                             if (request.restockedAt != null) l10n.returnRestockedNote,
                           ],
-                          actions: _actions(request, busy),
+                          actions: [
+                            for (final step in _steps(request, busy))
+                              ReturnActionButton(
+                                key: AppWidgetKeys.returnAction(request.id, step.action),
+                                step: step,
+                              ),
+                          ],
                         );
                       },
                     ),
@@ -273,4 +283,31 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
       ),
     );
   }
+}
+
+/// A step the viewer can take on a return; [primary] when it is the expected
+/// next one. Without [onPressed] another step is still running.
+class ReturnStep {
+  const ReturnStep({
+    required this.action,
+    required this.label,
+    required this.onPressed,
+    required this.primary,
+  });
+
+  final String action;
+  final String label;
+  final VoidCallback? onPressed;
+  final bool primary;
+}
+
+class ReturnActionButton extends StatelessWidget {
+  const ReturnActionButton({super.key, required this.step});
+
+  final ReturnStep step;
+
+  @override
+  Widget build(BuildContext context) => step.primary
+      ? FilledButton(onPressed: step.onPressed, child: Text(step.label))
+      : OutlinedButton(onPressed: step.onPressed, child: Text(step.label));
 }

@@ -17,7 +17,9 @@ void main() {
     final (title, body) = notificationText(AppLocalizationsEn(), notice('Pixel 10'));
     expect(title, 'New sign-in to your account');
     expect(body, startsWith('Signed in on Pixel 10.'));
-    expect(notificationText(AppLocalizationsEn(), notice('')).$2, contains('an unknown device'));
-    expect(notificationText(AppLocalizationsTh(), notice('Pixel 10')).$2, contains('Pixel 10'));
+    final (_, unknown) = notificationText(AppLocalizationsEn(), notice(''));
+    expect(unknown, contains('an unknown device'));
+    final (_, thaiBody) = notificationText(AppLocalizationsTh(), notice('Pixel 10'));
+    expect(thaiBody, contains('Pixel 10'));
   });
 }

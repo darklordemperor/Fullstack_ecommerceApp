@@ -6,13 +6,8 @@ part 'coupon_stack_provider.g.dart';
 
 @riverpod
 class CouponStack extends _$CouponStack {
-  bool _disposed = false;
-
   @override
-  AsyncValue<CouponStackQuoteModel?> build() {
-    ref.onDispose(() => _disposed = true);
-    return const AsyncData(null);
-  }
+  AsyncValue<CouponStackQuoteModel?> build() => const AsyncData(null);
 
   Future<void> apply(CouponSelectionModel selection, List<CouponQuoteLineModel> lines) async {
     if (!selection.hasCoupons || lines.isEmpty || state.isLoading) return;
@@ -20,7 +15,7 @@ class CouponStack extends _$CouponStack {
     final next = await AsyncValue.guard(
       () => ref.read(growthRepositoryProvider).quoteCouponStack(selection, lines),
     );
-    if (_disposed) return;
+    if (!ref.mounted) return;
     state = next;
   }
 

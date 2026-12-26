@@ -64,7 +64,8 @@ class PersonalDataExporter extends _$PersonalDataExporter {
             origin: origin,
           );
     });
-    if (ref.mounted) state = result;
+    if (!ref.mounted) return;
+    state = result;
   }
 }
 

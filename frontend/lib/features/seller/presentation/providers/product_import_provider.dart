@@ -76,6 +76,7 @@ class ProductImport extends _$ProductImport {
     final result = await AsyncValue.guard<ProductImportResult?>(
       () => ref.read(productImportRepositoryProvider).send(_csv, checkOnly: checkOnly),
     );
-    if (ref.read(sessionEpochProvider) == epoch) state = result;
+    if (!ref.mounted || ref.read(sessionEpochProvider) != epoch) return;
+    state = result;
   }
 }

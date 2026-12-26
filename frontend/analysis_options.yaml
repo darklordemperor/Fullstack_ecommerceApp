@@ -19,7 +19,6 @@ plugins:
       widget_calls_notifier_teardown_after_await: false # 2
       domain_custom_copy_with: false # 3
       presentation_widget_controller_state: false # 3
-      require_atomic_async_updates: false # 3
       network_http_call_in_widget_or_notifier: false # 4
       use_freezed_instead_of_immutable: false # 5
       build_calls_mutating_instance_method: false # 6
@@ -31,9 +30,7 @@ plugins:
       prefer_match_file_name: false # 10
       widget_material_boundary: false # 10
       arch_domain_import: false # 11
-      avoid_returning_widgets: false # 14
       perf_listview_children: false # 15
-      avoid_positional_record_field_access: false # 16
       riverpod_auto_dispose_keepalive_dependencies: false # 16
       avoid_long_records: false # 17
       router_raw_route_definition: false # 17

@@ -70,10 +70,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       (previous, next) {
         final old = previous ?? (0, 0, 0);
         if (next == old) return;
+        final (_, oldReview, oldRestock) = old;
         final mutation = ref.read(growthMutationProvider);
         final operation = switch (next) {
-          (_, final review, _) when review > old.$2 => GrowthOperation.review,
-          (_, _, final restock) when restock > old.$3 => GrowthOperation.restockAlert,
+          (_, final review, _) when review > oldReview => GrowthOperation.review,
+          (_, _, final restock) when restock > oldRestock => GrowthOperation.restockAlert,
           _ => GrowthOperation.wishlist,
         };
         // A refused restock alert usually means stock came back: show it.

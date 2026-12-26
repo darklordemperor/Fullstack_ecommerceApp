@@ -352,7 +352,8 @@ void main() {
     });
     expect(item.conversationIdToOpen, 'c1');
     expect(item.productIdToOpen, isNull);
-    expect(notificationText(AppLocalizationsTh(), item).$1, 'ข้อความใหม่จาก Ada Customer');
+    final (thaiTitle, _) = notificationText(AppLocalizationsTh(), item);
+    expect(thaiTitle, 'ข้อความใหม่จาก Ada Customer');
     expect(notificationText(AppLocalizationsEn(), item), (
       'New message from Ada Customer',
       'Is it in stock?',

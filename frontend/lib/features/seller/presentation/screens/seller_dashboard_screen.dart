@@ -966,10 +966,16 @@ class SellerFulfillmentAction extends ConsumerWidget {
     carrier.dispose();
     tracking.dispose();
     if (!context.mounted || result == null) return;
+    final (trackingCarrier, trackingNumber) = result;
     unawaited(
       ref
           .read(sellerFulfillmentProvider.notifier)
-          .update(orderId, 'shipped', trackingCarrier: result.$1, trackingNumber: result.$2),
+          .update(
+            orderId,
+            'shipped',
+            trackingCarrier: trackingCarrier,
+            trackingNumber: trackingNumber,
+          ),
     );
   }
 }

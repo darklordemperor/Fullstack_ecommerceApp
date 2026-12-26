@@ -362,14 +362,14 @@ class CatalogToolbar extends ConsumerWidget {
                     ),
                   ],
                   onChanged: (value) {
-                    final prices = switch (value) {
+                    final (lowest, highest) = switch (value) {
                       'under_1000' => (null, 1000.0),
                       '1000_5000' => (1000.0, 5000.0),
                       'over_5000' => (5000.0, null),
                       _ => (null, null),
                     };
-                    ref.read(productMinPriceProvider.notifier).set(prices.$1);
-                    ref.read(productMaxPriceProvider.notifier).set(prices.$2);
+                    ref.read(productMinPriceProvider.notifier).set(lowest);
+                    ref.read(productMaxPriceProvider.notifier).set(highest);
                     ref.read(productPageProvider.notifier).set(1);
                   },
                 ),

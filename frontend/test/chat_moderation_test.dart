@@ -184,10 +184,8 @@ void main() {
       'A chat message of yours was removed',
       'Removed for: Spam or advertising. Tap to open the chat.',
     ));
-    expect(
-      notificationText(lookupAppLocalizations(const Locale('th')), removed).$1,
-      'ข้อความแชทของคุณถูกลบ',
-    );
+    final (thaiTitle, _) = notificationText(lookupAppLocalizations(const Locale('th')), removed);
+    expect(thaiTitle, 'ข้อความแชทของคุณถูกลบ');
   });
 
   test('the admin queue reads chat message reports', () {

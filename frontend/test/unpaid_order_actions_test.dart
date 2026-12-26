@@ -270,13 +270,14 @@ class _OrderRepositoryFake implements OrderRepository {
   @override
   Future<OrderModel> detail(String id) async {
     detailLoads++;
+    final (orderStatus, paymentStatus) = status;
     return .fromJson({
       'id': id,
       'seller_name': 'Unpaid shop',
       'delivery_address': '1 Test Road',
       'total_satang': 39800,
-      'status': status.$1,
-      'payment_status': status.$2,
+      'status': orderStatus,
+      'payment_status': paymentStatus,
       'items': [
         {'name': 'Desk lamp', 'quantity': 2, 'price_satang': 19900},
       ],
@@ -285,13 +286,14 @@ class _OrderRepositoryFake implements OrderRepository {
 
   @override
   Future<CheckoutInventoryStatus> checkoutStatus(String orderId) async {
+    final (_, paymentStatus) = status;
     return CheckoutInventoryStatus(
       checkoutId: 'checkout-1',
       orderId: orderId,
       orderIds: checkoutOrders,
-      paymentStatus: status.$2,
+      paymentStatus: paymentStatus,
       paymentProvider: 'mock',
-      reservationStatus: status.$2 == 'pending' ? 'reserved' : 'committed',
+      reservationStatus: paymentStatus == 'pending' ? 'reserved' : 'committed',
       expiresAt: null,
       updatedAt: .utc(2026),
       reservations: const [],

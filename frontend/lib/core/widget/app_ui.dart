@@ -577,6 +577,19 @@ String _friendlyError(Object error, AppLocalizations l10n) {
   return l10n.errorGeneric;
 }
 
+/// A button's [label], or a small spinner while its action runs.
+class AppBusyLabel extends StatelessWidget {
+  const AppBusyLabel(this.label, {super.key, required this.busy});
+
+  final String label;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) => busy
+      ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+      : Text(label);
+}
+
 class AppProductImage extends ConsumerWidget {
   const AppProductImage({
     super.key,
@@ -596,15 +609,38 @@ class AppProductImage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final resolvedImage = _resolveImage(ref.watch(activeApiBaseUrlProvider));
+    final resolvedImage = AppResolvedImage(
+      image: image,
+      apiBaseUrl: ref.watch(activeApiBaseUrlProvider),
+      width: width,
+      height: height,
+    );
     final child = width == null && height == null
         ? resolvedImage
         : SizedBox(width: width, height: height, child: resolvedImage);
     if (semanticLabel == null || semanticLabel!.isEmpty) return child;
     return Semantics(label: semanticLabel, image: true, child: child);
   }
+}
 
-  Widget _resolveImage(String apiBaseUrl) {
+/// The picture itself: inline data, an uploaded file or a web address, else a
+/// placeholder.
+class AppResolvedImage extends StatelessWidget {
+  const AppResolvedImage({
+    super.key,
+    required this.image,
+    required this.apiBaseUrl,
+    this.width,
+    this.height,
+  });
+
+  final String image;
+  final String apiBaseUrl;
+  final double? width;
+  final double? height;
+
+  @override
+  Widget build(BuildContext context) {
     if (image.startsWith('data:image')) {
       final commaIndex = image.indexOf(',');
       if (commaIndex != -1) {

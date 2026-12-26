@@ -44,7 +44,7 @@ void main() {
       'shipped_at': '2026-12-01T04:00:00Z',
     });
     final steps = orderTimeline(order);
-    expect(_stages(order).map((stage) => stage.$2), [true, true, true, true, false]);
+    expect([for (final (_, reached) in _stages(order)) reached], [true, true, true, true, false]);
     expect(steps[3].at, DateTime.utc(2026, 12, 1, 4));
   });
 
@@ -69,8 +69,9 @@ void main() {
       'delivered_at': '2026-12-01T05:00:00Z',
       'refunded_at': '2026-12-03T05:00:00Z',
     });
-    expect(_stages(order).map((stage) => stage.$1).last, OrderTimelineStage.refunded);
-    expect(_stages(order).length, 6);
+    final stages = [for (final (stage, _) in _stages(order)) stage];
+    expect(stages.last, OrderTimelineStage.refunded);
+    expect(stages.length, 6);
   });
 
   testWidgets('the timeline shows tracking and copies the number', (tester) async {
