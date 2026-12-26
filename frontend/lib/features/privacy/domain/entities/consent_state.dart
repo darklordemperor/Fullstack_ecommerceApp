@@ -1,7 +1,7 @@
 /// Version of the privacy policy text this app shows. Registration and
 /// acceptance send it, and the API accepts only its current version, so bump
 /// it together with the backend's `model.PrivacyPolicyVersion` and the text.
-const privacyPolicyVersion = '2026-12-25.2';
+const privacyPolicyVersion = '2026-12-26';
 
 /// The signed-in user's consents (GET/PUT /users/me/consents).
 class ConsentState {

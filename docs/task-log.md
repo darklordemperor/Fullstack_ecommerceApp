@@ -2012,3 +2012,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Measured** (20,000 products, one computer): a search with results 82 ms before, 84 ms after; a corrected one about 180 ms, because it searches twice; one without results about 70-107 ms before, 92-100 ms after. The matching itself takes up to 2.5 ms for 5,000 names (30-50 ms in the first version).
 - **Verified:** Go unit tests and a benchmark, MongoDB tests (typo, order, second page, hidden product), golangci-lint (0 issues).
 - **Limits:** only product names and categories correct a search, not descriptions, and only of the 5,000 products that are read for it. A Thai search that finds something is never widened.
+
+## 2026-12-26: Privacy policy names the new features
+
+- **Change:** the privacy policy (EN and TH, version `2026-12-26`) now names the note to a shop, saved vouchers and the one suggested at checkout, the reminder to review a delivery and how to turn it off, and the messages about a changed email address. Everyone is asked to accept it once.
+- **Verified:** Go unit tests, the app's privacy and registration tests, `dart analyze`.
+- **Not verified:** the text is still a draft that the operator must have reviewed.
