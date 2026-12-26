@@ -172,7 +172,8 @@ class Auth extends _$Auth {
       case Authenticated(user: final before):
         try {
           final user = await _getCurrentUser();
-          if (ref.mounted && identical(state.user, before)) state = Authenticated(user);
+          if (!ref.mounted) return;
+          if (identical(state.user, before)) state = Authenticated(user);
         } on Exception catch (error) {
           log('Account not reloaded after reconnecting', name: 'auth', error: error);
         }
@@ -218,11 +219,12 @@ class Auth extends _$Auth {
     try {
       final result = await _login(email, password, twoFactorCode: twoFactorCode);
       await _persistTokens(result.token, result.refreshToken);
+      if (!ref.mounted) return;
       state = Authenticated(result.user);
       ref.read(sessionEpochProvider.notifier).advance();
       unawaited(AnalyticsLog.event('login', parameters: {'method': 'password'}));
     } catch (_) {
-      state = previous;
+      if (ref.mounted) state = previous;
       rethrow;
     }
   }
@@ -240,11 +242,12 @@ class Auth extends _$Auth {
       final user = profilePhoto == null
           ? result.user
           : await _withProfilePhoto(result.user, profilePhoto);
+      if (!ref.mounted) return;
       state = Authenticated(user);
       ref.read(sessionEpochProvider.notifier).advance();
       unawaited(AnalyticsLog.event('sign_up', parameters: {'method': 'password'}));
     } catch (_) {
-      state = previous;
+      if (ref.mounted) state = previous;
       rethrow;
     }
   }
@@ -262,11 +265,15 @@ class Auth extends _$Auth {
   }
 
   Future<void> refreshMe() async {
-    state = Authenticated(await _getCurrentUser());
+    final user = await _getCurrentUser();
+    if (!ref.mounted) return;
+    state = Authenticated(user);
   }
 
   Future<void> updateProfile(Map<String, dynamic> body) async {
-    state = Authenticated(await _updateProfile(body));
+    final user = await _updateProfile(body);
+    if (!ref.mounted) return;
+    state = Authenticated(user);
   }
 
   /// Changes the password and stores the token pair the server issues for this
@@ -336,6 +343,7 @@ class Auth extends _$Auth {
       }
     }
     await _clearTokens();
+    if (!ref.mounted) return;
     state = Unauthenticated(signOutReason: reason);
     ref.read(sessionEpochProvider.notifier).advance();
   }

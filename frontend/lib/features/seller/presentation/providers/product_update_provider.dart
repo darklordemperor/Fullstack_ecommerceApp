@@ -31,6 +31,7 @@ class ProductUpdate extends _$ProductUpdate {
   /// Downloads the shop's products and hands the file to the share sheet.
   Future<void> download(Rect origin) => _step(() async {
     final bytes = await ref.read(productUpdateRepositoryProvider).download();
+    if (!ref.mounted) return null;
     await ref
         .read(fileShareGatewayProvider)
         .shareFile(fileName: 'products.csv', mimeType: 'text/csv', bytes: bytes, origin: origin);
@@ -39,10 +40,11 @@ class ProductUpdate extends _$ProductUpdate {
 
   /// Lets the seller choose the edited file and checks it; nothing is stored.
   Future<void> chooseFile() => _step(() async {
+    final repository = ref.read(productUpdateRepositoryProvider);
     final csv = await ref.read(textFilePickerProvider).pickCsv();
     if (csv == null) return null;
     _csv = csv;
-    return ref.read(productUpdateRepositoryProvider).send(csv, checkOnly: true);
+    return repository.send(csv, checkOnly: true);
   });
 
   /// Saves the changes of the checked file.
@@ -64,7 +66,8 @@ class ProductUpdate extends _$ProductUpdate {
     state = const AsyncLoading();
     final result = await AsyncValue.guard(step);
     link.close();
-    if (!ref.mounted || ref.read(sessionEpochProvider) != epoch) return;
+    if (!ref.mounted) return;
+    if (ref.read(sessionEpochProvider) != epoch) return;
     state = result;
   }
 }

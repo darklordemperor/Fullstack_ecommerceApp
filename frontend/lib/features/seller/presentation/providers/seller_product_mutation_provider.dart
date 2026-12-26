@@ -80,6 +80,7 @@ class SellerProductMutation extends _$SellerProductMutation {
     );
     try {
       await action();
+      if (!ref.mounted) return false;
       if (ref.read(sessionEpochProvider) != sessionEpoch) return false;
       _invalidateProductCaches(productId);
       state = SellerProductMutationState(
@@ -88,6 +89,7 @@ class SellerProductMutation extends _$SellerProductMutation {
       );
       return true;
     } catch (error) {
+      if (!ref.mounted) return false;
       if (ref.read(sessionEpochProvider) != sessionEpoch) return false;
       state = SellerProductMutationState(
         successSerial: state.successSerial,

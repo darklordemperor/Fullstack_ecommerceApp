@@ -16,9 +16,11 @@ class SellerProfileEditor extends _$SellerProfileEditor {
     state = const AsyncLoading<SellerProfileModel>();
     try {
       final profile = await ref.read(sellerRepositoryProvider).updateProfile(draft);
+      if (!ref.mounted) return true;
       state = AsyncData(profile);
       return true;
     } catch (error, stackTrace) {
+      if (!ref.mounted) return false;
       state = AsyncError(error, stackTrace);
       return false;
     }

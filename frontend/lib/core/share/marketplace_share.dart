@@ -96,11 +96,8 @@ MarketplaceShareGateway marketplaceShareGateway(Ref ref) => const NativeMarketpl
 
 @riverpod
 class MarketplaceShareController extends _$MarketplaceShareController {
-  bool _disposed = false;
-
   @override
   AsyncValue<void> build() {
-    ref.onDispose(() => _disposed = true);
     return const AsyncData(null);
   }
 
@@ -146,13 +143,13 @@ class MarketplaceShareController extends _$MarketplaceShareController {
       final result = await ref
           .read(marketplaceShareGatewayProvider)
           .share(title: title, text: text, origin: origin);
-      if (_disposed) return;
+      if (!ref.mounted) return;
       state = const AsyncData(null);
       if (result.status == .success) {
         unawaited(AnalyticsLog.event(eventName, parameters: eventParameters));
       }
     } catch (error, stackTrace) {
-      if (_disposed) return;
+      if (!ref.mounted) return;
       state = AsyncError(error, stackTrace);
     }
   }

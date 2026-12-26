@@ -55,6 +55,7 @@ class Cart extends _$Cart {
     final changes = _changes;
     final loaded = await ref.read(cartRepositoryProvider).get();
     // Adding a product opens the cart too, and its answer is the newer one.
+    if (!ref.mounted) return loaded;
     return changes == _changes ? loaded : state.value ?? loaded;
   }
 
@@ -211,6 +212,7 @@ class Cart extends _$Cart {
       );
       createdCheckout = result;
       await _pay(result.payment);
+      if (!ref.mounted) return result;
       state = AsyncData(result.cart ?? previous.requireValue);
       _pendingCheckoutKeys.remove(fingerprint);
       unawaited(
@@ -227,7 +229,7 @@ class Cart extends _$Cart {
       );
       return result;
     } catch (error, stackTrace) {
-      state = previous;
+      if (ref.mounted) state = previous;
       if (createdCheckout != null) {
         for (final orderId in createdCheckout.orderIds) {
           _unpaidOrders[orderId] = fingerprint;
@@ -302,6 +304,7 @@ class Cart extends _$Cart {
       createdCheckout = result;
       await _pay(result.payment);
       _pendingCheckoutKeys.remove(fingerprint);
+      if (!ref.mounted) return result;
       state = previous;
       unawaited(
         AnalyticsLog.event(
@@ -317,7 +320,7 @@ class Cart extends _$Cart {
       );
       return result;
     } catch (error, stackTrace) {
-      state = previous;
+      if (ref.mounted) state = previous;
       if (createdCheckout != null) {
         for (final orderId in createdCheckout.orderIds) {
           _unpaidOrders[orderId] = fingerprint;
@@ -377,7 +380,7 @@ class Cart extends _$Cart {
     try {
       _show(await request());
     } catch (_) {
-      state = previous;
+      if (ref.mounted) state = previous;
       rethrow;
     }
   }

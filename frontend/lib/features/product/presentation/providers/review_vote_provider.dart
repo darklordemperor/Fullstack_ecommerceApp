@@ -61,8 +61,9 @@ class HelpfulReviews extends _$HelpfulReviews {
           .setHelpful(reviewId, helpful: after.mine.contains(reviewId));
     } catch (_) {
       // Other votes may have changed since: undo only this one.
-      if (ref.mounted ? state.value : null case final current?) {
-        state = AsyncData(current.toggled(reviewId));
+      if (ref.mounted) {
+        final current = state.value;
+        if (current != null) state = AsyncData(current.toggled(reviewId));
       }
       rethrow;
     }

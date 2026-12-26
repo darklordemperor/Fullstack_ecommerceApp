@@ -100,6 +100,32 @@ void main() {
     expect(repository.voucherCalls, 0);
   });
 
+  test('following still works after the shop was loaded again', () async {
+    final repository = FakeSellerStorefrontRepository();
+    final container = ProviderContainer(
+      overrides: [
+        authProvider.overrideWith(_AuthenticatedAuthNotifier.new),
+        sellerStorefrontRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final provider = productSellerSummaryProvider('seller-1');
+    final initial = await container.read(provider.future);
+    expect(initial.followStatus?.following, isFalse);
+
+    container.invalidate(productSellerSummaryProvider('seller-1'));
+    await container.read(productSellerSummaryProvider('seller-1').future);
+    await container.read(provider.notifier).toggleFollow();
+
+    final updated = container.read(provider).requireValue;
+    expect(updated.followStatus?.following, isTrue);
+    expect(updated.profile.followerCount, 5);
+    expect(repository.followCalls, 1);
+    expect(repository.productCalls, 0);
+    expect(repository.voucherCalls, 0);
+  });
+
   test('following page updates notification preference per shop', () async {
     final repository = FakeSellerStorefrontRepository();
     final container = ProviderContainer(

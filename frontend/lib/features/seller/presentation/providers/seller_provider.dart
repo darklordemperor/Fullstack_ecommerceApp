@@ -140,6 +140,7 @@ class SellerFulfillment extends _$SellerFulfillment {
             trackingCarrier: trackingCarrier,
             trackingNumber: trackingNumber,
           );
+      if (!ref.mounted) return;
       ref.invalidate(sellerOrdersProvider);
       ref.invalidate(sellerStatsProvider);
       ref.invalidate(sellerAnalyticsProvider);
@@ -148,6 +149,7 @@ class SellerFulfillment extends _$SellerFulfillment {
         errorSerial: state.errorSerial,
       );
     } catch (error) {
+      if (!ref.mounted) return;
       state = SellerFulfillmentState(
         successSerial: state.successSerial,
         errorSerial: state.errorSerial + 1,
@@ -198,12 +200,14 @@ class SellerCouponMutation extends _$SellerCouponMutation {
     );
     try {
       await action();
+      if (!ref.mounted) return;
       ref.invalidate(sellerCouponsProvider);
       state = SellerCouponMutationState(
         successSerial: state.successSerial + 1,
         errorSerial: state.errorSerial,
       );
     } catch (error) {
+      if (!ref.mounted) return;
       state = SellerCouponMutationState(
         successSerial: state.successSerial,
         errorSerial: state.errorSerial + 1,

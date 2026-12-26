@@ -75,11 +75,13 @@ class ProductQuestionMutation extends _$ProductQuestionMutation {
 
   Future<void> ask(String productId, String question) => _run(() async {
     await ref.read(productQuestionRepositoryProvider).ask(productId, question);
+    if (!ref.mounted) return;
     ref.invalidate(productQuestionsProvider(productId));
   }, asked: true);
 
   Future<void> answer(String questionId, String answer) => _run(() async {
     await ref.read(productQuestionRepositoryProvider).answer(questionId, answer);
+    if (!ref.mounted) return;
     ref.invalidate(sellerQuestionsProvider);
   }, asked: false);
 

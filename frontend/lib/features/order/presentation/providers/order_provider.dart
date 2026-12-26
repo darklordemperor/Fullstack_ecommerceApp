@@ -78,7 +78,8 @@ class CustomerOrders extends _$CustomerOrders with PagedListNotifierMixin<OrderM
 
   Future<void> _refresh() async {
     await reloadLoadedPages(stillChanging: _isActive);
-    final current = ref.mounted ? state.value : null;
+    if (!ref.mounted) return;
+    final current = state.value;
     if (current != null) _scheduleRefresh(current);
   }
 }
@@ -92,7 +93,8 @@ class CustomerOrder extends _$CustomerOrder {
       ..watch(reconnectEpochProvider);
     final order = await ref.read(orderRepositoryProvider).detail(id);
     // Closed while loading: a timer started now would outlive the provider.
-    if (ref.mounted && _isActive(order)) {
+    if (!ref.mounted) return order;
+    if (_isActive(order)) {
       ShownTimer(ref, Duration(seconds: _isUnpaid(order) ? 5 : 30), () {
         ref.invalidateSelf();
         ref.invalidate(customerCheckoutStatusProvider(id));
@@ -132,13 +134,15 @@ class UnpaidOrderActions extends _$UnpaidOrderActions {
     // The order can turn paid and remove the screen's actions while the
     // payment sheet is open; keep this provider alive until the action ends.
     final link = ref.keepAlive();
+    final orderSettled = ref.read(cartProvider.notifier).orderSettled;
+    final payments = ref.read(cartRepositoryProvider);
     try {
       final session = await ref.read(orderRepositoryProvider).retryPayment(orderId);
       if (!await _presentPayment(session)) return .sheetClosed;
       if (session.isMock) {
-        await ref.read(cartRepositoryProvider).confirmMockPayment(session.reference);
+        await payments.confirmMockPayment(session.reference);
       }
-      ref.read(cartProvider.notifier).orderSettled(orderId);
+      orderSettled(orderId);
       return .paid;
     } finally {
       _finish();
@@ -198,6 +202,7 @@ class OrderReceiptDownloader extends _$OrderReceiptDownloader {
     try {
       final result = await AsyncValue.guard(() async {
         final bytes = await ref.read(orderRepositoryProvider).receipt(orderId, language: language);
+        if (!ref.mounted) return;
         await ref
             .read(fileShareGatewayProvider)
             .shareFile(

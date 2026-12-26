@@ -53,11 +53,8 @@ class SellerSummaryData {
 
 @riverpod
 class ProductSellerSummary extends _$ProductSellerSummary {
-  bool _disposed = false;
-
   @override
   Future<SellerSummaryData> build(String sellerKey) async {
-    ref.onDispose(() => _disposed = true);
     ref.watch(sessionEpochProvider);
     final loggedIn = ref.watch(authProvider.select((state) => state.isLoggedIn));
     final repository = ref.read(sellerStorefrontRepositoryProvider);
@@ -86,7 +83,7 @@ class ProductSellerSummary extends _$ProductSellerSummary {
       final status = current.followStatus?.following == true
           ? await repository.unfollow(sellerKey)
           : await repository.follow(sellerKey);
-      if (_disposed) return;
+      if (!ref.mounted) return;
       state = AsyncData(
         current.copyWith(
           profile: current.profile.withFollowers(status.followerCount),
@@ -104,7 +101,7 @@ class ProductSellerSummary extends _$ProductSellerSummary {
         ),
       );
     } catch (error) {
-      if (_disposed) return;
+      if (!ref.mounted) return;
       state = AsyncData(
         current.copyWith(
           followInProgress: false,
@@ -118,14 +115,12 @@ class ProductSellerSummary extends _$ProductSellerSummary {
 
 @riverpod
 class SellerStorefront extends _$SellerStorefront {
-  bool _disposed = false;
   Timer? _searchDebounce;
   int _productRequest = 0;
 
   @override
   Future<SellerStorefrontData> build(String sellerKey) async {
     ref.onDispose(() {
-      _disposed = true;
       _searchDebounce?.cancel();
     });
     ref.watch(sessionEpochProvider);
@@ -169,7 +164,7 @@ class SellerStorefront extends _$SellerStorefront {
       final status = current.followStatus?.following == true
           ? await repository.unfollow(sellerKey)
           : await repository.follow(sellerKey);
-      if (_disposed) return;
+      if (!ref.mounted) return;
       state = AsyncData(
         current.copyWith(
           profile: current.profile.withFollowers(status.followerCount),
@@ -186,7 +181,7 @@ class SellerStorefront extends _$SellerStorefront {
         ),
       );
     } catch (error) {
-      if (!_disposed) {
+      if (ref.mounted) {
         state = AsyncData(
           current.copyWith(
             followInProgress: false,
@@ -210,10 +205,10 @@ class SellerStorefront extends _$SellerStorefront {
       final status = await ref
           .read(sellerStorefrontRepositoryProvider)
           .setNotifications(sellerKey, enabled: !current.followStatus!.notificationsEnabled);
-      if (_disposed) return;
+      if (!ref.mounted) return;
       state = AsyncData(current.copyWith(followStatus: status, notificationInProgress: false));
     } catch (error) {
-      if (_disposed) return;
+      if (!ref.mounted) return;
       state = AsyncData(
         current.copyWith(
           notificationInProgress: false,
@@ -311,11 +306,8 @@ class SellerStorefront extends _$SellerStorefront {
 
 @riverpod
 class FollowingSellers extends _$FollowingSellers {
-  bool _disposed = false;
-
   @override
   Future<FollowedSellerPageModel> build() {
-    ref.onDispose(() => _disposed = true);
     ref.watch(sessionEpochProvider);
     ref.watch(authProvider.select((state) => state.isLoggedIn));
     return ref.read(sellerStorefrontRepositoryProvider).followedSellers();
@@ -328,7 +320,7 @@ class FollowingSellers extends _$FollowingSellers {
       await ref
           .read(sellerStorefrontRepositoryProvider)
           .setNotifications(sellerKey, enabled: enabled);
-      if (_disposed) return;
+      if (!ref.mounted) return;
       ref.invalidate(sellerStorefrontProvider);
       ref.invalidate(productSellerSummaryProvider);
       state = AsyncData(
@@ -343,7 +335,7 @@ class FollowingSellers extends _$FollowingSellers {
         ),
       );
     } catch (error, stackTrace) {
-      if (_disposed) return;
+      if (!ref.mounted) return;
       state = AsyncError(error, stackTrace);
     }
   }

@@ -2114,3 +2114,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** `view=card` now also works on `GET /seller/orders` and `GET /admin/orders`, and the app's shop and admin lists ask for it. Admin cards add the customer's name; shop cards also the address, recipient, phone and note their page shows. Ten orders went from 12,941 to 6,741 bytes for a shop and 5,804 for an admin. Requests without it get full orders as before.
 - **Verified:** a unit test that each reader's card holds only the personal data meant for them; the size limits against MongoDB; the OpenAPI check, handler tests and `go vet`; the app's admin and seller tests; `dart analyze`.
 - **Not verified:** the Angular dashboard is unchanged, since its order list was already a small one of its own.
+
+## 2026-12-27: Providers check that they still exist after waiting
+
+- **Change:** the lint rule `use_ref_mounted_after_await` is on; its 72 findings in 18 files are fixed. After waiting for an answer, a provider whose page was closed stops instead of failing. What must still happen does: a confirmed payment, clearing the paid cart, unregistering the push device, and reporting which orders a failed payment left behind. This also fixed a bug: after a shop was loaded again (for example after following it on its own page), the follow button on a product kept waiting although the server had answered.
+- **Verified:** a Flutter test of following after a reload, which fails without the fix; `dart analyze` with the rule on; all 668 Flutter tests and the customer journey, which also cover the two entries before.
+- **Not verified:** native Android; it runs at the end of this list.

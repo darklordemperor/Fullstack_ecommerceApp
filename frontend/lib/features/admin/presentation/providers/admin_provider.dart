@@ -170,6 +170,7 @@ class AdminMutation extends _$AdminMutation {
     );
     try {
       await request();
+      if (!ref.mounted) return;
       ref.invalidate(adminStatsProvider);
       ref.invalidate(adminUsersProvider);
       ref.invalidate(adminProductsProvider);
@@ -179,6 +180,7 @@ class AdminMutation extends _$AdminMutation {
         errorSerial: state.errorSerial,
       );
     } catch (error) {
+      if (!ref.mounted) return;
       state = AdminMutationState(
         successSerial: state.successSerial,
         errorSerial: state.errorSerial + 1,

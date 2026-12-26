@@ -47,7 +47,8 @@ class TabBadges extends _$TabBadges {
     final (cart, notifications) = (_cartChanges, _notificationChanges);
     try {
       final counts = await repository.counts();
-      if (!ref.mounted || ref.read(sessionEpochProvider) != session) return;
+      if (!ref.mounted) return;
+      if (ref.read(sessionEpochProvider) != session) return;
       state = TabBadgeCounts(
         cartProducts: cart == _cartChanges ? counts.cartProducts : state.cartProducts,
         unreadNotifications: notifications == _notificationChanges

@@ -216,13 +216,15 @@ class PushLifecycle extends _$PushLifecycle {
       state = state.copyWith(clearRegisteredToken: true);
     }
     if (token == null || token.isEmpty) return;
+    // Both must be told, whatever happens to this provider meanwhile.
+    final gateway = ref.read(pushGatewayProvider);
     try {
       await ref.read(pushRepositoryProvider).deleteToken(token);
     } on Exception catch (error) {
       log('Push token server removal failed', name: 'push', error: error);
     }
     try {
-      await ref.read(pushGatewayProvider).unregister();
+      await gateway.unregister();
     } on Exception catch (error) {
       log('Push unregister failed', name: 'push', error: error);
     }

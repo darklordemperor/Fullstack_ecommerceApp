@@ -74,9 +74,11 @@ class CheckoutFlow extends _$CheckoutFlow {
             notes: notes,
           );
       if (result == null) {
+        if (!ref.mounted) return;
         state = state.copyWith(isSubmitting: false);
         return;
       }
+      if (!ref.mounted) return;
       state = state.copyWith(
         isSubmitting: false,
         successSerial: state.successSerial + 1,
@@ -85,6 +87,7 @@ class CheckoutFlow extends _$CheckoutFlow {
       );
     } catch (error) {
       final failedCheckout = error is CheckoutAttemptException ? error.result : null;
+      if (!ref.mounted) return;
       state = state.copyWith(
         isSubmitting: false,
         error: error is CheckoutAttemptException ? error.cause : error,
@@ -121,9 +124,11 @@ class CheckoutFlow extends _$CheckoutFlow {
             note: note,
           );
       if (result == null) {
+        if (!ref.mounted) return;
         state = state.copyWith(isSubmitting: false);
         return;
       }
+      if (!ref.mounted) return;
       state = state.copyWith(
         isSubmitting: false,
         successSerial: state.successSerial + 1,
@@ -132,6 +137,7 @@ class CheckoutFlow extends _$CheckoutFlow {
       );
     } catch (error) {
       final failedCheckout = error is CheckoutAttemptException ? error.result : null;
+      if (!ref.mounted) return;
       state = state.copyWith(
         isSubmitting: false,
         error: error is CheckoutAttemptException ? error.cause : error,

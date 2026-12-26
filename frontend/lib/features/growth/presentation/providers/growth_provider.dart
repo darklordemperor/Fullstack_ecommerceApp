@@ -140,7 +140,8 @@ class RefundRequests extends _$RefundRequests with PagedListNotifierMixin<Refund
 
   Future<void> _refresh() async {
     await reloadLoadedPages(stillChanging: (request) => request.isProcessing);
-    final current = ref.mounted ? state.value : null;
+    if (!ref.mounted) return;
+    final current = state.value;
     if (current != null) _scheduleRefresh(current);
   }
 }
@@ -186,6 +187,7 @@ class GrowthMutation extends _$GrowthMutation {
       } else {
         await ref.read(growthRepositoryProvider).addWishlist(productId);
       }
+      if (!ref.mounted) return;
       ref.invalidate(wishlistProvider);
       ref.invalidate(wishlistStatusProvider(productId));
     });
@@ -199,6 +201,7 @@ class GrowthMutation extends _$GrowthMutation {
       } else {
         await ref.read(growthRepositoryProvider).subscribeRestockAlert(productId);
       }
+      if (!ref.mounted) return;
       ref.invalidate(restockAlertStatusProvider(productId));
     });
   }
@@ -206,6 +209,7 @@ class GrowthMutation extends _$GrowthMutation {
   Future<void> recordView(String productId) async {
     try {
       await ref.read(growthRepositoryProvider).recordView(productId);
+      if (!ref.mounted) return;
       ref.invalidate(recentlyViewedProvider);
     } catch (error) {
       // Product detail remains usable if history telemetry is unavailable.
@@ -223,6 +227,7 @@ class GrowthMutation extends _$GrowthMutation {
     final repository = ref.read(growthRepositoryProvider);
     await _run(.review, () async {
       await repository.submitReview(productId, rating, title, body, photos: photos);
+      if (!ref.mounted) return;
       ref.invalidate(reviewsProvider(productId));
     });
   }
@@ -231,6 +236,7 @@ class GrowthMutation extends _$GrowthMutation {
     final repository = ref.read(growthRepositoryProvider);
     await _run(.notification, () async {
       await repository.markNotificationRead(id);
+      if (!ref.mounted) return;
       ref.invalidate(notificationsProvider);
     });
   }
@@ -239,6 +245,7 @@ class GrowthMutation extends _$GrowthMutation {
     final repository = ref.read(growthRepositoryProvider);
     await _run(.notification, () async {
       await repository.markAllNotificationsRead();
+      if (!ref.mounted) return;
       ref.invalidate(notificationsProvider);
     });
   }
@@ -247,6 +254,7 @@ class GrowthMutation extends _$GrowthMutation {
     final repository = ref.read(growthRepositoryProvider);
     await _run(.support, () async {
       await repository.createSupportTicket(subject, category, message);
+      if (!ref.mounted) return;
       ref.invalidate(supportTicketsProvider);
     });
   }
@@ -255,6 +263,7 @@ class GrowthMutation extends _$GrowthMutation {
     final repository = ref.read(growthRepositoryProvider);
     await _run(.support, () async {
       await repository.replySupportTicket(id, message);
+      if (!ref.mounted) return;
       ref.invalidate(supportTicketsProvider);
     });
   }
@@ -263,6 +272,7 @@ class GrowthMutation extends _$GrowthMutation {
     final repository = ref.read(growthRepositoryProvider);
     await _run(.refund, () async {
       await repository.createRefundRequest(orderId, reason);
+      if (!ref.mounted) return;
       ref.invalidate(refundRequestsProvider);
     });
   }
@@ -277,6 +287,7 @@ class GrowthMutation extends _$GrowthMutation {
     );
     try {
       await action();
+      if (!ref.mounted) return;
       final latest = state;
       state = GrowthMutationState(
         running: {...latest.running}..remove(operation),
@@ -288,6 +299,7 @@ class GrowthMutation extends _$GrowthMutation {
         errors: latest.errors,
       );
     } catch (error) {
+      if (!ref.mounted) return;
       final latest = state;
       state = GrowthMutationState(
         running: {...latest.running}..remove(operation),
@@ -320,8 +332,10 @@ class Coupon extends _$Coupon {
     state = const CouponState(isApplying: true);
     try {
       final quote = await ref.read(growthRepositoryProvider).quoteCoupon(code, lines);
+      if (!ref.mounted) return;
       state = CouponState(quote: quote);
     } catch (error) {
+      if (!ref.mounted) return;
       state = CouponState(error: error);
     }
   }

@@ -55,7 +55,6 @@ plugins:
       style_raw_text_style: false # 61
       prefer_class_destructuring: false # 62
       avoid_dynamic_except_json_maps: false # 64
-      use_ref_mounted_after_await: false # 69
       prefer_single_widget_per_file: false # 76
       test_notifier_override: false # 77
       riverpod_watch_no_select: false # 79

@@ -55,6 +55,7 @@ class PersonalDataExporter extends _$PersonalDataExporter {
     state = const AsyncLoading();
     final result = await AsyncValue.guard(() async {
       final json = await ref.read(privacyRepositoryProvider).exportData();
+      if (!ref.mounted) return;
       await ref
           .read(fileShareGatewayProvider)
           .shareFile(

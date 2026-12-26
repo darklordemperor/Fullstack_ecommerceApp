@@ -48,10 +48,12 @@ class ProductImport extends _$ProductImport {
     final link = ref.keepAlive();
     try {
       final csv = await ref.read(textFilePickerProvider).pickCsv();
-      if (csv == null || ref.read(sessionEpochProvider) != epoch) return;
+      if (csv == null || !ref.mounted) return;
+      if (ref.read(sessionEpochProvider) != epoch) return;
       _csv = csv;
       await _send(checkOnly: true);
     } catch (error, stack) {
+      if (!ref.mounted) return;
       state = AsyncError(error, stack);
     } finally {
       link.close();
@@ -64,6 +66,7 @@ class ProductImport extends _$ProductImport {
     final link = ref.keepAlive();
     await _send(checkOnly: false);
     link.close();
+    if (!ref.mounted) return;
     ref
       ..invalidate(sellerStatsProvider)
       ..invalidate(sellerProductsProvider)
@@ -76,7 +79,8 @@ class ProductImport extends _$ProductImport {
     final result = await AsyncValue.guard<ProductImportResult?>(
       () => ref.read(productImportRepositoryProvider).send(_csv, checkOnly: checkOnly),
     );
-    if (!ref.mounted || ref.read(sessionEpochProvider) != epoch) return;
+    if (!ref.mounted) return;
+    if (ref.read(sessionEpochProvider) != epoch) return;
     state = result;
   }
 }
