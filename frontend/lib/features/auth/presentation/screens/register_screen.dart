@@ -58,7 +58,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final loading = ref.watch(authProvider).loading;
+    final loading = ref.watch(authProvider.select((auth) => auth.loading));
     return Scaffold(
       appBar: AppBar(
         leading: AppBackButton(onNothingToPop: () => const LoginRoute().go(context)),

@@ -26,15 +26,6 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final loaded = ref.watch(productsProvider);
-    final selected = ref.watch(categoryProvider);
-    // The first chip, All, clears the filter.
-    final filters = [null, for (final item in ref.watch(productCategoriesProvider)) item.code];
-    final search = ref.watch(searchProvider);
-    // At the start the catalog as last seen stands in for the one on its way.
-    final opening = !loaded.hasValue && !loaded.hasError && selected == null && search.isEmpty;
-    final last = opening ? ref.watch(lastCatalogProvider).value : null;
-    final products = last == null ? loaded : AsyncData(last);
     final visuals = context.visuals;
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
@@ -88,134 +79,12 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                SliverToBoxAdapter(
-                  child: Container(
-                    height: 52,
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListView.separated(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      scrollDirection: .horizontal,
-                      itemCount: filters.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 10),
-                      itemBuilder: (_, i) => ChoiceChip(
-                        // One line, drawn whole: chips fade text that passes
-                        // their label box, and the web build measures some
-                        // Thai labels a fraction narrower than it draws them
-                        // ("อาหาร" lost its last letter) and Thai marks reach
-                        // past the line box (labels faded at the bottom).
-                        label: Text(
-                          switch (filters[i]) {
-                            null => context.l10n.all,
-                            final code => ref.categoryLabel(context, code),
-                          },
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: .visible,
-                        ),
-                        selected: selected == filters[i],
-                        showCheckmark: false,
-                        avatar: selected == filters[i]
-                            ? const Icon(Icons.check_rounded, size: 16)
-                            : null,
-                        onSelected: (_) {
-                          ref.read(categoryProvider.notifier).set(filters[i]);
-                          ref.read(productPageProvider.notifier).set(1);
-                        },
-                      ),
-                    ),
-                  ),
-                ),
+                const SliverToBoxAdapter(child: CategoryChips()),
                 const SliverToBoxAdapter(child: CatalogToolbar()),
                 const SliverToBoxAdapter(child: FlashSaleRail()),
                 const SliverToBoxAdapter(child: RecentlyViewedSection()),
-                if (selected == null && search.isEmpty)
-                  const SliverToBoxAdapter(child: RecommendedForYouSection()),
-                products.when(
-                  data: (page) {
-                    final items = page.items;
-                    if (items.isEmpty) {
-                      return SliverFillRemaining(
-                        child: AppEmptyState(
-                          icon: search.isEmpty
-                              ? Icons.inventory_2_outlined
-                              : Icons.search_off_rounded,
-                          title: search.isEmpty
-                              ? context.l10n.noProductsYet
-                              : context.l10n.searchNoResultsTitle,
-                          message: search.isEmpty
-                              ? context.l10n.productsWillAppearHereAfterSellers
-                              : context.l10n.searchNoResultsBody(search),
-                          action: OutlinedButton.icon(
-                            onPressed: () => ref.invalidate(productsProvider),
-                            icon: const Icon(Icons.refresh),
-                            label: Text(context.l10n.refresh),
-                          ),
-                        ),
-                      );
-                    }
-                    final grid = SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                      sliver: SliverGrid(
-                        // Columns derived from the available width, so the grid
-                        // reflows: ~1-2 in a narrow split-view pane, 4+ on a tablet
-                        // or wide window — no device/orientation checks needed.
-                        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 200,
-                          mainAxisExtent:
-                              340 + 120 * (MediaQuery.textScalerOf(context).scale(1) - 1),
-                          crossAxisSpacing: 14,
-                          mainAxisSpacing: 14,
-                        ),
-                        delegate: SliverChildBuilderDelegate(
-                          (_, i) => ProductCard(
-                            heroImage: true,
-                            productId: items[i].id,
-                            name: items[i].name,
-                            image: items[i].mainImage,
-                            category: items[i].category,
-                            price: items[i].price,
-                            salePrice: items[i].flashSale?.salePrice,
-                            saleDiscountPercent: items[i].flashSale?.discountPercent,
-                            sellerName: items[i].sellerName,
-                            onTap: () => ProductDetailRoute(id: items[i].id).push<void>(context),
-                            onSellerTap: () =>
-                                SellerProfileRoute(seller: items[i].sellerId).push<void>(context),
-                          ),
-                          childCount: items.length,
-                        ),
-                      ),
-                    );
-                    final corrected = page.correctedQuery;
-                    if (corrected == null) return grid;
-                    return SliverMainAxisGroup(
-                      slivers: [
-                        SliverToBoxAdapter(child: SearchCorrectionNote(query: corrected)),
-                        grid,
-                      ],
-                    );
-                  },
-                  loading: () => const SliverFillRemaining(child: AppSkeletonProductGrid()),
-                  error: (e, _) => SliverFillRemaining(
-                    child: AppErrorState(
-                      message: friendlyError(e, context.l10n),
-                      onRetry: () => ref.invalidate(productsProvider),
-                    ),
-                  ),
-                ),
-                products.maybeWhen(
-                  data: (page) => page.items.isEmpty
-                      ? const SliverToBoxAdapter(child: SizedBox.shrink())
-                      : SliverToBoxAdapter(
-                          child: CatalogPagination(
-                            page: page.meta.page,
-                            totalPages: page.meta.totalPages,
-                            total: page.meta.total,
-                            hasPrevious: page.meta.hasPrevious,
-                            hasNext: page.meta.hasNext,
-                          ),
-                        ),
-                  orElse: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
-                ),
+                const SliverToBoxAdapter(child: HomeRecommendations()),
+                const CatalogResults(),
                 // Slivers never add the bottom inset themselves; keeps the
                 // pagination clear of the floating tab bar.
                 SliverToBoxAdapter(child: SizedBox(height: context.bottomInset)),
@@ -224,6 +93,168 @@ class HomeScreen extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The shop's categories as one row of chips.
+class CategoryChips extends ConsumerWidget {
+  const CategoryChips({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(categoryProvider);
+    // The first chip, All, clears the filter.
+    final filters = [null, for (final item in ref.watch(productCategoriesProvider)) item.code];
+    return Container(
+      height: 52,
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        scrollDirection: .horizontal,
+        itemCount: filters.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
+        itemBuilder: (_, i) => ChoiceChip(
+          // One line, drawn whole: chips fade text that passes
+          // their label box, and the web build measures some
+          // Thai labels a fraction narrower than it draws them
+          // ("อาหาร" lost its last letter) and Thai marks reach
+          // past the line box (labels faded at the bottom).
+          label: Text(
+            switch (filters[i]) {
+              null => context.l10n.all,
+              final code => ref.categoryLabel(context, code),
+            },
+            maxLines: 1,
+            softWrap: false,
+            overflow: .visible,
+          ),
+          selected: selected == filters[i],
+          showCheckmark: false,
+          avatar: selected == filters[i] ? const Icon(Icons.check_rounded, size: 16) : null,
+          onSelected: (_) {
+            ref.read(categoryProvider.notifier).set(filters[i]);
+            ref.read(productPageProvider.notifier).set(1);
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Suggestions, unless the customer looks for something of their own.
+class HomeRecommendations extends ConsumerWidget {
+  const HomeRecommendations({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final looking =
+        ref.watch(categoryProvider) != null ||
+        ref.watch(searchProvider.select((search) => search.isNotEmpty));
+    return looking ? const SizedBox.shrink() : const RecommendedForYouSection();
+  }
+}
+
+/// The products found and the way to their next page, as a sliver: a new
+/// answer builds this part of the page only.
+class CatalogResults extends ConsumerWidget {
+  const CatalogResults({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final loaded = ref.watch(productsProvider);
+    final selected = ref.watch(categoryProvider);
+    final search = ref.watch(searchProvider);
+    // At the start the catalog as last seen stands in for the one on its way.
+    final opening = !loaded.hasValue && !loaded.hasError && selected == null && search.isEmpty;
+    final last = opening ? ref.watch(lastCatalogProvider).value : null;
+    final products = last == null ? loaded : AsyncData(last);
+    return SliverMainAxisGroup(
+      slivers: [
+        products.when(
+          data: (page) {
+            final items = page.items;
+            if (items.isEmpty) {
+              return SliverFillRemaining(
+                child: AppEmptyState(
+                  icon: search.isEmpty ? Icons.inventory_2_outlined : Icons.search_off_rounded,
+                  title: search.isEmpty
+                      ? context.l10n.noProductsYet
+                      : context.l10n.searchNoResultsTitle,
+                  message: search.isEmpty
+                      ? context.l10n.productsWillAppearHereAfterSellers
+                      : context.l10n.searchNoResultsBody(search),
+                  action: OutlinedButton.icon(
+                    onPressed: () => ref.invalidate(productsProvider),
+                    icon: const Icon(Icons.refresh),
+                    label: Text(context.l10n.refresh),
+                  ),
+                ),
+              );
+            }
+            final grid = SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+              sliver: SliverGrid(
+                // Columns derived from the available width, so the grid
+                // reflows: ~1-2 in a narrow split-view pane, 4+ on a tablet
+                // or wide window — no device/orientation checks needed.
+                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 200,
+                  mainAxisExtent: 340 + 120 * (MediaQuery.textScalerOf(context).scale(1) - 1),
+                  crossAxisSpacing: 14,
+                  mainAxisSpacing: 14,
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (_, i) => ProductCard(
+                    heroImage: true,
+                    productId: items[i].id,
+                    name: items[i].name,
+                    image: items[i].mainImage,
+                    category: items[i].category,
+                    price: items[i].price,
+                    salePrice: items[i].flashSale?.salePrice,
+                    saleDiscountPercent: items[i].flashSale?.discountPercent,
+                    sellerName: items[i].sellerName,
+                    onTap: () => ProductDetailRoute(id: items[i].id).push<void>(context),
+                    onSellerTap: () =>
+                        SellerProfileRoute(seller: items[i].sellerId).push<void>(context),
+                  ),
+                  childCount: items.length,
+                ),
+              ),
+            );
+            final corrected = page.correctedQuery;
+            if (corrected == null) return grid;
+            return SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(child: SearchCorrectionNote(query: corrected)),
+                grid,
+              ],
+            );
+          },
+          loading: () => const SliverFillRemaining(child: AppSkeletonProductGrid()),
+          error: (e, _) => SliverFillRemaining(
+            child: AppErrorState(
+              message: friendlyError(e, context.l10n),
+              onRetry: () => ref.invalidate(productsProvider),
+            ),
+          ),
+        ),
+        products.maybeWhen(
+          data: (page) => page.items.isEmpty
+              ? const SliverToBoxAdapter(child: SizedBox.shrink())
+              : SliverToBoxAdapter(
+                  child: CatalogPagination(
+                    page: page.meta.page,
+                    totalPages: page.meta.totalPages,
+                    total: page.meta.total,
+                    hasPrevious: page.meta.hasPrevious,
+                    hasNext: page.meta.hasNext,
+                  ),
+                ),
+          orElse: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
+        ),
+      ],
     );
   }
 }

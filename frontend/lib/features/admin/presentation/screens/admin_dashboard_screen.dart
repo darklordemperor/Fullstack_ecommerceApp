@@ -56,7 +56,6 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final locale = ref.watch(moneyLocaleProvider);
     final l10n = AppLocalizations.of(context);
     ref.listen(adminMutationProvider, (previous, next) {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
@@ -95,11 +94,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         if (message != null) messenger.show(context, message);
       }
     });
-    final stats = ref.watch(adminStatsProvider);
-    final users = ref.watch(adminUsersProvider);
-    final products = ref.watch(adminProductsProvider);
-    final orders = ref.watch(adminOrdersProvider);
-    final mutation = ref.watch(adminMutationProvider);
+    final busy = ref.watch(adminMutationProvider.select((mutation) => mutation.isRunning));
 
     return DefaultTabController(
       length: 9,
@@ -110,7 +105,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           actions: [
             IconButton(
               tooltip: l10n.refresh,
-              onPressed: mutation.isRunning ? null : () => refreshAdmin(ref),
+              onPressed: busy ? null : () => refreshAdmin(ref),
               icon: const Icon(Icons.refresh_rounded),
             ),
           ],
@@ -167,34 +162,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               child: Column(
                 mainAxisSize: .min,
                 children: [
-                  stats.when(
-                    loading: () => const LinearProgressIndicator(),
-                    error: (error, _) => AppErrorState(
-                      message: friendlyError(error, context.l10n),
-                      onRetry: () => ref.invalidate(adminStatsProvider),
-                    ),
-                    data: (value) => Padding(
-                      padding: const EdgeInsets.all(AppSpace.md),
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          AdminStat(label: l10n.users, value: '${value['total_users'] ?? 0}'),
-                          AdminStat(
-                            label: l10n.products,
-                            value: '${value['total_products'] ?? 0}',
-                            accent: true,
-                          ),
-                          AdminStat(label: l10n.orders, value: '${value['total_orders'] ?? 0}'),
-                          AdminStat(
-                            label: context.l10n.revenue,
-                            value: ((value['total_revenue'] ?? 0) as num).asCurrency(locale),
-                            accent: true,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  const AdminStatsHeader(),
                   Padding(
                     padding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
                     child: TextField(
@@ -220,30 +188,43 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             ),
           ],
           body: TabBarView(
+            // Each list loads when its tab opens.
             children: [
-              users.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, _) => AppErrorState(
-                  message: friendlyError(error, context.l10n),
-                  onRetry: () => ref.invalidate(adminUsersProvider),
-                ),
-                data: (page) => AdminUsersList(page: page),
+              Consumer(
+                builder: (context, ref, _) => ref
+                    .watch(adminUsersProvider)
+                    .when(
+                      loading: () => const Center(child: CircularProgressIndicator()),
+                      error: (error, _) => AppErrorState(
+                        message: friendlyError(error, context.l10n),
+                        onRetry: () => ref.invalidate(adminUsersProvider),
+                      ),
+                      data: (page) => AdminUsersList(page: page),
+                    ),
               ),
-              products.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, _) => AppErrorState(
-                  message: friendlyError(error, context.l10n),
-                  onRetry: () => ref.invalidate(adminProductsProvider),
-                ),
-                data: (page) => AdminProductsList(page: page),
+              Consumer(
+                builder: (context, ref, _) => ref
+                    .watch(adminProductsProvider)
+                    .when(
+                      loading: () => const Center(child: CircularProgressIndicator()),
+                      error: (error, _) => AppErrorState(
+                        message: friendlyError(error, context.l10n),
+                        onRetry: () => ref.invalidate(adminProductsProvider),
+                      ),
+                      data: (page) => AdminProductsList(page: page),
+                    ),
               ),
-              orders.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, _) => AppErrorState(
-                  message: friendlyError(error, context.l10n),
-                  onRetry: () => ref.invalidate(adminOrdersProvider),
-                ),
-                data: (page) => AdminOrdersList(page: page),
+              Consumer(
+                builder: (context, ref, _) => ref
+                    .watch(adminOrdersProvider)
+                    .when(
+                      loading: () => const Center(child: CircularProgressIndicator()),
+                      error: (error, _) => AppErrorState(
+                        message: friendlyError(error, context.l10n),
+                        onRetry: () => ref.invalidate(adminOrdersProvider),
+                      ),
+                      data: (page) => AdminOrdersList(page: page),
+                    ),
               ),
               const AdminSupportTab(),
               const AdminRefundsTab(),
@@ -253,6 +234,43 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               const AdminReturnsTab(),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The totals above the tabs.
+@visibleForTesting
+class AdminStatsHeader extends ConsumerWidget {
+  const AdminStatsHeader({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final locale = ref.watch(moneyLocaleProvider);
+    final stats = ref.watch(adminStatsProvider);
+    return stats.when(
+      loading: () => const LinearProgressIndicator(),
+      error: (error, _) => AppErrorState(
+        message: friendlyError(error, context.l10n),
+        onRetry: () => ref.invalidate(adminStatsProvider),
+      ),
+      data: (value) => Padding(
+        padding: const EdgeInsets.all(AppSpace.md),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            AdminStat(label: l10n.users, value: '${value['total_users'] ?? 0}'),
+            AdminStat(label: l10n.products, value: '${value['total_products'] ?? 0}', accent: true),
+            AdminStat(label: l10n.orders, value: '${value['total_orders'] ?? 0}'),
+            AdminStat(
+              label: context.l10n.revenue,
+              value: ((value['total_revenue'] ?? 0) as num).asCurrency(locale),
+              accent: true,
+            ),
+          ],
         ),
       ),
     );

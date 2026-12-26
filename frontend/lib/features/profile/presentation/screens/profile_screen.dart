@@ -51,7 +51,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(authProvider).user;
+    final user = ref.watch(authProvider.select((auth) => auth.user));
     if (user == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }

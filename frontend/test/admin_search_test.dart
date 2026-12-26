@@ -155,7 +155,7 @@ void main() {
       ),
     );
     await tester.pumpUntilSettled();
-    expect(repository.calls, contains('users:1:'));
+    expect(repository.calls, ['users:1:'], reason: 'the other lists load when their tab opens');
 
     repository.calls.clear();
     await tester.enterText(find.byType(TextField), 'Tea');

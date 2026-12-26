@@ -71,7 +71,9 @@ class SellerDashboardScreen extends ConsumerWidget {
       if (owner)
         (Icons.account_balance_wallet_outlined, l10n.sellerPayoutsTab, const SellerPayoutsTab()),
     ];
-    final productMutation = ref.watch(sellerProductMutationProvider);
+    final idle = ref.watch(
+      sellerProductMutationProvider.select((mutation) => mutation.operation == null),
+    );
     return DefaultTabController(
       // The controller cannot change its length.
       key: ValueKey(tabs.length),
@@ -83,7 +85,7 @@ class SellerDashboardScreen extends ConsumerWidget {
           actions: [
             IconButton(
               tooltip: context.l10n.refresh,
-              onPressed: productMutation.operation == null ? () => refreshSeller(ref) : null,
+              onPressed: idle ? () => refreshSeller(ref) : null,
               icon: const Icon(Icons.refresh_rounded),
             ),
             if (may(.products))

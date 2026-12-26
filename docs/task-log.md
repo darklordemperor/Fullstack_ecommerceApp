@@ -2084,3 +2084,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** a tapped product card hands its photo, name and price to the product page, which shows them while the product loads; buying waits for the loaded product. On phones the shop, description, reviews, questions and related products load when the reader gets near them, once. Wide windows still load all of them.
 - **Verified:** Flutter tests of the preview, of never showing another product's card, and of the reviews loading once on reaching them; all Flutter tests and the customer journey.
 - **Not verified:** times on Android come with this list's last entry.
+
+## 2026-12-26: Screens rebuild only the part that changed
+
+- **Change:** the home screen's chips, suggestions and results are widgets of their own, so a new answer no longer builds the search panel and app bar. The app's admin dashboard keeps its frame when a list changes and loads accounts, products and orders when their tab opens, instead of all three at once. Sign-in, registration, account, checkout and the shop dashboard listen only to the value they show.
+- **Verified:** a Flutter test that opening the admin dashboard reads one list; `dart analyze`; all Flutter tests and the customer journey.
+- **Not verified:** the number of rebuilds was not counted on a device.

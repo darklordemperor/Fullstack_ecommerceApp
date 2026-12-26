@@ -120,7 +120,7 @@ class CheckoutScreen extends ConsumerWidget {
       }
     });
 
-    final checkoutFlow = ref.watch(checkoutFlowProvider);
+    final submitting = ref.watch(checkoutFlowProvider.select((flow) => flow.isSubmitting));
     final directProduct = productId == null ? null : ref.watch(productDetailProvider(productId!));
     final cart = ref.watch(cartProvider);
     final selectedCartItems = checkoutCartItems(cart.value, selectedLineIds);
@@ -182,7 +182,7 @@ class CheckoutScreen extends ConsumerWidget {
             closedShops.isEmpty &&
             !ref.watch(offlineProvider),
         onPlaceOrder: () => _placeOrder(context, ref, subtotalSatang),
-        isSubmitting: checkoutFlow.isSubmitting,
+        isSubmitting: submitting,
       ),
       body: ResponsiveCenter(
         child: ListView(

@@ -52,7 +52,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     };
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final loading = ref.watch(authProvider).loading;
+    final loading = ref.watch(authProvider.select((auth) => auth.loading));
     return Scaffold(
       body: Center(
         child: ConstrainedBox(
