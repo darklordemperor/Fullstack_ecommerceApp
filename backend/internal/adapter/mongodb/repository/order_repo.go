@@ -231,6 +231,7 @@ func (r *OrderRepository) UpdateFulfillment(
 	}
 	if toStatus == model.OrderStatusDelivered {
 		set["delivered_at"] = now
+		set["review_reminder"] = model.ReviewReminderWaiting
 	}
 	result, err := r.collection.UpdateOne(
 		ctx,

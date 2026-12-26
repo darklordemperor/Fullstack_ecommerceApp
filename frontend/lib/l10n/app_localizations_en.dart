@@ -3848,4 +3848,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidOrderNoteError => 'A note to the shop has at most 300 characters.';
+
+  @override
+  String get reviewRemindersTitle => 'Review reminders';
+
+  @override
+  String get reviewRemindersBody => 'One reminder per order, three days after delivery.';
+
+  @override
+  String get reviewReminderNoticeTitle => 'Rate your purchase';
+
+  @override
+  String reviewReminderNoticeBody(String product) {
+    return 'How do you like $product? Your review helps other shoppers.';
+  }
+
+  @override
+  String reviewReminderNoticeBodyMore(String product, int count) {
+    return 'How do you like $product and $count more? Your review helps other shoppers.';
+  }
 }

@@ -54,7 +54,8 @@ func (h *PushHandler) Preferences(c *gin.Context) {
 }
 
 // SavePreferences replaces the categories. orders, stock_alerts, questions
-// and shops are required; wishlist_deals and order_emails, added later, keep
+// and shops are required; wishlist_deals, order_emails and review_reminders,
+// added later, keep
 // their stored values when an older app leaves them out.
 func (h *PushHandler) SavePreferences(c *gin.Context) {
 	var req struct {
@@ -63,8 +64,9 @@ func (h *PushHandler) SavePreferences(c *gin.Context) {
 		Questions   *bool `json:"questions"`
 		Shops       *bool `json:"shops"`
 		// Optional for apps released before they existed.
-		WishlistDeals *bool `json:"wishlist_deals"`
-		OrderEmails   *bool `json:"order_emails"`
+		WishlistDeals   *bool `json:"wishlist_deals"`
+		OrderEmails     *bool `json:"order_emails"`
+		ReviewReminders *bool `json:"review_reminders"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
@@ -77,8 +79,8 @@ func (h *PushHandler) SavePreferences(c *gin.Context) {
 		return
 	}
 	userID := c.MustGet("user_id").(model.ID)
-	wishlistDeals, orderEmails := req.WishlistDeals, req.OrderEmails
-	if wishlistDeals == nil || orderEmails == nil {
+	wishlistDeals, orderEmails, reviewReminders := req.WishlistDeals, req.OrderEmails, req.ReviewReminders
+	if wishlistDeals == nil || orderEmails == nil || reviewReminders == nil {
 		current, err := h.settings.Preferences(c.Request.Context(), userID)
 		if err != nil {
 			respondError(c, err)
@@ -90,11 +92,14 @@ func (h *PushHandler) SavePreferences(c *gin.Context) {
 		if orderEmails == nil {
 			orderEmails = &current.OrderEmails
 		}
+		if reviewReminders == nil {
+			reviewReminders = &current.ReviewReminders
+		}
 	}
 	prefs, err := h.settings.SavePreferences(c.Request.Context(), userID,
 		model.NotificationPreferences{
 			Orders: *req.Orders, StockAlerts: *req.StockAlerts, Questions: *req.Questions, Shops: *req.Shops,
-			WishlistDeals: *wishlistDeals, OrderEmails: *orderEmails,
+			WishlistDeals: *wishlistDeals, OrderEmails: *orderEmails, ReviewReminders: *reviewReminders,
 		})
 	if err != nil {
 		respondError(c, err)

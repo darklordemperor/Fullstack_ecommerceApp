@@ -3700,4 +3700,23 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get invalidOrderNoteError => 'ข้อความถึงร้านค้ายาวได้ไม่เกิน 300 ตัวอักษร';
+
+  @override
+  String get reviewRemindersTitle => 'เตือนให้เขียนรีวิว';
+
+  @override
+  String get reviewRemindersBody => 'เตือนหนึ่งครั้งต่อคำสั่งซื้อ หลังได้รับสินค้าสามวัน';
+
+  @override
+  String get reviewReminderNoticeTitle => 'ให้คะแนนสินค้าที่ซื้อ';
+
+  @override
+  String reviewReminderNoticeBody(String product) {
+    return 'คุณชอบ $product ไหม รีวิวของคุณช่วยผู้ซื้อคนอื่นได้';
+  }
+
+  @override
+  String reviewReminderNoticeBodyMore(String product, int count) {
+    return 'คุณชอบ $product และสินค้าอีก $count รายการไหม รีวิวของคุณช่วยผู้ซื้อคนอื่นได้';
+  }
 }

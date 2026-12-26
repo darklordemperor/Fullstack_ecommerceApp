@@ -16,7 +16,8 @@ final checkoutNotesProvider = CheckoutNotesProvider._();
 
 /// The notes typed on the checkout screen, by seller id. The screen keeps
 /// them: the list unbuilds a field that scrolls away.
-final class CheckoutNotesProvider extends $NotifierProvider<CheckoutNotes, Map<String, String>> {
+final class CheckoutNotesProvider
+    extends $NotifierProvider<CheckoutNotes, Map<String, String>> {
   /// The notes typed on the checkout screen, by seller id. The screen keeps
   /// them: the list unbuilds a field that scrolls away.
   CheckoutNotesProvider._()

@@ -1,7 +1,8 @@
 import 'package:meta/meta.dart';
 
 /// What a customer can stop receiving: kinds of push notification, and the
-/// order emails. The in-app inbox always receives every notification.
+/// order emails. The in-app inbox receives every notification but review
+/// reminders that are off.
 enum PushCategory {
   /// Payments, shipping, refunds and support replies.
   orders('orders'),
@@ -20,7 +21,11 @@ enum PushCategory {
 
   /// Emails, not pushes, when an order is paid, shipped, delivered or
   /// refunded.
-  orderEmails('order_emails');
+  orderEmails('order_emails'),
+
+  /// One reminder per order to review it, some days after delivery. Off, not
+  /// even the inbox gets it.
+  reviewReminders('review_reminders');
 
   const PushCategory(this.wireName);
 
@@ -40,6 +45,7 @@ class PushPreferences {
     this.shops = true,
     this.wishlistDeals = true,
     this.orderEmails = true,
+    this.reviewReminders = true,
   });
 
   factory PushPreferences.fromJson(Map<String, dynamic> json) => PushPreferences(
@@ -49,6 +55,7 @@ class PushPreferences {
     shops: json[PushCategory.shops.wireName] as bool? ?? true,
     wishlistDeals: json[PushCategory.wishlistDeals.wireName] as bool? ?? true,
     orderEmails: json[PushCategory.orderEmails.wireName] as bool? ?? true,
+    reviewReminders: json[PushCategory.reviewReminders.wireName] as bool? ?? true,
   );
 
   final bool orders;
@@ -57,6 +64,7 @@ class PushPreferences {
   final bool shops;
   final bool wishlistDeals;
   final bool orderEmails;
+  final bool reviewReminders;
 
   bool allows(PushCategory category) => switch (category) {
     .orders => orders,
@@ -65,6 +73,7 @@ class PushPreferences {
     .shops => shops,
     .wishlistDeals => wishlistDeals,
     .orderEmails => orderEmails,
+    .reviewReminders => reviewReminders,
   };
 
   /// These preferences with [category] turned on or off.
@@ -75,6 +84,7 @@ class PushPreferences {
     shops: category == .shops ? enabled : shops,
     wishlistDeals: category == .wishlistDeals ? enabled : wishlistDeals,
     orderEmails: category == .orderEmails ? enabled : orderEmails,
+    reviewReminders: category == .reviewReminders ? enabled : reviewReminders,
   );
 
   Map<String, Object> toJson() => {
@@ -89,9 +99,17 @@ class PushPreferences {
       other.questions == questions &&
       other.shops == shops &&
       other.wishlistDeals == wishlistDeals &&
-      other.orderEmails == orderEmails;
+      other.orderEmails == orderEmails &&
+      other.reviewReminders == reviewReminders;
 
   @override
-  int get hashCode =>
-      Object.hash(orders, stockAlerts, questions, shops, wishlistDeals, orderEmails);
+  int get hashCode => Object.hash(
+    orders,
+    stockAlerts,
+    questions,
+    shops,
+    wishlistDeals,
+    orderEmails,
+    reviewReminders,
+  );
 }

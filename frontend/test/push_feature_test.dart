@@ -124,6 +124,10 @@ void main() {
     expect(noEmails.toJson()['order_emails'], equals(false));
     expect(noEmails, isNot(equals(defaults)));
     expect(PushPreferences.fromJson(const {}).orderEmails, isTrue);
+    final noReminders = defaults.withCategory(.reviewReminders, enabled: false);
+    expect(noReminders.toJson()['review_reminders'], equals(false));
+    expect(noReminders, isNot(equals(defaults)));
+    expect(PushPreferences.fromJson(const {}).reviewReminders, isTrue);
     // An API without the field (older backend) keeps the switch on.
     expect(
       PushPreferences.fromJson(const {'orders': true, 'stock_alerts': true}).wishlistDeals,
@@ -285,6 +289,10 @@ void main() {
     await tester.tap(find.byKey(AppWidgetKeys.orderEmailsSwitch));
     await tester.pumpUntilSettled();
     expect(repo.savedPreferences.last.orderEmails, isFalse);
+    await tester.ensureVisible(find.byKey(AppWidgetKeys.reviewRemindersSwitch));
+    await tester.tap(find.byKey(AppWidgetKeys.reviewRemindersSwitch));
+    await tester.pumpUntilSettled();
+    expect(repo.savedPreferences.last.reviewReminders, isFalse);
     expect(repo.savedPreferences.last.orders, isTrue);
   });
 

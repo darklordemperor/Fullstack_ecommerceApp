@@ -198,6 +198,15 @@ void _open(BuildContext context, AppNotificationModel item) {
   )) {
     return (l10n.lowStockNoticeTitle, l10n.lowStockNoticeBody(product, left));
   }
+  if ((item.type, item.data) case ('review_reminder', {'product_name': final String product})) {
+    final more = int.tryParse(item.data['more'] ?? '') ?? 0;
+    return (
+      l10n.reviewReminderNoticeTitle,
+      more > 0
+          ? l10n.reviewReminderNoticeBodyMore(product, more)
+          : l10n.reviewReminderNoticeBody(product),
+    );
+  }
   if (item.type == 'new_sign_in') {
     final device = item.data['device'] ?? '';
     return (
@@ -284,6 +293,7 @@ class NotificationTile extends StatelessWidget {
     'payment' => Icons.payments_outlined,
     'shipment' => Icons.local_shipping_outlined,
     'low_stock' => Icons.inventory_2_outlined,
+    'review_reminder' => Icons.rate_review_outlined,
     'price_drop' => Icons.trending_down_rounded,
     'wishlist_flash_sale' => Icons.bolt_outlined,
     'content_removed' => Icons.outlined_flag_rounded,

@@ -6488,6 +6488,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A note to the shop has at most 300 characters.'**
   String get invalidOrderNoteError;
+
+  /// No description provided for @reviewRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review reminders'**
+  String get reviewRemindersTitle;
+
+  /// No description provided for @reviewRemindersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One reminder per order, three days after delivery.'**
+  String get reviewRemindersBody;
+
+  /// No description provided for @reviewReminderNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate your purchase'**
+  String get reviewReminderNoticeTitle;
+
+  /// No description provided for @reviewReminderNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you like {product}? Your review helps other shoppers.'**
+  String reviewReminderNoticeBody(String product);
+
+  /// No description provided for @reviewReminderNoticeBodyMore.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you like {product} and {count} more? Your review helps other shoppers.'**
+  String reviewReminderNoticeBodyMore(String product, int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -277,6 +277,13 @@ product and seller detail links.
   download: never overwrite the stock blindly, it would undo sales. One
   transaction under the per-shop import lock; price drops alert wishlisters as
   usual. Names are guarded against spreadsheet formulas.
+- Review reminders: a delivery marks the order `review_reminder: waiting`
+  (migration v42); a worker decides it once, `REVIEW_REMINDER_DELAY_MINUTES`
+  (three days) later: one `review_reminder` notification about its products
+  that are still sold and not reviewed, none after a refund. The
+  `review_reminders` preference (default on, optional in the PUT) switches the
+  notification itself off, not only its push. Orders delivered before v42 are
+  never reminded about.
 - Order emails (paid, shipped, delivered, refund completed): the notification
   stored with the order's change also carries `email_state`, and a worker
   (`ORDER_EMAIL_SWEEP_SECONDS`) mails it through `EmailSender`; never send one

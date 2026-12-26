@@ -106,12 +106,13 @@ func NewNotificationPreferenceRepository(db *mongo.Database) *NotificationPrefer
 }
 
 type notificationPreferencesDocument struct {
-	Orders        bool `bson:"orders"`
-	StockAlerts   bool `bson:"stock_alerts"`
-	Questions     bool `bson:"questions"`
-	Shops         bool `bson:"shops"`
-	WishlistDeals bool `bson:"wishlist_deals"`
-	OrderEmails   bool `bson:"order_emails"`
+	Orders          bool `bson:"orders"`
+	StockAlerts     bool `bson:"stock_alerts"`
+	Questions       bool `bson:"questions"`
+	Shops           bool `bson:"shops"`
+	WishlistDeals   bool `bson:"wishlist_deals"`
+	OrderEmails     bool `bson:"order_emails"`
+	ReviewReminders bool `bson:"review_reminders"`
 }
 
 func (r *NotificationPreferenceRepository) Get(
@@ -139,7 +140,8 @@ func (r *NotificationPreferenceRepository) Save(
 			"orders": prefs.Orders, "stock_alerts": prefs.StockAlerts,
 			"questions": prefs.Questions, "shops": prefs.Shops,
 			"wishlist_deals": prefs.WishlistDeals, "order_emails": prefs.OrderEmails,
-			"updated_at": time.Now().UTC(),
+			"review_reminders": prefs.ReviewReminders,
+			"updated_at":       time.Now().UTC(),
 		}},
 		options.UpdateOne().SetUpsert(true),
 	)

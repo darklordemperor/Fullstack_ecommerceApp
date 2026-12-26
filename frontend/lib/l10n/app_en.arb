@@ -1346,5 +1346,12 @@
   "checkoutNoteTitle": "Note to the shop (optional)",
   "checkoutNoteHint": "For example: leave it at the front desk",
   "orderCustomerNote": "Note to the shop",
-  "invalidOrderNoteError": "A note to the shop has at most 300 characters."
+  "invalidOrderNoteError": "A note to the shop has at most 300 characters.",
+  "reviewRemindersTitle": "Review reminders",
+  "reviewRemindersBody": "One reminder per order, three days after delivery.",
+  "reviewReminderNoticeTitle": "Rate your purchase",
+  "reviewReminderNoticeBody": "How do you like {product}? Your review helps other shoppers.",
+  "@reviewReminderNoticeBody": {"placeholders":{"product":{"type":"String"}}},
+  "reviewReminderNoticeBodyMore": "How do you like {product} and {count} more? Your review helps other shoppers.",
+  "@reviewReminderNoticeBodyMore": {"placeholders":{"product":{"type":"String"},"count":{"type":"int"}}}
 }

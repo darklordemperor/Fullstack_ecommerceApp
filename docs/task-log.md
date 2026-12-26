@@ -1932,3 +1932,11 @@ photos, offline use, categories run by admins, shop staff.
 - **Contract:** `notes` per `seller_id` in `POST /cart/checkout`, `note` in `POST /cart/buy-now`, `customer_note` on orders, 400 `invalid_order_note`. The note is part of what an `Idempotency-Key` stands for.
 - **Verified:** Go unit tests, the order file integration test (cart, buy now, too long, CSV formula guard), `dart analyze`, all Flutter tests.
 - **Not verified:** on a native Android device (planned for the end of this list).
+
+## 2026-12-26: Review reminders
+
+- **Done:** three days after a delivery the customer gets one notification asking for a review, naming the products of the order they have not reviewed yet. None after a refund, for products no longer sold, or when the new "Review reminders" switch is off. Tapping it opens the product.
+- **How:** a delivery marks the order as waiting; a worker decides each order once (`REVIEW_REMINDER_DELAY_MINUTES`, migration v42). Orders delivered before this change are never reminded about, so nobody gets a flood.
+- **Contract:** `review_reminders` in the notification preferences (default on, optional in the PUT); notification type `review_reminder`; export format 19.
+- **Verified:** Go unit tests, an integration test through the API and the worker, `dart analyze`, all Flutter tests.
+- **Not verified:** a real push on a phone; native Android (planned for the end of this list).

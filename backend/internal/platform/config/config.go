@@ -93,6 +93,9 @@ type Config struct {
 	// checked. It is how often waiting back-in-stock alerts
 	// are checked against product stock.
 	RestockAlertSweepInterval time.Duration
+	// ReviewReminderDelay is how long after delivery a customer is asked for a
+	// review.
+	ReviewReminderDelay time.Duration
 	// ParcelTracker is "none" (default; sellers mark orders delivered) or
 	// "fake" (development: "Demo Express" parcels arrive by themselves
 	// ParcelFakeDelivery after shipping).
@@ -218,6 +221,7 @@ func Load() Config {
 		ReservationRetention:      time.Duration(getEnvInt("STOCK_RESERVATION_RETENTION_HOURS", 720)) * time.Hour,
 		ReservationSweepInterval:  time.Duration(getEnvInt("STOCK_RESERVATION_SWEEP_SECONDS", 15)) * time.Second,
 		RestockAlertSweepInterval: time.Duration(getEnvInt("RESTOCK_ALERT_SWEEP_SECONDS", 30)) * time.Second,
+		ReviewReminderDelay:       time.Duration(getEnvInt("REVIEW_REMINDER_DELAY_MINUTES", 3*24*60)) * time.Minute,
 		ParcelTracker:             getEnv("PARCEL_TRACKER", "none"),
 		ParcelSweepInterval:       time.Duration(getEnvInt("PARCEL_SWEEP_SECONDS", 30)) * time.Second,
 		ParcelFakeDelivery:        time.Duration(getEnvInt("PARCEL_FAKE_DELIVERY_SECONDS", 120)) * time.Second,

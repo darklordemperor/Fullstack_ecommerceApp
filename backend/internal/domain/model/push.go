@@ -40,7 +40,8 @@ const (
 	PushCategoryQuestions   = "questions"
 	PushCategoryShops       = "shops"
 	// Price cuts and flash sales on wishlisted products.
-	PushCategoryWishlistDeals = "wishlist_deals"
+	PushCategoryWishlistDeals   = "wishlist_deals"
+	PushCategoryReviewReminders = "review_reminders"
 )
 
 // PushToken is one device registered for push notifications. A token
@@ -106,12 +107,15 @@ type NotificationPreferences struct {
 	// OrderEmails is about emails, not pushes: paid, shipped, delivered and
 	// refunded orders.
 	OrderEmails bool `json:"order_emails"`
+	// ReviewReminders is about the notification itself: off, none is written.
+	ReviewReminders bool `json:"review_reminders"`
 }
 
 // DefaultNotificationPreferences pushes every category and mails orders.
 func DefaultNotificationPreferences() NotificationPreferences {
 	return NotificationPreferences{
 		Orders: true, StockAlerts: true, Questions: true, Shops: true, WishlistDeals: true, OrderEmails: true,
+		ReviewReminders: true,
 	}
 }
 
@@ -132,6 +136,8 @@ func PushCategory(notificationType string) string {
 		return PushCategoryShops
 	case NotificationTypePriceDrop, NotificationTypeWishlistFlashSale:
 		return PushCategoryWishlistDeals
+	case NotificationTypeReviewReminder:
+		return PushCategoryReviewReminders
 	default:
 		return ""
 	}
@@ -150,6 +156,8 @@ func (p NotificationPreferences) Allows(notificationType string) bool {
 		return p.Shops
 	case PushCategoryWishlistDeals:
 		return p.WishlistDeals
+	case PushCategoryReviewReminders:
+		return p.ReviewReminders
 	default:
 		return false
 	}

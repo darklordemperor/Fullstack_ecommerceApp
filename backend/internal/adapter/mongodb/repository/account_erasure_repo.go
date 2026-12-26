@@ -148,7 +148,7 @@ func (r *AccountErasureRepository) EraseAccount(
 	byCustomer := bson.M{"customer_id": userID}
 	if _, err := r.db.Collection("orders").UpdateMany(ctx, byCustomer, bson.M{
 		"$set":   bson.M{"customer_name": DeletedUserName, "updated_at": at},
-		"$unset": bson.M{"customer_note": ""},
+		"$unset": bson.M{"customer_note": "", "review_reminder": ""},
 	}); err != nil {
 		return fmt.Errorf("anonymize orders: %w", err)
 	}

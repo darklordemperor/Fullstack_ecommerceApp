@@ -14,8 +14,10 @@ import "time"
 // cart_items and saved_items (the cart and what is saved for later), 14 added
 // quick_replies (a shop's saved chat answers), 15 added sessions (where the
 // account is signed in), 16 added known_devices (where it signed in before),
-// 17 added photo to chat_messages.
-const DataExportFormatVersion = 18
+// 17 added photo to chat_messages, 18 added shop_staff and
+// shop_staff_activity, 19 added customer_note to orders and review_reminders
+// to push_preferences.
+const DataExportFormatVersion = 19
 
 // PersonalDataExport is everything the marketplace stores about a user that
 // the user can take with them (GET /users/me/export). Lists are never null.
