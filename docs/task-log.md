@@ -2078,3 +2078,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** `GET /orders?view=card` leaves out the address, coupons and parcel steps, and the app's order list asks for it; clients that send nothing get the full orders as before. `GET /orders` and `GET /orders/{id}` carry an ETag and answer 304 when nothing changed; nothing of an account is kept on the server. Ten orders went from 12,943 to 5,483 bytes (1,540 to 924 compressed). The wishlist was already small through the product cards.
 - **Verified:** integration tests against MongoDB for the size limits, the 304, another account sending the same ETag, and the new answer after a status change; Go unit tests, `go vet`, golangci-lint (0 issues) and the OpenAPI check; all Flutter tests.
 - **Not verified:** the shop's order list stays full, since its cards show the address and note.
+
+## 2026-12-26: The product page opens with its card and loads sections when reached
+
+- **Change:** a tapped product card hands its photo, name and price to the product page, which shows them while the product loads; buying waits for the loaded product. On phones the shop, description, reviews, questions and related products load when the reader gets near them, once. Wide windows still load all of them.
+- **Verified:** Flutter tests of the preview, of never showing another product's card, and of the reviews loading once on reaching them; all Flutter tests and the customer journey.
+- **Not verified:** times on Android come with this list's last entry.

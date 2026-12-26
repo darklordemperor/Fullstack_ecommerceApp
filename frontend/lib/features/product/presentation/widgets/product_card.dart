@@ -5,11 +5,12 @@ import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/opened_product_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_category_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ProductCard extends StatelessWidget {
+class ProductCard extends ConsumerWidget {
   const ProductCard({
     super.key,
     required this.productId,
@@ -44,7 +45,7 @@ class ProductCard extends StatelessWidget {
   final bool heroImage;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final photo = AppProductImage(image: image, detail: .thumbnail, semanticLabel: name);
@@ -52,7 +53,14 @@ class ProductCard extends StatelessWidget {
       clipBehavior: .antiAlias,
       child: InkWell(
         key: AppWidgetKeys.productCard(productId),
-        onTap: onTap,
+        onTap: () {
+          ref
+              .read(openedProductProvider.notifier)
+              .open(
+                ProductPreview(id: productId, name: name, image: image, price: salePrice ?? price),
+              );
+          onTap();
+        },
         child: Column(
           crossAxisAlignment: .start,
           children: [

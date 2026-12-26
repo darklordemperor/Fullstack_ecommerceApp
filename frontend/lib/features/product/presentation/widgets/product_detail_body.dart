@@ -71,6 +71,41 @@ class ProductDetailBody extends ConsumerWidget {
     final displayStock = selectedVariant?.stock ?? item.stock;
     final moneyLocale = ref.watch(moneyLocaleProvider);
 
+    // Each of these loads something of its own.
+    final sections = <Widget>[
+      ProductSellerCard(productId: item.id, sellerKey: item.sellerId),
+      AppInfoPanel(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: .start,
+          children: [
+            Text(
+              context.l10n.description,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w900),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              item.description.trim().isEmpty
+                  ? context.l10n.noProductDescriptionHasBeenAdded
+                  : item.description.trim(),
+              style: const TextStyle(height: 1.55),
+            ),
+          ],
+        ),
+      ),
+      ProductReviewsSection(
+        productId: item.id,
+        onWriteReview: onWriteReview,
+        onReport: onReportReview,
+      ),
+      ProductQuestionsSection(
+        productId: item.id,
+        onAskQuestion: onAskQuestion,
+        onReport: onReportQuestion,
+      ),
+      RelatedProductsSection(productId: item.id),
+    ];
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 840;
@@ -99,7 +134,7 @@ class ProductDetailBody extends ConsumerWidget {
                 SizedBox(
                   width: detailsWidth,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                    padding: .fromLTRB(16, 12, 16, wide ? 24 : 18),
                     child: Column(
                       crossAxisAlignment: .start,
                       children: [
@@ -257,52 +292,45 @@ class ProductDetailBody extends ConsumerWidget {
                               ],
                             ),
                           ),
-                        const SizedBox(height: 18),
-                        ProductSellerCard(productId: item.id, sellerKey: item.sellerId),
-                        const SizedBox(height: 18),
-                        AppInfoPanel(
-                          padding: const EdgeInsets.all(18),
-                          child: Column(
-                            crossAxisAlignment: .start,
-                            children: [
-                              Text(
-                                context.l10n.description,
-                                style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(fontWeight: .w900),
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                item.description.trim().isEmpty
-                                    ? context.l10n.noProductDescriptionHasBeenAdded
-                                    : item.description.trim(),
-                                style: const TextStyle(height: 1.55),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        ProductReviewsSection(
-                          productId: item.id,
-                          onWriteReview: onWriteReview,
-                          onReport: onReportReview,
-                        ),
-                        const SizedBox(height: 18),
-                        ProductQuestionsSection(
-                          productId: item.id,
-                          onAskQuestion: onAskQuestion,
-                          onReport: onReportQuestion,
-                        ),
-                        const SizedBox(height: 18),
-                        RelatedProductsSection(productId: item.id),
+                        if (wide)
+                          for (final section in sections) ...[const SizedBox(height: 18), section],
                       ],
                     ),
                   ),
                 ),
               ],
             ),
+            if (!wide)
+              for (final section in sections) OnceReached(child: section),
           ],
         );
       },
+    );
+  }
+}
+
+/// A section further down the page: the list builds it, and so loads its
+/// content, when the reader gets near it. It then stays, to not load twice.
+@visibleForTesting
+class OnceReached extends StatefulWidget {
+  const OnceReached({required this.child});
+
+  final Widget child;
+
+  @override
+  State<OnceReached> createState() => OnceReachedState();
+}
+
+class OnceReachedState extends State<OnceReached> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return Padding(
+      padding: const EdgeInsets.only(left: 16, right: 16, bottom: 18),
+      child: widget.child,
     );
   }
 }

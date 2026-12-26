@@ -16,10 +16,12 @@ import 'package:ecommerce_frontend/features/home/presentation/providers/tab_badg
 import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/content_report_provider.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/opened_product_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_question_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/content_report_widgets.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_detail_body.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/product_preview_body.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_purchase_bar.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/review_photo_widgets.dart';
@@ -186,7 +188,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             ),
       body: ResponsiveCenter(
         child: product.when(
-          loading: () => const AppSkeletonDetail(),
+          loading: () => switch (ref.read(openedProductProvider)) {
+            final preview? when preview.id == widget.id => ProductPreviewBody(preview: preview),
+            _ => const AppSkeletonDetail(),
+          },
           error: (error, _) => AppErrorState(
             message: friendlyError(error, context.l10n),
             onRetry: () => ref.invalidate(productDetailProvider(widget.id)),
