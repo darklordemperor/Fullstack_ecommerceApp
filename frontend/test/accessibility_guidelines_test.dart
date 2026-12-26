@@ -29,6 +29,8 @@ import 'package:ecommerce_frontend/features/seller/presentation/providers/stock_
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_dashboard_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_product_form_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_profile_editor_screen.dart';
+import 'package:ecommerce_frontend/features/voucher/domain/entities/wallet_voucher.dart';
+import 'package:ecommerce_frontend/features/voucher/presentation/providers/voucher_provider.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,6 +43,7 @@ import 'helpers/product_question_fakes.dart';
 import 'helpers/responsive_fixtures.dart';
 import 'helpers/settle.dart';
 import 'helpers/stock_alert_fakes.dart';
+import 'helpers/voucher_fakes.dart';
 
 void main() {
   // Product images go through the network image cache, which asks
@@ -124,6 +127,11 @@ void main() {
           stockAlertRepositoryProvider.overrideWithValue(FakeStockAlertRepository()),
           sellerProfileEditorProvider.overrideWith(StorefrontEditorStub.new),
           shippingRepositoryProvider.overrideWithValue(_FreeShipping()),
+          voucherRepositoryProvider.overrideWithValue(
+            FakeVoucherRepository(
+              suggested: VoucherSuggestion(voucher: walletVoucher('SAVE20'), discountSatang: 10000),
+            ),
+          ),
         ],
       );
       final Widget home = switch (screen) {

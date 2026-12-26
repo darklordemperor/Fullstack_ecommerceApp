@@ -23,6 +23,10 @@ abstract final class AppWidgetKeys {
   static const accountChatsButton = ValueKey<String>('account-chats-button');
   static const accountShopWorkButton = ValueKey<String>('account-shop-work');
   static const accountShopChatsButton = ValueKey<String>('account-shop-chats-button');
+  static const accountVouchersButton = ValueKey<String>('account-vouchers-button');
+  static const checkoutUseVoucher = ValueKey<String>('checkout-use-voucher');
+  static ValueKey<String> saveVoucher(String id) => ValueKey<String>('save-voucher-$id');
+  static ValueKey<String> walletVoucher(String code) => ValueKey<String>('wallet-voucher-$code');
   static const accountReturnsButton = ValueKey<String>('account-returns-button');
   static const accountShopReturnsButton = ValueKey<String>('account-shop-returns-button');
   static const orderReturnButton = ValueKey<String>('order-return-button');

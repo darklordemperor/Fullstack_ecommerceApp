@@ -160,7 +160,7 @@ func (r *CouponRepository) ListPublicBySeller(
 	}
 	vouchers := make([]model.ShopVoucher, 0, len(coupons))
 	for _, coupon := range coupons {
-		vouchers = append(vouchers, publicShopVoucher(coupon))
+		vouchers = append(vouchers, model.PublicShopVoucher(&coupon))
 	}
 	return vouchers, nil
 }
@@ -198,21 +198,6 @@ func (r *CouponRepository) HasFollowReward(
 		bson.M{"user_id": userID, "coupon_id": couponID},
 	)
 	return count > 0, err
-}
-
-func publicShopVoucher(coupon model.Coupon) model.ShopVoucher {
-	return model.ShopVoucher{
-		ID:                coupon.ID,
-		Code:              coupon.Code,
-		Description:       coupon.Description,
-		CouponType:        coupon.CouponType,
-		DiscountType:      coupon.DiscountType,
-		DiscountValue:     coupon.DiscountValue,
-		MaxDiscountSatang: coupon.MaxDiscountSatang,
-		MinSpendSatang:    coupon.MinSpendSatang,
-		StartsAt:          coupon.StartsAt,
-		EndsAt:            coupon.EndsAt,
-	}
 }
 
 func (r *CouponRepository) UpdateStatus(

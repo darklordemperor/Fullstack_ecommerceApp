@@ -515,6 +515,9 @@ String _friendlyError(Object error, AppLocalizations l10n) {
     if (data is Map && data['code'] == 'saved_items_full') {
       return l10n.savedItemsFull;
     }
+    if (data is Map && data['code'] == 'voucher_wallet_full') {
+      return l10n.voucherWalletFull;
+    }
     if (data is Map && data['code'] == 'product_in_stock') {
       return l10n.restockAlertInStock;
     }

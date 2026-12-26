@@ -3800,4 +3800,66 @@ class AppLocalizationsTh extends AppLocalizations {
   String productPlannedDone(String name, String time) {
     return '$name จะเริ่มขาย $time';
   }
+
+  @override
+  String get voucherWalletTitle => 'คูปองของฉัน';
+
+  @override
+  String get voucherWalletEmpty => 'ยังไม่มีคูปองที่บันทึกไว้';
+
+  @override
+  String get voucherWalletEmptyBody => 'บันทึกคูปองจากหน้าร้านค้าไว้ใช้ตอนชำระเงิน';
+
+  @override
+  String get voucherSave => 'บันทึกคูปอง';
+
+  @override
+  String get voucherRemove => 'นำออกจากคูปองของฉัน';
+
+  @override
+  String get voucherSaved => 'บันทึกคูปองแล้ว';
+
+  @override
+  String get voucherRemoved => 'นำคูปองออกแล้ว';
+
+  @override
+  String voucherEnds(String time) {
+    return 'ใช้ได้ถึง $time';
+  }
+
+  @override
+  String voucherEndsSoon(String time) {
+    return 'ใกล้หมดอายุ: $time';
+  }
+
+  @override
+  String get voucherUpcoming => 'ยังไม่ถึงเวลาใช้';
+
+  @override
+  String get voucherUsed => 'ใช้แล้ว';
+
+  @override
+  String get voucherGone => 'ใช้ไม่ได้แล้ว';
+
+  @override
+  String get voucherExpired => 'หมดอายุแล้ว';
+
+  @override
+  String voucherMinSpend(String amount) {
+    return 'ซื้อขั้นต่ำ $amount';
+  }
+
+  @override
+  String get voucherFollowReward => 'สิทธิ์จากการติดตามร้าน';
+
+  @override
+  String get voucherWalletFull => 'บันทึกคูปองได้สูงสุด 50 ใบ โปรดนำออกก่อนหนึ่งใบ';
+
+  @override
+  String voucherSuggestion(String amount, String shop) {
+    return 'ลด $amount ด้วยคูปองของคุณจาก $shop';
+  }
+
+  @override
+  String get voucherUse => 'ใช้คูปอง';
 }

@@ -84,7 +84,10 @@ final class AuthProvider extends $NotifierProvider<Auth, AuthState> {
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(AuthState value) {
-    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<AuthState>(value));
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AuthState>(value),
+    );
   }
 }
 

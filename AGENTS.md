@@ -159,6 +159,14 @@ product and seller detail links.
   E2E fixture keep it off: they rely on an empty catalog.
 - Coupon reservation must not upsert with `$expr` in the filter (MongoDB
   rejects it): the per-user counter is created, then conditionally incremented.
+- Voucher wallet (`/users/me/vouchers`, collection `coupon_wallet`, migration
+  v44): a customer saves public shop vouchers (at most 50, 409
+  `voucher_wallet_full`; any other coupon is 404); rewards for following a shop
+  are listed with them and stay. `POST /promotions/suggestion` names the one
+  that takes the most off, with the quote's own rules (`couponIsRunning`,
+  `couponDiscount`), and only suggests: applying it goes through the quote and
+  checkout. Entries go 30 days after the voucher's end (TTL). In the export
+  (format 19) and erased with the account.
 - Wishlist deals: cutting a product's regular price by at least 5% (in the
   product update's transaction) and creating a flash sale (delivered at its
   start) queue outbox events that the fanout worker sends to the product's

@@ -3449,6 +3449,94 @@ paths:
         "409": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/UserActionRateLimited" }
 
+  /promotions/suggestion:
+    post:
+      operationId: suggestVoucher
+      tags: [promotions]
+      summary: The voucher in the wallet that takes the most off a checkout
+      description: >-
+        Prices and rules are the same as for a quote. `data` is null when no
+        voucher fits. Apply it as `seller_coupon_code`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lines]
+              properties:
+                lines:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  items:
+                    type: object
+                    required: [product_id, quantity]
+                    properties:
+                      product_id: { type: string }
+                      variant_id: { type: string }
+                      quantity: { type: integer, minimum: 1, maximum: 99 }
+      responses:
+        "200":
+          description: The best voucher, or null
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: object
+                        nullable: true
+                        properties:
+                          voucher: { $ref: "#/components/schemas/WalletVoucher" }
+                          discount_satang: { type: integer, format: int64 }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/UserActionRateLimited" }
+
+  /users/me/vouchers:
+    get:
+      operationId: listSavedVouchers
+      tags: [promotions]
+      summary: The customer's voucher wallet
+      description: >-
+        Shop vouchers they saved, and rewards for following shops. The ones
+        that can be used now come first, by when they end. Vouchers stay for 30
+        days after their end.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: array, items: { $ref: "#/components/schemas/WalletVoucher" } } }
+        "401": { $ref: "#/components/responses/Error" }
+
+  /users/me/vouchers/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string }, description: The voucher's id }
+    put:
+      operationId: saveVoucher
+      tags: [promotions]
+      summary: Save a voucher from a shop's page
+      responses:
+        "200": { description: Saved, or saved already }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { description: "50 vouchers are saved already (`voucher_wallet_full`)", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "429": { $ref: "#/components/responses/UserActionRateLimited" }
+    delete:
+      operationId: removeSavedVoucher
+      tags: [promotions]
+      summary: Take a saved voucher out of the wallet
+      responses:
+        "200": { description: Removed }
+        "401": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/UserActionRateLimited" }
+
   /conversations:
     get:
       tags: [chat]
@@ -5077,6 +5165,14 @@ components:
               status: { type: string, enum: [waiting, notified] }
               subscribed_at: { type: string, format: date-time }
               notified_at: { type: string, format: date-time }
+        saved_vouchers:
+          type: array
+          items:
+            type: object
+            properties:
+              coupon_id: { type: string }
+              code: { type: string }
+              created_at: { type: string, format: date-time }
         exported_at: { type: string, format: date-time }
         profile: { $ref: "#/components/schemas/User" }
         addresses: { type: array, items: { $ref: "#/components/schemas/Address" } }
@@ -6872,6 +6968,20 @@ components:
         min_spend_satang: { type: integer, format: int64, minimum: 0 }
         starts_at: { type: string, format: date-time }
         ends_at: { type: string, format: date-time }
+
+    WalletVoucher:
+      allOf:
+        - $ref: "#/components/schemas/ShopVoucher"
+        - type: object
+          required: [seller_id, shop_name, reward, state]
+          properties:
+            seller_id: { type: string }
+            shop_name: { type: string }
+            reward: { type: boolean, description: Came with following the shop; it cannot be removed }
+            state:
+              type: string
+              enum: [ready, upcoming, used, gone, expired]
+              description: "`gone` was withdrawn by the shop or used up by other customers"
 
     CouponPage:
       type: object

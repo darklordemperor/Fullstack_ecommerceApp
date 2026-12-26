@@ -1996,3 +1996,10 @@ photos, offline use, categories run by admins, shop staff.
 - **Problem:** the cart commit of today put a line in the middle of an answer in `openapi.yaml`, so the file was no longer valid YAML. Nothing read the file, so no test noticed.
 - **Fix:** the line is in its place, and `backend/api/openapi_test.go` now checks that the file parses, that every reference leads somewhere and that no operation id is used twice.
 - **Verified:** the new test fails on the old file and passes on the repaired one.
+
+## 2026-12-26: Voucher wallet
+
+- **Done:** customers save a shop's vouchers on the shop's page and find them under Account, "My vouchers": the ones to use first on top, the ones that end within three days marked, and used, withdrawn or expired ones named as such. Rewards for following a shop are listed too. Checkout names the saved voucher that takes the most off and applies it with one tap.
+- **How:** collection `coupon_wallet` (migration v44; entries go by themselves 30 days after the voucher's end), at most 50 per customer. The suggestion uses the rules of the quote, which were split into small functions for it, and reads all vouchers and their use in a few queries. Applying still goes through the quote and checkout. Saved vouchers are in the data export (format 19) and are erased with the account. The demo store's customer has one saved.
+- **Verified:** Go unit tests, a MongoDB test (save twice, suggestion, use, export, remove), golangci-lint (0 issues), all Flutter tests and the customer journey, `dart analyze`, the screens catalogue's tests.
+- **Not verified:** on a native Android device.

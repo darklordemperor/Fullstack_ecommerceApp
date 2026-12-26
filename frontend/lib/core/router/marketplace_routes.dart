@@ -41,6 +41,7 @@ import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_p
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_storefront_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/shop_staff_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/shop_work_screen.dart';
+import 'package:ecommerce_frontend/features/voucher/presentation/screens/voucher_wallet_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -209,6 +210,15 @@ class ChangeEmailRoute extends GoRouteData with $ChangeEmailRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => const ChangeEmailScreen();
+}
+
+/// The customer's saved vouchers.
+@TypedGoRoute<VoucherWalletRoute>(path: '/vouchers')
+class VoucherWalletRoute extends GoRouteData with $VoucherWalletRoute {
+  const VoucherWalletRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const VoucherWalletScreen();
 }
 
 /// Where the account is signed in; reached from the profile screen.

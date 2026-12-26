@@ -81,6 +81,7 @@ type demoCatalogSeeder struct {
 	catalog       *usecase.ProductUsecase
 	sellerProfile *usecase.SellerProfileUsecase
 	coupons       *usecase.CouponUsecase
+	couponWallet  *usecase.CouponWalletUsecase
 	addresses     *usecase.AddressUsecase
 	engagement    *usecase.EngagementUsecase
 	cart          *usecase.CartUsecase
@@ -141,13 +142,17 @@ func (s demoCatalogSeeder) seed(ctx context.Context) error {
 	}
 
 	now := time.Now().UTC()
-	if _, err := s.coupons.CreateSeller(ctx, seller.ID, model.CouponRequest{
+	shopCoupon, err := s.coupons.CreateSeller(ctx, seller.ID, model.CouponRequest{
 		Code: "SHOP10", Description: "10% off Demo Seller Shop",
 		Status: model.CouponStatusActive, Visibility: model.CouponVisibilityPublic,
 		DiscountType: "percent", DiscountValue: 10, MaxDiscountSatang: 30_000,
 		StartsAt: now.Add(-time.Hour), EndsAt: now.AddDate(0, 3, 0),
-	}); err != nil {
+	})
+	if err != nil {
 		return fmt.Errorf("demo catalog: shop coupon: %w", err)
+	}
+	if err := s.couponWallet.Save(ctx, customer.ID, shopCoupon.ID); err != nil {
+		return fmt.Errorf("demo catalog: saved voucher: %w", err)
 	}
 	if _, err := s.coupons.CreatePlatform(ctx, admin.ID, model.CouponRequest{
 		Code: "WELCOME50", Description: "฿50 off orders from ฿500",

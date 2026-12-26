@@ -15,6 +15,7 @@ import 'package:ecommerce_frontend/features/order/domain/entities/order_model.da
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
+import 'package:ecommerce_frontend/features/voucher/presentation/providers/voucher_provider.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers/responsive_fixtures.dart';
 import 'helpers/scroll_helpers.dart';
 import 'helpers/settle.dart';
+import 'helpers/voucher_fakes.dart';
 
 void main() {
   test('shipping quote keys round-trip the selected lines', () {
@@ -211,6 +213,7 @@ Future<void> _pumpCheckout(
         cartProvider.overrideWith(() => cart ?? CartStub()),
         addressRepositoryProvider.overrideWithValue(AddressRepositoryStub()),
         shippingRepositoryProvider.overrideWithValue(shipping),
+        voucherRepositoryProvider.overrideWithValue(FakeVoucherRepository()),
         if (buyNow != null) productDetailProvider(buyNow.id).overrideWith((ref) async => buyNow),
       ],
       child: MaterialApp(

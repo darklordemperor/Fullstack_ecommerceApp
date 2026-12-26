@@ -777,6 +777,18 @@ type CouponRepository interface {
 	HasFollowReward(ctx context.Context, userID, couponID model.ID) (bool, error)
 }
 
+// CouponWalletRepository keeps the vouchers customers saved for later.
+type CouponWalletRepository interface {
+	// CountOthers counts the saved vouchers besides the given one.
+	CountOthers(ctx context.Context, userID, couponID model.ID) (int64, error)
+	// Save keeps a voucher; saving it again changes nothing.
+	Save(ctx context.Context, userID model.ID, coupon *model.Coupon, at time.Time) error
+	Remove(ctx context.Context, userID, couponID model.ID) error
+	// List returns the saved vouchers and the rewards for following shops
+	// that end after endedAfter.
+	List(ctx context.Context, userID model.ID, endedAfter time.Time) ([]model.WalletCoupon, error)
+}
+
 // RestockAlertRepository stores back-in-stock subscriptions: one per
 // customer and product.
 type RestockAlertRepository interface {

@@ -327,11 +327,7 @@ func (u *CouponUsecase) validCoupon(
 	if err != nil {
 		return nil, 0, 0, err
 	}
-	now := time.Now().UTC()
-	if coupon == nil || !couponIsUsable(coupon) ||
-		now.Before(coupon.StartsAt) || !now.Before(coupon.EndsAt) ||
-		(coupon.MaxUses > 0 &&
-			coupon.UsedCount+coupon.ReservedCount >= coupon.MaxUses) {
+	if coupon == nil || !couponIsRunning(coupon, time.Now().UTC()) {
 		return nil, 0, 0, domain.ErrCouponInvalid
 	}
 	if coupon.Visibility == model.CouponVisibilityFollowers {
@@ -351,13 +347,28 @@ func (u *CouponUsecase) validCoupon(
 	if err != nil {
 		return nil, 0, 0, err
 	}
-	perUserLimit := coupon.PerUserLimit
-	if perUserLimit <= 0 {
-		perUserLimit = 1
-	}
-	if usageCount >= perUserLimit {
+	if usageCount >= couponUsesPerUser(coupon) {
 		return nil, 0, 0, domain.ErrCouponUsed
 	}
+	discount, err := couponDiscount(coupon, eligibleSubtotal, subtotalSatang)
+	if err != nil {
+		return nil, 0, 0, err
+	}
+	return coupon, eligibleSubtotal, discount, nil
+}
+
+// couponIsRunning says whether the coupon can be used at all right now.
+func couponIsRunning(coupon *model.Coupon, now time.Time) bool {
+	return couponIsUsable(coupon) && !now.Before(coupon.StartsAt) && now.Before(coupon.EndsAt) &&
+		(coupon.MaxUses <= 0 || coupon.UsedCount+coupon.ReservedCount < coupon.MaxUses)
+}
+
+func couponUsesPerUser(coupon *model.Coupon) int64 {
+	return max(coupon.PerUserLimit, 1)
+}
+
+// couponDiscount is what the coupon takes off the eligible part of a checkout.
+func couponDiscount(coupon *model.Coupon, eligibleSubtotal, subtotalSatang int64) (int64, error) {
 	discount := coupon.DiscountValue
 	if coupon.DiscountType == model.CouponDiscountPercent {
 		discount = int64(math.Floor(
@@ -373,7 +384,7 @@ func (u *CouponUsecase) validCoupon(
 	if coupon.BudgetSatang > 0 &&
 		coupon.RedeemedBudgetSatang+
 			coupon.ReservedBudgetSatang+discount > coupon.BudgetSatang {
-		return nil, 0, 0, domain.ErrCouponUsed
+		return 0, domain.ErrCouponUsed
 	}
 	if discount >= eligibleSubtotal {
 		discount = eligibleSubtotal
@@ -382,9 +393,9 @@ func (u *CouponUsecase) validCoupon(
 		discount = subtotalSatang - 1
 	}
 	if discount <= 0 {
-		return nil, 0, 0, domain.ErrCouponInvalid
+		return 0, domain.ErrCouponInvalid
 	}
-	return coupon, eligibleSubtotal, discount, nil
+	return discount, nil
 }
 
 func couponIsUsable(coupon *model.Coupon) bool {

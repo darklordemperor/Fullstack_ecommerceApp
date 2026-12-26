@@ -3949,4 +3949,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String productPlannedDone(String name, String time) {
     return '$name goes on sale $time.';
   }
+
+  @override
+  String get voucherWalletTitle => 'My vouchers';
+
+  @override
+  String get voucherWalletEmpty => 'No vouchers saved';
+
+  @override
+  String get voucherWalletEmptyBody => 'Save vouchers on a shop\'s page to use them at checkout.';
+
+  @override
+  String get voucherSave => 'Save voucher';
+
+  @override
+  String get voucherRemove => 'Remove from my vouchers';
+
+  @override
+  String get voucherSaved => 'Voucher saved';
+
+  @override
+  String get voucherRemoved => 'Voucher removed';
+
+  @override
+  String voucherEnds(String time) {
+    return 'Until $time';
+  }
+
+  @override
+  String voucherEndsSoon(String time) {
+    return 'Ends soon: $time';
+  }
+
+  @override
+  String get voucherUpcoming => 'Cannot be used yet';
+
+  @override
+  String get voucherUsed => 'Used';
+
+  @override
+  String get voucherGone => 'No longer available';
+
+  @override
+  String get voucherExpired => 'Expired';
+
+  @override
+  String voucherMinSpend(String amount) {
+    return 'Spend at least $amount';
+  }
+
+  @override
+  String get voucherFollowReward => 'For following the shop';
+
+  @override
+  String get voucherWalletFull => 'You can save up to 50 vouchers. Remove one first.';
+
+  @override
+  String voucherSuggestion(String amount, String shop) {
+    return 'Save $amount with your voucher from $shop';
+  }
+
+  @override
+  String get voucherUse => 'Use voucher';
 }

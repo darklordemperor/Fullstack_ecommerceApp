@@ -16,6 +16,8 @@ import 'package:ecommerce_frontend/features/product/presentation/widgets/product
 import 'package:ecommerce_frontend/features/product/presentation/widgets/rating_filter_chip.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_holiday_banner.dart';
+import 'package:ecommerce_frontend/features/voucher/presentation/widgets/save_voucher_button.dart';
+import 'package:ecommerce_frontend/features/voucher/presentation/widgets/voucher_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -149,6 +151,7 @@ class SellerStorefrontContent extends ConsumerWidget {
     final data = ref.watch(sellerStorefrontProvider(sellerKey)).value;
     if (data == null) return const SellerStorefrontLoading();
     final products = data.products;
+    final signedIn = ref.watch(authProvider.select((auth) => auth.isLoggedIn));
     final moneyLocale = ref.watch(moneyLocaleProvider);
     return CustomScrollView(
       slivers: [
@@ -165,13 +168,10 @@ class SellerStorefrontContent extends ConsumerWidget {
               vouchers: [
                 for (final voucher in data.vouchers)
                   ShopVoucherCard(
-                    discount: voucher.discountType == 'percent'
-                        ? context.l10n.percentOff(voucher.discountValue)
-                        : context.l10n.amountOff(
-                            (voucher.discountValue / 100).asCurrency(moneyLocale),
-                          ),
+                    discount: voucher.discountText(context.l10n, moneyLocale),
                     description: voucher.description,
                     code: voucher.code,
+                    action: signedIn ? SaveVoucherButton(voucherId: voucher.id) : null,
                   ),
               ],
             ),
@@ -464,7 +464,7 @@ class SellerVoucherSection extends StatelessWidget {
           ),
           AppSpace.gapMd,
           SizedBox(
-            height: 132,
+            height: MediaQuery.textScalerOf(context).scale(140),
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
               scrollDirection: .horizontal,
@@ -486,11 +486,15 @@ class ShopVoucherCard extends StatelessWidget {
     required this.discount,
     required this.description,
     required this.code,
+    this.action,
   });
 
   final String discount;
   final String description;
   final String code;
+
+  /// Saves the voucher; null for a visitor without an account.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -507,7 +511,18 @@ class ShopVoucherCard extends StatelessWidget {
             ),
             Text(description, maxLines: 1, overflow: .ellipsis),
             const Spacer(),
-            SelectableText(code, style: const TextStyle(fontWeight: .w900)),
+            Row(
+              children: [
+                Expanded(
+                  child: SelectableText(
+                    code,
+                    maxLines: 1,
+                    style: const TextStyle(fontWeight: .w900),
+                  ),
+                ),
+                ?action,
+              ],
+            ),
           ],
         ),
       ),

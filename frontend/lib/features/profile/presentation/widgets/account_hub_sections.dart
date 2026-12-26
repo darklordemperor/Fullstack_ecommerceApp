@@ -34,6 +34,13 @@ class AccountShoppingSection extends ConsumerWidget {
           onTap: () => const OrdersRoute().push<void>(context),
         ),
         ListTile(
+          key: AppWidgetKeys.accountVouchersButton,
+          leading: const Icon(Icons.confirmation_number_outlined),
+          title: Text(l10n.voucherWalletTitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => const VoucherWalletRoute().push<void>(context),
+        ),
+        ListTile(
           leading: const Icon(Icons.currency_exchange_rounded),
           title: Text(l10n.refundRequestsMenu),
           trailing: const Icon(Icons.chevron_right),

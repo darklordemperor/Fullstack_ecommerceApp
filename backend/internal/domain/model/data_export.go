@@ -15,8 +15,8 @@ import "time"
 // quick_replies (a shop's saved chat answers), 15 added sessions (where the
 // account is signed in), 16 added known_devices (where it signed in before),
 // 17 added photo to chat_messages, 18 added shop_staff and
-// shop_staff_activity, 19 added customer_note to orders and review_reminders
-// to push_preferences.
+// shop_staff_activity, 19 added customer_note to orders, review_reminders to
+// push_preferences and saved_vouchers.
 const DataExportFormatVersion = 19
 
 // PersonalDataExport is everything the marketplace stores about a user that
@@ -38,6 +38,7 @@ type PersonalDataExport struct {
 	FollowedSellers  []ExportedFollow      `json:"followed_sellers"`
 	Notifications    []AppNotification     `json:"notifications"`
 	RestockAlerts    []RestockAlert        `json:"restock_alerts"`
+	SavedVouchers    []SavedVoucher        `json:"saved_vouchers"`
 	ProductQuestions []ProductQuestion     `json:"product_questions"`
 	ContentReports   []ContentReport       `json:"content_reports"`
 	// Conversations are the user's chats with shops as a customer, with
@@ -74,6 +75,7 @@ type PersonalActivity struct {
 	Follows           []SellerFollow
 	Notifications     []AppNotification
 	RestockAlerts     []RestockAlert
+	SavedVouchers     []SavedVoucher
 	ProductQuestions  []ProductQuestion
 	ContentReports    []ContentReport
 	Conversations     []Conversation

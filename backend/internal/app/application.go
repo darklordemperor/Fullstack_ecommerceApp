@@ -366,6 +366,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		repository.NewRecommendationRepository(mongoDB.Database), pricedProducts, engagementRepo,
 	))
 	couponHandler := handler.NewCouponHandler(couponUsecase)
+	couponWalletUsecase := usecase.NewCouponWalletUsecase(
+		couponUsecase, repository.NewCouponWalletRepository(mongoDB.Database),
+	)
 	notificationHandler := handler.NewNotificationHandler(
 		usecase.NewNotificationUsecase(notificationRepo),
 	)
@@ -393,6 +396,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			catalog:       productUsecase,
 			sellerProfile: sellerProfileUsecase,
 			coupons:       couponUsecase,
+			couponWallet:  couponWalletUsecase,
 			addresses:     addressUsecase,
 			engagement:    engagementUsecase,
 			cart:          cartUsecase,
@@ -482,6 +486,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		contentReport:   contentReportHandler,
 		engagement:      engagementHandler,
 		coupon:          couponHandler,
+		couponWallet:    handler.NewCouponWalletHandler(couponWalletUsecase),
 		notification:    notificationHandler,
 		support:         supportHandler,
 		refund:          refundHandler,
@@ -677,6 +682,7 @@ type routeHandlers struct {
 	contentReport   *handler.ContentReportHandler
 	engagement      *handler.EngagementHandler
 	coupon          *handler.CouponHandler
+	couponWallet    *handler.CouponWalletHandler
 	notification    *handler.NotificationHandler
 	support         *handler.SupportHandler
 	refund          *handler.RefundHandler
@@ -928,6 +934,13 @@ func registerRoutes(
 	promotions := api.Group("/promotions", authenticated, couponQuoteLimit)
 	promotions.POST("/quote", h.coupon.Quote)
 	promotions.POST("/stack-quote", h.coupon.StackQuote)
+	promotions.POST("/suggestion", h.couponWallet.Suggest)
+
+	vouchers := api.Group("/users/me/vouchers", authenticated)
+	voucherLimit := userActionLimit(cfg, sharedLimits, "vouchers")
+	vouchers.GET("", h.couponWallet.List)
+	vouchers.PUT("/:id", voucherLimit, h.couponWallet.Save)
+	vouchers.DELETE("/:id", voucherLimit, h.couponWallet.Remove)
 
 	// Chat messages share the per-user action limit (their own bucket), so
 	// one account cannot flood a shop from many addresses.

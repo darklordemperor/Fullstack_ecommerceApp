@@ -6650,6 +6650,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} goes on sale {time}.'**
   String productPlannedDone(String name, String time);
+
+  /// No description provided for @voucherWalletTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My vouchers'**
+  String get voucherWalletTitle;
+
+  /// No description provided for @voucherWalletEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No vouchers saved'**
+  String get voucherWalletEmpty;
+
+  /// No description provided for @voucherWalletEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save vouchers on a shop\'s page to use them at checkout.'**
+  String get voucherWalletEmptyBody;
+
+  /// No description provided for @voucherSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save voucher'**
+  String get voucherSave;
+
+  /// No description provided for @voucherRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from my vouchers'**
+  String get voucherRemove;
+
+  /// No description provided for @voucherSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Voucher saved'**
+  String get voucherSaved;
+
+  /// No description provided for @voucherRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Voucher removed'**
+  String get voucherRemoved;
+
+  /// No description provided for @voucherEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {time}'**
+  String voucherEnds(String time);
+
+  /// No description provided for @voucherEndsSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends soon: {time}'**
+  String voucherEndsSoon(String time);
+
+  /// No description provided for @voucherUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be used yet'**
+  String get voucherUpcoming;
+
+  /// No description provided for @voucherUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get voucherUsed;
+
+  /// No description provided for @voucherGone.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer available'**
+  String get voucherGone;
+
+  /// No description provided for @voucherExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get voucherExpired;
+
+  /// No description provided for @voucherMinSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend at least {amount}'**
+  String voucherMinSpend(String amount);
+
+  /// No description provided for @voucherFollowReward.
+  ///
+  /// In en, this message translates to:
+  /// **'For following the shop'**
+  String get voucherFollowReward;
+
+  /// No description provided for @voucherWalletFull.
+  ///
+  /// In en, this message translates to:
+  /// **'You can save up to 50 vouchers. Remove one first.'**
+  String get voucherWalletFull;
+
+  /// No description provided for @voucherSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {amount} with your voucher from {shop}'**
+  String voucherSuggestion(String amount, String shop);
+
+  /// No description provided for @voucherUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use voucher'**
+  String get voucherUse;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

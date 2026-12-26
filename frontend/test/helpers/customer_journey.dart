@@ -32,11 +32,14 @@ import 'package:ecommerce_frontend/features/product/presentation/providers/produ
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/repositories/seller_storefront_repository.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
+import 'package:ecommerce_frontend/features/voucher/presentation/providers/voucher_provider.dart';
 import 'package:ecommerce_frontend/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'voucher_fakes.dart';
 
 /// Signs in, adds a product, checks out and views the order. Shared by the
 /// widget test and the device test.
@@ -56,6 +59,7 @@ Future<void> runCustomerJourney(WidgetTester tester) async {
         cartRepositoryProvider.overrideWithValue(cartRepository),
         paymentPresenterProvider.overrideWithValue(const _NoopPaymentPresenter()),
         shippingRepositoryProvider.overrideWithValue(const _JourneyShippingRepository()),
+        voucherRepositoryProvider.overrideWithValue(FakeVoucherRepository()),
         orderRepositoryProvider.overrideWithValue(const _JourneyOrderRepository()),
         addressRepositoryProvider.overrideWithValue(const _JourneyAddressRepository()),
         growthRepositoryProvider.overrideWithValue(const _JourneyGrowthRepository()),

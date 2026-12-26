@@ -36,8 +36,9 @@ final class SignedInDeviceRepositoryProvider
 
   @$internal
   @override
-  $ProviderElement<SignedInDeviceRepository> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+  $ProviderElement<SignedInDeviceRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
   SignedInDeviceRepository create(Ref ref) {
@@ -53,7 +54,8 @@ final class SignedInDeviceRepositoryProvider
   }
 }
 
-String _$signedInDeviceRepositoryHash() => r'a0298fb6108e829c52cf4f7e1597ab79e1ab1a63';
+String _$signedInDeviceRepositoryHash() =>
+    r'a0298fb6108e829c52cf4f7e1597ab79e1ab1a63';
 
 /// Where the account is signed in, this device first.
 
@@ -92,11 +94,16 @@ abstract class _$SignedInDevices extends $AsyncNotifier<List<SignedInDevice>> {
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<List<SignedInDevice>>, List<SignedInDevice>>;
+    final ref =
+        this.ref
+            as $Ref<AsyncValue<List<SignedInDevice>>, List<SignedInDevice>>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<List<SignedInDevice>>, List<SignedInDevice>>,
+              AnyNotifier<
+                AsyncValue<List<SignedInDevice>>,
+                List<SignedInDevice>
+              >,
               AsyncValue<List<SignedInDevice>>,
               Object?,
               Object?

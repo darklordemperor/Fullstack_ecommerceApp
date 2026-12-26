@@ -110,6 +110,7 @@ const (
 	CodeShopOnHoliday      = "shop_on_holiday"
 	CodeInvalidShopHoliday = "invalid_shop_holiday"
 	CodeInvalidPublishTime = "invalid_publish_time"
+	CodeVoucherWalletFull  = "voucher_wallet_full"
 	CodeChatBlocked        = "chat_blocked"
 	// Return refusals.
 	CodeInvalidReturn      = "invalid_return"

@@ -28,6 +28,9 @@ import 'package:ecommerce_frontend/features/product/domain/entities/product_mode
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_holiday_banner.dart';
+import 'package:ecommerce_frontend/features/voucher/domain/entities/wallet_voucher.dart';
+import 'package:ecommerce_frontend/features/voucher/presentation/providers/voucher_provider.dart';
+import 'package:ecommerce_frontend/features/voucher/presentation/widgets/voucher_suggestion_row.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -153,16 +156,12 @@ class CheckoutScreen extends ConsumerWidget {
     final sellerDiscount = (quote?.sellerDiscountSatang ?? 0) / 100;
     final platformDiscount = (quote?.platformDiscountSatang ?? 0) / 100;
     // Shops charge delivery per order; coupons never discount it.
-    final shipping = ref.watch(
-      shippingQuoteProvider(
-        shippingQuoteKey(
-          couponLines.map(
-            (line) =>
-                (productId: line.productId, variantId: line.variantId, quantity: line.quantity),
-          ),
-        ),
+    final linesKey = shippingQuoteKey(
+      couponLines.map(
+        (line) => (productId: line.productId, variantId: line.variantId, quantity: line.quantity),
       ),
     );
+    final shipping = ref.watch(shippingQuoteProvider(linesKey));
     final shippingBaht = (shipping.value?.shippingSatang ?? 0) / 100;
     final total = (quote?.totalBaht ?? subtotal) + shippingBaht;
     final closedShops = shipping.value?.closedShops ?? const [];
@@ -287,6 +286,7 @@ class CheckoutScreen extends ConsumerWidget {
             CheckoutCouponSection(
               subtotalSatang: subtotalSatang,
               canApply: couponLines.isNotEmpty,
+              suggestion: ref.watch(voucherSuggestionProvider(linesKey)).value,
               onApply: (sellerCode, platformCode) {
                 final selection = CouponSelectionModel.fromInputs(
                   sellerCode: sellerCode,
@@ -448,12 +448,16 @@ class CheckoutCouponSection extends ConsumerStatefulWidget {
     required this.subtotalSatang,
     required this.canApply,
     required this.onApply,
+    this.suggestion,
   });
 
   final int subtotalSatang;
 
   /// False while there is nothing to apply vouchers to.
   final bool canApply;
+
+  /// The saved voucher that takes the most off this checkout.
+  final VoucherSuggestion? suggestion;
 
   /// Quotes the entered shop and platform codes against the checkout lines.
   final void Function(String sellerCode, String platformCode) onApply;
@@ -489,6 +493,17 @@ class _CheckoutCouponSectionState extends ConsumerState<CheckoutCouponSection> {
               context.l10n.shopAndPlatformVouchers,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w900),
             ),
+            if (widget.suggestion case final suggestion?
+                when active?.selection.sellerCode != suggestion.voucher.voucher.code)
+              VoucherSuggestionRow(
+                suggestion: suggestion,
+                onUse: couponStack.isLoading
+                    ? null
+                    : () {
+                        sellerCode.text = suggestion.voucher.voucher.code;
+                        _apply();
+                      },
+              ),
             const SizedBox(height: 10),
             TextField(
               controller: sellerCode,
