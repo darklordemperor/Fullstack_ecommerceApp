@@ -47,6 +47,7 @@ class ProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final photo = AppProductImage(image: image, detail: .thumbnail, semanticLabel: name);
     return Card(
       clipBehavior: .antiAlias,
       child: InkWell(
@@ -60,11 +61,8 @@ class ProductCard extends StatelessWidget {
                 children: [
                   Positioned.fill(
                     child: heroImage
-                        ? Hero(
-                            tag: AppHeroTags.productImage(productId),
-                            child: AppProductImage(image: image, semanticLabel: name),
-                          )
-                        : AppProductImage(image: image, semanticLabel: name),
+                        ? Hero(tag: AppHeroTags.productImage(productId), child: photo)
+                        : photo,
                   ),
                   Positioned(
                     left: AppSpace.sm,

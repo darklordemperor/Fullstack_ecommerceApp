@@ -754,7 +754,11 @@ class SellerLogo extends StatelessWidget {
         border: Border.fromBorderSide(BorderSide(color: colors.surface, width: 3)),
       ),
       child: logoUrl != null
-          ? AppProductImage(image: logoUrl!, semanticLabel: context.l10n.shopLogoLabel(shopName))
+          ? AppProductImage(
+              image: logoUrl!,
+              detail: .thumbnail,
+              semanticLabel: context.l10n.shopLogoLabel(shopName),
+            )
           : Center(
               child: Text(
                 shopName.characters.firstOrNull?.toUpperCase() ?? context.l10n.shopInitialFallback,

@@ -330,6 +330,7 @@ class _ReviewPhotoViewerState extends State<ReviewPhotoViewer> {
               child: Center(
                 child: AppProductImage(
                   image: widget.photoUrls[page],
+                  detail: .full,
                   semanticLabel: widget.label ?? context.l10n.reviewPhotoLabel(page + 1, count),
                 ),
               ),

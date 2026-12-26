@@ -116,6 +116,35 @@ class _RecordingAdapter implements HttpClientAdapter {
 }
 
 void _mediaFollowsFailover() {
+  testWidgets('a card loads the small copy, a gallery no more than the screen shows', (
+    tester,
+  ) async {
+    Future<CachedNetworkImage> shown(AppImageDetail detail) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: AppProductImage(image: _stored, detail: detail),
+          ),
+        ),
+      );
+      return tester.widget(find.byType(CachedNetworkImage).first);
+    }
+
+    final card = await shown(.thumbnail);
+    expect(card.imageUrl, endsWith('-thumb.jpg'));
+    expect(card.placeholder, isNull);
+
+    final gallery = await shown(.screen);
+    expect(gallery.imageUrl, endsWith(_stored));
+    expect(gallery.memCacheWidth, tester.view.physicalSize.width.round());
+    // Until it arrives, the small copy from the card stands in.
+    expect(find.byType(CachedNetworkImage), findsNWidgets(2));
+
+    final zoomed = await shown(.full);
+    expect(zoomed.imageUrl, endsWith(_stored));
+    expect(zoomed.memCacheWidth, isNull);
+  });
+
   testWidgets('product images follow the API host a failover switched to', (tester) async {
     final container = ProviderContainer.test();
     container.read(activeApiBaseUrlProvider.notifier).set(_api);
@@ -125,7 +154,8 @@ void _mediaFollowsFailover() {
         child: const MaterialApp(home: AppProductImage(image: _stored, width: 300, height: 300)),
       ),
     );
-    String shown() => tester.widget<CachedNetworkImage>(find.byType(CachedNetworkImage)).imageUrl;
+    String shown() =>
+        tester.widget<CachedNetworkImage>(find.byType(CachedNetworkImage).first).imageUrl;
     expect(shown(), 'http://10.0.2.2:18080$_stored');
 
     container.read(activeApiBaseUrlProvider.notifier).set('http://127.0.0.1:8080/api/v1');

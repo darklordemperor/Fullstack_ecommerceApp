@@ -109,6 +109,7 @@ class ProductSellerCard extends ConsumerWidget {
                       )
                     : AppProductImage(
                         image: profile.logoUrl!,
+                        detail: .thumbnail,
                         semanticLabel: context.l10n.shopLogoLabel(profile.shopName),
                       ),
               ),

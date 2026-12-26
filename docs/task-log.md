@@ -2036,3 +2036,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** an integration test measures what every page's main request answers and fails when one outgrows its limit, so CI notices a payload that grows. An opt-in Android test (profile build) measures the app's start, the photos in memory, slow frames while scrolling and the product page. The numbers before this list's changes are in the performance log.
 - **Verified:** the size test against MongoDB; three Android runs of the unchanged app.
 - **Not verified:** a real phone; start times on the emulator vary between runs.
+
+## 2026-12-26: Product photos sized for where they show
+
+- **Change:** product cards and shop logos load the 400 px copy of a photo instead of the full 1,600 px one, which cost about 10 MB of memory per card. The product page decodes its photos no wider than the screen and shows the card's copy until they arrive; only the photo viewer, which zooms, keeps every pixel.
+- **Verified:** widget test of the three sizes, `dart analyze`, all Flutter tests and the customer journey.
+- **Not verified:** the new numbers on Android come with this list's last entry.

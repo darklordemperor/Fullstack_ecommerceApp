@@ -593,18 +593,34 @@ class AppBusyLabel extends StatelessWidget {
       : Text(label);
 }
 
+/// How much of an uploaded picture a slot without a fixed size needs.
+enum AppImageDetail {
+  /// The 400 px copy: product cards and logos.
+  thumbnail,
+
+  /// The picture, decoded no wider than the screen: galleries and banners.
+  screen,
+
+  /// Every pixel, for a picture that can be zoomed.
+  full,
+}
+
 class AppProductImage extends ConsumerWidget {
   const AppProductImage({
     super.key,
     required this.image,
     this.width,
     this.height,
+    this.detail = .screen,
     this.semanticLabel,
   });
 
   final String image;
   final double? width;
   final double? height;
+
+  /// Used when neither [width] nor [height] is given.
+  final AppImageDetail detail;
 
   /// Accessibility label announced for this image (e.g. the product name).
   /// When null/empty the image is treated as decorative.
@@ -617,6 +633,7 @@ class AppProductImage extends ConsumerWidget {
       apiBaseUrl: ref.watch(activeApiBaseUrlProvider),
       width: width,
       height: height,
+      detail: detail,
     );
     final child = width == null && height == null
         ? resolvedImage
@@ -635,15 +652,26 @@ class AppResolvedImage extends StatelessWidget {
     required this.apiBaseUrl,
     this.width,
     this.height,
+    this.detail = .screen,
   });
 
   final String image;
   final String apiBaseUrl;
   final double? width;
   final double? height;
+  final AppImageDetail detail;
 
   @override
   Widget build(BuildContext context) {
+    final sized = width != null || height != null;
+    // The screen's width rather than the slot's: a slot grows on every frame
+    // of a Hero flight, and each new width would decode the picture again.
+    final cacheWidth = switch (width) {
+      final width? => (width * 2).round(),
+      null when !sized && detail == .screen =>
+        (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round(),
+      null => null,
+    };
     if (image.startsWith('data:image')) {
       final commaIndex = image.indexOf(',');
       if (commaIndex != -1) {
@@ -657,7 +685,7 @@ class AppResolvedImage extends StatelessWidget {
             gaplessPlayback: true,
             // Decorative like the network branch: the name beside it is the label.
             excludeFromSemantics: true,
-            cacheWidth: width == null ? null : (width! * 2).round(),
+            cacheWidth: cacheWidth,
             errorBuilder: (_, _, _) => const AppImageFallback(),
           );
         } catch (error) {
@@ -668,16 +696,29 @@ class AppResolvedImage extends StatelessWidget {
 
     // Small slots (lists, cart lines, avatars) load the 400 px thumbnail of
     // uploaded images; API-relative /media/ paths resolve to the API origin.
-    final small = (width != null && width! <= 200) || (height != null && height! <= 200);
-    final url = resolveMediaUrl(image, apiBaseUrl: apiBaseUrl, thumbnail: small);
+    final small = sized
+        ? (width != null && width! <= 200) || (height != null && height! <= 200)
+        : detail == .thumbnail;
+    final thumbnailUrl = resolveMediaUrl(image, apiBaseUrl: apiBaseUrl, thumbnail: true);
+    final url = small ? thumbnailUrl : resolveMediaUrl(image, apiBaseUrl: apiBaseUrl);
     if (url.startsWith('http://') || url.startsWith('https://')) {
       return CachedNetworkImage(
         imageUrl: url,
         width: width,
         height: height,
         fit: .cover,
-        memCacheWidth: width == null ? null : (width! * 2).round(),
+        memCacheWidth: cacheWidth,
         fadeInDuration: .zero,
+        fadeOutDuration: .zero,
+        // The copy a card has just shown stands in until the picture arrives.
+        placeholder: url == thumbnailUrl || (!sized && detail == .full)
+            ? null
+            : (_, _) => CachedNetworkImage(
+                imageUrl: thumbnailUrl,
+                fit: .cover,
+                fadeInDuration: .zero,
+                errorWidget: (_, _, _) => const SizedBox.shrink(),
+              ),
         errorWidget: (_, _, _) => const AppImageFallback(),
       );
     }
