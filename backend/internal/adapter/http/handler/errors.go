@@ -188,6 +188,8 @@ func respondError(c *gin.Context, err error) {
 	case errors.Is(err, domain.ErrAddressBookFull),
 		errors.Is(err, domain.ErrAddressBookChanged):
 		httpx.Error(c, http.StatusConflict, httpx.CodeConflict, err.Error())
+	case errors.Is(err, domain.ErrCartChanged):
+		httpx.Error(c, http.StatusConflict, httpx.CodeConflict, err.Error())
 	case errors.Is(err, domain.ErrInvalidQuickReplies):
 		httpx.ValidationError(c, map[string]string{"replies": err.Error()})
 	case errors.Is(err, domain.ErrInvalidStockAlert):

@@ -23,40 +23,31 @@ func (u *CartUsecase) BuyAgain(ctx context.Context, userID, orderID model.ID) (*
 	for _, item := range order.Items {
 		ids = append(ids, item.ProductID)
 	}
-	found, err := u.products.FindByIDs(ctx, ids)
-	if err != nil {
-		return nil, err
-	}
-	products := make(map[model.ID]*model.Product, len(found))
-	for i := range found {
-		products[found[i].ID] = &found[i]
-	}
-	cart, err := u.carts.Get(ctx, userID)
-	if err != nil {
-		return nil, err
-	}
-	cart.Items = normalizeCartItems(cart.Items)
-	result := &model.BuyAgainResult{Lines: make([]model.BuyAgainLine, 0, len(order.Items))}
-	for _, item := range order.Items {
-		line := model.BuyAgainLine{
-			ProductID: item.ProductID, Name: item.Name, VariantName: item.VariantName,
-			Requested: item.Quantity, Reason: model.BuyAgainUnavailable,
-		}
-		if product := products[item.ProductID]; product != nil {
-			line.Added, line.Reason, err = addUpTo(cart, product, item.VariantID, item.Quantity)
-			if err != nil {
-				return nil, err
+	var result *model.BuyAgainResult
+	cart, err := u.changeCart(ctx, userID, ids, func(cart *model.Cart, products cartProducts) (bool, error) {
+		result = &model.BuyAgainResult{Lines: make([]model.BuyAgainLine, 0, len(order.Items))}
+		for _, item := range order.Items {
+			line := model.BuyAgainLine{
+				ProductID: item.ProductID, Name: item.Name, VariantName: item.VariantName,
+				Requested: item.Quantity, Reason: model.BuyAgainUnavailable,
 			}
+			if product := products[item.ProductID]; product != nil {
+				var err error
+				line.Added, line.Reason, err = addUpTo(cart, product, item.VariantID, item.Quantity)
+				if err != nil {
+					return false, err
+				}
+			}
+			result.Added += line.Added
+			result.Lines = append(result.Lines, line)
 		}
-		result.Added += line.Added
-		result.Lines = append(result.Lines, line)
+		return result.Added > 0, nil
+	})
+	if err != nil {
+		return nil, err
 	}
-	if result.Added == 0 {
-		result.Cart = cart
-		return result, nil
-	}
-	result.Cart, err = u.persist(ctx, cart)
-	return result, err
+	result.Cart = cart
+	return result, nil
 }
 
 // addUpTo adds as many units as the stock allows and says why not all.

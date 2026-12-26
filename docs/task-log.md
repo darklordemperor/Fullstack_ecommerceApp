@@ -1947,3 +1947,11 @@ photos, offline use, categories run by admins, shop staff.
 - **Behaviour:** when the app tries a second API address, requests sent meanwhile keep the first address until the second has answered. Nothing else changes for users.
 - **Verified:** `dart analyze` without findings, a new test for the admin lists, all Flutter tests and the customer journey.
 - **Not verified:** native Android (planned for the end of this list).
+
+## 2026-12-26: A cart that loses nothing, and opens faster
+
+- **Found:** two changes at the same moment undid each other, because each stored its whole copy of the cart, and so did reading it. In a test, 7 of 8 products added at once disappeared. The first two requests of a new customer could also answer 500.
+- **Fixed:** the cart has a version number. A write from an older copy is refused and starts over on the newest cart; reading stores nothing. A cart that keeps changing answers 409 after 12 tries.
+- **Faster:** the products of all lines are read in one query instead of two per line. On this computer, a cart with 30 lines opens in 4 ms instead of 78 to 125 ms, and its delivery quote takes 5 ms instead of 76 to 169 ms (middle value of 40 requests, two rounds).
+- **Verified:** unit tests, integration tests with 8 products added while the cart is read (existing cart, first cart) and during a checkout, the full integration suite, golangci-lint without findings.
+- **Not verified:** under load on several servers.

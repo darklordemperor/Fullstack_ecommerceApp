@@ -12,6 +12,8 @@ type Cart struct {
 	// SavedItems are set aside for later, newest first. They are never
 	// checked out and hold no stock.
 	SavedItems []SavedCartItem `json:"saved_items"`
+	// Version counts the stored changes; a write from an older copy is refused.
+	Version int64 `json:"-"`
 }
 
 // MaxSavedCartItems is how many lines one customer can save for later.

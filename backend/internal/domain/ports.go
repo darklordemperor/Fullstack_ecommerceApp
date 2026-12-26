@@ -264,6 +264,7 @@ type SellerProfileRepository interface {
 // CartRepository is the persistence port for shopping carts.
 type CartRepository interface {
 	Get(ctx context.Context, userID model.ID) (*model.Cart, error)
+	// Save answers ErrCartChanged when the stored cart is newer than this one.
 	Save(ctx context.Context, cart *model.Cart) error
 }
 

@@ -206,6 +206,12 @@ product and seller detail links.
   stock and are never checked out. `GET /cart` refreshes their price and
   stock (0 = cannot be bought now); a sold-out or switched-off variant must
   never make reading the cart fail. The cart is in the export (format 13).
+- Cart writes go through `changeCart` (`usecase/cart_change.go`): it changes the
+  latest cart and `CartRepository.Save` refuses one that was changed since it
+  was read (`version`, not in the API), so the change starts over; after 12
+  tries 409 `conflict`. Never write a cart outside it or a checkout's
+  transaction, and never while reading: two devices would undo each other.
+  Read the products of all lines in one query (`loadCart`), not one by one.
 - Shop holiday (`PUT`/`DELETE /seller/holiday`): `holiday_until` is the Bangkok
   day the shop takes orders again (tomorrow to 90 days ahead, 400
   `invalid_shop_holiday`), with an optional message of 200 characters. The shop

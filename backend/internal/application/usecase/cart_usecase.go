@@ -4,8 +4,8 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -100,37 +100,14 @@ func NewCartUsecase(
 	}
 }
 
+// Get returns the cart with today's prices and stock. Reading never stores
+// anything, so it cannot undo a change made at the same time.
 func (u *CartUsecase) Get(ctx context.Context, userID model.ID) (*model.Cart, error) {
-	cart, err := u.carts.Get(ctx, userID)
+	cart, products, err := u.loadCart(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
-	cart.Items = normalizeCartItems(cart.Items)
-	for i := range cart.Items {
-		product, err := u.products.FindByID(ctx, cart.Items[i].ProductID)
-		if err != nil {
-			return nil, err
-		}
-		if product != nil {
-			item, err := cartItemWithProductDetails(cart.Items[i], product)
-			if errors.Is(err, domain.ErrVariantNotFound) || errors.Is(err, domain.ErrVariantRequired) {
-				// Sold out or switched off since: the line stays as it was, like
-				// one whose product is gone, so the rest of the cart still opens.
-				continue
-			}
-			if err != nil {
-				return nil, err
-			}
-			cart.Items[i] = item
-		}
-	}
-	if err := u.refreshSaved(ctx, cart.SavedItems); err != nil {
-		return nil, err
-	}
-	if err := u.carts.Save(ctx, cart); err != nil {
-		return nil, err
-	}
-	return cart, nil
+	return cart, products.refresh(cart)
 }
 
 func (u *CartUsecase) Add(
@@ -139,36 +116,19 @@ func (u *CartUsecase) Add(
 	variantID string,
 	quantity int,
 ) (*model.Cart, error) {
-	product, err := u.products.FindByID(ctx, productID)
-	if err != nil {
-		return nil, err
-	}
-	if product == nil {
-		return nil, domain.ErrNotFound
-	}
-	cart, err := u.carts.Get(ctx, userID)
-	if err != nil {
-		return nil, err
-	}
-	cart.Items = normalizeCartItems(cart.Items)
-	found := false
-	for i := range cart.Items {
-		if cart.Items[i].ProductID == productID && cart.Items[i].VariantID == variantID {
+	return u.changeCart(ctx, userID, []model.ID{productID}, func(cart *model.Cart, products cartProducts) (bool, error) {
+		product := products[productID]
+		if product == nil {
+			return false, domain.ErrNotFound
+		}
+		if i := cartLine(cart, productID, variantID); i >= 0 {
 			cart.Items[i].Quantity += quantity
-			if err := ensureRequestedStock(product, variantID, cart.Items[i].Quantity); err != nil {
-				return nil, err
-			}
-			found = true
+			return true, ensureRequestedStock(product, variantID, cart.Items[i].Quantity)
 		}
-	}
-	if !found {
 		item, err := cartItemFromProduct(product, variantID, quantity)
-		if err != nil {
-			return nil, err
-		}
 		cart.Items = append(cart.Items, item)
-	}
-	return u.persist(ctx, cart)
+		return true, err
+	})
 }
 
 func (u *CartUsecase) Update(
@@ -177,28 +137,18 @@ func (u *CartUsecase) Update(
 	variantID string,
 	quantity int,
 ) (*model.Cart, error) {
-	cart, err := u.carts.Get(ctx, userID)
-	if err != nil {
-		return nil, err
-	}
-	cart.Items = normalizeCartItems(cart.Items)
-	for i := range cart.Items {
-		if cart.Items[i].ProductID == productID && cart.Items[i].VariantID == variantID {
-			product, err := u.products.FindByID(ctx, productID)
-			if err != nil {
-				return nil, err
-			}
-			if product == nil {
-				return nil, domain.ErrProductUnavailable
-			}
-			if err := ensureRequestedStock(product, variantID, quantity); err != nil {
-				return nil, err
-			}
-			cart.Items[i].Quantity = quantity
-			return u.persist(ctx, cart)
+	return u.changeCart(ctx, userID, nil, func(cart *model.Cart, products cartProducts) (bool, error) {
+		i := cartLine(cart, productID, variantID)
+		if i < 0 {
+			return false, domain.ErrCartItemNotFound
 		}
-	}
-	return nil, domain.ErrCartItemNotFound
+		product := products[productID]
+		if product == nil {
+			return false, domain.ErrProductUnavailable
+		}
+		cart.Items[i].Quantity = quantity
+		return true, ensureRequestedStock(product, variantID, quantity)
+	})
 }
 
 func (u *CartUsecase) Remove(
@@ -206,27 +156,28 @@ func (u *CartUsecase) Remove(
 	userID, productID model.ID,
 	variantID string,
 ) (*model.Cart, error) {
-	cart, err := u.carts.Get(ctx, userID)
-	if err != nil {
-		return nil, err
-	}
-	next := make([]model.CartItem, 0, len(cart.Items))
-	for _, item := range cart.Items {
-		if item.ProductID != productID || item.VariantID != variantID {
-			next = append(next, item)
+	return u.changeCart(ctx, userID, nil, func(cart *model.Cart, _ cartProducts) (bool, error) {
+		i := cartLine(cart, productID, variantID)
+		if i < 0 {
+			return false, nil
 		}
-	}
-	cart.Items = next
-	return u.persist(ctx, cart)
+		cart.Items = slices.Delete(cart.Items, i, i+1)
+		return true, nil
+	})
 }
 
 func (u *CartUsecase) Clear(ctx context.Context, userID model.ID) (*model.Cart, error) {
-	cart, err := u.carts.Get(ctx, userID)
-	if err != nil {
-		return nil, err
-	}
-	cart.Items = []model.CartItem{}
-	return u.persist(ctx, cart)
+	return u.changeCart(ctx, userID, nil, func(cart *model.Cart, _ cartProducts) (bool, error) {
+		changed := len(cart.Items) > 0
+		cart.Items = []model.CartItem{}
+		return changed, nil
+	})
+}
+
+func cartLine(cart *model.Cart, productID model.ID, variantID string) int {
+	return slices.IndexFunc(cart.Items, func(item model.CartItem) bool {
+		return item.ProductID == productID && item.VariantID == variantID
+	})
 }
 
 func (u *CartUsecase) Checkout(
@@ -293,11 +244,10 @@ func (u *CartUsecase) CheckoutCoupons(
 			return err
 		}
 
-		cart, err := u.carts.Get(txCtx, userID)
+		cart, products, err := u.loadCart(txCtx, userID)
 		if err != nil {
 			return err
 		}
-		cart.Items = normalizeCartItems(cart.Items)
 		if len(cart.Items) == 0 {
 			return domain.ErrCartEmpty
 		}
@@ -314,6 +264,7 @@ func (u *CartUsecase) CheckoutCoupons(
 			user,
 			shipping,
 			checkoutItems,
+			products,
 			idempotencyKey,
 			expiresAt,
 		)
@@ -341,6 +292,9 @@ func (u *CartUsecase) CheckoutCoupons(
 			return err
 		}
 		cart.Items = remaining
+		if err := products.refresh(cart); err != nil {
+			return err
+		}
 		if err := u.carts.Save(txCtx, cart); err != nil {
 			return err
 		}
@@ -535,16 +489,14 @@ func (u *CartUsecase) buildAndReserveOrders(
 	user *model.User,
 	shipping model.ShippingAddress,
 	items []model.CartItem,
+	products cartProducts,
 	idempotencyKey string,
 	expiresAt time.Time,
 ) ([]model.Order, []model.StockReservation, error) {
 	grouped := map[model.ID][]model.CartItem{}
 	reservations := make([]model.StockReservation, 0, len(items))
 	for _, item := range items {
-		product, err := u.products.FindByID(ctx, item.ProductID)
-		if err != nil {
-			return nil, nil, err
-		}
+		product := products[item.ProductID]
 		if product == nil {
 			return nil, nil, domain.ErrProductUnavailable
 		}
@@ -626,14 +578,6 @@ func (u *CartUsecase) replayedCheckout(
 		return nil, domain.ErrIdempotencyConflict
 	}
 	return request, nil
-}
-
-func (u *CartUsecase) persist(ctx context.Context, cart *model.Cart) (*model.Cart, error) {
-	cart.Items = normalizeCartItems(cart.Items)
-	if err := u.carts.Save(ctx, cart); err != nil {
-		return nil, err
-	}
-	return cart, nil
 }
 
 func newPendingOrder(
@@ -1093,17 +1037,22 @@ func (u *CartUsecase) QuoteShipping(
 	if len(lines) == 0 || len(lines) > 100 {
 		return nil, domain.ErrNoItemsSelected
 	}
-	quotes := map[model.ID]*model.SellerShippingQuote{}
-	order := make([]model.ID, 0)
-	for _, line := range lines {
+	productIDs := make([]model.ID, len(lines))
+	for i, line := range lines {
 		productID, err := model.IDFromHex(strings.TrimSpace(line.ProductID))
 		if err != nil || line.Quantity <= 0 {
 			return nil, domain.ErrInvalidProduct
 		}
-		product, err := u.products.FindByID(ctx, productID)
-		if err != nil {
-			return nil, err
-		}
+		productIDs[i] = productID
+	}
+	products, err := u.productsByID(ctx, productIDs)
+	if err != nil {
+		return nil, err
+	}
+	quotes := map[model.ID]*model.SellerShippingQuote{}
+	order := make([]model.ID, 0)
+	for i, line := range lines {
+		product := products[productIDs[i]]
 		if product == nil {
 			return nil, domain.ErrProductUnavailable
 		}

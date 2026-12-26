@@ -150,6 +150,7 @@ var (
 
 	// Cart / checkout
 	ErrCartEmpty               = errors.New("cart is empty")
+	ErrCartChanged             = errors.New("the cart was changed at the same time, try again")
 	ErrCartItemNotFound        = errors.New("cart item not found")
 	ErrSavedItemsFull          = errors.New("the saved list is full")
 	ErrNoItemsSelected         = errors.New("select at least one cart item")

@@ -1105,6 +1105,7 @@ paths:
                   - properties: { data: { $ref: "#/components/schemas/Cart" } }
         "400": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
+        "409": { description: "`conflict`: the cart kept changing elsewhere at the same time; nothing was stored, try again", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
 
   /products/suggestions:
     get:
@@ -1148,6 +1149,7 @@ paths:
                   - properties: { data: { $ref: "#/components/schemas/BuyAgainResult" } }
         "400": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
+        "409": { description: "`conflict`: the cart kept changing elsewhere at the same time; nothing was stored, try again", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
 
   /cart/update:
     put:
@@ -1168,6 +1170,7 @@ paths:
                   - $ref: "#/components/schemas/Envelope"
                   - properties: { data: { $ref: "#/components/schemas/Cart" } }
         "404": { $ref: "#/components/responses/Error" }
+        "409": { description: "`conflict`: the cart kept changing elsewhere at the same time; nothing was stored, try again", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
 
   /cart/remove/{product_id}:
     delete:
@@ -1185,6 +1188,7 @@ paths:
                 allOf:
                   - $ref: "#/components/schemas/Envelope"
                   - properties: { data: { $ref: "#/components/schemas/Cart" } }
+        "409": { description: "`conflict`: the cart kept changing elsewhere at the same time; nothing was stored, try again", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
 
   /cart/clear:
     delete:
@@ -1192,6 +1196,7 @@ paths:
       summary: Empty the cart
       responses:
         "200": { description: OK }
+        "409": { description: "`conflict`: the cart kept changing elsewhere at the same time; nothing was stored, try again", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
 
   /cart/save-for-later:
     post:
@@ -1254,6 +1259,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
         "404":
+        "409": { description: "`conflict`: the cart kept changing elsewhere at the same time; nothing was stored, try again", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
           description: The line is not on the list, or the product or variant is gone
           content:
             application/json:
@@ -1276,6 +1282,7 @@ paths:
                 allOf:
                   - $ref: "#/components/schemas/Envelope"
                   - properties: { data: { $ref: "#/components/schemas/Cart" } }
+        "409": { description: "`conflict`: the cart kept changing elsewhere at the same time; nothing was stored, try again", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
 
   /cart/shipping-quote:
     post:

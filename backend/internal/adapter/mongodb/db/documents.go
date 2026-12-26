@@ -123,6 +123,7 @@ type cartDocument struct {
 	UpdatedAt time.Time        `bson:"updated_at"`
 
 	SavedItems []model.SavedCartItem `bson:"saved_items,omitempty"`
+	Version    int64                 `bson:"version,omitempty"`
 }
 
 type checkoutRequestDocument struct {
