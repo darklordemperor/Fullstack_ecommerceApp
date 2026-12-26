@@ -8,6 +8,7 @@ import 'package:ecommerce_frontend/core/constants/api_constants.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/product_preview_body.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_purchase_bar.dart';
 import 'package:ecommerce_frontend/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -89,6 +90,9 @@ void main() {
       ..reset()
       ..start();
     await tester.tap(cards.first);
+    // The photo, name and price come from the card.
+    numbers['product_first_ms'] = await _until(tester, watch, find.byType(ProductPreviewBody));
+    watch.start();
     numbers['product_ms'] = await _until(tester, watch, find.byType(ProductPurchaseBar));
     await _idle(tester);
     numbers

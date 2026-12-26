@@ -8,13 +8,19 @@ import 'package:ecommerce_frontend/features/checkout/data/payment_presenter.dart
 import 'package:ecommerce_frontend/features/checkout/domain/entities/checkout_result.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
 import 'package:ecommerce_frontend/features/checkout/presentation/providers/checkout_flow_provider.dart';
+import 'package:ecommerce_frontend/features/home/presentation/providers/tab_badges_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers/responsive_fixtures.dart';
 
 void main() {
   ProviderContainer containerWith(CartRepository repository) {
     final container = ProviderContainer(
-      overrides: [cartRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        cartRepositoryProvider.overrideWithValue(repository),
+        tabBadgesProvider.overrideWith(TabBadgesStub.new),
+      ],
     );
     addTearDown(container.dispose);
     return container;
@@ -181,6 +187,7 @@ void main() {
       overrides: [
         cartRepositoryProvider.overrideWithValue(repository),
         paymentPresenterProvider.overrideWithValue(const _FailingPaymentPresenter()),
+        tabBadgesProvider.overrideWith(TabBadgesStub.new),
       ],
     );
     addTearDown(container.dispose);

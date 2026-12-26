@@ -829,3 +829,39 @@ The Android app (`integration_test/page_speed_test.dart`, profile build, API
 102 MB is where Flutter's image cache starts dropping photos. Start times
 vary too much between runs on an emulator to compare small differences;
 requests, bytes and memory do not.
+
+## 2026-12-26: Payloads and screens, after
+
+The same tests after the ten changes. `view=card` lists are what the app asks
+for; the full answers are still there for older apps.
+
+| Answer | Before (raw / gzip) | After (raw / gzip) |
+|---|---|---|
+| Catalog (20) | 54,283 / 17,697 | 6,682 / 963 |
+| Wishlist (15) | 40,633 | 4,943 |
+| Similar products (10) | 27,158 | 3,349 |
+| Recommendations (5) | 13,591 | 1,680 |
+| Orders (10) | 12,941 / 1,559 | 5,483 / 924 |
+| Tab bar numbers | cart and notifications, 6,740 | 80 |
+| An answer that did not change | whole | 304, no body |
+
+| Android, three runs | Before | After |
+|---|---|---|
+| Start until products show | 649-2,115 ms | 89-97 ms (kept answer) |
+| Requests / bytes at start | 10 / 30-49 KB | 9 / 5 KB |
+| Photos in memory after scrolling | 102 MB | 12.8 MB |
+| Product page: photo, name and price | with the product | 44-57 ms |
+| Product page: ready to buy | 819-911 ms | 126-145 ms |
+| Requests / bytes for it | 9 / 17 KB | 6 / 2.7 KB |
+| Slow frames while scrolling (of ~745) | 46-167 | 37-96 |
+
+- The start shows the catalog as last seen while the new one loads; the very
+  first start of an installation has none and was not measured.
+- Almost all of the product page's second was a new connection: Dio closes
+  idle ones after 3 seconds, the server after 120. The app now keeps them for
+  30 (`kept_connections_io.dart`). On this emulator a new connection takes
+  about 980 ms; on a phone it takes a few round trips.
+- Slow frames vary as much between runs as between before and after: no
+  improvement can be claimed there. They are in the GPU part, on an emulator.
+- The Angular dashboard loads 280 KB of script instead of 455 KB, and makes 3
+  requests at sign-in instead of 9.

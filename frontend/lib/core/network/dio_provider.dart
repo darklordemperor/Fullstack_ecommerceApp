@@ -6,6 +6,7 @@ import 'package:ecommerce_frontend/core/device/device_name.dart';
 import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/network/active_api_base_url.dart';
 import 'package:ecommerce_frontend/core/network/http_status_codes.dart';
+import 'package:ecommerce_frontend/core/network/kept_connections.dart';
 import 'package:ecommerce_frontend/core/network/offline_cache.dart';
 import 'package:ecommerce_frontend/core/network/offline_interceptor.dart';
 import 'package:ecommerce_frontend/core/network/offline_status.dart';
@@ -83,6 +84,7 @@ Dio dio(Ref ref) {
       validateStatus: OfflineInterceptor.isAnswer,
     ),
   );
+  dio.httpClientAdapter = keptConnections();
   dio.interceptors.add(LanguageInterceptor(() => ref.read(appSettingsProvider).languageCode));
   Future<String?> readDeviceName() => ref.read(deviceNameProvider.future);
   dio.interceptors.add(DeviceNameInterceptor(readDeviceName));

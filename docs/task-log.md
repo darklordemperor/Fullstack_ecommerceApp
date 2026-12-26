@@ -2096,3 +2096,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** the tab bar asked for its counts once more right after a sign-out and got a 401; it now asks only while somebody is signed in. The Android journey scrolls back up to the shop section, which the product page builds only near the screen.
 - **Verified:** a Flutter test over sign-out and the next sign-in; the tab bar and architecture tests; `dart analyze`; the complete native Android run (API 36, Thai at font scale 2.0, mock payments), which covers this list's app changes: English sign-in and all five shopping tests.
 - **Not verified:** the full Flutter suite was not repeated after this small fix.
+
+## 2026-12-26: Keep connections open while a page is read
+
+- **Change:** the app keeps idle API connections for 30 seconds instead of Dio's 3, so opening the next page no longer waits for a new connection. The page-speed test also times the first content of the product page. The "after" numbers of this list are in `docs/perf-log.md`.
+- **Verified:** measured on Android (API 36 emulator, profile build, three runs): a product page is ready to buy in 126-145 ms instead of 819-911 ms; `dart analyze`; all 664 Flutter tests and the customer journey, which passed before a last rename in the connection code, and the affected tests after it; the web release build; the complete native Android run, including the airplane-mode step.
+- **Not verified:** a phone on a real mobile network, where a new connection costs less than on this emulator.
