@@ -84,6 +84,17 @@ func (h *ReturnHandler) Cancel(c *gin.Context) {
 	})
 }
 
+// AddPhoto takes one photo as multipart field "file".
+func (h *ReturnHandler) AddPhoto(c *gin.Context) {
+	data, ok := readImageUpload(c)
+	if !ok {
+		return
+	}
+	h.act(c, "photo added", func(id model.ID) (*model.ReturnRequest, error) {
+		return h.returns.AddPhoto(c.Request.Context(), userID(c), id, data)
+	})
+}
+
 func (h *ReturnHandler) ShipBack(c *gin.Context) {
 	var parcel model.ReturnTrackingUpdate
 	if !bind(c, &parcel) {

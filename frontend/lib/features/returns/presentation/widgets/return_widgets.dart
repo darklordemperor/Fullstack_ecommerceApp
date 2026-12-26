@@ -1,8 +1,10 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/review_photo_widgets.dart';
 import 'package:ecommerce_frontend/features/returns/domain/entities/return_models.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -404,6 +406,7 @@ class ReturnCard extends StatelessWidget {
     required this.open,
     required this.details,
     required this.actions,
+    this.photos = const [],
   });
 
   final String title;
@@ -416,6 +419,9 @@ class ReturnCard extends StatelessWidget {
   /// Notes and parcels, one line each.
   final List<String> details;
   final List<Widget> actions;
+
+  /// What is wrong, as the customer photographed it.
+  final List<ReviewPhotoModel> photos;
 
   @override
   Widget build(BuildContext context) {
@@ -459,6 +465,13 @@ class ReturnCard extends StatelessWidget {
             for (final line in details) ...[
               AppSpace.gapXs,
               Text(line, style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+            ],
+            if (photos.isNotEmpty) ...[
+              AppSpace.gapSm,
+              ReviewPhotoStrip(
+                photoUrls: [for (final photo in photos) photo.url],
+                thumbnailUrls: [for (final photo in photos) photo.thumbnailUrl],
+              ),
             ],
             if (actions.isNotEmpty) ...[
               AppSpace.gapSm,

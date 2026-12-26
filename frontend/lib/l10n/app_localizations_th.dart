@@ -26,7 +26,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get privacyPolicyCollectBody =>
-      'ชื่อ อายุ เพศ อีเมล รูปโปรไฟล์ ที่อยู่จัดส่งและเบอร์โทร คำสั่งซื้อและข้อความถึงร้าน คูปองที่บันทึกไว้ การคืนสินค้า รีวิวและรูปในรีวิว คำถาม แชทกับร้านค้าและรูปในแชท การรายงานเนื้อหา รายการโปรด ร้านที่ติดตาม ข้อความถึงฝ่ายบริการลูกค้า สินค้าที่คุณเปิดดู ภาษาของแอปขณะสั่งซื้อ อุปกรณ์ที่คุณใช้เข้าสู่ระบบ (รุ่นหรือเบราว์เซอร์ และเวลา) งานที่คุณทำให้ร้านค้า และรหัสอุปกรณ์สำหรับส่งการแจ้งเตือน';
+      'ชื่อ อายุ เพศ อีเมล รูปโปรไฟล์ ที่อยู่จัดส่งและเบอร์โทร คำสั่งซื้อและข้อความถึงร้าน คูปองที่บันทึกไว้ การคืนสินค้าและรูปที่แนบ รีวิวและรูปในรีวิว คำถาม แชทกับร้านค้าและรูปในแชท การรายงานเนื้อหา รายการโปรด ร้านที่ติดตาม ข้อความถึงฝ่ายบริการลูกค้า สินค้าที่คุณเปิดดู ภาษาของแอปขณะสั่งซื้อ อุปกรณ์ที่คุณใช้เข้าสู่ระบบ (รุ่นหรือเบราว์เซอร์ และเวลา) งานที่คุณทำให้ร้านค้า และรหัสอุปกรณ์สำหรับส่งการแจ้งเตือน';
 
   @override
   String get privacyPolicyUseTitle => 'เราใช้ข้อมูลเพื่ออะไร';
@@ -2095,7 +2095,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String reviewPhotoLabel(int index, int count) {
-    return 'รูปรีวิว $index จาก $count';
+    return 'รูปที่ $index จาก $count';
   }
 
   @override
@@ -2527,6 +2527,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get returnStatusReplacementShipped => 'ส่งสินค้าทดแทนแล้ว';
 
   @override
+  String get returnAddPhoto => 'เพิ่มรูป';
+
+  @override
   String get returnCancel => 'ยกเลิกคำขอ';
 
   @override
@@ -2627,7 +2630,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get returnShowAll => 'ทั้งหมด';
 
   @override
-  String get returnRequestedMessage => 'ส่งคำขอคืนสินค้าแล้ว ร้านจะตรวจสอบ';
+  String get returnRequestedMessage => 'ส่งคำขอคืนสินค้าแล้ว เพิ่มรูปปัญหาได้จนกว่าร้านจะตัดสินใจ';
 
   @override
   String get returnUpdatedMessage => 'อัปเดตการคืนสินค้าแล้ว';

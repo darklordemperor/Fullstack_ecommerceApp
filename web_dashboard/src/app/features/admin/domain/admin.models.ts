@@ -491,6 +491,8 @@ export interface ReturnRequestModel {
   kind: 'refund' | 'exchange';
   reason: string;
   note?: string;
+  /** What is wrong, as the customer photographed it. */
+  photos?: readonly ReviewPhotoModel[];
   status: ReturnStatus;
   seller_note?: string;
   return_carrier?: string;

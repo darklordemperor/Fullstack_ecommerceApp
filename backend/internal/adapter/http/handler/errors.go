@@ -128,6 +128,8 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusConflict, httpx.CodeReturnIneligible, err.Error())
 	case errors.Is(err, domain.ErrReturnExists):
 		httpx.Error(c, http.StatusConflict, httpx.CodeReturnExists, err.Error())
+	case errors.Is(err, domain.ErrReturnPhotosFull):
+		httpx.Error(c, http.StatusConflict, httpx.CodeReturnPhotosFull, err.Error())
 	case errors.Is(err, domain.ErrReturnStateChanged):
 		httpx.Error(c, http.StatusConflict, httpx.CodeReturnStateChanged, err.Error())
 	case errors.Is(err, domain.ErrRestockUnavailable):

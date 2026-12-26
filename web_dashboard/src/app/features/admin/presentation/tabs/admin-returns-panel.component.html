@@ -77,6 +77,21 @@
             @if (item.note) {
               <p class="text-sm text-muted">“{{ item.note }}”</p>
             }
+            @if (item.photos?.length) {
+              <ul class="mt-2 flex flex-wrap gap-3" aria-label="Photos of the return">
+                @for (photo of item.photos; track photo.url; let index = $index) {
+                  <li>
+                    <a [href]="photoUrl(photo.url)" target="_blank" rel="noopener noreferrer">
+                      <img
+                        [src]="photoUrl(photo.thumbnail_url || photo.url)"
+                        [alt]="'Open return photo ' + (index + 1)"
+                        class="h-24 w-24 rounded-2xl border border-line object-cover"
+                      />
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
             @if (item.seller_note) {
               <p class="text-sm text-muted">Shop: {{ item.seller_note }}</p>
             }

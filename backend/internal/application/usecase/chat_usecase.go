@@ -32,18 +32,18 @@ type ChatUsecase struct {
 	notifications domain.NotificationRepository
 	tx            domain.TransactionManager
 	events        domain.ChatEvents
-	photos        chatPhotos
+	photos        privatePhotos
 	now           func() time.Time
 }
 
-// chatPhotos stores the photos of private chats.
-type chatPhotos interface {
-	UploadChatPhoto(ctx context.Context, data []byte) (*model.ReviewPhoto, error)
-	DeleteChatPhotos(ctx context.Context, urls []string)
+// privatePhotos stores the photos of chats and returns.
+type privatePhotos interface {
+	UploadPrivatePhoto(ctx context.Context, purpose string, data []byte) (*model.ReviewPhoto, error)
+	DeletePrivatePhotos(ctx context.Context, urls []string)
 }
 
 // WithPhotos lets both sides send photos; without it they are refused.
-func (u *ChatUsecase) WithPhotos(photos chatPhotos) *ChatUsecase {
+func (u *ChatUsecase) WithPhotos(photos privatePhotos) *ChatUsecase {
 	u.photos = photos
 	return u
 }
@@ -195,7 +195,7 @@ func (u *ChatUsecase) SendPhoto(
 	if conversation.BlockedBy != "" {
 		return nil, domain.ErrChatBlocked
 	}
-	photo, err := u.photos.UploadChatPhoto(ctx, data)
+	photo, err := u.photos.UploadPrivatePhoto(ctx, model.ImagePurposeChat, data)
 	if err != nil {
 		return nil, err
 	}
@@ -203,7 +203,7 @@ func (u *ChatUsecase) SendPhoto(
 		SenderID: userID, SenderSide: side, Body: body, Photo: photo,
 	})
 	if err != nil {
-		u.photos.DeleteChatPhotos(context.WithoutCancel(ctx), []string{photo.URL})
+		u.photos.DeletePrivatePhotos(context.WithoutCancel(ctx), []string{photo.URL})
 		return nil, err
 	}
 	return message, nil

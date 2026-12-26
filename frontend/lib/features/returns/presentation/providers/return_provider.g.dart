@@ -260,7 +260,7 @@ final class ReturnActionsProvider
   }
 }
 
-String _$returnActionsHash() => r'83d3c04e892cc3ae5c92ae3932726c8fe644ea30';
+String _$returnActionsHash() => r'f4134ae4e5480e17a42690ceb6e495106fcbb1b1';
 
 /// Runs return steps one at a time and refreshes both lists after each.
 

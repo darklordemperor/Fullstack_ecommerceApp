@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/returns/domain/entities/return_models.dart';
 
@@ -10,6 +12,10 @@ abstract interface class ReturnRepository {
 
   /// The shop's returns: the open ones, oldest first, or every one.
   Future<PagedList<ReturnRequestModel>> sellerReturns({required bool openOnly, int page = 1});
+
+  /// Shows the shop what is wrong, until it decides; at most
+  /// [ReturnLimits.maxPhotos] per return.
+  Future<ReturnRequestModel> addPhoto(String returnId, Uint8List bytes, String fileName);
 
   Future<ReturnRequestModel> cancel(String returnId);
 

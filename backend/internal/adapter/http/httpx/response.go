@@ -119,6 +119,7 @@ const (
 	CodeReturnIneligible   = "return_ineligible"
 	CodeReturnExists       = "return_exists"
 	CodeReturnStateChanged = "return_state_changed"
+	CodeReturnPhotosFull   = "return_photos_full"
 	CodeRestockUnavailable = "restock_unavailable"
 	CodeAlreadyRestocked   = "already_restocked"
 	// Admin access management refusals.

@@ -86,7 +86,7 @@ void main() {
   testWidgets('review photos open full screen and can be swiped', (tester) async {
     await _pumpReviews(tester);
     expect(find.byKey(AppWidgetKeys.reviewPhotoThumbnail(1)), findsOneWidget);
-    expect(find.bySemanticsLabel('Review photo 2 of 2'), findsOneWidget);
+    expect(find.bySemanticsLabel('Photo 2 of 2'), findsOneWidget);
 
     await tester.tap(find.byKey(AppWidgetKeys.reviewPhotoThumbnail(1)));
     await tester.pumpUntilSettled();

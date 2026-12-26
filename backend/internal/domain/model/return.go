@@ -24,6 +24,7 @@ const (
 	ReturnOtherNoteMinLength    = 10
 	ReturnSellerNoteMaxLength   = 500
 	ReturnTrackingMaxLength     = 100
+	ReturnMaxPhotos             = 3
 	ReturnWindow                = 14 * 24 * time.Hour
 	NotificationTypeReturn      = "return_update"
 	ReturnNotificationEventData = "event"
@@ -73,7 +74,10 @@ type ReturnRequest struct {
 	Kind         string `json:"kind"`
 	Reason       string `json:"reason"`
 	Note         string `json:"note,omitempty"`
-	Status       string `json:"status"`
+	// Photos show what is wrong; at most ReturnMaxPhotos. Only the customer,
+	// the shop and the admins get their links.
+	Photos []ReviewPhoto `json:"photos,omitempty"`
+	Status string        `json:"status"`
 	// SellerNote is the shop's return instructions when approving, or why it
 	// rejected the request.
 	SellerNote          string `json:"seller_note,omitempty"`

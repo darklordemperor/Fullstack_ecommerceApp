@@ -114,7 +114,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyCollectBody.
   ///
   /// In en, this message translates to:
-  /// **'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders and your notes to the shop, saved vouchers, returns, reviews and their photos, questions, chats with shops and the photos in them, reports, wishlist, followed shops, support messages, the products you view, the app language when you order, the devices you sign in on (model or browser, and when), your work for a shop and what you do there, and an identifier of your device for notifications.'**
+  /// **'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders and your notes to the shop, saved vouchers, returns and the photos in them, reviews and their photos, questions, chats with shops and the photos in them, reports, wishlist, followed shops, support messages, the products you view, the app language when you order, the devices you sign in on (model or browser, and when), your work for a shop and what you do there, and an identifier of your device for notifications.'**
   String get privacyPolicyCollectBody;
 
   /// No description provided for @privacyPolicyUseTitle.
@@ -3846,7 +3846,7 @@ abstract class AppLocalizations {
   /// Accessibility label and viewer counter for a review photo.
   ///
   /// In en, this message translates to:
-  /// **'Review photo {index} of {count}'**
+  /// **'Photo {index} of {count}'**
   String reviewPhotoLabel(int index, int count);
 
   /// No description provided for @invalidReviewPhoto.
@@ -4593,6 +4593,12 @@ abstract class AppLocalizations {
   /// **'Replacement shipped'**
   String get returnStatusReplacementShipped;
 
+  /// No description provided for @returnAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get returnAddPhoto;
+
   /// No description provided for @returnCancel.
   ///
   /// In en, this message translates to:
@@ -4776,7 +4782,7 @@ abstract class AppLocalizations {
   /// No description provided for @returnRequestedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Return requested. The shop will review it.'**
+  /// **'Return requested. You can add photos of what is wrong until the shop decides.'**
   String get returnRequestedMessage;
 
   /// No description provided for @returnUpdatedMessage.

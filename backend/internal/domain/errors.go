@@ -118,6 +118,7 @@ var (
 	ErrInvalidReturn      = errors.New("a return needs kind refund or exchange, a reason, and a note of at most 500 characters (\"other\" needs at least 10)")
 	ErrReturnIneligible   = errors.New("only a paid order delivered in the last 14 days, without a refund request, can be returned")
 	ErrReturnExists       = errors.New("this order already has a return request")
+	ErrReturnPhotosFull   = errors.New("a return has at most 3 photos")
 	ErrReturnStateChanged = errors.New("this return is not in a state that allows that; reload it")
 	// ErrRestockUnavailable: only a refund return the shop received can go
 	// back into stock, and only when its order has reservation records.

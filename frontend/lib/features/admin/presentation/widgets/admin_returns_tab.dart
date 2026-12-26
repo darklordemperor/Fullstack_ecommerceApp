@@ -81,6 +81,7 @@ class AdminReturnsTab extends ConsumerWidget {
                   '${request.replacementCarrier} ${request.replacementTracking}',
                 if (request.restockedAt != null) l10n.returnRestockedNote,
               ],
+              photos: request.photos,
               actions: const [],
             ),
         ],

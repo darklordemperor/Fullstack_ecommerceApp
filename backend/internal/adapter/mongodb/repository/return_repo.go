@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"strconv"
 	"time"
 
 	"ecommerce/backend/internal/domain"
@@ -63,6 +64,18 @@ func (r *ReturnRepository) Transition(
 		fields[key] = value
 	}
 	result, err := r.returns.UpdateOne(ctx, bson.M{"_id": id, "status": from}, bson.M{"$set": fields})
+	if err != nil {
+		return false, err
+	}
+	return result.ModifiedCount == 1, nil
+}
+
+func (r *ReturnRepository) AddPhoto(ctx context.Context, id model.ID, photo model.ReviewPhoto) (bool, error) {
+	last := "photos." + strconv.Itoa(model.ReturnMaxPhotos-1)
+	result, err := r.returns.UpdateOne(ctx,
+		bson.M{"_id": id, "status": model.ReturnStatusRequested, last: bson.M{"$exists": false}},
+		bson.M{"$push": bson.M{"photos": photo}, "$set": bson.M{"updated_at": time.Now().UTC()}},
+	)
 	if err != nil {
 		return false, err
 	}

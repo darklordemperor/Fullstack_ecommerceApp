@@ -122,9 +122,9 @@ type AccountErasureRepository interface {
 	// ReviewPhotosInUse reports which of urls another review still shows:
 	// keys are content hashes, so two reviews can share one file.
 	ReviewPhotosInUse(ctx context.Context, urls []string) (map[string]bool, error)
-	// ChatPhotoURLs lists the photos in the user's chats, both sides, read
+	// PrivatePhotoURLs lists the photos in the user's returns and chats, both sides, read
 	// before erasure like the review photos.
-	ChatPhotoURLs(ctx context.Context, userID model.ID) ([]string, error)
+	PrivatePhotoURLs(ctx context.Context, userID model.ID) ([]string, error)
 }
 
 // ConsentRepository records consents embedded in the user record.
@@ -457,6 +457,9 @@ type ReturnRepository interface {
 	// Transition moves a return from one status to another with the given
 	// field changes, only while it is still in from; false means it moved on.
 	Transition(ctx context.Context, id model.ID, from, to string, set map[string]any) (bool, error)
+	// AddPhoto attaches a photo while the shop has not decided and fewer than
+	// model.ReturnMaxPhotos are there; false means neither holds any more.
+	AddPhoto(ctx context.Context, id model.ID, photo model.ReviewPhoto) (bool, error)
 	PageByCustomer(ctx context.Context, customerID model.ID, page model.PageRequest) ([]model.ReturnRequest, model.PageMeta, error)
 	PageBySeller(ctx context.Context, sellerID model.ID, open bool, page model.PageRequest) ([]model.ReturnRequest, model.PageMeta, error)
 	FindByCustomer(ctx context.Context, customerID model.ID) ([]model.ReturnRequest, error)

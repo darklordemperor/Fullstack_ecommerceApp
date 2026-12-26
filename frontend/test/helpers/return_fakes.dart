@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/features/returns/domain/entities/return_models.dart';
 import 'package:ecommerce_frontend/features/returns/domain/repositories/return_repository.dart';
@@ -7,6 +9,7 @@ ReturnRequestModel returnRequest(
   ReturnStatus status = .requested,
   ReturnKind kind = .refund,
   String? restockedAt,
+  int photos = 0,
 }) => .fromJson({
   'id': id,
   'order_id': 'order-0000$id',
@@ -18,6 +21,9 @@ ReturnRequestModel returnRequest(
   'status': status.apiValue,
   'order_total_satang': 15000,
   'restocked_at': ?restockedAt,
+  'photos': [
+    for (int n = 1; n <= photos; n++) {'url': 'r$n.jpg', 'thumbnail_url': 'r$n-thumb.jpg'},
+  ],
 });
 
 /// Records calls; each step returns the request as it was.
@@ -48,6 +54,10 @@ class FakeReturns implements ReturnRepository {
   @override
   Future<ReturnRequestModel> request(String orderId, ReturnDraft draft) async =>
       _record('request $orderId ${draft.kind.apiValue} ${draft.reason.apiValue}', items.first.id);
+
+  @override
+  Future<ReturnRequestModel> addPhoto(String returnId, Uint8List bytes, String fileName) async =>
+      _record('photo $returnId $fileName ${bytes.length}', returnId);
 
   @override
   Future<ReturnRequestModel> cancel(String returnId) async => _record('cancel $returnId', returnId);

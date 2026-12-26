@@ -74,19 +74,20 @@ func (u *ImageUsecase) UploadProfileImage(
 	return uploaded, nil
 }
 
-// UploadChatPhoto stores a photo of a private chat under a random name:
-// nobody can work out its address, and no other message shares the file, so
-// it can be deleted with its message.
-func (u *ImageUsecase) UploadChatPhoto(ctx context.Context, data []byte) (*model.ReviewPhoto, error) {
+// UploadPrivatePhoto stores a photo of a chat or a return (one of
+// model.PrivateImagePurposes) under a random name: nobody can work out its
+// address, and nothing else shares the file, so it can be deleted with what
+// it belongs to.
+func (u *ImageUsecase) UploadPrivatePhoto(ctx context.Context, purpose string, data []byte) (*model.ReviewPhoto, error) {
 	processed, err := u.processor.Normalize(data)
 	if err != nil {
 		return nil, err
 	}
 	name := make([]byte, 16)
 	if _, err := rand.Read(name); err != nil {
-		return nil, fmt.Errorf("name chat photo: %w", err)
+		return nil, fmt.Errorf("name private photo: %w", err)
 	}
-	uploaded, err := u.putAs(ctx, model.ImagePurposeChat, hex.EncodeToString(name), processed)
+	uploaded, err := u.putAs(ctx, purpose, hex.EncodeToString(name), processed)
 	if err != nil {
 		return nil, err
 	}
@@ -242,9 +243,11 @@ func (u *ImageUsecase) DeleteReviewPhotos(ctx context.Context, urls []string) {
 	u.deletePhotos(ctx, model.ImagePurposeReview, urls)
 }
 
-// DeleteChatPhotos does the same for photos of chat messages.
-func (u *ImageUsecase) DeleteChatPhotos(ctx context.Context, urls []string) {
-	u.deletePhotos(ctx, model.ImagePurposeChat, urls)
+// DeletePrivatePhotos does the same for photos of chats and returns.
+func (u *ImageUsecase) DeletePrivatePhotos(ctx context.Context, urls []string) {
+	for _, purpose := range model.PrivateImagePurposes {
+		u.deletePhotos(ctx, purpose, urls)
+	}
 }
 
 func (u *ImageUsecase) deletePhotos(ctx context.Context, purpose string, urls []string) {

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list_notifier.dart';
@@ -56,6 +58,7 @@ class SellerReturns extends _$SellerReturns with PagedListNotifierMixin<ReturnRe
 /// The steps of a return, for the message each one shows.
 enum ReturnAction {
   requested,
+  photoAdded,
   cancelled,
   shippedBack,
   approved,
@@ -94,6 +97,9 @@ class ReturnActions extends _$ReturnActions {
 
   Future<bool> request(String orderId, ReturnDraft draft) =>
       _run(orderId, .requested, (returns) => returns.request(orderId, draft));
+
+  Future<bool> addPhoto(String returnId, Uint8List bytes, String fileName) =>
+      _run(returnId, .photoAdded, (returns) => returns.addPhoto(returnId, bytes, fileName));
 
   Future<bool> cancel(String returnId) =>
       _run(returnId, .cancelled, (returns) => returns.cancel(returnId));

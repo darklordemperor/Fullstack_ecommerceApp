@@ -2962,6 +2962,41 @@ paths:
                       data: { type: array, items: { $ref: "#/components/schemas/ReturnRequest" } }
                       meta: { $ref: "#/components/schemas/PageMeta" }
 
+  /returns/{id}/photos:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: addReturnPhoto
+      tags: [returns]
+      summary: Add a photo that shows what is wrong
+      description: >-
+        By the customer, only while requested (409 `return_state_changed`), at
+        most 3 per return (409 `return_photos_full`). The shop and the admins
+        see it.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary, description: "JPEG, PNG or WebP, at most 10 MB" }
+      responses:
+        "200":
+          description: The return with its photos
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ReturnRequest" } }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/UserActionRateLimited" }
+
   /returns/{id}/cancel:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string } }
@@ -5709,6 +5744,7 @@ components:
         reason: { type: string, enum: [damaged, wrong_item, not_as_described, changed_mind, other] }
         note: { type: string }
         status: { type: string, enum: [requested, approved, rejected, cancelled, shipped_back, received, refund_requested, replacement_shipped] }
+        photos: { type: array, maxItems: 3, items: { $ref: "#/components/schemas/ReviewPhoto" }, description: What is wrong, seen by the customer, the shop and the admins }
         seller_note: { type: string, description: Return instructions when approved, or why it was rejected }
         return_carrier: { type: string }
         return_tracking: { type: string }

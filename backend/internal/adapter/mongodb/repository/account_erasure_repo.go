@@ -225,17 +225,22 @@ func (r *AccountErasureRepository) ReviewPhotoURLs(ctx context.Context, userID m
 	return urls, nil
 }
 
-func (r *AccountErasureRepository) ChatPhotoURLs(ctx context.Context, userID model.ID) ([]string, error) {
+func (r *AccountErasureRepository) PrivatePhotoURLs(ctx context.Context, userID model.ID) ([]string, error) {
+	var urls []string
+	if err := r.db.Collection("return_requests").Distinct(ctx, "photos.url",
+		bson.M{"customer_id": userID}).Decode(&urls); err != nil {
+		return nil, fmt.Errorf("find return photos: %w", err)
+	}
 	conversationIDs, err := distinctIDs(ctx, r.db.Collection("conversations"), "_id", bson.M{"customer_id": userID})
 	if err != nil || len(conversationIDs) == 0 {
-		return nil, err
+		return urls, err
 	}
-	var urls []string
+	var chat []string
 	if err := r.db.Collection("chat_messages").Distinct(ctx, "photo.url",
-		bson.M{"conversation_id": bson.M{"$in": conversationIDs}}).Decode(&urls); err != nil {
+		bson.M{"conversation_id": bson.M{"$in": conversationIDs}}).Decode(&chat); err != nil {
 		return nil, fmt.Errorf("find chat photos: %w", err)
 	}
-	return urls, nil
+	return append(urls, chat...), nil
 }
 
 func (r *AccountErasureRepository) ReviewPhotosInUse(ctx context.Context, urls []string) (map[string]bool, error) {

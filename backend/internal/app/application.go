@@ -166,9 +166,10 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		notificationRepo,
 	).WithProvider(refundGateway).WithPayouts(payoutUsecase)
 	returnRepo := repository.NewReturnRepository(mongoDB.Database)
-	returnHandler := handler.NewReturnHandler(usecase.NewReturnUsecase(
+	returnUsecase := usecase.NewReturnUsecase(
 		returnRepo, orderRepo, refundRepo, refundUsecase, userRepo, notificationRepo,
-	).WithRestock(txManager, checkoutRequestRepo, stockReservationRepo, productRepo, inventoryMovementRepo))
+	).WithRestock(txManager, checkoutRequestRepo, stockReservationRepo, productRepo, inventoryMovementRepo)
+	returnHandler := handler.NewReturnHandler(returnUsecase)
 	stockReservationUsecase.WithPaymentCancellation(paymentGateway)
 	paymentUsecase := usecase.NewPaymentUsecase(
 		paymentGateway,
@@ -222,6 +223,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	imageUsecase := usecase.NewImageUsecase(imaging.NewProcessor(), imageStore, userRepo).
 		WithLegacyImages(repository.NewLegacyImageRepository(mongoDB.Database))
 	imageHandler := handler.NewImageHandler(imageUsecase)
+	returnUsecase.WithPhotos(imageUsecase)
 	privacyHandler := handler.NewPrivacyHandler(usecase.NewPrivacyUsecase(
 		userRepo, userRepo, orderRepo, refundRepo, supportRepo,
 		repository.NewPersonalDataRepository(mongoDB.Database),
@@ -925,6 +927,7 @@ func registerRoutes(
 	returns := api.Group("/returns", authenticated)
 	returns.GET("", h.returns.CustomerList)
 	returns.POST("/:id/cancel", returnLimit, h.returns.Cancel)
+	returns.POST("/:id/photos", returnLimit, h.returns.AddPhoto)
 	returns.POST("/:id/shipped", returnLimit, h.returns.ShipBack)
 
 	refunds := api.Group("/refund-requests", authenticated)

@@ -6,6 +6,7 @@ import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/review_photo_provider.dart';
 import 'package:ecommerce_frontend/features/returns/domain/entities/return_models.dart';
 import 'package:ecommerce_frontend/features/returns/presentation/providers/return_provider.dart';
 import 'package:ecommerce_frontend/features/returns/presentation/widgets/return_widgets.dart';
@@ -25,6 +26,13 @@ class ReturnsScreen extends ConsumerStatefulWidget {
 
 class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
   ReturnQueue queue = .open;
+
+  Future<void> _addPhoto(String returnId) async {
+    final context = this.context;
+    final picked = await ref.read(reviewPhotoPickerProvider).pick(context);
+    if (picked == null || !context.mounted) return;
+    await ref.read(returnActionsProvider.notifier).addPhoto(returnId, picked.bytes, picked.name);
+  }
 
   Future<void> _shipBack(String returnId) async {
     final context = this.context;
@@ -111,6 +119,8 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
     if (!widget.seller) {
       return switch (request.status) {
         .requested => [
+          if (request.takesPhotos)
+            button('photo', l10n.returnAddPhoto, () => _addPhoto(request.id), primary: true),
           button(
             'cancel',
             l10n.returnCancel,
@@ -264,6 +274,7 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
                               '${request.replacementCarrier} ${request.replacementTracking}',
                             if (request.restockedAt != null) l10n.returnRestockedNote,
                           ],
+                          photos: request.photos,
                           actions: [
                             for (final step in _steps(request, busy))
                               ReturnActionButton(

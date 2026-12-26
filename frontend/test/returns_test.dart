@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/review_photo_provider.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/review_photo_widgets.dart';
 import 'package:ecommerce_frontend/features/returns/data/repositories/return_repository_impl.dart';
 import 'package:ecommerce_frontend/features/returns/domain/entities/return_models.dart';
 import 'package:ecommerce_frontend/features/returns/presentation/providers/return_provider.dart';
@@ -44,6 +46,14 @@ class _RecordingAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+class _Picker implements ReviewPhotoPicker {
+  const _Picker();
+
+  @override
+  Future<PickedReviewPhoto?> pick(BuildContext context) async =>
+      (bytes: Uint8List(3), name: 'broken.jpg');
+}
+
 Future<void> _pump(WidgetTester tester, FakeReturns returns, {bool seller = false}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -52,6 +62,7 @@ Future<void> _pump(WidgetTester tester, FakeReturns returns, {bool seller = fals
     overrides: [
       appSettingsProvider.overrideWith(() => SettingsStub('en')),
       returnRepositoryProvider.overrideWithValue(returns),
+      reviewPhotoPickerProvider.overrideWithValue(const _Picker()),
     ],
   );
   addTearDown(container.dispose);
@@ -107,6 +118,7 @@ void main() {
     await returns.receive('r1');
     await returns.shipReplacement('r1', parcel);
     await returns.restock('r1');
+    await returns.addPhoto('r1', .fromList([1, 2]), 'broken.jpg');
 
     expect(
       [for (final request in adapter.requests) '${request.method} ${request.uri.path}'],
@@ -119,6 +131,7 @@ void main() {
         'POST /api/v1/seller/returns/r1/received',
         'POST /api/v1/seller/returns/r1/replacement',
         'POST /api/v1/seller/returns/r1/restock',
+        'POST /api/v1/returns/r1/photos',
       ],
     );
     expect(adapter.requests[0].data, {'kind': 'exchange', 'reason': 'wrong_item', 'note': ''});
@@ -164,6 +177,28 @@ void main() {
     await tester.pumpUntilSettled();
     expect(returns.calls, contains('ship r2 Kerry KER-1'));
     expect(find.text('Return updated.'), findsOneWidget);
+  });
+
+  testWidgets('the customer adds photos until there are three or the shop decided', (tester) async {
+    final returns = FakeReturns([
+      returnRequest('r1', photos: 2),
+      returnRequest('r2', photos: 3),
+      returnRequest('r3', status: .approved),
+    ]);
+    await _pump(tester, returns);
+
+    expect(find.byType(ReviewPhotoStrip), findsNWidgets(2));
+    expect(find.byKey(AppWidgetKeys.returnAction('r2', 'photo')), findsNothing);
+    expect(find.byKey(AppWidgetKeys.returnAction('r3', 'photo')), findsNothing);
+    await tester.tap(find.byKey(AppWidgetKeys.returnAction('r1', 'photo')));
+    await tester.pumpUntilSettled();
+    expect(returns.calls, ['photo r1 broken.jpg 3']);
+  });
+
+  testWidgets('the shop sees the photos before it decides', (tester) async {
+    await _pump(tester, FakeReturns([returnRequest('r1', photos: 1)]), seller: true);
+    expect(find.byType(ReviewPhotoStrip), findsOneWidget);
+    expect(find.byKey(AppWidgetKeys.returnAction('r1', 'photo')), findsNothing);
   });
 
   testWidgets('the shop approves, declines with a reason, receives and ships a replacement', (

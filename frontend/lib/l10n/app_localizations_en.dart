@@ -26,7 +26,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPolicyCollectBody =>
-      'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders and your notes to the shop, saved vouchers, returns, reviews and their photos, questions, chats with shops and the photos in them, reports, wishlist, followed shops, support messages, the products you view, the app language when you order, the devices you sign in on (model or browser, and when), your work for a shop and what you do there, and an identifier of your device for notifications.';
+      'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders and your notes to the shop, saved vouchers, returns and the photos in them, reviews and their photos, questions, chats with shops and the photos in them, reports, wishlist, followed shops, support messages, the products you view, the app language when you order, the devices you sign in on (model or browser, and when), your work for a shop and what you do there, and an identifier of your device for notifications.';
 
   @override
   String get privacyPolicyUseTitle => 'Why we use it';
@@ -2181,7 +2181,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reviewPhotoLabel(int index, int count) {
-    return 'Review photo $index of $count';
+    return 'Photo $index of $count';
   }
 
   @override
@@ -2625,6 +2625,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get returnStatusReplacementShipped => 'Replacement shipped';
 
   @override
+  String get returnAddPhoto => 'Add a photo';
+
+  @override
   String get returnCancel => 'Cancel request';
 
   @override
@@ -2725,7 +2728,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get returnShowAll => 'All';
 
   @override
-  String get returnRequestedMessage => 'Return requested. The shop will review it.';
+  String get returnRequestedMessage =>
+      'Return requested. You can add photos of what is wrong until the shop decides.';
 
   @override
   String get returnUpdatedMessage => 'Return updated.';

@@ -1,3 +1,5 @@
+import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
+
 /// What a customer asks for: their money back or the same items again.
 enum ReturnKind {
   refund('refund'),
@@ -54,6 +56,7 @@ enum ReturnStatus {
 
 /// Return limits the API enforces.
 abstract final class ReturnLimits {
+  static const maxPhotos = 3;
   static const noteMaxLength = 500;
   static const otherNoteMinLength = 10;
   static const trackingMaxLength = 100;
@@ -84,6 +87,7 @@ class ReturnRequestModel {
     this.items = const [],
     this.partial = false,
     this.refundSatang = 0,
+    this.photos = const [],
   });
 
   final String id;
@@ -114,6 +118,11 @@ class ReturnRequestModel {
   /// What a refund return pays back.
   final int refundSatang;
 
+  /// What is wrong, as the customer photographed it.
+  final List<ReviewPhotoModel> photos;
+
+  bool get takesPhotos => status == .requested && photos.length < ReturnLimits.maxPhotos;
+
   /// The shop can still put the items back: a received refund return.
   bool get canRestock => kind == .refund && status == .refundRequested && restockedAt == null;
 
@@ -140,6 +149,10 @@ class ReturnRequestModel {
     ],
     partial: json['partial'] as bool? ?? false,
     refundSatang: (json['refund_satang'] as num?)?.toInt() ?? 0,
+    photos: [
+      for (final photo in json['photos'] as List<Object?>? ?? const [])
+        if (photo is Map<String, dynamic>) ReviewPhotoModel.fromJson(photo),
+    ],
   );
 }
 

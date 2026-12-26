@@ -204,7 +204,7 @@ func (u *AdminUsecase) RemoveChatMessageAs(
 		},
 	)
 	if err == nil && message.Photo != nil && u.moderation.PhotoFiles != nil {
-		u.moderation.PhotoFiles.DeleteChatPhotos(ctx, []string{message.Photo.URL})
+		u.moderation.PhotoFiles.DeletePrivatePhotos(ctx, []string{message.Photo.URL})
 	}
 	if err == nil && u.moderation.ChatEvents != nil {
 		// Open chats replace the message with the removed placeholder.

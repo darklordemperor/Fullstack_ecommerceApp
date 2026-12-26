@@ -436,6 +436,10 @@ product and seller detail links.
   reservation and type; 409 `already_restocked`). Exchanges are never
   restocked (409 `restock_unavailable`): the returned item stands in for
   the replacement. Migration v30 extends the ledger validator.
+  Photos (`POST /returns/{id}/photos`, by the customer while `requested`, at
+  most 3, else 409 `return_photos_full`) are stored like chat photos
+  (`UploadPrivatePhoto`: random names, since the links work without signing
+  in) and go with the account; export format 20.
   Admins read every shop's returns at `GET /admin/returns` (open, the
   default, oldest update first so stuck returns lead; closed; all; else
   400), shown read-only in Angular's Operations tab (and Flutter admin's
@@ -698,7 +702,7 @@ Android passed again (emulator on `-gpu host`; software rendering crashes it
 under Impeller). `flutter_skill_lints` 0.16.0 is adopted in stages (2026-12-11):
 the plugin runs, and the rules that still fail are switched off one by one
 under `diagnostics:` in `frontend/analysis_options.yaml` with their
-finding counts (124 rules and about 4,800 findings at first; 57 rules
+finding counts (124 rules and about 4,800 findings at first; 56 rules
 still off on 2026-12-27).
 Treat that list as a backlog: fix a rule, delete its line, keep
 `dart analyze` clean; never add a rule to it to silence new code. Push now

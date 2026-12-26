@@ -42,6 +42,7 @@ type ReturnUsecase struct {
 	notifications domain.NotificationRepository
 	now           func() time.Time
 	restock       *returnRestock
+	photos        privatePhotos
 }
 
 // returnRestock holds what putting a refund return back into stock needs.
@@ -510,6 +511,45 @@ func (u *ReturnUsecase) ShipReplacement(
 			"Your replacement is on its way", request.ShopName+" shipped it with "+updated.ReplacementCarrier+".")
 	}
 	return updated, err
+}
+
+// WithPhotos lets customers show the shop what is wrong.
+func (u *ReturnUsecase) WithPhotos(photos privatePhotos) *ReturnUsecase {
+	u.photos = photos
+	return u
+}
+
+// AddPhoto attaches a photo to the customer's return until the shop decides.
+// Upload and entry belong together: a photo the return no longer takes is
+// deleted again.
+func (u *ReturnUsecase) AddPhoto(
+	ctx context.Context,
+	customerID, returnID model.ID,
+	data []byte,
+) (*model.ReturnRequest, error) {
+	request, err := u.customerReturn(ctx, customerID, returnID)
+	if err != nil {
+		return nil, err
+	}
+	if u.photos == nil || request.Status != model.ReturnStatusRequested {
+		return nil, domain.ErrReturnStateChanged
+	}
+	if len(request.Photos) >= model.ReturnMaxPhotos {
+		return nil, domain.ErrReturnPhotosFull
+	}
+	photo, err := u.photos.UploadPrivatePhoto(ctx, model.ImagePurposeReturn, data)
+	if err != nil {
+		return nil, err
+	}
+	added, err := u.returns.AddPhoto(ctx, returnID, *photo)
+	if err == nil && added {
+		return u.returns.FindByID(ctx, returnID)
+	}
+	u.photos.DeletePrivatePhotos(context.WithoutCancel(ctx), []string{photo.URL})
+	if err != nil {
+		return nil, err
+	}
+	return nil, domain.ErrReturnStateChanged
 }
 
 func (u *ReturnUsecase) customerReturn(ctx context.Context, customerID, returnID model.ID) (*model.ReturnRequest, error) {

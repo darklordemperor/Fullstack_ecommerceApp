@@ -126,7 +126,7 @@ func (e *erasureFake) ReviewPhotoURLs(context.Context, model.ID) ([]string, erro
 	return e.photos, nil
 }
 
-func (e *erasureFake) ChatPhotoURLs(context.Context, model.ID) ([]string, error) {
+func (e *erasureFake) PrivatePhotoURLs(context.Context, model.ID) ([]string, error) {
 	return e.chatPhotos, nil
 }
 

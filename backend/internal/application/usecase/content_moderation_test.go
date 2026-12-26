@@ -90,7 +90,7 @@ func (f *photoFilesFake) DeleteReviewPhotos(_ context.Context, urls []string) {
 	f.deleted = append(f.deleted, urls...)
 }
 
-func (f *photoFilesFake) DeleteChatPhotos(_ context.Context, urls []string) {
+func (f *photoFilesFake) DeletePrivatePhotos(_ context.Context, urls []string) {
 	f.deleted = append(f.deleted, urls...)
 }
 

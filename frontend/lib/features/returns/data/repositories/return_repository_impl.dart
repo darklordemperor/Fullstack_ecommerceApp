@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
@@ -43,6 +45,15 @@ class ReturnRepositoryImpl implements ReturnRepository {
     ),
     ReturnRequestModel.fromJson,
   );
+
+  @override
+  Future<ReturnRequestModel> addPhoto(String returnId, Uint8List bytes, String fileName) async =>
+      _one(
+        await _dio.post<Object?>(
+          '/returns/$returnId/photos',
+          data: FormData.fromMap({'file': MultipartFile.fromBytes(bytes, filename: fileName)}),
+        ),
+      );
 
   @override
   Future<ReturnRequestModel> cancel(String returnId) async =>

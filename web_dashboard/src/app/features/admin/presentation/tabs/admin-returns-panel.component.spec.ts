@@ -41,6 +41,9 @@ describe('AdminReturnsPanelComponent', () => {
     expect(text()).toContain('Refund request rf1: decide it in Refunds.');
     expect(text()).toContain('Back in stock Dec 9, 2026');
     expect(text()).toContain('2 returns');
+    const photo = root().querySelector('[aria-label="Photos of the return"] a');
+    expect(photo?.getAttribute('href')).toContain('/media/r1.jpg');
+    expect(photo?.querySelector('img')?.getAttribute('src')).toContain('/media/r1-thumb.jpg');
   });
 
   it('switches the filter', () => {
@@ -61,6 +64,7 @@ function waiting(): ReturnRequestModel {
     kind: 'refund',
     reason: 'damaged',
     status: 'shipped_back',
+    photos: [{ url: '/media/r1.jpg', thumbnail_url: '/media/r1-thumb.jpg' }],
     return_carrier: 'Kerry',
     return_tracking: 'K1',
     order_total_satang: 15000,
