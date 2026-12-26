@@ -5,10 +5,17 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// wantsCards says that the reader only shows a list: with `view=card` the
-// descriptions, further photos and variants stay out, a tenth of the size.
+// wantsCards says that the reader only shows a list: `view=card` leaves out
+// what only the product or order page shows, most of the size.
 // Without it the answer is what clients have always read.
 func wantsCards(c *gin.Context) bool { return c.Query("view") == "card" }
+
+func ordersView(c *gin.Context, orders []model.Order) any {
+	if !wantsCards(c) {
+		return orders
+	}
+	return model.OrderCards(orders)
+}
 
 func productsView(c *gin.Context, products []model.Product) any {
 	if !wantsCards(c) {

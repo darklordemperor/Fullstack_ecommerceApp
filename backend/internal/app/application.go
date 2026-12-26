@@ -748,6 +748,9 @@ func registerRoutes(
 	).WithShared(sharedLimits, "ip")
 	// Public, viewer-independent reads are cached briefly and carry ETags;
 	// writes that change what they show empty the cache.
+	// An account's own pages are never kept here, but an app that still has the
+	// answer it was given hears that nothing changed instead of reading it again.
+	unchanged := middleware.NewResponseCache(0, 0, nil).Cache()
 	publicCache := middleware.NewResponseCache(cfg.PublicCacheTTL, cfg.PublicCacheMaxEntries,
 		func(result string) { metrics.RecordCache("public_response", result) })
 	cached := publicCache.Cache()
@@ -908,10 +911,10 @@ func registerRoutes(
 	cart.POST("/buy-now", h.cart.BuyNow)
 
 	orders := api.Group("/orders", authenticated)
-	orders.GET("", h.order.CustomerOrders)
+	orders.GET("", unchanged, h.order.CustomerOrders)
 	orders.GET("/:id/checkout-status", h.order.CustomerCheckoutStatus)
 	orders.GET("/:id/receipt", h.receipt.CustomerReceipt)
-	orders.GET("/:id", h.order.CustomerOrder)
+	orders.GET("/:id", unchanged, h.order.CustomerOrder)
 	orders.POST("/:id/refund-requests", h.refund.Create)
 	orders.POST("/:id/payment", h.payment.RetryOrderPayment)
 	orders.POST("/:id/cancel", h.payment.CancelOrder)

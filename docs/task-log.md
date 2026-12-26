@@ -2072,3 +2072,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** the timers behind My orders, an open order and the refunds page wait while the app is in the background or their page is not on screen, and run on return. My orders re-reads its pages only up to the last order that can still change, every 12 seconds for an unpaid order and 30 for a parcel (an open order: 5 and 30). An open chat ends its live stream in the background, so it no longer marks messages read that nobody saw, and catches up on return; the badges reload on return too.
 - **Verified:** Flutter tests of the pause in the background and off screen, the refresh on return and the pages a refresh reads; `dart analyze`; all Flutter tests and the customer journey.
 - **Not verified:** battery use on a phone was not measured.
+
+## 2026-12-26: Smaller order lists, and orders that did not change are not sent again
+
+- **Change:** `GET /orders?view=card` leaves out the address, coupons and parcel steps, and the app's order list asks for it; clients that send nothing get the full orders as before. `GET /orders` and `GET /orders/{id}` carry an ETag and answer 304 when nothing changed; nothing of an account is kept on the server. Ten orders went from 12,943 to 5,483 bytes (1,540 to 924 compressed). The wishlist was already small through the product cards.
+- **Verified:** integration tests against MongoDB for the size limits, the 304, another account sending the same ETag, and the new answer after a status change; Go unit tests, `go vet`, golangci-lint (0 issues) and the OpenAPI check; all Flutter tests.
+- **Not verified:** the shop's order list stays full, since its cards show the address and note.

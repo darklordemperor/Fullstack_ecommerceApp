@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:ecommerce_frontend/core/network/api_paths.dart';
 import 'package:ecommerce_frontend/core/network/byte_download.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
@@ -25,6 +26,7 @@ class OrderRepositoryImpl implements OrderRepository {
       queryParameters: {
         ...listPageQuery(page, search: filter.search),
         if (filter.group.statuses.isNotEmpty) 'status': filter.group.statuses.join(','),
+        ...ApiPaths.cards,
       },
     );
     return apiPagedList(response, OrderModel.fromJson);

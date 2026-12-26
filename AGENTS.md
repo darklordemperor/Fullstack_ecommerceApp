@@ -235,6 +235,19 @@ product and seller detail links.
   answer 409 `shop_on_holiday`, read with the shipping rates inside the
   checkout transaction. Placed orders can still be paid. A holiday that is
   over is never returned (dropped when a profile is read), so no job ends it.
+- Small answers: `view=card` on product lists and `GET /orders` leaves out what
+  only the product or order page shows (`model.ProductCards`, `OrderCards`).
+  Field names stay those of the full answer, and a request without it gets the
+  full one (older apps). A field a card shows must be added to the card model.
+  `GET /users/me/badges` counts for the tab bar, so the start reads neither the
+  cart nor the notifications. `response_size_integration_test.go` holds the
+  size limits: raise one only on purpose.
+- Unchanged answers: public reads and `GET /orders`, `/orders/{id}` carry an
+  ETag; the app sends the one of its kept answer and a 304 gives that answer
+  back (`OfflineInterceptor`). An account's answers are never kept on the server.
+- Background refreshes use `ShownTimer` (`core/lifecycle`): it waits while the
+  app is in the background or no visible page shows the provider. An open chat
+  stops listening in the background, because reading marks messages read.
 - Reading offline (`core/network/offline_*.dart`): the last answers of the
   catalog, product, order and own-account requests are kept in the app's cache
   folder and shown when the API cannot be reached, with a banner; buying is

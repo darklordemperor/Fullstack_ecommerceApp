@@ -2748,6 +2748,8 @@ paths:
       tags: [cart]
       summary: List the authenticated customer's orders
       parameters:
+        - $ref: "#/components/parameters/IfNoneMatch"
+        - $ref: "#/components/parameters/OrderView"
         - $ref: "#/components/parameters/ListPage"
         - $ref: "#/components/parameters/ListLimit"
         - name: search
@@ -2761,6 +2763,7 @@ paths:
           description: Only orders in one of these statuses, separated by commas
           schema: { type: string, example: "paid,processing" }
       responses:
+        "304": { $ref: "#/components/responses/NotModified" }
         "400": { $ref: "#/components/responses/Error" }
         "200":
           description: Customer orders, newest first
@@ -2779,8 +2782,10 @@ paths:
       tags: [cart]
       summary: Get one order owned by the authenticated customer
       parameters:
+        - $ref: "#/components/parameters/IfNoneMatch"
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
+        "304": { $ref: "#/components/responses/NotModified" }
         "200":
           description: Customer order
           content:
@@ -4830,6 +4835,13 @@ paths:
 
 components:
   parameters:
+    OrderView:
+      name: view
+      in: query
+      description: >-
+        `card` answers each order as an OrderCard: what a list shows, without
+        the address, coupons and parcel steps.
+      schema: { type: string, enum: [card] }
     ProductView:
       name: view
       in: query
@@ -5405,6 +5417,34 @@ components:
         role: { type: array, items: { type: string } }
         sessions_ended: { type: boolean }
 
+    OrderCard:
+      type: object
+      description: An Order as the customer's list shows it, with the same field names.
+      required: [id, seller_id, seller_name, items, total_satang, status, payment_status, shipping_method, created_at]
+      properties:
+        id: { type: string }
+        seller_id: { type: string }
+        seller_name: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            required: [product_id, name, price_satang, image, quantity]
+            properties:
+              product_id: { type: string }
+              variant_name: { type: string }
+              name: { type: string }
+              price_satang: { type: integer, format: int64 }
+              image: { type: string }
+              quantity: { type: integer }
+        total_satang: { type: integer, format: int64 }
+        refunded_satang: { type: integer, format: int64 }
+        status: { type: string }
+        payment_status: { type: string }
+        shipping_method: { type: string }
+        tracking_carrier: { type: string }
+        tracking_number: { type: string }
+        created_at: { type: string, format: date-time }
     ProductCard:
       type: object
       description: A Product as lists show it, with the same field names.
