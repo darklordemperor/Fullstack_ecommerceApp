@@ -773,3 +773,28 @@ chat got no live updates); product cards showed a category's code instead of
 its name, and a long name would have run under the sale badge; the "no
 connection" note filled over a third of the screen at 200% text; and "Buy
 again" stayed on without a connection.
+
+## 2026-12-26 — vouchers, note, planned products, Thai search, new address
+
+`integration_test/support/shop_offers_journey.dart` is one more journey in the
+shopping target. In Thai at font scale 2.0, against the real API, it covers:
+
+- the shop hides a product, plans when it goes on sale with the system's date
+  and time dialogs, then shows it right away (the public API answers 404, then
+  200);
+- a Thai search with a missing tone mark finds the product under the
+  "showing results for" note;
+- choosing a variant shows that variant's own photo;
+- a voucher saved on the shop page is in the wallet, checkout suggests it, and
+  the paid order carries the discount and the note to the shop;
+- after the delivery, the reminder to review is in the notifications (the
+  fixture sends it at once: `REVIEW_REMINDER_DELAY_MINUTES` is 0);
+- the account moves to another email address with the code mailed there.
+
+The planned time itself is not waited for: the worker that shows the product
+is covered by the MongoDB integration tests. The test calls the search field's
+submit action, because it cannot press the native keyboard's search key.
+
+The first run's screenshots showed the end of a voucher's code cut off on the
+shop page at 200% text; that is fixed. The complete runner then passed on
+API 36: English sign-in, and all five shopping journeys in Thai.

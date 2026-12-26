@@ -2024,3 +2024,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** the save button took room from the voucher's code, so at 200% text the end of the code was cut off (seen in the Android screenshots). The button now sits beside the discount, the card grows with the text up to the screen's width, and a long code takes a second line.
 - **Verified:** a widget test with a 24-character code at text scales 1.0 and 2.0, which fails without the change; 648 Flutter tests and the journey; `dart analyze`.
 - **Not verified:** codes of 25 to 32 characters (32 is the longest the API accepts).
+
+## 2026-12-26: Android steps for this list's features
+
+- **Change:** a new native journey plans a product and shows it, finds one with a misspelled Thai search, checks a variant's photo, saves a voucher and uses it at checkout with a note to the shop, reads the review reminder and moves the account to another email address.
+- **Verified:** the complete native Android run (API 36, Thai at font scale 2.0, fresh test stack): sign-in and all five shopping journeys. Also with this list's features in place: the complete MongoDB, S3 and Redis integration suite, Go unit tests, golangci-lint with 0 issues, 648 Flutter tests and the customer journey, 150 dashboard tests with the build, and 10 dashboard browser tests (1 skipped: the opt-in one against a real backend).
+- **Not verified:** a planned product going on sale by itself on a device (covered by an integration test), CI, iOS, real email delivery and real push.

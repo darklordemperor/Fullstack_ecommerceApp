@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'support/shop_extras_journey.dart';
+import 'support/shop_offers_journey.dart';
 import 'support/shop_team_journey.dart';
 import 'support/shopping_steps.dart';
 
@@ -1219,6 +1220,17 @@ void main() {
     tester,
   ) async {
     await shopTeamJourney(tester, binding);
+    expect(
+      ShoppingTest.screenReaderFindings,
+      isEmpty,
+      reason: ShoppingTest.screenReaderFindings.join('\n'),
+    );
+  }, tags: ['integration', 'real-backend']);
+
+  testWidgets('planned product, Thai search, variant photo, voucher, note and new address', (
+    tester,
+  ) async {
+    await shopOffersJourney(tester, binding);
     expect(
       ShoppingTest.screenReaderFindings,
       isEmpty,
