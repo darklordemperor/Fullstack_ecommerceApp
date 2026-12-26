@@ -40,8 +40,10 @@ const (
 	CodeSellerAccountDeletion  = "seller_account_deletion"
 	// Unpaid-order refusals: the order already left pending payment, or the
 	// provider is processing a payment that can no longer be cancelled.
-	CodeOrderNotPending   = "order_not_pending"
-	CodePaymentInProgress = "payment_in_progress"
+	CodeOrderNotPending = "order_not_pending"
+	// CodeAddressChangeClosed: the shop has started packing the order.
+	CodeAddressChangeClosed = "address_change_closed"
+	CodePaymentInProgress   = "payment_in_progress"
 	// Two-step sign-in: a code is needed, or the given one was refused.
 	CodeTwoFactorRequired = "two_factor_required"
 	CodeTwoFactorInvalid  = "two_factor_invalid"

@@ -461,7 +461,7 @@ final class SellerFulfillmentProvider
   }
 }
 
-String _$sellerFulfillmentHash() => r'8f847ee79a62321e5158641a3588826891109d86';
+String _$sellerFulfillmentHash() => r'6c46a1760572f5056086151731d1564d41a872a3';
 
 abstract class _$SellerFulfillment extends $Notifier<SellerFulfillmentState> {
   SellerFulfillmentState build();
@@ -515,7 +515,7 @@ final class SellerCouponMutationProvider
 }
 
 String _$sellerCouponMutationHash() =>
-    r'2ef12087820c9f63d3717210043014fa1483dc38';
+    r'c83c10af9253b9b1ea0c773e05a0b9a2ed0194b9';
 
 abstract class _$SellerCouponMutation
     extends $Notifier<SellerCouponMutationState> {

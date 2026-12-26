@@ -7,6 +7,10 @@ import "time"
 // variant if there are any).
 const NotificationTypeLowStock = "low_stock"
 
+// NotificationTypeAddressChanged tells a shop that a paid order goes to
+// another address.
+const NotificationTypeAddressChanged = "address_changed"
+
 // MaxStockAlertThreshold is the highest limit a seller can set.
 const MaxStockAlertThreshold = 9999
 

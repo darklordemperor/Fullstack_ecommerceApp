@@ -19,11 +19,18 @@ type OrderUsecase struct {
 	notifications  domain.NotificationRepository
 	sales          saleRecorder
 	parcelCarriers []string
+	customers      domain.UserRepository
 	tx             domain.TransactionManager
 }
 
 type saleRecorder interface {
 	RecordSale(ctx context.Context, order model.Order) error
+}
+
+// WithAddressBook lets customers send an order to another of their addresses.
+func (u *OrderUsecase) WithAddressBook(customers domain.UserRepository) *OrderUsecase {
+	u.customers = customers
+	return u
 }
 
 // WithPayouts books each delivered order in the seller ledger, inside the
@@ -213,4 +220,53 @@ func (u *OrderUsecase) UpdateFulfillment(
 		return ErrInvalidOrderTransition
 	}
 	return nil
+}
+
+// ChangeAddress sends an order to another entry of the customer's address book,
+// until the shop starts packing it. The delivery fee stays, since it does not
+// depend on the address. A shop that was already paid is told, without the
+// address: its push message shows on a locked phone.
+func (u *OrderUsecase) ChangeAddress(ctx context.Context, customerID, orderID, addressID model.ID) error {
+	order, err := u.CustomerOrder(ctx, customerID, orderID)
+	if err != nil {
+		return err
+	}
+	customer, err := u.customers.FindByID(ctx, customerID)
+	if err != nil {
+		return err
+	}
+	if customer == nil {
+		return domain.ErrNotFound
+	}
+	address, err := ShippingAddressFor(customer, addressID)
+	if err != nil {
+		return err
+	}
+	if order.ShippingAddress != nil && *order.ShippingAddress == address {
+		return nil
+	}
+	return u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
+		changed, err := u.orders.ChangeAddress(txCtx, orderID, customerID, order.Status, address)
+		if err != nil {
+			return err
+		}
+		if !changed {
+			return domain.ErrAddressChangeClosed
+		}
+		if u.notifications == nil || order.Status != model.OrderStatusPaid {
+			return nil
+		}
+		return u.notifications.CreateMany(txCtx, []model.AppNotification{{
+			UserID: order.SellerID, Type: model.NotificationTypeAddressChanged,
+			Title: "Delivery address changed",
+			Body:  "The customer changed the address of order #" + orderNumber(order.ID) + ". Check it before you pack.",
+			Data:  map[string]string{"order_id": order.ID.Hex(), "order_number": orderNumber(order.ID)},
+		}})
+	})
+}
+
+// orderNumber is the short number the apps show for an order.
+func orderNumber(id model.ID) string {
+	text := id.Hex()
+	return text[len(text)-8:]
 }

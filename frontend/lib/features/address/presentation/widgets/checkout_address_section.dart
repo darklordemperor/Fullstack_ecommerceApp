@@ -36,7 +36,7 @@ class CheckoutAddressSection extends ConsumerWidget {
       );
     } else if (resolved != null) {
       content = InkWell(
-        onTap: () => _openSheet(context, resolved.id),
+        onTap: () => _choose(context, ref, resolved.id),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.md, AppSpace.sm, AppSpace.md),
           child: Row(
@@ -59,7 +59,7 @@ class CheckoutAddressSection extends ConsumerWidget {
                 ),
               ),
               TextButton(
-                onPressed: () => _openSheet(context, resolved.id),
+                onPressed: () => _choose(context, ref, resolved.id),
                 child: Text(l10n.checkoutChangeAddress),
               ),
             ],
@@ -125,36 +125,48 @@ class CheckoutAddressSection extends ConsumerWidget {
     return Card(key: AppWidgetKeys.checkoutAddressCard, child: content);
   }
 
-  Future<void> _openSheet(BuildContext context, String selectedId) async {
-    final next = await showModalBottomSheet<CheckoutAddressNext>(
-      context: context,
-      routeSettings: const RouteSettings(name: 'checkout-address-picker'),
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (_) => CheckoutAddressSheet(selectedId: selectedId),
-    );
-    // The sheet has closed; open the page it asked for from checkout.
-    if (next == null || !context.mounted) return;
-    switch (next) {
-      case .manage:
-        await const AddressBookRoute().push<void>(context);
-      case .add:
-        await const AddressFormRoute().push<void>(context);
-    }
+  Future<void> _choose(BuildContext context, WidgetRef ref, String selectedId) => chooseAddress(
+    context,
+    selectedId: selectedId,
+    onSelected: ref.read(checkoutAddressSelectionProvider.notifier).select,
+  );
+}
+
+/// Lets the customer choose an entry of the address book, or go to the book.
+Future<void> chooseAddress(
+  BuildContext context, {
+  required String selectedId,
+  required ValueChanged<String> onSelected,
+}) async {
+  final next = await showModalBottomSheet<CheckoutAddressNext>(
+    context: context,
+    routeSettings: const RouteSettings(name: 'checkout-address-picker'),
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (_) => CheckoutAddressSheet(selectedId: selectedId, onSelected: onSelected),
+  );
+  // The sheet has closed; open the page it asked for.
+  if (next == null || !context.mounted) return;
+  switch (next) {
+    case .manage:
+      await const AddressBookRoute().push<void>(context);
+    case .add:
+      await const AddressFormRoute().push<void>(context);
   }
 }
 
 /// Where the checkout address sheet sends the customer after it closes.
 enum CheckoutAddressNext { manage, add }
 
-/// Bottom sheet listing the address book for checkout. Tapping an entry
-/// selects it for this checkout only; the default is changed in the book.
+/// Bottom sheet listing the address book. Tapping an entry selects it for one
+/// checkout or order only; the default is changed in the book.
 class CheckoutAddressSheet extends ConsumerWidget {
-  const CheckoutAddressSheet({required this.selectedId, super.key});
+  const CheckoutAddressSheet({required this.selectedId, required this.onSelected, super.key});
 
   /// The address chosen when the sheet opened; choosing another closes it.
   final String selectedId;
+  final ValueChanged<String> onSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -180,8 +192,8 @@ class CheckoutAddressSheet extends ConsumerWidget {
               key: AppWidgetKeys.checkoutAddressOption(address.id),
               child: InkWell(
                 onTap: () {
-                  ref.read(checkoutAddressSelectionProvider.notifier).select(address.id);
                   Navigator.of(context).pop();
+                  onSelected(address.id);
                 },
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpace.md),

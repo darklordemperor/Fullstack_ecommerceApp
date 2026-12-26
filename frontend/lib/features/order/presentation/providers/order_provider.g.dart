@@ -144,7 +144,7 @@ final class CustomerOrdersProvider
   CustomerOrders create() => CustomerOrders();
 }
 
-String _$customerOrdersHash() => r'f6cb08ac2baca3be18ed8ad3b8ba1bf43521ece1';
+String _$customerOrdersHash() => r'77ede276d7147576572c8bb968ac27e77bb6ab45';
 
 /// The customer's orders, a page at a time. While a loaded order is still
 /// active the pages up to it are re-fetched while they are on screen: every 12
@@ -214,7 +214,7 @@ final class CustomerOrderProvider
   }
 }
 
-String _$customerOrderHash() => r'a79d3993ee3a0c4b60e24800946e45a811417ad7';
+String _$customerOrderHash() => r'896183ae897b4587f0532e46cbfe9f005c3251ee';
 
 final class CustomerOrderFamily extends $Family
     with
@@ -341,6 +341,113 @@ final class CustomerCheckoutStatusFamily extends $Family
   String toString() => r'customerCheckoutStatusProvider';
 }
 
+/// Sends one order to another address; its value says whether that runs.
+/// Failures are rethrown for the screen to explain.
+
+@ProviderFor(OrderAddressChange)
+final orderAddressChangeProvider = OrderAddressChangeFamily._();
+
+/// Sends one order to another address; its value says whether that runs.
+/// Failures are rethrown for the screen to explain.
+final class OrderAddressChangeProvider
+    extends $NotifierProvider<OrderAddressChange, bool> {
+  /// Sends one order to another address; its value says whether that runs.
+  /// Failures are rethrown for the screen to explain.
+  OrderAddressChangeProvider._({
+    required OrderAddressChangeFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'orderAddressChangeProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$orderAddressChangeHash();
+
+  @override
+  String toString() {
+    return r'orderAddressChangeProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  OrderAddressChange create() => OrderAddressChange();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is OrderAddressChangeProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$orderAddressChangeHash() =>
+    r'9faf3005b52fd05067d9a1f7e74f21da850c4a65';
+
+/// Sends one order to another address; its value says whether that runs.
+/// Failures are rethrown for the screen to explain.
+
+final class OrderAddressChangeFamily extends $Family
+    with $ClassFamilyOverride<OrderAddressChange, bool, bool, bool, String> {
+  OrderAddressChangeFamily._()
+    : super(
+        retry: null,
+        name: r'orderAddressChangeProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Sends one order to another address; its value says whether that runs.
+  /// Failures are rethrown for the screen to explain.
+
+  OrderAddressChangeProvider call(String orderId) =>
+      OrderAddressChangeProvider._(argument: orderId, from: this);
+
+  @override
+  String toString() => r'orderAddressChangeProvider';
+}
+
+/// Sends one order to another address; its value says whether that runs.
+/// Failures are rethrown for the screen to explain.
+
+abstract class _$OrderAddressChange extends $Notifier<bool> {
+  late final _$args = ref.$arg as String;
+  String get orderId => _$args;
+
+  bool build(String orderId);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
+  }
+}
+
 /// Pay-again and cancel for one unpaid order. Both act on every order of the
 /// checkout that created it. The running action disables both buttons;
 /// failures are rethrown for the screen to explain.
@@ -401,7 +508,7 @@ final class UnpaidOrderActionsProvider
 }
 
 String _$unpaidOrderActionsHash() =>
-    r'114959bb06cbc440e4b12cc7d64b940d6fc44507';
+    r'c9b6435c74989fe3fed222b3750ee8bad6e91a52';
 
 /// Pay-again and cancel for one unpaid order. Both act on every order of the
 /// checkout that created it. The running action disables both buttons;
@@ -514,7 +621,7 @@ final class OrderReceiptDownloaderProvider
 }
 
 String _$orderReceiptDownloaderHash() =>
-    r'c3d47b3a8f0a38db1b251a633966660d499de39a';
+    r'dd125355c42e861a3ba9973f5cfc8b816cc13b8b';
 
 /// Downloads an order's PDF receipt and hands it to the share sheet, where
 /// the customer saves or sends it. The state is loading while it runs and

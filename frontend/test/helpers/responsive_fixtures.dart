@@ -128,6 +128,9 @@ class OrderRepositoryStub implements OrderRepository {
   Future<OrderModel> detail(String id) async => order;
 
   @override
+  Future<void> changeAddress(String orderId, String addressId) => throw UnimplementedError();
+
+  @override
   Future<CheckoutInventoryStatus> checkoutStatus(String orderId) async => .fromJson({
     'order_id': orderId,
     'payment_status': 'paid',

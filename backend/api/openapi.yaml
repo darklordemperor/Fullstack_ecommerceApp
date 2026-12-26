@@ -2816,6 +2816,39 @@ paths:
                       data: { $ref: "#/components/schemas/CheckoutInventoryStatus" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /orders/{id}/shipping-address:
+    put:
+      tags: [cart]
+      summary: Send an order to another address of the customer's address book
+      description: >-
+        Possible while the order waits for its payment or is paid, until the
+        shop starts packing it (then 409 `address_change_closed`). The delivery fee stays the same. A shop that
+        was already paid gets a notification.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [address_id]
+              properties:
+                address_id: { type: string }
+      responses:
+        "200":
+          description: The order with its new address
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/Order" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
   /orders/{id}/receipt:
     get:
       operationId: customerDownloadReceipt

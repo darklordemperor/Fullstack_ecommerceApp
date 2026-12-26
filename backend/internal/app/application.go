@@ -262,7 +262,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		orderRepo,
 		notificationRepo,
 		txManager,
-	).WithCheckoutStatus(checkoutRequestRepo, stockReservationRepo).WithPayouts(payoutUsecase)
+	).WithCheckoutStatus(checkoutRequestRepo, stockReservationRepo).WithPayouts(payoutUsecase).WithAddressBook(userRepo)
 	parcelTracker := newParcelTracker(cfg)
 	if parcelTracker != nil {
 		orderUsecase.WithParcelCarriers(parcelTracker.Carriers())
@@ -919,6 +919,7 @@ func registerRoutes(
 	orders.POST("/:id/payment", h.payment.RetryOrderPayment)
 	orders.POST("/:id/cancel", h.payment.CancelOrder)
 	orders.POST("/:id/buy-again", h.cart.BuyAgain)
+	orders.PUT("/:id/shipping-address", userActionLimit(cfg, sharedLimits, "order_address"), h.order.ChangeAddress)
 	returnLimit := userActionLimit(cfg, sharedLimits, "returns")
 	orders.POST("/:id/returns", returnLimit, h.returns.Request)
 	returns := api.Group("/returns", authenticated)

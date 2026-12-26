@@ -241,6 +241,28 @@ func (r *OrderRepository) UpdateFulfillment(
 	return result.MatchedCount == 1, err
 }
 
+func (r *OrderRepository) ChangeAddress(
+	ctx context.Context,
+	orderID, customerID model.ID,
+	status string,
+	address model.ShippingAddress,
+) (bool, error) {
+	if status != model.OrderStatusPendingPayment && status != model.OrderStatusPaid {
+		return false, nil
+	}
+	result, err := r.collection.UpdateOne(
+		ctx,
+		bson.M{"_id": orderID, "customer_id": customerID, "status": status},
+		bson.M{"$set": bson.M{
+			"shipping_address": address, "delivery_address": address.Formatted(), "updated_at": time.Now().UTC(),
+		}},
+	)
+	if err != nil {
+		return false, err
+	}
+	return result.MatchedCount == 1, nil
+}
+
 func (r *OrderRepository) HasDeliveredProduct(
 	ctx context.Context,
 	customerID, productID model.ID,

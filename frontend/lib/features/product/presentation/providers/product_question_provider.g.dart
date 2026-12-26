@@ -269,7 +269,7 @@ final class ProductQuestionMutationProvider
 }
 
 String _$productQuestionMutationHash() =>
-    r'1ec6677e66530d3a60038a388bfe6428fbd6c235';
+    r'3e4ec7dbde942b04a1e2ddadb9d5c1b145909a27';
 
 abstract class _$ProductQuestionMutation
     extends $Notifier<ProductQuestionMutationState> {

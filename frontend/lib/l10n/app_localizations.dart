@@ -4197,6 +4197,36 @@ abstract class AppLocalizations {
   /// **'Shop chats'**
   String get shopChatsTitle;
 
+  /// No description provided for @orderChangeAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Change address'**
+  String get orderChangeAddress;
+
+  /// No description provided for @orderAddressChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The order goes to the new address.'**
+  String get orderAddressChanged;
+
+  /// No description provided for @orderAddressChangeClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop is already preparing this order, so its address can no longer be changed.'**
+  String get orderAddressChangeClosed;
+
+  /// No description provided for @addressChangedNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery address changed'**
+  String get addressChangedNoticeTitle;
+
+  /// No description provided for @addressChangedNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer changed the address of order #{order}. Check it before you pack.'**
+  String addressChangedNoticeBody(String order);
+
   /// No description provided for @chatWithShop.
   ///
   /// In en, this message translates to:

@@ -185,6 +185,8 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, err.Error())
 	case errors.Is(err, domain.ErrDeliveryAddressRequired):
 		httpx.Error(c, http.StatusUnprocessableEntity, httpx.CodeDeliveryAddressRequired, err.Error())
+	case errors.Is(err, domain.ErrAddressChangeClosed):
+		httpx.Error(c, http.StatusConflict, httpx.CodeAddressChangeClosed, err.Error())
 	case errors.Is(err, domain.ErrAddressNotFound):
 		httpx.Error(c, http.StatusNotFound, httpx.CodeNotFound, err.Error())
 	case errors.Is(err, domain.ErrSavedItemsFull):

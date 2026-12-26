@@ -2300,6 +2300,24 @@ class AppLocalizationsTh extends AppLocalizations {
   String get shopChatsTitle => 'แชทของร้าน';
 
   @override
+  String get orderChangeAddress => 'เปลี่ยนที่อยู่';
+
+  @override
+  String get orderAddressChanged => 'คำสั่งซื้อจะจัดส่งไปยังที่อยู่ใหม่';
+
+  @override
+  String get orderAddressChangeClosed =>
+      'ร้านค้ากำลังเตรียมคำสั่งซื้อนี้แล้ว จึงเปลี่ยนที่อยู่ไม่ได้';
+
+  @override
+  String get addressChangedNoticeTitle => 'เปลี่ยนที่อยู่จัดส่งแล้ว';
+
+  @override
+  String addressChangedNoticeBody(String order) {
+    return 'ลูกค้าเปลี่ยนที่อยู่ของคำสั่งซื้อ #$order กรุณาตรวจสอบก่อนแพ็กสินค้า';
+  }
+
+  @override
   String get chatWithShop => 'แชทกับร้านค้า';
 
   @override

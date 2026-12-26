@@ -12,6 +12,10 @@ abstract interface class OrderRepository {
   Future<OrderModel> detail(String id);
   Future<CheckoutInventoryStatus> checkoutStatus(String orderId);
 
+  /// Sends the order to another entry of the address book, until the shop
+  /// starts packing it.
+  Future<void> changeAddress(String orderId, String addressId);
+
   /// The payment session of the unpaid checkout that created [orderId]; it
   /// pays every order of that checkout.
   Future<PaymentSession> retryPayment(String orderId);

@@ -408,7 +408,7 @@ final class AdminMutationProvider
   }
 }
 
-String _$adminMutationHash() => r'862a3f2feb93ee3c1d4cfc88ac7d7188e79888e0';
+String _$adminMutationHash() => r'6fc7472024a12c435814791a136e9987dfd88ee4';
 
 abstract class _$AdminMutation extends $Notifier<AdminMutationState> {
   AdminMutationState build();

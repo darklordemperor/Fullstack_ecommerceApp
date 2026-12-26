@@ -99,7 +99,7 @@ final class TabBadgesProvider
   }
 }
 
-String _$tabBadgesHash() => r'6db349615fae5499352ee441b4cd7a250f6e4652';
+String _$tabBadgesHash() => r'0c5a34d2a2367e8a41447ff7b809552fddeb7c7e';
 
 /// The numbers on the tab bar. They come from one small request, so that the
 /// app starts without the cart and the notifications; once those are loaded

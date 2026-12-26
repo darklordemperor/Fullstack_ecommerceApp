@@ -491,6 +491,11 @@ product and seller detail links.
   (`core/theme/app_fonts.dart`, variable fonts in `frontend/assets/fonts/`).
   Keep their OFL texts there: `AppFonts.registerLicenses` shows them on
   the licences page. Widget tests and goldens draw with the test font.
+- Changing an order's address (`PUT /orders/{id}/shipping-address`, an entry of
+  the customer's own address book): while the order waits for payment or is
+  `paid`; from `processing` on 409 `address_change_closed`, decided by the
+  conditional write on the status. Fees stay. A paid order's shop gets
+  `address_changed` (pushed under orders), whose text never carries the address.
 - Customer cancel (`POST /orders/{id}/cancel`) and expiry share one release
   path and cover every order of the checkout. Both cancel the provider payment
   before releasing stock; once the provider is processing or has completed it,
@@ -694,7 +699,7 @@ under Impeller). `flutter_skill_lints` 0.16.0 is adopted in stages (2026-12-11):
 the plugin runs, and the rules that still fail are switched off one by one
 under `diagnostics:` in `frontend/analysis_options.yaml` with their
 finding counts (124 rules and about 4,800 findings at first; 57 rules
-still off on 2026-12-26).
+still off on 2026-12-27).
 Treat that list as a backlog: fix a rule, delete its line, keep
 `dart analyze` clean; never add a rule to it to silence new code. Push now
 registers the Firebase Installation ID (`register()`/`onRegistered`,

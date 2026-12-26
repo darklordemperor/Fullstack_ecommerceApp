@@ -139,7 +139,7 @@ final class MarketplaceShareControllerProvider
 }
 
 String _$marketplaceShareControllerHash() =>
-    r'ec29a904128f9b3055dfbf5054183f22e1c9c006';
+    r'ad4875f9f74861c09cf491acfcc1d76d8c80dfc1';
 
 abstract class _$MarketplaceShareController
     extends $Notifier<AsyncValue<void>> {

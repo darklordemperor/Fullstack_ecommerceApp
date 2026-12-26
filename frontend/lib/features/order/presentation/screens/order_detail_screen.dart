@@ -14,6 +14,7 @@ import 'package:ecommerce_frontend/features/growth/presentation/providers/growth
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/buy_again_button.dart';
+import 'package:ecommerce_frontend/features/order/presentation/widgets/change_order_address_button.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/checkout_reservation_status_card.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/customer_note_tile.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/order_receipt_button.dart';
@@ -92,6 +93,8 @@ class OrderDetailScreen extends ConsumerWidget {
                             style: const TextStyle(fontWeight: .w700),
                           ),
                         Text(value.deliveryAddress),
+                        if (value.status == 'pending_payment' || value.status == 'paid')
+                          ChangeOrderAddressButton(orderId: id),
                         if (value.sellerName.isNotEmpty)
                           TextButton(
                             onPressed: value.sellerId.isEmpty

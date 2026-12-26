@@ -118,6 +118,29 @@ bool _isActive(OrderModel order) {
 
 enum UnpaidOrderAction { payAgain, cancel }
 
+/// Sends one order to another address; its value says whether that runs.
+/// Failures are rethrown for the screen to explain.
+@riverpod
+class OrderAddressChange extends _$OrderAddressChange {
+  @override
+  bool build(String orderId) => false;
+
+  Future<void> change(String addressId) async {
+    state = true;
+    final link = ref.keepAlive();
+    try {
+      await ref.read(orderRepositoryProvider).changeAddress(orderId, addressId);
+    } finally {
+      if (ref.mounted) {
+        // Also after a refusal: the order has moved on.
+        ref.invalidate(customerOrderProvider(orderId));
+        state = false;
+      }
+      link.close();
+    }
+  }
+}
+
 /// Outcome of paying again for an unpaid order.
 enum PayAgainResult { paid, sheetClosed }
 

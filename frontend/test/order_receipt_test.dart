@@ -196,6 +196,9 @@ class _ReceiptOrders implements OrderRepository {
   });
 
   @override
+  Future<void> changeAddress(String orderId, String addressId) => throw UnimplementedError();
+
+  @override
   Future<CheckoutInventoryStatus> checkoutStatus(String orderId) async =>
       .fromJson({'order_id': orderId, 'payment_status': paymentStatus});
 

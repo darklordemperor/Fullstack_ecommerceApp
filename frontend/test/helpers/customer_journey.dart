@@ -378,6 +378,9 @@ class _JourneyOrderRepository implements OrderRepository {
   Future<OrderModel> detail(String id) async => _order;
 
   @override
+  Future<void> changeAddress(String orderId, String addressId) => throw UnimplementedError();
+
+  @override
   Future<CheckoutInventoryStatus> checkoutStatus(String orderId) async {
     return CheckoutInventoryStatus(
       checkoutId: 'checkout-1',

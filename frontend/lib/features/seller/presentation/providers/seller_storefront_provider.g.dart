@@ -100,7 +100,7 @@ final class ProductSellerSummaryProvider
 }
 
 String _$productSellerSummaryHash() =>
-    r'e8bb2ab7052bc715645a841aabf9bfdf130a6f4b';
+    r'718218839036e897b489d144b4947f4875ec8692';
 
 final class ProductSellerSummaryFamily extends $Family
     with
@@ -191,7 +191,7 @@ final class SellerStorefrontProvider
   }
 }
 
-String _$sellerStorefrontHash() => r'9cda2fa1f9bff9084ffe82c94a4e1265b7d6dc21';
+String _$sellerStorefrontHash() => r'905a7596817567eb9967490e301851eafcc09758';
 
 final class SellerStorefrontFamily extends $Family
     with
@@ -268,7 +268,7 @@ final class FollowingSellersProvider
   FollowingSellers create() => FollowingSellers();
 }
 
-String _$followingSellersHash() => r'3bb0ed244e8614685d31b3b2b64893a936274fd4';
+String _$followingSellersHash() => r'b1381f86b3045e476242eb2efbe5180216d371d2';
 
 abstract class _$FollowingSellers
     extends $AsyncNotifier<FollowedSellerPageModel> {

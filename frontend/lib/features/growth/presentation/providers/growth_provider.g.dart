@@ -780,7 +780,7 @@ final class RefundRequestsProvider
   RefundRequests create() => RefundRequests();
 }
 
-String _$refundRequestsHash() => r'253e4908d3e54cbfafd5ab9a627a2bb1788bc436';
+String _$refundRequestsHash() => r'a678e12917baa4f21400e2784c8803a00cef2995';
 
 /// The customer's refund requests, a page at a time. While one is being
 /// processed and the page is open, the pages up to it are re-fetched every 10
@@ -845,7 +845,7 @@ final class GrowthMutationProvider
   }
 }
 
-String _$growthMutationHash() => r'92e4c94716edc56ad1b6e242bbc571bb729e6ab0';
+String _$growthMutationHash() => r'bb109cd8084c908a3682e84a24ad50c35d902c4c';
 
 abstract class _$GrowthMutation extends $Notifier<GrowthMutationState> {
   GrowthMutationState build();
@@ -896,7 +896,7 @@ final class CouponProvider extends $NotifierProvider<Coupon, CouponState> {
   }
 }
 
-String _$couponHash() => r'e7f604398591f51a0d616ed931f5f467d1159bfe';
+String _$couponHash() => r'f1f1c835f241a872ebd0218fa99d986c16086512';
 
 abstract class _$Coupon extends $Notifier<CouponState> {
   CouponState build();

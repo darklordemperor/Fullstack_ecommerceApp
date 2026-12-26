@@ -99,3 +99,30 @@ func (h *OrderHandler) UpdateFulfillment(c *gin.Context) {
 func (h *OrderHandler) ParcelCarriers(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": h.orders.ParcelCarriers(), "message": "parcel carriers loaded"})
 }
+
+// ChangeAddress sends the customer's order to another of their addresses.
+func (h *OrderHandler) ChangeAddress(c *gin.Context) {
+	orderID, err := model.IDFromHex(c.Param("id"))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "invalid order id")
+		return
+	}
+	var body struct {
+		AddressID string `json:"address_id" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&body); err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
+		return
+	}
+	addressID, err := model.IDFromHex(body.AddressID)
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "invalid address id")
+		return
+	}
+	customerID := c.MustGet("user_id").(model.ID)
+	if err := h.orders.ChangeAddress(c.Request.Context(), customerID, orderID, addressID); err != nil {
+		respondError(c, err)
+		return
+	}
+	h.CustomerOrder(c)
+}

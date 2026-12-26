@@ -240,6 +240,9 @@ class _PagedOrderRepository implements OrderRepository {
   Future<OrderModel> detail(String id) => throw UnimplementedError();
 
   @override
+  Future<void> changeAddress(String orderId, String addressId) => throw UnimplementedError();
+
+  @override
   Future<CheckoutInventoryStatus> checkoutStatus(String orderId) => throw UnimplementedError();
 
   @override

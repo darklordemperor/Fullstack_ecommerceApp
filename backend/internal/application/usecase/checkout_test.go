@@ -478,6 +478,12 @@ func (r *checkoutOrderRepo) FindBySellerAndID(
 	return nil, nil
 }
 
+func (r *checkoutOrderRepo) ChangeAddress(
+	context.Context, model.ID, model.ID, string, model.ShippingAddress,
+) (bool, error) {
+	return false, nil
+}
+
 func (r *checkoutOrderRepo) UpdateFulfillment(
 	_ context.Context,
 	orderID, _ model.ID,

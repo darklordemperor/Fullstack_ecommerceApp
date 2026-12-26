@@ -4,6 +4,8 @@ import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/features/address/presentation/providers/address_provider.dart';
+import 'package:ecommerce_frontend/features/address/presentation/widgets/checkout_address_section.dart';
 import 'package:ecommerce_frontend/features/cart/domain/entities/buy_again.dart';
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:ecommerce_frontend/features/cart/domain/repositories/cart_repository.dart';
@@ -11,6 +13,8 @@ import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_pro
 import 'package:ecommerce_frontend/features/checkout/data/payment_presenter.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/checkout_result.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
+import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
+import 'package:ecommerce_frontend/features/growth/presentation/screens/notifications_screen.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
@@ -18,6 +22,7 @@ import 'package:ecommerce_frontend/features/order/domain/repositories/order_repo
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/screens/order_detail_screen.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
+import 'package:ecommerce_frontend/l10n/app_localizations_th.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -66,6 +71,42 @@ void main() {
       reason: 'a paid order has nothing left to pay',
     );
     await _unmount(tester);
+  });
+
+  testWidgets('an order goes to another address of the book', (tester) async {
+    final orders = _OrderRepositoryFake();
+    await _pump(tester, orders: orders, language: 'th', textScale: 2);
+    final loads = orders.detailLoads;
+
+    await _chooseLegacyAddress(tester);
+
+    expect(orders.addressChanges, [('order-1', 'addr-legacy')]);
+    expect(orders.detailLoads, greaterThan(loads), reason: 'the order is read again');
+    expect(find.text('คำสั่งซื้อจะจัดส่งไปยังที่อยู่ใหม่'), findsOneWidget);
+    await _unmount(tester);
+  });
+
+  testWidgets('a shop that already packs keeps the address', (tester) async {
+    final orders = _OrderRepositoryFake()
+      ..addressError = _conflict('address_change_closed', 'the shop is already preparing');
+    await _pump(tester, orders: orders);
+    orders.status = ('processing', 'paid');
+
+    await _chooseLegacyAddress(tester);
+
+    expect(find.textContaining('already preparing this order'), findsOneWidget);
+    expect(find.byKey(AppWidgetKeys.orderChangeAddressButton), findsNothing);
+    await _unmount(tester);
+  });
+
+  test('a shop reads which order goes elsewhere, in its language', () {
+    final notice = AppNotificationModel.fromJson({
+      'type': 'address_changed',
+      'data': {'order_id': '0123456789abcdef01234567', 'order_number': '01234567'},
+    });
+    final (title, body) = notificationText(AppLocalizationsTh(), notice);
+    expect(title, 'เปลี่ยนที่อยู่จัดส่งแล้ว');
+    expect(body, contains('#01234567'));
   });
 
   testWidgets('closing the payment sheet keeps the order payable', (tester) async {
@@ -199,6 +240,23 @@ void main() {
   });
 }
 
+Future<void> _chooseLegacyAddress(WidgetTester tester) async {
+  await tapInList(tester, find.byKey(AppWidgetKeys.orderChangeAddressButton));
+  final option = find.byKey(AppWidgetKeys.checkoutAddressOption('addr-legacy'));
+  await tester.scrollUntilVisible(
+    option,
+    100,
+    scrollable: find.descendant(
+      of: find.byType(CheckoutAddressSheet),
+      matching: find.byType(Scrollable),
+    ),
+  );
+  await tester.ensureVisible(option);
+  await tester.pumpUntilSettled();
+  await tester.tap(option);
+  await tester.pumpUntilSettled();
+}
+
 Future<void> _pump(
   WidgetTester tester, {
   required _OrderRepositoryFake orders,
@@ -214,6 +272,7 @@ Future<void> _pump(
         orderRepositoryProvider.overrideWithValue(orders),
         paymentPresenterProvider.overrideWithValue(presenter ?? _PaymentPresenterFake()),
         cartRepositoryProvider.overrideWithValue(cart ?? _CartRepositoryFake()),
+        addressRepositoryProvider.overrideWithValue(AddressRepositoryStub()),
       ],
       child: MaterialApp(
         locale: Locale(language),
@@ -257,6 +316,8 @@ class _OrderRepositoryFake implements OrderRepository {
   DioException? cancelError;
   final retries = <String>[];
   final cancels = <String>[];
+  final addressChanges = <(String, String)>[];
+  DioException? addressError;
   int detailLoads = 0;
 
   void markPaid() => status = ('paid', 'paid');
@@ -282,6 +343,12 @@ class _OrderRepositoryFake implements OrderRepository {
         {'name': 'Desk lamp', 'quantity': 2, 'price_satang': 19900},
       ],
     });
+  }
+
+  @override
+  Future<void> changeAddress(String orderId, String addressId) async {
+    addressChanges.add((orderId, addressId));
+    if (addressError case final error?) throw error;
   }
 
   @override

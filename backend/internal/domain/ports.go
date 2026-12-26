@@ -304,6 +304,9 @@ type OrderRepository interface {
 		orderID, sellerID model.ID,
 		fromStatus, toStatus, carrier, tracking string,
 	) (bool, error)
+	// ChangeAddress stores another delivery address while the order still has
+	// this status and the shop has not started packing.
+	ChangeAddress(ctx context.Context, orderID, customerID model.ID, status string, address model.ShippingAddress) (bool, error)
 	HasDeliveredProduct(ctx context.Context, customerID, productID model.ID) (bool, error)
 	CountDeliveredByCustomer(ctx context.Context, customerID model.ID, since time.Time) (int64, error)
 	SellerAnalytics(ctx context.Context, sellerID model.ID, from, to time.Time) (*model.SellerAnalytics, error)

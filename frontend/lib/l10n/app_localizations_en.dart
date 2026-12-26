@@ -2397,6 +2397,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopChatsTitle => 'Shop chats';
 
   @override
+  String get orderChangeAddress => 'Change address';
+
+  @override
+  String get orderAddressChanged => 'The order goes to the new address.';
+
+  @override
+  String get orderAddressChangeClosed =>
+      'The shop is already preparing this order, so its address can no longer be changed.';
+
+  @override
+  String get addressChangedNoticeTitle => 'Delivery address changed';
+
+  @override
+  String addressChangedNoticeBody(String order) {
+    return 'The customer changed the address of order #$order. Check it before you pack.';
+  }
+
+  @override
   String get chatWithShop => 'Chat with shop';
 
   @override
