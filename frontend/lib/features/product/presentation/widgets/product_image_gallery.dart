@@ -3,13 +3,15 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Swipeable product photos with a "page of pages" badge.
+/// Swipeable product photos with a "page of pages" badge. It turns to
+/// [shownImage] whenever that changes, such as when a variant is chosen.
 class ProductImageGallery extends StatefulWidget {
   const ProductImageGallery({
     super.key,
     required this.images,
     required this.semanticLabel,
     required this.heroTag,
+    this.shownImage,
     this.soldOut = false,
   });
 
@@ -19,13 +21,30 @@ class ProductImageGallery extends StatefulWidget {
   /// Shared with the product card that opened this page.
   final String heroTag;
   final bool soldOut;
+  final String? shownImage;
 
   @override
   State<ProductImageGallery> createState() => _ProductImageGalleryState();
 }
 
 class _ProductImageGalleryState extends State<ProductImageGallery> {
+  final _pages = PageController();
   int page = 0;
+
+  @override
+  void didUpdateWidget(ProductImageGallery oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final shown = widget.shownImage;
+    if (shown == null || shown == oldWidget.shownImage) return;
+    final index = widget.images.indexOf(shown);
+    if (index >= 0 && _pages.hasClients) _pages.jumpToPage(index);
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +56,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
           child: AspectRatio(
             aspectRatio: 4 / 3,
             child: PageView.builder(
+              controller: _pages,
               itemCount: images.length,
               onPageChanged: (value) => setState(() => page = value),
               itemBuilder: (_, index) {

@@ -35,6 +35,50 @@ func TestCanonicalProductFromRequestBuildsVariants(t *testing.T) {
 	}
 }
 
+func TestVariantPhotoIsOneOfTheProductsPhotos(t *testing.T) {
+	const red, blue = "https://example.com/red.jpg", "https://example.com/blue.jpg"
+	request := func(photo *string, images ...string) model.ProductRequest {
+		return model.ProductRequest{
+			Name: "Mug", Description: "A stoneware mug", Category: "Home", Images: images,
+			Variants: []model.ProductVariantRequest{{ID: "blue", SKU: "MUG-B", Name: "Blue", Price: 90, Stock: 3, Image: photo}},
+		}
+	}
+	photo := blue
+	product, err := canonicalProductFromRequest(request(&photo, red, blue))
+	if err != nil || product.Variants[0].Image != blue {
+		t.Fatalf("product = %+v, err %v", product, err)
+	}
+	line, err := cartItemFromProduct(&product, "blue", 1)
+	if err != nil || line.Image != blue {
+		t.Fatalf("a line shows its variant, got %+v, err %v", line, err)
+	}
+	if _, err := canonicalProductFromRequest(request(&photo, red)); !errors.Is(err, domain.ErrInvalidProduct) {
+		t.Fatalf("a photo the product does not have: %v", err)
+	}
+
+	// An older app does not send the photo; the edit must not lose it.
+	for _, tt := range []struct {
+		name   string
+		photo  *string
+		images []string
+		want   string
+	}{
+		{"not mentioned", nil, []string{red, blue}, blue},
+		{"taken off", new(string), []string{red, blue}, ""},
+		{"photo removed from the product", nil, []string{red}, ""},
+	} {
+		req := request(tt.photo, tt.images...)
+		edited, err := canonicalProductFromRequest(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		keepVariantImages(edited, req, &product)
+		if edited.Variants[0].Image != tt.want {
+			t.Errorf("%s: photo %q, want %q", tt.name, edited.Variants[0].Image, tt.want)
+		}
+	}
+}
+
 func TestCanonicalProductFromRequestRejectsDuplicateSKUs(t *testing.T) {
 	_, err := canonicalProductFromRequest(model.ProductRequest{
 		Name: "Shirt", Description: "Cotton shirt", Category: "Fashion",

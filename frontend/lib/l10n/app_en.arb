@@ -1367,5 +1367,9 @@
   "@changeEmailDone": {"placeholders":{"email":{"type":"String"}}},
   "emailChangedNoticeTitle": "Your email address was changed",
   "emailChangedNoticeBody": "You sign in with {email} now. If this was not you, change your password and contact support.",
-  "@emailChangedNoticeBody": {"placeholders":{"email":{"type":"String"}}}
+  "@emailChangedNoticeBody": {"placeholders":{"email":{"type":"String"}}},
+  "variantPhoto": "Photo of this option (optional)",
+  "variantPhotoAddFirst": "Add product photos below, then choose the one that shows this option.",
+  "variantPhotoNumber": "Photo {number}",
+  "@variantPhotoNumber": {"placeholders":{"number":{"type":"int"}}}
 }

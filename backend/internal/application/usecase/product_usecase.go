@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -193,6 +194,7 @@ func (u *ProductUsecase) Update(ctx context.Context, id, sellerID model.ID, req 
 		for _, image := range current.Images {
 			kept[image] = true
 		}
+		keepVariantImages(canonical, req, current)
 	}
 	if err := checkProductImages(canonical.Images, kept); err != nil {
 		return nil, err
@@ -216,6 +218,22 @@ func (u *ProductUsecase) Update(ctx context.Context, id, sellerID model.ID, req 
 		return nil, err
 	}
 	return u.Own(ctx, id, sellerID)
+}
+
+// keepVariantImages carries over the photos of variants whose request does not
+// mention one, as older apps send it, while the product still has the photo.
+func keepVariantImages(edited model.Product, req model.ProductRequest, current *model.Product) {
+	for i, draft := range req.Variants {
+		variant := &edited.Variants[i]
+		if draft.Image != nil {
+			continue
+		}
+		for _, before := range current.Variants {
+			if before.ID == variant.ID && slices.Contains(edited.Images, before.Image) {
+				variant.Image = before.Image
+			}
+		}
+	}
 }
 
 // enqueuePriceDrop tells the product's wishlisters when the seller cut the
@@ -311,6 +329,13 @@ func canonicalProductFromRequest(req model.ProductRequest) (model.Product, error
 			}
 			options[key] = value
 		}
+		image := ""
+		if draft.Image != nil {
+			image = strings.TrimSpace(*draft.Image)
+		}
+		if image != "" && (model.IsInlineImage(image) || !slices.Contains(images, image)) {
+			return model.Product{}, domain.ErrInvalidProduct
+		}
 		ids[id] = true
 		skus[sku] = true
 		if active {
@@ -321,7 +346,7 @@ func canonicalProductFromRequest(req model.ProductRequest) (model.Product, error
 		}
 		variants = append(variants, model.ProductVariant{
 			ID: id, SKU: sku, Name: variantName, Options: options,
-			Price: draft.Price, PriceSatang: priceSatang, Stock: draft.Stock, Active: active,
+			Price: draft.Price, PriceSatang: priceSatang, Stock: draft.Stock, Active: active, Image: image,
 		})
 	}
 	if minimumPrice == 0 {

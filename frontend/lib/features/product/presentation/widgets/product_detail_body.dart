@@ -92,6 +92,7 @@ class ProductDetailBody extends ConsumerWidget {
                       semanticLabel: item.name,
                       heroTag: AppHeroTags.productImage(item.id),
                       soldOut: displayStock <= 0,
+                      shownImage: selectedVariant?.image,
                     ),
                   ),
                 ),
@@ -191,6 +192,12 @@ class ProductDetailBody extends ConsumerWidget {
                             children: [
                               for (final option in item.variants)
                                 ChoiceChip(
+                                  avatar: switch (option.image) {
+                                    final photo? => ClipOval(
+                                      child: AppProductImage(image: photo, width: 28, height: 28),
+                                    ),
+                                    null => null,
+                                  },
                                   label: Text(
                                     '${option.name} • ${option.price.asCurrency(moneyLocale)}',
                                   ),

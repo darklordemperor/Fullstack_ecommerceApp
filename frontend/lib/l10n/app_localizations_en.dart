@@ -3905,4 +3905,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String emailChangedNoticeBody(String email) {
     return 'You sign in with $email now. If this was not you, change your password and contact support.';
   }
+
+  @override
+  String get variantPhoto => 'Photo of this option (optional)';
+
+  @override
+  String get variantPhotoAddFirst =>
+      'Add product photos below, then choose the one that shows this option.';
+
+  @override
+  String variantPhotoNumber(int number) {
+    return 'Photo $number';
+  }
 }

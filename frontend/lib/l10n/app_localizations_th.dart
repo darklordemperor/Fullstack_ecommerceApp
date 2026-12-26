@@ -3757,4 +3757,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String emailChangedNoticeBody(String email) {
     return 'ตอนนี้บัญชีของคุณเข้าสู่ระบบด้วย $email หากไม่ใช่คุณ ให้เปลี่ยนรหัสผ่านและติดต่อฝ่ายช่วยเหลือ';
   }
+
+  @override
+  String get variantPhoto => 'รูปของตัวเลือกนี้ (ไม่บังคับ)';
+
+  @override
+  String get variantPhotoAddFirst => 'เพิ่มรูปสินค้าด้านล่างก่อน แล้วเลือกรูปที่ตรงกับตัวเลือกนี้';
+
+  @override
+  String variantPhotoNumber(int number) {
+    return 'รูปที่ $number';
+  }
 }

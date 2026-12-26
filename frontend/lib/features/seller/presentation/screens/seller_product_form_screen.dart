@@ -9,6 +9,7 @@ import 'package:ecommerce_frontend/features/product/domain/entities/product_mode
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_category_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_product_mutation_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/variant_photo_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -190,6 +191,9 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                     color: variants[i].color,
                     price: variants[i].price,
                     stock: variants[i].stock,
+                    photos: images,
+                    photo: variants[i].photo,
+                    onPhoto: (photo) => setState(() => variants[i].photo = photo),
                     canRemove: variants.length > 1,
                     onRemove: () => setState(() {
                       variants.removeAt(i).dispose();
@@ -257,7 +261,12 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                           child: IconButton.filledTonal(
                             tooltip: context.l10n.remove,
                             icon: const Icon(Icons.close),
-                            onPressed: () => setState(() => images.removeAt(i)),
+                            onPressed: () => setState(() {
+                              final removed = images.removeAt(i);
+                              for (final variant in variants) {
+                                if (variant.photo == removed) variant.photo = null;
+                              }
+                            }),
                           ),
                         ),
                       ],
@@ -402,6 +411,7 @@ class SellerVariantDraft {
     required double? price,
     required int? stock,
     required this.active,
+    this.photo,
   }) : sku = TextEditingController(text: sku),
        name = TextEditingController(text: name),
        size = TextEditingController(text: size),
@@ -429,6 +439,7 @@ class SellerVariantDraft {
     price: model.price,
     stock: model.stock,
     active: model.active,
+    photo: model.image,
   );
 
   final String id;
@@ -439,6 +450,9 @@ class SellerVariantDraft {
   final TextEditingController price;
   final TextEditingController stock;
   bool active;
+
+  /// The one of the product's photos that shows this variant.
+  String? photo;
 
   Map<String, dynamic> toJson() => {
     if (id.isNotEmpty) 'id': id,
@@ -451,6 +465,7 @@ class SellerVariantDraft {
     'price': double.parse(price.text),
     'stock': int.parse(stock.text),
     'active': active,
+    'image': photo ?? '',
   };
 
   void dispose() {
@@ -474,6 +489,9 @@ class SellerVariantEditor extends StatelessWidget {
     required this.color,
     required this.price,
     required this.stock,
+    required this.photos,
+    required this.photo,
+    required this.onPhoto,
     required this.canRemove,
     required this.onRemove,
   });
@@ -485,6 +503,9 @@ class SellerVariantEditor extends StatelessWidget {
   final TextEditingController color;
   final TextEditingController price;
   final TextEditingController stock;
+  final List<String> photos;
+  final String? photo;
+  final ValueChanged<String?> onPhoto;
   final bool canRemove;
   final VoidCallback onRemove;
 
@@ -584,6 +605,8 @@ class SellerVariantEditor extends StatelessWidget {
                 ),
               ],
             ),
+            AppSpace.gapMd,
+            VariantPhotoPicker(photos: photos, selected: photo, onChanged: onPhoto),
           ],
         ),
       ),

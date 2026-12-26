@@ -5442,6 +5442,7 @@ components:
         price_satang: { type: integer, format: int64 }
         stock: { type: integer, minimum: 0, maximum: 1000000 }
         active: { type: boolean }
+        image: { type: string, description: "The product photo that shows this variant; missing when none was chosen" }
 
     ReturnRequest:
       type: object
@@ -6372,6 +6373,11 @@ components:
         price: { type: number, exclusiveMinimum: true, minimum: 0 }
         stock: { type: integer, minimum: 0, maximum: 1000000 }
         active: { type: boolean, default: true }
+        image:
+          type: string
+          description: >-
+            One of the product's `images`; empty for none. An edit that leaves
+            it out keeps the photo the variant has.
 
     ProductUpdateResult:
       type: object

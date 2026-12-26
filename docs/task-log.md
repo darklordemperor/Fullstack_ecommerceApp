@@ -1968,3 +1968,11 @@ photos, offline use, categories run by admins, shop staff.
 - **How:** the account keeps its address until the code comes back; pending reset and verification codes stop working then. The warning goes out through the existing email worker, so a mail server that is down does not lose it. The field is called `new_email`, so the limit counts per account and not per typed address.
 - **Verified:** unit tests, an integration test of the whole change (wrong password, taken address, wrong and used code, sign-in with the old and the new address), golangci-lint (0 issues), `dart analyze`, 633 Flutter tests and the customer journey.
 - **Not verified:** delivery through a real mail server; the screen on an Android device (planned at the end of this list).
+
+## 2026-12-26: A photo for each variant
+
+- **Done:** a seller chooses which of the product's photos shows a variant. The product page turns to it when the variant is chosen, the option shows it as a small picture, and the cart, checkout and order use it.
+- **How:** the variant stores the reference of one of the product's own photos (`image`), never another address. An app that does not know the field keeps the photo when it saves; removing the photo from the product takes it off the variant.
+- **Also fixed:** the buy-now checkout showed the regular price on the product line during a flash sale; the total was already right.
+- **Verified:** unit tests, an integration test from the product to the order, `dart analyze`, all Flutter tests and the customer journey.
+- **Not verified:** the screens on an Android device (planned at the end of this list).

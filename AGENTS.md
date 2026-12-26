@@ -306,6 +306,9 @@ product and seller detail links.
   They use the language the order was placed in (`Accept-Language`, which the
   app sends; both languages when missing) and never carry the address. A crash
   right after sending can repeat one. Migration v37.
+- Variant photos: a variant's `image` is one of the product's own `images`
+  (else 400), and its cart and order lines show it. A request without the field
+  keeps the photo (older apps), an empty text takes it off.
 - Hidden products (`PUT`, `DELETE /seller/products/{id}/hidden`): `hidden` is
   stored only when true (migration v40). `FlashSaleProducts` treats a hidden
   product as missing, so every shopper read must go through it; reserving

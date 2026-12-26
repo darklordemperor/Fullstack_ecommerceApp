@@ -56,6 +56,11 @@ func cartItemWithProductDetails(item model.CartItem, product *model.Product) (mo
 	if len(product.Images) > 0 {
 		image = product.Images[0]
 	}
+	for _, variant := range product.Variants {
+		if variant.ID == item.VariantID && variant.Image != "" {
+			image = variant.Image
+		}
+	}
 	return model.CartItem{
 		ProductID: product.ID, VariantID: item.VariantID,
 		VariantSKU: variantSKU, VariantName: variantName,

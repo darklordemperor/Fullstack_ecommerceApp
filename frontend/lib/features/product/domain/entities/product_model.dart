@@ -53,6 +53,9 @@ class ProductModel {
 
   String get mainImage => images.firstOrNull ?? 'https://picsum.photos/seed/$id/600';
 
+  /// The photo of [variant], or the product's first one.
+  String imageOf(ProductVariantModel? variant) => variant?.image ?? mainImage;
+
   factory ProductModel.fromJson(Map<String, dynamic> json) => ProductModel(
     id: json['id'] as String? ?? '',
     sellerId: json['seller_id'] as String? ?? '',
@@ -100,6 +103,7 @@ class ProductVariantModel {
     required this.price,
     required this.stock,
     required this.active,
+    this.image,
   });
 
   final String id;
@@ -109,6 +113,9 @@ class ProductVariantModel {
   final double price;
   final int stock;
   final bool active;
+
+  /// The one of the product's photos that shows this variant.
+  final String? image;
 
   bool get isAvailable => active && stock > 0;
 
@@ -128,6 +135,10 @@ class ProductVariantModel {
     },
     stock: (json['stock'] as num? ?? 0).toInt(),
     active: json['active'] as bool? ?? true,
+    image: switch (json['image']) {
+      final String image when image.isNotEmpty => image,
+      _ => null,
+    },
   );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -138,6 +149,7 @@ class ProductVariantModel {
     'price': price,
     'stock': stock,
     'active': active,
+    'image': image ?? '',
   };
 }
 

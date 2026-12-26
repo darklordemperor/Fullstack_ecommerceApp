@@ -6578,6 +6578,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You sign in with {email} now. If this was not you, change your password and contact support.'**
   String emailChangedNoticeBody(String email);
+
+  /// No description provided for @variantPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of this option (optional)'**
+  String get variantPhoto;
+
+  /// No description provided for @variantPhotoAddFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Add product photos below, then choose the one that shows this option.'**
+  String get variantPhotoAddFirst;
+
+  /// No description provided for @variantPhotoNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {number}'**
+  String variantPhotoNumber(int number);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

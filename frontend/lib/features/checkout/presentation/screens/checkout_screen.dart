@@ -222,8 +222,8 @@ class CheckoutScreen extends ConsumerWidget {
                     lines: [
                       CheckoutLineTile(
                         name: product.name,
-                        image: product.mainImage,
-                        price: variant?.price ?? product.price,
+                        image: product.imageOf(variant),
+                        price: product.priceNow(variant),
                         quantity: quantity ?? 1,
                         sellerName: product.sellerName,
                         variantName: variant?.name ?? '',

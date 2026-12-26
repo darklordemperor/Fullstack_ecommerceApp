@@ -58,6 +58,8 @@ type ProductVariant struct {
 	PriceSatang int64             `json:"price_satang"`
 	Stock       int               `json:"stock"`
 	Active      bool              `json:"active"`
+	// Image is the one of the product's photos that shows this variant.
+	Image string `json:"image,omitempty"`
 }
 
 type ProductVariantRequest struct {
@@ -68,6 +70,8 @@ type ProductVariantRequest struct {
 	Price   float64           `json:"price"`
 	Stock   int               `json:"stock"`
 	Active  *bool             `json:"active"`
+	// Image is nil in requests of apps that do not know it; an edit keeps it.
+	Image *string `json:"image"`
 }
 
 type ProductQuery struct {
