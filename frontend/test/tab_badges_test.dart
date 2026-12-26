@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:ecommerce_frontend/features/cart/domain/repositories/cart_repository.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
@@ -9,6 +10,12 @@ import 'package:ecommerce_frontend/features/home/domain/repositories/tab_badge_r
 import 'package:ecommerce_frontend/features/home/presentation/providers/tab_badges_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers/responsive_fixtures.dart';
+
+class _Account extends SignedInAuthStub {
+  void show(AuthState account) => state = account;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -22,6 +29,7 @@ void main() {
     cart = _Cart();
     container = .test(
       overrides: [
+        authProvider.overrideWith(_Account.new),
         tabBadgeRepositoryProvider.overrideWithValue(badges),
         cartRepositoryProvider.overrideWithValue(cart),
       ],
@@ -61,6 +69,21 @@ void main() {
     expect(container.read(tabBadgesProvider).cartProducts, 2);
   });
 
+  test('nothing is asked after signing out, until the next sign-in', () async {
+    container.listen(tabBadgesProvider, (_, _) {});
+    final asked = badges.reads;
+    final account = container.read(authProvider.notifier) as _Account;
+
+    account.show(const Unauthenticated());
+    container.read(sessionEpochProvider.notifier).advance();
+    await pumpEventQueue();
+    expect(badges.reads, asked);
+
+    account.show(const Authenticated(responsiveUser));
+    await pumpEventQueue();
+    expect(badges.reads, asked + 1);
+  });
+
   test('an answer for the account that signed out is dropped', () async {
     container.listen(tabBadgesProvider, (_, _) {});
     final first = badges.pending;
@@ -84,12 +107,16 @@ CartModel _cartOf(List<String> products) => .fromJson({
 
 class _Badges implements TabBadgeRepository {
   Completer<TabBadgeCounts> pending = Completer();
+  int reads = 0;
 
   void answer({required int cart, required int notifications}) =>
       pending.complete(TabBadgeCounts(cartProducts: cart, unreadNotifications: notifications));
 
   @override
-  Future<TabBadgeCounts> counts() => (pending = Completer()).future;
+  Future<TabBadgeCounts> counts() {
+    reads++;
+    return (pending = Completer()).future;
+  }
 }
 
 class _Cart extends Fake implements CartRepository {

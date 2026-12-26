@@ -2090,3 +2090,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** the home screen's chips, suggestions and results are widgets of their own, so a new answer no longer builds the search panel and app bar. The app's admin dashboard keeps its frame when a list changes and loads accounts, products and orders when their tab opens, instead of all three at once. Sign-in, registration, account, checkout and the shop dashboard listen only to the value they show.
 - **Verified:** a Flutter test that opening the admin dashboard reads one list; `dart analyze`; all Flutter tests and the customer journey.
 - **Not verified:** the number of rebuilds was not counted on a device.
+
+## 2026-12-26: No tab bar counts after signing out
+
+- **Change:** the tab bar asked for its counts once more right after a sign-out and got a 401; it now asks only while somebody is signed in. The Android journey scrolls back up to the shop section, which the product page builds only near the screen.
+- **Verified:** a Flutter test over sign-out and the next sign-in; the tab bar and architecture tests; `dart analyze`; the complete native Android run (API 36, Thai at font scale 2.0, mock payments), which covers this list's app changes: English sign-in and all five shopping tests.
+- **Not verified:** the full Flutter suite was not repeated after this small fix.

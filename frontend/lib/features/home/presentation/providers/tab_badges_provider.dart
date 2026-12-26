@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:ecommerce_frontend/core/lifecycle/app_shown.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
+import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/home/data/repositories/tab_badge_repository_impl.dart';
 import 'package:ecommerce_frontend/features/home/domain/entities/tab_badge_counts.dart';
 import 'package:ecommerce_frontend/features/home/domain/repositories/tab_badge_repository.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'tab_badges_provider.g.dart';
@@ -28,6 +30,7 @@ class TabBadges extends _$TabBadges {
   TabBadgeCounts build() {
     ref
       ..watch(sessionEpochProvider)
+      ..watch(authProvider.select((auth) => auth.isLoggedIn))
       // Something may have arrived while the app was in the background.
       ..listen(appShownProvider, (_, shown) {
         if (shown) unawaited(reload());
@@ -37,6 +40,8 @@ class TabBadges extends _$TabBadges {
   }
 
   Future<void> reload() async {
+    // Signing out starts a new session too, one without numbers.
+    if (!ref.read(authProvider).isLoggedIn) return;
     final repository = ref.read(tabBadgeRepositoryProvider);
     final session = ref.read(sessionEpochProvider);
     final (cart, notifications) = (_cartChanges, _notificationChanges);

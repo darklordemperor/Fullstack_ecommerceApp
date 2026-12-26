@@ -112,6 +112,19 @@ abstract final class ShoppingTest {
     await settle(tester);
   }
 
+  /// Scrolls the page back up to [finder]: the page's list takes sections
+  /// that are far away off the screen.
+  static Future<void> revealAbove(WidgetTester tester, Finder finder) async {
+    await tester.scrollUntilVisible(
+      finder,
+      -160,
+      scrollable: find
+          .descendant(of: find.byType(ListView).first, matching: find.byType(Scrollable))
+          .first,
+    );
+    await reveal(tester, finder);
+  }
+
   /// Logout sits below the account actions on the profile; its lazy list
   /// builds the button only once it is scrolled near.
   static Future<void> tapProfileLogout(WidgetTester tester) async {

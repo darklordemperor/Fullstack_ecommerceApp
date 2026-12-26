@@ -455,8 +455,7 @@ void main() {
 
     // Chat with the shop from the product page, then reply from the chat.
     final chatButton = find.byKey(AppWidgetKeys.productChatWithShopButton);
-    await ShoppingTest.waitFor(tester, chatButton);
-    await ShoppingTest.reveal(tester, chatButton);
+    await ShoppingTest.revealAbove(tester, chatButton);
     await tester.tap(chatButton);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.productTextEntryField));
     final firstChat = text(
