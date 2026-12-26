@@ -795,3 +795,37 @@ counting while the page is read, and sorting only ids and scores. Neither was
 measurably faster. About 250 of the 280 ms of the worst query is scoring all
 50,000 matches; avoiding that needs a search engine or scores for only some
 of the matches.
+
+## 2026-12-26: Payloads and screens, before
+
+Sizes per answer (`TestResponseSizesStayWithinTheirLimits`: 20 products with
+1,000-character descriptions, 4 photos and 4 variants; raw / gzip bytes). The
+test fails when an answer outgrows its limit.
+
+| Answer | Raw | Gzip |
+|---|---|---|
+| Catalog, search, shop products (20) | 54,283 | 17,697 |
+| Wishlist (15) | 40,633 | 13,407 |
+| Similar products (10) | 27,158 | 9,057 |
+| Recommendations (5) | 13,591 | 4,791 |
+| One product | 2,741 | 1,373 |
+| Cart (3) | 1,258 | 451 |
+| Notifications | 5,482 | 687 |
+| Orders (10) | 12,941 | 1,559 |
+| Admin orders | 7,674 | 754 |
+
+The Android app (`integration_test/page_speed_test.dart`, profile build, API
+36 emulator, three runs, products with 1,600 px photos):
+
+| | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|
+| Start until products show | 2,115 ms | 1,631 ms | 649 ms |
+| Requests / bytes at start | 10 / 30 KB | 10 / 49 KB | 10 / 49 KB |
+| Photos in memory after scrolling | 102 MB | 102 MB | 102 MB |
+| Slow frames while scrolling (of ~740) | 167 | 46 | 65 |
+| Product page | 850 ms | 819 ms | 911 ms |
+| Requests / bytes for it | 9 / 17 KB | 9 / 17 KB | 9 / 17 KB |
+
+102 MB is where Flutter's image cache starts dropping photos. Start times
+vary too much between runs on an emulator to compare small differences;
+requests, bytes and memory do not.

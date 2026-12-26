@@ -2030,3 +2030,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** a new native journey plans a product and shows it, finds one with a misspelled Thai search, checks a variant's photo, saves a voucher and uses it at checkout with a note to the shop, reads the review reminder and moves the account to another email address.
 - **Verified:** the complete native Android run (API 36, Thai at font scale 2.0, fresh test stack): sign-in and all five shopping journeys. Also with this list's features in place: the complete MongoDB, S3 and Redis integration suite, Go unit tests, golangci-lint with 0 issues, 648 Flutter tests and the customer journey, 150 dashboard tests with the build, and 10 dashboard browser tests (1 skipped: the opt-in one against a real backend).
 - **Not verified:** a planned product going on sale by itself on a device (covered by an integration test), CI, iOS, real email delivery and real push.
+
+## 2026-12-26: Answer sizes and page speed are measured
+
+- **Change:** an integration test measures what every page's main request answers and fails when one outgrows its limit, so CI notices a payload that grows. An opt-in Android test (profile build) measures the app's start, the photos in memory, slow frames while scrolling and the product page. The numbers before this list's changes are in the performance log.
+- **Verified:** the size test against MongoDB; three Android runs of the unchanged app.
+- **Not verified:** a real phone; start times on the emulator vary between runs.
