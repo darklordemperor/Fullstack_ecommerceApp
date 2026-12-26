@@ -1973,7 +1973,7 @@ photos, offline use, categories run by admins, shop staff.
 
 - **Done:** a seller chooses which of the product's photos shows a variant. The product page turns to it when the variant is chosen, the option shows it as a small picture, and the cart, checkout and order use it.
 - **How:** the variant stores the reference of one of the product's own photos (`image`), never another address. An app that does not know the field keeps the photo when it saves; removing the photo from the product takes it off the variant.
-- **Also fixed:** the buy-now checkout showed the regular price on the product line during a flash sale; the total was already right.
+- **Also fixed:** the buy-now checkout showed the regular price on the product line during a flash sale (its total too: see "Buy now during a flash sale").
 - **Verified:** unit tests, an integration test from the product to the order, `dart analyze`, all Flutter tests and the customer journey.
 - **Not verified:** the screens on an Android device (planned at the end of this list).
 
@@ -1984,3 +1984,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Also fixed:** queuing the same news twice inside a transaction would have ended that transaction; the outbox now skips an existing entry instead of running into it.
 - **Verified:** unit tests, an integration test (past time refused, hidden until its time, followers told once, shown early, planned again, plan dropped), golangci-lint (0 issues), `dart analyze`, 638 Flutter tests and the customer journey.
 - **Not verified:** the pickers on an Android device (planned at the end of this list).
+
+## 2026-12-26: Buy now during a flash sale
+
+- **Problem:** the buy-now checkout added up the regular price during a flash sale. The customer saw a total that was too high (the API charged the sale price), and a voucher never counted: the app compared the quote with its own total and dropped it, so the order went out without the voucher.
+- **Fix:** the checkout uses the price now, like the product page. The entry about variant photos had said the total was right; it is corrected.
+- **Verified:** a new widget test (200.00 instead of 240.00) and the other checkout tests, `dart analyze`.

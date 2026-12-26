@@ -12,6 +12,8 @@ import 'package:ecommerce_frontend/features/checkout/domain/repositories/shippin
 import 'package:ecommerce_frontend/features/checkout/presentation/providers/shipping_quote_provider.dart';
 import 'package:ecommerce_frontend/features/checkout/presentation/screens/checkout_screen.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
+import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -154,6 +156,26 @@ void main() {
     expect(order.customerNote, 'Ring twice');
   });
 
+  testWidgets('buying now during a flash sale adds up the sale price', (tester) async {
+    final product = ProductModel.fromJson({
+      'id': 'p1',
+      'name': 'Lamp',
+      'price_satang': 10000,
+      'stock': 5,
+      'flash_sale': {
+        'id': 'sale',
+        'discount_percent': 20,
+        'sale_price_satang': 8000,
+        'ends_at': '2999-01-01T00:00:00Z',
+      },
+    });
+    await _pumpCheckout(tester, _ShippingRepositoryFake(4000), buyNow: product);
+
+    await revealInList(tester, find.byKey(AppWidgetKeys.checkoutShippingRow));
+    expect(find.textContaining('200.00'), findsWidgets);
+    expect(find.textContaining('240.00'), findsNothing);
+  });
+
   testWidgets('a shop on holiday blocks the order and says when it is back', (tester) async {
     await _pumpCheckout(tester, _ShippingRepositoryFake(0, holidayUntil: '2999-01-05'));
 
@@ -179,6 +201,7 @@ Future<void> _pumpCheckout(
   ShippingRepository shipping, {
   double textScale = 1,
   Cart? cart,
+  ProductModel? buyNow,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -188,6 +211,7 @@ Future<void> _pumpCheckout(
         cartProvider.overrideWith(() => cart ?? CartStub()),
         addressRepositoryProvider.overrideWithValue(AddressRepositoryStub()),
         shippingRepositoryProvider.overrideWithValue(shipping),
+        if (buyNow != null) productDetailProvider(buyNow.id).overrideWith((ref) async => buyNow),
       ],
       child: MaterialApp(
         locale: const Locale('en'),
@@ -197,7 +221,7 @@ Future<void> _pumpCheckout(
           data: MediaQuery.of(context).copyWith(textScaler: .linear(textScale)),
           child: child!,
         ),
-        home: const CheckoutScreen(),
+        home: CheckoutScreen(productId: buyNow?.id, quantity: buyNow == null ? null : 2),
       ),
     ),
   );
