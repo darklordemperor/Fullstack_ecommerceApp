@@ -2018,3 +2018,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** the privacy policy (EN and TH, version `2026-12-26`) now names the note to a shop, saved vouchers and the one suggested at checkout, the reminder to review a delivery and how to turn it off, and the messages about a changed email address. Everyone is asked to accept it once.
 - **Verified:** Go unit tests, the app's privacy and registration tests, `dart analyze`.
 - **Not verified:** the text is still a draft that the operator must have reviewed.
+
+## 2026-12-26: Voucher codes on the shop page are shown whole
+
+- **Change:** the save button took room from the voucher's code, so at 200% text the end of the code was cut off (seen in the Android screenshots). The button now sits beside the discount, the card grows with the text up to the screen's width, and a long code takes a second line.
+- **Verified:** a widget test with a 24-character code at text scales 1.0 and 2.0, which fails without the change; 648 Flutter tests and the journey; `dart analyze`.
+- **Not verified:** codes of 25 to 32 characters (32 is the longest the API accepts).

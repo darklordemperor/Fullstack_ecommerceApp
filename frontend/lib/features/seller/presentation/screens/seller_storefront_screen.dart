@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
@@ -450,6 +451,12 @@ class SellerVoucherSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textScaler = MediaQuery.textScalerOf(context);
+    // Cards grow with the text, but one always fits on the screen.
+    final cardWidth = math.min(
+      textScaler.scale(270),
+      MediaQuery.sizeOf(context).width - AppSpace.lg * 2,
+    );
     return Padding(
       padding: const EdgeInsets.only(top: AppSpace.lg),
       child: Column(
@@ -464,13 +471,13 @@ class SellerVoucherSection extends StatelessWidget {
           ),
           AppSpace.gapMd,
           SizedBox(
-            height: MediaQuery.textScalerOf(context).scale(140),
+            height: textScaler.scale(150),
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
               scrollDirection: .horizontal,
               itemCount: vouchers.length,
               separatorBuilder: (_, _) => AppSpace.gapMd,
-              itemBuilder: (context, index) => SizedBox(width: 270, child: vouchers[index]),
+              itemBuilder: (context, index) => SizedBox(width: cardWidth, child: vouchers[index]),
             ),
           ),
         ],
@@ -505,24 +512,21 @@ class ShopVoucherCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: .start,
           children: [
-            Text(
-              discount,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w900),
-            ),
-            Text(description, maxLines: 1, overflow: .ellipsis),
-            const Spacer(),
             Row(
               children: [
                 Expanded(
-                  child: SelectableText(
-                    code,
-                    maxLines: 1,
-                    style: const TextStyle(fontWeight: .w900),
+                  child: Text(
+                    discount,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w900),
                   ),
                 ),
                 ?action,
               ],
             ),
+            Text(description, maxLines: 1, overflow: .ellipsis),
+            const Spacer(),
+            // A code cut short is of no use, so a long one takes a second line.
+            SelectableText(code, maxLines: 2, style: const TextStyle(fontWeight: .w900)),
           ],
         ),
       ),
