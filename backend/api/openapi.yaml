@@ -1315,11 +1315,11 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
         "404":
-        "409": { description: "`conflict`: the cart kept changing elsewhere at the same time; nothing was stored, try again", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
           description: The line is not on the list, or the product or variant is gone
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "409": { description: "`conflict`: the cart kept changing elsewhere at the same time; nothing was stored, try again", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
 
   /cart/saved/{product_id}:
     delete:

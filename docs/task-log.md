@@ -1990,3 +1990,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Problem:** the buy-now checkout added up the regular price during a flash sale. The customer saw a total that was too high (the API charged the sale price), and a voucher never counted: the app compared the quote with its own total and dropped it, so the order went out without the voucher.
 - **Fix:** the checkout uses the price now, like the product page. The entry about variant photos had said the total was right; it is corrected.
 - **Verified:** a new widget test (200.00 instead of 240.00) and the other checkout tests, `dart analyze`.
+
+## 2026-12-26: The API description parses again
+
+- **Problem:** the cart commit of today put a line in the middle of an answer in `openapi.yaml`, so the file was no longer valid YAML. Nothing read the file, so no test noticed.
+- **Fix:** the line is in its place, and `backend/api/openapi_test.go` now checks that the file parses, that every reference leads somewhere and that no operation id is used twice.
+- **Verified:** the new test fails on the old file and passes on the repaired one.
