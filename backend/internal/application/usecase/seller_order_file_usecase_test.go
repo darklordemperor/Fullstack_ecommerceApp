@@ -56,6 +56,7 @@ func TestOrderExportWritesOneLinePerProduct(t *testing.T) {
 			},
 			SubtotalSatang: 60010, DiscountSatang: 1000, ShippingCostSatang: 4000, TotalSatang: 63010, RefundedSatang: 500,
 			TrackingCarrier: "Kerry", TrackingNumber: "123456789012345",
+			CustomerNote: "=Ring twice",
 		},
 		{
 			ID: model.NewID(), CreatedAt: placed, CustomerName: "Ada", DeliveryAddress: "12 Legacy Road",
@@ -84,15 +85,16 @@ func TestOrderExportWritesOneLinePerProduct(t *testing.T) {
 			first, "2026-12-25 01:30", "2026-12-25 01:32", "shipped", "paid",
 			"'=HYPERLINK(1)", "081-234-5678", "99/1 ถนนสุขุมวิท, กรุงเทพ 10110",
 			"Mug", "", "", "2", "150.05", "600.10", "10.00", "40.00", "630.10", "5.00", "Kerry 123456789012345",
+			"'=Ring twice",
 		},
 		{
 			first, "2026-12-25 01:30", "2026-12-25 01:32", "shipped", "paid",
 			"'=HYPERLINK(1)", "081-234-5678", "99/1 ถนนสุขุมวิท, กรุงเทพ 10110",
-			"Shirt, blue", "M", "'+S-M", "1", "300.00", "", "", "", "", "", "Kerry 123456789012345",
+			"Shirt, blue", "M", "'+S-M", "1", "300.00", "", "", "", "", "", "Kerry 123456789012345", "",
 		},
 		{
 			second, "2026-12-25 01:30", "", "refunded", "refunded", "Ada", "", "12 Legacy Road",
-			"Lamp", "", "", "1", "99.00", "99.00", "0.00", "0.00", "99.00", "99.00", "",
+			"Lamp", "", "", "1", "99.00", "99.00", "0.00", "0.00", "99.00", "99.00", "", "",
 		},
 	} {
 		if !slices.Equal(rows[i], want) {

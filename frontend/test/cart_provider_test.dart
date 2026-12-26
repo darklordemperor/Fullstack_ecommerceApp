@@ -320,6 +320,7 @@ class _FakeCartRepository implements CartRepository {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
+    Map<String, String> notes = const {},
   }) async {
     checkoutKeys.add(idempotencyKey);
     addressIds.add(addressId);
@@ -364,6 +365,7 @@ class _FakeCartRepository implements CartRepository {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
+    String note = '',
   }) => throw UnimplementedError();
 
   @override

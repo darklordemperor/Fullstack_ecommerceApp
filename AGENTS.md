@@ -123,6 +123,10 @@ product and seller detail links.
 - Orders keep an immutable `shipping_address` snapshot; an explicit checkout
   `address_id` is part of the idempotency fingerprint. The user's legacy
   `address` field mirrors the default address-book entry for older clients.
+- A note to the shop (`notes` per `seller_id` in checkout, `note` when buying now;
+  300 characters, 400 `invalid_order_note`) is stored on one line as the order's
+  `customer_note` and is part of the idempotency fingerprint. The shop sees it on
+  the order, the packing slip and the order file; erasure removes it.
 - A password change deletes (does not revoke) the user's refresh tokens so
   reuse detection cannot sign out the device that changed it.
 - `POST /auth/password/forgot` answers 202 for every well-formed email; never

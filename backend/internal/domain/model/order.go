@@ -25,10 +25,12 @@ type Order struct {
 	PaymentReference       string                   `json:"payment_reference,omitempty"`
 	DeliveryAddress        string                   `json:"delivery_address"`
 	ShippingAddress        *ShippingAddress         `json:"shipping_address,omitempty"`
-	ShippingMethod         string                   `json:"shipping_method"`
-	ShippingCostSatang     int64                    `json:"shipping_cost_satang"`
-	TrackingCarrier        string                   `json:"tracking_carrier,omitempty"`
-	TrackingNumber         string                   `json:"tracking_number,omitempty"`
+	// CustomerNote is what the customer wrote to the shop at checkout.
+	CustomerNote       string `json:"customer_note,omitempty"`
+	ShippingMethod     string `json:"shipping_method"`
+	ShippingCostSatang int64  `json:"shipping_cost_satang"`
+	TrackingCarrier    string `json:"tracking_carrier,omitempty"`
+	TrackingNumber     string `json:"tracking_number,omitempty"`
 	// ParcelEvents are the steps an automatically followed parcel reached.
 	ParcelEvents []ParcelEvent `json:"parcel_events,omitempty"`
 	// Status times for the customer timeline. Orders placed before these

@@ -13,12 +13,7 @@ part of 'shipping_quote_provider.dart';
 final shippingRepositoryProvider = ShippingRepositoryProvider._();
 
 final class ShippingRepositoryProvider
-    extends
-        $FunctionalProvider<
-          ShippingRepository,
-          ShippingRepository,
-          ShippingRepository
-        >
+    extends $FunctionalProvider<ShippingRepository, ShippingRepository, ShippingRepository>
     with $Provider<ShippingRepository> {
   ShippingRepositoryProvider._()
     : super(
@@ -36,9 +31,8 @@ final class ShippingRepositoryProvider
 
   @$internal
   @override
-  $ProviderElement<ShippingRepository> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
+  $ProviderElement<ShippingRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
 
   @override
   ShippingRepository create(Ref ref) {
@@ -54,8 +48,7 @@ final class ShippingRepositoryProvider
   }
 }
 
-String _$shippingRepositoryHash() =>
-    r'0df95c04dc08509fdfb8215c6fa250083ef13668';
+String _$shippingRepositoryHash() => r'0df95c04dc08509fdfb8215c6fa250083ef13668';
 
 /// The delivery charges of the lines encoded in [linesKey] (see
 /// [shippingQuoteKey]). An empty selection ships nothing.
@@ -67,25 +60,18 @@ final shippingQuoteProvider = ShippingQuoteFamily._();
 /// [shippingQuoteKey]). An empty selection ships nothing.
 
 final class ShippingQuoteProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<ShippingQuote>,
-          ShippingQuote,
-          FutureOr<ShippingQuote>
-        >
+    extends $FunctionalProvider<AsyncValue<ShippingQuote>, ShippingQuote, FutureOr<ShippingQuote>>
     with $FutureModifier<ShippingQuote>, $FutureProvider<ShippingQuote> {
   /// The delivery charges of the lines encoded in [linesKey] (see
   /// [shippingQuoteKey]). An empty selection ships nothing.
-  ShippingQuoteProvider._({
-    required ShippingQuoteFamily super.from,
-    required String super.argument,
-  }) : super(
-         retry: null,
-         name: r'shippingQuoteProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
+  ShippingQuoteProvider._({required ShippingQuoteFamily super.from, required String super.argument})
+    : super(
+        retry: null,
+        name: r'shippingQuoteProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$shippingQuoteHash();
@@ -99,9 +85,8 @@ final class ShippingQuoteProvider
 
   @$internal
   @override
-  $FutureProviderElement<ShippingQuote> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
+  $FutureProviderElement<ShippingQuote> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
 
   @override
   FutureOr<ShippingQuote> create(Ref ref) {

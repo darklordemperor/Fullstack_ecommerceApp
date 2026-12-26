@@ -384,6 +384,7 @@ class _CartRepositoryFake implements CartRepository {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
+    Map<String, String> notes = const {},
   }) => throw UnsupportedError('not used');
   @override
   Future<CheckoutResult> buyNow(
@@ -395,5 +396,6 @@ class _CartRepositoryFake implements CartRepository {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
+    String note = '',
   }) => throw UnsupportedError('not used');
 }

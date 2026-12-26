@@ -58,6 +58,7 @@ class OrderModel {
     required this.createdAt,
     this.trackingCarrier,
     this.trackingNumber,
+    this.customerNote = '',
     this.parcelEvents = const [],
     this.paidAt,
     this.processingAt,
@@ -94,6 +95,9 @@ class OrderModel {
   final String shippingMethod;
   final String? trackingCarrier;
   final String? trackingNumber;
+
+  /// What the customer wrote to the shop at checkout; empty without a note.
+  final String customerNote;
 
   /// Steps of an automatically followed parcel, oldest first.
   final List<ParcelEvent> parcelEvents;
@@ -137,6 +141,7 @@ class OrderModel {
       shippingMethod: json['shipping_method'] as String? ?? 'standard',
       trackingCarrier: json['tracking_carrier'] as String?,
       trackingNumber: json['tracking_number'] as String?,
+      customerNote: json['customer_note'] as String? ?? '',
       parcelEvents: ParcelEvent.listFrom(json['parcel_events']),
       createdAt:
           DateTime.tryParse(json['created_at'] as String? ?? '') ?? .fromMillisecondsSinceEpoch(0),

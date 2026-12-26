@@ -12,8 +12,7 @@ part of 'checkout_flow_provider.dart';
 @ProviderFor(CheckoutFlow)
 final checkoutFlowProvider = CheckoutFlowProvider._();
 
-final class CheckoutFlowProvider
-    extends $NotifierProvider<CheckoutFlow, CheckoutFlowState> {
+final class CheckoutFlowProvider extends $NotifierProvider<CheckoutFlow, CheckoutFlowState> {
   CheckoutFlowProvider._()
     : super(
         from: null,
@@ -41,7 +40,7 @@ final class CheckoutFlowProvider
   }
 }
 
-String _$checkoutFlowHash() => r'53ce3417a5aa25e2a0de50b570a39d6a113237ff';
+String _$checkoutFlowHash() => r'aa630bb42784f906f19e80a0625df4f46eb4c2c6';
 
 abstract class _$CheckoutFlow extends $Notifier<CheckoutFlowState> {
   CheckoutFlowState build();

@@ -6,6 +6,7 @@ import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_pro
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/checkout_result.dart';
+import 'package:ecommerce_frontend/features/checkout/domain/entities/order_note.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/shipping_quote.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/repositories/shipping_repository.dart';
 import 'package:ecommerce_frontend/features/checkout/presentation/providers/shipping_quote_provider.dart';
@@ -117,6 +118,42 @@ void main() {
     expect(cart.addressIds, ['addr-legacy']);
   });
 
+  testWidgets('a note to the shop goes with the order, also after its field scrolls away', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final cart = _RecordingCart();
+    await _pumpCheckout(tester, _ShippingRepositoryFake(0), textScale: 2, cart: cart);
+    final sellerId = cart.state.requireValue.items.single.sellerId;
+    final field = find.byKey(AppWidgetKeys.checkoutNote(sellerId));
+    await revealInList(tester, field);
+    await tester.enterText(field, ' Leave it at the front desk ');
+    await tester.pumpUntilSettled();
+
+    final placeOrder = find.byKey(AppWidgetKeys.checkoutPlaceOrderButton);
+    await revealInList(tester, placeOrder);
+    await tester.tap(placeOrder);
+    await tester.pumpUntilSettled();
+    expect(cart.notes, [
+      {sellerId: 'Leave it at the front desk'},
+    ]);
+  });
+
+  test('notes are sent only for the shops of the checkout', () {
+    expect(
+      OrderNote.forSellers({'b': 'two', 'a': ' one ', 'c': 'three', 'd': ' '}, ['b', 'a', 'd']),
+      {'a': 'one', 'b': 'two'},
+    );
+    final order = OrderModel.fromJson({
+      'id': 'o1',
+      'customer_note': 'Ring twice',
+      'items': <Object>[],
+    });
+    expect(order.customerNote, 'Ring twice');
+  });
+
   testWidgets('a shop on holiday blocks the order and says when it is back', (tester) async {
     await _pumpCheckout(tester, _ShippingRepositoryFake(0, holidayUntil: '2999-01-05'));
 
@@ -170,6 +207,7 @@ Future<void> _pumpCheckout(
 /// Records the address each checkout is placed with.
 class _RecordingCart extends CartStub {
   final addressIds = <String?>[];
+  final notes = <Map<String, String>>[];
 
   @override
   Future<CheckoutResult?> checkout(
@@ -178,8 +216,10 @@ class _RecordingCart extends CartStub {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
+    Map<String, String> notes = const {},
   }) async {
     addressIds.add(addressId);
+    this.notes.add(notes);
     return null;
   }
 }

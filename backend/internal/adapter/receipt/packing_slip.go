@@ -27,6 +27,7 @@ func (r *Renderer) RenderPackingSlip(slip model.PackingSlip) ([]byte, error) {
 	}
 	l.slipHeader(shop)
 	l.slipDetails(order)
+	l.slipNote(order.CustomerNote)
 	l.slipItems(order.Items)
 	l.footers()
 	content, err := doc.bytes()
@@ -79,6 +80,21 @@ func (l *layout) slipDetails(order model.Order) {
 		}
 	}
 	l.y = max(left, right) + 18
+}
+
+// slipNote shows what the customer wrote to the shop, above the products so
+// that the packer reads it first.
+func (l *layout) slipNote(note string) {
+	if note == "" {
+		return
+	}
+	l.write(l.bold, l.text.note, 9, margin, l.y, muted)
+	l.y += 16
+	for _, line := range l.regular.wrap(note, 12, contentRight-margin) {
+		l.write(l.regular, line, 12, margin, l.y, ink)
+		l.y += lineHeight(l.regular, 12)
+	}
+	l.y += 18
 }
 
 func (l *layout) slipItemHeader() {

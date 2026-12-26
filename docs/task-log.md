@@ -1925,3 +1925,10 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** a third native journey covers the staff invitation and log, the new sign-in notice, admin categories, the review and order filters, chat photos, hiding a product, and reading in airplane mode, which the runner script switches when the journey asks. Details in `docs/android-shopping-verification.md`.
 - **Verified:** `scripts/test-real-backend-android.sh` passed on the local emulator (API 36, Thai at font scale 2.0) with all journeys and the screen-reader check; the script's contract test covers the airplane-mode requests.
 - **Not verified:** the airplane-mode step on the CI emulator (API 35), and real push delivery.
+
+## 2026-12-26: Note to the shop at checkout
+
+- **Done:** customers can write an optional note (300 characters) to each shop when they check out or buy now. The shop sees it on the order card, the packing slip (above the products) and in the order file (new last column); the customer sees it on the order. Deleting the account removes it.
+- **Contract:** `notes` per `seller_id` in `POST /cart/checkout`, `note` in `POST /cart/buy-now`, `customer_note` on orders, 400 `invalid_order_note`. The note is part of what an `Idempotency-Key` stands for.
+- **Verified:** Go unit tests, the order file integration test (cart, buy now, too long, CSV formula guard), `dart analyze`, all Flutter tests.
+- **Not verified:** on a native Android device (planned for the end of this list).

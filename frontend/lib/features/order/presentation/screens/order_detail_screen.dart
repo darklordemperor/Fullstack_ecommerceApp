@@ -15,6 +15,7 @@ import 'package:ecommerce_frontend/features/order/domain/entities/order_model.da
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/buy_again_button.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/checkout_reservation_status_card.dart';
+import 'package:ecommerce_frontend/features/order/presentation/widgets/customer_note_tile.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/order_receipt_button.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/order_timeline_card.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/unpaid_order_actions_card.dart';
@@ -203,6 +204,8 @@ class OrderDetailScreen extends ConsumerWidget {
                   BuyAgainButton(orderId: value.id),
                 ],
                 if (value.hasReceipt) ...[AppSpace.gapSm, OrderReceiptButton(orderId: value.id)],
+                if (value.customerNote.isNotEmpty)
+                  Card(child: CustomerNoteTile(note: value.customerNote)),
                 if (value.trackingNumber?.isNotEmpty == true)
                   Card(
                     child: ListTile(

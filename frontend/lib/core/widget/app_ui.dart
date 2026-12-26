@@ -551,6 +551,7 @@ String _friendlyError(Object error, AppLocalizations l10n) {
     if (data case {'code': 'invalid_sales_range' || 'order_export_too_large'}) {
       return l10n.downloadOrdersFewerDays;
     }
+    if (data case {'code': 'invalid_order_note'}) return l10n.invalidOrderNoteError;
     if (data case {'code': 'packing_slip_unavailable'}) return l10n.packingSlipUnavailable;
     if (data case {'code': 'staff_exists'}) return l10n.staffExistsError;
     if (data case {'code': 'staff_limit'}) return l10n.staffLimitError;

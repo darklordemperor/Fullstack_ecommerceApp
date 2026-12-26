@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -146,6 +147,7 @@ func TestCheckoutCouponsReservesSellerThenPlatformAndSnapshotsFunding(
 			PlatformCode: "SAVE10",
 		},
 		model.ID(""),
+		nil,
 	)
 	if err != nil {
 		t.Fatalf("stacked checkout failed: %v", err)
@@ -739,7 +741,7 @@ func TestCheckoutSnapshotsChosenAddressAndRejectsKeyReuseWithAnotherAddress(t *t
 
 	const key = "buy-now-address-0001"
 	if _, err := uc.BuyNowCoupons(
-		ctx, userID, productID, "", 1, key, model.CouponSelection{}, office.ID,
+		ctx, userID, productID, "", 1, key, model.CouponSelection{}, office.ID, " Ring twice,\n please ",
 	); err != nil {
 		t.Fatalf("buy now failed: %v", err)
 	}
@@ -750,6 +752,21 @@ func TestCheckoutSnapshotsChosenAddressAndRejectsKeyReuseWithAnotherAddress(t *t
 		t.Fatalf("order should snapshot the chosen address: %+v %q", order.ShippingAddress, order.DeliveryAddress)
 	}
 
+	if order.CustomerNote != "Ring twice, please" {
+		t.Fatalf("customer note = %q", order.CustomerNote)
+	}
+	if _, err := uc.BuyNowCoupons(
+		ctx, userID, productID, "", 1, key, model.CouponSelection{}, office.ID, "Another note",
+	); !errors.Is(err, domain.ErrIdempotencyConflict) {
+		t.Fatalf("reusing a key with another note must conflict, got %v", err)
+	}
+	if _, err := uc.BuyNowCoupons(
+		ctx, userID, productID, "", 1, "buy-now-long-note-01", model.CouponSelection{}, office.ID,
+		strings.Repeat("ก", model.OrderNoteMaxLength+1),
+	); !errors.Is(err, domain.ErrInvalidOrderNote) {
+		t.Fatalf("a long note should be refused, got %v", err)
+	}
+
 	// Editing the book afterwards must not change the stored snapshot.
 	user.Addresses[1].Line1 = "changed later"
 	if order.ShippingAddress.Line1 != "1 Silom Rd" {
@@ -757,12 +774,12 @@ func TestCheckoutSnapshotsChosenAddressAndRejectsKeyReuseWithAnotherAddress(t *t
 	}
 
 	if _, err := uc.BuyNowCoupons(
-		ctx, userID, productID, "", 1, key, model.CouponSelection{}, home.ID,
+		ctx, userID, productID, "", 1, key, model.CouponSelection{}, home.ID, "Ring twice, please",
 	); !errors.Is(err, domain.ErrIdempotencyConflict) {
 		t.Fatalf("reusing a key with another address must conflict, got %v", err)
 	}
 	if _, err := uc.BuyNowCoupons(
-		ctx, userID, productID, "", 1, "buy-now-address-0002", model.CouponSelection{}, model.NewID(),
+		ctx, userID, productID, "", 1, "buy-now-address-0002", model.CouponSelection{}, model.NewID(), "",
 	); !errors.Is(err, domain.ErrAddressNotFound) {
 		t.Fatalf("unknown address should be rejected, got %v", err)
 	}

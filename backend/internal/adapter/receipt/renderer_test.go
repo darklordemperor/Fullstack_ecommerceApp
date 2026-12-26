@@ -256,6 +256,7 @@ func TestPackingSlipRendersEveryItemWithoutPrices(t *testing.T) {
 		for _, items := range []int{2, 40} {
 			order := sampleOrder(items)
 			order.TrackingCarrier, order.TrackingNumber = "Thailand Post", "EF123456789TH"
+			order.CustomerNote = strings.Repeat("ฝากไว้ที่ป้อมยามได้เลยค่ะ Leave it at the front desk. ", 5)
 			content, err := renderer.RenderPackingSlip(model.PackingSlip{Order: order, Language: language})
 			if err != nil {
 				t.Fatal(err)

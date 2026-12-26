@@ -15,9 +15,12 @@ import 'package:ecommerce_frontend/features/address/presentation/widgets/checkou
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
+import 'package:ecommerce_frontend/features/checkout/domain/entities/order_note.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/shipping_quote.dart';
 import 'package:ecommerce_frontend/features/checkout/presentation/providers/checkout_flow_provider.dart';
+import 'package:ecommerce_frontend/features/checkout/presentation/providers/checkout_notes_provider.dart';
 import 'package:ecommerce_frontend/features/checkout/presentation/providers/shipping_quote_provider.dart';
+import 'package:ecommerce_frontend/features/checkout/presentation/widgets/checkout_note_section.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/coupon_stack_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
@@ -63,7 +66,10 @@ class CheckoutScreen extends ConsumerWidget {
     // and the choice alive: the lazy list unbuilds the card when the customer
     // scrolls down to place the order, and with both auto-disposed the order
     // went to the default address.
-    ref.watch(checkoutAddressProvider);
+    // The notes to the shops, for the same reason.
+    ref
+      ..watch(checkoutAddressProvider)
+      ..watch(checkoutNotesProvider);
     ref.listen(checkoutFlowProvider, (previous, next) {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
         if (next.orderIds.isNotEmpty) {
@@ -161,6 +167,12 @@ class CheckoutScreen extends ConsumerWidget {
     final total = (quote?.totalBaht ?? subtotal) + shippingBaht;
     final closedShops = shipping.value?.closedShops ?? const [];
 
+    final shops = {
+      if (directProduct?.value case final product?) product.sellerId: product.sellerName,
+      if (!_isBuyNow)
+        for (final item in selectedCartItems) item.sellerId: item.sellerName,
+    };
+
     return Scaffold(
       appBar: AppBar(leading: const AppBackButton(), title: Text(context.l10n.checkout)),
       bottomNavigationBar: CheckoutFooter(
@@ -244,6 +256,10 @@ class CheckoutScreen extends ConsumerWidget {
                   ],
                 ),
               ),
+            if (shops.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              CheckoutNoteSection(shops: shops),
+            ],
             const SizedBox(height: 10),
             CheckoutSection(
               child: Column(
@@ -320,6 +336,7 @@ class CheckoutScreen extends ConsumerWidget {
     final couponStack = ref.read(couponStackProvider).value;
     final quote = couponStack?.subtotalSatang == subtotalSatang ? couponStack : null;
     final selection = quote?.selection;
+    final notes = ref.read(checkoutNotesProvider);
     if (_isBuyNow) {
       unawaited(
         ref
@@ -331,22 +348,22 @@ class CheckoutScreen extends ConsumerWidget {
               sellerCouponCode: selection?.sellerCode,
               platformCouponCode: selection?.platformCode,
               addressId: address?.id,
+              note: notes.values.firstOrNull?.trim() ?? '',
             ),
       );
     } else {
+      final items = checkoutCartItems(ref.read(cartProvider).value, selectedLineIds);
       unawaited(
         ref
             .read(checkoutFlowProvider.notifier)
             .checkout(
               selectedLineIds.isEmpty
                   ? const <CartLineSelection>[]
-                  : checkoutCartItems(
-                      ref.read(cartProvider).value,
-                      selectedLineIds,
-                    ).map((item) => item.selection).toList(growable: false),
+                  : items.map((item) => item.selection).toList(growable: false),
               sellerCouponCode: selection?.sellerCode,
               platformCouponCode: selection?.platformCode,
               addressId: address?.id,
+              notes: OrderNote.forSellers(notes, items.map((item) => item.sellerId)),
             ),
       );
     }

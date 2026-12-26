@@ -5648,6 +5648,7 @@ components:
           type: string
           description: One-line delivery location (the snapshot below, formatted); kept for older clients.
         shipping_address: { $ref: "#/components/schemas/ShippingAddress" }
+        customer_note: { $ref: "#/components/schemas/OrderNote" }
         shipping_method: { type: string, example: standard }
         shipping_cost_satang: { type: integer, format: int64 }
         tracking_carrier: { type: string }
@@ -6392,6 +6393,7 @@ components:
           type: string
           description: Optional platform-funded coupon applied to the remaining eligible total.
         address_id: { $ref: "#/components/schemas/CheckoutAddressId" }
+        note: { $ref: "#/components/schemas/OrderNote" }
 
     CartCheckoutLine:
       type: object
@@ -6422,6 +6424,26 @@ components:
           type: string
           description: Optional platform-funded coupon applied second.
         address_id: { $ref: "#/components/schemas/CheckoutAddressId" }
+        notes:
+          type: array
+          maxItems: 100
+          description: >-
+            What the customer writes to the shops of this checkout. Notes for
+            other shops are ignored. A note is part of the request that an
+            Idempotency-Key stands for.
+          items:
+            type: object
+            required: [seller_id, note]
+            properties:
+              seller_id: { type: string }
+              note: { $ref: "#/components/schemas/OrderNote" }
+
+    OrderNote:
+      type: string
+      maxLength: 300
+      description: >-
+        Stored on one line. A longer note is refused with 400
+        `invalid_order_note`.
 
     CheckoutAddressId:
       type: string

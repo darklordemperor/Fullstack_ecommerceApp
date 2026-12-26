@@ -243,6 +243,7 @@ func (u *CartUsecase) Checkout(
 		idempotencyKey,
 		model.CouponSelection{LegacyCode: couponCode},
 		model.ID(""),
+		nil,
 	)
 }
 
@@ -253,14 +254,19 @@ func (u *CartUsecase) CheckoutCoupons(
 	idempotencyKey string,
 	couponSelection model.CouponSelection,
 	addressID model.ID,
+	notes model.OrderNotes,
 ) (int, *model.Cart, error) {
 	couponSelection, err := canonicalCouponSelection(couponSelection)
 	if err != nil {
 		return 0, nil, err
 	}
-	fingerprint := withAddressFingerprint(
+	notes, err = canonicalOrderNotes(notes)
+	if err != nil {
+		return 0, nil, err
+	}
+	fingerprint := withNotesFingerprint(withAddressFingerprint(
 		checkoutStackFingerprint(selected, couponSelection), addressID,
-	)
+	), notes)
 	if receipt, err := u.replayedCheckout(ctx, userID, idempotencyKey, fingerprint); receipt != nil || err != nil {
 		if err != nil {
 			return 0, nil, err
@@ -328,6 +334,9 @@ func (u *CartUsecase) CheckoutCoupons(
 		if err := u.applyShipping(txCtx, orders); err != nil {
 			return err
 		}
+		for i := range orders {
+			orders[i].CustomerNote = notes[orders[i].SellerID]
+		}
 		if err := u.orders.CreateMany(txCtx, orders); err != nil {
 			return err
 		}
@@ -394,6 +403,7 @@ func (u *CartUsecase) BuyNow(
 		idempotencyKey,
 		model.CouponSelection{LegacyCode: couponCode},
 		model.ID(""),
+		"",
 	)
 }
 
@@ -405,15 +415,21 @@ func (u *CartUsecase) BuyNowCoupons(
 	idempotencyKey string,
 	couponSelection model.CouponSelection,
 	addressID model.ID,
+	note string,
 ) (int, error) {
 	couponSelection, err := canonicalCouponSelection(couponSelection)
 	if err != nil {
 		return 0, err
 	}
-	fingerprint := withAddressFingerprint(
+	// The only shop is known by the product, so the note needs no seller id.
+	notes, err := canonicalOrderNotes(model.OrderNotes{"": note})
+	if err != nil {
+		return 0, err
+	}
+	fingerprint := withNotesFingerprint(withAddressFingerprint(
 		buyNowStackFingerprint(productID, variantID, quantity, couponSelection),
 		addressID,
-	)
+	), notes)
 	if receipt, err := u.replayedCheckout(ctx, userID, idempotencyKey, fingerprint); receipt != nil || err != nil {
 		if err != nil {
 			return 0, err
@@ -479,6 +495,7 @@ func (u *CartUsecase) BuyNowCoupons(
 			return err
 		}
 		order := newPendingOrder(clientLanguage(ctx), user, shipping, product.SellerID, []model.CartItem{item}, idempotencyKey)
+		order.CustomerNote = notes[""]
 		orders := []model.Order{order}
 		if err := u.applyCouponStack(
 			txCtx, userID, idempotencyKey, couponSelection, orders,

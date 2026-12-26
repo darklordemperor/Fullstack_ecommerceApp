@@ -58,6 +58,7 @@ class CheckoutFlow extends _$CheckoutFlow {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
+    Map<String, String> notes = const {},
   }) async {
     if (state.isSubmitting) return;
     state = state.copyWith(isSubmitting: true, clearError: true, clearCompletion: true);
@@ -70,6 +71,7 @@ class CheckoutFlow extends _$CheckoutFlow {
             sellerCouponCode: sellerCouponCode,
             platformCouponCode: platformCouponCode,
             addressId: addressId,
+            notes: notes,
           );
       if (result == null) {
         state = state.copyWith(isSubmitting: false);
@@ -101,6 +103,7 @@ class CheckoutFlow extends _$CheckoutFlow {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
+    String note = '',
   }) async {
     if (state.isSubmitting) return;
     state = state.copyWith(isSubmitting: true, clearError: true, clearCompletion: true);
@@ -115,6 +118,7 @@ class CheckoutFlow extends _$CheckoutFlow {
             sellerCouponCode: sellerCouponCode,
             platformCouponCode: platformCouponCode,
             addressId: addressId,
+            note: note,
           );
       if (result == null) {
         state = state.copyWith(isSubmitting: false);

@@ -283,6 +283,7 @@ class _JourneyCartRepository implements CartRepository {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
+    Map<String, String> notes = const {},
   }) async {
     checkoutAddressId = addressId;
     _cart = CartModel(id: _cart.id, items: const []);
@@ -328,6 +329,7 @@ class _JourneyCartRepository implements CartRepository {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
+    String note = '',
   }) => throw UnimplementedError();
 }
 

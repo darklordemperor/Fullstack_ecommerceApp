@@ -182,6 +182,7 @@ class _CartRepository implements CartRepository {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
+    Map<String, String> notes = const {},
   }) => throw UnimplementedError();
 
   @override
@@ -194,6 +195,7 @@ class _CartRepository implements CartRepository {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
+    String note = '',
   }) => throw UnimplementedError();
 
   @override

@@ -211,6 +211,7 @@ type orderDocument struct {
 	PaymentReference       string                         `bson:"payment_reference,omitempty"`
 	DeliveryAddress        string                         `bson:"delivery_address"`
 	ShippingAddress        *model.ShippingAddress         `bson:"shipping_address,omitempty"`
+	CustomerNote           string                         `bson:"customer_note,omitempty"`
 	ShippingMethod         string                         `bson:"shipping_method"`
 	ShippingCostSatang     int64                          `bson:"shipping_cost_satang"`
 	TrackingCarrier        string                         `bson:"tracking_carrier,omitempty"`

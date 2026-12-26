@@ -147,6 +147,7 @@ class Cart extends _$Cart {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
+    Map<String, String> notes = const {},
   }) async {
     if (_checkoutInFlight) return null;
     _checkoutInFlight = true;
@@ -156,7 +157,8 @@ class Cart extends _$Cart {
         ':platform-coupon:${platformCouponCode ?? ''}'
         // A different address is a different checkout, so it needs a new
         // key; the API rejects key reuse with another address_id.
-        ':address:${addressId ?? ''}';
+        ':address:${addressId ?? ''}'
+        ':notes:$notes';
     final previous = state;
     final selectedLineIds = lines.map((line) => line.lineId).toSet();
     final value = previous.value?.selectedTotal(selectedLineIds) ?? 0;
@@ -187,6 +189,7 @@ class Cart extends _$Cart {
           sellerCouponCode: sellerCouponCode,
           platformCouponCode: platformCouponCode,
           addressId: addressId,
+          notes: notes,
         ),
       );
       createdCheckout = result;
@@ -231,6 +234,7 @@ class Cart extends _$Cart {
     String? sellerCouponCode,
     String? platformCouponCode,
     String? addressId,
+    String note = '',
   }) async {
     if (_checkoutInFlight) return null;
     _checkoutInFlight = true;
@@ -239,7 +243,8 @@ class Cart extends _$Cart {
         ':coupon:${couponCode ?? ''}'
         ':seller-coupon:${sellerCouponCode ?? ''}'
         ':platform-coupon:${platformCouponCode ?? ''}'
-        ':address:${addressId ?? ''}';
+        ':address:${addressId ?? ''}'
+        ':note:$note';
     final previous = state;
     final matchedItem = previous.value?.items
         .where((item) => item.productId == productId && item.variantId == (variantId ?? ''))
@@ -274,6 +279,7 @@ class Cart extends _$Cart {
           sellerCouponCode: sellerCouponCode,
           platformCouponCode: platformCouponCode,
           addressId: addressId,
+          note: note,
         ),
       );
       createdCheckout = result;

@@ -6464,6 +6464,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get staffSave;
+
+  /// No description provided for @checkoutNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Note to the shop (optional)'**
+  String get checkoutNoteTitle;
+
+  /// No description provided for @checkoutNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: leave it at the front desk'**
+  String get checkoutNoteHint;
+
+  /// No description provided for @orderCustomerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note to the shop'**
+  String get orderCustomerNote;
+
+  /// No description provided for @invalidOrderNoteError.
+  ///
+  /// In en, this message translates to:
+  /// **'A note to the shop has at most 300 characters.'**
+  String get invalidOrderNoteError;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

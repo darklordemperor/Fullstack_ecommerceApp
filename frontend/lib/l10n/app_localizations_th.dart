@@ -3688,4 +3688,16 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get staffSave => 'บันทึก';
+
+  @override
+  String get checkoutNoteTitle => 'ข้อความถึงร้านค้า (ไม่บังคับ)';
+
+  @override
+  String get checkoutNoteHint => 'เช่น ฝากไว้ที่ป้อมยาม';
+
+  @override
+  String get orderCustomerNote => 'ข้อความถึงร้านค้า';
+
+  @override
+  String get invalidOrderNoteError => 'ข้อความถึงร้านค้ายาวได้ไม่เกิน 300 ตัวอักษร';
 }

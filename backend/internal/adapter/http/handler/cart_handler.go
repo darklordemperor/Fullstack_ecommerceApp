@@ -160,13 +160,13 @@ func (h *CartHandler) Checkout(c *gin.Context) {
 	if !ok {
 		return
 	}
-	selected, coupons, addressID, ok := bindCheckoutRequest(c)
+	req, ok := bindCheckoutRequest(c)
 	if !ok {
 		return
 	}
 	count, cart, err := h.cart.CheckoutCoupons(
 		usecase.WithClientLanguage(c.Request.Context(), c.GetHeader("Accept-Language")), c.MustGet("user_id").(model.ID),
-		selected, idempotencyKey, coupons, addressID,
+		req.selected, idempotencyKey, req.coupons, req.addressID, req.notes,
 	)
 	if err != nil {
 		respondError(c, err)
@@ -205,7 +205,7 @@ func (h *CartHandler) BuyNow(c *gin.Context) {
 			SellerCode:   strings.TrimSpace(req.SellerCouponCode),
 			PlatformCode: strings.TrimSpace(req.PlatformCouponCode),
 		},
-		addressID,
+		addressID, req.Note,
 	)
 	if err != nil {
 		respondError(c, err)
@@ -266,52 +266,74 @@ func parseOptionalAddressID(c *gin.Context, raw string) (model.ID, bool) {
 	return id, true
 }
 
-// bindCheckoutRequest parses the optional line selection, coupons and
-// delivery address. An empty body or empty selection means "check out the
+// checkoutInput is a parsed checkout request; a nil selection means the whole
+// cart.
+type checkoutInput struct {
+	selected  map[string]bool
+	coupons   model.CouponSelection
+	addressID model.ID
+	notes     model.OrderNotes
+}
+
+// bindCheckoutRequest parses the optional line selection, coupons, delivery
+// address and notes. An empty body or empty selection means "check out the
 // whole cart" (nil selection) to the default address.
-func bindCheckoutRequest(
-	c *gin.Context,
-) (map[string]bool, model.CouponSelection, model.ID, bool) {
+func bindCheckoutRequest(c *gin.Context) (checkoutInput, bool) {
 	var req model.CartCheckoutRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		if err.Error() == "EOF" {
-			return nil, model.CouponSelection{}, model.ID(""), true
+			return checkoutInput{}, true
 		}
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
-		return nil, model.CouponSelection{}, model.ID(""), false
+		return checkoutInput{}, false
 	}
 	addressID, ok := parseOptionalAddressID(c, req.AddressID)
 	if !ok {
-		return nil, model.CouponSelection{}, model.ID(""), false
+		return checkoutInput{}, false
 	}
-	coupons := model.CouponSelection{
-		LegacyCode:   strings.TrimSpace(req.CouponCode),
-		SellerCode:   strings.TrimSpace(req.SellerCouponCode),
-		PlatformCode: strings.TrimSpace(req.PlatformCouponCode),
+	input := checkoutInput{
+		addressID: addressID,
+		coupons: model.CouponSelection{
+			LegacyCode:   strings.TrimSpace(req.CouponCode),
+			SellerCode:   strings.TrimSpace(req.SellerCouponCode),
+			PlatformCode: strings.TrimSpace(req.PlatformCouponCode),
+		},
+		notes: make(model.OrderNotes, len(req.Notes)),
+	}
+	for _, note := range req.Notes {
+		id, err := model.IDFromHex(note.SellerID)
+		if err != nil || len(req.Notes) > maxCheckoutNotes {
+			httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "valid notes are required")
+			return checkoutInput{}, false
+		}
+		input.notes[id] = note.Note
 	}
 	if len(req.ProductIDs) == 0 && len(req.Lines) == 0 {
-		return nil, coupons, addressID, true
+		return input, true
 	}
-	selected := make(map[string]bool, len(req.ProductIDs)+len(req.Lines))
+	input.selected = make(map[string]bool, len(req.ProductIDs)+len(req.Lines))
 	for _, rawID := range req.ProductIDs {
 		id, err := model.IDFromHex(rawID)
 		if err != nil {
 			httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "valid product_ids are required")
-			return nil, model.CouponSelection{}, model.ID(""), false
+			return checkoutInput{}, false
 		}
-		selected[id.Hex()+":*"] = true
+		input.selected[id.Hex()+":*"] = true
 	}
 	for _, line := range req.Lines {
 		id, err := model.IDFromHex(line.ProductID)
 		variantID := strings.TrimSpace(line.VariantID)
 		if err != nil || len(variantID) > 64 {
 			httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "valid checkout lines are required")
-			return nil, model.CouponSelection{}, model.ID(""), false
+			return checkoutInput{}, false
 		}
-		selected[id.Hex()+":"+variantID] = true
+		input.selected[id.Hex()+":"+variantID] = true
 	}
-	return selected, coupons, addressID, true
+	return input, true
 }
+
+// maxCheckoutNotes bounds the shops of one checkout that get a note.
+const maxCheckoutNotes = 100
 
 // ShippingQuote returns the delivery charges checking out the given lines
 // would add, per shop.

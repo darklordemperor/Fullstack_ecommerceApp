@@ -388,6 +388,18 @@ class SellerOrdersTab extends ConsumerWidget {
                       phone: order.shippingPhone,
                       address: order.deliveryAddress,
                     ),
+                    if (order.customerNote.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpace.xs),
+                        child: Row(
+                          crossAxisAlignment: .start,
+                          spacing: AppSpace.xs,
+                          children: [
+                            const Icon(Icons.edit_note_rounded, size: 20),
+                            Expanded(child: Text(order.customerNote)),
+                          ],
+                        ),
+                      ),
                     const SizedBox(height: AppSpace.sm),
                     Wrap(
                       alignment: .end,

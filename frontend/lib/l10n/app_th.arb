@@ -1063,5 +1063,9 @@
   "invalidStaffError": "กรอกอีเมลของผู้อื่นและเลือกสิ่งที่ทำได้",
   "staffNotAllowedError": "ผู้ขายและผู้ที่ทำงานให้ร้านอื่นอยู่แล้วเข้าร่วมอีกร้านไม่ได้",
   "staffPermissionError": "เจ้าของร้านไม่ได้อนุญาตให้ทำสิ่งนี้",
-  "staffSave": "บันทึก"
+  "staffSave": "บันทึก",
+  "checkoutNoteTitle": "ข้อความถึงร้านค้า (ไม่บังคับ)",
+  "checkoutNoteHint": "เช่น ฝากไว้ที่ป้อมยาม",
+  "orderCustomerNote": "ข้อความถึงร้านค้า",
+  "invalidOrderNoteError": "ข้อความถึงร้านค้ายาวได้ไม่เกิน 300 ตัวอักษร"
 }

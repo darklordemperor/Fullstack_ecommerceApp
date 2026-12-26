@@ -70,6 +70,8 @@ type CartQuantityRequest struct {
 	PlatformCouponCode string `json:"platform_coupon_code"`
 	// AddressID selects an address-book entry; empty uses the default.
 	AddressID string `json:"address_id"`
+	// Note is for the shop; only buying now reads it.
+	Note string `json:"note"`
 }
 
 type CartCheckoutRequest struct {
@@ -79,6 +81,7 @@ type CartCheckoutRequest struct {
 	SellerCouponCode   string                    `json:"seller_coupon_code"`
 	PlatformCouponCode string                    `json:"platform_coupon_code"`
 	AddressID          string                    `json:"address_id"`
+	Notes              []OrderNoteRequest        `json:"notes"`
 }
 
 type CartCheckoutLineRequest struct {

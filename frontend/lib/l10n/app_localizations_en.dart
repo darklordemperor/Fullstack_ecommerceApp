@@ -3836,4 +3836,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffSave => 'Save';
+
+  @override
+  String get checkoutNoteTitle => 'Note to the shop (optional)';
+
+  @override
+  String get checkoutNoteHint => 'For example: leave it at the front desk';
+
+  @override
+  String get orderCustomerNote => 'Note to the shop';
+
+  @override
+  String get invalidOrderNoteError => 'A note to the shop has at most 300 characters.';
 }

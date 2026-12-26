@@ -20,7 +20,7 @@ type labels struct {
 	subtotal, shopDiscount, platformDiscount     string
 	coupons, shipping, free, total, refundedNote string
 	thanks, issued, page                         string
-	packingSlip, parcel, units, packed           string
+	packingSlip, parcel, units, packed, note     string
 	months                                       [12]string
 	yearOffset                                   int
 }
@@ -38,7 +38,7 @@ var english = labels{
 	thanks:       "Thank you for shopping with %s.",
 	issued:       "Issued %s. Amounts are in Thai baht (THB).",
 	page:         "Page %d of %d",
-	packingSlip:  "Packing slip", parcel: "Parcel", units: "Items in this parcel: %d", packed: "Packed",
+	packingSlip:  "Packing slip", parcel: "Parcel", units: "Items in this parcel: %d", packed: "Packed", note: "Note from the customer",
 	months: [12]string{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"},
 }
 
@@ -55,7 +55,7 @@ var thai = labels{
 	thanks:       "ขอบคุณที่ช้อปกับ %s",
 	issued:       "ออกเมื่อ %s จำนวนเงินเป็นสกุลเงินบาท (THB)",
 	page:         "หน้า %d จาก %d",
-	packingSlip:  "ใบจัดสินค้า", parcel: "พัสดุ", units: "สินค้าในพัสดุนี้ %d ชิ้น", packed: "จัดแล้ว",
+	packingSlip:  "ใบจัดสินค้า", parcel: "พัสดุ", units: "สินค้าในพัสดุนี้ %d ชิ้น", packed: "จัดแล้ว", note: "ข้อความจากลูกค้า",
 	months: [12]string{
 		"ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.",
 		"ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค.",

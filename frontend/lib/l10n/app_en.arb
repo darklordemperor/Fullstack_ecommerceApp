@@ -1342,5 +1342,9 @@
   "invalidStaffError": "Enter another person's email address and choose what they can do",
   "staffNotAllowedError": "Sellers and people who already work for a shop cannot join another one",
   "staffPermissionError": "The shop's owner has not allowed this",
-  "staffSave": "Save"
+  "staffSave": "Save",
+  "checkoutNoteTitle": "Note to the shop (optional)",
+  "checkoutNoteHint": "For example: leave it at the front desk",
+  "orderCustomerNote": "Note to the shop",
+  "invalidOrderNoteError": "A note to the shop has at most 300 characters."
 }

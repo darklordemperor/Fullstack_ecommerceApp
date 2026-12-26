@@ -144,10 +144,11 @@ func (r *AccountErasureRepository) EraseAccount(
 	}
 
 	// Orders stay for accounting and seller records; the delivery location
-	// is kept, the customer's name and phone are not.
+	// is kept; the customer's name, phone and note to the shop are not.
 	byCustomer := bson.M{"customer_id": userID}
 	if _, err := r.db.Collection("orders").UpdateMany(ctx, byCustomer, bson.M{
-		"$set": bson.M{"customer_name": DeletedUserName, "updated_at": at},
+		"$set":   bson.M{"customer_name": DeletedUserName, "updated_at": at},
+		"$unset": bson.M{"customer_note": ""},
 	}); err != nil {
 		return fmt.Errorf("anonymize orders: %w", err)
 	}
