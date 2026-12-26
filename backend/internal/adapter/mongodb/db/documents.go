@@ -94,26 +94,27 @@ type shippingAddressDocument struct {
 }
 
 type productDocument struct {
-	ID              model.ID               `bson:"_id,omitempty"`
-	SellerID        model.ID               `bson:"seller_id"`
-	SellerName      string                 `bson:"seller_name"`
-	Name            string                 `bson:"name"`
-	Description     string                 `bson:"description"`
-	Price           float64                `bson:"price"`
-	PriceSatang     int64                  `bson:"price_satang"`
-	Stock           int                    `bson:"stock"`
-	Category        string                 `bson:"category"`
-	Images          []string               `bson:"images"`
-	Variants        []model.ProductVariant `bson:"variants,omitempty"`
-	Hidden          bool                   `bson:"hidden,omitempty"`
-	PublishAt       *time.Time             `bson:"publish_at,omitempty"`
-	RatingAverage   float64                `bson:"rating_average"`
-	RatingCount     int64                  `bson:"rating_count"`
-	WishlistCount   int64                  `bson:"wishlist_count"`
-	UniqueViewCount int64                  `bson:"unique_view_count"`
-	SoldCount       int64                  `bson:"sold_count"`
-	CreatedAt       time.Time              `bson:"created_at"`
-	UpdatedAt       time.Time              `bson:"updated_at"`
+	ID               model.ID                `bson:"_id,omitempty"`
+	SellerID         model.ID                `bson:"seller_id"`
+	SellerName       string                  `bson:"seller_name"`
+	Name             string                  `bson:"name"`
+	Description      string                  `bson:"description"`
+	Price            float64                 `bson:"price"`
+	PriceSatang      int64                   `bson:"price_satang"`
+	Stock            int                     `bson:"stock"`
+	Category         string                  `bson:"category"`
+	Images           []string                `bson:"images"`
+	Variants         []model.ProductVariant  `bson:"variants,omitempty"`
+	Hidden           bool                    `bson:"hidden,omitempty"`
+	PublishAt        *time.Time              `bson:"publish_at,omitempty"`
+	QuantityDiscount *model.QuantityDiscount `bson:"quantity_discount,omitempty"`
+	RatingAverage    float64                 `bson:"rating_average"`
+	RatingCount      int64                   `bson:"rating_count"`
+	WishlistCount    int64                   `bson:"wishlist_count"`
+	UniqueViewCount  int64                   `bson:"unique_view_count"`
+	SoldCount        int64                   `bson:"sold_count"`
+	CreatedAt        time.Time               `bson:"created_at"`
+	UpdatedAt        time.Time               `bson:"updated_at"`
 	// FlashSale is computed when products are read, never stored.
 	FlashSale *model.ProductFlashSale `bson:"-"`
 }

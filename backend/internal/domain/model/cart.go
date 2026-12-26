@@ -29,7 +29,8 @@ type SavedCartItem struct {
 	SellerName  string `json:"seller_name,omitempty"`
 	Name        string `json:"name"`
 	PriceSatang int64  `json:"price_satang"`
-	// RegularPriceSatang is the price before a flash sale; 0 without one.
+	// RegularPriceSatang is the price before a flash sale or quantity
+	// discount; 0 without one.
 	RegularPriceSatang int64  `json:"regular_price_satang,omitempty"`
 	Image              string `json:"image"`
 	Quantity           int    `json:"quantity"`
@@ -57,10 +58,12 @@ type CartItem struct {
 	PriceSatang int64   `json:"price_satang"`
 	Image       string  `json:"image"`
 	Quantity    int     `json:"quantity"`
-	// FlashSaleID marks a line priced by a flash sale; RegularPriceSatang
-	// is then the price before the sale.
-	FlashSaleID        ID    `json:"flash_sale_id,omitempty"`
-	RegularPriceSatang int64 `json:"regular_price_satang,omitempty"`
+	// FlashSaleID marks a line priced by a flash sale, and
+	// QuantityDiscountPercent one with enough units for the quantity
+	// discount; RegularPriceSatang is then the price before it.
+	FlashSaleID             ID    `json:"flash_sale_id,omitempty"`
+	RegularPriceSatang      int64 `json:"regular_price_satang,omitempty"`
+	QuantityDiscountPercent int   `json:"quantity_discount_percent,omitempty"`
 }
 
 type CartQuantityRequest struct {

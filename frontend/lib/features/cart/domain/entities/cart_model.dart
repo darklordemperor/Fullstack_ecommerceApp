@@ -11,6 +11,7 @@ class CartItemModel {
     required this.image,
     required this.quantity,
     this.regularPrice,
+    this.quantityDiscountPercent = 0,
   });
 
   final String productId;
@@ -24,8 +25,11 @@ class CartItemModel {
   final String image;
   final int quantity;
 
-  /// The price before a flash sale, on lines the sale prices; null otherwise.
+  /// The price before a flash sale or quantity discount; null without one.
   final double? regularPrice;
+
+  /// The quantity discount in [price]; 0 when it has none.
+  final int quantityDiscountPercent;
   double get subtotal => price * quantity;
   String get lineId => '$productId:$variantId';
   CartLineSelection get selection => CartLineSelection(productId: productId, variantId: variantId);
@@ -42,6 +46,7 @@ class CartItemModel {
     String? image,
     int? quantity,
     double? regularPrice,
+    int? quantityDiscountPercent,
   }) => CartItemModel(
     productId: productId ?? this.productId,
     variantId: variantId ?? this.variantId,
@@ -54,6 +59,7 @@ class CartItemModel {
     image: image ?? this.image,
     quantity: quantity ?? this.quantity,
     regularPrice: regularPrice ?? this.regularPrice,
+    quantityDiscountPercent: quantityDiscountPercent ?? this.quantityDiscountPercent,
   );
 
   factory CartItemModel.fromJson(Map<String, dynamic> json) => CartItemModel(
@@ -70,11 +76,12 @@ class CartItemModel {
     },
     image: json['image'] as String? ?? '',
     quantity: (json['quantity'] as num? ?? 0).toInt(),
-    // Only sent on lines a flash sale prices.
+    // Only sent on lines with a flash sale or quantity discount.
     regularPrice: switch (json['regular_price_satang']) {
       final num satang when satang > 0 => satang / 100,
       _ => null,
     },
+    quantityDiscountPercent: (json['quantity_discount_percent'] as num? ?? 0).toInt(),
   );
 }
 

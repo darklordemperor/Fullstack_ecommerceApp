@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/features/product/domain/entities/flash_sale_offer.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/quantity_discount.dart';
 
 class ProductModel {
   const ProductModel({
@@ -19,6 +20,7 @@ class ProductModel {
     this.flashSale,
     this.hidden = false,
     this.publishAt,
+    this.quantityDiscount,
   });
 
   final String id;
@@ -45,13 +47,17 @@ class ProductModel {
   /// When a hidden product goes on sale by itself; null when nothing is planned.
   final DateTime? publishAt;
 
+  /// Off every unit when enough are bought; a flash sale replaces it.
+  final QuantityDiscount? quantityDiscount;
+
   /// What one unit costs now: the variant's or the product's price, with
-  /// the flash sale applied.
-  double priceNow([ProductVariantModel? variant]) {
+  /// the flash sale or, for enough units, the quantity discount applied.
+  double priceNow([ProductVariantModel? variant, int quantity = 1]) {
     final regular = variant?.price ?? price;
-    return switch (flashSale) {
-      final sale? => sale.priceFor(regular),
-      null => regular,
+    return switch ((flashSale, quantityDiscount)) {
+      (final sale?, _) => sale.priceFor(regular),
+      (null, final discount?) when quantity >= discount.minQuantity => discount.priceFor(regular),
+      _ => regular,
     };
   }
 
@@ -86,6 +92,7 @@ class ProductModel {
     flashSale: .fromJson(json['flash_sale']),
     hidden: json['hidden'] as bool? ?? false,
     publishAt: .tryParse(json['publish_at'] as String? ?? '')?.toLocal(),
+    quantityDiscount: .fromJson(json['quantity_discount']),
   );
 
   Map<String, dynamic> toJson() => {

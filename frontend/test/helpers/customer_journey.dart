@@ -30,6 +30,7 @@ import 'package:ecommerce_frontend/features/order/domain/entities/order_model.da
 import 'package:ecommerce_frontend/features/order/domain/repositories/order_repository.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/quantity_discount.dart';
 import 'package:ecommerce_frontend/features/product/domain/repositories/product_repository.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
@@ -248,6 +249,9 @@ class _JourneyProductRepository implements ProductRepository {
 
   @override
   Future<void> setHidden(String id, {required bool hidden}) => throw UnimplementedError();
+
+  @override
+  Future<void> setQuantityDiscount(String id, QuantityDiscount? discount) async {}
 
   @override
   Future<void> schedule(String id, DateTime publishAt) => throw UnimplementedError();

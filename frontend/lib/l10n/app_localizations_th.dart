@@ -2465,6 +2465,50 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String quantityDiscountOffer(int count, int percent, String price) {
+    return 'ซื้อตัวเลือกเดียวกัน $count ชิ้นขึ้นไป ลด $percent% เหลือชิ้นละ $price';
+  }
+
+  @override
+  String quantityDiscountApplied(int percent) {
+    return 'ส่วนลดซื้อหลายชิ้น $percent%';
+  }
+
+  @override
+  String get quantityDiscountAdd => 'เพิ่มส่วนลดซื้อหลายชิ้น';
+
+  @override
+  String quantityDiscountAt(int count, int percent) {
+    return 'ซื้อ $count ชิ้น ลด $percent%';
+  }
+
+  @override
+  String get quantityDiscountTitle => 'ส่วนลดซื้อหลายชิ้น';
+
+  @override
+  String quantityDiscountHelp(String product) {
+    return 'ลูกค้าที่ซื้อ $product ครบจำนวนจะได้ราคาต่อชิ้นที่ถูกลง นับแยกแต่ละตัวเลือก และแฟลชเซลจะใช้แทนส่วนลดนี้ระหว่างที่จัดอยู่';
+  }
+
+  @override
+  String get quantityDiscountUnits => 'ตั้งแต่กี่ชิ้น';
+
+  @override
+  String get quantityDiscountUnitsInvalid => 'กรอก 2 ถึง 100';
+
+  @override
+  String get quantityDiscountPercent => 'ลดกี่เปอร์เซ็นต์';
+
+  @override
+  String get quantityDiscountPercentInvalid => 'กรอก 1 ถึง 90';
+
+  @override
+  String get quantityDiscountOff => 'นำออก';
+
+  @override
+  String get quantityDiscountSaved => 'อัปเดตส่วนลดซื้อหลายชิ้นแล้ว';
+
+  @override
   String get chatWithShop => 'แชทกับร้านค้า';
 
   @override
@@ -3777,6 +3821,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'product_created': 'เพิ่มสินค้า',
       'product_updated': 'แก้ไขสินค้า',
       'product_deleted': 'ลบสินค้า',
+      'quantity_discount_changed': 'แก้ไขส่วนลดซื้อหลายชิ้น',
       'product_hidden': 'ซ่อนสินค้า',
       'product_shown': 'แสดงสินค้าที่ซ่อนไว้',
       'products_imported': 'เพิ่มสินค้าจากไฟล์',

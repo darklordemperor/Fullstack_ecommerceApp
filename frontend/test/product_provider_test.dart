@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/quantity_discount.dart';
 import 'package:ecommerce_frontend/features/product/domain/repositories/product_repository.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -134,6 +135,9 @@ class _FakeProductRepository implements ProductRepository {
 
   @override
   Future<void> setHidden(String id, {required bool hidden}) => throw UnimplementedError();
+
+  @override
+  Future<void> setQuantityDiscount(String id, QuantityDiscount? discount) async {}
 
   @override
   Future<void> schedule(String id, DateTime publishAt) => throw UnimplementedError();

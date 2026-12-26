@@ -25,14 +25,16 @@ type Product struct {
 	// place in wishlists. Only their seller and admins see them.
 	Hidden bool `json:"hidden,omitempty"`
 	// PublishAt is when a hidden product goes on sale by itself.
-	PublishAt       *time.Time `json:"publish_at,omitempty"`
-	RatingAverage   float64    `json:"rating_average"`
-	RatingCount     int64      `json:"rating_count"`
-	WishlistCount   int64      `json:"wishlist_count"`
-	UniqueViewCount int64      `json:"unique_view_count"`
-	SoldCount       int64      `json:"sold_count"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
+	PublishAt *time.Time `json:"publish_at,omitempty"`
+	// QuantityDiscount has its own request; editing the product keeps it.
+	QuantityDiscount *QuantityDiscount `json:"quantity_discount,omitempty"`
+	RatingAverage    float64           `json:"rating_average"`
+	RatingCount      int64             `json:"rating_count"`
+	WishlistCount    int64             `json:"wishlist_count"`
+	UniqueViewCount  int64             `json:"unique_view_count"`
+	SoldCount        int64             `json:"sold_count"`
+	CreatedAt        time.Time         `json:"created_at"`
+	UpdatedAt        time.Time         `json:"updated_at"`
 	// FlashSale is the product's active flash sale, attached when the
 	// product is read for shoppers. It is never stored on the product.
 	FlashSale *ProductFlashSale `json:"flash_sale,omitempty"`

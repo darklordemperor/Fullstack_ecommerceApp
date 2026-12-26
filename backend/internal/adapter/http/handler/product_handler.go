@@ -149,6 +149,27 @@ func (h *ProductHandler) Show(c *gin.Context) {
 	h.respondOwn(c, "product shown", h.products.Show)
 }
 
+// SetQuantityDiscount answers PUT /seller/products/{id}/quantity-discount.
+func (h *ProductHandler) SetQuantityDiscount(c *gin.Context) {
+	var discount model.QuantityDiscount
+	if err := c.ShouldBindJSON(&discount); err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
+		return
+	}
+	h.respondOwn(c, "quantity discount saved",
+		func(ctx context.Context, id, sellerID model.ID) (*model.Product, error) {
+			return h.products.SetQuantityDiscount(ctx, id, sellerID, &discount)
+		})
+}
+
+// RemoveQuantityDiscount answers DELETE /seller/products/{id}/quantity-discount.
+func (h *ProductHandler) RemoveQuantityDiscount(c *gin.Context) {
+	h.respondOwn(c, "quantity discount removed",
+		func(ctx context.Context, id, sellerID model.ID) (*model.Product, error) {
+			return h.products.SetQuantityDiscount(ctx, id, sellerID, nil)
+		})
+}
+
 func (h *ProductHandler) respondOwn(
 	c *gin.Context,
 	message string,

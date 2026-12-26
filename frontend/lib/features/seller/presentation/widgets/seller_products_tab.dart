@@ -11,6 +11,7 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_product_mutation_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/hide_product_button.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/quantity_discount_button.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/stock_alert_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,6 +78,7 @@ class SellerProductsTab extends ConsumerWidget {
                         if (items[i].hidden) ProductHiddenLabel(publishAt: items[i].publishAt),
                         SellerRestockWaitingLabel(productId: items[i].id),
                         StockAlertButton(productId: items[i].id, productName: items[i].name),
+                        QuantityDiscountButton(product: items[i]),
                         HideProductButton(
                           productId: items[i].id,
                           productName: items[i].name,

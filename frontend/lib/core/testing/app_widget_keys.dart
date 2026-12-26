@@ -256,6 +256,11 @@ abstract final class AppWidgetKeys {
   static const stockAlertField = ValueKey<String>('stock-alert-field');
   static const stockAlertSave = ValueKey<String>('stock-alert-save');
 
+  static ValueKey<String> quantityDiscountButton(String productId) =>
+      ValueKey('quantity-discount-$productId');
+  static const quantityDiscountUnits = ValueKey<String>('quantity-discount-units');
+  static const quantityDiscountPercent = ValueKey<String>('quantity-discount-percent');
+  static const quantityDiscountSave = ValueKey<String>('quantity-discount-save');
   static ValueKey<String> stockAlertButton(String productId) =>
       ValueKey<String>('stock-alert-$productId');
   static const productStartLater = ValueKey<String>('product-start-later');

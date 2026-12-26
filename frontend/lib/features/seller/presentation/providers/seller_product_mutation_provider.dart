@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/quantity_discount.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:flutter/foundation.dart';
@@ -56,6 +57,16 @@ class SellerProductMutation extends _$SellerProductMutation {
     return _run(
       'hide:$productId',
       () => repository.setHidden(productId, hidden: hidden),
+      productId: productId,
+    );
+  }
+
+  /// Changes the discount for buying several units; null removes it.
+  Future<bool> setQuantityDiscount(String productId, QuantityDiscount? discount) {
+    final repository = ref.read(productRepositoryProvider);
+    return _run(
+      'quantity-discount:$productId',
+      () => repository.setQuantityDiscount(productId, discount),
       productId: productId,
     );
   }

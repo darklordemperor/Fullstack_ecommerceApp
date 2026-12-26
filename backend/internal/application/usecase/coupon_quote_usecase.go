@@ -277,7 +277,7 @@ func (u *CouponUsecase) serverPricedCouponLines(
 		); err != nil {
 			return nil, err
 		}
-		priceSatang, _, _, err := cartItemPrice(product, request.variantID)
+		priceSatang, _, _, err := cartItemPrice(product, request.variantID, request.quantity)
 		if err != nil {
 			return nil, err
 		}

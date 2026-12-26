@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/api_paths.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/quantity_discount.dart';
 import 'package:ecommerce_frontend/features/product/domain/repositories/product_repository.dart';
 
 /// Dio-backed implementation of [ProductRepository].
@@ -77,6 +78,15 @@ class ProductRepositoryImpl implements ProductRepository {
   Future<void> setHidden(String id, {required bool hidden}) async {
     final path = '/seller/products/$id/hidden';
     await (hidden ? _dio.put<Object?>(path) : _dio.delete<Object?>(path));
+  }
+
+  @override
+  Future<void> setQuantityDiscount(String id, QuantityDiscount? discount) async {
+    final path = '/seller/products/$id/quantity-discount';
+    await switch (discount) {
+      final discount? => _dio.put<Object?>(path, data: discount.toJson()),
+      null => _dio.delete<Object?>(path),
+    };
   }
 
   @override

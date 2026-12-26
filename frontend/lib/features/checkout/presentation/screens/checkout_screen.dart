@@ -130,7 +130,7 @@ class CheckoutScreen extends ConsumerWidget {
         directProduct!.value!.variants.isEmpty ||
         directVariant != null;
     final subtotal = _isBuyNow
-        ? (directProduct?.value?.priceNow(directVariant) ?? 0) * (quantity ?? 1)
+        ? (directProduct?.value?.priceNow(directVariant, quantity ?? 1) ?? 0) * (quantity ?? 1)
         : selectedCartItems.fold<double>(0, (sum, item) => sum + item.subtotal);
     final subtotalSatang = (subtotal * 100).round();
     final couponLines = _isBuyNow
@@ -222,7 +222,7 @@ class CheckoutScreen extends ConsumerWidget {
                       CheckoutLineTile(
                         name: product.name,
                         image: product.imageOf(variant),
-                        price: product.priceNow(variant),
+                        price: product.priceNow(variant, quantity ?? 1),
                         quantity: quantity ?? 1,
                         sellerName: product.sellerName,
                         variantName: variant?.name ?? '',

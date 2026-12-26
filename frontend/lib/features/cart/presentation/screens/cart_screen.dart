@@ -122,6 +122,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                           image: item.image,
                           price: item.price,
                           regularPrice: item.regularPrice,
+                          quantityDiscountPercent: item.quantityDiscountPercent,
                           quantity: item.quantity,
                           variantName: item.variantName,
                           variantSku: item.variantSku,
@@ -318,6 +319,7 @@ class CartItemCard extends ConsumerWidget {
     required this.onSaveForLater,
     required this.onRemove,
     this.regularPrice,
+    this.quantityDiscountPercent = 0,
   });
 
   final String lineId;
@@ -327,6 +329,7 @@ class CartItemCard extends ConsumerWidget {
 
   /// The price before a flash sale, struck through beside the sale price.
   final double? regularPrice;
+  final int quantityDiscountPercent;
   final int quantity;
   final String variantName;
   final String variantSku;
@@ -402,7 +405,9 @@ class CartItemCard extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        l10n.flashSaleTitle,
+                        quantityDiscountPercent > 0
+                            ? l10n.quantityDiscountApplied(quantityDiscountPercent)
+                            : l10n.flashSaleTitle,
                         style: TextStyle(color: colors.primary, fontWeight: .w800),
                       ),
                     ],

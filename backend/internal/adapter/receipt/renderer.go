@@ -280,6 +280,9 @@ func itemDetail(item model.CartItem, text labels) string {
 	if !item.FlashSaleID.IsZero() && item.RegularPriceSatang > item.PriceSatang {
 		parts = append(parts, fmt.Sprintf(text.flashSale, baht(item.RegularPriceSatang)))
 	}
+	if item.QuantityDiscountPercent > 0 {
+		parts = append(parts, fmt.Sprintf(text.quantityDiscount, item.QuantityDiscountPercent, baht(item.RegularPriceSatang)))
+	}
 	return strings.Join(parts, " · ")
 }
 

@@ -649,6 +649,10 @@ func (*checkoutProductRepo) Update(context.Context, model.ID, model.ID, model.Pr
 func (*checkoutProductRepo) Delete(context.Context, model.ID, model.ID) (bool, error) {
 	return false, nil
 }
+func (*checkoutProductRepo) SetQuantityDiscount(context.Context, model.ID, model.ID, *model.QuantityDiscount) (bool, error) {
+	panic("unexpected SetQuantityDiscount call")
+}
+
 func (*checkoutProductRepo) SetHidden(context.Context, model.ID, model.ID, bool, *time.Time) (bool, error) {
 	panic("unexpected SetHidden call")
 }

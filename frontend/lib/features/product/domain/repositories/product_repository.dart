@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/quantity_discount.dart';
 
 /// Domain contract for product data access (storefront reads + seller CRUD).
 abstract interface class ProductRepository {
@@ -22,6 +23,9 @@ abstract interface class ProductRepository {
 
   /// Takes a product off the shop, or puts it back.
   Future<void> setHidden(String id, {required bool hidden});
+
+  /// Changes the discount for buying several units; null removes it.
+  Future<void> setQuantityDiscount(String id, QuantityDiscount? discount);
 
   /// Keeps a product off the shop until [publishAt].
   Future<void> schedule(String id, DateTime publishAt);

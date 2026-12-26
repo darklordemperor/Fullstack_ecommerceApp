@@ -298,6 +298,22 @@ func (r *ProductRepository) SetHidden(ctx context.Context, id, sellerID model.ID
 	return result.MatchedCount > 0, nil
 }
 
+func (r *ProductRepository) SetQuantityDiscount(
+	ctx context.Context, id, sellerID model.ID, discount *model.QuantityDiscount,
+) (bool, error) {
+	change := bson.M{"$set": bson.M{"updated_at": time.Now().UTC(), "quantity_discount": discount}}
+	if discount == nil {
+		change = bson.M{
+			"$set": bson.M{"updated_at": time.Now().UTC()}, "$unset": bson.M{"quantity_discount": ""},
+		}
+	}
+	result, err := r.collection.UpdateOne(ctx, bson.M{"_id": id, "seller_id": sellerID}, change)
+	if err != nil {
+		return false, err
+	}
+	return result.MatchedCount > 0, nil
+}
+
 func (r *ProductRepository) PublishDue(ctx context.Context, now time.Time) (*model.Product, error) {
 	var product model.Product
 	err := r.collection.FindOneAndUpdate(ctx,

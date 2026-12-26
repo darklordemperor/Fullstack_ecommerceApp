@@ -173,6 +173,21 @@ class ProductDetailBody extends ConsumerWidget {
                             perCustomerLimit: sale.perCustomerLimit,
                           ),
                         ],
+                        if (item.quantityDiscount case final discount? when sale == null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                              context.l10n.quantityDiscountOffer(
+                                discount.minQuantity,
+                                discount.discountPercent,
+                                discount.priceFor(regularPrice).asCurrency(moneyLocale),
+                              ),
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontWeight: .w800,
+                              ),
+                            ),
+                          ),
                         const SizedBox(height: 14),
                         Wrap(
                           spacing: 8,

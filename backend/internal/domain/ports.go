@@ -179,6 +179,9 @@ type ProductRepository interface {
 	// SetHidden takes a product off the shop, until publishAt if that is set,
 	// or puts it back. It is false when the seller has no such product.
 	SetHidden(ctx context.Context, id, sellerID model.ID, hidden bool, publishAt *time.Time) (bool, error)
+	// SetQuantityDiscount stores or, with nil, removes the discount. It is
+	// false when the seller has no such product.
+	SetQuantityDiscount(ctx context.Context, id, sellerID model.ID, discount *model.QuantityDiscount) (bool, error)
 	Delete(ctx context.Context, id, sellerID model.ID) (bool, error)
 	DeleteAny(ctx context.Context, id model.ID) (bool, error)
 	ReserveStock(ctx context.Context, id model.ID, variantID string, quantity int) (bool, error)

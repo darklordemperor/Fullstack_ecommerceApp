@@ -2574,6 +2574,50 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String quantityDiscountOffer(int count, int percent, String price) {
+    return 'Buy $count or more of the same option: $percent% off, $price each';
+  }
+
+  @override
+  String quantityDiscountApplied(int percent) {
+    return 'Quantity discount $percent%';
+  }
+
+  @override
+  String get quantityDiscountAdd => 'Add quantity discount';
+
+  @override
+  String quantityDiscountAt(int count, int percent) {
+    return 'Buy $count, save $percent%';
+  }
+
+  @override
+  String get quantityDiscountTitle => 'Quantity discount';
+
+  @override
+  String quantityDiscountHelp(String product) {
+    return 'Customers who buy enough of $product pay less for every unit. Each option counts on its own. A flash sale replaces the discount while it runs.';
+  }
+
+  @override
+  String get quantityDiscountUnits => 'From how many units';
+
+  @override
+  String get quantityDiscountUnitsInvalid => 'Enter 2 to 100';
+
+  @override
+  String get quantityDiscountPercent => 'Percent off';
+
+  @override
+  String get quantityDiscountPercentInvalid => 'Enter 1 to 90';
+
+  @override
+  String get quantityDiscountOff => 'Remove';
+
+  @override
+  String get quantityDiscountSaved => 'Quantity discount updated';
+
+  @override
   String get chatWithShop => 'Chat with shop';
 
   @override
@@ -3934,6 +3978,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'product_created': 'Added a product',
       'product_updated': 'Changed a product',
       'product_deleted': 'Deleted a product',
+      'quantity_discount_changed': 'Changed a quantity discount',
       'product_hidden': 'Hid a product',
       'product_shown': 'Showed a hidden product',
       'products_imported': 'Added products from a file',

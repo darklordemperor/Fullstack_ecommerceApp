@@ -58,6 +58,25 @@ func (u *ProductUsecase) Own(ctx context.Context, id, sellerID model.ID) (*model
 	return product, nil
 }
 
+// SetQuantityDiscount changes the product's quantity discount; nil removes it.
+// Carts show the new price when they are next read, and a checkout uses the
+// price of its moment.
+func (u *ProductUsecase) SetQuantityDiscount(
+	ctx context.Context, id, sellerID model.ID, discount *model.QuantityDiscount,
+) (*model.Product, error) {
+	if discount != nil && !discount.Valid() {
+		return nil, domain.ErrInvalidQuantityDiscount
+	}
+	found, err := u.products.SetQuantityDiscount(ctx, id, sellerID, discount)
+	if err != nil {
+		return nil, err
+	}
+	if !found {
+		return nil, domain.ErrProductNotOwned
+	}
+	return u.Own(ctx, id, sellerID)
+}
+
 // Hide takes a product off the shop, until publishAt if that is set. Orders
 // already placed for it go on as usual.
 func (u *ProductUsecase) Hide(

@@ -1013,6 +1013,8 @@ func registerRoutes(
 	seller.GET("/inventory-movements", h.seller.InventoryMovements)
 	seller.GET("/restock-demand", h.restockAlert.SellerDemand)
 	seller.GET("/stock-alerts", h.stockAlert.List)
+	seller.PUT("/products/:id/quantity-discount", h.product.SetQuantityDiscount)
+	seller.DELETE("/products/:id/quantity-discount", h.product.RemoveQuantityDiscount)
 	seller.PUT("/products/:id/stock-alert", h.stockAlert.Set)
 	seller.DELETE("/products/:id/stock-alert", h.stockAlert.Remove)
 	seller.GET("/questions", h.productQuestion.SellerInbox)

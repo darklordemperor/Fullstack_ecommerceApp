@@ -39,14 +39,17 @@ func cartItemFromProduct(
 }
 
 func cartItemWithProductDetails(item model.CartItem, product *model.Product) (model.CartItem, error) {
-	priceSatang, variantSKU, variantName, err := cartItemPrice(product, item.VariantID)
+	priceSatang, variantSKU, variantName, err := cartItemPrice(product, item.VariantID, item.Quantity)
 	if err != nil {
 		return model.CartItem{}, err
 	}
 	var flashSaleID model.ID
 	var regularSatang int64
+	quantityPercent := product.QuantityDiscountFor(item.Quantity)
 	if product.FlashSale != nil {
 		flashSaleID = product.FlashSale.ID
+	}
+	if product.FlashSale != nil || quantityPercent > 0 {
 		regularSatang, _, _, err = regularItemPrice(product, item.VariantID)
 		if err != nil {
 			return model.CartItem{}, err
@@ -68,17 +71,23 @@ func cartItemWithProductDetails(item model.CartItem, product *model.Product) (mo
 		Name: product.Name, Price: satangToBaht(priceSatang), PriceSatang: priceSatang,
 		Image: image, Quantity: item.Quantity,
 		FlashSaleID: flashSaleID, RegularPriceSatang: regularSatang,
+		QuantityDiscountPercent: quantityPercent,
 	}, nil
 }
 
-// cartItemPrice is what a line costs now: the regular price, or the flash
-// sale price while the product (read through FlashSaleProducts) has one.
-func cartItemPrice(product *model.Product, variantID string) (int64, string, string, error) {
+// cartItemPrice is what each unit of a line costs now: the regular price, the
+// flash sale price while the product (read through FlashSaleProducts) has one,
+// or the price with its quantity discount.
+func cartItemPrice(product *model.Product, variantID string, quantity int) (int64, string, string, error) {
 	price, sku, name, err := regularItemPrice(product, variantID)
-	if err != nil || product.FlashSale == nil {
-		return price, sku, name, err
+	if err != nil {
+		return 0, "", "", err
 	}
-	return model.FlashSalePrice(price, product.FlashSale.DiscountPercent), sku, name, nil
+	percent := product.QuantityDiscountFor(quantity)
+	if product.FlashSale != nil {
+		percent = product.FlashSale.DiscountPercent
+	}
+	return model.FlashSalePrice(price, percent), sku, name, nil
 }
 
 func regularItemPrice(product *model.Product, variantID string) (int64, string, string, error) {

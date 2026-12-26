@@ -4419,6 +4419,78 @@ abstract class AppLocalizations {
   /// **'{column} is longer than 100 characters'**
   String shipOrdersTooLong(String column);
 
+  /// No description provided for @quantityDiscountOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy {count} or more of the same option: {percent}% off, {price} each'**
+  String quantityDiscountOffer(int count, int percent, String price);
+
+  /// No description provided for @quantityDiscountApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity discount {percent}%'**
+  String quantityDiscountApplied(int percent);
+
+  /// No description provided for @quantityDiscountAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add quantity discount'**
+  String get quantityDiscountAdd;
+
+  /// No description provided for @quantityDiscountAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy {count}, save {percent}%'**
+  String quantityDiscountAt(int count, int percent);
+
+  /// No description provided for @quantityDiscountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity discount'**
+  String get quantityDiscountTitle;
+
+  /// No description provided for @quantityDiscountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers who buy enough of {product} pay less for every unit. Each option counts on its own. A flash sale replaces the discount while it runs.'**
+  String quantityDiscountHelp(String product);
+
+  /// No description provided for @quantityDiscountUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'From how many units'**
+  String get quantityDiscountUnits;
+
+  /// No description provided for @quantityDiscountUnitsInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 2 to 100'**
+  String get quantityDiscountUnitsInvalid;
+
+  /// No description provided for @quantityDiscountPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Percent off'**
+  String get quantityDiscountPercent;
+
+  /// No description provided for @quantityDiscountPercentInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 to 90'**
+  String get quantityDiscountPercentInvalid;
+
+  /// No description provided for @quantityDiscountOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get quantityDiscountOff;
+
+  /// No description provided for @quantityDiscountSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity discount updated'**
+  String get quantityDiscountSaved;
+
   /// No description provided for @chatWithShop.
   ///
   /// In en, this message translates to:
@@ -6594,7 +6666,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffAction.
   ///
   /// In en, this message translates to:
-  /// **'{action, select, product_created{Added a product} product_updated{Changed a product} product_deleted{Deleted a product} product_hidden{Hid a product} product_shown{Showed a hidden product} products_imported{Added products from a file} products_downloaded{Downloaded the product file} products_file_updated{Changed products with a file} stock_alert_changed{Changed a low-stock alert} orders_downloaded{Downloaded orders} orders_shipped{Shipped several orders} packing_slip_downloaded{Downloaded a packing slip} order_updated{Updated an order} return_approved{Approved a return} return_rejected{Declined a return} return_received{Received a return} replacement_sent{Sent a replacement} return_restocked{Put a return back into stock} quick_replies_changed{Changed the quick replies} question_answered{Answered a question} review_replied{Replied to a review} review_reply_removed{Removed a reply to a review} message_sent{Sent a chat message} chat_blocked{Blocked a chat} chat_unblocked{Unblocked a chat} other{{action}}}'**
+  /// **'{action, select, product_created{Added a product} product_updated{Changed a product} product_deleted{Deleted a product} quantity_discount_changed{Changed a quantity discount} product_hidden{Hid a product} product_shown{Showed a hidden product} products_imported{Added products from a file} products_downloaded{Downloaded the product file} products_file_updated{Changed products with a file} stock_alert_changed{Changed a low-stock alert} orders_downloaded{Downloaded orders} orders_shipped{Shipped several orders} packing_slip_downloaded{Downloaded a packing slip} order_updated{Updated an order} return_approved{Approved a return} return_rejected{Declined a return} return_received{Received a return} replacement_sent{Sent a replacement} return_restocked{Put a return back into stock} quick_replies_changed{Changed the quick replies} question_answered{Answered a question} review_replied{Replied to a review} review_reply_removed{Removed a reply to a review} message_sent{Sent a chat message} chat_blocked{Blocked a chat} chat_unblocked{Unblocked a chat} other{{action}}}'**
   String staffAction(String action);
 
   /// No description provided for @shopWorkTitle.

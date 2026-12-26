@@ -2671,6 +2671,56 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /seller/products/{id}/quantity-discount:
+    put:
+      operationId: setQuantityDiscount
+      tags: [seller]
+      summary: Give a discount to customers who buy several units
+      description: >-
+        Takes the percentage off every unit of a cart line with at least
+        `min_quantity` units; each variant is a line of its own. The unit
+        price is rounded half up to the satang, like a flash sale's, and a
+        flash sale replaces the discount while it runs. Editing the product
+        keeps the discount.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/QuantityDiscount" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/Product" } }
+        "400":
+          description: Out of range; code `invalid_quantity_discount`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: removeQuantityDiscount
+      tags: [seller]
+      summary: Remove a product's quantity discount
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/Product" } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /seller/products/{id}/hidden:
     put:
       operationId: hideSellerProduct
@@ -5669,6 +5719,15 @@ components:
           type: string
           format: date-time
           description: When a hidden product goes on sale by itself; missing when nothing is planned.
+        quantity_discount:
+          $ref: "#/components/schemas/QuantityDiscount"
+
+    QuantityDiscount:
+      type: object
+      required: [min_quantity, discount_percent]
+      properties:
+        min_quantity: { type: integer, minimum: 2, maximum: 100 }
+        discount_percent: { type: integer, minimum: 1, maximum: 90 }
 
     ProductFlashSale:
       type: object
@@ -5985,7 +6044,10 @@ components:
         regular_price_satang:
           type: integer
           format: int64
-          description: The price before the flash sale, on sale-priced lines.
+          description: The price before the flash sale or quantity discount, on such lines.
+        quantity_discount_percent:
+          type: integer
+          description: Set when the line has enough units for the product's quantity discount.
 
     Cart:
       type: object

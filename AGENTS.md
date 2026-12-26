@@ -406,6 +406,13 @@ product and seller detail links.
   coupons. Sold-out sales revert to the regular price; refunds keep units
   sold. Allowance counters follow the coupon rule (create, then
   conditionally increment) and are erased with the account.
+- Quantity discounts (`PUT`, `DELETE /seller/products/{id}/quantity-discount`): one
+  per product, `min_quantity` 2-100 units of one line (each variant on its own),
+  1-90% off every unit. A flash sale replaces it, they never add up. Every price
+  goes through `cartItemPrice(product, variant, quantity)`; the app repeats the
+  rounding in `ProductModel.priceNow`. The line keeps `quantity_discount_percent`
+  and the regular price, so orders, receipts and returns use the price paid.
+  Editing the product keeps the discount (older apps do not know it).
 - Seller payouts are recorded, never executed: admins transfer off-platform
   and record the reference (`POST /admin/payouts`, audited). The ledger
   books a sale when an order is delivered (items less the shop's own
