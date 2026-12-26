@@ -7,6 +7,7 @@ import 'package:ecommerce_frontend/core/session/session_epoch.dart';
 import 'package:ecommerce_frontend/features/growth/data/repositories/growth_repository_impl.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/domain/repositories/growth_repository.dart';
+import 'package:ecommerce_frontend/features/home/presentation/providers/tab_badges_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -80,9 +81,11 @@ Future<ReviewEligibilityModel> reviewEligibility(Ref ref, String productId) {
 }
 
 @Riverpod(keepAlive: true)
-Future<NotificationPageModel> notifications(Ref ref) {
+Future<NotificationPageModel> notifications(Ref ref) async {
   ref.watch(sessionEpochProvider);
-  return ref.watch(growthRepositoryProvider).notifications();
+  final page = await ref.watch(growthRepositoryProvider).notifications();
+  if (ref.mounted) ref.read(tabBadgesProvider.notifier).showNotifications(page.unreadCount);
+  return page;
 }
 
 /// The customer's support tickets, a page at a time.

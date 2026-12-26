@@ -4,6 +4,7 @@ import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
+import 'package:ecommerce_frontend/features/home/presentation/providers/tab_badges_provider.dart';
 import 'package:ecommerce_frontend/features/push/domain/entities/push_target.dart';
 import 'package:ecommerce_frontend/features/push/presentation/providers/push_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,6 +41,7 @@ class PushBootstrap extends ConsumerWidget {
       final message = ref.read(pushLifecycleProvider).lastForegroundMessage;
       if (message == null) return;
       ref.invalidate(notificationsProvider);
+      unawaited(ref.read(tabBadgesProvider.notifier).reload());
       final text = message.displayText;
       if (text.isEmpty) return;
       final l10n = context.l10n;

@@ -12,6 +12,7 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
+import 'package:ecommerce_frontend/features/home/presentation/providers/tab_badges_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/content_report_provider.dart';
@@ -50,7 +51,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final product = ref.watch(productDetailProvider(widget.id));
     final loggedIn = ref.watch(authProvider.select((state) => state.isLoggedIn));
     final wishlist = loggedIn ? ref.watch(wishlistStatusProvider(widget.id)) : null;
-    final cartCount = loggedIn ? ref.watch(cartProvider.select((cart) => cart.value?.count)) : null;
+    final cartCount = loggedIn
+        ? ref.watch(tabBadgesProvider.select((tabs) => tabs.cartProducts))
+        : null;
     final shareState = ref.watch(marketplaceShareControllerProvider);
     final item = product.value;
     final selectedVariant = _selectedVariant(item);

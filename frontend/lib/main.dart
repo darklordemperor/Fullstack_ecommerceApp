@@ -21,12 +21,13 @@ Future<void> main() async {
   // Before anything else can fail: Crash.init sends uncaught framework and
   // async errors to Crashlytics (it replaces the old guarded zone).
   await Crash.init();
-  await AnalyticsLog.init();
   await PushSetup.init();
   AppFonts.registerLicenses();
   // Orientation is declared per device in Info.plist / AndroidManifest, not
   // locked here: a runtime portrait lock fights iPad multitasking.
   runApp(const ProviderScope(child: ShopApp()));
+  // Nothing on screen waits for analytics.
+  await AnalyticsLog.init();
 }
 
 class ShopApp extends ConsumerWidget {

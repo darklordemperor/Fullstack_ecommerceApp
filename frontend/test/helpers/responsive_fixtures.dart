@@ -9,6 +9,8 @@ import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_pro
 import 'package:ecommerce_frontend/features/cart/domain/entities/cart_model.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
+import 'package:ecommerce_frontend/features/home/domain/entities/tab_badge_counts.dart';
+import 'package:ecommerce_frontend/features/home/presentation/providers/tab_badges_provider.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
@@ -40,6 +42,15 @@ class SettingsStub extends AppSettings {
   final String language;
   @override
   AppSettingsState build() => AppSettingsState(languageCode: language);
+}
+
+/// One product in the cart and three unread notifications.
+class TabBadgesStub extends TabBadges {
+  @override
+  TabBadgeCounts build() => const TabBadgeCounts(cartProducts: 1, unreadNotifications: 3);
+
+  @override
+  Future<void> reload() async {}
 }
 
 class CartStub extends Cart {

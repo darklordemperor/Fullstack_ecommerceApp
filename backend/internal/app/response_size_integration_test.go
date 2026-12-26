@@ -38,6 +38,7 @@ func TestResponseSizesStayWithinTheirLimits(t *testing.T) {
 		{"recommendations", "/recommendations", customer.Token, 15_000},
 		{"shop products", "/sellers/" + products[0].SellerID.Hex() + "/products", "", 57_000},
 		{"wishlist", "/wishlist", customer.Token, 43_000},
+		{"tab badges", "/users/me/badges", customer.Token, 120},
 		{"cart", "/cart", customer.Token, 1_400},
 		{"notifications", "/notifications?page=1&limit=20", customer.Token, 6_000},
 		{"orders", "/orders?page=1&limit=20", customer.Token, 14_000},

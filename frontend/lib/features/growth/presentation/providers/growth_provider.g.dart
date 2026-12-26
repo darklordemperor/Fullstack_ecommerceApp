@@ -683,7 +683,7 @@ final class NotificationsProvider
   }
 }
 
-String _$notificationsHash() => r'6861f5caa64bc2e4d9c2228f01c3ddb9f522d069';
+String _$notificationsHash() => r'9ef3eba813b1f64186b68d8c66e9d1b677bfed5a';
 
 /// The customer's support tickets, a page at a time.
 

@@ -21,6 +21,9 @@ import 'package:ecommerce_frontend/features/checkout/presentation/providers/ship
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/domain/repositories/growth_repository.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
+import 'package:ecommerce_frontend/features/home/domain/entities/tab_badge_counts.dart';
+import 'package:ecommerce_frontend/features/home/domain/repositories/tab_badge_repository.dart';
+import 'package:ecommerce_frontend/features/home/presentation/providers/tab_badges_provider.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
@@ -57,6 +60,7 @@ Future<void> runCustomerJourney(WidgetTester tester) async {
         authRepositoryProvider.overrideWithValue(const _JourneyAuthRepository()),
         productRepositoryProvider.overrideWithValue(const _JourneyProductRepository()),
         cartRepositoryProvider.overrideWithValue(cartRepository),
+        tabBadgeRepositoryProvider.overrideWithValue(const _JourneyTabBadges()),
         paymentPresenterProvider.overrideWithValue(const _NoopPaymentPresenter()),
         shippingRepositoryProvider.overrideWithValue(const _JourneyShippingRepository()),
         voucherRepositoryProvider.overrideWithValue(FakeVoucherRepository()),
@@ -572,4 +576,11 @@ class _JourneyAddressRepository implements AddressRepository {
 
   @override
   Future<List<AddressModel>> setDefault(String id) async => const [_home];
+}
+
+class _JourneyTabBadges implements TabBadgeRepository {
+  const _JourneyTabBadges();
+
+  @override
+  Future<TabBadgeCounts> counts() async => const TabBadgeCounts();
 }

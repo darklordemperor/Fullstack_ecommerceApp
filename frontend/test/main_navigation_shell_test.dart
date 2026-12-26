@@ -11,7 +11,9 @@ import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_pro
 import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
+import 'package:ecommerce_frontend/features/growth/domain/repositories/growth_repository.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
+import 'package:ecommerce_frontend/features/home/presentation/providers/tab_badges_provider.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,13 +45,10 @@ void main() {
         overrides: [
           appSettingsProvider.overrideWith(() => SettingsStub(language)),
           cartProvider.overrideWith(CartStub.new),
+          tabBadgesProvider.overrideWith(TabBadgesStub.new),
           authProvider.overrideWith(SignedInAuthStub.new),
           chatRepositoryProvider.overrideWithValue(chats ?? FakeChatRepository()),
-          notificationsProvider.overrideWith(
-            (ref) =>
-                notifications?.call() ??
-                Future.value(const NotificationPageModel(items: [], meta: .empty, unreadCount: 3)),
-          ),
+          growthRepositoryProvider.overrideWithValue(_Notifications(notifications)),
         ],
         child: MaterialApp(
           theme: theme,
@@ -129,6 +128,8 @@ void main() {
           unreadCount: fetches > 1 ? 1 : 0,
         );
       },
+      // The tab that has loaded its list before.
+      page: Consumer(builder: (_, ref, _) => Text('${ref.watch(notificationsProvider).isLoading}')),
     );
     expect(fetches, 1);
 
@@ -559,4 +560,14 @@ double _contrastRatio(Color first, Color second) {
   final a = first.computeLuminance();
   final b = second.computeLuminance();
   return (math.max(a, b) + .05) / (math.min(a, b) + .05);
+}
+
+class _Notifications extends Fake implements GrowthRepository {
+  _Notifications(this._load);
+
+  final Future<NotificationPageModel> Function()? _load;
+
+  @override
+  Future<NotificationPageModel> notifications() =>
+      _load?.call() ?? .value(const NotificationPageModel(items: [], meta: .empty, unreadCount: 3));
 }

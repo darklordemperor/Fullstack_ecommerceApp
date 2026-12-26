@@ -9,6 +9,7 @@ import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_pro
 import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
+import 'package:ecommerce_frontend/features/home/presentation/providers/tab_badges_provider.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,6 +53,7 @@ void main() {
         overrides: [
           appSettingsProvider.overrideWith(() => SettingsStub(language)),
           cartProvider.overrideWith(CartStub.new),
+          tabBadgesProvider.overrideWith(TabBadgesStub.new),
           authProvider.overrideWith(SignedInAuthStub.new),
           chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
           notificationsProvider.overrideWith(

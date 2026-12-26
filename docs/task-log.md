@@ -2042,3 +2042,9 @@ photos, offline use, categories run by admins, shop staff.
 - **Change:** product cards and shop logos load the 400 px copy of a photo instead of the full 1,600 px one, which cost about 10 MB of memory per card. The product page decodes its photos no wider than the screen and shows the card's copy until they arrive; only the photo viewer, which zooms, keeps every pixel.
 - **Verified:** widget test of the three sizes, `dart analyze`, all Flutter tests and the customer journey.
 - **Not verified:** the new numbers on Android come with this list's last entry.
+
+## 2026-12-26: The app starts without the cart and the notifications
+
+- **Change:** `GET /users/me/badges` answers the two numbers on the tab bar (80 bytes). The app used to load the whole cart and a page of notifications for them at every start; both now load when their tab opens, and tell the tab bar their number from then on. Adding a product to a cart that was never opened keeps the newer answer. Analytics starts after the first frame.
+- **Verified:** integration test (a product in two variants counts once, reading all, 401 without a session), the size limit, the API description's test, five new Flutter tests, `dart analyze`, all Flutter tests and the customer journey.
+- **Not verified:** the Android start with this change comes with this list's last entry; analytics needs a Firebase project.

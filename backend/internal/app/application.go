@@ -372,6 +372,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	notificationHandler := handler.NewNotificationHandler(
 		usecase.NewNotificationUsecase(notificationRepo),
 	)
+	tabBadgesHandler := handler.NewTabBadgesHandler(
+		usecase.NewTabBadgesUsecase(cartRepo, notificationRepo),
+	)
 	supportUsecase := usecase.NewSupportUsecase(supportRepo, notificationRepo)
 	supportHandler := handler.NewSupportHandler(supportUsecase)
 	refundHandler := handler.NewRefundHandler(refundUsecase)
@@ -488,6 +491,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		coupon:          couponHandler,
 		couponWallet:    handler.NewCouponWalletHandler(couponWalletUsecase),
 		notification:    notificationHandler,
+		tabBadges:       tabBadgesHandler,
 		support:         supportHandler,
 		refund:          refundHandler,
 		restockAlert:    restockAlertHandler,
@@ -684,6 +688,7 @@ type routeHandlers struct {
 	coupon          *handler.CouponHandler
 	couponWallet    *handler.CouponWalletHandler
 	notification    *handler.NotificationHandler
+	tabBadges       *handler.TabBadgesHandler
 	support         *handler.SupportHandler
 	refund          *handler.RefundHandler
 	restockAlert    *handler.RestockAlertHandler
@@ -772,6 +777,7 @@ func registerRoutes(
 	users := api.Group("/users", authenticated)
 	users.GET("/me", h.user.Me)
 	users.PUT("/me", h.user.UpdateMe)
+	users.GET("/me/badges", h.tabBadges.Get)
 	users.DELETE("/me", h.accountDeletion.DeleteMe)
 	users.PUT("/me/password", h.auth.ChangePassword)
 	users.GET("/me/two-factor", h.twoFactor.Status)

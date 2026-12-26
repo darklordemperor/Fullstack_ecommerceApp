@@ -7,9 +7,10 @@ import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/tab_reselect.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
-import 'package:ecommerce_frontend/features/cart/presentation/providers/cart_provider.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
+import 'package:ecommerce_frontend/features/home/domain/entities/tab_badge_counts.dart';
+import 'package:ecommerce_frontend/features/home/presentation/providers/tab_badges_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/shop_staff_provider.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,21 +55,8 @@ class MainNavigationShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final cartCount = ref.watch(
-      cartProvider.select(
-        (cart) => switch (cart.value) {
-          final value? => value.count,
-          null => 0,
-        },
-      ),
-    );
-    final unreadCount = ref.watch(
-      notificationsProvider.select(
-        (notifications) => switch (notifications.value) {
-          final value? => value.unreadCount,
-          null => 0,
-        },
-      ),
+    final TabBadgeCounts(cartProducts: cartCount, unreadNotifications: unreadCount) = ref.watch(
+      tabBadgesProvider,
     );
     final unreadChats = ref.watch(chatUnreadTotalProvider);
     final items = [
@@ -121,7 +109,7 @@ class MainNavigationShell extends ConsumerWidget {
           ..invalidate(myShopWorkProvider);
       }
       // New notifications may have arrived since the list loaded; the cached
-      // items stay visible while it reloads.
+      // items stay visible while it reloads. It tells the tab its new number.
       if (index == notificationsTabIndex) ref.invalidate(notificationsProvider);
       // Tapping the open tab again scrolls its page back to the top.
       if (index == currentIndex) {

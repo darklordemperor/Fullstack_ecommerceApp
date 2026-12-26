@@ -3495,6 +3495,31 @@ paths:
         "401": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/UserActionRateLimited" }
 
+  /users/me/badges:
+    get:
+      operationId: getTabBadges
+      tags: [users]
+      summary: The numbers on the app's tab bar
+      description: >-
+        How many different products are in the cart, and how many notifications
+        are unread, without loading either list.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: object
+                        required: [cart_products, unread_notifications]
+                        properties:
+                          cart_products: { type: integer }
+                          unread_notifications: { type: integer }
+        "401": { $ref: "#/components/responses/Error" }
+
   /users/me/vouchers:
     get:
       operationId: listSavedVouchers

@@ -13,6 +13,7 @@ import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/screens/notifications_screen.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/screens/wishlist_screen.dart';
+import 'package:ecommerce_frontend/features/home/presentation/providers/tab_badges_provider.dart';
 import 'package:ecommerce_frontend/features/home/presentation/screens/home_screen.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
@@ -91,6 +92,7 @@ void main() {
               authProvider.overrideWith(SignedInAuthStub.new),
               appSettingsProvider.overrideWith(() => SettingsStub('en')),
               cartProvider.overrideWith(CartStub.new),
+              tabBadgesProvider.overrideWith(TabBadgesStub.new),
               chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
               productsProvider.overrideWith(
                 (ref) async => ProductPageModel(items: products, meta: .empty),

@@ -99,9 +99,7 @@ func (r *NotificationRepository) List(
 	if err != nil {
 		return nil, err
 	}
-	unread, err := r.collection.CountDocuments(ctx, bson.M{
-		"user_id": userID, "read_at": bson.M{"$exists": false},
-	})
+	unread, err := r.CountUnread(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -136,6 +134,12 @@ func (r *NotificationRepository) List(
 		},
 		UnreadCount: unread,
 	}, nil
+}
+
+func (r *NotificationRepository) CountUnread(ctx context.Context, userID model.ID) (int64, error) {
+	return r.collection.CountDocuments(ctx, bson.M{
+		"user_id": userID, "read_at": bson.M{"$exists": false},
+	})
 }
 
 func (r *NotificationRepository) MarkRead(

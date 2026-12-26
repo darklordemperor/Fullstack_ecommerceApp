@@ -13,6 +13,7 @@ import 'package:ecommerce_frontend/features/cart/domain/repositories/cart_reposi
 import 'package:ecommerce_frontend/features/checkout/data/payment_presenter.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/checkout_result.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
+import 'package:ecommerce_frontend/features/home/presentation/providers/tab_badges_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'cart_provider.g.dart';
@@ -44,14 +45,30 @@ class Cart extends _$Cart {
   CartRepository get _repository => ref.read(cartRepositoryProvider);
 
   @override
-  Future<CartModel> build() {
+  Future<CartModel> build() async {
     ref.watch(sessionEpochProvider);
-    return ref.read(cartRepositoryProvider).get();
+    listenSelf((_, next) {
+      if (next case AsyncData(value: final cart)) {
+        ref.read(tabBadgesProvider.notifier).showCart(cart.count);
+      }
+    });
+    final changes = _changes;
+    final loaded = await ref.read(cartRepositoryProvider).get();
+    // Adding a product opens the cart too, and its answer is the newer one.
+    return changes == _changes ? loaded : state.value ?? loaded;
+  }
+
+  /// Counts the carts that answers to changes brought.
+  int _changes = 0;
+
+  void _show(CartModel cart) {
+    _changes++;
+    state = AsyncData(cart);
   }
 
   Future<void> add(String productId, int quantity, {String? variantId}) async {
     final repository = ref.read(cartRepositoryProvider);
-    state = AsyncData(await repository.add(productId, quantity, variantId: variantId));
+    _show(await repository.add(productId, quantity, variantId: variantId));
     unawaited(
       AnalyticsLog.event(
         'add_to_cart',
@@ -67,7 +84,7 @@ class Cart extends _$Cart {
   /// Puts a past order back into the cart; the result says what is missing.
   Future<BuyAgainResult> buyAgain(String orderId) async {
     final result = await _repository.buyAgain(orderId);
-    if (ref.mounted) state = AsyncData(result.cart);
+    if (ref.mounted) _show(result.cart);
     return result;
   }
 
@@ -124,7 +141,7 @@ class Cart extends _$Cart {
     final line = saved.line.selection;
     final before = state.value?.quantityOf(line) ?? 0;
     final cart = await _repository.moveToCart(line);
-    if (ref.mounted) state = AsyncData(cart);
+    if (ref.mounted) _show(cart);
     return cart.quantityOf(line) - before;
   }
 
@@ -358,7 +375,7 @@ class Cart extends _$Cart {
     final previous = state;
     state = AsyncData(localChange(current));
     try {
-      state = AsyncData(await request());
+      _show(await request());
     } catch (_) {
       state = previous;
       rethrow;
