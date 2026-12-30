@@ -5,8 +5,8 @@ go 1.26.10
 toolchain go1.26.12
 
 require (
-	github.com/gin-contrib/cors v1.7.12
-	github.com/gin-gonic/gin v1.12.0
+	github.com/gin-contrib/cors v1.7.13
+	github.com/gin-gonic/gin v1.13.0
 	github.com/go-text/typesetting v0.3.5
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/minio/minio-go/v7 v7.4.1
