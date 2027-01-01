@@ -147,7 +147,9 @@ class SellerFulfillmentAction extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final updating = ref.watch(sellerFulfillmentProvider).updatingOrderId == orderId;
+    final updating = ref.watch(
+      sellerFulfillmentProvider.select((state) => state.updatingOrderId == orderId),
+    );
     final nextStatus = switch (status) {
       'paid' => 'processing',
       'processing' => 'shipped',

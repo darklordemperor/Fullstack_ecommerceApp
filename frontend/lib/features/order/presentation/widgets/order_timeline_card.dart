@@ -1,5 +1,6 @@
 import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/text_extensions.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
@@ -20,7 +21,7 @@ class OrderTimelineCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final order = ref.watch(customerOrderProvider(orderId)).value;
+    final order = ref.watch(customerOrderProvider(orderId).select((state) => state.value));
     if (order == null) return const SizedBox.shrink();
     final l10n = context.l10n;
     final theme = Theme.of(context);
@@ -80,9 +81,7 @@ class OrderTimelineCard extends ConsumerWidget {
                               crossAxisAlignment: .center,
                               spacing: AppSpace.sm,
                               children: [
-                                Text(
-                                  [carrier, tracking].where((part) => part.isNotEmpty).join(' '),
-                                ),
+                                Text([carrier, tracking].joinFilled(' ')),
                                 TextButton.icon(
                                   key: AppWidgetKeys.orderCopyTrackingButton,
                                   onPressed: () => _copy(context, tracking, l10n.trackingCopied),

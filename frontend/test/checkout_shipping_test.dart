@@ -109,7 +109,7 @@ void main() {
     // card: kept in the cache area it is only offstage, and still watching.
     final builtCard = find.byKey(AppWidgetKeys.checkoutAddressCard, skipOffstage: false);
     for (int drag = 0; drag < 40 && builtCard.evaluate().isNotEmpty; drag++) {
-      await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+      await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -300));
       await tester.pumpUntilSettled();
     }
     expect(builtCard, findsNothing, reason: 'the card must be unbuilt for this check to matter');

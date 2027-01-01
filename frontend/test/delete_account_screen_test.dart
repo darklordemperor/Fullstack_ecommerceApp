@@ -148,7 +148,7 @@ Future<void> _reveal(WidgetTester tester, Finder finder) async {
   }
 
   for (int attempt = 0; attempt < 30 && !onScreen(); attempt++) {
-    await tester.drag(find.byType(ListView).last, const Offset(0, -120));
+    await tester.drag(find.byType(SingleChildScrollView).last, const Offset(0, -120));
     await tester.pumpUntilSettled();
   }
   expect(onScreen(), isTrue, reason: 'could not scroll $finder on screen');

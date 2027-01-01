@@ -57,8 +57,9 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
 
   @override
   Widget build(BuildContext context) {
-    final mutation = ref.watch(sellerProductMutationProvider);
-    final saving = mutation.isSaving(widget.productId);
+    final saving = ref.watch(
+      sellerProductMutationProvider.select((state) => state.isSaving(widget.productId)),
+    );
     final product = widget.productId == null
         ? null
         : ref.watch(ownProductProvider(widget.productId!));
@@ -76,7 +77,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
       useVariants = p.variants.isNotEmpty;
       variants
         ..clear()
-        ..addAll(p.variants.map(SellerVariantDraft.fromModel));
+        ..addAll([for (final variant in p.variants) SellerVariantDraft.fromModel(variant)]);
     });
 
     return Scaffold(
@@ -94,229 +95,232 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
         ),
         _ => Form(
           key: formKey,
-          child: ListView(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpace.lg),
-            children: [
-              TextFormField(
-                controller: name,
-                decoration: InputDecoration(
-                  labelText: context.l10n.productName,
-                  prefixIcon: const Icon(Icons.sell_outlined),
-                ),
-                textInputAction: .next,
-                validator: (value) =>
-                    value == null || value.trim().isEmpty ? context.l10n.enterAProductName : null,
-              ),
-              AppSpace.gapMd,
-              TextFormField(
-                controller: description,
-                minLines: 3,
-                maxLines: 5,
-                decoration: InputDecoration(
-                  labelText: context.l10n.description,
-                  prefixIcon: const Icon(Icons.description_outlined),
-                ),
-                validator: (value) => value == null || value.trim().length < 10
-                    ? context.l10n.describeTheProductInAtLeast
-                    : null,
-              ),
-              AppSpace.gapMd,
-              TextFormField(
-                controller: price,
-                enabled: !useVariants,
-                keyboardType: const .numberWithOptions(decimal: true),
-                inputFormatters: [_PriceInputFormatter()],
-                decoration: InputDecoration(
-                  labelText: context.l10n.price,
-                  prefixText: '\u0E3F ',
-                  prefixIcon: const Icon(Icons.payments_outlined),
-                ),
-                validator: (value) {
-                  if (useVariants) return null;
-                  final parsed = double.tryParse(value ?? '');
-                  if (parsed == null || parsed <= 0) {
-                    return context.l10n.enterAPriceGreaterThan0;
-                  }
-                  if (parsed > 1000000) {
-                    return context.l10n.priceCannotBeOverMax;
-                  }
-                  return null;
-                },
-              ),
-              AppSpace.gapMd,
-              TextFormField(
-                controller: stock,
-                enabled: !useVariants,
-                keyboardType: .number,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(2),
-                ],
-                decoration: InputDecoration(
-                  labelText: context.l10n.stockQuantity,
-                  prefixIcon: const Icon(Icons.inventory_2_outlined),
-                ),
-                validator: (value) {
-                  if (useVariants) return null;
-                  final parsed = int.tryParse(value ?? '');
-                  if (parsed == null) {
-                    return context.l10n.enterAvailableStock;
-                  }
-                  if (parsed > 99) {
-                    return context.l10n.stockCannotBeOver99;
-                  }
-                  return null;
-                },
-              ),
-              AppSpace.gapMd,
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  context.l10n.productVariantsTitle,
-                  style: const TextStyle(fontWeight: .w900),
-                ),
-                subtitle: Text(context.l10n.variantsHelp),
-                value: useVariants,
-                onChanged: (value) {
-                  setState(() {
-                    useVariants = value;
-                    if (value && variants.isEmpty) {
-                      variants.add(.empty());
-                    }
-                  });
-                },
-              ),
-              if (useVariants) ...[
-                for (int i = 0; i < variants.length; i++) ...[
-                  SellerVariantEditor(
-                    index: i,
-                    sku: variants[i].sku,
-                    name: variants[i].name,
-                    size: variants[i].size,
-                    color: variants[i].color,
-                    price: variants[i].price,
-                    stock: variants[i].stock,
-                    photos: images,
-                    photo: variants[i].photo,
-                    onPhoto: (photo) => setState(() => variants[i].photo = photo),
-                    canRemove: variants.length > 1,
-                    onRemove: () => setState(() {
-                      variants.removeAt(i).dispose();
-                    }),
+            child: Column(
+              crossAxisAlignment: .stretch,
+              children: [
+                TextFormField(
+                  controller: name,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.productName,
+                    prefixIcon: const Icon(Icons.sell_outlined),
                   ),
-                  AppSpace.gapSm,
-                ],
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: OutlinedButton.icon(
-                    onPressed: variants.length >= 50
-                        ? null
-                        : () => setState(() => variants.add(.empty())),
-                    icon: const Icon(Icons.add_rounded),
-                    label: Text(context.l10n.addVariant),
-                  ),
+                  textInputAction: .next,
+                  validator: (value) =>
+                      value == null || value.trim().isEmpty ? context.l10n.enterAProductName : null,
                 ),
                 AppSpace.gapMd,
-              ],
-              DropdownButtonFormField<String>(
-                isExpanded: true,
-                initialValue: category,
-                items: [
-                  // A category this list does not know stays as it is.
-                  for (final c in {
-                    for (final item in ref.watch(productCategoriesProvider)) item.code,
-                    category,
-                  })
-                    DropdownMenuItem(value: c, child: Text(ref.categoryLabel(context, c))),
-                ],
-                onChanged: (v) => setState(() => category = v ?? category),
-                decoration: InputDecoration(
-                  labelText: context.l10n.category,
-                  prefixIcon: const Icon(Icons.category_outlined),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                context.l10n.productImages,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w700),
-              ),
-              AppSpace.gapSm,
-              if (images.isEmpty)
-                AppEmptyState(
-                  icon: Icons.add_photo_alternate_outlined,
-                  title: context.l10n.addAtLeastOneImage,
-                  message: context.l10n.chooseAProductPhotoFromYour,
-                )
-              else
-                SizedBox(
-                  height: 112,
-                  child: ListView.separated(
-                    scrollDirection: .horizontal,
-                    itemCount: images.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 10),
-                    itemBuilder: (_, i) => Stack(
-                      children: [
-                        ClipRRect(
-                          borderRadius: const BorderRadius.all(.circular(8)),
-                          child: AppProductImage(image: images[i], width: 112, height: 112),
-                        ),
-                        Positioned(
-                          right: 4,
-                          top: 4,
-                          child: IconButton.filledTonal(
-                            tooltip: context.l10n.remove,
-                            icon: const Icon(Icons.close),
-                            onPressed: () => setState(() {
-                              final removed = images.removeAt(i);
-                              for (final variant in variants) {
-                                if (variant.photo == removed) variant.photo = null;
-                              }
-                            }),
-                          ),
-                        ),
-                      ],
-                    ),
+                TextFormField(
+                  controller: description,
+                  minLines: 3,
+                  maxLines: 5,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.description,
+                    prefixIcon: const Icon(Icons.description_outlined),
                   ),
+                  validator: (value) => value == null || value.trim().length < 10
+                      ? context.l10n.describeTheProductInAtLeast
+                      : null,
                 ),
-              if (uploadingImage) ...[
-                AppSpace.gapSm,
-                const LinearProgressIndicator(),
-                AppSpace.gapSm,
-                Text(context.l10n.imageUploading),
-              ],
-              AppSpace.gapMd,
-              Row(
-                children: [
-                  Expanded(
+                AppSpace.gapMd,
+                TextFormField(
+                  controller: price,
+                  enabled: !useVariants,
+                  keyboardType: const .numberWithOptions(decimal: true),
+                  inputFormatters: [_PriceInputFormatter()],
+                  decoration: InputDecoration(
+                    labelText: context.l10n.price,
+                    prefixText: '\u0E3F ',
+                    prefixIcon: const Icon(Icons.payments_outlined),
+                  ),
+                  validator: (value) {
+                    if (useVariants) return null;
+                    final parsed = double.tryParse(value ?? '');
+                    if (parsed == null || parsed <= 0) {
+                      return context.l10n.enterAPriceGreaterThan0;
+                    }
+                    if (parsed > 1000000) {
+                      return context.l10n.priceCannotBeOverMax;
+                    }
+                    return null;
+                  },
+                ),
+                AppSpace.gapMd,
+                TextFormField(
+                  controller: stock,
+                  enabled: !useVariants,
+                  keyboardType: .number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(2),
+                  ],
+                  decoration: InputDecoration(
+                    labelText: context.l10n.stockQuantity,
+                    prefixIcon: const Icon(Icons.inventory_2_outlined),
+                  ),
+                  validator: (value) {
+                    if (useVariants) return null;
+                    final parsed = int.tryParse(value ?? '');
+                    if (parsed == null) {
+                      return context.l10n.enterAvailableStock;
+                    }
+                    if (parsed > 99) {
+                      return context.l10n.stockCannotBeOver99;
+                    }
+                    return null;
+                  },
+                ),
+                AppSpace.gapMd,
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    context.l10n.productVariantsTitle,
+                    style: const TextStyle(fontWeight: .w900),
+                  ),
+                  subtitle: Text(context.l10n.variantsHelp),
+                  value: useVariants,
+                  onChanged: (value) {
+                    setState(() {
+                      useVariants = value;
+                      if (value && variants.isEmpty) {
+                        variants.add(.empty());
+                      }
+                    });
+                  },
+                ),
+                if (useVariants) ...[
+                  for (int i = 0; i < variants.length; i++) ...[
+                    SellerVariantEditor(
+                      index: i,
+                      sku: variants[i].sku,
+                      name: variants[i].name,
+                      size: variants[i].size,
+                      color: variants[i].color,
+                      price: variants[i].price,
+                      stock: variants[i].stock,
+                      photos: images,
+                      photo: variants[i].photo,
+                      onPhoto: (photo) => setState(() => variants[i].photo = photo),
+                      canRemove: variants.length > 1,
+                      onRemove: () => setState(() {
+                        variants.removeAt(i).dispose();
+                      }),
+                    ),
+                    AppSpace.gapSm,
+                  ],
+                  Align(
+                    alignment: Alignment.centerLeft,
                     child: OutlinedButton.icon(
-                      onPressed: uploadingImage ? null : () => pickImage(.gallery),
-                      icon: const Icon(Icons.photo_library_outlined),
-                      label: Text(context.l10n.gallery),
+                      onPressed: variants.length >= 50
+                          ? null
+                          : () => setState(() => variants.add(.empty())),
+                      icon: const Icon(Icons.add_rounded),
+                      label: Text(context.l10n.addVariant),
                     ),
                   ),
                   AppSpace.gapMd,
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: uploadingImage ? null : () => pickImage(.camera),
-                      icon: const Icon(Icons.photo_camera_outlined),
-                      label: Text(context.l10n.camera),
+                ],
+                DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  initialValue: category,
+                  items: [
+                    // A category this list does not know stays as it is.
+                    for (final c in {
+                      for (final item in ref.watch(productCategoriesProvider)) item.code,
+                      category,
+                    })
+                      DropdownMenuItem(value: c, child: Text(ref.categoryLabel(context, c))),
+                  ],
+                  onChanged: (v) => setState(() => category = v ?? category),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.category,
+                    prefixIcon: const Icon(Icons.category_outlined),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  context.l10n.productImages,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w700),
+                ),
+                AppSpace.gapSm,
+                if (images.isEmpty)
+                  AppEmptyState(
+                    icon: Icons.add_photo_alternate_outlined,
+                    title: context.l10n.addAtLeastOneImage,
+                    message: context.l10n.chooseAProductPhotoFromYour,
+                  )
+                else
+                  SizedBox(
+                    height: 112,
+                    child: ListView.separated(
+                      scrollDirection: .horizontal,
+                      itemCount: images.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 10),
+                      itemBuilder: (_, i) => Stack(
+                        children: [
+                          ClipRRect(
+                            borderRadius: const BorderRadius.all(.circular(8)),
+                            child: AppProductImage(image: images[i], width: 112, height: 112),
+                          ),
+                          Positioned(
+                            right: 4,
+                            top: 4,
+                            child: IconButton.filledTonal(
+                              tooltip: context.l10n.remove,
+                              icon: const Icon(Icons.close),
+                              onPressed: () => setState(() {
+                                final removed = images.removeAt(i);
+                                for (final variant in variants) {
+                                  if (variant.photo == removed) variant.photo = null;
+                                }
+                              }),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
+                if (uploadingImage) ...[
+                  AppSpace.gapSm,
+                  const LinearProgressIndicator(),
+                  AppSpace.gapSm,
+                  Text(context.l10n.imageUploading),
                 ],
-              ),
-              if (widget.productId == null) ...[
-                AppSpace.gapLg,
-                ProductStartField(
-                  startsAt: startsAt,
-                  onChanged: (start) => setState(() => startsAt = start),
+                AppSpace.gapMd,
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: uploadingImage ? null : () => pickImage(.gallery),
+                        icon: const Icon(Icons.photo_library_outlined),
+                        label: Text(context.l10n.gallery),
+                      ),
+                    ),
+                    AppSpace.gapMd,
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: uploadingImage ? null : () => pickImage(.camera),
+                        icon: const Icon(Icons.photo_camera_outlined),
+                        label: Text(context.l10n.camera),
+                      ),
+                    ),
+                  ],
+                ),
+                if (widget.productId == null) ...[
+                  AppSpace.gapLg,
+                  ProductStartField(
+                    startsAt: startsAt,
+                    onChanged: (start) => setState(() => startsAt = start),
+                  ),
+                ],
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: saving || uploadingImage ? null : save,
+                  child: Text(saving ? context.l10n.saving : context.l10n.saveProduct),
                 ),
               ],
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: saving || uploadingImage ? null : save,
-                child: Text(saving ? context.l10n.saving : context.l10n.saveProduct),
-              ),
-            ],
+            ),
           ),
         ),
       },

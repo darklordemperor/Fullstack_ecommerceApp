@@ -4,6 +4,7 @@ import 'package:ecommerce_frontend/core/extensions/num_extensions.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_sectioned_list.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/core/widget/date_time_picker.dart';
@@ -54,26 +55,31 @@ class SellerFlashSalesTab extends ConsumerWidget {
             action: newSale,
           );
         }
-        return ListView(
+        return AppSectionedList(
           padding: const EdgeInsets.all(AppSpace.md),
-          children: [
+          leading: [
             Align(alignment: AlignmentDirectional.centerStart, child: newSale),
             AppSpace.gapSm,
-            for (final sale in page.items)
-              SellerFlashSaleCard(
-                id: sale.id,
-                productName: sale.productName,
-                status: sale.status,
-                discountPercent: sale.discountPercent,
-                soldUnits: sale.soldUnits,
-                quantityLimit: sale.quantityLimit,
-                perCustomerLimit: sale.perCustomerLimit,
-                startsAt: sale.startsAt,
-                endsAt: sale.endsAt,
-                onCancel: sale.canCancel && !busy
-                    ? () => ref.read(flashSaleEditorProvider.notifier).cancel(sale.id)
-                    : null,
-              ),
+          ],
+          itemCount: page.items.length,
+          itemBuilder: (context, index) {
+            final sale = page.items[index];
+            return SellerFlashSaleCard(
+              id: sale.id,
+              productName: sale.productName,
+              status: sale.status,
+              discountPercent: sale.discountPercent,
+              soldUnits: sale.soldUnits,
+              quantityLimit: sale.quantityLimit,
+              perCustomerLimit: sale.perCustomerLimit,
+              startsAt: sale.startsAt,
+              endsAt: sale.endsAt,
+              onCancel: sale.canCancel && !busy
+                  ? () => ref.read(flashSaleEditorProvider.notifier).cancel(sale.id)
+                  : null,
+            );
+          },
+          trailing: [
             AppLoadMoreFooter(
               hasMore: page.hasMore,
               loading: page.loadingMore,
@@ -264,7 +270,8 @@ class _FlashSaleFormDialogState extends ConsumerState<FlashSaleFormDialog> {
     final l10n = context.l10n;
     final products = [
       for (final product
-          in ref.watch(sellerProductsProvider).value?.items ?? const <ProductModel>[])
+          in ref.watch(sellerProductsProvider.select((state) => state.value?.items)) ??
+              const <ProductModel>[])
         if (!product.hidden) product,
     ];
     final busy = ref.watch(flashSaleEditorProvider.select((state) => state.running));

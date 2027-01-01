@@ -17,7 +17,7 @@ class OrderReceiptButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = orderReceiptDownloaderProvider(orderId);
-    final downloading = ref.watch(provider).isLoading;
+    final downloading = ref.watch(provider.select((state) => state.isLoading));
     ref.listen(provider, (_, next) {
       final error = next.error;
       if (!next.isLoading && error != null) {

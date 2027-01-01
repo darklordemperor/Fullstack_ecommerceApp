@@ -70,23 +70,28 @@ class AdminModerationList extends StatelessWidget {
   Widget build(BuildContext context) {
     return RefreshIndicator(
       onRefresh: onRefresh,
-      child: ListView(
+      child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
-        children: [
-          header,
-          if (children.isEmpty)
-            SizedBox(
-              height: 320,
-              child: AppEmptyState(
-                icon: Icons.inbox_outlined,
-                title: emptyTitle,
-                message: context.l10n.tryAnotherSearchOrPullDown,
-              ),
-            )
-          else
-            ...children,
-          footer,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+            sliver: SliverList.list(
+              children: [
+                header,
+                if (children.isEmpty)
+                  SizedBox(
+                    height: 320,
+                    child: AppEmptyState(
+                      icon: Icons.inbox_outlined,
+                      title: emptyTitle,
+                      message: context.l10n.tryAnotherSearchOrPullDown,
+                    ),
+                  ),
+                ...children,
+                footer,
+              ],
+            ),
+          ),
         ],
       ),
     );

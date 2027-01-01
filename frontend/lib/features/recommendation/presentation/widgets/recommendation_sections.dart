@@ -13,7 +13,7 @@ class RecommendedForYouSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => ProductRail(
     title: context.l10n.recommendedForYou,
-    products: ref.watch(recommendationsProvider).value ?? const [],
+    products: ref.watch(recommendationsProvider.select((state) => state.value)) ?? const [],
   );
 }
 
@@ -26,7 +26,7 @@ class RelatedProductsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final related = ref.watch(relatedProductsProvider(productId)).value;
+    final related = ref.watch(relatedProductsProvider(productId).select((state) => state.value));
     if (related == null) return const SizedBox.shrink();
     final me = ref.watch(authProvider.select((auth) => auth.user?.id));
     List<ProductModel> others(List<ProductModel> products) => [

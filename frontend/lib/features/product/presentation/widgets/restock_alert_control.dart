@@ -28,7 +28,7 @@ class RestockAlertControl extends ConsumerWidget {
         label: Text(l10n.restockAlertNotifyMe),
       );
     }
-    final status = ref.watch(restockAlertStatusProvider(productId));
+    final status = ref.watch(restockAlertStatusProvider(productId).select((state) => state.value));
     final busy = ref.watch(
       growthMutationProvider.select((state) => state.isRunning(.restockAlert)),
     );
@@ -37,7 +37,7 @@ class RestockAlertControl extends ConsumerWidget {
           .read(growthMutationProvider.notifier)
           .toggleRestockAlert(productId, subscribed: subscribed),
     );
-    return switch (status.value) {
+    return switch (status) {
       true => Row(
         children: [
           Icon(Icons.check_circle_rounded, color: Theme.of(context).colorScheme.primary),

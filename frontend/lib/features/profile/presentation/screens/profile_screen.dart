@@ -60,220 +60,225 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return Scaffold(
       // The account tab root: no back button, the bottom bar leaves it.
       appBar: AppBar(title: Text(context.l10n.profile)),
-      body: ListView(
+      body: SingleChildScrollView(
         padding: context.clearBottomInset(const .all(AppSpace.lg)),
-        children: [
-          Center(
-            child: Stack(
-              children: [
-                AppBrandSurface(
-                  raised: true,
-                  borderRadius: AppRadius.brPill,
-                  padding: const EdgeInsets.all(AppSpace.xs),
-                  child: CircleAvatar(
-                    radius: 48,
-                    child: ClipOval(
-                      child: profileImage.isEmpty
-                          ? Center(child: Text(user.initials, style: const TextStyle(fontSize: 28)))
-                          : AppProductImage(image: profileImage, width: 96, height: 96),
-                    ),
-                  ),
-                ),
-                if (editing)
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: IconButton.filled(
-                      key: AppWidgetKeys.profilePhotoButton,
-                      tooltip: context.l10n.changeProfilePhoto,
-                      icon: const Icon(Icons.photo_camera_outlined),
-                      onPressed: pickProfileImage,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          AppSpace.gapMd,
-          Center(
-            child: AppGradientText(
-              user.fullName,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
-            ),
-          ),
-          Center(child: Text(user.email)),
-          AppSpace.gapMd,
-          Wrap(
-            spacing: 8,
-            alignment: .center,
-            children: [for (final role in user.role) Chip(label: Text(roleLabel(context, role)))],
-          ),
-          if (!user.emailVerified) ...[
-            AppSpace.gapMd,
-            // The action sits below the text (not as a ListTile trailing)
-            // so it still fits on narrow phones with large Thai text.
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpace.md),
-                child: Row(
-                  crossAxisAlignment: .start,
-                  children: [
-                    Icon(
-                      Icons.mark_email_unread_outlined,
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                    AppSpace.gapMd,
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: .start,
-                        children: [
-                          Text(context.l10n.emailNotVerified),
-                          Text(user.email, style: Theme.of(context).textTheme.bodySmall),
-                          Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: TextButton(
-                              key: AppWidgetKeys.profileVerifyEmailButton,
-                              onPressed: () => const VerifyEmailRoute().push<void>(context),
-                              child: Text(context.l10n.verifyEmailAction),
-                            ),
-                          ),
-                        ],
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            Center(
+              child: Stack(
+                children: [
+                  AppBrandSurface(
+                    raised: true,
+                    borderRadius: AppRadius.brPill,
+                    padding: const EdgeInsets.all(AppSpace.xs),
+                    child: CircleAvatar(
+                      radius: 48,
+                      child: ClipOval(
+                        child: profileImage.isEmpty
+                            ? Center(
+                                child: Text(user.initials, style: const TextStyle(fontSize: 28)),
+                              )
+                            : AppProductImage(image: profileImage, width: 96, height: 96),
                       ),
                     ),
-                  ],
+                  ),
+                  if (editing)
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: IconButton.filled(
+                        key: AppWidgetKeys.profilePhotoButton,
+                        tooltip: context.l10n.changeProfilePhoto,
+                        icon: const Icon(Icons.photo_camera_outlined),
+                        onPressed: pickProfileImage,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            AppSpace.gapMd,
+            Center(
+              child: AppGradientText(
+                user.fullName,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
+              ),
+            ),
+            Center(child: Text(user.email)),
+            AppSpace.gapMd,
+            Wrap(
+              spacing: 8,
+              alignment: .center,
+              children: [for (final role in user.role) Chip(label: Text(roleLabel(context, role)))],
+            ),
+            if (!user.emailVerified) ...[
+              AppSpace.gapMd,
+              // The action sits below the text (not as a ListTile trailing)
+              // so it still fits on narrow phones with large Thai text.
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpace.md),
+                  child: Row(
+                    crossAxisAlignment: .start,
+                    children: [
+                      Icon(
+                        Icons.mark_email_unread_outlined,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                      AppSpace.gapMd,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: .start,
+                          children: [
+                            Text(context.l10n.emailNotVerified),
+                            Text(user.email, style: Theme.of(context).textTheme.bodySmall),
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: TextButton(
+                                key: AppWidgetKeys.profileVerifyEmailButton,
+                                onPressed: () => const VerifyEmailRoute().push<void>(context),
+                                child: Text(context.l10n.verifyEmailAction),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
-          // Accounts created before consents were recorded, or after the
-          // policy changed, are asked to review it. Nothing is blocked.
-          if (user.acceptedPrivacyPolicyVersion != privacyPolicyVersion) ...[
-            AppSpace.gapMd,
-            Card(
-              key: AppWidgetKeys.profilePrivacyBanner,
-              child: ListTile(
-                leading: Icon(Icons.policy_outlined, color: Theme.of(context).colorScheme.error),
-                title: Text(context.l10n.privacyPolicyNeedsAcceptance),
+            ], // Accounts created before consents were recorded, or after the
+            // policy changed, are asked to review it. Nothing is blocked.
+            if (user.acceptedPrivacyPolicyVersion != privacyPolicyVersion) ...[
+              AppSpace.gapMd,
+              Card(
+                key: AppWidgetKeys.profilePrivacyBanner,
+                child: ListTile(
+                  leading: Icon(Icons.policy_outlined, color: Theme.of(context).colorScheme.error),
+                  title: Text(context.l10n.privacyPolicyNeedsAcceptance),
+                  onTap: () => const PrivacySettingsRoute().push<void>(context),
+                ),
+              ),
+            ],
+            if (editing) ...[
+              AppSpace.gapLg,
+              TextField(
+                controller: name,
+                decoration: InputDecoration(labelText: context.l10n.name),
+              ),
+              AppSpace.gapSm,
+              TextField(
+                controller: lastname,
+                decoration: InputDecoration(labelText: context.l10n.lastname),
+              ),
+              AppSpace.gapSm,
+              TextField(
+                controller: age,
+                keyboardType: .number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(labelText: context.l10n.age),
+              ),
+              AppSpace.gapSm,
+              DropdownButtonFormField<String>(
+                initialValue: user.gender.isEmpty ? 'Other' : user.gender,
+                decoration: InputDecoration(labelText: context.l10n.gender),
+                items: [
+                  for (final value in const ['Female', 'Male', 'Other'])
+                    DropdownMenuItem(value: value, child: Text(genderLabel(context, value))),
+                ],
+                onChanged: (value) => _newGender = value,
+              ),
+              AppSpace.gapMd,
+              ElevatedButton(onPressed: saveProfile, child: Text(context.l10n.saveProfile)),
+            ] else ...[
+              AppSpace.gapMd,
+              const AccountShoppingSection(),
+              AccountSectionHeader(title: context.l10n.profile),
+              ProfileInfoTile(
+                icon: Icons.cake_outlined,
+                label: context.l10n.age,
+                value: '${user.age}',
+              ),
+              ProfileInfoTile(
+                icon: Icons.person_outline,
+                label: context.l10n.gender,
+                value: user.gender.isEmpty
+                    ? context.l10n.notSet
+                    : genderLabel(context, user.gender),
+              ),
+              // Addresses are managed in the address book; the profile's
+              // address is only the default entry's one-line mirror.
+              ListTile(
+                key: AppWidgetKeys.profileAddressesButton,
+                leading: const Icon(Icons.location_on_outlined),
+                title: Text(context.l10n.addressBookTitle),
+                subtitle: Text(
+                  user.address?.isNotEmpty == true ? user.address! : context.l10n.notSet,
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => const AddressBookRoute().push<void>(context),
+              ),
+              ListTile(
+                key: AppWidgetKeys.profilePrivacyButton,
+                leading: const Icon(Icons.privacy_tip_outlined),
+                title: Text(context.l10n.privacySettingsTitle),
+                trailing: const Icon(Icons.chevron_right),
                 onTap: () => const PrivacySettingsRoute().push<void>(context),
               ),
-            ),
-          ],
-          if (editing) ...[
-            AppSpace.gapLg,
-            TextField(
-              controller: name,
-              decoration: InputDecoration(labelText: context.l10n.name),
-            ),
-            AppSpace.gapSm,
-            TextField(
-              controller: lastname,
-              decoration: InputDecoration(labelText: context.l10n.lastname),
-            ),
-            AppSpace.gapSm,
-            TextField(
-              controller: age,
-              keyboardType: .number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(labelText: context.l10n.age),
-            ),
-            AppSpace.gapSm,
-            DropdownButtonFormField<String>(
-              initialValue: user.gender.isEmpty ? 'Other' : user.gender,
-              decoration: InputDecoration(labelText: context.l10n.gender),
-              items: [
-                for (final value in const ['Female', 'Male', 'Other'])
-                  DropdownMenuItem(value: value, child: Text(genderLabel(context, value))),
-              ],
-              onChanged: (value) => _newGender = value,
-            ),
-            AppSpace.gapMd,
-            ElevatedButton(onPressed: saveProfile, child: Text(context.l10n.saveProfile)),
-          ] else ...[
-            AppSpace.gapMd,
-            const AccountShoppingSection(),
-            AccountSectionHeader(title: context.l10n.profile),
-            ProfileInfoTile(
-              icon: Icons.cake_outlined,
-              label: context.l10n.age,
-              value: '${user.age}',
-            ),
-            ProfileInfoTile(
-              icon: Icons.person_outline,
-              label: context.l10n.gender,
-              value: user.gender.isEmpty ? context.l10n.notSet : genderLabel(context, user.gender),
-            ),
-            // Addresses are managed in the address book; the profile's
-            // address is only the default entry's one-line mirror.
-            ListTile(
-              key: AppWidgetKeys.profileAddressesButton,
-              leading: const Icon(Icons.location_on_outlined),
-              title: Text(context.l10n.addressBookTitle),
-              subtitle: Text(
-                user.address?.isNotEmpty == true ? user.address! : context.l10n.notSet,
+              const AccountPreferencesSection(),
+              AppSpace.gapLg,
+              ElevatedButton(
+                key: AppWidgetKeys.profileEditButton,
+                onPressed: _startEditing,
+                child: Text(context.l10n.editProfile),
               ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => const AddressBookRoute().push<void>(context),
+            ],
+            if (user.role.length == 1 && user.sellerStatus != 'pending')
+              TextButton(
+                onPressed: () => const SellerApplyRoute().push<void>(context),
+                child: Text(context.l10n.applyAsSeller),
+              ),
+            if (user.sellerStatus == 'pending')
+              Center(child: Chip(label: Text(context.l10n.sellerApplicationPending))),
+            AppSpace.gapXl,
+            OutlinedButton.icon(
+              key: AppWidgetKeys.profileChangePasswordButton,
+              icon: const Icon(Icons.lock_reset_outlined),
+              onPressed: () => const ChangePasswordRoute().push<void>(context),
+              label: Text(context.l10n.changePasswordTitle),
             ),
-            ListTile(
-              key: AppWidgetKeys.profilePrivacyButton,
-              leading: const Icon(Icons.privacy_tip_outlined),
-              title: Text(context.l10n.privacySettingsTitle),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => const PrivacySettingsRoute().push<void>(context),
+            AppSpace.gapSm,
+            OutlinedButton.icon(
+              key: AppWidgetKeys.profileChangeEmailButton,
+              icon: const Icon(Icons.alternate_email),
+              onPressed: () => const ChangeEmailRoute().push<void>(context),
+              label: Text(context.l10n.changeEmailTitle),
             ),
-            const AccountPreferencesSection(),
-            AppSpace.gapLg,
-            ElevatedButton(
-              key: AppWidgetKeys.profileEditButton,
-              onPressed: _startEditing,
-              child: Text(context.l10n.editProfile),
+            AppSpace.gapSm,
+            OutlinedButton.icon(
+              key: AppWidgetKeys.profileDevicesButton,
+              icon: const Icon(Icons.devices_outlined),
+              onPressed: () => const SignedInDevicesRoute().push<void>(context),
+              label: Text(context.l10n.devicesTitle),
             ),
+            AppSpace.gapSm,
+            OutlinedButton(
+              key: AppWidgetKeys.profileLogoutButton,
+              onPressed: () => unawaited(_logout()),
+              child: Text(context.l10n.logout),
+            ), // Customer self-service deletion; sellers and admins are told by the
+            // API to use support instead.
+            if (!user.isAdmin) ...[
+              AppSpace.gapLg,
+              TextButton(
+                key: AppWidgetKeys.profileDeleteAccountButton,
+                style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+                onPressed: () => const DeleteAccountRoute().push<void>(context),
+                child: Text(context.l10n.deleteAccountTitle),
+              ),
+            ],
           ],
-          if (user.role.length == 1 && user.sellerStatus != 'pending')
-            TextButton(
-              onPressed: () => const SellerApplyRoute().push<void>(context),
-              child: Text(context.l10n.applyAsSeller),
-            ),
-          if (user.sellerStatus == 'pending')
-            Center(child: Chip(label: Text(context.l10n.sellerApplicationPending))),
-          AppSpace.gapXl,
-          OutlinedButton.icon(
-            key: AppWidgetKeys.profileChangePasswordButton,
-            icon: const Icon(Icons.lock_reset_outlined),
-            onPressed: () => const ChangePasswordRoute().push<void>(context),
-            label: Text(context.l10n.changePasswordTitle),
-          ),
-          AppSpace.gapSm,
-          OutlinedButton.icon(
-            key: AppWidgetKeys.profileChangeEmailButton,
-            icon: const Icon(Icons.alternate_email),
-            onPressed: () => const ChangeEmailRoute().push<void>(context),
-            label: Text(context.l10n.changeEmailTitle),
-          ),
-          AppSpace.gapSm,
-          OutlinedButton.icon(
-            key: AppWidgetKeys.profileDevicesButton,
-            icon: const Icon(Icons.devices_outlined),
-            onPressed: () => const SignedInDevicesRoute().push<void>(context),
-            label: Text(context.l10n.devicesTitle),
-          ),
-          AppSpace.gapSm,
-          OutlinedButton(
-            key: AppWidgetKeys.profileLogoutButton,
-            onPressed: () => unawaited(_logout()),
-            child: Text(context.l10n.logout),
-          ),
-          // Customer self-service deletion; sellers and admins are told by the
-          // API to use support instead.
-          if (!user.isAdmin) ...[
-            AppSpace.gapLg,
-            TextButton(
-              key: AppWidgetKeys.profileDeleteAccountButton,
-              style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
-              onPressed: () => const DeleteAccountRoute().push<void>(context),
-              child: Text(context.l10n.deleteAccountTitle),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

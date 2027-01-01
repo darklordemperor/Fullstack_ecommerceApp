@@ -350,7 +350,7 @@ Future<void> _scrollTo(WidgetTester tester, Finder finder, {bool up = false}) as
 
   for (int attempt = 0; attempt < 30 && !onScreen(); attempt++) {
     // Drag the page list, not a text field's internal scrollable.
-    await tester.drag(find.byType(ListView).last, Offset(0, up ? 120 : -120));
+    await tester.drag(find.byType(SingleChildScrollView).last, Offset(0, up ? 120 : -120));
     await tester.pumpUntilSettled();
   }
   expect(onScreen(), isTrue, reason: 'could not scroll $finder on screen');

@@ -7,6 +7,7 @@ import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_sectioned_list.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
@@ -22,7 +23,9 @@ class SellerCouponsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(moneyLocaleProvider);
     final coupons = ref.watch(sellerCouponsProvider);
-    final mutation = ref.watch(sellerCouponMutationProvider);
+    final updatingCouponId = ref.watch(
+      sellerCouponMutationProvider.select((state) => state.updatingCouponId),
+    );
     return coupons.when(
       loading: () => const AppSkeletonList(rows: 3),
       error: (error, _) => AppErrorState(
@@ -31,9 +34,9 @@ class SellerCouponsTab extends ConsumerWidget {
       ),
       data: (items) => RefreshIndicator(
         onRefresh: () => ref.refresh(sellerCouponsProvider.future),
-        child: ListView(
+        child: AppSectionedList(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
-          children: [
+          leading: [
             Card(
               child: ListTile(
                 key: AppWidgetKeys.shopNewsOpen,
@@ -65,7 +68,7 @@ class SellerCouponsTab extends ConsumerWidget {
                     ),
                     const SizedBox(width: 12),
                     FilledButton.icon(
-                      onPressed: mutation.updatingCouponId == null
+                      onPressed: updatingCouponId == null
                           ? () => _createCoupon(context, ref)
                           : null,
                       icon: const Icon(Icons.add),
@@ -80,75 +83,70 @@ class SellerCouponsTab extends ConsumerWidget {
                 icon: Icons.confirmation_number_outlined,
                 title: context.l10n.noCouponsYet,
                 message: context.l10n.createAShopVoucherToReward,
-              )
-            else
-              for (final coupon in items)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: .stretch,
+              ),
+          ],
+          itemCount: items.length,
+          itemBuilder: (context, index) {
+            final coupon = items[index];
+            return Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const CircleAvatar(child: Icon(Icons.local_offer_outlined)),
+                      title: Text(coupon.code, style: const TextStyle(fontWeight: .w900)),
+                      subtitle: Text(coupon.description),
+                      trailing: Chip(label: Text(coupon.status.toUpperCase())),
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: const CircleAvatar(child: Icon(Icons.local_offer_outlined)),
-                          title: Text(coupon.code, style: const TextStyle(fontWeight: .w900)),
-                          subtitle: Text(coupon.description),
-                          trailing: Chip(label: Text(coupon.status.toUpperCase())),
-                        ),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            Chip(label: Text(_discountLabel(context, locale, coupon))),
-                            Chip(
-                              label: Text(
-                                context.l10n.couponUses(
-                                  coupon.usedCount,
-                                  coupon.maxUses == 0 ? '∞' : '${coupon.maxUses}',
-                                ),
-                              ),
+                        Chip(label: Text(_discountLabel(context, locale, coupon))),
+                        Chip(
+                          label: Text(
+                            context.l10n.couponUses(
+                              coupon.usedCount,
+                              coupon.maxUses == 0 ? '∞' : '${coupon.maxUses}',
                             ),
-                            if (coupon.endsAt != null)
-                              Chip(
-                                label: Text(
-                                  context.l10n.couponEnds(coupon.endsAt!.mediumDate(locale)),
-                                ),
-                              ),
-                          ],
+                          ),
                         ),
-                        if (coupon.canPause || coupon.canActivate)
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton.icon(
-                              onPressed: mutation.updatingCouponId == coupon.id
-                                  ? null
-                                  : () => ref
-                                        .read(sellerCouponMutationProvider.notifier)
-                                        .updateStatus(
-                                          coupon.id,
-                                          coupon.canPause ? 'paused' : 'active',
-                                        ),
-                              icon: mutation.updatingCouponId == coupon.id
-                                  ? const SizedBox.square(
-                                      dimension: 16,
-                                      child: CircularProgressIndicator(strokeWidth: 2),
-                                    )
-                                  : Icon(
-                                      coupon.canPause
-                                          ? Icons.pause_circle_outline
-                                          : Icons.play_circle_outline,
-                                    ),
-                              label: Text(
-                                coupon.canPause ? context.l10n.pause : context.l10n.activate,
-                              ),
-                            ),
+                        if (coupon.endsAt != null)
+                          Chip(
+                            label: Text(context.l10n.couponEnds(coupon.endsAt!.mediumDate(locale))),
                           ),
                       ],
                     ),
-                  ),
+                    if (coupon.canPause || coupon.canActivate)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          onPressed: updatingCouponId == coupon.id
+                              ? null
+                              : () => ref
+                                    .read(sellerCouponMutationProvider.notifier)
+                                    .updateStatus(coupon.id, coupon.canPause ? 'paused' : 'active'),
+                          icon: updatingCouponId == coupon.id
+                              ? const SizedBox.square(
+                                  dimension: 16,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : Icon(
+                                  coupon.canPause
+                                      ? Icons.pause_circle_outline
+                                      : Icons.play_circle_outline,
+                                ),
+                          label: Text(coupon.canPause ? context.l10n.pause : context.l10n.activate),
+                        ),
+                      ),
+                  ],
                 ),
-          ],
+              ),
+            );
+          },
         ),
       ),
     );

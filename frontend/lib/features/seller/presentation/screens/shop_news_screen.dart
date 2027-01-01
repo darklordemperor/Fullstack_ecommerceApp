@@ -5,6 +5,7 @@ import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_sectioned_list.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/shop_news.dart';
@@ -85,7 +86,8 @@ class _ShopNewsScreenState extends ConsumerState<ShopNewsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final products = ref.watch(sellerProductsProvider).value?.items ?? const [];
+    final products =
+        ref.watch(sellerProductsProvider.select((state) => state.value?.items)) ?? const [];
     return Scaffold(
       appBar: AppBar(leading: const AppBackButton(), title: Text(l10n.shopNewsTitle)),
       body: ref
@@ -96,9 +98,9 @@ class _ShopNewsScreenState extends ConsumerState<ShopNewsScreen> {
               message: friendlyError(error, l10n),
               onRetry: () => ref.invalidate(myShopNewsProvider),
             ),
-            data: (news) => ListView(
+            data: (news) => AppSectionedList(
               padding: const EdgeInsets.all(AppSpace.md),
-              children: [
+              leading: [
                 Text(l10n.shopNewsIntro),
                 AppSpace.gapMd,
                 TextField(
@@ -139,19 +141,22 @@ class _ShopNewsScreenState extends ConsumerState<ShopNewsScreen> {
                   label: Text(l10n.shopNewsSend),
                 ),
                 AppSpace.gapMd,
-                for (final item in news.items)
-                  Card(
-                    child: ListTile(
-                      title: Text(item.text),
-                      subtitle: Text(item.createdAt.mediumDateTime(l10n.localeName)),
-                      trailing: IconButton(
-                        tooltip: l10n.shopNewsRemoveTitle,
-                        icon: const Icon(Icons.delete_outline_rounded),
-                        onPressed: _busy ? null : () => unawaited(_remove(item)),
-                      ),
+              ],
+              itemCount: news.items.length,
+              itemBuilder: (context, index) {
+                final item = news.items[index];
+                return Card(
+                  child: ListTile(
+                    title: Text(item.text),
+                    subtitle: Text(item.createdAt.mediumDateTime(l10n.localeName)),
+                    trailing: IconButton(
+                      tooltip: l10n.shopNewsRemoveTitle,
+                      icon: const Icon(Icons.delete_outline_rounded),
+                      onPressed: _busy ? null : () => unawaited(_remove(item)),
                     ),
                   ),
-              ],
+                );
+              },
             ),
           ),
     );

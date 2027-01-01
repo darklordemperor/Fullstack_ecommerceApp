@@ -153,8 +153,7 @@ class FlashSaleRail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sales = ref.watch(activeFlashSalesProvider);
-    final items = sales.value ?? const [];
+    final items = ref.watch(activeFlashSalesProvider.select((state) => state.value)) ?? const [];
     if (items.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final endsFirst = items.first.flashSale;

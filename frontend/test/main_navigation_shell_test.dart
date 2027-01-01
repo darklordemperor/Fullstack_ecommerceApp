@@ -322,7 +322,10 @@ void main() {
       language: 'en',
       page: ScrollToTopOnReselect(
         tab: 2,
-        child: ListView(children: [for (int i = 0; i < 60; i++) ListTile(title: Text('Row $i'))]),
+        child: ListView.builder(
+          itemCount: 60,
+          itemBuilder: (_, i) => ListTile(title: Text('Row $i')),
+        ),
       ),
     );
     final position = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
@@ -410,18 +413,19 @@ void main() {
     // Test-only keys for widgets this test builds itself.
     final railKey = GlobalKey();
     final tabBarKey = GlobalKey();
-    final longList = ListView(
-      children: [
-        SizedBox(
-          height: 120,
-          child: ListView(
-            key: railKey,
-            scrollDirection: .horizontal,
-            children: [for (int i = 0; i < 20; i++) SizedBox(width: 120, child: Text('Card $i'))],
-          ),
-        ),
-        for (int i = 0; i < 60; i++) ListTile(title: Text('Row $i')),
-      ],
+    final longList = ListView.builder(
+      itemCount: 61,
+      itemBuilder: (_, row) => row > 0
+          ? ListTile(title: Text('Row ${row - 1}'))
+          : SizedBox(
+              height: 120,
+              child: ListView.builder(
+                key: railKey,
+                scrollDirection: .horizontal,
+                itemCount: 20,
+                itemBuilder: (_, i) => SizedBox(width: 120, child: Text('Card $i')),
+              ),
+            ),
     );
     bool barShown(WidgetTester tester) =>
         tester.getRect(find.byType(MainFloatingNavigationBar)).top < 844;

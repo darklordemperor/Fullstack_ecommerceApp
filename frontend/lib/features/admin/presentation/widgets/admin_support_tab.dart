@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/text_extensions.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
@@ -159,7 +160,7 @@ class _AdminTicketCardState extends State<AdminTicketCard> {
                 widget.category,
                 AdminModerationLabels.ticketStatus(l10n, widget.status),
                 AdminModerationLabels.ticketPriority(l10n, widget.priority),
-              ].where((part) => part.isNotEmpty).join(' · '),
+              ].joinFilled(' · '),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             AppSpace.gapSm,

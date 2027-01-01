@@ -27,7 +27,7 @@ class AdminUsersList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final items = page.items;
-    final mutation = ref.watch(adminMutationProvider);
+    final busy = ref.watch(adminMutationProvider.select((state) => state.isRunning));
     final footer = AppLoadMoreFooter(
       hasMore: page.hasMore,
       loading: page.loadingMore,
@@ -76,7 +76,7 @@ class AdminUsersList extends ConsumerWidget {
                         _ when user.banned => context.l10n.unbanUser,
                         _ => context.l10n.banUser,
                       },
-                      onPressed: mutation.isRunning
+                      onPressed: busy
                           ? null
                           : () async {
                               if (user.sellerStatus == 'pending') {
@@ -138,7 +138,7 @@ class AdminProductsList extends ConsumerWidget {
     final items = page.items;
     final locale = ref.watch(moneyLocaleProvider);
     final l10n = AppLocalizations.of(context);
-    final mutation = ref.watch(adminMutationProvider);
+    final busy = ref.watch(adminMutationProvider.select((state) => state.isRunning));
     final footer = AppLoadMoreFooter(
       hasMore: page.hasMore,
       loading: page.loadingMore,
@@ -175,9 +175,7 @@ class AdminProductsList extends ConsumerWidget {
               ),
               trailing: IconButton(
                 tooltip: l10n.delete,
-                onPressed: mutation.isRunning
-                    ? null
-                    : () => _confirmDeleteProduct(context, ref, product.id),
+                onPressed: busy ? null : () => _confirmDeleteProduct(context, ref, product.id),
                 icon: const Icon(Icons.delete_outline),
               ),
             ),

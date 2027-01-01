@@ -4,6 +4,7 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/admin/domain/entities/admin_moderation_filters.dart';
+import 'package:ecommerce_frontend/features/admin/domain/entities/reported_content.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/providers/admin_provider.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/widgets/admin_moderation_widgets.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/content_report.dart';
@@ -74,14 +75,25 @@ class AdminReportCard extends ConsumerWidget {
   final String targetType;
   final String targetId;
 
+  ReportedContentModel? _reported(List<ReportedContentModel> rows) => rows
+      .where((row) => row.target.apiValue == targetType && row.targetId == targetId)
+      .firstOrNull;
+
+  /// Most reported first; display order breaks ties.
+  static String _reasonsText(AppLocalizations l10n, ReportedContentModel item) =>
+      ([
+            for (final reason in ContentReportReason.values)
+              if ((item.reasons[reason] ?? 0) > 0) reason,
+          ]..sort((a, b) => (item.reasons[b] ?? 0).compareTo(item.reasons[a] ?? 0)))
+          .map(
+            (reason) => '${item.reasons[reason] ?? 0} × ${contentReportReasonLabel(l10n, reason)}',
+          )
+          .join(' · ');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final item = ref.watch(
-      adminReportsProvider.select(
-        (reports) => reports.value?.items
-            .where((row) => row.target.apiValue == targetType && row.targetId == targetId)
-            .firstOrNull,
-      ),
+      adminReportsProvider.select((reports) => _reported(reports.value?.items ?? const [])),
     );
     if (item == null) return const SizedBox.shrink();
     final open = ref.watch(adminReportStatusFilterProvider) == .open;
@@ -181,17 +193,6 @@ class AdminReportCard extends ConsumerWidget {
       await ref.read(adminModerationProvider.notifier).removeReviewReply(item.targetId, reason);
     }
 
-    // Most reported first; display order breaks ties.
-    final reasons =
-        ([
-              for (final reason in ContentReportReason.values)
-                if ((item.reasons[reason] ?? 0) > 0) reason,
-            ]..sort((a, b) => (item.reasons[b] ?? 0).compareTo(item.reasons[a] ?? 0)))
-            .map(
-              (reason) =>
-                  '${item.reasons[reason] ?? 0} × ${contentReportReasonLabel(l10n, reason)}',
-            )
-            .join(' · ');
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
@@ -249,7 +250,7 @@ class AdminReportCard extends ConsumerWidget {
             ],
             AppSpace.gapXs,
             Text(
-              l10n.adminReportReasons(item.reportCount, reasons),
+              l10n.adminReportReasons(item.reportCount, _reasonsText(l10n, item)),
               style: const TextStyle(fontWeight: .w700),
             ),
             for (final note in item.notes)

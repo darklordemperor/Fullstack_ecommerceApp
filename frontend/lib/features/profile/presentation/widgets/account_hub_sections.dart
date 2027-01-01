@@ -21,7 +21,7 @@ class AccountShoppingSection extends ConsumerWidget {
     final approvedSeller = ref.watch(
       authProvider.select((auth) => auth.user?.isApprovedSeller == true),
     );
-    final work = ref.watch(myShopWorkProvider).value ?? const ShopWork();
+    final work = ref.watch(myShopWorkProvider.select((state) => state.value)) ?? const ShopWork();
     return Column(
       crossAxisAlignment: .stretch,
       children: [
@@ -57,7 +57,9 @@ class AccountShoppingSection extends ConsumerWidget {
           key: AppWidgetKeys.accountChatsButton,
           leading: const Icon(Icons.chat_bubble_outline_rounded),
           title: Text(l10n.chatsTitle),
-          trailing: UnreadChevron(count: ref.watch(chatUnreadProvider(.customer)).value ?? 0),
+          trailing: UnreadChevron(
+            count: ref.watch(chatUnreadProvider(.customer).select((state) => state.value)) ?? 0,
+          ),
           onTap: () => const ChatsRoute().push<void>(context),
         ),
         ListTile(
@@ -79,7 +81,9 @@ class AccountShoppingSection extends ConsumerWidget {
             key: AppWidgetKeys.accountShopChatsButton,
             leading: const Icon(Icons.forum_outlined),
             title: Text(l10n.shopChatsTitle),
-            trailing: UnreadChevron(count: ref.watch(chatUnreadProvider(.seller)).value ?? 0),
+            trailing: UnreadChevron(
+              count: ref.watch(chatUnreadProvider(.seller).select((state) => state.value)) ?? 0,
+            ),
             onTap: () => const ChatsRoute(seller: true).push<void>(context),
           ),
         if (approvedSeller || work.may(.orders))

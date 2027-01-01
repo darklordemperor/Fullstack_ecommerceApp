@@ -40,7 +40,7 @@ class ShopNewsSection extends ConsumerWidget {
       }
     });
     final userId = ref.watch(authProvider.select((auth) => auth.user?.id));
-    final news = ref.watch(shopNewsProvider(sellerKey)).value ?? const [];
+    final news = ref.watch(shopNewsProvider(sellerKey).select((state) => state.value)) ?? const [];
     if (news.isEmpty) return const SizedBox.shrink();
     final l10n = context.l10n;
     return Padding(

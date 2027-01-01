@@ -14,7 +14,7 @@ class DownloadOrdersButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final downloading = ref.watch(ordersDownloaderProvider).isLoading;
+    final downloading = ref.watch(ordersDownloaderProvider.select((state) => state.isLoading));
     ref.listen(ordersDownloaderProvider, (_, next) => _reportError(context, ref, next));
     return OutlinedButton.icon(
       key: AppWidgetKeys.downloadOrders,
@@ -59,7 +59,7 @@ class PackingSlipButton extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final provider = packingSlipDownloaderProvider(orderId);
-    final downloading = ref.watch(provider).isLoading;
+    final downloading = ref.watch(provider.select((state) => state.isLoading));
     ref.listen(provider, (_, next) => _reportError(context, ref, next));
     final language = Localizations.localeOf(context).languageCode == 'th' ? 'th' : 'en';
     return TextButton.icon(

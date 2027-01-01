@@ -4,6 +4,7 @@ import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_sectioned_list.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/address/presentation/providers/address_provider.dart';
 import 'package:ecommerce_frontend/features/address/presentation/widgets/address_summary.dart';
@@ -172,47 +173,52 @@ class CheckoutAddressSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final book = ref.watch(addressBookProvider).value ?? const [];
+    final book = ref.watch(addressBookProvider.select((state) => state.value)) ?? const [];
     return DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.6,
       minChildSize: 0.3,
       maxChildSize: 0.95,
-      builder: (context, controller) => ListView(
+      builder: (context, controller) => AppSectionedList(
         controller: controller,
         padding: const EdgeInsets.only(left: AppSpace.lg, right: AppSpace.lg, bottom: AppSpace.lg),
-        children: [
+        leading: [
           Text(
             l10n.checkoutChooseAddress,
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: .w800),
           ),
           AppSpace.gapMd,
-          for (final address in book)
-            Card(
-              key: AppWidgetKeys.checkoutAddressOption(address.id),
-              child: InkWell(
-                onTap: () {
-                  Navigator.of(context).pop();
-                  onSelected(address.id);
-                },
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpace.md),
-                  child: Row(
-                    crossAxisAlignment: .start,
-                    children: [
-                      Icon(
-                        address.id == selectedId
-                            ? Icons.radio_button_checked
-                            : Icons.radio_button_unchecked,
-                        color: theme.colorScheme.primary,
-                      ),
-                      AppSpace.gapMd,
-                      Expanded(child: AddressSummary(addressId: address.id)),
-                    ],
-                  ),
+        ],
+        itemCount: book.length,
+        itemBuilder: (context, index) {
+          final address = book[index];
+          return Card(
+            key: AppWidgetKeys.checkoutAddressOption(address.id),
+            child: InkWell(
+              onTap: () {
+                Navigator.of(context).pop();
+                onSelected(address.id);
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpace.md),
+                child: Row(
+                  crossAxisAlignment: .start,
+                  children: [
+                    Icon(
+                      address.id == selectedId
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_unchecked,
+                      color: theme.colorScheme.primary,
+                    ),
+                    AppSpace.gapMd,
+                    Expanded(child: AddressSummary(addressId: address.id)),
+                  ],
                 ),
               ),
             ),
+          );
+        },
+        trailing: [
           AppSpace.gapSm,
           Wrap(
             spacing: AppSpace.sm,

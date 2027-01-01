@@ -201,7 +201,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       ),
                     );
                   }
-                  final messages = state.messages.reversed.toList(growable: false);
+                  final messages = state.messages;
                   final olderRow = state.hasBefore ? 1 : 0;
                   // Reversed, so the newest message sits at the bottom and
                   // the list opens scrolled to it.
@@ -220,7 +220,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           ),
                         );
                       }
-                      final message = messages[index];
+                      final message = messages[messages.length - 1 - index];
                       final mine = message.senderSide == mySide;
                       return ChatBubble(
                         key: AppWidgetKeys.chatBubble(message.id),

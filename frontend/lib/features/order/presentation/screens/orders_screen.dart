@@ -1,5 +1,6 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
+import 'package:ecommerce_frontend/core/extensions/text_extensions.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
@@ -131,12 +132,7 @@ class CustomerOrderCard extends StatelessWidget {
               ),
               if (order.trackingNumber?.isNotEmpty == true) ...[
                 AppSpace.gapSm,
-                Text(
-                  [
-                    order.trackingCarrier ?? '',
-                    order.trackingNumber ?? '',
-                  ].where((part) => part.isNotEmpty).join(': '),
-                ),
+                Text([order.trackingCarrier ?? '', order.trackingNumber ?? ''].joinFilled(': ')),
               ],
             ],
           ),

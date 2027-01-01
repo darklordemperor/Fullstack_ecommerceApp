@@ -2293,3 +2293,18 @@ forecast, delivery dates and cart reminders.
   check in every mocked test that fails it when a request has no fixture.
 - Verified: 11 smoke tests pass. With the returns fixture taken out, the
   report test fails and names `GET /admin/returns`.
+
+### 6. Two more lint rules on, a third narrowed
+
+- `perf_build_work` (18 findings) and `perf_listview_children` (27) are fixed
+  and enforced; 55 rules are still off.
+- New `AppSectionedList` (`lib/core/widget`): fixed widgets around rows that
+  are only built near the screen. Questions, reviews, coupons, flash sales,
+  payouts, devices, staff, news, orders, checkout and product pages use it.
+- Forms scroll as one column instead of a lazy list, which takes fields that
+  are far off the screen away, so a form could skip checking them.
+- A chat no longer copies and reverses its messages on every redraw.
+- `riverpod_watch_no_select`: 35 places now listen to just the value they use.
+  76 findings are left and the rule stays off: those screens draw loading,
+  error and data from one state, so there is nothing to narrow.
+- Verified: analysis clean, 692 Flutter tests, and the journey in 1.

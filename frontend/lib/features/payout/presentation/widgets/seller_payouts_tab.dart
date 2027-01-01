@@ -5,6 +5,7 @@ import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_sectioned_list.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/payout/domain/entities/payout_models.dart';
@@ -31,7 +32,7 @@ class SellerPayoutsTab extends ConsumerWidget {
       }
     });
     final summary = ref.watch(payoutSummaryProvider);
-    final account = ref.watch(payoutAccountProvider).value;
+    final account = ref.watch(payoutAccountProvider.select((state) => state.value));
     final ledger = ref.watch(sellerLedgerProvider);
     final locale = ref.watch(moneyLocaleProvider);
     String baht(int satang) => (satang / 100).asCurrency(locale);
@@ -48,10 +49,10 @@ class SellerPayoutsTab extends ConsumerWidget {
           PayoutRefresh.all(ref.invalidate);
           await ref.read(payoutSummaryProvider.future);
         },
-        child: ListView(
+        child: AppSectionedList(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(AppSpace.md),
-          children: [
+          leading: [
             PayoutTotals(
               pending: baht(totals.pendingSatang),
               available: baht(totals.availableSatang),
@@ -79,41 +80,47 @@ class SellerPayoutsTab extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w900),
             ),
             AppSpace.gapSm,
-            ...ledger.when(
-              loading: () => const [Center(child: CircularProgressIndicator())],
-              error: (error, _) => [
+            ...switch (ledger) {
+              AsyncValue(hasValue: true, requireValue: final page) => [
+                if (page.items.isEmpty) Text(l10n.noPayoutActivity),
+              ],
+              AsyncValue(:final error?) => [
                 AppErrorState(
                   message: friendlyError(error, l10n),
                   onRetry: () => ref.invalidate(sellerLedgerProvider),
                 ),
               ],
-              data: (page) => [
-                if (page.items.isEmpty) Text(l10n.noPayoutActivity),
-                for (final entry in page.items)
-                  LedgerEntryTile(
-                    key: AppWidgetKeys.payoutLedgerEntry(entry.id),
-                    title: LedgerEntryTile.titleFor(context, entry),
-                    breakdown: entry.isSale
-                        ? l10n.ledgerBreakdown(
-                            baht(entry.itemsSatang),
-                            baht(entry.commissionSatang),
-                            baht(entry.shippingSatang),
-                          )
-                        : null,
-                    net: baht(entry.netSatang),
-                    negative: entry.netSatang < 0,
-                    availableOn: entry.isSale && entry.availableAt.isAfter(.now())
-                        ? l10n.ledgerAvailableOn(entry.availableAt.mediumDate(language))
-                        : null,
-                  ),
-                AppLoadMoreFooter(
-                  hasMore: page.hasMore,
-                  loading: page.loadingMore,
-                  failed: page.loadMoreFailed,
-                  onLoadMore: () => ref.read(sellerLedgerProvider.notifier).loadMore(),
-                ),
-              ],
-            ),
+              _ => const [Center(child: CircularProgressIndicator())],
+            },
+          ],
+          itemCount: ledger.value?.items.length ?? 0,
+          itemBuilder: (context, index) {
+            final entry = ledger.requireValue.items[index];
+            return LedgerEntryTile(
+              key: AppWidgetKeys.payoutLedgerEntry(entry.id),
+              title: LedgerEntryTile.titleFor(context, entry),
+              breakdown: entry.isSale
+                  ? l10n.ledgerBreakdown(
+                      baht(entry.itemsSatang),
+                      baht(entry.commissionSatang),
+                      baht(entry.shippingSatang),
+                    )
+                  : null,
+              net: baht(entry.netSatang),
+              negative: entry.netSatang < 0,
+              availableOn: entry.isSale && entry.availableAt.isAfter(.now())
+                  ? l10n.ledgerAvailableOn(entry.availableAt.mediumDate(language))
+                  : null,
+            );
+          },
+          trailing: [
+            if (ledger.value case final page?)
+              AppLoadMoreFooter(
+                hasMore: page.hasMore,
+                loading: page.loadingMore,
+                failed: page.loadMoreFailed,
+                onLoadMore: () => ref.read(sellerLedgerProvider.notifier).loadMore(),
+              ),
           ],
         ),
       ),

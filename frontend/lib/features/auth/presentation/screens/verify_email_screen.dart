@@ -48,56 +48,59 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
-            child: ListView(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpace.lg),
-              children: [
-                if (verified)
-                  ListTile(
-                    leading: Icon(Icons.verified, color: Theme.of(context).colorScheme.primary),
-                    title: Text(l10n.emailVerifiedDone),
-                    subtitle: Text(email),
-                  )
-                else ...[
-                  Text(l10n.verifyEmailIntro(email)),
-                  AppSpace.gapLg,
-                  if (!_codeSent)
-                    FilledButton(
-                      key: AppWidgetKeys.verifyEmailSendButton,
-                      onPressed: _busy ? null : _sendCode,
-                      child: AppBusyLabel(l10n.sendCode, busy: _busy),
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  if (verified)
+                    ListTile(
+                      leading: Icon(Icons.verified, color: Theme.of(context).colorScheme.primary),
+                      title: Text(l10n.emailVerifiedDone),
+                      subtitle: Text(email),
                     )
                   else ...[
-                    Text(l10n.verifyEmailSent),
-                    AppSpace.gapMd,
-                    Form(
-                      key: _formKey,
-                      child: EmailedCodeField(
-                        fieldKey: AppWidgetKeys.verifyEmailCodeField,
-                        controller: _code,
-                        error: _codeError,
-                        onEdited: () {
-                          if (_codeError != null) setState(() => _codeError = null);
-                        },
-                        onSubmitted: _verify,
-                      ),
-                    ),
+                    Text(l10n.verifyEmailIntro(email)),
                     AppSpace.gapLg,
-                    FilledButton(
-                      key: AppWidgetKeys.verifyEmailSubmitButton,
-                      onPressed: _busy ? null : _verify,
-                      child: AppBusyLabel(l10n.verifyEmailSubmit, busy: _busy),
-                    ),
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: ResendCodeButton(
-                        availableAt: _resendAt,
-                        onResend: _sendCode,
-                        busy: _busy,
+                    if (!_codeSent)
+                      FilledButton(
+                        key: AppWidgetKeys.verifyEmailSendButton,
+                        onPressed: _busy ? null : _sendCode,
+                        child: AppBusyLabel(l10n.sendCode, busy: _busy),
+                      )
+                    else ...[
+                      Text(l10n.verifyEmailSent),
+                      AppSpace.gapMd,
+                      Form(
+                        key: _formKey,
+                        child: EmailedCodeField(
+                          fieldKey: AppWidgetKeys.verifyEmailCodeField,
+                          controller: _code,
+                          error: _codeError,
+                          onEdited: () {
+                            if (_codeError != null) setState(() => _codeError = null);
+                          },
+                          onSubmitted: _verify,
+                        ),
                       ),
-                    ),
+                      AppSpace.gapLg,
+                      FilledButton(
+                        key: AppWidgetKeys.verifyEmailSubmitButton,
+                        onPressed: _busy ? null : _verify,
+                        child: AppBusyLabel(l10n.verifyEmailSubmit, busy: _busy),
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: ResendCodeButton(
+                          availableAt: _resendAt,
+                          onResend: _sendCode,
+                          busy: _busy,
+                        ),
+                      ),
+                    ],
                   ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

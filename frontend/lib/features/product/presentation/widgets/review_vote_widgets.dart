@@ -25,7 +25,9 @@ class ReviewHelpfulButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final loggedIn = ref.watch(authProvider.select((state) => state.isLoggedIn));
-    final votes = loggedIn ? ref.watch(helpfulReviewsProvider(productId)).value : null;
+    final votes = loggedIn
+        ? ref.watch(helpfulReviewsProvider(productId).select((state) => state.value))
+        : null;
     final voted = votes?.mine.contains(review.id) ?? false;
     final count = votes?.countOf(review.id, review.helpfulCount) ?? review.helpfulCount;
     return Semantics(

@@ -497,13 +497,16 @@ class CheckoutRoute extends GoRouteData with $CheckoutRoute {
   final int? quantity;
   final String? cartLineIds;
 
+  List<String> get _selectedLineIds =>
+      (cartLineIds ?? '').split(',').where((id) => id.isNotEmpty).toList();
+
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return CheckoutScreen(
       productId: productId,
       variantId: variantId,
       quantity: quantity,
-      selectedLineIds: (cartLineIds ?? '').split(',').where((id) => id.isNotEmpty).toList(),
+      selectedLineIds: _selectedLineIds,
     );
   }
 }

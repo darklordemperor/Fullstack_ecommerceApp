@@ -2,6 +2,7 @@ import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_sectioned_list.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/shop_staff.dart';
@@ -105,9 +106,9 @@ class _ShopStaffPeopleState extends ConsumerState<ShopStaffPeople> {
             message: friendlyError(error, l10n),
             onRetry: () => ref.invalidate(shopStaffListProvider),
           ),
-          data: (staff) => ListView(
+          data: (staff) => AppSectionedList(
             padding: const EdgeInsets.all(AppSpace.md),
-            children: [
+            leading: [
               Text(l10n.staffIntro),
               AppSpace.gapMd,
               FilledButton.icon(
@@ -116,26 +117,29 @@ class _ShopStaffPeopleState extends ConsumerState<ShopStaffPeople> {
                 label: Text(l10n.staffInvite),
               ),
               AppSpace.gapMd,
-              for (final member in staff)
-                Card(
-                  child: ListTile(
-                    title: Text(member.name.isEmpty ? member.email : member.name),
-                    subtitle: Text(
-                      [
-                        if (member.name.isNotEmpty) member.email,
-                        if (!member.active) l10n.staffWaiting,
-                        staffPermissionsText(l10n, member.permissions),
-                      ].join('\n'),
-                    ),
-                    onTap: _busy ? null : () => _edit(member),
-                    trailing: IconButton(
-                      tooltip: l10n.staffRemoveTitle,
-                      icon: const Icon(Icons.person_remove_outlined),
-                      onPressed: _busy ? null : () => _remove(member),
-                    ),
+            ],
+            itemCount: staff.length,
+            itemBuilder: (context, index) {
+              final member = staff[index];
+              return Card(
+                child: ListTile(
+                  title: Text(member.name.isEmpty ? member.email : member.name),
+                  subtitle: Text(
+                    [
+                      if (member.name.isNotEmpty) member.email,
+                      if (!member.active) l10n.staffWaiting,
+                      staffPermissionsText(l10n, member.permissions),
+                    ].join('\n'),
+                  ),
+                  onTap: _busy ? null : () => _edit(member),
+                  trailing: IconButton(
+                    tooltip: l10n.staffRemoveTitle,
+                    icon: const Icon(Icons.person_remove_outlined),
+                    onPressed: _busy ? null : () => _remove(member),
                   ),
                 ),
-            ],
+              );
+            },
           ),
         );
   }

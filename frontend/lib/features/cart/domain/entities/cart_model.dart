@@ -119,6 +119,9 @@ class CartModel {
   int quantityOf(CartLineSelection line) =>
       items.where((item) => item.lineId == line.lineId).fold(0, (sum, item) => sum + item.quantity);
 
+  /// Builds a new set on each call.
+  Set<String> allLineIds() => {for (final item in items) item.lineId};
+
   int get count => items.map((item) => item.productId).toSet().length;
   double get total => items.fold(0, (sum, item) => sum + item.subtotal);
   List<CartItemModel> selectedItems(Set<String> selectedLineIds) =>

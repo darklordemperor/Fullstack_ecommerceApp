@@ -30,7 +30,6 @@ plugins:
       prefer_match_file_name: false # 10
       widget_material_boundary: false # 10
       arch_domain_import: false # 11
-      perf_listview_children: false # 15
       riverpod_auto_dispose_keepalive_dependencies: false # 16
       avoid_long_records: false # 17
       router_raw_route_definition: false # 17
@@ -38,7 +37,6 @@ plugins:
       network_raw_http_failure_in_widget_or_notifier: false # 20
       presentation_widget_navigation_forbidden: false # 20
       widget_try_catch_boundary: false # 20
-      perf_build_work: false # 21
       test_first_match_finder: false # 29
       test_uncontrolled_scope: false # 36
       test_text_label_selector: false # 37
@@ -57,6 +55,8 @@ plugins:
       avoid_dynamic_except_json_maps: false # 64
       prefer_single_widget_per_file: false # 76
       test_notifier_override: false # 77
+      # 76 left on 2027-01-01: screens that draw loading, error and data from
+      # one AsyncValue, where select has nothing to narrow. Use it for one field.
       riverpod_watch_no_select: false # 79
       freezed_required_value_class: false # 82
       arch_domain_serialization: false # 87

@@ -8,6 +8,7 @@ import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
+import 'package:ecommerce_frontend/core/widget/app_sectioned_list.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
@@ -66,10 +67,10 @@ class OrderDetailScreen extends ConsumerWidget {
               ref.invalidate(customerOrderProvider(id));
               await ref.read(customerOrderProvider(id).future);
             },
-            child: ListView(
+            child: AppSectionedList(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(AppSpace.md),
-              children: [
+              leading: [
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpace.md),
@@ -128,20 +129,25 @@ class OrderDetailScreen extends ConsumerWidget {
                 OrderTimelineCard(orderId: id),
                 CheckoutReservationStatusCard(orderId: id),
                 AppSpace.gapSm,
-                for (final (index, item) in value.items.indexed)
-                  Card(
-                    key: AppWidgetKeys.orderLine(id, index),
-                    child: AppLineItemTile(
-                      image: item.image,
-                      name: item.name,
-                      meta: [
-                        if (item.variantName.isNotEmpty) item.variantName,
-                        if (item.variantSku.isNotEmpty) item.variantSku,
-                      ].join(' • '),
-                      price: (item.priceSatang / 100).asCurrency(moneyLocale),
-                      quantity: item.quantity,
-                    ),
+              ],
+              itemCount: value.items.length,
+              itemBuilder: (context, index) {
+                final item = value.items[index];
+                return Card(
+                  key: AppWidgetKeys.orderLine(id, index),
+                  child: AppLineItemTile(
+                    image: item.image,
+                    name: item.name,
+                    meta: [
+                      if (item.variantName.isNotEmpty) item.variantName,
+                      if (item.variantSku.isNotEmpty) item.variantSku,
+                    ].join(' • '),
+                    price: (item.priceSatang / 100).asCurrency(moneyLocale),
+                    quantity: item.quantity,
                   ),
+                );
+              },
+              trailing: [
                 AppSpace.gapSm,
                 Card(
                   child: Column(

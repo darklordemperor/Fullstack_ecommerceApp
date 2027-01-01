@@ -115,6 +115,9 @@ class ReturnRequestModel {
   final List<ReturnItemModel> items;
   final bool partial;
 
+  /// "2 × Lamp (White), 1 × Mug"
+  String get itemsLabel => items.map((item) => item.label).join(', ');
+
   /// What a refund return pays back.
   final int refundSatang;
 

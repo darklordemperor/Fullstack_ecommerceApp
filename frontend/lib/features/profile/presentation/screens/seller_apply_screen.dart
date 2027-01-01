@@ -38,53 +38,56 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
         leading: AppBackButton(onNothingToPop: () => const ProfileRoute().go(context)),
         title: Text(context.l10n.applyAsSeller),
       ),
-      body: ListView(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpace.lg),
-        children: [
-          if (!verified) ...[
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpace.md),
-                child: Column(
-                  crossAxisAlignment: .start,
-                  children: [
-                    Text(context.l10n.sellerApplyNeedsVerifiedEmail),
-                    AppSpace.gapSm,
-                    FilledButton.tonal(
-                      key: AppWidgetKeys.sellerApplyVerifyEmailButton,
-                      onPressed: () => const VerifyEmailRoute().push<void>(context),
-                      child: Text(context.l10n.verifyEmailAction),
-                    ),
-                  ],
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            if (!verified) ...[
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpace.md),
+                  child: Column(
+                    crossAxisAlignment: .start,
+                    children: [
+                      Text(context.l10n.sellerApplyNeedsVerifiedEmail),
+                      AppSpace.gapSm,
+                      FilledButton.tonal(
+                        key: AppWidgetKeys.sellerApplyVerifyEmailButton,
+                        onPressed: () => const VerifyEmailRoute().push<void>(context),
+                        child: Text(context.l10n.verifyEmailAction),
+                      ),
+                    ],
+                  ),
                 ),
               ),
+              AppSpace.gapMd,
+            ],
+            TextField(
+              controller: shop,
+              textInputAction: .next,
+              decoration: InputDecoration(labelText: context.l10n.shopName),
             ),
             AppSpace.gapMd,
+            TextField(
+              controller: location,
+              textInputAction: .next,
+              decoration: InputDecoration(labelText: context.l10n.shopLocation),
+            ),
+            AppSpace.gapMd,
+            TextField(
+              controller: tax,
+              decoration: InputDecoration(labelText: context.l10n.taxPayerNumber),
+            ),
+            AppSpace.gapMd,
+            Text(context.l10n.yourApplicationWillBeReviewedThis),
+            AppSpace.gapLg,
+            ElevatedButton(
+              onPressed: !verified || _submitting ? null : _submit,
+              child: Text(context.l10n.submit),
+            ),
           ],
-          TextField(
-            controller: shop,
-            textInputAction: .next,
-            decoration: InputDecoration(labelText: context.l10n.shopName),
-          ),
-          AppSpace.gapMd,
-          TextField(
-            controller: location,
-            textInputAction: .next,
-            decoration: InputDecoration(labelText: context.l10n.shopLocation),
-          ),
-          AppSpace.gapMd,
-          TextField(
-            controller: tax,
-            decoration: InputDecoration(labelText: context.l10n.taxPayerNumber),
-          ),
-          AppSpace.gapMd,
-          Text(context.l10n.yourApplicationWillBeReviewedThis),
-          AppSpace.gapLg,
-          ElevatedButton(
-            onPressed: !verified || _submitting ? null : _submit,
-            child: Text(context.l10n.submit),
-          ),
-        ],
+        ),
       ),
     );
   }

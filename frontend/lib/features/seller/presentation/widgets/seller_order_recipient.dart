@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
+import 'package:ecommerce_frontend/core/extensions/text_extensions.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:flutter/services.dart';
@@ -35,7 +36,7 @@ class SellerOrderRecipient extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final details = [recipient, phone, address].where((part) => part.isNotEmpty).join('\n');
+    final details = [recipient, phone, address].joinFilled('\n');
     if (details.isEmpty) return const SizedBox.shrink();
     return DecoratedBox(
       decoration: BoxDecoration(

@@ -2,6 +2,7 @@ import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_sectioned_list.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
@@ -56,15 +57,18 @@ class SellerReviewsTab extends ConsumerWidget {
                     title: l10n.sellerReviewsTab,
                     message: unrepliedOnly ? l10n.noUnrepliedReviews : l10n.noSellerReviews,
                   )
-                : ListView(
+                : AppSectionedList(
                     padding: const EdgeInsets.all(AppSpace.md),
-                    children: [
-                      for (final review in page.items)
-                        SellerReviewCard(
-                          review: review,
-                          onReply: busy ? null : () => _reply(context, ref, review),
-                          onRemove: busy ? null : () => _remove(context, ref, review),
-                        ),
+                    itemCount: page.items.length,
+                    itemBuilder: (context, index) {
+                      final review = page.items[index];
+                      return SellerReviewCard(
+                        review: review,
+                        onReply: busy ? null : () => _reply(context, ref, review),
+                        onRemove: busy ? null : () => _remove(context, ref, review),
+                      );
+                    },
+                    trailing: [
                       AppLoadMoreFooter(
                         hasMore: page.hasMore,
                         loading: page.loadingMore,

@@ -58,109 +58,112 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
-            child: ListView(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpace.lg),
-              children: [
-                if (!_codeSent) ...[
-                  Text(l10n.changeEmailIntro(current)),
-                  AppSpace.gapLg,
-                  Form(
-                    key: _addressForm,
-                    child: Column(
-                      children: [
-                        TextFormField(
-                          key: AppWidgetKeys.changeEmailNewField,
-                          controller: _email,
-                          keyboardType: .emailAddress,
-                          autofillHints: const [AutofillHints.email],
-                          textInputAction: .next,
-                          onChanged: (_) {
-                            if (_emailError != null) setState(() => _emailError = null);
-                          },
-                          forceErrorText: _emailError,
-                          decoration: InputDecoration(
-                            labelText: l10n.changeEmailNewLabel,
-                            errorMaxLines: 3,
-                            prefixIcon: const Icon(Icons.alternate_email),
-                          ),
-                          validator: (value) {
-                            final email = value?.trim() ?? '';
-                            if (!_emailPattern.hasMatch(email)) return l10n.emailInvalid;
-                            if (email.toLowerCase() == current) return l10n.changeEmailUnchanged;
-                            return null;
-                          },
-                        ),
-                        AppSpace.gapMd,
-                        TextFormField(
-                          key: AppWidgetKeys.changeEmailPasswordField,
-                          controller: _password,
-                          obscureText: _obscure,
-                          autofillHints: const [AutofillHints.password],
-                          textInputAction: .done,
-                          onChanged: (_) {
-                            if (_passwordError != null) setState(() => _passwordError = null);
-                          },
-                          onFieldSubmitted: (_) => _sendCode(),
-                          forceErrorText: _passwordError,
-                          decoration: InputDecoration(
-                            labelText: l10n.currentPasswordLabel,
-                            errorMaxLines: 3,
-                            prefixIcon: const Icon(Icons.lock_outline),
-                            suffixIcon: PasswordVisibilityToggle(
-                              obscured: _obscure,
-                              onPressed: () => setState(() => _obscure = !_obscure),
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  if (!_codeSent) ...[
+                    Text(l10n.changeEmailIntro(current)),
+                    AppSpace.gapLg,
+                    Form(
+                      key: _addressForm,
+                      child: Column(
+                        children: [
+                          TextFormField(
+                            key: AppWidgetKeys.changeEmailNewField,
+                            controller: _email,
+                            keyboardType: .emailAddress,
+                            autofillHints: const [AutofillHints.email],
+                            textInputAction: .next,
+                            onChanged: (_) {
+                              if (_emailError != null) setState(() => _emailError = null);
+                            },
+                            forceErrorText: _emailError,
+                            decoration: InputDecoration(
+                              labelText: l10n.changeEmailNewLabel,
+                              errorMaxLines: 3,
+                              prefixIcon: const Icon(Icons.alternate_email),
                             ),
+                            validator: (value) {
+                              final email = value?.trim() ?? '';
+                              if (!_emailPattern.hasMatch(email)) return l10n.emailInvalid;
+                              if (email.toLowerCase() == current) return l10n.changeEmailUnchanged;
+                              return null;
+                            },
                           ),
-                          validator: (value) =>
-                              (value ?? '').isEmpty ? l10n.currentPasswordRequired : null,
-                        ),
-                      ],
+                          AppSpace.gapMd,
+                          TextFormField(
+                            key: AppWidgetKeys.changeEmailPasswordField,
+                            controller: _password,
+                            obscureText: _obscure,
+                            autofillHints: const [AutofillHints.password],
+                            textInputAction: .done,
+                            onChanged: (_) {
+                              if (_passwordError != null) setState(() => _passwordError = null);
+                            },
+                            onFieldSubmitted: (_) => _sendCode(),
+                            forceErrorText: _passwordError,
+                            decoration: InputDecoration(
+                              labelText: l10n.currentPasswordLabel,
+                              errorMaxLines: 3,
+                              prefixIcon: const Icon(Icons.lock_outline),
+                              suffixIcon: PasswordVisibilityToggle(
+                                obscured: _obscure,
+                                onPressed: () => setState(() => _obscure = !_obscure),
+                              ),
+                            ),
+                            validator: (value) =>
+                                (value ?? '').isEmpty ? l10n.currentPasswordRequired : null,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  AppSpace.gapXl,
-                  FilledButton(
-                    key: AppWidgetKeys.changeEmailSendButton,
-                    onPressed: _busy ? null : _sendCode,
-                    child: AppBusyLabel(l10n.sendCode, busy: _busy),
-                  ),
-                ] else ...[
-                  Text(l10n.changeEmailCodeSent(_email.text.trim())),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton(
-                      onPressed: _busy ? null : () => setState(() => _codeSent = false),
-                      child: Text(l10n.changeEmail),
+                    AppSpace.gapXl,
+                    FilledButton(
+                      key: AppWidgetKeys.changeEmailSendButton,
+                      onPressed: _busy ? null : _sendCode,
+                      child: AppBusyLabel(l10n.sendCode, busy: _busy),
                     ),
-                  ),
-                  AppSpace.gapSm,
-                  Form(
-                    key: _codeForm,
-                    child: EmailedCodeField(
-                      fieldKey: AppWidgetKeys.changeEmailCodeField,
-                      controller: _code,
-                      error: _codeError,
-                      onEdited: () {
-                        if (_codeError != null) setState(() => _codeError = null);
-                      },
-                      onSubmitted: _confirm,
+                  ] else ...[
+                    Text(l10n.changeEmailCodeSent(_email.text.trim())),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                        onPressed: _busy ? null : () => setState(() => _codeSent = false),
+                        child: Text(l10n.changeEmail),
+                      ),
                     ),
-                  ),
-                  AppSpace.gapLg,
-                  FilledButton(
-                    key: AppWidgetKeys.changeEmailConfirmButton,
-                    onPressed: _busy ? null : _confirm,
-                    child: AppBusyLabel(l10n.changeEmailTitle, busy: _busy),
-                  ),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: ResendCodeButton(
-                      availableAt: _resendAt,
-                      onResend: _sendCode,
-                      busy: _busy,
+                    AppSpace.gapSm,
+                    Form(
+                      key: _codeForm,
+                      child: EmailedCodeField(
+                        fieldKey: AppWidgetKeys.changeEmailCodeField,
+                        controller: _code,
+                        error: _codeError,
+                        onEdited: () {
+                          if (_codeError != null) setState(() => _codeError = null);
+                        },
+                        onSubmitted: _confirm,
+                      ),
                     ),
-                  ),
+                    AppSpace.gapLg,
+                    FilledButton(
+                      key: AppWidgetKeys.changeEmailConfirmButton,
+                      onPressed: _busy ? null : _confirm,
+                      child: AppBusyLabel(l10n.changeEmailTitle, busy: _busy),
+                    ),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: ResendCodeButton(
+                        availableAt: _resendAt,
+                        onResend: _sendCode,
+                        busy: _busy,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

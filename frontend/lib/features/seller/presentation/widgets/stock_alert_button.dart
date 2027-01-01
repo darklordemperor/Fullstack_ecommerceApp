@@ -17,7 +17,7 @@ class StockAlertButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final limits = ref.watch(stockAlertsProvider).value;
+    final limits = ref.watch(stockAlertsProvider.select((state) => state.value));
     if (limits == null) return const SizedBox.shrink();
     final limit = limits[productId];
     final l10n = context.l10n;

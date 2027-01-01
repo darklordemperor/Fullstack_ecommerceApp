@@ -76,137 +76,140 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
             )
           : Form(
               key: _formKey,
-              child: ListView(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(AppSpace.lg),
-                children: [
-                  Text(
-                    profile.shopName,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: .w800),
-                  ),
-                  AppSpace.gapSm,
-                  Text(
-                    context.l10n.shopProfileIntro,
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  ),
-                  AppSpace.gapXl,
-                  ShopHolidaySection(profile: profile),
-                  AppSpace.gapXl,
-                  TextFormField(
-                    controller: _description,
-                    minLines: 4,
-                    maxLines: 7,
-                    maxLength: 1000,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.shopDescriptionLabel,
-                      prefixIcon: const Icon(Icons.storefront_outlined),
-                      alignLabelWithHint: true,
-                    ),
-                  ),
-                  AppSpace.gapMd,
-                  TextFormField(
-                    controller: _location,
-                    maxLength: 120,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.shopLocationLabel,
-                      prefixIcon: const Icon(Icons.location_on_outlined),
-                    ),
-                  ),
-                  AppSpace.gapMd,
-                  TextFormField(
-                    controller: _logoUrl,
-                    keyboardType: .url,
-                    maxLength: 2048,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.logoUrlLabel,
-                      prefixIcon: const Icon(Icons.account_circle_outlined),
-                    ),
-                    validator: _validateOptionalHttpsUrl,
-                  ),
-                  AppSpace.gapMd,
-                  TextFormField(
-                    controller: _bannerUrl,
-                    keyboardType: .url,
-                    maxLength: 2048,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.bannerUrlLabel,
-                      prefixIcon: const Icon(Icons.image_outlined),
-                    ),
-                    validator: _validateOptionalHttpsUrl,
-                  ),
-                  AppSpace.gapMd,
-                  TextFormField(
-                    controller: _shippingPolicy,
-                    minLines: 4,
-                    maxLines: 8,
-                    maxLength: 2000,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.shippingPolicyLabel,
-                      prefixIcon: const Icon(Icons.local_shipping_outlined),
-                      alignLabelWithHint: true,
-                    ),
-                  ),
-                  AppSpace.gapMd,
-                  TextFormField(
-                    controller: _returnPolicy,
-                    minLines: 4,
-                    maxLines: 8,
-                    maxLength: 2000,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.returnPolicyLabel,
-                      prefixIcon: const Icon(Icons.assignment_return_outlined),
-                      alignLabelWithHint: true,
-                    ),
-                  ),
-                  AppSpace.gapMd,
-                  TextFormField(
-                    key: AppWidgetKeys.sellerShippingFeeField,
-                    controller: _shippingFee,
-                    keyboardType: const .numberWithOptions(decimal: true),
-                    decoration: InputDecoration(
-                      labelText: context.l10n.shippingFeeField,
-                      helperText: context.l10n.shippingFeeHelp,
-                      helperMaxLines: 3,
-                      prefixIcon: const Icon(Icons.local_shipping_outlined),
-                    ),
-                    validator: (value) => _satangOrNull(value, maxSatang: 100000) == null
-                        ? context.l10n.shippingFeeInvalid
-                        : null,
-                  ),
-                  AppSpace.gapMd,
-                  TextFormField(
-                    key: AppWidgetKeys.sellerFreeShippingField,
-                    controller: _freeShippingMin,
-                    keyboardType: const .numberWithOptions(decimal: true),
-                    decoration: InputDecoration(
-                      labelText: context.l10n.freeShippingMinField,
-                      helperText: context.l10n.freeShippingMinHelp,
-                      helperMaxLines: 3,
-                      prefixIcon: const Icon(Icons.redeem_outlined),
-                    ),
-                    validator: (value) => _satangOrNull(value, maxSatang: 100000000) == null
-                        ? context.l10n.freeShippingMinInvalid
-                        : null,
-                  ),
-                  if (state.hasError) ...[
-                    AppSpace.gapMd,
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
                     Text(
-                      friendlyError(state.error!, context.l10n),
-                      style: TextStyle(color: Theme.of(context).colorScheme.error),
+                      profile.shopName,
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: .w800),
+                    ),
+                    AppSpace.gapSm,
+                    Text(
+                      context.l10n.shopProfileIntro,
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
+                    AppSpace.gapXl,
+                    ShopHolidaySection(profile: profile),
+                    AppSpace.gapXl,
+                    TextFormField(
+                      controller: _description,
+                      minLines: 4,
+                      maxLines: 7,
+                      maxLength: 1000,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.shopDescriptionLabel,
+                        prefixIcon: const Icon(Icons.storefront_outlined),
+                        alignLabelWithHint: true,
+                      ),
+                    ),
+                    AppSpace.gapMd,
+                    TextFormField(
+                      controller: _location,
+                      maxLength: 120,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.shopLocationLabel,
+                        prefixIcon: const Icon(Icons.location_on_outlined),
+                      ),
+                    ),
+                    AppSpace.gapMd,
+                    TextFormField(
+                      controller: _logoUrl,
+                      keyboardType: .url,
+                      maxLength: 2048,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.logoUrlLabel,
+                        prefixIcon: const Icon(Icons.account_circle_outlined),
+                      ),
+                      validator: _validateOptionalHttpsUrl,
+                    ),
+                    AppSpace.gapMd,
+                    TextFormField(
+                      controller: _bannerUrl,
+                      keyboardType: .url,
+                      maxLength: 2048,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.bannerUrlLabel,
+                        prefixIcon: const Icon(Icons.image_outlined),
+                      ),
+                      validator: _validateOptionalHttpsUrl,
+                    ),
+                    AppSpace.gapMd,
+                    TextFormField(
+                      controller: _shippingPolicy,
+                      minLines: 4,
+                      maxLines: 8,
+                      maxLength: 2000,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.shippingPolicyLabel,
+                        prefixIcon: const Icon(Icons.local_shipping_outlined),
+                        alignLabelWithHint: true,
+                      ),
+                    ),
+                    AppSpace.gapMd,
+                    TextFormField(
+                      controller: _returnPolicy,
+                      minLines: 4,
+                      maxLines: 8,
+                      maxLength: 2000,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.returnPolicyLabel,
+                        prefixIcon: const Icon(Icons.assignment_return_outlined),
+                        alignLabelWithHint: true,
+                      ),
+                    ),
+                    AppSpace.gapMd,
+                    TextFormField(
+                      key: AppWidgetKeys.sellerShippingFeeField,
+                      controller: _shippingFee,
+                      keyboardType: const .numberWithOptions(decimal: true),
+                      decoration: InputDecoration(
+                        labelText: context.l10n.shippingFeeField,
+                        helperText: context.l10n.shippingFeeHelp,
+                        helperMaxLines: 3,
+                        prefixIcon: const Icon(Icons.local_shipping_outlined),
+                      ),
+                      validator: (value) => _satangOrNull(value, maxSatang: 100000) == null
+                          ? context.l10n.shippingFeeInvalid
+                          : null,
+                    ),
+                    AppSpace.gapMd,
+                    TextFormField(
+                      key: AppWidgetKeys.sellerFreeShippingField,
+                      controller: _freeShippingMin,
+                      keyboardType: const .numberWithOptions(decimal: true),
+                      decoration: InputDecoration(
+                        labelText: context.l10n.freeShippingMinField,
+                        helperText: context.l10n.freeShippingMinHelp,
+                        helperMaxLines: 3,
+                        prefixIcon: const Icon(Icons.redeem_outlined),
+                      ),
+                      validator: (value) => _satangOrNull(value, maxSatang: 100000000) == null
+                          ? context.l10n.freeShippingMinInvalid
+                          : null,
+                    ),
+                    if (state.hasError) ...[
+                      AppSpace.gapMd,
+                      Text(
+                        friendlyError(state.error!, context.l10n),
+                        style: TextStyle(color: Theme.of(context).colorScheme.error),
+                      ),
+                    ],
+                    AppSpace.gapLg,
+                    FilledButton.icon(
+                      onPressed: state.isLoading ? null : _save,
+                      icon: state.isLoading
+                          ? const SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.save_outlined),
+                      label: Text(context.l10n.saveStorefront),
                     ),
                   ],
-                  AppSpace.gapLg,
-                  FilledButton.icon(
-                    onPressed: state.isLoading ? null : _save,
-                    icon: state.isLoading
-                        ? const SizedBox.square(
-                            dimension: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.save_outlined),
-                    label: Text(context.l10n.saveStorefront),
-                  ),
-                ],
+                ),
               ),
             ),
     );

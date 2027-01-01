@@ -60,6 +60,19 @@ class ComparisonTable extends ConsumerWidget {
 
   final List<String> productIds;
 
+  /// One price, or the lowest and highest of the variants on sale.
+  static String _priceText(ProductModel product, String locale) {
+    final prices = [
+      for (final variant in product.variants)
+        if (variant.active) product.priceNow(variant),
+    ]..sort();
+    if (prices.isEmpty) return product.priceNow().asCurrency(locale);
+    final (low, high) = (prices.first, prices.last);
+    return low == high
+        ? low.asCurrency(locale)
+        : '${low.asCurrency(locale)} – ${high.asCurrency(locale)}';
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -111,17 +124,7 @@ class ComparisonTable extends ConsumerWidget {
               ),
           ],
         ),
-        row(l10n.price, (product) {
-          final prices = [
-            for (final variant in product.variants)
-              if (variant.active) product.priceNow(variant),
-          ]..sort();
-          if (prices.isEmpty) return product.priceNow().asCurrency(locale);
-          final (low, high) = (prices.first, prices.last);
-          return low == high
-              ? low.asCurrency(locale)
-              : '${low.asCurrency(locale)} – ${high.asCurrency(locale)}';
-        }),
+        row(l10n.price, (product) => _priceText(product, locale)),
         row(
           l10n.compareRating,
           (product) => product.ratingCount == 0

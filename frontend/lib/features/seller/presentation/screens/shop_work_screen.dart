@@ -1,6 +1,7 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_sectioned_list.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/shop_staff.dart';
@@ -50,9 +51,9 @@ class _ShopWorkScreenState extends ConsumerState<ShopWorkScreen> {
                     title: l10n.shopWorkEmpty,
                     message: l10n.shopWorkEmptyHint,
                   )
-                : ListView(
+                : AppSectionedList(
                     padding: const EdgeInsets.all(AppSpace.md),
-                    children: [
+                    leading: [
                       if (work.membership case final membership?)
                         ShopWorkCard(
                           member: membership,
@@ -66,27 +67,30 @@ class _ShopWorkScreenState extends ConsumerState<ShopWorkScreen> {
                             ),
                           ],
                         ),
-                      for (final invitation in work.invitations)
-                        ShopWorkCard(
-                          member: invitation,
-                          title: l10n.shopWorkInvitation(invitation.shopName),
-                          actions: [
-                            TextButton(
-                              onPressed: _busy
-                                  ? null
-                                  : () => _run((mine) => mine.leave(invitation.id)),
-                              child: Text(l10n.shopWorkDecline),
-                            ),
-                            // One shop at a time.
-                            FilledButton(
-                              onPressed: _busy || work.membership != null
-                                  ? null
-                                  : () => _run((mine) => mine.accept(invitation.id)),
-                              child: Text(l10n.shopWorkAccept),
-                            ),
-                          ],
-                        ),
                     ],
+                    itemCount: work.invitations.length,
+                    itemBuilder: (context, index) {
+                      final invitation = work.invitations[index];
+                      return ShopWorkCard(
+                        member: invitation,
+                        title: l10n.shopWorkInvitation(invitation.shopName),
+                        actions: [
+                          TextButton(
+                            onPressed: _busy
+                                ? null
+                                : () => _run((mine) => mine.leave(invitation.id)),
+                            child: Text(l10n.shopWorkDecline),
+                          ),
+                          // One shop at a time.
+                          FilledButton(
+                            onPressed: _busy || work.membership != null
+                                ? null
+                                : () => _run((mine) => mine.accept(invitation.id)),
+                            child: Text(l10n.shopWorkAccept),
+                          ),
+                        ],
+                      );
+                    },
                   ),
           ),
     );

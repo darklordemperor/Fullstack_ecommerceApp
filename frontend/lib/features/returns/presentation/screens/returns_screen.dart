@@ -258,9 +258,7 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
                                 ? l10n.returnFromCustomer(request.customerName)
                                 : request.shopName,
                             if (request.partial && request.items.isNotEmpty)
-                              l10n.returnPartOfOrder(
-                                request.items.map((item) => item.label).join(', '),
-                              ),
+                              l10n.returnPartOfOrder(request.itemsLabel),
                             if (request.kind == .refund && request.refundSatang > 0)
                               l10n.returnRefundAmount(
                                 (request.refundSatang / 100).asCurrency(moneyLocale),

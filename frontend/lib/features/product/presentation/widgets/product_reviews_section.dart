@@ -28,7 +28,9 @@ class ProductReviewsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final reviews = ref.watch(reviewsProvider(productId));
-    final filtered = !ref.watch(productReviewFilterProvider(productId)).isEmpty;
+    final filtered = !ref.watch(
+      productReviewFilterProvider(productId).select((filter) => filter.isEmpty),
+    );
     final loggedIn = ref.watch(authProvider.select((state) => state.isLoggedIn));
     final eligibility = loggedIn ? ref.watch(reviewEligibilityProvider(productId)) : null;
     final access = reviewAccessOf(

@@ -5,6 +5,7 @@ import 'package:ecommerce_frontend/core/responsive.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_sectioned_list.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/signed_in_device.dart';
@@ -74,22 +75,24 @@ class _SignedInDevicesScreenState extends ConsumerState<SignedInDevicesScreen> {
               ),
               data: (devices) => RefreshIndicator(
                 onRefresh: () => ref.refresh(signedInDevicesProvider.future),
-                child: ListView(
+                child: AppSectionedList(
                   padding: const EdgeInsets.all(AppSpace.md),
-                  children: [
-                    Text(l10n.devicesHelp),
-                    AppSpace.gapSm,
-                    for (final device in devices)
-                      SignedInDeviceCard(
-                        key: ValueKey(device.id),
-                        device: device,
-                        onSignOut: _busy || device.current
-                            ? null
-                            : () => _signOut(
-                                l10n.devicesSignOutOne(device.nameOr(l10n.deviceUnknown)),
-                                (devices) => devices.signOut(device.id),
-                              ),
-                      ),
+                  leading: [Text(l10n.devicesHelp), AppSpace.gapSm],
+                  itemCount: devices.length,
+                  itemBuilder: (context, index) {
+                    final device = devices[index];
+                    return SignedInDeviceCard(
+                      key: ValueKey(device.id),
+                      device: device,
+                      onSignOut: _busy || device.current
+                          ? null
+                          : () => _signOut(
+                              l10n.devicesSignOutOne(device.nameOr(l10n.deviceUnknown)),
+                              (devices) => devices.signOut(device.id),
+                            ),
+                    );
+                  },
+                  trailing: [
                     AppSpace.gapMd,
                     if (devices.length > 1)
                       OutlinedButton(

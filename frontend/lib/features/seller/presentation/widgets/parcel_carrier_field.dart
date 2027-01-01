@@ -13,7 +13,7 @@ class ParcelCarrierField extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final followed = ref.watch(parcelCarriersProvider).value ?? const [];
+    final followed = ref.watch(parcelCarriersProvider.select((state) => state.value)) ?? const [];
     return Column(
       mainAxisSize: .min,
       crossAxisAlignment: .start,

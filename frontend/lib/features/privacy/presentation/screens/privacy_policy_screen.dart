@@ -1,6 +1,7 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_sectioned_list.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/privacy/domain/entities/consent_state.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,9 +33,9 @@ class PrivacyPolicyScreen extends StatelessWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
-            child: ListView(
+            child: AppSectionedList(
               padding: const EdgeInsets.all(AppSpace.lg),
-              children: [
+              leading: [
                 Text(
                   l10n.privacyPolicyVersionLabel(privacyPolicyVersion),
                   style: theme.textTheme.labelLarge,
@@ -44,13 +45,20 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   l10n.privacyPolicyDraftNotice,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
                 ),
-                for (final (title, body) in sections) ...[
-                  AppSpace.gapLg,
-                  Text(title, style: theme.textTheme.titleMedium),
-                  AppSpace.gapSm,
-                  Text(body),
-                ],
               ],
+              itemCount: sections.length,
+              itemBuilder: (context, index) {
+                final (title, body) = sections[index];
+                return Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    AppSpace.gapLg,
+                    Text(title, style: theme.textTheme.titleMedium),
+                    AppSpace.gapSm,
+                    Text(body),
+                  ],
+                );
+              },
             ),
           ),
         ),

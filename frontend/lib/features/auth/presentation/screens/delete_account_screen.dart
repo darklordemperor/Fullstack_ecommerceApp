@@ -48,76 +48,84 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
             constraints: const BoxConstraints(maxWidth: 560),
             child: Form(
               key: _formKey,
-              child: ListView(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(AppSpace.lg),
-                children: [
-                  Row(
-                    crossAxisAlignment: .start,
-                    children: [
-                      Icon(Icons.warning_amber_rounded, color: theme.colorScheme.error),
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    Row(
+                      crossAxisAlignment: .start,
+                      children: [
+                        Icon(Icons.warning_amber_rounded, color: theme.colorScheme.error),
+                        AppSpace.gapSm,
+                        Expanded(
+                          child: Text(
+                            l10n.deleteAccountIntro,
+                            style: theme.textTheme.titleMedium?.copyWith(fontWeight: .w800),
+                          ),
+                        ),
+                      ],
+                    ),
+                    AppSpace.gapMd,
+                    Column(
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        for (final line in [
+                          l10n.deleteAccountErased,
+                          l10n.deleteAccountKept,
+                          l10n.deleteAccountBlockers,
+                        ]) ...[Text('• $line'), AppSpace.gapSm],
+                      ],
+                    ),
+                    if (_refusal != null) ...[
                       AppSpace.gapSm,
-                      Expanded(
-                        child: Text(
-                          l10n.deleteAccountIntro,
-                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: .w800),
+                      Text(_refusal!, style: TextStyle(color: theme.colorScheme.error)),
+                    ],
+                    AppSpace.gapLg,
+                    TextFormField(
+                      key: AppWidgetKeys.deleteAccountPasswordField,
+                      controller: _password,
+                      obscureText: _obscure,
+                      autofillHints: const [AutofillHints.password],
+                      onChanged: (_) {
+                        if (_passwordError != null) setState(() => _passwordError = null);
+                      },
+                      forceErrorText: _passwordError,
+                      decoration: InputDecoration(
+                        labelText: l10n.deleteAccountPasswordLabel,
+                        errorMaxLines: 3,
+                        prefixIcon: const Icon(Icons.lock_outline),
+                        suffixIcon: PasswordVisibilityToggle(
+                          obscured: _obscure,
+                          onPressed: () => setState(() => _obscure = !_obscure),
                         ),
                       ),
-                    ],
-                  ),
-                  AppSpace.gapMd,
-                  for (final line in [
-                    l10n.deleteAccountErased,
-                    l10n.deleteAccountKept,
-                    l10n.deleteAccountBlockers,
-                  ]) ...[Text('• $line'), AppSpace.gapSm],
-                  if (_refusal != null) ...[
-                    AppSpace.gapSm,
-                    Text(_refusal!, style: TextStyle(color: theme.colorScheme.error)),
-                  ],
-                  AppSpace.gapLg,
-                  TextFormField(
-                    key: AppWidgetKeys.deleteAccountPasswordField,
-                    controller: _password,
-                    obscureText: _obscure,
-                    autofillHints: const [AutofillHints.password],
-                    onChanged: (_) {
-                      if (_passwordError != null) setState(() => _passwordError = null);
-                    },
-                    forceErrorText: _passwordError,
-                    decoration: InputDecoration(
-                      labelText: l10n.deleteAccountPasswordLabel,
-                      errorMaxLines: 3,
-                      prefixIcon: const Icon(Icons.lock_outline),
-                      suffixIcon: PasswordVisibilityToggle(
-                        obscured: _obscure,
-                        onPressed: () => setState(() => _obscure = !_obscure),
-                      ),
+                      validator: (value) =>
+                          (value ?? '').isEmpty ? l10n.currentPasswordRequired : null,
                     ),
-                    validator: (value) =>
-                        (value ?? '').isEmpty ? l10n.currentPasswordRequired : null,
-                  ),
-                  AppSpace.gapSm,
-                  CheckboxListTile(
-                    key: AppWidgetKeys.deleteAccountConfirmCheckbox,
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: .leading,
-                    value: _confirmed,
-                    onChanged: (value) => setState(() => _confirmed = value ?? false),
-                    title: Text(l10n.deleteAccountConfirm),
-                  ),
-                  AppSpace.gapLg,
-                  FilledButton(
-                    key: AppWidgetKeys.deleteAccountSubmitButton,
-                    style: context.visuals.dangerButtonStyle,
-                    onPressed: !_confirmed || _busy ? null : _delete,
-                    child: _busy
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(l10n.deleteAccountSubmit),
-                  ),
-                ],
+                    AppSpace.gapSm,
+                    CheckboxListTile(
+                      key: AppWidgetKeys.deleteAccountConfirmCheckbox,
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: .leading,
+                      value: _confirmed,
+                      onChanged: (value) => setState(() => _confirmed = value ?? false),
+                      title: Text(l10n.deleteAccountConfirm),
+                    ),
+                    AppSpace.gapLg,
+                    FilledButton(
+                      key: AppWidgetKeys.deleteAccountSubmitButton,
+                      style: context.visuals.dangerButtonStyle,
+                      onPressed: !_confirmed || _busy ? null : _delete,
+                      child: _busy
+                          ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(l10n.deleteAccountSubmit),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

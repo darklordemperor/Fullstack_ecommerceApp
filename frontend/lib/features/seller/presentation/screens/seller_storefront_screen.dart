@@ -32,7 +32,9 @@ class SellerStorefrontScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = sellerStorefrontProvider(sellerKey);
     final storefront = ref.watch(provider);
-    final shareState = ref.watch(marketplaceShareControllerProvider);
+    final sharing = ref.watch(
+      marketplaceShareControllerProvider.select((state) => state.isLoading),
+    );
     final data = storefront.value;
 
     ref.listen(marketplaceShareControllerProvider, (previous, next) {
@@ -53,7 +55,7 @@ class SellerStorefrontScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: context.l10n.shareSeller,
-            onPressed: data == null || shareState.isLoading
+            onPressed: data == null || sharing
                 ? null
                 : () => ref
                       .read(marketplaceShareControllerProvider.notifier)
@@ -64,7 +66,7 @@ class SellerStorefrontScreen extends ConsumerWidget {
                         shopName: data.profile.shopName,
                         origin: shareOriginForContext(context),
                       ),
-            icon: shareState.isLoading
+            icon: sharing
                 ? const SizedBox.square(
                     dimension: AppIconSize.md,
                     child: CircularProgressIndicator(strokeWidth: 2),
@@ -150,7 +152,7 @@ class SellerStorefrontContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(sellerStorefrontProvider(sellerKey)).value;
+    final data = ref.watch(sellerStorefrontProvider(sellerKey).select((state) => state.value));
     if (data == null) return const SellerStorefrontLoading();
     final products = data.products;
     final signedIn = ref.watch(authProvider.select((auth) => auth.isLoggedIn));
@@ -550,7 +552,7 @@ class SellerProfileHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(sellerStorefrontProvider(sellerKey)).value;
+    final data = ref.watch(sellerStorefrontProvider(sellerKey).select((state) => state.value));
     if (data == null) return const SizedBox.shrink();
     final profile = data.profile;
     final colors = Theme.of(context).colorScheme;

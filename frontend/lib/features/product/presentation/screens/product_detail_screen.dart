@@ -52,11 +52,15 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   Widget build(BuildContext context) {
     final product = ref.watch(productDetailProvider(widget.id));
     final loggedIn = ref.watch(authProvider.select((state) => state.isLoggedIn));
-    final wishlist = loggedIn ? ref.watch(wishlistStatusProvider(widget.id)) : null;
+    final wished = loggedIn
+        ? ref.watch(wishlistStatusProvider(widget.id).select((state) => state.value))
+        : null;
     final cartCount = loggedIn
         ? ref.watch(tabBadgesProvider.select((tabs) => tabs.cartProducts))
         : null;
-    final shareState = ref.watch(marketplaceShareControllerProvider);
+    final sharing = ref.watch(
+      marketplaceShareControllerProvider.select((state) => state.isLoading),
+    );
     final item = product.value;
     final selectedVariant = _selectedVariant(item);
     final requiresVariant = item?.variants.isNotEmpty ?? false;
@@ -130,7 +134,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         actions: [
           IconButton(
             tooltip: context.l10n.shareProduct,
-            onPressed: item == null || shareState.isLoading
+            onPressed: item == null || sharing
                 ? null
                 : () => ref
                       .read(marketplaceShareControllerProvider.notifier)
@@ -139,7 +143,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         productName: item.name,
                         origin: shareOriginForContext(context),
                       ),
-            icon: shareState.isLoading
+            icon: sharing
                 ? const SizedBox.square(
                     dimension: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
@@ -147,10 +151,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 : const Icon(Icons.ios_share_rounded),
           ),
           IconButton(
-            tooltip: wishlist?.value == true
-                ? context.l10n.removeFromWishlist
-                : context.l10n.addToWishlist,
-            onPressed: switch (wishlist?.value) {
+            tooltip: wished == true ? context.l10n.removeFromWishlist : context.l10n.addToWishlist,
+            onPressed: switch (wished) {
               _ when !loggedIn => _goToLogin,
               null => null,
               final wishlisted =>
@@ -158,9 +160,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     .read(growthMutationProvider.notifier)
                     .toggleWishlist(widget.id, wishlisted: wishlisted),
             },
-            icon: Icon(
-              wishlist?.value == true ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-            ),
+            icon: Icon(wished == true ? Icons.favorite_rounded : Icons.favorite_border_rounded),
           ),
           if (loggedIn)
             AppCountBadge(

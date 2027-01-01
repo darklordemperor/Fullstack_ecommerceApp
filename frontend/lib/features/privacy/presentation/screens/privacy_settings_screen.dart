@@ -28,7 +28,7 @@ class _PrivacySettingsScreenState extends ConsumerState<PrivacySettingsScreen> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final consents = ref.watch(consentSettingsProvider);
-    final exporting = ref.watch(personalDataExporterProvider).isLoading;
+    final exporting = ref.watch(personalDataExporterProvider.select((state) => state.isLoading));
     ref.listen(personalDataExporterProvider, (_, next) {
       if (!next.isLoading && next.hasError) _showMessage(context, l10n.exportDataFailed);
     });

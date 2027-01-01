@@ -1,6 +1,7 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
+import 'package:ecommerce_frontend/core/widget/app_sectioned_list.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/providers/quick_reply_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
@@ -76,9 +77,9 @@ class _QuickReplyPickerState extends ConsumerState<QuickReplyPicker> {
         message: friendlyError(error, l10n),
         onRetry: () => ref.invalidate(quickRepliesProvider),
       ),
-      data: (items) => ListView(
+      data: (items) => AppSectionedList(
         padding: const EdgeInsets.only(left: AppSpace.md, right: AppSpace.md, bottom: AppSpace.lg),
-        children: [
+        leading: [
           Text(
             l10n.quickRepliesTitle,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
@@ -92,24 +93,29 @@ class _QuickReplyPickerState extends ConsumerState<QuickReplyPicker> {
             AppSpace.gapSm,
             Text(friendlyError(error, l10n), style: TextStyle(color: colors.error)),
           ],
-          for (final reply in items)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(reply),
-              onTap: () => Navigator.pop(context, reply),
-              trailing: PopupMenuButton<VoidCallback>(
-                tooltip: l10n.quickReplyMenu,
-                enabled: !_saving,
-                onSelected: (action) => action(),
-                itemBuilder: (_) => [
-                  PopupMenuItem(value: () => _write(reply), child: Text(l10n.quickReplyEdit)),
-                  PopupMenuItem(
-                    value: () => _run((replies) => replies.remove(reply)),
-                    child: Text(l10n.delete),
-                  ),
-                ],
-              ),
+        ],
+        itemCount: items.length,
+        itemBuilder: (context, index) {
+          final reply = items[index];
+          return ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(reply),
+            onTap: () => Navigator.pop(context, reply),
+            trailing: PopupMenuButton<VoidCallback>(
+              tooltip: l10n.quickReplyMenu,
+              enabled: !_saving,
+              onSelected: (action) => action(),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: () => _write(reply), child: Text(l10n.quickReplyEdit)),
+                PopupMenuItem(
+                  value: () => _run((replies) => replies.remove(reply)),
+                  child: Text(l10n.delete),
+                ),
+              ],
             ),
+          );
+        },
+        trailing: [
           AppSpace.gapSm,
           OutlinedButton.icon(
             key: AppWidgetKeys.quickReplyAdd,

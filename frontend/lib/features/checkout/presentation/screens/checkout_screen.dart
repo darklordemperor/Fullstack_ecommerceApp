@@ -9,6 +9,7 @@ import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
+import 'package:ecommerce_frontend/core/widget/app_sectioned_list.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/address/presentation/providers/address_provider.dart';
 import 'package:ecommerce_frontend/features/address/presentation/widgets/checkout_address_section.dart';
@@ -142,25 +143,23 @@ class CheckoutScreen extends ConsumerWidget {
                 quantity: quantity ?? 1,
               ),
           ]
-        : selectedCartItems
-              .map(
-                (item) => CouponQuoteLineModel(
-                  productId: item.productId,
-                  variantId: item.variantId,
-                  quantity: item.quantity,
-                ),
-              )
-              .toList(growable: false);
+        : [
+            for (final item in selectedCartItems)
+              CouponQuoteLineModel(
+                productId: item.productId,
+                variantId: item.variantId,
+                quantity: item.quantity,
+              ),
+          ];
     final couponStack = ref.watch(couponStackProvider);
     final quote = couponStack.value?.subtotalSatang == subtotalSatang ? couponStack.value : null;
     final sellerDiscount = (quote?.sellerDiscountSatang ?? 0) / 100;
     final platformDiscount = (quote?.platformDiscountSatang ?? 0) / 100;
     // Shops charge delivery per order; coupons never discount it.
-    final linesKey = shippingQuoteKey(
-      couponLines.map(
-        (line) => (productId: line.productId, variantId: line.variantId, quantity: line.quantity),
-      ),
-    );
+    final linesKey = shippingQuoteKey([
+      for (final line in couponLines)
+        (productId: line.productId, variantId: line.variantId, quantity: line.quantity),
+    ]);
     final shipping = ref.watch(shippingQuoteProvider(linesKey));
     final shippingBaht = (shipping.value?.shippingSatang ?? 0) / 100;
     final total = (quote?.totalBaht ?? subtotal) + shippingBaht;
@@ -185,18 +184,21 @@ class CheckoutScreen extends ConsumerWidget {
         isSubmitting: submitting,
       ),
       body: ResponsiveCenter(
-        child: ListView(
+        child: AppSectionedList(
           padding: const EdgeInsets.all(12),
-          children: [
-            for (final shop in closedShops)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: ShopHolidayBanner(
-                  until: shop.holidayUntil!,
-                  shopName: shop.sellerName,
-                  message: context.l10n.shopHolidayCheckoutHelp,
-                ),
+          itemCount: closedShops.length,
+          itemBuilder: (context, index) {
+            final shop = closedShops[index];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: ShopHolidayBanner(
+                until: shop.holidayUntil!,
+                shopName: shop.sellerName,
+                message: context.l10n.shopHolidayCheckoutHelp,
               ),
+            );
+          },
+          trailing: [
             const CheckoutAddressSection(),
             const SizedBox(height: 10),
             if (_isBuyNow)
@@ -286,7 +288,9 @@ class CheckoutScreen extends ConsumerWidget {
             CheckoutCouponSection(
               subtotalSatang: subtotalSatang,
               canApply: couponLines.isNotEmpty,
-              suggestion: ref.watch(voucherSuggestionProvider(linesKey)).value,
+              suggestion: ref.watch(
+                voucherSuggestionProvider(linesKey).select((state) => state.value),
+              ),
               onApply: (sellerCode, platformCode) {
                 final selection = CouponSelectionModel.fromInputs(
                   sellerCode: sellerCode,

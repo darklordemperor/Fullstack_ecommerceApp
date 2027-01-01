@@ -5,6 +5,7 @@ import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
+import 'package:ecommerce_frontend/core/widget/app_sectioned_list.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/flash_sale_widgets.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
@@ -62,7 +63,7 @@ class ProductDetailBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final item = ref.watch(productDetailProvider(productId)).value;
+    final item = ref.watch(productDetailProvider(productId).select((state) => state.value));
     if (item == null) return const SizedBox.shrink();
     final images = item.images.isEmpty ? [item.mainImage] : item.images;
     final selectedVariant = productVariantWithId(item, selectedVariantId);
@@ -112,9 +113,9 @@ class ProductDetailBody extends ConsumerWidget {
         final wide = constraints.maxWidth >= 840;
         final imageWidth = wide ? constraints.maxWidth * .48 : constraints.maxWidth;
         final detailsWidth = wide ? constraints.maxWidth * .52 : constraints.maxWidth;
-        return ListView(
+        return AppSectionedList(
           padding: const EdgeInsets.only(bottom: 24),
-          children: [
+          leading: [
             Flex(
               direction: wide ? .horizontal : .vertical,
               crossAxisAlignment: .start,
@@ -317,9 +318,11 @@ class ProductDetailBody extends ConsumerWidget {
                 ),
               ],
             ),
-            if (!wide)
-              for (final section in sections) OnceReached(child: section),
           ],
+          itemCount: wide ? 0 : sections.length,
+          itemBuilder: (context, index) {
+            return OnceReached(child: sections[index]);
+          },
         );
       },
     );

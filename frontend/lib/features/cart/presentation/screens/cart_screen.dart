@@ -33,7 +33,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final value = cart.value;
     final selectedIds = value == null
         ? selectedLineIds
-        : selectedLineIds.intersection(value.items.map((item) => item.lineId).toSet());
+        : selectedLineIds.intersection(value.allLineIds());
     final selectedTotal = value?.selectedTotal(selectedIds) ?? 0;
     final selectedCount = value?.selectedCount(selectedIds) ?? 0;
 
@@ -49,7 +49,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 setState(() {
                   selectedLineIds
                     ..clear()
-                    ..addAll(checked ? value.items.map((item) => item.lineId) : const <String>[]);
+                    ..addAll(checked ? value.allLineIds() : const <String>[]);
                 });
               },
               onCheckout: selectedCount == 0 || ref.watch(offlineProvider)

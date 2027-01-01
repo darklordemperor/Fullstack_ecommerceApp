@@ -167,7 +167,7 @@ class CatalogResults extends ConsumerWidget {
     final search = ref.watch(searchProvider);
     // At the start the catalog as last seen stands in for the one on its way.
     final opening = !loaded.hasValue && !loaded.hasError && selected == null && search.isEmpty;
-    final last = opening ? ref.watch(lastCatalogProvider).value : null;
+    final last = opening ? ref.watch(lastCatalogProvider.select((state) => state.value)) : null;
     final products = last == null ? loaded : AsyncData(last);
     return SliverMainAxisGroup(
       slivers: [
@@ -433,7 +433,7 @@ class RecentlyViewedSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return ProductRail(
       title: context.l10n.recentlyViewed,
-      products: ref.watch(recentlyViewedProvider).value ?? const [],
+      products: ref.watch(recentlyViewedProvider.select((state) => state.value)) ?? const [],
     );
   }
 }
