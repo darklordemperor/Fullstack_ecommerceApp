@@ -35,6 +35,7 @@ import 'package:ecommerce_frontend/features/profile/presentation/screens/profile
 import 'package:ecommerce_frontend/features/profile/presentation/screens/seller_apply_screen.dart';
 import 'package:ecommerce_frontend/features/push/presentation/widgets/push_target_listener.dart';
 import 'package:ecommerce_frontend/features/returns/presentation/screens/returns_screen.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/screens/change_products_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/following_sellers_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/product_import_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/product_update_screen.dart';
@@ -594,6 +595,15 @@ class ShopSectionsRoute extends GoRouteData with $ShopSectionsRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => const ShopSectionsScreen();
+}
+
+/// Hides, shows or moves several of the shop's products at once.
+@TypedGoRoute<ChangeProductsRoute>(path: '/seller/change-products')
+class ChangeProductsRoute extends GoRouteData with $ChangeProductsRoute {
+  const ChangeProductsRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const ChangeProductsScreen();
 }
 
 /// Tells the shop's followers something.

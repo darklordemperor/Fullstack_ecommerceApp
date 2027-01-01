@@ -2578,3 +2578,14 @@ forecast, delivery dates and cart reminders.
 - Migration v52; the export is format 28. Its documented version number was still 22
   in `openapi.yaml`; corrected.
 - Verified: Go unit, lint, MongoDB suite, Flutter tests.
+
+### 6. Change several products at once
+
+- The shop ticks products (or all shown, at most 100) and hides them, shows them or
+  moves them to another category. All change or none do.
+- Products that are that way already stay untouched, and followers hear only about
+  products that were never on sale.
+- Staff who may change products can use it too; it is in the staff log.
+- The S3 mock of the integration suite moved from port 9095 to 19095: another local
+  project uses 9095.
+- Verified: Go unit, lint, MongoDB suite, Flutter tests, catalogue tool tests.

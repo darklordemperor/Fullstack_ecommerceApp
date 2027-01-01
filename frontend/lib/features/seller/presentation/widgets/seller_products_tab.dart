@@ -219,8 +219,8 @@ class SellerRestockWaitingLabel extends ConsumerWidget {
   }
 }
 
-/// Opens what a shop does with all its products: how long the stock lasts and
-/// how they stand on its page.
+/// Opens what a shop does with all its products: how long the stock lasts, how
+/// they stand on its page, and changing several at once.
 @visibleForTesting
 class SellerProductTools extends StatelessWidget {
   const SellerProductTools({super.key});
@@ -241,6 +241,12 @@ class SellerProductTools extends StatelessWidget {
           onPressed: () => const ShopSectionsRoute().push<void>(context),
           icon: const Icon(Icons.view_carousel_outlined),
           label: Text(context.l10n.shopSectionsTitle),
+        ),
+        OutlinedButton.icon(
+          key: AppWidgetKeys.changeProductsOpen,
+          onPressed: () => const ChangeProductsRoute().push<void>(context),
+          icon: const Icon(Icons.checklist_rounded),
+          label: Text(context.l10n.changeProductsTitle),
         ),
       ],
     );

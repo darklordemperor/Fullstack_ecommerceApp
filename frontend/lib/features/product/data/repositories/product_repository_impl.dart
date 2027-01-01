@@ -87,6 +87,15 @@ class ProductRepositoryImpl implements ProductRepository {
   }
 
   @override
+  Future<int> changeMany(List<String> ids, {bool? hidden, String? category}) async {
+    final response = await _dio.post<Object?>(
+      '/seller/products/change',
+      data: {'product_ids': ids, 'hidden': ?hidden, 'category': ?category},
+    );
+    return (apiPayload<Map<String, dynamic>>(response)['changed'] as num).toInt();
+  }
+
+  @override
   Future<void> setQuantityDiscount(String id, QuantityDiscount? discount) async {
     final path = '/seller/products/$id/quantity-discount';
     await switch (discount) {

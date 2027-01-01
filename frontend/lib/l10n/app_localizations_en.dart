@@ -4154,6 +4154,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'products_imported': 'Added products from a file',
       'products_downloaded': 'Downloaded the product file',
       'products_file_updated': 'Changed products with a file',
+      'products_changed': 'Changed several products',
       'stock_alert_changed': 'Changed a low-stock alert',
       'orders_downloaded': 'Downloaded orders',
       'orders_shipped': 'Shipped several orders',
@@ -4850,5 +4851,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String orderLateNoticeBody(String shop, String order) {
     return '$shop has not shipped order #$order yet. You can ask the shop in a chat.';
+  }
+
+  @override
+  String get changeProductsTitle => 'Change several products';
+
+  @override
+  String changeProductsAll(int count) {
+    return 'Select all $count shown';
+  }
+
+  @override
+  String get changeProductsMove => 'Change category';
+
+  @override
+  String changeProductsDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products changed.',
+      one: '1 product changed.',
+      zero: 'They were like that already.',
+    );
+    return '$_temp0';
   }
 }

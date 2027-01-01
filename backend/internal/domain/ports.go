@@ -184,6 +184,8 @@ type ProductRepository interface {
 	// SetHidden takes a product off the shop, until publishAt if that is set,
 	// or puts it back. It is false when the seller has no such product.
 	SetHidden(ctx context.Context, id, sellerID model.ID, hidden bool, publishAt *time.Time) (bool, error)
+	// ChangeMany hides, shows or moves the seller's products to a category.
+	ChangeMany(ctx context.Context, ids []model.ID, sellerID model.ID, change model.ProductBulkChange) error
 	// SetQuantityDiscount stores or, with nil, removes the discount. It is
 	// false when the seller has no such product.
 	SetQuantityDiscount(ctx context.Context, id, sellerID model.ID, discount *model.QuantityDiscount) (bool, error)

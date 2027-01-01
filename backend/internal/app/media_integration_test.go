@@ -260,7 +260,7 @@ func TestInlineImageBackfillRewritesEveryStoredCopy(t *testing.T) {
 
 // TestImageUploadsToS3CompatibleStorage runs against the S3 mock in the
 // integration Compose file (MEDIA_TEST_S3_ENDPOINT, for example
-// localhost:9095).
+// localhost:19095).
 func TestImageUploadsToS3CompatibleStorage(t *testing.T) {
 	server, store, s3Config := newS3IntegrationServer(t)
 	ctx := t.Context()

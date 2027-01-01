@@ -665,6 +665,10 @@ func (*checkoutProductRepo) SetQuantityDiscount(context.Context, model.ID, model
 	panic("unexpected SetQuantityDiscount call")
 }
 
+func (*checkoutProductRepo) ChangeMany(context.Context, []model.ID, model.ID, model.ProductBulkChange) error {
+	panic("unexpected ChangeMany call")
+}
+
 func (*checkoutProductRepo) SetHidden(context.Context, model.ID, model.ID, bool, *time.Time) (bool, error) {
 	panic("unexpected SetHidden call")
 }

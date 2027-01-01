@@ -40,6 +40,7 @@ var StaffRoutes = map[string]StaffRoute{
 	"DELETE /seller/products/:id/quantity-discount": {model.StaffProducts, "quantity_discount_changed"},
 	"PUT /seller/products/:id/hidden":               {model.StaffProducts, "product_hidden"},
 	"DELETE /seller/products/:id/hidden":            {model.StaffProducts, "product_shown"},
+	"POST /seller/products/change":                  {model.StaffProducts, "products_changed"},
 	"POST /seller/images":                           {Permission: model.StaffProducts},
 	"POST /seller/products/import":                  {model.StaffProducts, "products_imported"},
 	"GET /seller/products/export":                   {model.StaffProducts, "products_downloaded"},

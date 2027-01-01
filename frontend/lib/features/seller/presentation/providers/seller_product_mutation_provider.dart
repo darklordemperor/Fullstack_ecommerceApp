@@ -71,6 +71,17 @@ class SellerProductMutation extends _$SellerProductMutation {
     );
   }
 
+  /// Hides or shows several products, or moves them to [category]; how many
+  /// changed, or null when that failed.
+  Future<int?> changeMany(List<String> productIds, {bool? hidden, String? category}) async {
+    final repository = ref.read(productRepositoryProvider);
+    int? changed;
+    final saved = await _run('change-many', () async {
+      changed = await repository.changeMany(productIds, hidden: hidden, category: category);
+    });
+    return saved ? changed : null;
+  }
+
   /// Changes the discount for buying several units; null removes it.
   Future<bool> setQuantityDiscount(String productId, QuantityDiscount? discount) {
     final repository = ref.read(productRepositoryProvider);

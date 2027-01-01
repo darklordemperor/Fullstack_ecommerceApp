@@ -38,6 +38,8 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusConflict, "shop_news_limit", err.Error())
 	case errors.Is(err, domain.ErrInvalidQuantityDiscount):
 		httpx.Error(c, http.StatusBadRequest, "invalid_quantity_discount", err.Error())
+	case errors.Is(err, domain.ErrInvalidProductBulkChange):
+		httpx.Error(c, http.StatusBadRequest, "invalid_product_change", err.Error())
 	case errors.Is(err, domain.ErrInvalidProductDetails):
 		httpx.Error(c, http.StatusBadRequest, "invalid_product_details", err.Error())
 	case errors.Is(err, domain.ErrPointsUnavailable):

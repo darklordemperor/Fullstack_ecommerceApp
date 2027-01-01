@@ -179,6 +179,7 @@ export const SCREENS = [
   { id: 'f83d-seller-stock-forecast', app: 'flutter', as: 'seller', section: SELLER, title: 'How long stock lasts', route: '/seller/stock-forecast', path: () => '/seller/stock-forecast' },
   { id: 'f83c-seller-ship-orders', app: 'flutter', as: 'seller', section: SELLER, title: 'Ship many orders at once', route: '/seller/ship-orders', path: () => '/seller/ship-orders' },
   { id: 'f83f-seller-bundles', app: 'flutter', as: 'seller', section: SELLER, title: 'Products sold together for less', route: '/seller/bundles', path: () => '/seller/bundles' },
+  { id: 'f83g-seller-change-products', app: 'flutter', as: 'seller', section: SELLER, title: 'Hide, show or move several products', route: '/seller/change-products', path: () => '/seller/change-products' },
   { id: 'f83e-seller-shop-sections', app: 'flutter', as: 'seller', section: SELLER, title: 'Arrange the shop page', route: '/seller/shop-sections', path: () => '/seller/shop-sections' },
   { id: 'f83d-seller-news', app: 'flutter', as: 'seller', section: SELLER, title: 'Shop news to followers', route: '/seller/news', path: () => '/seller/news' },
   { id: 'f83b-seller-update-products', app: 'flutter', as: 'seller', section: SELLER, title: 'Change prices and stock from a file', route: '/seller/update-products', path: () => '/seller/update-products' },

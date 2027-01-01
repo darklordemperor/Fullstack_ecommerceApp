@@ -22,6 +22,8 @@ type ProductUsecase struct {
 	users  domain.UserRepository
 	outbox domain.NotificationOutboxRepository
 	tx     domain.TransactionManager
+
+	categories domain.ProductCategoryRepository
 }
 
 func (u *ProductUsecase) WithFollowerFanout(

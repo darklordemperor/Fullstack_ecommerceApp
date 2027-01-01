@@ -355,6 +355,11 @@ product and seller detail links.
   /seller/products/{id}`. Placed orders, reviews, the shop's rating and sales
   figures keep counting it, and alerts about it are not sent. Catalog totals
   subtract the hidden ones instead of filtering, so the count keeps its index.
+- Several products at once (`POST /seller/products/change`, staff with `products` too;
+  Flutter `/seller/change-products`): up to 100 products hidden, shown or moved to a
+  category of the list (400 `invalid_product_change`), all or none (404 when one is not
+  the shop's). Products that are that way already are not written, so a planned one
+  keeps its plan; showing announces new ones as `Show` does.
 - Scheduled products: `publish_at` (future, at most 90 days, 400
   `invalid_publish_time`) on a new product or in `PUT
   /seller/products/{id}/hidden` keeps it `hidden` until a worker shows it

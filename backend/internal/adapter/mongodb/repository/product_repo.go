@@ -299,6 +299,23 @@ func (r *ProductRepository) SetHidden(ctx context.Context, id, sellerID model.ID
 	return result.MatchedCount > 0, nil
 }
 
+func (r *ProductRepository) ChangeMany(
+	ctx context.Context, ids []model.ID, sellerID model.ID, change model.ProductBulkChange,
+) error {
+	set := bson.M{"updated_at": time.Now().UTC()}
+	update := bson.M{"$set": set}
+	switch {
+	case change.Category != nil:
+		set["category"] = *change.Category
+	case *change.Hidden:
+		set["hidden"] = true
+	default:
+		update["$unset"] = bson.M{"hidden": "", "unannounced": "", "publish_at": ""}
+	}
+	_, err := r.collection.UpdateMany(ctx, bson.M{"_id": bson.M{"$in": ids}, "seller_id": sellerID}, update)
+	return err
+}
+
 func (r *ProductRepository) SetQuantityDiscount(
 	ctx context.Context, id, sellerID model.ID, discount *model.QuantityDiscount,
 ) (bool, error) {

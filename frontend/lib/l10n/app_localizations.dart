@@ -6918,7 +6918,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffAction.
   ///
   /// In en, this message translates to:
-  /// **'{action, select, product_created{Added a product} product_updated{Changed a product} product_deleted{Deleted a product} quantity_discount_changed{Changed a quantity discount} product_copied{Copied a product} product_hidden{Hid a product} product_shown{Showed a hidden product} products_imported{Added products from a file} products_downloaded{Downloaded the product file} products_file_updated{Changed products with a file} stock_alert_changed{Changed a low-stock alert} orders_downloaded{Downloaded orders} orders_shipped{Shipped several orders} packing_slip_downloaded{Downloaded a packing slip} order_updated{Updated an order} return_approved{Approved a return} return_rejected{Declined a return} return_received{Received a return} replacement_sent{Sent a replacement} return_restocked{Put a return back into stock} shop_sections_changed{Changed the shop page sections} auto_reply_changed{Changed the automatic chat answer} quick_replies_changed{Changed the quick replies} question_answered{Answered a question} review_replied{Replied to a review} review_reply_removed{Removed a reply to a review} message_sent{Sent a chat message} chat_blocked{Blocked a chat} chat_unblocked{Unblocked a chat} other{{action}}}'**
+  /// **'{action, select, product_created{Added a product} product_updated{Changed a product} product_deleted{Deleted a product} quantity_discount_changed{Changed a quantity discount} product_copied{Copied a product} product_hidden{Hid a product} product_shown{Showed a hidden product} products_imported{Added products from a file} products_downloaded{Downloaded the product file} products_file_updated{Changed products with a file} products_changed{Changed several products} stock_alert_changed{Changed a low-stock alert} orders_downloaded{Downloaded orders} orders_shipped{Shipped several orders} packing_slip_downloaded{Downloaded a packing slip} order_updated{Updated an order} return_approved{Approved a return} return_rejected{Declined a return} return_received{Received a return} replacement_sent{Sent a replacement} return_restocked{Put a return back into stock} shop_sections_changed{Changed the shop page sections} auto_reply_changed{Changed the automatic chat answer} quick_replies_changed{Changed the quick replies} question_answered{Answered a question} review_replied{Replied to a review} review_reply_removed{Removed a reply to a review} message_sent{Sent a chat message} chat_blocked{Blocked a chat} chat_unblocked{Unblocked a chat} other{{action}}}'**
   String staffAction(String action);
 
   /// No description provided for @shopWorkTitle.
@@ -8048,6 +8048,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{shop} has not shipped order #{order} yet. You can ask the shop in a chat.'**
   String orderLateNoticeBody(String shop, String order);
+
+  /// No description provided for @changeProductsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change several products'**
+  String get changeProductsTitle;
+
+  /// No description provided for @changeProductsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all {count} shown'**
+  String changeProductsAll(int count);
+
+  /// No description provided for @changeProductsMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Change category'**
+  String get changeProductsMove;
+
+  /// No description provided for @changeProductsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{They were like that already.} =1{1 product changed.} other{{count} products changed.}}'**
+  String changeProductsDone(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

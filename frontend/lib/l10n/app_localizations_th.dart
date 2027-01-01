@@ -3989,6 +3989,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'products_imported': 'เพิ่มสินค้าจากไฟล์',
       'products_downloaded': 'ดาวน์โหลดไฟล์สินค้า',
       'products_file_updated': 'แก้ไขสินค้าด้วยไฟล์',
+      'products_changed': 'แก้ไขสินค้าหลายรายการ',
       'stock_alert_changed': 'แก้ไขการแจ้งเตือนสต็อกต่ำ',
       'orders_downloaded': 'ดาวน์โหลดคำสั่งซื้อ',
       'orders_shipped': 'จัดส่งหลายคำสั่งซื้อ',
@@ -4672,5 +4673,27 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String orderLateNoticeBody(String shop, String order) {
     return '$shop ยังไม่ได้ส่งคำสั่งซื้อ #$order คุณสอบถามร้านทางแชทได้';
+  }
+
+  @override
+  String get changeProductsTitle => 'แก้ไขสินค้าหลายรายการ';
+
+  @override
+  String changeProductsAll(int count) {
+    return 'เลือกทั้งหมด $count รายการที่แสดง';
+  }
+
+  @override
+  String get changeProductsMove => 'เปลี่ยนหมวดหมู่';
+
+  @override
+  String changeProductsDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'แก้ไขแล้ว $count รายการ',
+      zero: 'สินค้าเป็นแบบนั้นอยู่แล้ว',
+    );
+    return '$_temp0';
   }
 }

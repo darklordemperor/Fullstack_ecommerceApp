@@ -32,7 +32,7 @@ checks: ['rate>0.99'],
 
 Separate checks demand that stock never goes negative and units reconcile. Low latency alone could hide incorrect results. The disposable mock environment cannot predict live provider performance.
 
-[product_repo.go · L376–381](../../backend/internal/adapter/mongodb/repository/product_repo.go#L376-L381)
+[product_repo.go · L393–398](../../backend/internal/adapter/mongodb/repository/product_repo.go#L393-L398)
 
 ```go
 	bson.M{

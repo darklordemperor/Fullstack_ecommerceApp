@@ -15,7 +15,7 @@ flowchart TD
 
 For an ordinary product MongoDB checks sufficient stock in the same update that subtracts quantity. Variants have a separate guarded branch.
 
-[product_repo.go · L374–381](../../backend/internal/adapter/mongodb/repository/product_repo.go#L374-L381)
+[product_repo.go · L391–398](../../backend/internal/adapter/mongodb/repository/product_repo.go#L391-L398)
 
 ```go
 result, err := r.collection.UpdateOne(

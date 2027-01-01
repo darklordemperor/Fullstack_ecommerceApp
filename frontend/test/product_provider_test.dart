@@ -137,6 +137,10 @@ class _FakeProductRepository implements ProductRepository {
   Future<ProductModel> copy(String id, {required String name}) => throw UnimplementedError();
 
   @override
+  Future<int> changeMany(List<String> ids, {bool? hidden, String? category}) =>
+      throw UnimplementedError();
+
+  @override
   Future<void> setHidden(String id, {required bool hidden}) => throw UnimplementedError();
 
   @override

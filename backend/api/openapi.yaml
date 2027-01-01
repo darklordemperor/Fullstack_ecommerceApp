@@ -2099,6 +2099,46 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
 
+  /seller/products/change:
+    post:
+      operationId: changeSellerProducts
+      tags: [seller]
+      summary: Hide, show or move several products at once
+      description: >-
+        All of them change or none. Products that are that way already stay as
+        they are, so a planned product that is hidden again keeps its plan.
+        Showing products tells the shop's followers as showing one does. Send
+        either `hidden` or `category`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [product_ids]
+              properties:
+                product_ids: { type: array, minItems: 1, maxItems: 100, items: { type: string } }
+                hidden: { type: boolean }
+                category: { type: string, description: Code of a category in `GET /categories` }
+      responses:
+        "200":
+          description: Changed
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          changed: { type: integer, description: How many were not that way already }
+        "400":
+          description: Too many products, or not one known change; code `invalid_product_change`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /seller/images:
     post:
       operationId: uploadProductImage

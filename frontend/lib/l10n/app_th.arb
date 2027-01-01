@@ -1139,7 +1139,7 @@
   "staffRemoveBody": "{email} จะเข้าถึงร้านไม่ได้ทันที",
   "staffActivityEmpty": "ยังไม่มีกิจกรรม",
   "staffActivityHint": "สิ่งที่พนักงานทำให้ร้านจะแสดงที่นี่เป็นเวลา 90 วัน",
-  "staffAction": "{action, select, product_created{เพิ่มสินค้า} product_updated{แก้ไขสินค้า} product_deleted{ลบสินค้า} quantity_discount_changed{แก้ไขส่วนลดซื้อหลายชิ้น} product_copied{คัดลอกสินค้า} product_hidden{ซ่อนสินค้า} product_shown{แสดงสินค้าที่ซ่อนไว้} products_imported{เพิ่มสินค้าจากไฟล์} products_downloaded{ดาวน์โหลดไฟล์สินค้า} products_file_updated{แก้ไขสินค้าด้วยไฟล์} stock_alert_changed{แก้ไขการแจ้งเตือนสต็อกต่ำ} orders_downloaded{ดาวน์โหลดคำสั่งซื้อ} orders_shipped{จัดส่งหลายคำสั่งซื้อ} packing_slip_downloaded{ดาวน์โหลดใบแพ็กสินค้า} order_updated{อัปเดตคำสั่งซื้อ} return_approved{อนุมัติการคืนสินค้า} return_rejected{ปฏิเสธการคืนสินค้า} return_received{ได้รับสินค้าที่คืน} replacement_sent{ส่งสินค้าทดแทน} return_restocked{นำสินค้าที่คืนกลับเข้าสต็อก} shop_sections_changed{จัดหน้าร้านใหม่} auto_reply_changed{แก้ไขข้อความตอบกลับอัตโนมัติ} quick_replies_changed{แก้ไขข้อความตอบกลับด่วน} question_answered{ตอบคำถาม} review_replied{ตอบกลับรีวิว} review_reply_removed{ลบคำตอบกลับรีวิว} message_sent{ส่งข้อความแชท} chat_blocked{บล็อกแชท} chat_unblocked{เลิกบล็อกแชท} other{{action}}}",
+  "staffAction": "{action, select, product_created{เพิ่มสินค้า} product_updated{แก้ไขสินค้า} product_deleted{ลบสินค้า} quantity_discount_changed{แก้ไขส่วนลดซื้อหลายชิ้น} product_copied{คัดลอกสินค้า} product_hidden{ซ่อนสินค้า} product_shown{แสดงสินค้าที่ซ่อนไว้} products_imported{เพิ่มสินค้าจากไฟล์} products_downloaded{ดาวน์โหลดไฟล์สินค้า} products_file_updated{แก้ไขสินค้าด้วยไฟล์} products_changed{แก้ไขสินค้าหลายรายการ} stock_alert_changed{แก้ไขการแจ้งเตือนสต็อกต่ำ} orders_downloaded{ดาวน์โหลดคำสั่งซื้อ} orders_shipped{จัดส่งหลายคำสั่งซื้อ} packing_slip_downloaded{ดาวน์โหลดใบแพ็กสินค้า} order_updated{อัปเดตคำสั่งซื้อ} return_approved{อนุมัติการคืนสินค้า} return_rejected{ปฏิเสธการคืนสินค้า} return_received{ได้รับสินค้าที่คืน} replacement_sent{ส่งสินค้าทดแทน} return_restocked{นำสินค้าที่คืนกลับเข้าสต็อก} shop_sections_changed{จัดหน้าร้านใหม่} auto_reply_changed{แก้ไขข้อความตอบกลับอัตโนมัติ} quick_replies_changed{แก้ไขข้อความตอบกลับด่วน} question_answered{ตอบคำถาม} review_replied{ตอบกลับรีวิว} review_reply_removed{ลบคำตอบกลับรีวิว} message_sent{ส่งข้อความแชท} chat_blocked{บล็อกแชท} chat_unblocked{เลิกบล็อกแชท} other{{action}}}",
   "shopWorkTitle": "งานร้านค้า",
   "shopWorkAt": "คุณทำงานให้ร้าน {shop}",
   "shopWorkInvitation": "ร้าน {shop} เชิญคุณช่วยดูแลร้าน",
@@ -1335,5 +1335,9 @@
   "shipDueNoticeTitle": "คำสั่งซื้อที่ต้องส่งวันนี้",
   "shipDueNoticeBody": "{count, plural, other{มี {count} คำสั่งซื้อที่ควรส่งภายในวันนี้}}",
   "orderLateNoticeTitle": "คำสั่งซื้อของคุณช้ากว่ากำหนด",
-  "orderLateNoticeBody": "{shop} ยังไม่ได้ส่งคำสั่งซื้อ #{order} คุณสอบถามร้านทางแชทได้"
+  "orderLateNoticeBody": "{shop} ยังไม่ได้ส่งคำสั่งซื้อ #{order} คุณสอบถามร้านทางแชทได้",
+  "changeProductsTitle": "แก้ไขสินค้าหลายรายการ",
+  "changeProductsAll": "เลือกทั้งหมด {count} รายการที่แสดง",
+  "changeProductsMove": "เปลี่ยนหมวดหมู่",
+  "changeProductsDone": "{count, plural, =0{สินค้าเป็นแบบนั้นอยู่แล้ว} other{แก้ไขแล้ว {count} รายการ}}"
 }

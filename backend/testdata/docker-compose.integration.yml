@@ -22,7 +22,8 @@ services:
     # publishes container images, so a purpose-built mock stands in.
     image: adobe/s3mock:4.10.0
     ports:
-      - "9095:9090"
+      # Not 9095: other local projects use it.
+      - "19095:9090"
   redis-integration:
     # Shared rate-limit buckets for the Redis integration tests.
     image: redis:8.12-alpine

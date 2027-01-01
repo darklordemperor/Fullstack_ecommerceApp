@@ -27,6 +27,10 @@ abstract interface class ProductRepository {
   /// Takes a product off the shop, or puts it back.
   Future<void> setHidden(String id, {required bool hidden});
 
+  /// Hides or shows the products, or moves them to [category]: all or none.
+  /// Returns how many were not that way already.
+  Future<int> changeMany(List<String> ids, {bool? hidden, String? category});
+
   /// Changes the discount for buying several units; null removes it.
   Future<void> setQuantityDiscount(String id, QuantityDiscount? discount);
 

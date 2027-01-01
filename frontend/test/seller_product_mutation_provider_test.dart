@@ -49,6 +49,16 @@ void main() {
     expect(hidden, isTrue);
     expect(repository.hidden, isTrue);
 
+    final changed = await container.read(sellerProductMutationProvider.notifier).changeMany([
+      'product-1',
+      'product-2',
+    ], category: 'Books');
+    expect(changed, 2);
+    final (ids, manyHidden, category) = repository.changedMany!;
+    expect(ids, ['product-1', 'product-2']);
+    expect(manyHidden, isNull);
+    expect(category, 'Books');
+
     final copyId = await container
         .read(sellerProductMutationProvider.notifier)
         .copy('product-1', name: 'Mug (copy)');
@@ -165,6 +175,14 @@ class _FakeProductRepository implements ProductRepository {
   Future<ProductModel> copy(String id, {required String name}) async {
     copiedName = name;
     return .fromJson({'id': '$id-copy', 'name': name});
+  }
+
+  (List<String>, bool?, String?)? changedMany;
+
+  @override
+  Future<int> changeMany(List<String> ids, {bool? hidden, String? category}) async {
+    changedMany = (ids, hidden, category);
+    return ids.length;
   }
 
   @override

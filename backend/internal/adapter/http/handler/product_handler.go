@@ -144,6 +144,21 @@ func (h *ProductHandler) Hide(c *gin.Context) {
 	})
 }
 
+// ChangeMany answers POST /seller/products/change.
+func (h *ProductHandler) ChangeMany(c *gin.Context) {
+	var change model.ProductBulkChange
+	if err := c.ShouldBindJSON(&change); err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
+		return
+	}
+	changed, err := h.products.ChangeMany(c.Request.Context(), c.MustGet("user_id").(model.ID), change)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": gin.H{"changed": changed}, "message": "products changed"})
+}
+
 // Show puts a hidden product back.
 func (h *ProductHandler) Show(c *gin.Context) {
 	h.respondOwn(c, "product shown", h.products.Show)

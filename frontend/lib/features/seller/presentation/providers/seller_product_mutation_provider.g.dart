@@ -43,7 +43,7 @@ final class SellerProductMutationProvider
 }
 
 String _$sellerProductMutationHash() =>
-    r'a7bdaf3dfb568a69d633d40704cd4c7f2342d4d5';
+    r'a95a4115f01786df34218db4ea091a446855eee1';
 
 abstract class _$SellerProductMutation
     extends $Notifier<SellerProductMutationState> {
