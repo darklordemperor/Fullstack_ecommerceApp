@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 660" font-family="Arial, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Marketplace at a glance</title><desc id="desc">Business traffic enters through Gin. The optional scale overlay puts nginx in front.</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path fill="#435d71" d="M0 0L10 5L0 10Z"/></marker></defs>
+<rect x="0" y="0" width="1000" height="660" rx="24" fill="#f4f7fa"/>
+<rect x="36" y="30" width="58" height="46" rx="12" fill="#112d45"/>
+<text x="65" y="61" fill="white" font-size="22" font-weight="600" text-anchor="middle">01</text>
+<text x="115" y="62" fill="#112d45" font-size="32" font-weight="700" text-anchor="start">Marketplace at a glance</text>
+<text x="40" y="107" fill="#435d71" font-size="20" font-weight="400" text-anchor="start">Business traffic enters through Gin. The optional scale overlay puts nginx in front.</text>
+<rect x="45" y="146" width="425" height="90" rx="16" fill="#dce9f5"/>
+<text x="257.5" y="183" fill="#112d45" font-size="22" font-weight="700" text-anchor="middle">Flutter · EN / TH</text>
+<text x="257.5" y="212" fill="#112d45" font-size="18" font-weight="400" text-anchor="middle">Shopping, shops and moderation</text>
+<rect x="530" y="146" width="425" height="90" rx="16" fill="#dce9f5"/>
+<text x="742.5" y="183" fill="#112d45" font-size="22" font-weight="700" text-anchor="middle">Angular · operations</text>
+<text x="742.5" y="212" fill="#112d45" font-size="18" font-weight="400" text-anchor="middle">Admin controls and seller inventory</text>
+<path d="M260 236V269H376V302" stroke="#435d71" stroke-width="3" fill="none" marker-end="url(#arr)" />
+<path d="M740 236V269H624V302" stroke="#435d71" stroke-width="3" fill="none" marker-end="url(#arr)" />
+<rect x="195" y="305" width="610" height="90" rx="16" fill="#d3f1ea"/>
+<text x="500" y="342" fill="#006960" font-size="22" font-weight="700" text-anchor="middle">Go / Gin    ·    /api/v1</text>
+<text x="500" y="371" fill="#006960" font-size="18" font-weight="400" text-anchor="middle">Identity checks, use cases and managed workers</text>
+<path d="M320 395V442H185V495" stroke="#435d71" stroke-width="3" fill="none" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<path d="M500 395V495" stroke="#435d71" stroke-width="3" fill="none" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<path d="M680 395V442H815V495" stroke="#435d71" stroke-width="3" fill="none" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<rect x="35" y="498" width="300" height="90" rx="16" fill="#dce9f5"/>
+<text x="185" y="535" fill="#112d45" font-size="22" font-weight="700" text-anchor="middle">MongoDB · rs0</text>
+<text x="185" y="564" fill="#112d45" font-size="18" font-weight="400" text-anchor="middle">Orders, holds and events</text>
+<rect x="350" y="498" width="300" height="90" rx="16" fill="#ffead8"/>
+<text x="500" y="535" fill="#9b4218" font-size="22" font-weight="700" text-anchor="middle">Redis · optional</text>
+<text x="500" y="564" fill="#9b4218" font-size="18" font-weight="400" text-anchor="middle">Rate limits and chat</text>
+<rect x="665" y="498" width="300" height="90" rx="16" fill="#ffead8"/>
+<text x="815" y="535" fill="#9b4218" font-size="22" font-weight="700" text-anchor="middle">Payment gateway</text>
+<text x="815" y="564" fill="#9b4218" font-size="18" font-weight="400" text-anchor="middle">Stripe or local mock</text>
+<text x="500" y="630" fill="#435d71" font-size="18" font-weight="600" text-anchor="middle">Stripe sends signed events. Development mock confirmation uses a separate route.</text>
+</svg>

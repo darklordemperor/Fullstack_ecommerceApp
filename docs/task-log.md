@@ -2173,6 +2173,60 @@ photos, offline use, categories run by admins, shop staff.
 - Not verified: a real push on a device, delivery to a very large number of
   followers.
 
+## Documentation review
+
+**2026-12-24 · main at f11799f · local documentation only**
+
+Added the [two-shop purchase walkthrough](concepts.md), 110 new concept
+guides in 13 groups, and five original SVG illustrations. Updated the
+[README](../README.md), [source map](feature-map.md) and
+[project overview](project-overview.md) for 18 Flutter feature roots,
+nine-tab seller and admin screens, process roles, provider recovery, migration
+history through v38, and manifest and lockfile versions. The walkthrough
+uses a fictional order. Its full sequence was traced in source, not exercised
+as a single live purchase.
+
+### Documentation evidence
+
+- Reviewed the 43 reference groups against the repository inventory. The
+  implementation uses Gin and Go interfaces, MongoDB transactions, Riverpod,
+  Angular signals, MongoDB-backed jobs and optional Redis. Wallet-specific
+  transfers, Spring/JPA, NgRx, PostgreSQL WAL, Debezium and Kafka were
+  excluded. Existing operations, mobile and deployment guides remain in place.
+- Both guide tables list the same 110 pages in order. Checked both directions
+  of the navigation chain, return links, heading anchors and path case. All
+  220 excerpts matched their source ranges after common indentation and
+  line-ending normalization. Rendered 113 Mermaid diagrams in Chromium
+  with Mermaid 11.17.2, parsed the five SVGs and inspected their layout.
+- Compared 189 versioned method/path pairs in Gin with 189 OpenAPI operations,
+  normalizing path-parameter names. Resolved 825 internal schema and parameter
+  references. This checks route inventory and reference resolution only.
+  It does not establish full response-schema conformance.
+
+### Local verification
+
+| Area | Observed result | Boundary |
+| --- | --- | --- |
+| Go | Uncached unit suite, vet, build and golangci-lint passed with zero lint issues. | Separate from tagged tests and CI race detection. |
+| Disposable integration | Docker recovered after an initial startup failure. The MongoDB, S3 mock and Redis runner passed. Of 78 internal/app tests, 77 passed including TestCatalogRatingFilter. The external Stripe test skipped. | Supersedes the pending rating check above. No live payment, email or device push was sent. |
+| Flutter | 576 tests passed with three skips in the non-integration run. The deterministic shopping journey passed separately. | dart analyze reported one informational filename diagnostic in the pre-existing untracked integration_test/extras_only.dart. Native Android and iOS were not rerun. |
+| Angular | Architecture and type checks, 50 contrast pairs, six tooling tests, 148 unit tests and production build passed. Coverage was 91.75% statements, 91.67% branches, 86.34% functions and 91.63% lines. | Initial bundle 449.13 kB. No deployment. |
+| Chromium | Ten smoke tests passed. The opt-in test skipped there and passed separately against the disposable API, including persisted ban state. | Port 18025 was occupied. An in-memory Compose override used loopback ports 28025 and 28080 for Mailpit and API. Test containers were removed. |
+| Operations | Parsed 32 YAML files. Validated Compose models for base, profiles, scale, debug, integration and E2E. Monitoring checks passed for Prometheus rules, Loki, Alloy, Alertmanager, 18 alert sections and 33 dashboard panels. The isolated nginx failure checks passed. | No live alert delivery, recovery drill, destructive restore, load test, remote CI or release operation. |
+
+### Findings for separate review
+
+- The Angular login form initializes both demo sign-in fields in source.
+  No values are reproduced here. Consider limiting prefill to explicit
+  development builds. This finding does not establish access to a deployed system.
+- The smoke run logged HTTP 404 for some auxiliary admin requests including
+  questions, returns and payouts. The separate real journey verifies a user
+  access change only. Consider adding explicit panel fixtures and assertions
+  before treating smoke success as full dashboard coverage.
+- The source review and validation preserved existing local Flutter changes
+  and unrelated untracked files. No implementation, dependencies, tests,
+  infrastructure or workflow definitions were changed for the documentation.
+
 ## 2027-01-01 — Finish, fix and four new features
 
 Ten tasks: the last round's native Android check, two fixes, the
@@ -2198,3 +2252,21 @@ forecast, delivery dates and cart reminders.
   account. It can be repeated. Requests without a matching account are kept.
   Photos came with the same change as the deletion, so no files are left.
 - Verified: a MongoDB test runs the migration twice and checks what stays.
+
+### 4. Documentation review, brought up to date
+
+- The review of 2026-12-24 (entry above, with the walkthrough, 110 guides and
+  five diagrams) was never committed, and 102 of its 220 code excerpts no
+  longer matched the source: 57 had moved, 45 quoted changed code.
+- Change: every excerpt is exact again. Nine guides described old behaviour
+  and were corrected: batched product reads at checkout, slower order polling
+  that pauses in the background, shop staff, sign-in notices, export format
+  21, lazily loaded workspaces, private photo names, signed-out sessions and
+  security emails. The feature map and overview cover migrations 39-46, the
+  new collections, workers and features.
+- New: `node docs/refresh-excerpts.mjs` reports excerpts that moved or
+  changed; `--write` corrects the line numbers of moved ones.
+- The review's finding about the prefilled dashboard login is fixed in 2, the
+  one about unmocked smoke requests in 5.
+- Verified: 220 of 220 excerpts, all relative links and heading anchors.
+- Not verified: the diagrams were not rendered again.

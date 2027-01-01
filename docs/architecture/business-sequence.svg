@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 820" font-family="Arial, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">From basket to paid order</title><desc id="desc">A successful Stripe journey. Each shaded band is one MongoDB transaction.</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path fill="#435d71" d="M0 0L10 5L0 10Z"/></marker></defs>
+<rect x="0" y="0" width="1000" height="820" rx="24" fill="#f4f7fa"/>
+<rect x="36" y="30" width="58" height="46" rx="12" fill="#112d45"/>
+<text x="65" y="61" fill="white" font-size="22" font-weight="600" text-anchor="middle">05</text>
+<text x="115" y="62" fill="#112d45" font-size="32" font-weight="700" text-anchor="start">From basket to paid order</text>
+<text x="40" y="107" fill="#435d71" font-size="20" font-weight="400" text-anchor="start">A successful Stripe journey. Each shaded band is one MongoDB transaction.</text>
+<text x="100" y="161" fill="#112d45" font-size="22" font-weight="700" text-anchor="middle">Flutter</text>
+<path d="M100 180V785" stroke="#9bb1bf" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="360" y="161" fill="#112d45" font-size="22" font-weight="700" text-anchor="middle">Go API</text>
+<path d="M360 180V785" stroke="#9bb1bf" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="640" y="161" fill="#112d45" font-size="22" font-weight="700" text-anchor="middle">MongoDB</text>
+<path d="M640 180V785" stroke="#9bb1bf" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="900" y="161" fill="#112d45" font-size="22" font-weight="700" text-anchor="middle">Stripe</text>
+<path d="M900 180V785" stroke="#9bb1bf" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M100 233H360" stroke="#435d71" stroke-width="3" fill="none" marker-end="url(#arr)" />
+<text x="230" y="221" fill="#435d71" font-size="18" font-weight="600" text-anchor="middle">Checkout + retry key</text>
+<rect x="303" y="258" width="395" height="95" rx="16" fill="#d3f1ea"/>
+<path d="M360 301H640" stroke="#435d71" stroke-width="3" fill="none" marker-end="url(#arr)" />
+<text x="500" y="289" fill="#435d71" font-size="18" font-weight="600" text-anchor="middle">Reserve, log, create orders</text>
+<path d="M640 340H360" stroke="#435d71" stroke-width="3" fill="none" marker-end="url(#arr)" />
+<text x="500" y="328" fill="#435d71" font-size="18" font-weight="600" text-anchor="middle">Commit checkout</text>
+<path d="M360 407H900" stroke="#435d71" stroke-width="3" fill="none" marker-end="url(#arr)" />
+<text x="630" y="395" fill="#435d71" font-size="18" font-weight="600" text-anchor="middle">Prepare payment intent</text>
+<path d="M360 466H100" stroke="#435d71" stroke-width="3" fill="none" marker-end="url(#arr)" />
+<text x="230" y="454" fill="#435d71" font-size="18" font-weight="600" text-anchor="middle">Orders + session</text>
+<path d="M100 523H900" stroke="#435d71" stroke-width="3" fill="none" marker-end="url(#arr)" />
+<text x="500" y="511" fill="#435d71" font-size="18" font-weight="600" text-anchor="middle">Present payment sheet and confirm</text>
+<path d="M900 580H360" stroke="#435d71" stroke-width="3" fill="none" marker-end="url(#arr)" />
+<text x="630" y="568" fill="#435d71" font-size="18" font-weight="600" text-anchor="middle">Signed webhook → verify event</text>
+<rect x="303" y="606" width="395" height="96" rx="16" fill="#d3f1ea"/>
+<path d="M360 648H640" stroke="#435d71" stroke-width="3" fill="none" marker-end="url(#arr)" />
+<text x="500" y="636" fill="#435d71" font-size="18" font-weight="600" text-anchor="middle">Receipt + settlement</text>
+<path d="M640 689H360" stroke="#435d71" stroke-width="3" fill="none" marker-end="url(#arr)" />
+<text x="500" y="677" fill="#435d71" font-size="18" font-weight="600" text-anchor="middle">Commit paid state</text>
+<path d="M100 753H360" stroke="#435d71" stroke-width="3" fill="none" marker-end="url(#arr)" />
+<text x="230" y="741" fill="#435d71" font-size="18" font-weight="600" text-anchor="middle">Reload order</text>
+<path d="M360 799H100" stroke="#435d71" stroke-width="3" fill="none" marker-end="url(#arr)" />
+<text x="230" y="787" fill="#435d71" font-size="18" font-weight="600" text-anchor="middle">Updated status</text>
+</svg>

@@ -1,6 +1,8 @@
 # Implemented features and source map
 
-Source review: **2026-12-07 (Asia/Bangkok)**, local checkout on `main`
+[Current walkthrough and source-linked guides](concepts.md) · [December 24 verification](task-log.md#documentation-review)
+
+Earlier source snapshot: **2026-12-07 (Asia/Bangkok)**, local checkout on `main`
 (including image storage, shop shipping fees, order timeline, paged lists, Redis
 shared rate limits, admin server-side search/status, back-in-stock alerts,
 product Q&A, PDF receipts, flash sales, 8-tab Flutter admin moderation,
@@ -59,15 +61,15 @@ come from Flutter screens/repositories and Angular feature composition.
 | --- | --- | --- |
 | Authentication | Customer registration, login, bootstrap/refresh/logout | Admin and approved-seller login/session |
 | Catalog and storefronts | Catalog/search/filter/sort, product details, variants, product questions and answers, seller storefronts and share links | Product moderation view for admins; admin question moderation |
-| Shopping | Wishlist, back-in-stock alerts, flash sales (home rail, sale prices, countdown), recently viewed, cart, selected-line checkout/buy-now, address-book delivery selection, coupons, payment presentation | No customer shopping surface; sellers see restock demand |
-| Customer after-sales | Order history/detail, PDF receipts, checkout/reservation status, reviews, notifications, support and refund requests | Admin support/refund operations |
-| Seller management | Products, orders/fulfillment, analytics, stock ledger, coupons, customer questions inbox, flash sales, payouts (balance, ledger, payout account), storefront editor | Seller stock ledger and restock-demand card |
-| Admin moderation | Summary and eight tabs: users (`search`, `status`), products (`search`), orders (`search`), support (reply, status, priority), refunds (approve/reject with note, provider recheck), questions (search, audited removal with a reason), reports (open/dismissed/removed, dismiss, remove review, photo or question with a reason) and flash sales (status filter, audited cancel) | Users (`search`, `status`), products (`search`), orders, plus operations panels including reported content |
-| Advanced administration | Not in Flutter: monitoring summary, coupons, audit log, reservation issues, sales dashboard, admin creation | Sales tab (7/30/90-day or custom Bangkok-day ranges up to 366 days, totals, plain SVG daily GMV and order charts with summaries and a day table, top sellers and products, commission, refunds, cancellations, CSV export), reservation/payment operations, audit logs, campaign/redemption views, questions (search, audited delete), flash sales (status filter, audited cancel), payouts (balances, record with transfer reference, history, audited account read), support, refunds/recheck, manager-only admin creation |
+| Shopping | Wishlist, voucher wallet, comparing up to four products, back-in-stock alerts, flash sales (home rail, sale prices, countdown), quantity discounts, recently viewed, cart, selected-line checkout/buy-now, address-book delivery selection, coupons, payment presentation | No customer shopping surface; sellers see restock demand |
+| Customer after-sales | Order history/detail, PDF receipts, checkout/reservation status, changing the address before packing, reviews, notifications, support with photos, refunds, chat, returns and exchanges with photos | Admin support/refund operations and returns overview |
+| Seller management | Products, orders/fulfillment, analytics, stock ledger, coupons, customer questions inbox, review replies, returns, CSV imports and updates, hidden and planned products, shipping many orders at once, quantity discounts, flash sales, shop staff, shop holidays, news to followers, payouts (balance, ledger, payout account), storefront editor | Seller stock ledger and restock-demand card |
+| Admin moderation | Summary and nine tabs: users (`search`, `status`), products (`search`), orders (`search`), support (reply, status, priority), refunds (approve/reject with note, provider recheck), questions (search, audited removal with a reason), reports (open/dismissed/removed, dismiss, remove review, photo, question, chat message or shop news with a reason), flash sales (status filter, audited cancel) and returns | Users (`search`, `status`), products (`search`), orders, plus operations panels including reported content |
+| Advanced administration | Not in Flutter: monitoring summary, coupons, audit log, reservation issues, sales dashboard, admin creation | Sales tab (7/30/90-day or custom Bangkok-day ranges up to 366 days, totals, plain SVG daily GMV and order charts with summaries and a day table, top sellers and products, commission, refunds, cancellations, CSV export), reservation/payment operations, audit logs, campaign/redemption views, questions (search, audited delete), flash sales (status filter, audited cancel), payouts (balances, record with transfer reference, history, audited account read), support, refunds/recheck, two-step sign-in, manager-only admin creation, access changes and second-step reset |
 | Language/settings | EN/TH via ARB/gen-l10n (`context.l10n`, parity-tested; `tr` helper removed), persisted theme/language | Browser UI with system-following dark mode; do not assume Flutter localization coverage |
 
-Flutter's seller dashboard has eight tabs: products, orders, analytics, stock
-ledger, coupons, questions, flash sales and payouts. Its storefront editor is a separate route.
+Flutter's seller dashboard has nine tabs: products, orders, analytics, stock
+ledger, coupons, questions, reviews, flash sales and payouts. Its storefront editor is a separate route.
 Angular's root `app.html` chooses admin, seller or login from `AuthStore`;
 these are composed surfaces rather than a copy of Flutter's route tree.
 
@@ -93,7 +95,7 @@ Flutter feature names are relative to `frontend/lib/features/`.
 | Back-in-stock alerts | Subscribe on a sold-out product (409 when in stock); a sweep worker sends one `back_in_stock` notification when stock returns by restock or released reservations; per-product seller demand; exported and erased with the account | `restock_alert_usecase.go`, `restock_alert_repo.go`; Flutter product detail, notifications and seller products tab; Angular seller restock-demand card |
 | Content reports | Signed-in users report a review or question once (not their own) with a reason and optional note from a flag on the product page; reported content stays public until an admin acts. The admin queue groups reports per item (counts per reason, latest notes, current content); dismiss, or remove the review (rating recomputed), one review photo or the question with a reason: audited, reports closed as actioned, author told in-app (`content_removed`, worded by the app in EN/TH); unshared photo files deleted. Reports are exported (format 8) and erased with the reporter's account; the demo seed adds two | `content_report_usecase.go`, `admin_moderation_usecase.go`, `content_report_repo.go`, `content_report_handler.go`, migration v26; Flutter `content_report_widgets.dart`, admin `admin_reports_tab.dart`; Angular `admin-reports-panel.component`, `admin-reports.store.ts` |
 | Product Q&A | Public questions on a product (10-500 characters, signed in, not on your own product, at most 3 unanswered per customer and product); the seller answers or edits the answer (2-1000 characters) from an unanswered-first inbox; `product_question` and `question_answered` notifications; admin search and audited deletion; kept as "Deleted user" on account erasure; in the personal-data export (format 3); the demo seed adds answered and open questions | `product_question_usecase.go`, `product_question_repo.go`, `product_question_handler.go`, migration v20; Flutter product detail Q&A section and seller Questions tab; Angular admin questions panel |
-| Customer-shop chat | One private conversation per customer and shop, started by the customer from a product page (the product rides on the message); both sides write 1-1000 characters; only participants read (others 404) and reading marks it read; one `chat_message` notification per unread burst (pushed under the questions preference); per-user write limit; an open chat follows the `/conversations/{id}/events` Server-Sent Events stream (Redis-shared across instances) instead of polling; block, report and admin removal of messages; export format 9 and deletion with the customer account; the demo seed adds one chat; migration v27 | `chat_usecase.go`, `chat_repo.go`, `chat_handler.go`, `migrate_chat.go`; Flutter `chat` (`/chats`, `/chats/:id`, Account → Chats / Shop chats, product page "Chat with shop", notification tap) |
+| Customer-shop chat | One private conversation per customer and shop, started by the customer from a product page (the product rides on the message); both sides write 1-1000 characters; only participants read (others 404) and reading marks it read; one `chat_message` notification per unread burst (pushed under the questions preference); per-user write limit; an open chat follows the `/conversations/{id}/events` Server-Sent Events stream (shared across instances when Redis is configured) instead of polling; block, report and admin removal of messages; export format 9 and deletion with the customer account; the demo seed adds one chat; migration v27 | `chat_usecase.go`, `chat_repo.go`, `chat_handler.go`, `migrate_chat.go`; Flutter `chat` (`/chats`, `/chats/:id`, Account → Chats / Shop chats, product page "Chat with shop", notification tap) |
 | Returns and exchanges | A paid order delivered within 14 days, all of it or chosen lines and units (a partial return refunds the items less their share of discounts, no shipping; the order stays delivered with refunded_satang and the seller ledger reverses that share), without a refund request, one return per order; refund or exchange with a reason; shop approves (instructions) or rejects (reason), customer records the return parcel or cancels, shop confirms receipt; a refund return opens the normal refund request (admin approval), an exchange ends with the replacement parcel; conditional status transitions; return_update notifications to both sides; open returns block account deletion; export format 10; admins list every shop's returns (`GET /admin/returns`, open oldest-update first; Angular Operations panel, read-only); the shop puts a received refund return back into stock once (restocked inventory movements; exchanges never); migrations v28 to v30 | `return_usecase.go`, `return_repo.go`, `return_handler.go`, `migrate_returns.go`, `RefundUsecase.CreateForReturn`, `ReturnUsecase.AdminReturns`; Angular `admin-returns-panel`; Flutter `returns` (`/returns`, Account → Returns / Shop returns, order page "Return or exchange", notification tap) |
 | Storefronts/follows | Public shop directory/profile/products/vouchers, seller profile editing, follow/unfollow, per-follow notification preference and follow rewards | `seller_profile_usecase.go`; Flutter seller storefront/editor/following screens |
 | Flash sales | A seller schedules 5-90% off one product for 15 minutes to 7 days (starting within 30 days) with 1-10000 sale units and a 1-10 per-customer limit; no overlapping sales per product. `FlashSaleProducts` attaches the running sale to shopper reads, so catalog, cart, coupon quotes and checkout use the sale price (variants take the same percentage, rounded half up). Checkout claims units and the allowance in its transaction (409 `flash_sale_limit`); payment redeems; cancel, expiry and failed payment release. A sold-out sale reverts to the regular price; refunds do not return units. Seller and admin cancel (admin audited); the demo seed runs two sales | `flash_sale_usecase.go`, `flash_sale_pricing.go`, `flash_sale_repo.go`, `flash_sale_handler.go`, migration v21; Flutter `flash_sale` (home rail, product banner, seller tab), product card and cart prices; Angular admin flash sales panel |
@@ -130,9 +132,9 @@ implementations; neither cached roles nor router redirects replace API checks.
 
 ## Flutter features and navigation
 
-The seventeen feature roots are `address`, `admin`, `auth`, `cart`, `chat`,
+The nineteen feature roots are `address`, `admin`, `auth`, `cart`, `chat`,
 `checkout`, `flash_sale`, `growth`, `home`, `order`, `payout`, `privacy`,
-`product`, `profile`, `push`, `returns` and `seller`. `home` and `profile` currently compose
+`product`, `profile`, `push`, `recommendation`, `returns`, `seller` and `voucher`. `home` and `profile` currently compose
 presentation code without a full set of data/domain subfolders.
 
 Route sources:
@@ -215,14 +217,14 @@ This groups the registered surface without replacing request/response schemas.
 | Access | Methods and paths | Purpose |
 | --- | --- | --- |
 | Public/token exchange | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout` | Accounts and refresh lifecycle |
-| Public | `POST /auth/password/forgot` (always 202), `/auth/password/reset` | Emailed-code password reset |
+| Public | `POST /auth/password/forgot` (202 for a valid email unless rate limited), `/auth/password/reset` | Emailed-code password reset |
 | Provider verification | `POST /payments/stripe/webhook` | Signature-verified payment/refund delivery |
 | Authenticated, mock provider only | `POST /payments/mock/confirm` | Explicit development payment confirmation |
 | Public | `GET /products` (`min_price`, `max_price`, `min_rating` 1-5), `/products/{id}`, `/products/{id}/reviews` | Catalog, detail and reviews |
 | Public | `GET /products/suggestions` (`q`) | Products and shops completing a search while it is typed |
 | Authenticated | `GET /products/{id}/review-eligibility`; `PUT /products/{id}/reviews`; `POST /products/{id}/reviews/photos` | Delivered-purchase review access and review photos |
 | Authenticated | `GET`, `PUT`, `DELETE /products/{id}/restock-alert` | Back-in-stock subscription on sold-out products |
-| Authenticated | `POST /reports` | Report a review or question to the admins |
+| Authenticated | `POST /reports` | Report a review, question or another participant's chat message to the admins |
 | Authenticated | `GET /products/{id}/reviews/helpful`; `PUT`, `DELETE /reviews/{id}/helpful` | "Helpful" votes on reviews (`GET /products/{id}/reviews?sort=helpful` lists the most voted first) |
 | Approved seller | `POST /products`; `PUT`, `DELETE /products/{id}` | Own product mutations |
 | Public | `GET /sellers`, `/sellers/{seller}`, `/sellers/{seller}/products`, `/sellers/{seller}/vouchers` | Shop discovery and public projections |
@@ -332,7 +334,7 @@ contracts are owned by the handlers and `httpx/response.go`.
 7. Failed, expired or customer-cancelled unpaid holds release stock through one
    path (`POST /orders/{id}/cancel` cancels the whole checkout). Cancel and
    expiry first cancel the provider intent; one that is processing or paid
-   refuses the cancel and defers the expiry until its webhook arrives. `POST /orders/{id}/payment` returns
+   can defer release. An in-progress result triggers a provider lookup so the API can recover a missing webhook. `POST /orders/{id}/payment` returns
    the existing session to pay again. `expires_at` drives business
    recovery; only terminal records receive `purge_at` for TTL audit cleanup.
 8. Seller fulfillment permits `paid -> processing -> shipped -> delivered`;
@@ -343,10 +345,10 @@ contracts are owned by the handlers and `httpx/response.go`.
    completion or provider failure; clicking approval is not final settlement.
 
 The composition root starts notification fanout, reservation expiry,
-restock-alert sweep, sales projection, refund reconciliation and startup media-backfill workers,
+restock-alert, low-stock, review-reminder and planned-product sweeps, order email, sales projection, refund reconciliation and startup media-backfill workers according to [process role](concepts/process-roles.md),
 plus a push-delivery worker when `PUSH_PROVIDER` is configured (`log` or `fcm`)
 and a parcel-tracking worker when `PARCEL_TRACKER` is (`fake`, development only).
-Fanout uses a durable outbox for follower events.
+Fanout uses a durable outbox for follower (new products, shop news) and wishlist events. The [worker list](../backend/internal/app/application.go) also includes payout backfill, chat and conditional email queue work.
 Refund reconciliation leases due requests, checks immutable provider identity,
 reconciles transactionally and backs off failed lookups. Admin recheck schedules
 a lookup rather than submitting another refund. There is no separate queue
@@ -358,12 +360,15 @@ The owning source is
 [`migrate.go`](../backend/internal/adapter/mongodb/db/migrate.go) and the
 [`MongoDB repositories`](../backend/internal/adapter/mongodb/repository/).
 Startup applies the ordered ledger and records versions in `schema_migrations`.
-The source currently declares versions **1-22**; this inventory does not assert
+The source currently declares versions **1-46**; this inventory does not assert
 which versions an arbitrary running database has applied.
 
 | Collections | Stored responsibility |
 | --- | --- |
 | `users`, `refresh_tokens` | Accounts, approval/ban state, embedded address book, email verification, privacy-policy and marketing consents, deletion marker and hashed refresh records |
+| `two_factor`, `review_votes`, `product_imports` | Administrator second-step enrollment, unique helpful votes and per-shop import coordination |
+| `conversations`, `chat_messages`, `content_reports` | Private threads, message history and moderation cases |
+| `return_requests`, `seller_ledger`, `seller_balances`, `seller_payouts`, `seller_payout_accounts` | Return history, seller earnings, payout serialization and private settlement records |
 | `account_codes` | Emailed one-time code HMACs with attempt counts and expiry |
 | `products`, `product_sales_projection_events` | Catalog/variants/counters and sales projection deduplication |
 | Media storage (S3 bucket or local `/media`) | Uploaded product and profile images, `<hash>.jpg` plus `-thumb.jpg`; documents keep references only |
@@ -376,6 +381,8 @@ which versions an arbitrary running database has applied.
 | `flash_sales`, `flash_sale_claims`, `flash_sale_customers` | Scheduled/running percentage sales, per-checkout unit claims and per-customer allowances |
 | `notifications`, `notification_outbox`, `push_tokens`, `notification_preferences` | Customer inbox with push claim state, durable follower delivery work, registered device tokens and per-category push preferences |
 | `support_tickets`, `refund_requests`, `admin_audit_logs` | Customer service, refund/provider/recovery state and admin mutation audit |
+| `stock_alerts`, `quick_replies`, `product_categories` | Low-stock limits, a shop's saved chat answers and the category list |
+| `shop_staff`, `shop_staff_activity`, `shop_news`, `coupon_wallet` | Who works for a shop and what they did, news to followers, saved vouchers |
 | `schema_migrations`, `product_quarantine` | Migration ledger and invalid historical product-price quarantine |
 
 | Versions | Implemented migration purpose |
@@ -397,6 +404,26 @@ which versions an arbitrary running database has applied.
 | 25 | Sales report indexes: `orders (payment_status, paid_at)` and `(status, cancelled_at)`, `seller_ledger (kind, created_at)`, `refund_requests (status, completed_at)` |
 | 26 | `content_reports`: unique `(target_type, target_id, reporter_id)`, `(status, created_at)` queue, `(reporter_id, created_at)` for export and erasure |
 | 27 | `conversations`: unique `(customer_id, seller_id)`, each side's inbox by `last_message_at`; `chat_messages`: `(conversation_id, _id)` for paging |
+| 28–29 | Return requests, unique order constraint and administrator queue indexes |
+| 30 | Inventory validation admits restocked movements |
+| 31 | Catalog and sales query indexes |
+| 32 | Pending product sales projection work |
+| 33 | Recommendation queries for products purchased together |
+| 34 | Shipped parcel tracking work |
+| 35 | Seller ownership on reviews for reply management |
+| 36 | Search suggestion indexes |
+| 37 | Order email delivery work |
+| 38 | Helpful vote uniqueness and review ordering |
+| 39 | `stock_alerts`: low-stock limits per product |
+| 40 | Hidden products |
+| 41 | `shop_staff` and `shop_staff_activity`: staff invitations, permissions and the 90-day log |
+| 42 | Review reminder work; backfills its preference |
+| 43 | Products planned to go on sale |
+| 44 | `coupon_wallet`: saved vouchers, removed 30 days after they end |
+| 45 | `shop_news`; backfills its preference |
+| 46 | Removes support requests of accounts deleted before deletion covered them |
+
+See the [ordered migration registry](../backend/internal/adapter/mongodb/db/migrate.go) and [startup coordination](concepts/migrations.md). Personal export format 21 is an independent [data contract](../backend/internal/domain/model/data_export.go).
 
 Important invariants include unique provider receipts, one movement per
 `(reservation_id, type)`, and unique provider/refund association. The v16 claim
@@ -422,7 +449,7 @@ signing and release identities require deployment configuration. Normal API port
 is 8080, host MongoDB port 27018, backend integration MongoDB port 27019, and
 shared client E2E API port 18080. See the README for Compose versus host Mongo URI.
 
-Shipping is seller-entered tracking, order updates use polling, and notifications
+Sellers supply tracking details. The optional development tracker follows Demo Express. Order updates use polling, chat uses SSE, and notifications
 are persisted in-app records with opt-in FCM/log push delivery. SMTP
 account-code email is verified against Mailpit in E2E (external SMTP provider
 delivery remains unverified), and FCM push delivery is verified against an

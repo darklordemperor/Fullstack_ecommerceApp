@@ -1,0 +1,66 @@
+# Can a shop close after I add a product?
+
+[README](../../README.md#learning-guides) · [Walkthrough](../concepts.md#guide-index) · Checkout and stock
+
+A shop can pause new sales while products remain visible.
+
+```mermaid
+flowchart TD
+    A["Apply coupons"] --> B["Read shop rates"]
+    B --> C["Fee or holiday refusal"]
+    B -->|Shop closed| D["Abort new checkout"]
+```
+
+## Follow the implementation
+
+Checkout reads rates by seller and checks holiday status inside the transaction after applying coupons.
+
+[cart_checkout.go · L109–116](../../backend/internal/application/usecase/cart_checkout.go#L109-L116)
+
+```go
+if err := u.applyCouponStack(
+	txCtx, userID, idempotencyKey, couponSelection, orders,
+); err != nil {
+	return err
+}
+if err := u.applyShipping(txCtx, orders); err != nil {
+	return err
+}
+```
+
+## Outcome and limits
+
+The fee threshold uses the order subtotal. The fee increases the payable total. A holiday stops new checkout for the group, while an order already placed can still be paid.
+
+[cart_shipping.go · L17–30](../../backend/internal/application/usecase/cart_shipping.go#L17-L30)
+
+```go
+rates, err := u.ratesFor(ctx, sellerIDsOf(orders))
+if err != nil {
+	return err
+}
+for i := range orders {
+	rate := rates[orders[i].SellerID]
+	if rate.HolidayUntil != "" {
+		return domain.ErrShopOnHoliday
+	}
+	fee := rate.FeeFor(orders[i].SubtotalSatang)
+	orders[i].ShippingCostSatang = fee
+	orders[i].TotalSatang += fee
+	orders[i].Total = satangToBaht(orders[i].TotalSatang)
+}
+```
+
+## Check it
+
+Trace a nonempty HolidayUntil to the early return before adding the fee. Compare the shipping quote with the final transaction.
+
+[Verification source · shipping_test.go](../../backend/internal/application/usecase/shipping_test.go)
+
+Related · [Why did one basket produce two orders?](order-splitting.md)
+
+---
+
+Previous · [Why reject a price of 10.005 baht?](money.md)
+
+Next · [Can two customers claim the last discounted unit?](flash-sales.md)

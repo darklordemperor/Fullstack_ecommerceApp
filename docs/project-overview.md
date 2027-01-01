@@ -1,6 +1,8 @@
 # Project purpose, structure, and current status
 
-Verified local snapshot: **2026-12-11 (Asia/Bangkok)**.
+[Current walkthrough](concepts.md) · [December 24 review](task-log.md#documentation-review)
+
+Earlier verified local snapshot: **2026-12-11 (Asia/Bangkok)**.
 Repository: `C:/projects/Fullstack_ecommerceApp`.
 Branch: `main` (pushed to `origin/main` through `70a4647` on 2026-12-11;
 later local commits are listed by `git log origin/main..main`).
@@ -41,7 +43,7 @@ notification delivery, auditability, and recovery after a process restart.
 | Customer | Register/login/refresh/logout, password change/reset, email verification, profile & photo upload, address book, privacy consents/personal-data export/account deletion, cart/buy-now, per-shop shipping quotes, checkout, orders/timeline/PDF receipts, unpaid-order pay-again/cancel, wishlist, back-in-stock alerts, product questions, recently viewed, promotion quotes, follows, notifications, support, refund requests |
 | Approved seller | Product & image management, paid-order fulfillment with recipient label copy, storefront & shipping-rate editing, coupons, flash sales, customer Q&A inbox, restock demand, statistics/analytics, inventory movement history |
 | Admin | User/product/question/flash-sale moderation, seller approval, order/payment filters, reservation issues, campaigns and redemptions, support/refund queues, audit investigation |
-| Admin manager | Admin capabilities plus bounded creation of standard admin accounts |
+| Admin manager | Admin capabilities plus bounded creation of standard admin accounts, audited access changes and second-step resets for other administrators |
 
 Seller API access checks both seller role and approval status.
 Admin-account creation additionally requires `admin_manager`.
@@ -50,10 +52,10 @@ explicit exception to its management-only routing.
 Role enforcement remains on the API as well as in client navigation.
 
 The capabilities above describe the system as a whole. Flutter's admin screen
-now has eight tabs (users, products, orders, support, refunds, questions,
-reports and flash sales); Angular supplies those workflows plus monitoring
+now has nine tabs (users, products, orders, support, refunds, questions,
+reports, flash sales and returns). Angular supplies those workflows plus monitoring
 summary, coupons/redemptions, reservation issues, audit log, the Sales
-dashboard and admin-account creation.
+dashboard, payouts and manager-only administrator controls.
 Angular's seller surface exposes the inventory movement ledger and a
 restock-demand card; the other seller tools live in Flutter. Anonymous Flutter
 navigation permits `/products/:id`, `/sellers/:seller`, `/forgot-password` and
@@ -80,7 +82,7 @@ flowchart LR
   M --> DB[(MongoDB replica set)]
   U --> G[Payment gateway adapter]
   G --> S[Stripe or development mock]
-  S --> W[Verified webhook handler]
+  S -->|Stripe only| W[Verified webhook handler]
   W --> U
   R[Managed recovery workers] --> U
 ~~~
@@ -108,7 +110,7 @@ migrations, HTTP server lifecycle, and coordinated worker shutdown.
 | `backend/api/openapi.yaml` | Versioned API contract |
 | `backend/scripts/` and `backend/testdata/` | Disposable MongoDB and Redis integration harness |
 | `frontend/lib/core/` | Config, networking, paging, feedback, push gateway, storage datasources, session, routing, settings, theme/UI, extensions, sharing, telemetry, test keys |
-| `frontend/lib/features/` | `address`, `admin`, `auth`, `cart`, `checkout`, `flash_sale`, `growth`, `home`, `order`, `privacy`, `product`, `profile`, `push`, `seller` (14 feature roots) |
+| `frontend/lib/features/` | 19 feature roots listed in the [Flutter map](feature-map.md#flutter-features-and-navigation), including chat, payouts, recommendations, returns and vouchers |
 | `frontend/lib/l10n/` | English/Thai ARB resources and generated localization code |
 | `frontend/test/` and `frontend/integration_test/` | Unit/widget/provider/boundary tests and native journeys |
 | `frontend/test_driver/shopping_driver.dart` | Host driver for native shopping screenshots/results |
@@ -153,21 +155,26 @@ Architecture tests/checks enforce these boundaries.
    refund with a stable idempotency key and leaves it awaiting provider outcome.
    Signed provider events or reconciliation determine completion/failure.
 
-The composition root starts six managed workers by default, plus a seventh
-push-delivery worker when `PUSH_PROVIDER` is configured (`log` or `fcm`):
+The [composition root](../backend/internal/app/application.go) separates
+process-local chat and optional email queue work from background jobs.
+The [process role](concepts/process-roles.md) determines whether this instance
+runs the background list below.
 
 | Worker | Purpose |
 | --- | --- |
-| Notification fanout | Process durable follower-notification outbox work |
+| Notification fanout | Process durable follower and wishlist delivery work |
 | Reservation expiry | Cancel unpaid provider intents, release overdue holds and reconcile stock/checkout state |
 | Restock-alert sweep | Notify waiting subscribers once when a sold-out product regains stock |
 | Sales projection | Add paid checkouts to `sold_count` (the popularity sort), one write per product and sweep (`SALES_PROJECTION_SWEEP_SECONDS`, 5) |
 | Parcel tracking (when `PARCEL_TRACKER` is set) | Ask the carrier about shipped parcels, keep their steps, deliver the order (`PARCEL_SWEEP_SECONDS`, 30) |
 | Refund reconciliation | Lease due refunds, check provider identity/state, retry with backoff and reconcile orders |
 | Media backfill | Idempotently migrate legacy inline base64 images to `ImageStore` references on startup |
+| Payout backfill | Reconstruct missing seller ledger entries for historical sales and refunds |
+| Low stock, review reminders, planned products | Tell sellers about low stock, remind customers once to review, put products on sale at their time |
+| Order email | Deliver eligible queued updates to verified addresses under the current preference |
 | Push delivery (when `PUSH_PROVIDER` is `log`/`fcm`) | Lease pending `notifications`, enforce category preferences, deliver to registered device tokens, and prune rejected tokens |
 
-The seller ledger distinguishes stock reserved, released, and committed.
+The inventory ledger distinguishes reserved, released, committed and restocked units. The separate seller ledger records earnings and reversals.
 A commit movement has zero stock delta because reservation already reduced the
 available stock. Admin reservation views distinguish recently expired work from
 stuck holds requiring investigation.
@@ -176,7 +183,7 @@ stuck holds requiring investigation.
 
 Business API prefix: `/api/v1`. Main groups include `auth`, `users`, `flash-sales`,
 `products`, `sellers`, `cart`, `orders`, `refund-requests`, `wishlist`,
-`recently-viewed`, `promotions`, `notifications`, `support`, `seller`, and `admin`.
+`returns`, `conversations`, `recommendations`, `recently-viewed`, `promotions`, `notifications`, `support`, `seller`, and `admin`.
 
 `/healthz`, `/readyz`, and `/metrics` sit outside that prefix.
 Product/seller landing pages and platform association files are also root routes.
@@ -227,12 +234,12 @@ not attempted.
 | Item | Observed version or declaration |
 | --- | --- |
 | Go module / selected toolchain | `1.26.10` / `go1.26.12` |
-| Gin / MongoDB driver / Stripe Go module | `v1.12.0` / `v2.10.2` / `v85.2.0` |
+| Gin / MongoDB driver / Stripe Go module | `v1.12.0` / `v2.11.0` / `v85.2.0` |
 | Locally exercised Flutter / Dart | `3.50.2` / `3.14.2` |
 | Flutter Riverpod / annotations / generator, locked | `3.5.0` / `4.0.8` / `4.0.10` |
-| GoRouter / builder, locked | `18.2.0` / `4.5.4` |
+| GoRouter / builder, locked | `18.2.1` / `4.5.5` |
 | Dio / secure storage / Stripe Flutter, locked | `5.11.1` / `11.2.0` / `16.0.0` |
-| Angular declaration / TypeScript declaration | `^22.3.3` / `~6.0.2` (Angular 22.3 needs <6.1) |
+| Angular declaration / TypeScript declaration | `^22.3.4` / `~6.0.2` (Angular 22.3 needs <6.1) |
 | Android project AGP / Kotlin / Gradle / NDK | `9.3.1` / AGP built-in Kotlin (`android.builtInKotlin=true`, no KGP) / `9.5.0` / `flutter.ndkVersion` (`28.2.13676358` on Flutter 3.50.2) |
 | Android compile / target SDK | `37` (`permission_handler` 13 needs it) / `flutter.targetSdkVersion` (`36`) |
 

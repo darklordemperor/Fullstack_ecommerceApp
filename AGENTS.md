@@ -2,6 +2,8 @@
 
 Current project guide: [docs/project-overview.md](docs/project-overview.md).
 Detailed implementation map: [docs/feature-map.md](docs/feature-map.md).
+Short guides with source excerpts: [docs/concepts.md](docs/concepts.md); after code
+changes run `node docs/refresh-excerpts.mjs --write`, which names the ones to reread.
 Last source/status review: **2026-12-11**.
 
 Use the shared instructions in `D:/agent-context-vault/AGENTS.md` and
