@@ -4164,6 +4164,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'return_received': 'Received a return',
       'replacement_sent': 'Sent a replacement',
       'return_restocked': 'Put a return back into stock',
+      'shop_sections_changed': 'Changed the shop page sections',
       'auto_reply_changed': 'Changed the automatic chat answer',
       'quick_replies_changed': 'Changed the quick replies',
       'question_answered': 'Answered a question',
@@ -4593,4 +4594,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sizeTableInvalid =>
       'Every line needs the same number of cells: 2 to 8 columns, up to 30 sizes, at most 30 characters per cell.';
+
+  @override
+  String get shopFeatured => 'Featured products';
+
+  @override
+  String get shopSectionsTitle => 'Shop page sections';
+
+  @override
+  String get shopSectionsIntro =>
+      'Customers see the featured products first on your shop page, then your sections in this order. Hidden products and empty sections are not shown.';
+
+  @override
+  String get shopSectionAdd => 'Add a section';
+
+  @override
+  String get shopSectionName => 'Section name';
+
+  @override
+  String get shopSectionRename => 'Rename section';
+
+  @override
+  String get shopSectionRemove => 'Remove section';
+
+  @override
+  String get shopSectionRemoveBody => 'Only the section goes. Its products stay in your shop.';
+
+  @override
+  String get shopSectionMoveUp => 'Move up';
+
+  @override
+  String get shopSectionChoose => 'Choose products';
+
+  @override
+  String shopSectionChosen(int count, int limit) {
+    return '$count of $limit chosen';
+  }
+
+  @override
+  String get shopSectionHidden => 'Hidden';
+
+  @override
+  String get shopSectionEmpty => 'No products yet';
+
+  @override
+  String get shopSectionSave => 'Save';
+
+  @override
+  String get shopSectionNameMissing => 'Enter a name.';
+
+  @override
+  String get shopSectionNameTaken => 'Another section has this name.';
 }

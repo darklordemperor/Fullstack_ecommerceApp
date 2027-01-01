@@ -154,6 +154,8 @@ var (
 	// ErrInvalidQuickReplies refuses the whole list; nothing is saved.
 	ErrInvalidQuickReplies = errors.New("save at most 20 quick replies of 1 to 300 characters")
 
+	// ErrInvalidShopSections refuses the whole arrangement; nothing is saved.
+	ErrInvalidShopSections  = errors.New("a shop page has at most 10 featured products and 10 sections with different names of up to 40 characters and up to 30 products")
 	ErrInvalidChatAutoReply = errors.New("an automatic answer needs a text of up to 300 characters and opening hours from HH:MM to a later HH:MM")
 
 	// Cart / checkout

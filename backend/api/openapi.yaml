@@ -1600,6 +1600,32 @@ paths:
                   - properties: { data: { type: array, items: { $ref: "#/components/schemas/ShopNews" } } }
         "404": { $ref: "#/components/responses/Error" }
 
+  /sellers/{seller}/sections:
+    get:
+      tags: [seller]
+      summary: What a shop features and its own sections
+      description: Hidden products and sections with nothing to show are left out.
+      operationId: getShopSections
+      security: []
+      parameters:
+        - name: seller
+          in: path
+          required: true
+          description: Stable seller slug or seller ObjectID.
+          schema: { type: string }
+        - $ref: "#/components/parameters/IfNoneMatch"
+      responses:
+        "304": { $ref: "#/components/responses/NotModified" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ShopSectionsView" } }
+        "404": { $ref: "#/components/responses/Error" }
+
   /sellers/{seller}/vouchers:
     parameters:
       - name: seller
@@ -2593,6 +2619,43 @@ paths:
         "200": { description: Removed }
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
+
+  /seller/shop-sections:
+    get:
+      operationId: getMyShopSections
+      tags: [seller]
+      summary: How the shop arranges the top of its page
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/MyShopSections" } }
+        "403": { $ref: "#/components/responses/Error" }
+    put:
+      operationId: saveMyShopSections
+      tags: [seller]
+      summary: Replace the featured products and sections
+      description: Ids that are not the shop's products are left out of the answer.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ShopSections" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/MyShopSections" } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
 
   /seller/chat-auto-reply:
     get:
@@ -5633,7 +5696,8 @@ components:
             18 added shop_staff and shop_staff_activity, 19 added customer_note to
             orders and push_preferences.review_reminders, 22 added the estimated delivery
             days to orders and push_preferences.cart_reminders, 23 added chat_auto_reply and automatic to
-            chat_messages; saved exports with an older version lack those fields.
+            chat_messages, 24 added shop_sections; saved exports with an older version lack those fields.
+        shop_sections: { allOf: [{ $ref: "#/components/schemas/ShopSections" }], description: How a shop arranges its page (since format 24) }
         chat_auto_reply: { allOf: [{ $ref: "#/components/schemas/ChatAutoReply" }], nullable: true, description: What a shop answers while it is away (since format 23) }
         quick_replies: { type: array, items: { type: string }, description: Answers a seller saved for chats (since format 14) }
         shop_news: { type: array, items: { $ref: "#/components/schemas/ShopNews" }, description: What a shop told its followers (since format 21) }
@@ -5773,6 +5837,37 @@ components:
         blocked_by: { type: string, enum: [customer, seller], description: The side that blocked the conversation; absent when nobody did }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
+    ShopSections:
+      type: object
+      properties:
+        featured: { type: array, maxItems: 10, items: { type: string }, description: "Product ids, in the shop's order" }
+        sections:
+          type: array
+          maxItems: 10
+          description: With different names, in the shop's order
+          items:
+            type: object
+            required: [name]
+            properties:
+              name: { type: string, minLength: 1, maxLength: 40 }
+              product_ids: { type: array, maxItems: 30, items: { type: string } }
+    MyShopSections:
+      allOf:
+        - $ref: "#/components/schemas/ShopSections"
+        - type: object
+          properties:
+            products: { type: array, items: { $ref: "#/components/schemas/ProductCard" }, description: Every product named above }
+    ShopSectionsView:
+      type: object
+      properties:
+        featured: { type: array, items: { $ref: "#/components/schemas/ProductCard" } }
+        sections:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              products: { type: array, items: { $ref: "#/components/schemas/ProductCard" } }
     ChatAutoReply:
       type: object
       required: [enabled, text, opens, closes]

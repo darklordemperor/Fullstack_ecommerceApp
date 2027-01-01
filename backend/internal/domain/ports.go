@@ -850,6 +850,13 @@ type ChatAutoReplyRepository interface {
 	Save(ctx context.Context, sellerID model.ID, reply model.ChatAutoReply) error
 }
 
+// ShopSectionRepository stores how each shop arranges the top of its page.
+type ShopSectionRepository interface {
+	// Get returns empty lists for a seller who saved none.
+	Get(ctx context.Context, sellerID model.ID) (model.ShopSections, error)
+	Save(ctx context.Context, sellerID model.ID, sections model.ShopSections) error
+}
+
 // QuickReplyRepository stores the short answers each shop reuses in chats.
 type QuickReplyRepository interface {
 	// Get returns an empty list for a seller who saved none.

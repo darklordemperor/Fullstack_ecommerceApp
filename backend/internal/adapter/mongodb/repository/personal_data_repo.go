@@ -94,6 +94,9 @@ func (r *PersonalDataRepository) PersonalActivity(ctx context.Context, userID mo
 	if activity.ChatAutoReply, err = NewChatAutoReplyRepository(r.db).Get(ctx, userID); err != nil {
 		return nil, fmt.Errorf("read chat_auto_replies: %w", err)
 	}
+	if activity.ShopSections, err = NewShopSectionRepository(r.db).Get(ctx, userID); err != nil {
+		return nil, fmt.Errorf("read shop_sections: %w", err)
+	}
 	if activity.QuickReplies, err = NewQuickReplyRepository(r.db).Get(ctx, userID); err != nil {
 		return nil, fmt.Errorf("read quick_replies: %w", err)
 	}

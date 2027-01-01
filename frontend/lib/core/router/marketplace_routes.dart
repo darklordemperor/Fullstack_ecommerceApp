@@ -42,6 +42,7 @@ import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_p
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_storefront_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/ship_orders_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/shop_news_screen.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/screens/shop_sections_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/shop_staff_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/shop_work_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/stock_forecast_screen.dart';
@@ -564,6 +565,15 @@ class StockForecastRoute extends GoRouteData with $StockForecastRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => const StockForecastScreen();
+}
+
+/// Arranges the top of the shop's page.
+@TypedGoRoute<ShopSectionsRoute>(path: '/seller/shop-sections')
+class ShopSectionsRoute extends GoRouteData with $ShopSectionsRoute {
+  const ShopSectionsRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const ShopSectionsScreen();
 }
 
 /// Tells the shop's followers something.

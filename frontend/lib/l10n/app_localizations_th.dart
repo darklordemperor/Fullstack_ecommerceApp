@@ -3999,6 +3999,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'return_received': 'ได้รับสินค้าที่คืน',
       'replacement_sent': 'ส่งสินค้าทดแทน',
       'return_restocked': 'นำสินค้าที่คืนกลับเข้าสต็อก',
+      'shop_sections_changed': 'จัดหน้าร้านใหม่',
       'auto_reply_changed': 'แก้ไขข้อความตอบกลับอัตโนมัติ',
       'quick_replies_changed': 'แก้ไขข้อความตอบกลับด่วน',
       'question_answered': 'ตอบคำถาม',
@@ -4417,4 +4418,55 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get sizeTableInvalid =>
       'ทุกบรรทัดต้องมีจำนวนช่องเท่ากัน มี 2 ถึง 8 คอลัมน์ ไม่เกิน 30 ไซส์ และช่องละไม่เกิน 30 ตัวอักษร';
+
+  @override
+  String get shopFeatured => 'สินค้าแนะนำของร้าน';
+
+  @override
+  String get shopSectionsTitle => 'จัดหน้าร้าน';
+
+  @override
+  String get shopSectionsIntro =>
+      'ลูกค้าจะเห็นสินค้าแนะนำก่อน แล้วตามด้วยหมวดของร้านตามลำดับนี้ สินค้าที่ซ่อนไว้และหมวดที่ว่างจะไม่แสดง';
+
+  @override
+  String get shopSectionAdd => 'เพิ่มหมวด';
+
+  @override
+  String get shopSectionName => 'ชื่อหมวด';
+
+  @override
+  String get shopSectionRename => 'เปลี่ยนชื่อหมวด';
+
+  @override
+  String get shopSectionRemove => 'ลบหมวด';
+
+  @override
+  String get shopSectionRemoveBody => 'ลบเฉพาะหมวด สินค้าในหมวดยังอยู่ในร้าน';
+
+  @override
+  String get shopSectionMoveUp => 'เลื่อนขึ้น';
+
+  @override
+  String get shopSectionChoose => 'เลือกสินค้า';
+
+  @override
+  String shopSectionChosen(int count, int limit) {
+    return 'เลือกแล้ว $count จาก $limit';
+  }
+
+  @override
+  String get shopSectionHidden => 'ซ่อนอยู่';
+
+  @override
+  String get shopSectionEmpty => 'ยังไม่มีสินค้า';
+
+  @override
+  String get shopSectionSave => 'บันทึก';
+
+  @override
+  String get shopSectionNameMissing => 'กรอกชื่อหมวด';
+
+  @override
+  String get shopSectionNameTaken => 'มีหมวดชื่อนี้แล้ว';
 }

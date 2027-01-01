@@ -514,6 +514,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			repository.NewShopNewsRepository(mongoDB.Database), sellerProfileUsecase, productRepo,
 			notificationOutboxRepo, txManager,
 		)),
+		shopSection: handler.NewShopSectionHandler(usecase.NewShopSectionUsecase(
+			repository.NewShopSectionRepository(mongoDB.Database), productRepo, pricedProducts, sellerProfileUsecase,
+		)),
 		chatAutoReply: handler.NewChatAutoReplyHandler(chatAutoReply),
 		quickReply: handler.NewQuickReplyHandler(usecase.NewQuickReplyUsecase(
 			repository.NewQuickReplyRepository(mongoDB.Database),
@@ -716,6 +719,7 @@ type routeHandlers struct {
 	session         *handler.SessionHandler
 	quickReply      *handler.QuickReplyHandler
 	chatAutoReply   *handler.ChatAutoReplyHandler
+	shopSection     *handler.ShopSectionHandler
 	shopNews        *handler.ShopNewsHandler
 	category        *handler.ProductCategoryHandler
 	shopStaff       *handler.ShopStaffHandler
@@ -896,6 +900,7 @@ func registerRoutes(
 	sellers.GET("/:seller/products", cached, h.sellerProfile.Products)
 	sellers.GET("/:seller/vouchers", cached, h.sellerProfile.Vouchers)
 	sellers.GET("/:seller/news", cached, h.shopNews.OfShop)
+	sellers.GET("/:seller/sections", cached, h.shopSection.OfShop)
 	sellers.GET(
 		"/:seller/follow-status",
 		authenticated,
@@ -1045,6 +1050,8 @@ func registerRoutes(
 	seller.POST("/returns/:id/received", h.returns.Receive)
 	seller.POST("/returns/:id/replacement", h.returns.ShipReplacement)
 	seller.POST("/returns/:id/restock", h.returns.Restock)
+	seller.GET("/shop-sections", h.shopSection.Mine)
+	seller.PUT("/shop-sections", h.shopSection.Save)
 	seller.GET("/news", h.shopNews.Mine)
 	seller.POST("/news", h.shopNews.Send)
 	seller.DELETE("/news/:id", h.shopNews.Remove)

@@ -19,6 +19,7 @@ import 'package:ecommerce_frontend/features/seller/presentation/providers/seller
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_days_off.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_holiday_banner.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_news_section.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_section_rails.dart';
 import 'package:ecommerce_frontend/features/voucher/presentation/widgets/save_voucher_button.dart';
 import 'package:ecommerce_frontend/features/voucher/presentation/widgets/voucher_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -182,6 +183,9 @@ class SellerStorefrontContent extends ConsumerWidget {
               ],
             ),
           ),
+        SliverToBoxAdapter(
+          child: ShopSectionRails(sellerKey: sellerKey, onProductTap: onProductTap),
+        ),
         if (data.bestsellers?.items.isNotEmpty == true)
           SliverToBoxAdapter(
             child: SellerProductRail(
@@ -424,9 +428,11 @@ class SellerProductRail extends StatelessWidget {
               children: [
                 Icon(icon, color: Theme.of(context).colorScheme.primary),
                 AppSpace.gapSm,
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
+                  ),
                 ),
               ],
             ),

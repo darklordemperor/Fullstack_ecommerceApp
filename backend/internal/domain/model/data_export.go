@@ -21,8 +21,9 @@ import "time"
 // its followers) and shop_news to push_preferences, 22 added the estimated
 // delivery days to orders and cart_reminders to push_preferences,
 // 23 added chat_auto_reply (what a shop answers while it is away; null without
-// one) and automatic to chat_messages.
-const DataExportFormatVersion = 23
+// one) and automatic to chat_messages, 24 added shop_sections (how a shop
+// arranges its page).
+const DataExportFormatVersion = 24
 
 // PersonalDataExport is everything the marketplace stores about a user that
 // the user can take with them (GET /users/me/export). Lists are never null.
@@ -58,6 +59,7 @@ type PersonalDataExport struct {
 	PushPreferences NotificationPreferences `json:"push_preferences"`
 	PayoutAccount   *PayoutAccount          `json:"payout_account"`
 	ChatAutoReply   *ChatAutoReply          `json:"chat_auto_reply"`
+	ShopSections    ShopSections            `json:"shop_sections"`
 	// QuickReplies are the answers a seller saved for chats.
 	QuickReplies []string `json:"quick_replies"`
 	// ShopNews is what a seller told the shop's followers.
@@ -94,6 +96,7 @@ type PersonalActivity struct {
 	PayoutAccount     *PayoutAccount
 	QuickReplies      []string
 	ChatAutoReply     *ChatAutoReply
+	ShopSections      ShopSections
 	ShopNews          []ShopNews
 	ShopStaff         []ShopStaff
 	ShopStaffActivity []ShopStaffActivity

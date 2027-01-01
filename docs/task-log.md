@@ -2456,3 +2456,17 @@ forecast, delivery dates and cart reminders.
   cannot set them. They are not searched.
 - No migration: products without them stay as they are.
 - Verified: Go unit, lint, MongoDB suite, Flutter tests. Not run natively yet.
+
+### 8. A shop's own sections and featured products
+
+- From its product list a shop picks up to 10 featured products and makes up to 10
+  sections with a name of its own. Customers see them on the shop page above the
+  bestsellers, in the shop's order.
+- Every change is saved right away. Two people changing the page at the same time:
+  the last one wins.
+- Sections are not a filter of the product list below; that keeps the marketplace's
+  categories. A section has one name, not one per language.
+- The product tab's stock forecast button now stands beside the new one.
+- No migration; the export is now format 24.
+- Verified: Go unit, lint, MongoDB suite, Flutter tests, screenshot catalogue check.
+  Not run natively yet.

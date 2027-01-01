@@ -212,6 +212,8 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusConflict, httpx.CodeConflict, err.Error())
 	case errors.Is(err, domain.ErrInvalidQuickReplies):
 		httpx.ValidationError(c, map[string]string{"replies": err.Error()})
+	case errors.Is(err, domain.ErrInvalidShopSections):
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, err.Error())
 	case errors.Is(err, domain.ErrInvalidChatAutoReply):
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, err.Error())
 	case errors.Is(err, domain.ErrInvalidStockAlert):

@@ -47,6 +47,8 @@ var StaffRoutes = map[string]StaffRoute{
 	"GET /seller/inventory-movements":               {Permission: model.StaffProducts},
 	"GET /seller/restock-demand":                    {Permission: model.StaffProducts},
 	"GET /seller/stock-alerts":                      {Permission: model.StaffProducts},
+	"GET /seller/shop-sections":                     {Permission: model.StaffProducts},
+	"PUT /seller/shop-sections":                     {model.StaffProducts, "shop_sections_changed"},
 	"GET /seller/stock-forecast":                    {Permission: model.StaffProducts},
 	"PUT /seller/products/:id/stock-alert":          {model.StaffProducts, "stock_alert_changed"},
 	"DELETE /seller/products/:id/stock-alert":       {model.StaffProducts, "stock_alert_changed"},

@@ -275,6 +275,14 @@ abstract final class AppWidgetKeys {
   static const sizeTableText = ValueKey<String>('size-table-text');
   static ValueKey<String> specificationName(int index) => .new('specification-name-$index');
   static ValueKey<String> specificationValue(int index) => .new('specification-value-$index');
+  static const shopSectionsOpen = ValueKey<String>('shop-sections-open');
+  static const shopFeaturedCard = ValueKey<String>('shop-featured-card');
+  static const shopSectionAdd = ValueKey<String>('shop-section-add');
+  static const shopSectionName = ValueKey<String>('shop-section-name');
+  static const shopSectionNameSave = ValueKey<String>('shop-section-name-save');
+  static const shopSectionProductsSave = ValueKey<String>('shop-section-products-save');
+  static ValueKey<String> shopSectionCard(String name) => .new('shop-section-$name');
+  static ValueKey<String> shopSectionProduct(String id) => .new('shop-section-product-$id');
   static const reviewsShowMore = ValueKey<String>('reviews-show-more');
   static ValueKey<String> packingSlip(String orderId) => ValueKey<String>('packing-slip-$orderId');
   static const chatQuickReplies = ValueKey<String>('chat-quick-replies');

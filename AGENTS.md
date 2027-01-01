@@ -356,6 +356,12 @@ product and seller detail links.
   comparing times when reading. Followers hear about a product once, when it
   first goes on sale (the outbox event key is per product). Hiding it without a
   time drops the plan; an edit ignores the field.
+- Shop page sections (`GET`, `PUT /seller/shop-sections`, staff with `products` too;
+  public `GET /sellers/{seller}/sections`; collection `shop_sections`, one document
+  per seller): at most 10 featured products and 10 named sections of 30, saved whole.
+  Shoppers' cards come from `FlashSaleProducts`; hidden products and empty sections
+  are left out there, and ids of deleted products when the shop reads its own.
+  Export format 24.
 - Specifications and size table (`specifications`, `size_table` on a product; 400
   `invalid_product_details`): at most 20 facts with different names, and 2-8 titled
   columns with up to 30 sizes. An edit without the fields keeps them (older apps),

@@ -58,7 +58,7 @@ class SellerProductsTab extends ConsumerWidget {
           itemCount: items.length + 2,
           separatorBuilder: (_, _) => AppSpace.gapSm,
           itemBuilder: (_, row) {
-            if (row == 0) return const StockForecastButton();
+            if (row == 0) return const SellerProductTools();
             if (row > items.length) return footer;
             final product = items[row - 1];
             return Card(
@@ -219,21 +219,30 @@ class SellerRestockWaitingLabel extends ConsumerWidget {
   }
 }
 
-/// Opens how long the stock lasts.
+/// Opens what a shop does with all its products: how long the stock lasts and
+/// how they stand on its page.
 @visibleForTesting
-class StockForecastButton extends StatelessWidget {
-  const StockForecastButton({super.key});
+class SellerProductTools extends StatelessWidget {
+  const SellerProductTools({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: .centerLeft,
-      child: OutlinedButton.icon(
-        key: AppWidgetKeys.stockForecastOpen,
-        onPressed: () => const StockForecastRoute().push<void>(context),
-        icon: const Icon(Icons.hourglass_bottom_rounded),
-        label: Text(context.l10n.stockForecastTitle),
-      ),
+    return Wrap(
+      spacing: AppSpace.sm,
+      children: [
+        OutlinedButton.icon(
+          key: AppWidgetKeys.stockForecastOpen,
+          onPressed: () => const StockForecastRoute().push<void>(context),
+          icon: const Icon(Icons.hourglass_bottom_rounded),
+          label: Text(context.l10n.stockForecastTitle),
+        ),
+        OutlinedButton.icon(
+          key: AppWidgetKeys.shopSectionsOpen,
+          onPressed: () => const ShopSectionsRoute().push<void>(context),
+          icon: const Icon(Icons.view_carousel_outlined),
+          label: Text(context.l10n.shopSectionsTitle),
+        ),
+      ],
     );
   }
 }

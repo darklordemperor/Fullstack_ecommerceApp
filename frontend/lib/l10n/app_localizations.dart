@@ -6918,7 +6918,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffAction.
   ///
   /// In en, this message translates to:
-  /// **'{action, select, product_created{Added a product} product_updated{Changed a product} product_deleted{Deleted a product} quantity_discount_changed{Changed a quantity discount} product_copied{Copied a product} product_hidden{Hid a product} product_shown{Showed a hidden product} products_imported{Added products from a file} products_downloaded{Downloaded the product file} products_file_updated{Changed products with a file} stock_alert_changed{Changed a low-stock alert} orders_downloaded{Downloaded orders} orders_shipped{Shipped several orders} packing_slip_downloaded{Downloaded a packing slip} order_updated{Updated an order} return_approved{Approved a return} return_rejected{Declined a return} return_received{Received a return} replacement_sent{Sent a replacement} return_restocked{Put a return back into stock} auto_reply_changed{Changed the automatic chat answer} quick_replies_changed{Changed the quick replies} question_answered{Answered a question} review_replied{Replied to a review} review_reply_removed{Removed a reply to a review} message_sent{Sent a chat message} chat_blocked{Blocked a chat} chat_unblocked{Unblocked a chat} other{{action}}}'**
+  /// **'{action, select, product_created{Added a product} product_updated{Changed a product} product_deleted{Deleted a product} quantity_discount_changed{Changed a quantity discount} product_copied{Copied a product} product_hidden{Hid a product} product_shown{Showed a hidden product} products_imported{Added products from a file} products_downloaded{Downloaded the product file} products_file_updated{Changed products with a file} stock_alert_changed{Changed a low-stock alert} orders_downloaded{Downloaded orders} orders_shipped{Shipped several orders} packing_slip_downloaded{Downloaded a packing slip} order_updated{Updated an order} return_approved{Approved a return} return_rejected{Declined a return} return_received{Received a return} replacement_sent{Sent a replacement} return_restocked{Put a return back into stock} shop_sections_changed{Changed the shop page sections} auto_reply_changed{Changed the automatic chat answer} quick_replies_changed{Changed the quick replies} question_answered{Answered a question} review_replied{Replied to a review} review_reply_removed{Removed a reply to a review} message_sent{Sent a chat message} chat_blocked{Blocked a chat} chat_unblocked{Unblocked a chat} other{{action}}}'**
   String staffAction(String action);
 
   /// No description provided for @shopWorkTitle.
@@ -7628,6 +7628,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every line needs the same number of cells: 2 to 8 columns, up to 30 sizes, at most 30 characters per cell.'**
   String get sizeTableInvalid;
+
+  /// No description provided for @shopFeatured.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured products'**
+  String get shopFeatured;
+
+  /// No description provided for @shopSectionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop page sections'**
+  String get shopSectionsTitle;
+
+  /// No description provided for @shopSectionsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers see the featured products first on your shop page, then your sections in this order. Hidden products and empty sections are not shown.'**
+  String get shopSectionsIntro;
+
+  /// No description provided for @shopSectionAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a section'**
+  String get shopSectionAdd;
+
+  /// No description provided for @shopSectionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Section name'**
+  String get shopSectionName;
+
+  /// No description provided for @shopSectionRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename section'**
+  String get shopSectionRename;
+
+  /// No description provided for @shopSectionRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove section'**
+  String get shopSectionRemove;
+
+  /// No description provided for @shopSectionRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the section goes. Its products stay in your shop.'**
+  String get shopSectionRemoveBody;
+
+  /// No description provided for @shopSectionMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get shopSectionMoveUp;
+
+  /// No description provided for @shopSectionChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose products'**
+  String get shopSectionChoose;
+
+  /// No description provided for @shopSectionChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {limit} chosen'**
+  String shopSectionChosen(int count, int limit);
+
+  /// No description provided for @shopSectionHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get shopSectionHidden;
+
+  /// No description provided for @shopSectionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No products yet'**
+  String get shopSectionEmpty;
+
+  /// No description provided for @shopSectionSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get shopSectionSave;
+
+  /// No description provided for @shopSectionNameMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get shopSectionNameMissing;
+
+  /// No description provided for @shopSectionNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Another section has this name.'**
+  String get shopSectionNameTaken;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
