@@ -2520,3 +2520,16 @@ forecast, delivery dates and cart reminders.
 - The dashboard's browser tests had failed since the cancel reasons of task 2: their
   mock API lacked the new field. It has it now, and the test reads the table.
 - Spending points has no native step: they are only given 14 days after a delivery.
+
+## 2027-01-01 — fifteenth list
+
+### 1. Native steps for points, review filter, product copy and days off
+
+- One more Android journey: the shop copies a product (hidden, no stock) and sets
+  Sunday off; the customer shows only the five-star reviews and pays 20 baht of the
+  next order with the points the first one earned.
+- Points are given 14 days after delivery, which no journey can wait for. The time is
+  now a setting, `POINTS_DELAY_MINUTES`: the test server uses 0, and production
+  refuses to start with less than the 14 days for returns.
+- Verified: the journey passed alone on API 36 in Thai at font scale 2.0 without
+  screen-reader findings; Go unit, lint and MongoDB suite.

@@ -463,7 +463,8 @@ product and seller detail links.
   `points_discount_satang`), so the shop's earnings and refunds stay right. A delivery
   and a completed refund set the order's `points_due_at`; the worker
   (`PointsUsecase.settle`) then brings the order's points to what it is worth now:
-  earned only 14 days after delivery with no open return or refund, spent ones given
+  earned only 14 days after delivery (`POINTS_DELAY_MINUTES`, never less in
+  production) with no open return or refund, spent ones given
   back by the refunded share, earned ones taken back. What was spent already is owed,
   and the next points pay it first. Never change points outside a transaction that
   called `Lock`. Cancelled, expired and failed checkouts give theirs back

@@ -26,6 +26,7 @@ import 'support/shop_ahead_journey.dart';
 import 'support/shop_extras_journey.dart';
 import 'support/shop_offers_journey.dart';
 import 'support/shop_reach_journey.dart';
+import 'support/shop_rewards_journey.dart';
 import 'support/shop_team_journey.dart';
 import 'support/shop_terms_journey.dart';
 import 'support/shopping_steps.dart';
@@ -1267,6 +1268,15 @@ void main() {
     tester,
   ) async {
     await shopTermsJourney(tester, binding);
+    expect(
+      ShoppingTest.screenReaderFindings,
+      isEmpty,
+      reason: ShoppingTest.screenReaderFindings.join('\n'),
+    );
+  }, tags: ['integration', 'real-backend']);
+
+  testWidgets('product copy, day off, review filter and paying with points', (tester) async {
+    await shopRewardsJourney(tester, binding);
     expect(
       ShoppingTest.screenReaderFindings,
       isEmpty,

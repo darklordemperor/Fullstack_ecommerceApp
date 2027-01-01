@@ -865,3 +865,16 @@ same seller account; the fixture now allows more sign-ins per account.
 
 The complete runner then passed on a new, empty fixture (API 36): English auth, and
 all seven Thai journeys at font scale 2.0 with no screen-reader findings.
+
+## 2027-01-01 — product copy, day off, review filter, paying with points
+
+`integration_test/support/shop_rewards_journey.dart` is one more journey in the
+shopping target. In Thai at font scale 2.0, against the real API, it covers:
+
+- the shop copies a product; the copy opens for changes, hidden and without stock;
+- the shop sets Sunday as a day off in the storefront profile;
+- the customer shows only the five-star reviews of a product;
+- 20 points, earned with a delivered order, take 20 baht off the next checkout (the
+  fixture gives points right after delivery: `POINTS_DELAY_MINUTES` is 0).
+
+It passed on its own on API 36 with no screen-reader findings.

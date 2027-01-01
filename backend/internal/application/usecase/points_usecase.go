@@ -27,6 +27,8 @@ type PointsUsecase struct {
 	tx     domain.TransactionManager
 	work   WorkObserver
 	now    func() time.Time
+	// delay is how long after delivery an order earns its points.
+	delay time.Duration
 }
 
 func NewPointsUsecase(
@@ -34,7 +36,14 @@ func NewPointsUsecase(
 ) *PointsUsecase {
 	return &PointsUsecase{
 		points: points, orders: orders, tx: tx, work: work, now: func() time.Time { return time.Now().UTC() },
+		delay: model.ReturnWindow,
 	}
+}
+
+// WithDelay gives the points sooner or later than after the days for returns.
+func (u *PointsUsecase) WithDelay(delay time.Duration) *PointsUsecase {
+	u.delay = delay
+	return u
 }
 
 // Wallet is what the customer has and the latest movements.
@@ -222,7 +231,7 @@ func (u *PointsUsecase) earnLater(ctx context.Context, order *model.Order, now t
 	if order.PaymentStatus != model.PaymentStatusPaid || order.DeliveredAt == nil {
 		return nil, nil
 	}
-	if end := order.DeliveredAt.UTC().Add(model.ReturnWindow); end.After(now) {
+	if end := order.DeliveredAt.UTC().Add(u.delay); end.After(now) {
 		return &end, nil
 	}
 	open, err := u.points.HasOpenClaim(ctx, order.ID)

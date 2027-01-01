@@ -128,7 +128,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	}
 	pointsUsecase := usecase.NewPointsUsecase(
 		repository.NewPointsRepository(mongoDB.Database), orderRepo, txManager, observability.Workers{},
-	)
+	).WithDelay(cfg.PointsDelay)
 	stockReservationUsecase := usecase.NewStockReservationUsecase(
 		stockReservationRepo,
 		productRepo,

@@ -46,9 +46,14 @@ func TestProductionProblemsAcceptsStrongSecret(t *testing.T) {
 		MediaS3AccessKey:          "access",
 		MediaS3SecretKey:          "secret",
 		MediaPublicBaseURL:        "https://media.acme.co.th",
+		PointsDelay:               14 * 24 * time.Hour,
 	}
 	if problems := cfg.productionProblems(); len(problems) != 0 {
 		t.Fatalf("expected a strong secret to pass, got %v", problems)
+	}
+	cfg.PointsDelay -= time.Minute
+	if problems := cfg.productionProblems(); len(problems) != 1 {
+		t.Fatalf("points before the days for returns are over: %v", problems)
 	}
 }
 

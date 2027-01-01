@@ -301,7 +301,8 @@ func (r *OrderRepository) UpdateFulfillment(
 	if toStatus == model.OrderStatusDelivered {
 		set["delivered_at"] = now
 		set["review_reminder"] = model.ReviewReminderWaiting
-		set["points_due_at"] = now.Add(model.ReturnWindow)
+		// The worker works out when the points are given.
+		set["points_due_at"] = now
 	}
 	result, err := r.collection.UpdateOne(
 		ctx,

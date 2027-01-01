@@ -100,6 +100,9 @@ type Config struct {
 	// CartReminderDelay is how long a cart is left alone before its customer
 	// is reminded of it.
 	CartReminderDelay time.Duration
+	// PointsDelay is how long after delivery an order's loyalty points are
+	// given: the days for returns, and never less in production.
+	PointsDelay time.Duration
 	// ParcelTracker is "none" (default; sellers mark orders delivered) or
 	// "fake" (development: "Demo Express" parcels arrive by themselves
 	// ParcelFakeDelivery after shipping).
@@ -172,6 +175,9 @@ type Config struct {
 	MediaBackfill bool
 }
 
+// pointsDelayDays is as long as orders can be returned (model.ReturnWindow).
+const pointsDelayDays = 14
+
 // defaultInsecureSecret is the built-in dev secret. Signing production tokens
 // with it would let anyone forge a valid JWT, so validate() refuses to boot a
 // prod build that still uses it.
@@ -226,6 +232,7 @@ func Load() Config {
 		ReservationSweepInterval:  time.Duration(getEnvInt("STOCK_RESERVATION_SWEEP_SECONDS", 15)) * time.Second,
 		RestockAlertSweepInterval: time.Duration(getEnvInt("RESTOCK_ALERT_SWEEP_SECONDS", 30)) * time.Second,
 		ReviewReminderDelay:       time.Duration(getEnvInt("REVIEW_REMINDER_DELAY_MINUTES", 3*24*60)) * time.Minute,
+		PointsDelay:               time.Duration(getEnvInt("POINTS_DELAY_MINUTES", pointsDelayDays*24*60)) * time.Minute,
 		CartReminderDelay:         time.Duration(getEnvInt("CART_REMINDER_DELAY_MINUTES", 3*24*60)) * time.Minute,
 		ParcelTracker:             getEnv("PARCEL_TRACKER", "none"),
 		ParcelSweepInterval:       time.Duration(getEnvInt("PARCEL_SWEEP_SECONDS", 30)) * time.Second,
@@ -387,6 +394,10 @@ func (c Config) productionProblems() []string {
 	// The log provider would write notification text into the logs.
 	if c.PushProvider == "log" {
 		problems = append(problems, "PUSH_PROVIDER must be none or fcm in production")
+	}
+	// Points would be spent before the order that earned them can be returned.
+	if c.PointsDelay < pointsDelayDays*24*time.Hour {
+		problems = append(problems, "POINTS_DELAY_MINUTES must cover the 14 days for returns in production")
 	}
 	// The fake carrier would mark real orders as delivered.
 	if c.ParcelTracker == "fake" {
