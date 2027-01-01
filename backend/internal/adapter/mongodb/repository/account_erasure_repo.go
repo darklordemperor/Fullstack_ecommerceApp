@@ -87,6 +87,9 @@ func (r *AccountErasureRepository) EraseAccount(
 		}
 	}
 
+	if _, err := r.db.Collection("product_bundles").DeleteMany(ctx, bson.M{"seller_id": userID}); err != nil {
+		return fmt.Errorf("delete product_bundles: %w", err)
+	}
 	if _, err := r.db.Collection("shop_news").DeleteMany(ctx, bson.M{"seller_id": userID}); err != nil {
 		return fmt.Errorf("delete shop_news: %w", err)
 	}

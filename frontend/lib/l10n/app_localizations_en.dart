@@ -4645,4 +4645,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopSectionNameTaken => 'Another section has this name.';
+
+  @override
+  String get bundlesTitle => 'Bundles';
+
+  @override
+  String get bundlesHint => 'Sell products together for less';
+
+  @override
+  String get bundlesIntro =>
+      'Customers who buy all the products of a bundle together pay less. The discount is yours to bear, applies by itself at checkout, and never adds to a flash sale or a quantity discount.';
+
+  @override
+  String get bundleCreate => 'Create a bundle';
+
+  @override
+  String get bundleName => 'Name of the bundle';
+
+  @override
+  String get bundlePercent => 'Discount in percent (1-90)';
+
+  @override
+  String bundleProducts(int count) {
+    return 'Choose products ($count of 5)';
+  }
+
+  @override
+  String get bundleInvalid => 'Enter a name, 1 to 90 percent and choose 2 to 5 products.';
+
+  @override
+  String get bundleLimit => 'Your shop has 20 bundles already. Remove one first.';
+
+  @override
+  String get bundleBroken => 'One of its products was deleted, so nobody can buy it any more.';
+
+  @override
+  String get bundleRemove => 'Remove bundle';
+
+  @override
+  String get bundleRemoveBody =>
+      'Customers can no longer buy it. Orders already placed keep their price.';
+
+  @override
+  String bundleOfferTitle(String name, int percent) {
+    return '$name (-$percent%)';
+  }
+
+  @override
+  String bundleFromPrice(String price) {
+    return 'From $price';
+  }
+
+  @override
+  String get bundleChooseOptions =>
+      'Add each product with the option you want to your cart. The discount comes off at checkout.';
+
+  @override
+  String get bundleAtCheckout => 'The discount comes off at checkout when you buy them together.';
+
+  @override
+  String get bundleAddAll => 'Add all to cart';
+
+  @override
+  String get bundleDiscount => 'Bundle discount';
+
+  @override
+  String bundleLineDiscount(String amount) {
+    return 'Bundle discount $amount';
+  }
 }

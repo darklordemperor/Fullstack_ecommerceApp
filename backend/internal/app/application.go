@@ -110,8 +110,10 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	// Shopper-facing reads see running flash sales; stock, payment, admin
 	// and worker paths keep the stored products.
 	pricedProducts := usecase.NewFlashSaleProducts(productRepo, flashSaleRepo)
+	bundleRepo := repository.NewBundleRepository(mongoDB.Database)
 	couponUsecase := usecase.NewCouponUsecase(couponRepo, pricedProducts).
-		WithFollowerFanout(notificationOutboxRepo, txManager)
+		WithFollowerFanout(notificationOutboxRepo, txManager).
+		WithBundles(bundleRepo)
 	reservationTTL := cfg.CheckoutReservationTTL
 	if reservationTTL <= 0 {
 		reservationTTL = 15 * time.Minute
@@ -257,7 +259,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		reservationTTL,
 		txManager,
 		couponUsecase,
-	).WithFlashSales(flashSaleRepo).WithInventoryMovements(inventoryMovementRepo).WithShippingRates(sellerProfileRepo)
+	).WithFlashSales(flashSaleRepo).WithInventoryMovements(inventoryMovementRepo).WithShippingRates(sellerProfileRepo).WithBundles(bundleRepo)
 	cartHandler := handler.NewCartHandler(cartUsecase, paymentUsecase)
 	paymentHandler := handler.NewPaymentHandler(paymentUsecase)
 	orderUsecase := usecase.NewOrderUsecase(
@@ -514,6 +516,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			repository.NewShopNewsRepository(mongoDB.Database), sellerProfileUsecase, productRepo,
 			notificationOutboxRepo, txManager,
 		)),
+		bundle: handler.NewBundleHandler(usecase.NewBundleUsecase(bundleRepo, productRepo, pricedProducts)),
 		shopSection: handler.NewShopSectionHandler(usecase.NewShopSectionUsecase(
 			repository.NewShopSectionRepository(mongoDB.Database), productRepo, pricedProducts, sellerProfileUsecase,
 		)),
@@ -720,6 +723,7 @@ type routeHandlers struct {
 	quickReply      *handler.QuickReplyHandler
 	chatAutoReply   *handler.ChatAutoReplyHandler
 	shopSection     *handler.ShopSectionHandler
+	bundle          *handler.BundleHandler
 	shopNews        *handler.ShopNewsHandler
 	category        *handler.ProductCategoryHandler
 	shopStaff       *handler.ShopStaffHandler
@@ -860,6 +864,7 @@ func registerRoutes(
 	products.GET("/suggestions", cached, h.suggestion.Suggest)
 	products.GET("/:id", cached, h.product.Detail)
 	products.GET("/:id/related", cached, h.recommendation.Related)
+	products.GET("/:id/bundles", cached, h.bundle.OfProduct)
 	products.POST(
 		"",
 		authenticated,
@@ -1050,6 +1055,9 @@ func registerRoutes(
 	seller.POST("/returns/:id/received", h.returns.Receive)
 	seller.POST("/returns/:id/replacement", h.returns.ShipReplacement)
 	seller.POST("/returns/:id/restock", h.returns.Restock)
+	seller.GET("/bundles", h.bundle.Mine)
+	seller.POST("/bundles", h.bundle.Create)
+	seller.DELETE("/bundles/:id", h.bundle.Remove)
 	seller.GET("/shop-sections", h.shopSection.Mine)
 	seller.PUT("/shop-sections", h.shopSection.Save)
 	seller.GET("/news", h.shopNews.Mine)

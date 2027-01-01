@@ -77,6 +77,7 @@ func (u *CartUsecase) QuoteShipping(
 	}
 	quotes := map[model.ID]*model.SellerShippingQuote{}
 	order := make([]model.ID, 0)
+	items := make([]model.CartItem, 0, len(lines))
 	for i, line := range lines {
 		product := products[productIDs[i]]
 		if product == nil {
@@ -92,13 +93,23 @@ func (u *CartUsecase) QuoteShipping(
 			quotes[product.SellerID] = quote
 			order = append(order, product.SellerID)
 		}
-		quote.SubtotalSatang += item.PriceSatang * int64(item.Quantity)
+		items = append(items, item)
+	}
+	bundles, err := bundlesFor(ctx, u.bundles, items)
+	if err != nil {
+		return nil, err
+	}
+	bundleDiscount := model.ApplyBundles(items, bundles)
+	for _, item := range items {
+		quotes[item.SellerID].SubtotalSatang += item.LineTotalSatang()
 	}
 	rates, err := u.ratesFor(ctx, order)
 	if err != nil {
 		return nil, err
 	}
-	result := &model.ShippingQuote{Sellers: make([]model.SellerShippingQuote, 0, len(order))}
+	result := &model.ShippingQuote{
+		Sellers: make([]model.SellerShippingQuote, 0, len(order)), BundleDiscountSatang: bundleDiscount,
+	}
 	now := time.Now()
 	for _, sellerID := range order {
 		quote := quotes[sellerID]

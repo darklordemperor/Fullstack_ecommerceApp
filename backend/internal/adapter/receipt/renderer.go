@@ -260,7 +260,7 @@ func (l *layout) items(items []model.CartItem) {
 		}
 		l.writeRight(l.regular, strconv.Itoa(item.Quantity), 10, qtyRight, top, ink)
 		l.writeRight(l.regular, baht(item.PriceSatang), 10, unitRight, top, ink)
-		l.writeRight(l.regular, baht(item.PriceSatang*int64(item.Quantity)), 10, totalRight-8, top, ink)
+		l.writeRight(l.regular, baht(item.LineTotalSatang()), 10, totalRight-8, top, ink)
 		l.y += 6
 		l.page.line(margin, l.y, contentRight, l.y, 0.5, rule)
 		l.y += 4
@@ -282,6 +282,9 @@ func itemDetail(item model.CartItem, text labels) string {
 	}
 	if item.QuantityDiscountPercent > 0 {
 		parts = append(parts, fmt.Sprintf(text.quantityDiscount, item.QuantityDiscountPercent, baht(item.RegularPriceSatang)))
+	}
+	if item.BundleDiscountSatang > 0 {
+		parts = append(parts, fmt.Sprintf(text.bundleDiscount, baht(item.BundleDiscountSatang)))
 	}
 	return strings.Join(parts, " · ")
 }

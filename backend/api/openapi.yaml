@@ -2620,6 +2620,65 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /seller/bundles:
+    get:
+      operationId: listSellerBundles
+      tags: [seller]
+      summary: The shop's bundles, newest first
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: array, items: { $ref: "#/components/schemas/ProductBundle" } } }
+        "403": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: createSellerBundle
+      tags: [seller]
+      summary: Sell products together for less
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, product_ids, discount_percent]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 60 }
+                product_ids: { type: array, minItems: 2, maxItems: 5, items: { type: string } }
+                discount_percent: { type: integer, minimum: 1, maximum: 90 }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ProductBundle" } }
+        "400":
+          description: Code `invalid_bundle`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409":
+          description: 20 bundles already; code `bundle_limit`.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+
+  /seller/bundles/{id}:
+    delete:
+      operationId: deleteSellerBundle
+      tags: [seller]
+      summary: End a bundle; placed orders keep their price
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Envelope" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /seller/shop-sections:
     get:
       operationId: getMyShopSections
@@ -3676,6 +3735,31 @@ paths:
       summary: Remove a product from the wishlist
       responses:
         "200": { description: Product removed from wishlist }
+
+  /products/{id}/bundles:
+    get:
+      operationId: productBundles
+      tags: [products]
+      summary: Bundles with this product that can be bought now
+      description: >-
+        Public and cached. One unit of each product, bought together, costs
+        discount_percent less; checkout applies it by itself. Left out while a
+        product is hidden, sold out or in a flash sale.
+      security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - $ref: "#/components/parameters/IfNoneMatch"
+      responses:
+        "304": { $ref: "#/components/responses/NotModified" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: array, items: { $ref: "#/components/schemas/BundleOffer" } } }
+        "400": { $ref: "#/components/responses/Error" }
 
   /products/{id}/related:
     get:
@@ -5696,7 +5780,8 @@ components:
             18 added shop_staff and shop_staff_activity, 19 added customer_note to
             orders and push_preferences.review_reminders, 22 added the estimated delivery
             days to orders and push_preferences.cart_reminders, 23 added chat_auto_reply and automatic to
-            chat_messages, 24 added shop_sections; saved exports with an older version lack those fields.
+            chat_messages, 24 added shop_sections, 25 added bundle_discount_satang to the
+            items of orders and return_requests; saved exports with an older version lack those fields.
         shop_sections: { allOf: [{ $ref: "#/components/schemas/ShopSections" }], description: How a shop arranges its page (since format 24) }
         chat_auto_reply: { allOf: [{ $ref: "#/components/schemas/ChatAutoReply" }], nullable: true, description: What a shop answers while it is away (since format 23) }
         quick_replies: { type: array, items: { type: string }, description: Answers a seller saved for chats (since format 14) }
@@ -6107,6 +6192,29 @@ components:
           description: One per size, with a cell per column; only measurements may be empty.
           items: { type: array, items: { type: string, maxLength: 30 } }
 
+    ProductBundle:
+      type: object
+      properties:
+        id: { type: string }
+        seller_id: { type: string }
+        name: { type: string }
+        product_ids: { type: array, items: { type: string } }
+        discount_percent: { type: integer }
+        created_at: { type: string, format: date-time }
+        products: { type: array, items: { $ref: "#/components/schemas/ProductCard" }, description: Those that still exist }
+
+    BundleOffer:
+      type: object
+      required: [id, name, discount_percent, products, regular_satang, price_satang, has_options]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        discount_percent: { type: integer }
+        products: { type: array, items: { $ref: "#/components/schemas/ProductCard" } }
+        regular_satang: { type: integer, format: int64 }
+        price_satang: { type: integer, format: int64 }
+        has_options: { type: boolean, description: "Some product has options; the prices are then for the cheapest ones" }
+
     QuantityDiscount:
       type: object
       required: [min_quantity, discount_percent]
@@ -6332,6 +6440,7 @@ components:
         variant_name: { type: string }
         quantity: { type: integer, minimum: 1 }
         price_satang: { type: integer, format: int64, description: Unit price paid, before order discounts. }
+        bundle_discount_satang: { type: integer, format: int64, description: "What bundles took off these units; missing when nothing" }
     ReturnDecision:
       type: object
       properties:
@@ -6435,6 +6544,10 @@ components:
           description: Canonical checkout price in Thai satang.
         image: { type: string }
         quantity: { type: integer }
+        bundle_discount_satang:
+          type: integer
+          format: int64
+          description: What bundles took off the whole line; on orders only, missing when nothing. The subtotal of the order is already without it.
         flash_sale_id:
           type: string
           description: Set when the line is priced by a running flash sale.
@@ -7048,6 +7161,7 @@ components:
       type: object
       required: [sellers, shipping_satang]
       properties:
+        bundle_discount_satang: { type: integer, format: int64, description: "What the shops' bundles take off the products; subtotal_satang is already without it" }
         shipping_satang: { type: integer, format: int64 }
         sellers:
           type: array
@@ -7717,6 +7831,7 @@ components:
         seller_discount_satang: { type: integer, format: int64 }
         platform_discount_satang: { type: integer, format: int64 }
         total_discount_satang: { type: integer, format: int64 }
+        bundle_discount_satang: { type: integer, format: int64, description: "Comes off subtotal_satang before the vouchers, which count what is left" }
         total_satang: { type: integer, format: int64 }
 
     CouponStatusRequest:

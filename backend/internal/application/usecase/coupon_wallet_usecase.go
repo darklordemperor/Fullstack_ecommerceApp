@@ -78,7 +78,7 @@ func (u *CouponWalletUsecase) Remove(ctx context.Context, userID, couponID model
 func (u *CouponWalletUsecase) Suggest(
 	ctx context.Context, userID model.ID, requests []model.CouponQuoteLineRequest,
 ) (*model.VoucherSuggestion, error) {
-	lines, err := u.coupons.serverPricedCouponLines(ctx, requests)
+	lines, _, err := u.coupons.serverPricedCouponLines(ctx, requests)
 	if err != nil {
 		return nil, err
 	}

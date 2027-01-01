@@ -28,7 +28,7 @@ func (u *CouponUsecase) QuoteRequest(
 	if len(req.Lines) == 0 {
 		return u.Quote(ctx, userID, req.Code, req.SubtotalSatang)
 	}
-	lines, err := u.serverPricedCouponLines(ctx, req.Lines)
+	lines, _, err := u.serverPricedCouponLines(ctx, req.Lines)
 	if err != nil {
 		return nil, err
 	}
@@ -43,11 +43,18 @@ func (u *CouponUsecase) QuoteStackRequest(
 	if len(req.Lines) == 0 {
 		return nil, domain.ErrCouponInvalid
 	}
-	lines, err := u.serverPricedCouponLines(ctx, req.Lines)
+	lines, bundleDiscount, err := u.serverPricedCouponLines(ctx, req.Lines)
 	if err != nil {
 		return nil, err
 	}
-	return u.QuoteStack(ctx, userID, req.CouponSelection, lines)
+	quote, err := u.QuoteStack(ctx, userID, req.CouponSelection, lines)
+	if err != nil {
+		return nil, err
+	}
+	// The app compares the subtotal with its own, which knows no bundles.
+	quote.SubtotalSatang += bundleDiscount
+	quote.BundleDiscountSatang = bundleDiscount
+	return quote, nil
 }
 
 func (u *CouponUsecase) QuoteStack(
@@ -221,12 +228,14 @@ func (u *CouponUsecase) quoteLines(
 	), nil
 }
 
+// serverPricedCouponLines prices the lines like checkout does and says what
+// bundles took off them.
 func (u *CouponUsecase) serverPricedCouponLines(
 	ctx context.Context,
 	requests []model.CouponQuoteLineRequest,
-) ([]model.CouponLine, error) {
+) ([]model.CouponLine, int64, error) {
 	if u.products == nil || len(requests) == 0 || len(requests) > 100 {
-		return nil, domain.ErrCouponInvalid
+		return nil, 0, domain.ErrCouponInvalid
 	}
 	productIDs := make([]model.ID, 0, len(requests))
 	seenProducts := make(map[model.ID]bool, len(requests))
@@ -241,11 +250,11 @@ func (u *CouponUsecase) serverPricedCouponLines(
 		productID, err := model.IDFromHex(strings.TrimSpace(request.ProductID))
 		variantID := strings.TrimSpace(request.VariantID)
 		if err != nil || request.Quantity < 1 || request.Quantity > 99 {
-			return nil, domain.ErrProductUnavailable
+			return nil, 0, domain.ErrProductUnavailable
 		}
 		lineKey := productID.Hex() + ":" + variantID
 		if seenLines[lineKey] {
-			return nil, domain.ErrCouponInvalid
+			return nil, 0, domain.ErrCouponInvalid
 		}
 		seenLines[lineKey] = true
 		parsed = append(parsed, parsedLine{
@@ -260,34 +269,41 @@ func (u *CouponUsecase) serverPricedCouponLines(
 	}
 	products, err := u.products.FindByIDs(ctx, productIDs)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	byID := make(map[model.ID]*model.Product, len(products))
 	for index := range products {
 		byID[products[index].ID] = &products[index]
 	}
-	lines := make([]model.CouponLine, 0, len(parsed))
+	items := make([]model.CartItem, 0, len(parsed))
 	for _, request := range parsed {
 		product := byID[request.productID]
 		if product == nil {
-			return nil, domain.ErrProductUnavailable
+			return nil, 0, domain.ErrProductUnavailable
 		}
 		if err := ensureRequestedStock(
 			product, request.variantID, request.quantity,
 		); err != nil {
-			return nil, err
+			return nil, 0, err
 		}
-		priceSatang, _, _, err := cartItemPrice(product, request.variantID, request.quantity)
+		item, err := cartItemFromProduct(product, request.variantID, request.quantity)
 		if err != nil {
-			return nil, err
+			return nil, 0, err
 		}
-		lines = append(lines, model.CouponLine{
-			ProductID:      product.ID,
-			SellerID:       product.SellerID,
-			SubtotalSatang: priceSatang * int64(request.quantity),
-		})
+		items = append(items, item)
 	}
-	return lines, nil
+	bundles, err := bundlesFor(ctx, u.bundles, items)
+	if err != nil {
+		return nil, 0, err
+	}
+	bundleDiscount := model.ApplyBundles(items, bundles)
+	lines := make([]model.CouponLine, len(items))
+	for i, item := range items {
+		lines[i] = model.CouponLine{
+			ProductID: item.ProductID, SellerID: item.SellerID, SubtotalSatang: item.LineTotalSatang(),
+		}
+	}
+	return lines, bundleDiscount, nil
 }
 
 func (u *CouponUsecase) Reserve(

@@ -15,6 +15,13 @@ type CouponUsecase struct {
 	products domain.ProductRepository
 	outbox   domain.NotificationOutboxRepository
 	tx       domain.TransactionManager
+	bundles  bundleSource
+}
+
+// WithBundles quotes vouchers on what is left after the shops' bundles.
+func (u *CouponUsecase) WithBundles(bundles bundleSource) *CouponUsecase {
+	u.bundles = bundles
+	return u
 }
 
 func (u *CouponUsecase) WithFollowerFanout(

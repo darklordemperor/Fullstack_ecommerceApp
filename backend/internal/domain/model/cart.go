@@ -66,6 +66,14 @@ type CartItem struct {
 	FlashSaleID             ID    `json:"flash_sale_id,omitempty"`
 	RegularPriceSatang      int64 `json:"regular_price_satang,omitempty"`
 	QuantityDiscountPercent int   `json:"quantity_discount_percent,omitempty"`
+	// BundleDiscountSatang is what bundles take off the whole line; only
+	// checkouts and orders set it.
+	BundleDiscountSatang int64 `json:"bundle_discount_satang,omitempty"`
+}
+
+// LineTotalSatang is what the line costs before vouchers.
+func (i CartItem) LineTotalSatang() int64 {
+	return i.PriceSatang*int64(i.Quantity) - i.BundleDiscountSatang
 }
 
 type CartQuantityRequest struct {

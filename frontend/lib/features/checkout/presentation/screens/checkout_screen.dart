@@ -163,7 +163,9 @@ class CheckoutScreen extends ConsumerWidget {
     ]);
     final shipping = ref.watch(shippingQuoteProvider(linesKey));
     final shippingBaht = (shipping.value?.shippingSatang ?? 0) / 100;
-    final total = (quote?.totalBaht ?? subtotal) + shippingBaht;
+    final bundleDiscount = (shipping.value?.bundleDiscountSatang ?? 0) / 100;
+    // A voucher quote's total is already without the bundle discount.
+    final total = (quote?.totalBaht ?? subtotal - bundleDiscount) + shippingBaht;
     final closedShops = shipping.value?.closedShops ?? const [];
 
     final shops = {
@@ -326,6 +328,7 @@ class CheckoutScreen extends ConsumerWidget {
             const SizedBox(height: 10),
             CheckoutSummary(
               subtotal: subtotal,
+              bundleDiscount: bundleDiscount,
               sellerDiscount: sellerDiscount,
               platformDiscount: platformDiscount,
               shipping: shipping.isLoading ? null : shippingBaht,
@@ -621,6 +624,7 @@ class CheckoutSummary extends ConsumerWidget {
   const CheckoutSummary({
     super.key,
     required this.subtotal,
+    this.bundleDiscount = 0,
     required this.sellerDiscount,
     required this.platformDiscount,
     required this.shipping,
@@ -628,6 +632,7 @@ class CheckoutSummary extends ConsumerWidget {
   });
 
   final double subtotal;
+  final double bundleDiscount;
   final double sellerDiscount;
   final double platformDiscount;
 
@@ -645,6 +650,15 @@ class CheckoutSummary extends ConsumerWidget {
             title: Text(context.l10n.subtotal),
             trailing: Text(subtotal.asCurrency(moneyLocale)),
           ),
+          if (bundleDiscount > 0)
+            ListTile(
+              key: AppWidgetKeys.checkoutBundleRow,
+              title: Text(context.l10n.bundleDiscount),
+              trailing: Text(
+                '-${bundleDiscount.asCurrency(moneyLocale)}',
+                style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: .w900),
+              ),
+            ),
           if (sellerDiscount > 0)
             ListTile(
               title: Text(context.l10n.shopVoucher),

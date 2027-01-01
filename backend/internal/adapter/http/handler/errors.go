@@ -40,6 +40,10 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusBadRequest, "invalid_quantity_discount", err.Error())
 	case errors.Is(err, domain.ErrInvalidProductDetails):
 		httpx.Error(c, http.StatusBadRequest, "invalid_product_details", err.Error())
+	case errors.Is(err, domain.ErrInvalidBundle):
+		httpx.Error(c, http.StatusBadRequest, "invalid_bundle", err.Error())
+	case errors.Is(err, domain.ErrBundleLimit):
+		httpx.Error(c, http.StatusConflict, "bundle_limit", err.Error())
 	case errors.Is(err, domain.ErrInvalidPublishTime):
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidPublishTime, err.Error())
 	case errors.Is(err, domain.ErrCheckoutClosed):

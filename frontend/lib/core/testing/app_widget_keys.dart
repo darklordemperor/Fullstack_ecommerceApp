@@ -275,6 +275,15 @@ abstract final class AppWidgetKeys {
   static const sizeTableText = ValueKey<String>('size-table-text');
   static ValueKey<String> specificationName(int index) => .new('specification-name-$index');
   static ValueKey<String> specificationValue(int index) => .new('specification-value-$index');
+  static const bundlesOpen = ValueKey<String>('bundles-open');
+  static const bundleCreate = ValueKey<String>('bundle-create');
+  static const bundleName = ValueKey<String>('bundle-name');
+  static const bundlePercent = ValueKey<String>('bundle-percent');
+  static const bundleProducts = ValueKey<String>('bundle-products');
+  static const bundleSave = ValueKey<String>('bundle-save');
+  static const checkoutBundleRow = ValueKey<String>('checkout-bundle-row');
+  static Key bundleOffer(String id) => ValueKey<String>('bundle-offer-$id');
+  static Key bundleAddAll(String id) => ValueKey<String>('bundle-add-all-$id');
   static const shopSectionsOpen = ValueKey<String>('shop-sections-open');
   static const shopFeaturedCard = ValueKey<String>('shop-featured-card');
   static const shopSectionAdd = ValueKey<String>('shop-section-add');

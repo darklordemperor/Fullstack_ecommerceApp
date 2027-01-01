@@ -209,7 +209,9 @@ type CouponStackQuote struct {
 	SellerDiscountSatang   int64         `json:"seller_discount_satang"`
 	PlatformDiscountSatang int64         `json:"platform_discount_satang"`
 	TotalDiscountSatang    int64         `json:"total_discount_satang"`
-	TotalSatang            int64         `json:"total_satang"`
+	// BundleDiscountSatang comes off the subtotal before the vouchers.
+	BundleDiscountSatang int64 `json:"bundle_discount_satang"`
+	TotalSatang          int64 `json:"total_satang"`
 }
 
 type CouponStackQuoteRequest struct {

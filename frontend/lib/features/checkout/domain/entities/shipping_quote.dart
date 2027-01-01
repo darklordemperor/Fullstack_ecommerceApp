@@ -39,17 +39,25 @@ final class SellerShippingQuote {
 
 /// Delivery charges for a prospective checkout, one entry per shop.
 final class ShippingQuote {
-  const ShippingQuote({required this.sellers, required this.shippingSatang});
+  const ShippingQuote({
+    required this.sellers,
+    required this.shippingSatang,
+    this.bundleDiscountSatang = 0,
+  });
 
   factory ShippingQuote.fromJson(Map<String, dynamic> json) => ShippingQuote(
     sellers: (json['sellers'] as List<dynamic>? ?? const [])
         .map((item) => SellerShippingQuote.fromJson(.from(item as Map)))
         .toList(growable: false),
     shippingSatang: (json['shipping_satang'] as num? ?? 0).toInt(),
+    bundleDiscountSatang: (json['bundle_discount_satang'] as num? ?? 0).toInt(),
   );
 
   final List<SellerShippingQuote> sellers;
   final int shippingSatang;
+
+  /// What the shops' bundles take off the products.
+  final int bundleDiscountSatang;
 
   /// Shops that take no orders now: their products block the checkout.
   List<SellerShippingQuote> get closedShops => [

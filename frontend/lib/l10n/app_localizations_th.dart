@@ -4469,4 +4469,72 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get shopSectionNameTaken => 'มีหมวดชื่อนี้แล้ว';
+
+  @override
+  String get bundlesTitle => 'ชุดสินค้า';
+
+  @override
+  String get bundlesHint => 'ขายสินค้าด้วยกันในราคาที่ถูกลง';
+
+  @override
+  String get bundlesIntro =>
+      'ลูกค้าที่ซื้อสินค้าครบทั้งชุดพร้อมกันจะจ่ายน้อยลง ร้านเป็นผู้ออกส่วนลด ระบบหักให้เองตอนชำระเงิน และไม่รวมกับแฟลชเซลหรือส่วนลดซื้อหลายชิ้น';
+
+  @override
+  String get bundleCreate => 'สร้างชุดสินค้า';
+
+  @override
+  String get bundleName => 'ชื่อชุดสินค้า';
+
+  @override
+  String get bundlePercent => 'ส่วนลดเป็นเปอร์เซ็นต์ (1-90)';
+
+  @override
+  String bundleProducts(int count) {
+    return 'เลือกสินค้า ($count จาก 5)';
+  }
+
+  @override
+  String get bundleInvalid => 'ใส่ชื่อ ส่วนลด 1 ถึง 90 เปอร์เซ็นต์ และเลือกสินค้า 2 ถึง 5 รายการ';
+
+  @override
+  String get bundleLimit => 'ร้านมีชุดสินค้าครบ 20 ชุดแล้ว กรุณาลบออกก่อน';
+
+  @override
+  String get bundleBroken => 'สินค้าในชุดถูกลบไปแล้ว จึงไม่มีใครซื้อชุดนี้ได้';
+
+  @override
+  String get bundleRemove => 'ลบชุดสินค้า';
+
+  @override
+  String get bundleRemoveBody =>
+      'ลูกค้าจะซื้อชุดนี้ไม่ได้อีก คำสั่งซื้อที่สั่งไว้แล้วยังคงราคาเดิม';
+
+  @override
+  String bundleOfferTitle(String name, int percent) {
+    return '$name (-$percent%)';
+  }
+
+  @override
+  String bundleFromPrice(String price) {
+    return 'เริ่มต้น $price';
+  }
+
+  @override
+  String get bundleChooseOptions =>
+      'เพิ่มสินค้าแต่ละชิ้นพร้อมตัวเลือกที่ต้องการลงตะกร้า ระบบจะหักส่วนลดตอนชำระเงิน';
+
+  @override
+  String get bundleAtCheckout => 'ระบบจะหักส่วนลดตอนชำระเงินเมื่อซื้อพร้อมกัน';
+
+  @override
+  String get bundleAddAll => 'เพิ่มทั้งชุดลงตะกร้า';
+
+  @override
+  String get bundleDiscount => 'ส่วนลดชุดสินค้า';
+
+  @override
+  String bundleLineDiscount(String amount) {
+    return 'ส่วนลดชุดสินค้า $amount';
+  }
 }

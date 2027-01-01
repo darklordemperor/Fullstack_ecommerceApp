@@ -168,16 +168,15 @@ func (r *SalesReportRepository) TopProducts(
 		bson.D{{Key: "$project", Value: bson.M{
 			"seller_name": 1, "products": "$items.product_id",
 			"items.product_id": 1, "items.name": 1, "items.quantity": 1, "items.price_satang": 1,
+			"items.bundle_discount_satang": 1,
 		}}},
 		bson.D{{Key: "$unwind", Value: bson.M{"path": "$items", "includeArrayIndex": "line"}}},
 		bson.D{{Key: "$group", Value: bson.M{
-			"_id":         "$items.product_id",
-			"name":        bson.M{"$first": "$items.name"},
-			"seller_name": bson.M{"$first": "$seller_name"},
-			"units":       bson.M{"$sum": "$items.quantity"},
-			"sales_satang": bson.M{"$sum": bson.M{"$multiply": bson.A{
-				"$items.price_satang", "$items.quantity",
-			}}},
+			"_id":          "$items.product_id",
+			"name":         bson.M{"$first": "$items.name"},
+			"seller_name":  bson.M{"$first": "$seller_name"},
+			"units":        bson.M{"$sum": "$items.quantity"},
+			"sales_satang": bson.M{"$sum": lineTotalSatang},
 			// Only a product's first line counts its order, so an order with
 			// two variants of it counts once.
 			"orders": bson.M{"$sum": bson.M{"$cond": bson.A{

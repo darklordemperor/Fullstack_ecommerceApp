@@ -35,7 +35,7 @@ var orderExportTitles = []string{
 	"recipient", "phone", "address",
 	"product", "variant", "sku", "quantity", "unit_price",
 	"order_items", "order_discount", "order_shipping", "order_total", "order_refunded",
-	"parcel", "customer_note",
+	"parcel", "customer_note", "bundle_discount",
 }
 
 // Export writes the orders placed in an inclusive range of Bangkok days, one
@@ -100,7 +100,7 @@ func writeOrderLines(writer *csv.Writer, order *model.Order) {
 		// Carrier and number share a cell: a spreadsheet would round a long
 		// number on its own.
 		parcel := strings.TrimSpace(order.TrackingCarrier + " " + order.TrackingNumber)
-		_ = writer.Write(append(line, plainCell(parcel), note))
+		_ = writer.Write(append(line, plainCell(parcel), note, csvBaht(item.BundleDiscountSatang)))
 	}
 }
 

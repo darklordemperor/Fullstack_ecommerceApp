@@ -430,12 +430,10 @@ func (r *OrderRepository) SellerAnalytics(
 		bson.D{{Key: "$match", Value: match}},
 		bson.D{{Key: "$unwind", Value: "$items"}},
 		bson.D{{Key: "$group", Value: bson.M{
-			"_id":        "$items.product_id",
-			"name":       bson.M{"$first": "$items.name"},
-			"units_sold": bson.M{"$sum": "$items.quantity"},
-			"sales_satang": bson.M{"$sum": bson.M{"$multiply": bson.A{
-				"$items.price_satang", "$items.quantity",
-			}}},
+			"_id":          "$items.product_id",
+			"name":         bson.M{"$first": "$items.name"},
+			"units_sold":   bson.M{"$sum": "$items.quantity"},
+			"sales_satang": bson.M{"$sum": lineTotalSatang},
 		}}},
 		bson.D{{Key: "$sort", Value: bson.D{{Key: "sales_satang", Value: -1}}}},
 		bson.D{{Key: "$limit", Value: 5}},
@@ -711,3 +709,9 @@ func (r *OrderRepository) SellerLinesSold(
 	}
 	return sold, nil
 }
+
+// lineTotalSatang is model.CartItem.LineTotalSatang of an unwound order line.
+var lineTotalSatang = bson.M{"$subtract": bson.A{
+	bson.M{"$multiply": bson.A{"$items.price_satang", "$items.quantity"}},
+	bson.M{"$ifNull": bson.A{"$items.bundle_discount_satang", 0}},
+}}

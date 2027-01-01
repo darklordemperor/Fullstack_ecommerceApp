@@ -7,6 +7,7 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
 import 'package:ecommerce_frontend/core/widget/app_sectioned_list.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/bundle/presentation/widgets/bundle_offers_section.dart';
 import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/flash_sale_widgets.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_category_provider.dart';
@@ -108,6 +109,7 @@ class ProductDetailBody extends ConsumerWidget {
         onAskQuestion: onAskQuestion,
         onReport: onReportQuestion,
       ),
+      BundleOffersSection(productId: item.id),
       RelatedProductsSection(productId: item.id),
     ];
 

@@ -857,6 +857,18 @@ type ShopSectionRepository interface {
 	Save(ctx context.Context, sellerID model.ID, sections model.ShopSections) error
 }
 
+// ProductBundleRepository stores what shops sell together for less.
+type ProductBundleRepository interface {
+	Create(ctx context.Context, bundle *model.ProductBundle) error
+	// BySeller lists the shop's bundles, newest first.
+	BySeller(ctx context.Context, sellerID model.ID) ([]model.ProductBundle, error)
+	CountBySeller(ctx context.Context, sellerID model.ID) (int64, error)
+	// WithProducts lists the bundles any of the products belongs to.
+	WithProducts(ctx context.Context, productIDs []model.ID) ([]model.ProductBundle, error)
+	// Delete returns false when the shop has no such bundle.
+	Delete(ctx context.Context, id, sellerID model.ID) (bool, error)
+}
+
 // QuickReplyRepository stores the short answers each shop reuses in chats.
 type QuickReplyRepository interface {
 	// Get returns an empty list for a seller who saved none.

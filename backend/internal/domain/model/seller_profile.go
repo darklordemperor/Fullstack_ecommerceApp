@@ -240,4 +240,6 @@ type SellerShippingQuote struct {
 type ShippingQuote struct {
 	Sellers        []SellerShippingQuote `json:"sellers"`
 	ShippingSatang int64                 `json:"shipping_satang"`
+	// BundleDiscountSatang is what the shops' bundles take off the products.
+	BundleDiscountSatang int64 `json:"bundle_discount_satang"`
 }

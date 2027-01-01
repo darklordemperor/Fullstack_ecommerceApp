@@ -43,7 +43,7 @@ func TestSellerOrderFiles(t *testing.T) {
 	}
 	if lines := strings.Split(strings.TrimSpace(string(body)), "\n"); len(lines) != 2 ||
 		!strings.Contains(lines[1], checkout.OrderIDs[0]) || !strings.Contains(lines[1], "แก้ว Packed Mug,,,2,120.00,240.00") ||
-		!strings.HasSuffix(strings.TrimSpace(lines[1]), ",'=Leave it at the front desk") {
+		!strings.HasSuffix(strings.TrimSpace(lines[1]), ",'=Leave it at the front desk,0.00") {
 		t.Fatalf("export = %q", lines)
 	}
 	// From the cart, each shop gets its own note; others are left out.

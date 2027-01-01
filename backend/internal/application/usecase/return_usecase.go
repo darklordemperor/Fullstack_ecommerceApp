@@ -201,14 +201,15 @@ func returnItem(line model.CartItem, quantity int) model.ReturnItem {
 	return model.ReturnItem{
 		ProductID: line.ProductID, VariantID: line.VariantID, Name: line.Name,
 		VariantName: line.VariantName, Quantity: quantity, PriceSatang: line.PriceSatang,
+		BundleDiscountSatang: model.ShareOf(line.BundleDiscountSatang, int64(quantity), int64(line.Quantity)),
 	}
 }
 
-// itemsValue is the returned items' value at the prices paid, before discounts.
+// itemsValue is the returned items' value at the prices paid, before vouchers.
 func itemsValue(items []model.ReturnItem) int64 {
 	var total int64
 	for _, item := range items {
-		total += item.PriceSatang * int64(item.Quantity)
+		total += item.PriceSatang*int64(item.Quantity) - item.BundleDiscountSatang
 	}
 	return total
 }

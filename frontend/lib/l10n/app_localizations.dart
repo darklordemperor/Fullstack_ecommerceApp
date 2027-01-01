@@ -7724,6 +7724,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Another section has this name.'**
   String get shopSectionNameTaken;
+
+  /// No description provided for @bundlesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bundles'**
+  String get bundlesTitle;
+
+  /// No description provided for @bundlesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell products together for less'**
+  String get bundlesHint;
+
+  /// No description provided for @bundlesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers who buy all the products of a bundle together pay less. The discount is yours to bear, applies by itself at checkout, and never adds to a flash sale or a quantity discount.'**
+  String get bundlesIntro;
+
+  /// No description provided for @bundleCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a bundle'**
+  String get bundleCreate;
+
+  /// No description provided for @bundleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the bundle'**
+  String get bundleName;
+
+  /// No description provided for @bundlePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount in percent (1-90)'**
+  String get bundlePercent;
+
+  /// No description provided for @bundleProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose products ({count} of 5)'**
+  String bundleProducts(int count);
+
+  /// No description provided for @bundleInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name, 1 to 90 percent and choose 2 to 5 products.'**
+  String get bundleInvalid;
+
+  /// No description provided for @bundleLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop has 20 bundles already. Remove one first.'**
+  String get bundleLimit;
+
+  /// No description provided for @bundleBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'One of its products was deleted, so nobody can buy it any more.'**
+  String get bundleBroken;
+
+  /// No description provided for @bundleRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove bundle'**
+  String get bundleRemove;
+
+  /// No description provided for @bundleRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers can no longer buy it. Orders already placed keep their price.'**
+  String get bundleRemoveBody;
+
+  /// No description provided for @bundleOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (-{percent}%)'**
+  String bundleOfferTitle(String name, int percent);
+
+  /// No description provided for @bundleFromPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'From {price}'**
+  String bundleFromPrice(String price);
+
+  /// No description provided for @bundleChooseOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Add each product with the option you want to your cart. The discount comes off at checkout.'**
+  String get bundleChooseOptions;
+
+  /// No description provided for @bundleAtCheckout.
+  ///
+  /// In en, this message translates to:
+  /// **'The discount comes off at checkout when you buy them together.'**
+  String get bundleAtCheckout;
+
+  /// No description provided for @bundleAddAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Add all to cart'**
+  String get bundleAddAll;
+
+  /// No description provided for @bundleDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Bundle discount'**
+  String get bundleDiscount;
+
+  /// No description provided for @bundleLineDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Bundle discount {amount}'**
+  String bundleLineDiscount(String amount);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

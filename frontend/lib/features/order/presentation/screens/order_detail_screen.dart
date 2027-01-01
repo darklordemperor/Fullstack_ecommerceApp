@@ -141,6 +141,10 @@ class OrderDetailScreen extends ConsumerWidget {
                     meta: [
                       if (item.variantName.isNotEmpty) item.variantName,
                       if (item.variantSku.isNotEmpty) item.variantSku,
+                      if (item.bundleDiscountSatang > 0)
+                        context.l10n.bundleLineDiscount(
+                          (item.bundleDiscountSatang / 100).asCurrency(moneyLocale),
+                        ),
                     ].join(' • '),
                     price: (item.priceSatang / 100).asCurrency(moneyLocale),
                     quantity: item.quantity,

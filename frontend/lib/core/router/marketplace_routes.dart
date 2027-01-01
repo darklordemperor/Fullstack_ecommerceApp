@@ -14,6 +14,7 @@ import 'package:ecommerce_frontend/features/auth/presentation/screens/login_scre
 import 'package:ecommerce_frontend/features/auth/presentation/screens/register_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/signed_in_devices_screen.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/screens/verify_email_screen.dart';
+import 'package:ecommerce_frontend/features/bundle/presentation/screens/seller_bundles_screen.dart';
 import 'package:ecommerce_frontend/features/cart/presentation/screens/cart_screen.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/screens/chat_screen.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/screens/conversations_screen.dart';
@@ -565,6 +566,15 @@ class StockForecastRoute extends GoRouteData with $StockForecastRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => const StockForecastScreen();
+}
+
+/// Sells products together for less.
+@TypedGoRoute<SellerBundlesRoute>(path: '/seller/bundles')
+class SellerBundlesRoute extends GoRouteData with $SellerBundlesRoute {
+  const SellerBundlesRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const SellerBundlesScreen();
 }
 
 /// Arranges the top of the shop's page.

@@ -12,6 +12,7 @@ class OrderItemModel {
     this.variantSku = '',
     this.productId = '',
     this.variantId = '',
+    this.bundleDiscountSatang = 0,
   });
 
   final String name;
@@ -25,6 +26,9 @@ class OrderItemModel {
   final String productId;
   final String variantId;
 
+  /// What bundles took off the whole line.
+  final int bundleDiscountSatang;
+
   factory OrderItemModel.fromJson(Map<String, dynamic> json) {
     return OrderItemModel(
       name: json['name'] as String? ?? '',
@@ -35,6 +39,7 @@ class OrderItemModel {
       variantSku: json['variant_sku'] as String? ?? '',
       productId: json['product_id'] as String? ?? '',
       variantId: json['variant_id'] as String? ?? '',
+      bundleDiscountSatang: json['bundle_discount_satang'] as int? ?? 0,
     );
   }
 }

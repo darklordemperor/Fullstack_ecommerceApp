@@ -60,7 +60,7 @@ func allocateCouponStackToOrders(
 				orderIndex:      orderIndex,
 				productID:       item.ProductID,
 				sellerID:        orders[orderIndex].SellerID,
-				remainingSatang: item.PriceSatang * int64(item.Quantity),
+				remainingSatang: item.LineTotalSatang(),
 			})
 		}
 	}
@@ -158,7 +158,7 @@ func couponLinesFromOrders(orders []model.Order) []model.CouponLine {
 			lines = append(lines, model.CouponLine{
 				ProductID:      item.ProductID,
 				SellerID:       order.SellerID,
-				SubtotalSatang: item.PriceSatang * int64(item.Quantity),
+				SubtotalSatang: item.LineTotalSatang(),
 			})
 		}
 	}

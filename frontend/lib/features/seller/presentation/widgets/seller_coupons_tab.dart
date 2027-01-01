@@ -48,6 +48,16 @@ class SellerCouponsTab extends ConsumerWidget {
               ),
             ),
             Card(
+              child: ListTile(
+                key: AppWidgetKeys.bundlesOpen,
+                leading: const Icon(Icons.inventory_2_outlined),
+                title: Text(context.l10n.bundlesTitle),
+                subtitle: Text(context.l10n.bundlesHint),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => const SellerBundlesRoute().push<void>(context),
+              ),
+            ),
+            Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(

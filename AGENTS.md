@@ -445,6 +445,16 @@ product and seller detail links.
   rounding in `ProductModel.priceNow`. The line keeps `quantity_discount_percent`
   and the regular price, so orders, receipts and returns use the price paid.
   Editing the product keeps the discount (older apps do not know it).
+- Bundles (`GET`, `POST /seller/bundles`, `DELETE /seller/bundles/{id}`, public `GET
+  /products/{id}/bundles`, collection `product_bundles`, migration v48, owner only):
+  2-5 of the shop's products, 1-90% off one unit of each when bought together, at most
+  20 per shop (409 `bundle_limit`). `model.ApplyBundles` is the only place that works
+  the discount out: whole sets, each unit in one bundle, the highest percentage first,
+  never on a line with a flash sale or quantity discount. The line keeps its unit price
+  and `bundle_discount_satang` for all its units; every sum goes through
+  `CartItem.LineTotalSatang`, so the order's subtotal, vouchers, free shipping,
+  commission and returns count what was paid. The cart shows no bundle discount; the
+  shipping quote and the voucher quote carry it. Export format 25.
 - Shop news (`GET`, `POST /seller/news`, `DELETE /seller/news/{id}`, public `GET
   /sellers/{seller}/news`, collection `shop_news`, migration v45): the owner sends
   the followers 5-300 characters with an optional product, at most 2 in 7 days

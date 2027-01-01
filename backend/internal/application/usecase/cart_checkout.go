@@ -356,8 +356,13 @@ func (u *CartUsecase) buildAndReserveOrders(
 		grouped[product.SellerID] = append(grouped[product.SellerID], fresh)
 	}
 
+	bundles, err := bundlesFor(ctx, u.bundles, items)
+	if err != nil {
+		return nil, nil, err
+	}
 	orders := make([]model.Order, 0, len(grouped))
 	for sellerID, groupedItems := range grouped {
+		model.ApplyBundles(groupedItems, bundles)
 		orders = append(orders, newPendingOrder(clientLanguage(ctx), user, shipping, sellerID, groupedItems, idempotencyKey))
 	}
 	sort.Slice(orders, func(i, j int) bool {
@@ -479,7 +484,7 @@ func splitCheckoutItems(items []model.CartItem, selectedLines map[string]bool) (
 func lineItemsTotalSatang(items []model.CartItem) int64 {
 	var total int64
 	for _, item := range items {
-		total += item.PriceSatang * int64(item.Quantity)
+		total += item.LineTotalSatang()
 	}
 	return total
 }

@@ -108,6 +108,8 @@ type ReturnItem struct {
 	VariantName string `json:"variant_name,omitempty"`
 	Quantity    int    `json:"quantity"`
 	PriceSatang int64  `json:"price_satang"`
+	// BundleDiscountSatang is the returned units' part of the line's.
+	BundleDiscountSatang int64 `json:"bundle_discount_satang,omitempty"`
 }
 
 // ReturnItemRequest picks a line of the order, and how many of its units,

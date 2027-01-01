@@ -2470,3 +2470,23 @@ forecast, delivery dates and cart reminders.
 - No migration; the export is now format 24.
 - Verified: Go unit, lint, MongoDB suite, Flutter tests, screenshot catalogue check.
   Not run natively yet.
+
+### 9. Bundles
+
+- A shop picks 2 to 5 products and a percentage. The product page shows the bundle
+  with one button for all of it, and the checkout takes the discount off by itself.
+- The order line keeps its unit price and says what the bundle took off it, so the
+  receipt, the order page and the order file (new last column) explain the amount.
+  Vouchers, the free-shipping threshold, commission, sales figures and partial
+  refunds all count what was paid.
+- Returning one product of a set refunds its own reduced price; the rest of the set
+  keeps its discount.
+- Discounts never add up: a flash sale or a reached quantity discount on a line
+  leaves that line out. The quantity discount wins even where the set would save
+  more.
+- The cart does not show the discount yet, the checkout does. A bundle whose
+  products have options has no button for all of it, as the options are chosen on
+  each product's page. A bundle cannot be edited, only removed.
+- Migration v48 (two indexes); the export is now format 25.
+- Verified: Go unit, lint, MongoDB suite, Flutter tests, screenshot catalogue check.
+  Not run natively yet.

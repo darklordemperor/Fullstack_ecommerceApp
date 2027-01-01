@@ -22,11 +22,18 @@ type CartUsecase struct {
 	coupons        *CouponUsecase
 	shippingRates  domain.ShippingRateReader
 	flashSales     flashSaleClaimer
+	bundles        bundleSource
 	turns          *productTurns
 }
 
 type flashSaleClaimer interface {
 	Claim(ctx context.Context, claim model.FlashSaleClaim, perCustomerLimit int, now time.Time) (bool, error)
+}
+
+// WithBundles takes the shops' bundle discounts off at checkout.
+func (u *CartUsecase) WithBundles(bundles bundleSource) *CartUsecase {
+	u.bundles = bundles
+	return u
 }
 
 // WithFlashSales claims flash sale units for sale-priced lines at checkout.
