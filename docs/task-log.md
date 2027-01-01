@@ -2418,3 +2418,16 @@ forecast, delivery dates and cart reminders.
 - Followers are told when a copy is first shown, once.
 - No migration: the new `unannounced` field is stored only when true.
 - Verified: Go unit, lint, MongoDB suite, 704 Flutter tests. Not run natively yet.
+
+### 5. A shop's days off
+
+- In the storefront settings a shop marks weekdays and single dates it packs
+  nothing. Packing days skip them; days on the way still count every day,
+  because carriers keep working.
+- A parcel packed "the same day" waits for the next working day when the shop is
+  off. Dates already promised on placed orders do not change.
+- Orders still come in on those days; closing the shop stays the holiday.
+- The shop page lists the days. Public holidays are entered by the shop: several
+  move every year, and a wrong built-in list would promise wrong dates.
+- No migration; older apps that do not send the days keep them.
+- Verified: Go unit, lint, MongoDB suite, Flutter tests. Not run natively yet.

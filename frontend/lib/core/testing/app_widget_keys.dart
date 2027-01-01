@@ -263,6 +263,8 @@ abstract final class AppWidgetKeys {
       ValueKey<String>('order-cancel-reason-$reason');
   static ValueKey<String> copyProductButton(String productId) =>
       ValueKey('copy-product-$productId');
+  static ValueKey<String> shopDayOff(int weekday) => ValueKey('shop-day-off-$weekday');
+  static const shopDayOffAdd = ValueKey<String>('shop-day-off-add');
   static const reviewsShowMore = ValueKey<String>('reviews-show-more');
   static ValueKey<String> packingSlip(String orderId) => ValueKey<String>('packing-slip-$orderId');
   static const chatQuickReplies = ValueKey<String>('chat-quick-replies');

@@ -97,7 +97,7 @@ func (u *SellerProfileUsecase) Profile(
 	if metrics.RatingCount > 0 {
 		metrics.RatingAverage = ratingTotal / float64(metrics.RatingCount)
 	}
-	estimate := profile.DeliveryTimes().Estimate(time.Now(), profile.HolidayUntil)
+	estimate := profile.DeliveryTimes().Estimate(time.Now(), profile.HolidayUntil, profile.DaysOff())
 	return &model.SellerProfileView{
 		SellerProfile:          *profile,
 		EstimatedDeliveryFrom:  estimate.From,
@@ -428,6 +428,17 @@ func canonicalSellerProfileRequest(
 		!validDeliveryTimes(req) ||
 		!validPublicImageURL(req.LogoURL) || !validPublicImageURL(req.BannerURL) {
 		return model.SellerProfileRequest{}, domain.ErrInvalidSellerProfile
+	}
+	off, valid := model.ShopDaysOff{Weekdays: req.ClosedWeekdays, Dates: req.ClosedDates}.Normalized(time.Now())
+	if !valid {
+		return model.SellerProfileRequest{}, domain.ErrInvalidSellerProfile
+	}
+	// What the request leaves out stays out, so the stored days are kept.
+	if req.ClosedWeekdays != nil {
+		req.ClosedWeekdays = append([]int{}, off.Weekdays...)
+	}
+	if req.ClosedDates != nil {
+		req.ClosedDates = off.Dates
 	}
 	return req, nil
 }

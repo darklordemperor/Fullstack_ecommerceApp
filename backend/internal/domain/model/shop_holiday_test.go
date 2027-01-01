@@ -24,3 +24,11 @@ func TestShopHolidayDays(t *testing.T) {
 		t.Error("the shop is open again on its return date")
 	}
 }
+
+func TestPastDaysOffAreNotRead(t *testing.T) {
+	now := time.Date(2026, 12, 24, 23, 30, 0, 0, time.UTC)
+	shop := SellerProfile{ClosedDates: []string{"2026-12-24", "2026-12-25"}}
+	if got := shop.WithCurrentHoliday(now).ClosedDates; len(got) != 1 || got[0] != "2026-12-25" {
+		t.Errorf("days off = %v", got)
+	}
+}

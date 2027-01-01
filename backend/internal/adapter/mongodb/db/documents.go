@@ -617,6 +617,8 @@ type sellerProfileDocument struct {
 	PackingDays           int       `bson:"packing_days,omitempty"`
 	DeliveryMinDays       int       `bson:"delivery_min_days,omitempty"`
 	DeliveryMaxDays       int       `bson:"delivery_max_days,omitempty"`
+	ClosedWeekdays        []int     `bson:"closed_weekdays,omitempty"`
+	ClosedDates           []string  `bson:"closed_dates,omitempty"`
 	HolidayUntil          string    `bson:"holiday_until,omitempty"`
 	HolidayMessage        string    `bson:"holiday_message,omitempty"`
 	Status                string    `bson:"status"`

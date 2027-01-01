@@ -33,6 +33,9 @@ type SellerProfile struct {
 	PackingDays     int `json:"packing_days"`
 	DeliveryMinDays int `json:"delivery_min_days"`
 	DeliveryMaxDays int `json:"delivery_max_days"`
+	// The shop's DaysOff.
+	ClosedWeekdays []int    `json:"closed_weekdays,omitempty"`
+	ClosedDates    []string `json:"closed_dates,omitempty"`
 	// HolidayUntil is the Bangkok day the shop takes orders again; empty
 	// while it is open.
 	HolidayUntil   string    `json:"holiday_until,omitempty"`
@@ -49,6 +52,11 @@ type SellerProfile struct {
 // DeliveryTimes returns the shop's times as one value.
 func (p SellerProfile) DeliveryTimes() DeliveryTimes {
 	return DeliveryTimes{PackingDays: p.PackingDays, MinDays: p.DeliveryMinDays, MaxDays: p.DeliveryMaxDays}
+}
+
+// DaysOff returns the days the shop packs nothing as one value.
+func (p SellerProfile) DaysOff() ShopDaysOff {
+	return ShopDaysOff{Weekdays: p.ClosedWeekdays, Dates: p.ClosedDates}
 }
 
 type SellerProfileView struct {
@@ -74,6 +82,9 @@ type SellerProfileRequest struct {
 	PackingDays     *int `json:"packing_days"`
 	DeliveryMinDays *int `json:"delivery_min_days"`
 	DeliveryMaxDays *int `json:"delivery_max_days"`
+	// Leaving one out keeps it; an empty list clears it.
+	ClosedWeekdays []int    `json:"closed_weekdays"`
+	ClosedDates    []string `json:"closed_dates"`
 }
 
 // DeliveryTimes reports false when the request does not change them.
@@ -196,6 +207,7 @@ type ShippingRate struct {
 	// HolidayUntil is set while the shop takes no orders.
 	HolidayUntil string
 	Delivery     DeliveryTimes
+	DaysOff      ShopDaysOff
 }
 
 // FeeFor returns the charge for an order whose merchandise subtotal (before

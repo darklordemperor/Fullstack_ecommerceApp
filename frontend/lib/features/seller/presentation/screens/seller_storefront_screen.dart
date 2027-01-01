@@ -16,6 +16,7 @@ import 'package:ecommerce_frontend/features/product/presentation/providers/produ
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/rating_filter_chip.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_days_off.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_holiday_banner.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_news_section.dart';
 import 'package:ecommerce_frontend/features/voucher/presentation/widgets/save_voucher_button.dart';
@@ -676,6 +677,10 @@ class SellerProfileHeader extends ConsumerWidget {
                 if (profile.holidayUntil case final until?) ...[
                   AppSpace.gapLg,
                   ShopHolidayBanner(until: until, message: profile.holidayMessage),
+                ],
+                if (!profile.daysOff.isEmpty) ...[
+                  AppSpace.gapLg,
+                  ShopDaysOffLine(daysOff: profile.daysOff),
                 ],
                 if (profile.description.isNotEmpty) ...[
                   AppSpace.gapLg,

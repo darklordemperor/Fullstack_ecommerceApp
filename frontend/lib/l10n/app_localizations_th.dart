@@ -848,10 +848,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get deliveryTimesHelp =>
-      'ลูกค้าจะเห็นช่วงวันที่คาดว่าจะได้รับสินค้า นับทุกวันรวมวันหยุด เว้นว่างทั้งสามช่องหากไม่ต้องการแสดงวันที่';
+      'ลูกค้าจะเห็นช่วงวันที่คาดว่าจะได้รับสินค้า วันเตรียมของจะข้ามวันหยุดของร้าน ส่วนวันเดินทางนับทุกวัน เว้นว่างทั้งสามช่องหากไม่ต้องการแสดงวันที่';
 
   @override
-  String get packingDaysField => 'จำนวนวันก่อนส่งมอบพัสดุ';
+  String get packingDaysField => 'จำนวนวันทำการก่อนส่งมอบพัสดุ';
 
   @override
   String packingDaysInvalid(int days) {
@@ -4315,4 +4315,22 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get copyProductDone => 'คัดลอกแล้ว สินค้าใหม่ถูกซ่อนไว้และยังไม่มีสต็อก';
+
+  @override
+  String get daysOffTitle => 'วันหยุดของร้าน';
+
+  @override
+  String get daysOffHelp =>
+      'ร้านไม่เตรียมของในวันเหล่านี้ วันที่คาดว่าจะได้รับจึงข้ามไป ลูกค้ายังสั่งซื้อได้';
+
+  @override
+  String get daysOffAddDate => 'เพิ่มวันที่';
+
+  @override
+  String get daysOffRemoveDate => 'เอาวันที่นี้ออก';
+
+  @override
+  String daysOffShown(String days) {
+    return 'ร้านไม่เตรียมของใน: $days';
+  }
 }

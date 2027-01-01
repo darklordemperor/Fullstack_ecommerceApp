@@ -1,6 +1,9 @@
 package model
 
-import "time"
+import (
+	"slices"
+	"time"
+)
 
 const (
 	// MaxShopHolidayDays is how far ahead a shop's return date may be.
@@ -31,10 +34,14 @@ func ValidHolidayUntil(until string, now time.Time) bool {
 	return until > BangkokDay(now) && until <= BangkokDay(now.AddDate(0, 0, MaxShopHolidayDays))
 }
 
-// WithCurrentHoliday drops a holiday that is over, so readers never see one.
+// WithCurrentHoliday drops a holiday and days off that are over, so readers
+// never see one.
 func (p SellerProfile) WithCurrentHoliday(now time.Time) SellerProfile {
 	if p.HolidayUntil <= BangkokDay(now) {
 		p.HolidayUntil, p.HolidayMessage = "", ""
 	}
+	p.ClosedDates = slices.DeleteFunc(slices.Clone(p.ClosedDates), func(date string) bool {
+		return date < BangkokDay(now)
+	})
 	return p
 }

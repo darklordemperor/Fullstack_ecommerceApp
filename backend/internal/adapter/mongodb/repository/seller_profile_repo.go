@@ -187,6 +187,12 @@ func (r *SellerProfileRepository) Update(
 		changes["delivery_min_days"] = times.MinDays
 		changes["delivery_max_days"] = times.MaxDays
 	}
+	if req.ClosedWeekdays != nil {
+		changes["closed_weekdays"] = req.ClosedWeekdays
+	}
+	if req.ClosedDates != nil {
+		changes["closed_dates"] = req.ClosedDates
+	}
 	result, err := r.profiles.UpdateOne(
 		ctx,
 		bson.M{
@@ -480,6 +486,7 @@ func (r *SellerProfileRepository) ShippingRates(
 		options.Find().SetProjection(bson.M{
 			"seller_id": 1, "shipping_fee_satang": 1, "free_shipping_min_satang": 1, "holiday_until": 1,
 			"packing_days": 1, "delivery_min_days": 1, "delivery_max_days": 1,
+			"closed_weekdays": 1, "closed_dates": 1,
 		}),
 	)
 	if err != nil {
@@ -495,6 +502,8 @@ func (r *SellerProfileRepository) ShippingRates(
 			PackingDays           int      `bson:"packing_days"`
 			DeliveryMinDays       int      `bson:"delivery_min_days"`
 			DeliveryMaxDays       int      `bson:"delivery_max_days"`
+			ClosedWeekdays        []int    `bson:"closed_weekdays"`
+			ClosedDates           []string `bson:"closed_dates"`
 		}
 		if err := cursor.Decode(&row); err != nil {
 			return nil, err
@@ -504,6 +513,7 @@ func (r *SellerProfileRepository) ShippingRates(
 			Delivery: model.DeliveryTimes{
 				PackingDays: row.PackingDays, MinDays: row.DeliveryMinDays, MaxDays: row.DeliveryMaxDays,
 			},
+			DaysOff: model.ShopDaysOff{Weekdays: row.ClosedWeekdays, Dates: row.ClosedDates},
 		}
 		if row.HolidayUntil > today {
 			rate.HolidayUntil = row.HolidayUntil

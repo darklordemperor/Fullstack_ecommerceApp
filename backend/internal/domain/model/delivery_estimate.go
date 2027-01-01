@@ -9,8 +9,8 @@ const (
 	MaxDeliveryDays = 60
 )
 
-// DeliveryTimes is how many calendar days a shop needs to pack an order and
-// its parcels are on their way. A MaxDays of 0 means the shop did not say.
+// DeliveryTimes is how many working days a shop needs to pack an order and how
+// many calendar days its parcels are on their way. A MaxDays of 0 means the shop did not say.
 type DeliveryTimes struct {
 	PackingDays int
 	MinDays     int
@@ -34,8 +34,9 @@ type DeliveryEstimate struct {
 }
 
 // Estimate is for an order placed at now. A shop on holiday starts packing on
-// the day it is back.
-func (t DeliveryTimes) Estimate(now time.Time, holidayUntil string) DeliveryEstimate {
+// the day it is back, and its days off do not count as packing days; parcels
+// travel every day.
+func (t DeliveryTimes) Estimate(now time.Time, holidayUntil string, off ShopDaysOff) DeliveryEstimate {
 	if t.MaxDays <= 0 {
 		return DeliveryEstimate{}
 	}
@@ -43,6 +44,7 @@ func (t DeliveryTimes) Estimate(now time.Time, holidayUntil string) DeliveryEsti
 	if err != nil {
 		return DeliveryEstimate{}
 	}
-	day := func(days int) string { return start.AddDate(0, 0, t.PackingDays+days).Format(bangkokDayLayout) }
+	packed := off.packedBy(start, t.PackingDays)
+	day := func(days int) string { return packed.AddDate(0, 0, days).Format(bangkokDayLayout) }
 	return DeliveryEstimate{From: day(t.MinDays), Until: day(t.MaxDays)}
 }

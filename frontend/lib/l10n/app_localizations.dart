@@ -1614,13 +1614,13 @@ abstract class AppLocalizations {
   /// No description provided for @deliveryTimesHelp.
   ///
   /// In en, this message translates to:
-  /// **'Customers see between which days an order should arrive. Count every day, weekends too. Leave all three empty to show no dates.'**
+  /// **'Customers see between which days an order should arrive. Packing days skip your days off; days on the way count every day. Leave all three empty to show no dates.'**
   String get deliveryTimesHelp;
 
   /// No description provided for @packingDaysField.
   ///
   /// In en, this message translates to:
-  /// **'Days until you hand over the parcel'**
+  /// **'Working days until you hand over the parcel'**
   String get packingDaysField;
 
   /// No description provided for @packingDaysInvalid.
@@ -7448,6 +7448,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copied. The new product is hidden and has no stock yet.'**
   String get copyProductDone;
+
+  /// No description provided for @daysOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Days off'**
+  String get daysOffTitle;
+
+  /// No description provided for @daysOffHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You pack nothing on these days, so delivery dates skip them. Customers can still order.'**
+  String get daysOffHelp;
+
+  /// No description provided for @daysOffAddDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a date'**
+  String get daysOffAddDate;
+
+  /// No description provided for @daysOffRemoveDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this date'**
+  String get daysOffRemoveDate;
+
+  /// No description provided for @daysOffShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not pack on: {days}'**
+  String daysOffShown(String days);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

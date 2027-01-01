@@ -29,7 +29,7 @@ func (u *CartUsecase) applyShipping(ctx context.Context, orders []model.Order) e
 		orders[i].ShippingCostSatang = fee
 		orders[i].TotalSatang += fee
 		orders[i].Total = satangToBaht(orders[i].TotalSatang)
-		estimate := rate.Delivery.Estimate(now, "")
+		estimate := rate.Delivery.Estimate(now, "", rate.DaysOff)
 		orders[i].EstimatedDeliveryFrom, orders[i].EstimatedDeliveryUntil = estimate.From, estimate.Until
 	}
 	return nil
@@ -106,7 +106,7 @@ func (u *CartUsecase) QuoteShipping(
 		quote.ShippingSatang = rate.FeeFor(quote.SubtotalSatang)
 		quote.FreeShippingMinSatang = rate.FreeShippingMinSatang
 		quote.HolidayUntil = rate.HolidayUntil
-		estimate := rate.Delivery.Estimate(now, rate.HolidayUntil)
+		estimate := rate.Delivery.Estimate(now, rate.HolidayUntil, rate.DaysOff)
 		quote.EstimatedDeliveryFrom, quote.EstimatedDeliveryUntil = estimate.From, estimate.Until
 		result.ShippingSatang += quote.ShippingSatang
 		result.Sellers = append(result.Sellers, *quote)

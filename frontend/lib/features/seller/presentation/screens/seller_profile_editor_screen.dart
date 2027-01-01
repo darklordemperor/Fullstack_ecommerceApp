@@ -7,6 +7,7 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_profile_editor_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/delivery_times_fields.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_days_off.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_holiday_section.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,6 +32,7 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
   final _packingDays = TextEditingController();
   final _deliveryMin = TextEditingController();
   final _deliveryMax = TextEditingController();
+  ShopDaysOffModel _daysOff = const .new();
   bool _filled = false;
 
   @override
@@ -51,6 +53,7 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
 
   void _fill(SellerProfileModel profile) {
     _filled = true;
+    _daysOff = profile.daysOff;
     _description.text = profile.description;
     _logoUrl.text = profile.logoUrl ?? '';
     _bannerUrl.text = profile.bannerUrl ?? '';
@@ -208,6 +211,11 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                       shortest: _deliveryMin,
                       longest: _deliveryMax,
                     ),
+                    AppSpace.gapXl,
+                    ShopDaysOffFields(
+                      daysOff: _daysOff,
+                      onChanged: (daysOff) => setState(() => _daysOff = daysOff),
+                    ),
                     if (state.hasError) ...[
                       AppSpace.gapMd,
                       Text(
@@ -259,6 +267,7 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
             shippingFeeSatang: _satangOrNull(_shippingFee.text, maxSatang: 100000) ?? 0,
             freeShippingMinSatang: _satangOrNull(_freeShippingMin.text, maxSatang: 100000000) ?? 0,
             deliveryTimes: DeliveryTimesFields.read(_packingDays, _deliveryMin, _deliveryMax),
+            daysOff: _daysOff,
           ),
         );
     if (!context.mounted) return;

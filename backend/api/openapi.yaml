@@ -6916,6 +6916,14 @@ components:
         packing_days: { type: integer, minimum: 0, maximum: 30 }
         delivery_min_days: { type: integer, minimum: 0, maximum: 60 }
         delivery_max_days: { type: integer, minimum: 0, maximum: 60, description: "Calendar days on the way; 0 while the shop did not say" }
+        closed_weekdays:
+          type: array
+          description: "Days the shop packs nothing, 1 (Monday) to 7 (Sunday); they do not count as packing days"
+          items: { type: integer, minimum: 1, maximum: 7 }
+        closed_dates:
+          type: array
+          description: Single days off on top of the weekdays
+          items: { type: string, format: date }
         estimated_delivery_from: { type: string, format: date, description: "First Bangkok day an order placed today should arrive; absent if the shop did not say how long it takes" }
         estimated_delivery_until: { type: string, format: date }
         holiday_until: { type: string, format: date, description: "The day the shop takes orders again; absent while it is open" }
@@ -6955,10 +6963,19 @@ components:
           minimum: 0
           maximum: 30
           description: >-
-            Calendar days until the parcel is handed over. Leaving out all three delivery
+            Working days until the parcel is handed over. Leaving out all three delivery
             fields keeps the times; three zeros take them back.
         delivery_min_days: { type: integer, minimum: 0, maximum: 60 }
         delivery_max_days: { type: integer, minimum: 0, maximum: 60, description: "Not below delivery_min_days" }
+        closed_weekdays:
+          type: array
+          maxItems: 6
+          description: Leaving it out keeps the days; an empty list clears them
+          items: { type: integer, minimum: 1, maximum: 7 }
+        closed_dates:
+          type: array
+          description: At most 60 days from today on, within a year; days that are over are dropped
+          items: { type: string, format: date }
 
     SellerPublicMetrics:
       type: object

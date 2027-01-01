@@ -858,10 +858,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deliveryTimesHelp =>
-      'Customers see between which days an order should arrive. Count every day, weekends too. Leave all three empty to show no dates.';
+      'Customers see between which days an order should arrive. Packing days skip your days off; days on the way count every day. Leave all three empty to show no dates.';
 
   @override
-  String get packingDaysField => 'Days until you hand over the parcel';
+  String get packingDaysField => 'Working days until you hand over the parcel';
 
   @override
   String packingDaysInvalid(int days) {
@@ -4491,4 +4491,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copyProductDone => 'Copied. The new product is hidden and has no stock yet.';
+
+  @override
+  String get daysOffTitle => 'Days off';
+
+  @override
+  String get daysOffHelp =>
+      'You pack nothing on these days, so delivery dates skip them. Customers can still order.';
+
+  @override
+  String get daysOffAddDate => 'Add a date';
+
+  @override
+  String get daysOffRemoveDate => 'Remove this date';
+
+  @override
+  String daysOffShown(String days) {
+    return 'Does not pack on: $days';
+  }
 }

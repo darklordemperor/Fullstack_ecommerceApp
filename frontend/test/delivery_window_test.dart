@@ -9,6 +9,7 @@ import 'package:ecommerce_frontend/features/seller/domain/repositories/seller_re
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_profile_editor_screen.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_days_off.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -81,6 +82,59 @@ void main() {
     expect(seller.saved, containsPair('packing_days', 1));
     expect(seller.saved, containsPair('delivery_min_days', 5));
     expect(seller.saved, containsPair('delivery_max_days', 7));
+  });
+
+  testWidgets('a shop chooses its days off', (tester) async {
+    tester.view.physicalSize = const Size(800, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final seller = _Seller();
+    await _pump(
+      tester,
+      const SellerProfileEditorScreen(),
+      overrides: [sellerRepositoryProvider.overrideWithValue(seller)],
+    );
+    for (final day in [DateTime.sunday, DateTime.saturday, DateTime.monday, DateTime.monday]) {
+      await tester.tap(find.byKey(AppWidgetKeys.shopDayOff(day)));
+      await tester.pump();
+    }
+    await tester.tap(find.byKey(AppWidgetKeys.shopDayOffAdd));
+    await tester.pumpUntilSettled();
+    await tester.tap(find.byTooltip('Next month'));
+    await tester.pumpUntilSettled();
+    await tester.tap(find.text('1'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpUntilSettled();
+    await tester.tap(find.text('Save storefront'));
+    await tester.pumpUntilSettled();
+    expect(seller.saved, containsPair('closed_weekdays', [6, 7]));
+    expect(seller.saved?['closed_dates'], [endsWith('-01')]);
+
+    await tester.tap(find.byTooltip('Remove this date'));
+    await tester.pump();
+    await tester.tap(find.text('Save storefront'));
+    await tester.pumpUntilSettled();
+    expect(seller.saved, containsPair('closed_dates', isEmpty));
+  });
+
+  test('a shop always keeps a working day', () {
+    ShopDaysOffModel days = const ShopDaysOffModel();
+    for (int day = DateTime.monday; day <= DateTime.sunday; day++) {
+      days = days.toggled(day);
+    }
+    expect(days.weekdays, [1, 2, 3, 4, 5, 6]);
+  });
+
+  testWidgets('customers read the days off in Thai', (tester) async {
+    await _pump(
+      tester,
+      const ShopDaysOffLine(
+        daysOff: ShopDaysOffModel(weekdays: [6, 7], dates: ['2027-04-13']),
+      ),
+      locale: const Locale('th'),
+      overrides: const [],
+    );
+    expect(find.textContaining('วันเสาร์, วันอาทิตย์, 13 เมษายน'), findsOneWidget);
   });
 }
 

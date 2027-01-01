@@ -532,7 +532,9 @@ product and seller detail links.
   Keep their OFL texts there: `AppFonts.registerLicenses` shows them on
   the licences page. Widget tests and goldens draw with the test font.
 - Delivery dates: a shop may set `packing_days` (0-30), `delivery_min_days` and
-  `delivery_max_days` (1-60, calendar days) in `PUT /seller/profile`; leaving all
+  `delivery_max_days` (1-60, calendar days) in `PUT /seller/profile`, and its days off
+  (`closed_weekdays` 1-7 from Monday, at least one day left to work, `closed_dates`, at
+  most 60), which packing days skip while travel counts every day; leaving all
   three out keeps them (older apps), three zeros take them back. Only the server
   works out dates (`DeliveryTimes.Estimate`, Bangkok days, from the day a holiday
   ends): on the shop's profile, the shipping quote and, fixed at checkout, the

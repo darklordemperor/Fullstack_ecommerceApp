@@ -304,8 +304,8 @@
   "deliveryDayRange": "{from} – {until}",
   "@deliveryDayRange": {"placeholders":{"from":{"type":"String"},"until":{"type":"String"}}},
   "deliveryTimesTitle": "Delivery times",
-  "deliveryTimesHelp": "Customers see between which days an order should arrive. Count every day, weekends too. Leave all three empty to show no dates.",
-  "packingDaysField": "Days until you hand over the parcel",
+  "deliveryTimesHelp": "Customers see between which days an order should arrive. Packing days skip your days off; days on the way count every day. Leave all three empty to show no dates.",
+  "packingDaysField": "Working days until you hand over the parcel",
   "packingDaysInvalid": "Enter 0 to {days} days.",
   "@packingDaysInvalid": {"placeholders":{"days":{"type":"int"}}},
   "deliveryMinDaysField": "Shortest delivery, in days",
@@ -1547,5 +1547,11 @@
   "copyProduct": "Copy product",
   "copyProductName": "{name} (copy)",
   "@copyProductName": {"placeholders":{"name":{"type":"String"}}},
-  "copyProductDone": "Copied. The new product is hidden and has no stock yet."
+  "copyProductDone": "Copied. The new product is hidden and has no stock yet.",
+  "daysOffTitle": "Days off",
+  "daysOffHelp": "You pack nothing on these days, so delivery dates skip them. Customers can still order.",
+  "daysOffAddDate": "Add a date",
+  "daysOffRemoveDate": "Remove this date",
+  "daysOffShown": "Does not pack on: {days}",
+  "@daysOffShown": {"placeholders":{"days":{"type":"String"}}}
 }

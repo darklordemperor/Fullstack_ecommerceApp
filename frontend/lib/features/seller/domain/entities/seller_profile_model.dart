@@ -22,6 +22,7 @@ class SellerProfileModel {
     this.shippingFeeSatang = 0,
     this.freeShippingMinSatang = 0,
     this.deliveryTimes = const DeliveryTimesModel(),
+    this.daysOff = const ShopDaysOffModel(),
     this.deliveryWindow,
     this.holidayUntil,
     this.holidayMessage = '',
@@ -46,6 +47,8 @@ class SellerProfileModel {
   /// Orders reaching this merchandise subtotal ship free; 0 disables it.
   final int freeShippingMinSatang;
   final DeliveryTimesModel deliveryTimes;
+
+  final ShopDaysOffModel daysOff;
 
   /// When an order placed today should arrive; null if the shop did not say.
   final DeliveryWindow? deliveryWindow;
@@ -77,6 +80,7 @@ class SellerProfileModel {
       shippingFeeSatang: (json['shipping_fee_satang'] as num? ?? 0).toInt(),
       freeShippingMinSatang: (json['free_shipping_min_satang'] as num? ?? 0).toInt(),
       deliveryTimes: .fromJson(json),
+      daysOff: .fromJson(json),
       deliveryWindow: .fromJson(json),
       holidayUntil: _optionalText(json['holiday_until']),
       holidayMessage: json['holiday_message'] as String? ?? '',
@@ -109,6 +113,7 @@ class SellerProfileModel {
       shippingFeeSatang: shippingFeeSatang,
       freeShippingMinSatang: freeShippingMinSatang,
       deliveryTimes: deliveryTimes,
+      daysOff: daysOff,
       deliveryWindow: deliveryWindow,
       holidayUntil: holidayUntil,
       holidayMessage: holidayMessage,
@@ -130,8 +135,8 @@ class SellerProfileModel {
   }
 }
 
-/// How many calendar days a shop packs and its parcels travel; all 0 while the
-/// shop did not say.
+/// How many working days a shop packs and calendar days its parcels travel; all
+/// 0 while the shop did not say.
 class DeliveryTimesModel {
   const DeliveryTimesModel({this.packingDays = 0, this.minDays = 0, this.maxDays = 0});
 
@@ -157,6 +162,49 @@ class DeliveryTimesModel {
   };
 }
 
+/// The days a shop packs nothing; it still takes orders then.
+class ShopDaysOffModel {
+  const ShopDaysOffModel({this.weekdays = const [], this.dates = const []});
+
+  factory ShopDaysOffModel.fromJson(Map<String, dynamic> json) => ShopDaysOffModel(
+    weekdays: [
+      for (final day in json['closed_weekdays'] as List<dynamic>? ?? const []) (day as num).toInt(),
+    ],
+    dates: [for (final day in json['closed_dates'] as List<dynamic>? ?? const []) '$day'],
+  );
+
+  static const maxDates = 60;
+
+  /// [DateTime.monday] to [DateTime.sunday].
+  final List<int> weekdays;
+
+  /// Single days on top of them, `YYYY-MM-DD`.
+  final List<String> dates;
+
+  bool get isEmpty => weekdays.isEmpty && dates.isEmpty;
+
+  /// Switches a weekday, but never leaves the shop without a working day.
+  ShopDaysOffModel toggled(int weekday) {
+    final next = {...weekdays};
+    if (!next.remove(weekday)) next.add(weekday);
+    if (next.length == DateTime.daysPerWeek) return this;
+    return ShopDaysOffModel(weekdays: next.toList()..sort(), dates: dates);
+  }
+
+  ShopDaysOffModel withDate(String day) =>
+      ShopDaysOffModel(weekdays: weekdays, dates: {...dates, day}.toList()..sort());
+
+  ShopDaysOffModel withoutDate(String day) => ShopDaysOffModel(
+    weekdays: weekdays,
+    dates: [
+      for (final other in dates)
+        if (other != day) other,
+    ],
+  );
+
+  Map<String, dynamic> toJson() => {'closed_weekdays': weekdays, 'closed_dates': dates};
+}
+
 class SellerProfileDraft {
   const SellerProfileDraft({
     required this.description,
@@ -168,6 +216,7 @@ class SellerProfileDraft {
     this.shippingFeeSatang = 0,
     this.freeShippingMinSatang = 0,
     this.deliveryTimes = const DeliveryTimesModel(),
+    this.daysOff = const ShopDaysOffModel(),
   });
 
   final String description;
@@ -179,6 +228,7 @@ class SellerProfileDraft {
   final int shippingFeeSatang;
   final int freeShippingMinSatang;
   final DeliveryTimesModel deliveryTimes;
+  final ShopDaysOffModel daysOff;
 
   Map<String, dynamic> toJson() => {
     'description': description.trim(),
@@ -190,6 +240,7 @@ class SellerProfileDraft {
     'shipping_fee_satang': shippingFeeSatang,
     'free_shipping_min_satang': freeShippingMinSatang,
     ...deliveryTimes.toJson(),
+    ...daysOff.toJson(),
   };
 }
 

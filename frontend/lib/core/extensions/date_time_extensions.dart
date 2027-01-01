@@ -33,6 +33,9 @@ extension DateTimeFormatting on DateTime {
   /// December 25, 2026, for a calendar day without a time.
   String longDay(String locale) => DateFormat.yMMMMd(locale).format(this);
 
+  /// Saturday
+  String weekdayName(String locale) => DateFormat.EEEE(locale).format(this);
+
   /// 2026-12-25, the API's calendar day.
   String isoDay() => DateFormat('yyyy-MM-dd', 'en').format(this);
 }

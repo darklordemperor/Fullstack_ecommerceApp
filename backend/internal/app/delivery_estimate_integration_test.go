@@ -46,6 +46,28 @@ func TestDeliveryDatesArePromisedAtCheckout(t *testing.T) {
 		t.Fatalf("the order promises %s to %s", order.EstimatedDeliveryFrom, order.EstimatedDeliveryUntil)
 	}
 
+	// Off today and tomorrow: one packing day ends the day after.
+	save(map[string]any{"packing_days": 1, "delivery_min_days": 1, "delivery_max_days": 3,
+		"closed_dates": []string{inDays(1), inDays(0), inDays(-3)}})
+	off := save(map[string]any{"description": "Lamps"})
+	if len(off.ClosedDates) != 2 || off.EstimatedDeliveryFrom != inDays(3) || off.EstimatedDeliveryUntil != inDays(5) {
+		t.Fatalf("with days off: %+v", off)
+	}
+	response = server.request(t, http.MethodPost, "/api/v1/cart/shipping-quote", customer.Token, "",
+		map[string]any{"lines": []map[string]any{{"product_id": lamp.ID.Hex(), "quantity": 1}}})
+	requireSuccess(t, response, http.StatusOK)
+	var quote model.ShippingQuote
+	decodeJSON(t, response.Data, &quote)
+	if quote.Sellers[0].EstimatedDeliveryFrom != inDays(3) {
+		t.Fatalf("quote = %+v", quote)
+	}
+	requireError(t, server.request(t, http.MethodPut, "/api/v1/seller/profile", seller.Token, "",
+		map[string]any{"closed_weekdays": []int{1, 2, 3, 4, 5, 6, 7}}), http.StatusBadRequest, "bad_request")
+	if open := save(map[string]any{"closed_dates": []string{}}); len(open.ClosedDates) != 0 ||
+		open.EstimatedDeliveryFrom != inDays(2) {
+		t.Fatalf("days off taken back: %+v", open)
+	}
+
 	cleared := save(map[string]any{"packing_days": 0, "delivery_min_days": 0, "delivery_max_days": 0})
 	if cleared.EstimatedDeliveryFrom != "" {
 		t.Fatalf("no times, but a date: %+v", cleared)
