@@ -2383,3 +2383,15 @@ forecast, delivery dates and cart reminders.
 - The test fixture reminds of a cart after one minute instead of three days.
 - Verified: the journey passed on its own on API 36 at font scale 2.0. The
   complete native run comes at the end of this list.
+
+### 2. Why orders are cancelled
+
+- The cancel dialog asks the customer why, with seven choices. It is optional:
+  the button works without an answer, and older apps keep working.
+- An order that was not paid in time, or whose payment was refused, gets its
+  reason from the system. Orders cancelled before this count as "No reason given".
+- The reason shows on the order for customer and shop. Shops see totals for the
+  last 30 days under Analytics, admins for the chosen days under Sales.
+- No migration; the figures use indexes that were already there.
+- Verified: Go unit, lint and the whole MongoDB suite, 702 Flutter tests, 156
+  dashboard tests. Not run natively yet.

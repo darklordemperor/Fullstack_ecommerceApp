@@ -30,6 +30,10 @@ func (emptySalesReport) CancelledOrdersByDay(context.Context, model.SalesWindow)
 	return nil, nil
 }
 
+func (emptySalesReport) CancelReasons(context.Context, model.SalesWindow) ([]model.CancelReasonOrders, error) {
+	return []model.CancelReasonOrders{}, nil
+}
+
 func (emptySalesReport) CompletedRefundsByDay(context.Context, model.SalesWindow) ([]model.SalesRefundDay, error) {
 	return nil, nil
 }

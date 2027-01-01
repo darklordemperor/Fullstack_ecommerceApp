@@ -13,6 +13,7 @@ import 'package:ecommerce_frontend/features/checkout/data/payment_presenter.dart
 import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
 import 'package:ecommerce_frontend/features/order/data/repositories/order_repository_impl.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_cancel_reason.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/repositories/order_repository.dart';
@@ -188,11 +189,11 @@ class UnpaidOrderActions extends _$UnpaidOrderActions {
   }
 
   /// Returns how many orders the cancel covered.
-  Future<int> cancel() async {
+  Future<int> cancel(OrderCancelReason? reason) async {
     state = .cancel;
     final link = ref.keepAlive();
     try {
-      final cancelled = await ref.read(orderRepositoryProvider).cancel(orderId);
+      final cancelled = await ref.read(orderRepositoryProvider).cancel(orderId, reason: reason);
       return cancelled.length;
     } finally {
       _finish();

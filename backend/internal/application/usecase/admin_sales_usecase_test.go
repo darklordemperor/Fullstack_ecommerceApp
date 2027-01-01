@@ -42,6 +42,10 @@ func (f *fakeSalesReport) CancelledOrdersByDay(context.Context, model.SalesWindo
 	return f.cancelled, nil
 }
 
+func (*fakeSalesReport) CancelReasons(context.Context, model.SalesWindow) ([]model.CancelReasonOrders, error) {
+	return []model.CancelReasonOrders{}, nil
+}
+
 func (f *fakeSalesReport) CompletedRefundsByDay(context.Context, model.SalesWindow) ([]model.SalesRefundDay, error) {
 	return f.refunds, nil
 }

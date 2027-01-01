@@ -10,6 +10,7 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_session.dart';
 import 'package:ecommerce_frontend/features/order/data/repositories/order_repository_impl.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_cancel_reason.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/repositories/order_repository.dart';
@@ -206,7 +207,8 @@ class _ReceiptOrders implements OrderRepository {
   Future<PaymentSession> retryPayment(String orderId) => throw UnimplementedError();
 
   @override
-  Future<List<String>> cancel(String orderId) => throw UnimplementedError();
+  Future<List<String>> cancel(String orderId, {OrderCancelReason? reason}) =>
+      throw UnimplementedError();
 
   @override
   Future<Uint8List> receipt(String orderId, {required String language}) async {

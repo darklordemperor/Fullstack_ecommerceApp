@@ -1,3 +1,5 @@
+import 'package:ecommerce_frontend/features/order/domain/entities/order_cancel_reason.dart';
+
 class SellerDailyMetricModel {
   const SellerDailyMetricModel({
     required this.date,
@@ -84,6 +86,19 @@ class SellerProductReturnsModel {
       );
 }
 
+/// How many orders were cancelled before payment for one reason.
+class SellerCancelReasonModel {
+  const SellerCancelReasonModel({required this.reason, required this.orders});
+
+  final OrderCancelReason reason;
+  final int orders;
+
+  factory SellerCancelReasonModel.fromJson(Map<String, dynamic> json) => SellerCancelReasonModel(
+    reason: .fromApi(json['reason']) ?? .notGiven,
+    orders: (json['orders'] as num? ?? 0).toInt(),
+  );
+}
+
 class SellerAnalyticsModel {
   const SellerAnalyticsModel({
     required this.from,
@@ -98,6 +113,7 @@ class SellerAnalyticsModel {
     required this.topProducts,
     this.unitsReturned = 0,
     this.returnProducts = const [],
+    this.cancelReasons = const [],
   });
 
   final DateTime? from;
@@ -117,6 +133,9 @@ class SellerAnalyticsModel {
   /// The most returned products first.
   final List<SellerProductReturnsModel> returnProducts;
 
+  /// The most common first (older APIs omit it).
+  final List<SellerCancelReasonModel> cancelReasons;
+
   factory SellerAnalyticsModel.fromJson(Map<String, dynamic> json) => SellerAnalyticsModel(
     from: .tryParse(json['from'] as String? ?? ''),
     to: .tryParse(json['to'] as String? ?? ''),
@@ -135,6 +154,9 @@ class SellerAnalyticsModel {
     unitsReturned: (json['units_returned'] as num? ?? 0).toInt(),
     returnProducts: (json['return_products'] as List<dynamic>? ?? const <dynamic>[])
         .map((item) => SellerProductReturnsModel.fromJson(.from(item as Map)))
+        .toList(growable: false),
+    cancelReasons: (json['cancel_reasons'] as List<dynamic>? ?? const <dynamic>[])
+        .map((item) => SellerCancelReasonModel.fromJson(.from(item as Map)))
         .toList(growable: false),
   );
 }

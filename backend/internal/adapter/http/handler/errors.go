@@ -82,6 +82,8 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusConflict, httpx.CodeProductInStock, err.Error())
 	case errors.Is(err, domain.ErrInvalidReviewPhoto):
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidReviewPhoto, err.Error())
+	case errors.Is(err, domain.ErrInvalidCancelReason):
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidCancelReason, err.Error())
 	case errors.Is(err, domain.ErrInvalidOrderNote):
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidOrderNote, err.Error())
 	case errors.Is(err, domain.ErrInvalidReviewReply):

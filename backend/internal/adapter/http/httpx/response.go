@@ -63,6 +63,7 @@ const (
 	CodeSavedItemsFull = "saved_items_full"
 	// Product question refusals clients explain.
 	CodeOwnReviewVote        = "own_review_vote"
+	CodeInvalidCancelReason  = "invalid_cancel_reason"
 	CodeInvalidOrderNote     = "invalid_order_note"
 	CodeInvalidReviewReply   = "invalid_review_reply"
 	CodeInvalidQuestion      = "invalid_question"

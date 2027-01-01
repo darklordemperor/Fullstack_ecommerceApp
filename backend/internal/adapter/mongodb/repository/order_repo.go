@@ -175,14 +175,57 @@ func (r *OrderRepository) UpdatePaymentByIDs(
 		"payment_status": paymentStatus, "status": orderStatus,
 		"updated_at": now,
 	}
-	switch orderStatus {
-	case model.OrderStatusPaid:
+	if orderStatus == model.OrderStatusPaid {
 		set["paid_at"] = now
-	case model.OrderStatusCancelled:
-		set["cancelled_at"] = now
 	}
 	_, err := r.collection.UpdateMany(ctx, bson.M{"_id": bson.M{"$in": ids}}, bson.M{"$set": set})
 	return err
+}
+
+func (r *OrderRepository) CancelByIDs(
+	ctx context.Context,
+	ids []model.ID,
+	provider, reference, reason string,
+) error {
+	if len(ids) == 0 {
+		return nil
+	}
+	now := time.Now().UTC()
+	set := bson.M{
+		"payment_provider": provider, "payment_reference": reference,
+		"payment_status": model.PaymentStatusFailed, "status": model.OrderStatusCancelled,
+		"cancelled_at": now, "updated_at": now,
+	}
+	if reason != "" {
+		set["cancel_reason"] = reason
+	}
+	_, err := r.collection.UpdateMany(ctx, bson.M{"_id": bson.M{"$in": ids}}, bson.M{"$set": set})
+	return err
+}
+
+// cancelReasonCounts groups the cancelled orders that match by their reason.
+func cancelReasonCounts(
+	ctx context.Context, orders *mongo.Collection, match bson.M,
+) ([]model.CancelReasonOrders, error) {
+	rows, err := aggregateAll[struct {
+		Reason string `bson:"_id"`
+		Orders int64  `bson:"orders"`
+	}](ctx, orders, mongo.Pipeline{
+		bson.D{{Key: "$match", Value: match}},
+		bson.D{{Key: "$group", Value: bson.M{
+			"_id":    bson.M{"$ifNull": bson.A{"$cancel_reason", model.CancelReasonNotGiven}},
+			"orders": bson.M{"$sum": 1},
+		}}},
+		bson.D{{Key: "$sort", Value: bson.D{{Key: "orders", Value: -1}, {Key: "_id", Value: 1}}}},
+	})
+	if err != nil {
+		return nil, err
+	}
+	reasons := make([]model.CancelReasonOrders, len(rows))
+	for i, row := range rows {
+		reasons[i] = model.CancelReasonOrders{Reason: row.Reason, Orders: row.Orders}
+	}
+	return reasons, nil
 }
 
 func (r *OrderRepository) MarkPartlyRefunded(
@@ -409,6 +452,16 @@ func (r *OrderRepository) SellerAnalytics(
 		return nil, err
 	}
 	topCursor.Close(ctx)
+
+	analytics.CancelReasons, err = cancelReasonCounts(ctx, r.collection, bson.M{
+		"seller_id":      sellerID,
+		"payment_status": model.PaymentStatusFailed,
+		"status":         model.OrderStatusCancelled,
+		"created_at":     bson.M{"$gte": from, "$lt": to},
+	})
+	if err != nil {
+		return nil, err
+	}
 	return analytics, nil
 }
 

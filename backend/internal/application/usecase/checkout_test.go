@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -522,6 +523,17 @@ func (r *checkoutOrderRepo) UpdatePaymentByIDs(
 		}
 	}
 	return nil
+}
+
+func (r *checkoutOrderRepo) CancelByIDs(
+	ctx context.Context, ids []model.ID, provider, reference, reason string,
+) error {
+	for i := range r.orders {
+		if slices.Contains(ids, r.orders[i].ID) {
+			r.orders[i].CancelReason = reason
+		}
+	}
+	return r.UpdatePaymentByIDs(ctx, ids, provider, reference, model.PaymentStatusFailed, model.OrderStatusCancelled)
 }
 
 func (*checkoutOrderRepo) MarkPartlyRefunded(context.Context, model.ID, string, int64, int64) (bool, error) {

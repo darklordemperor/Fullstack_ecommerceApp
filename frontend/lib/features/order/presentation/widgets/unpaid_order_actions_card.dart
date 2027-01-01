@@ -1,11 +1,11 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
-import 'package:ecommerce_frontend/core/extensions/theme_context.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/network/offline_status.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
+import 'package:ecommerce_frontend/features/order/presentation/widgets/cancel_order_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -90,39 +90,17 @@ class UnpaidOrderActionsCard extends ConsumerWidget {
   Future<void> _cancel(BuildContext context, WidgetRef ref, int orderCount) async {
     final l10n = context.l10n;
     final messenger = ref.read(appMessengerProvider).of(context);
-    final confirmed = await showDialog<bool>(
+    final choice = await showDialog<CancelOrderChoice>(
       context: context,
       routeSettings: const RouteSettings(name: 'cancel-unpaid-order'),
-      builder: (dialogContext) => AlertDialog(
-        // Long Thai copy at large text sizes must scroll, not overflow.
-        scrollable: true,
-        title: Text(l10n.cancelOrderConfirmTitle),
-        content: Text(
-          [
-            l10n.cancelOrderConfirmBody,
-            if (orderCount > 1) l10n.cancelOrderConfirmMultiple(orderCount),
-          ].join('\n\n'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancelOrderKeep),
-          ),
-          FilledButton(
-            key: AppWidgetKeys.orderCancelConfirmButton,
-            style: dialogContext.visuals.dangerButtonStyle,
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.cancelOrderButton),
-          ),
-        ],
-      ),
+      builder: (_) => CancelOrderDialog(orderCount: orderCount),
     );
-    if (confirmed != true || !context.mounted) return;
+    if (choice == null || !context.mounted) return;
     try {
-      _show(
-        messenger,
-        l10n.ordersCancelled(await ref.read(unpaidOrderActionsProvider(orderId).notifier).cancel()),
-      );
+      final cancelled = await ref
+          .read(unpaidOrderActionsProvider(orderId).notifier)
+          .cancel(choice.reason);
+      _show(messenger, l10n.ordersCancelled(cancelled));
     } on Exception catch (error) {
       _show(messenger, friendlyError(error, l10n));
     }

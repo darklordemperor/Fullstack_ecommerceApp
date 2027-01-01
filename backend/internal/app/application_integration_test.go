@@ -2350,7 +2350,12 @@ func TestCustomerCancelsAndPaysAgainForUnpaidOrders(t *testing.T) {
 		server.request(t, http.MethodPost, orderPath("not-an-id", "cancel"), customer.Token, "", nil),
 		http.StatusBadRequest, "validation_error")
 
-	cancel := server.request(t, http.MethodPost, orderPath(abandoned.OrderIDs[0], "cancel"), customer.Token, "", nil)
+	requireError(t,
+		server.request(t, http.MethodPost, orderPath(abandoned.OrderIDs[0], "cancel"), customer.Token, "",
+			map[string]any{"reason": "bored"}),
+		http.StatusBadRequest, "invalid_cancel_reason")
+	cancel := server.request(t, http.MethodPost, orderPath(abandoned.OrderIDs[0], "cancel"), customer.Token, "",
+		map[string]any{"reason": model.CancelReasonWrongAddress})
 	requireSuccess(t, cancel, http.StatusOK)
 	var cancelled struct {
 		OrderIDs []string `json:"cancelled_order_ids"`
@@ -2366,8 +2371,17 @@ func TestCustomerCancelsAndPaysAgainForUnpaidOrders(t *testing.T) {
 	requireSuccess(t, orderResponse, http.StatusOK)
 	var order model.Order
 	decodeJSON(t, orderResponse.Data, &order)
-	if order.Status != model.OrderStatusCancelled || order.PaymentStatus != model.PaymentStatusFailed {
-		t.Fatalf("order should be cancelled: status=%q payment=%q", order.Status, order.PaymentStatus)
+	if order.Status != model.OrderStatusCancelled || order.PaymentStatus != model.PaymentStatusFailed ||
+		order.CancelReason != model.CancelReasonWrongAddress {
+		t.Fatalf("order should be cancelled: %+v", order)
+	}
+	analytics := server.request(t, http.MethodGet, "/api/v1/seller/analytics", seller.Token, "", nil)
+	requireSuccess(t, analytics, http.StatusOK)
+	var figures model.SellerAnalytics
+	decodeJSON(t, analytics.Data, &figures)
+	if len(figures.CancelReasons) != 1 ||
+		figures.CancelReasons[0] != (model.CancelReasonOrders{Reason: model.CancelReasonWrongAddress, Orders: 1}) {
+		t.Fatalf("the shop should see why: %+v", figures.CancelReasons)
 	}
 	checkoutID, err := model.IDFromHex(abandoned.CheckoutID)
 	if err != nil {

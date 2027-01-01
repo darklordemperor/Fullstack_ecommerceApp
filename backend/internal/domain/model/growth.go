@@ -414,6 +414,9 @@ type SellerAnalytics struct {
 	// window; ReturnProducts lists the most returned products first.
 	UnitsReturned  int64                  `json:"units_returned"`
 	ReturnProducts []SellerProductReturns `json:"return_products"`
+	// CancelReasons says why orders placed in the window were cancelled before
+	// payment, the most common first.
+	CancelReasons []CancelReasonOrders `json:"cancel_reasons"`
 }
 
 const (

@@ -12,6 +12,7 @@ import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_ses
 import 'package:ecommerce_frontend/features/home/domain/entities/tab_badge_counts.dart';
 import 'package:ecommerce_frontend/features/home/presentation/providers/tab_badges_provider.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_cancel_reason.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/repositories/order_repository.dart';
@@ -145,7 +146,7 @@ class OrderRepositoryStub implements OrderRepository {
       throw UnsupportedError('Paid orders cannot be paid again');
 
   @override
-  Future<List<String>> cancel(String orderId) =>
+  Future<List<String>> cancel(String orderId, {OrderCancelReason? reason}) =>
       throw UnsupportedError('Paid orders cannot be cancelled');
 
   @override

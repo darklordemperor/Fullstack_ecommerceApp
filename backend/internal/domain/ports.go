@@ -298,6 +298,9 @@ type OrderRepository interface {
 	FindAll(ctx context.Context) ([]model.Order, error)
 	Page(ctx context.Context, page model.PageRequest, search string) ([]model.Order, model.PageMeta, error)
 	UpdatePaymentByIDs(ctx context.Context, ids []model.ID, provider, reference, paymentStatus, orderStatus string) error
+	// CancelByIDs cancels unpaid orders whose payment failed or was given up;
+	// an empty reason stores none.
+	CancelByIDs(ctx context.Context, ids []model.ID, provider, reference, reason string) error
 	MarkRefunded(ctx context.Context, orderID model.ID, paymentReference string) (bool, error)
 	// MarkPartlyRefunded records a partial refund on a paid order, once; the
 	// order keeps its status and payment status.
@@ -708,6 +711,8 @@ type SalesReportRepository interface {
 	// CancelledOrdersByDay counts orders cancelled before payment (customer
 	// cancel, reservation expiry or failed payment) by the day it happened.
 	CancelledOrdersByDay(ctx context.Context, window model.SalesWindow) ([]model.SalesCountDay, error)
+	// CancelReasons counts the same orders by reason, the most common first.
+	CancelReasons(ctx context.Context, window model.SalesWindow) ([]model.CancelReasonOrders, error)
 	// CompletedRefundsByDay sums completed refunds by completion day.
 	CompletedRefundsByDay(ctx context.Context, window model.SalesWindow) ([]model.SalesRefundDay, error)
 	// CommissionByDay sums payout ledger commission by the day it was booked.

@@ -227,6 +227,15 @@ func (r *SalesReportRepository) CancelledOrdersByDay(
 	return days, nil
 }
 
+func (r *SalesReportRepository) CancelReasons(
+	ctx context.Context,
+	window model.SalesWindow,
+) ([]model.CancelReasonOrders, error) {
+	return cancelReasonCounts(ctx, r.orders, timedMatch(
+		bson.M{"status": model.OrderStatusCancelled}, "cancelled_at", "updated_at", window,
+	))
+}
+
 func (r *SalesReportRepository) CompletedRefundsByDay(
 	ctx context.Context,
 	window model.SalesWindow,

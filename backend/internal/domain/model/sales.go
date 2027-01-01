@@ -40,6 +40,9 @@ type AdminSalesReport struct {
 	// ShopReturns lists the shops whose orders paid in the range came back
 	// the most, most returned units first.
 	ShopReturns []SalesShopReturns `json:"shop_returns"`
+	// CancelReasons splits Totals.CancelledOrders by reason, the most common
+	// first.
+	CancelReasons []CancelReasonOrders `json:"cancel_reasons"`
 }
 
 // SalesTotals sums the report's days.

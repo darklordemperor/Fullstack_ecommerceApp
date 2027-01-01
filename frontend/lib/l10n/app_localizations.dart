@@ -7340,6 +7340,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use voucher'**
   String get voucherUse;
+
+  /// No description provided for @cancelReasonQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you cancelling? (optional)'**
+  String get cancelReasonQuestion;
+
+  /// No description provided for @cancelReasonChangedMind.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed my mind'**
+  String get cancelReasonChangedMind;
+
+  /// No description provided for @cancelReasonWrongItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked the wrong item'**
+  String get cancelReasonWrongItem;
+
+  /// No description provided for @cancelReasonWrongAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong address'**
+  String get cancelReasonWrongAddress;
+
+  /// No description provided for @cancelReasonFoundCheaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Found it cheaper'**
+  String get cancelReasonFoundCheaper;
+
+  /// No description provided for @cancelReasonShippingCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery costs too much'**
+  String get cancelReasonShippingCost;
+
+  /// No description provided for @cancelReasonPaymentProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not pay'**
+  String get cancelReasonPaymentProblem;
+
+  /// No description provided for @cancelReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get cancelReasonOther;
+
+  /// No description provided for @cancelReasonExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid in time'**
+  String get cancelReasonExpired;
+
+  /// No description provided for @cancelReasonPaymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment refused'**
+  String get cancelReasonPaymentFailed;
+
+  /// No description provided for @cancelReasonNotGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'No reason given'**
+  String get cancelReasonNotGiven;
+
+  /// No description provided for @cancelReasonsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why orders were cancelled'**
+  String get cancelReasonsTitle;
+
+  /// No description provided for @noCancelledOrdersInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders were cancelled in this period.'**
+  String get noCancelledOrdersInPeriod;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

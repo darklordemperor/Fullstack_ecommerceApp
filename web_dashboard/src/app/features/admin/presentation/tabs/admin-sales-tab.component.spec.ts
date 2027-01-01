@@ -106,14 +106,26 @@ describe('AdminSalesTabComponent', () => {
     expect(returns).toHaveBeenCalled();
   });
 
+  it('says why orders were cancelled', () => {
+    expect(text()).toContain('Not paid in time');
+    expect(text()).toContain('No reason given');
+  });
+
   it('shows empty lists and API errors in plain words', () => {
     api.salesReport.mockReturnValue(
-      of({ ...salesReport(), top_sellers: [], top_products: [], shop_returns: [] }),
+      of({
+        ...salesReport(),
+        top_sellers: [],
+        top_products: [],
+        shop_returns: [],
+        cancel_reasons: [],
+      }),
     );
     button('Reload').click();
     fixture.detectChanges();
     expect(text()).toContain('No paid orders in this range.');
     expect(text()).toContain('No returns from orders paid in this range.');
+    expect(text()).toContain('No orders were cancelled in this range.');
 
     api.salesReport.mockReturnValue(
       throwError(() => new HttpErrorResponse({ status: 500, error: { error: 'boom' } })),
@@ -194,6 +206,10 @@ function salesReport(): AdminSalesReportModel {
         units_returned: 3,
         return_rate_bps: 750,
       },
+    ],
+    cancel_reasons: [
+      { reason: 'expired', orders: 4 },
+      { reason: 'not_given', orders: 1 },
     ],
     commission: { sales_satang: 5_000, reversals_satang: 0, net_satang: 5_000 },
   };

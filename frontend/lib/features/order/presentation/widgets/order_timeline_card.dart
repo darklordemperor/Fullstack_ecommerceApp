@@ -7,6 +7,7 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_timeline.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/parcel_event.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
+import 'package:ecommerce_frontend/features/order/presentation/widgets/cancel_order_dialog.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/delivery_window_line.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
@@ -82,6 +83,8 @@ class OrderTimelineCard extends ConsumerWidget {
                               step.at!.mediumDateTime24(language),
                               style: theme.textTheme.bodySmall,
                             ),
+                          if (order.cancelReason case final reason? when step.stage == .cancelled)
+                            Text(cancelReasonLabel(l10n, reason)),
                           if (step.stage == .shipped && step.reached && tracking.isNotEmpty)
                             Wrap(
                               crossAxisAlignment: .center,

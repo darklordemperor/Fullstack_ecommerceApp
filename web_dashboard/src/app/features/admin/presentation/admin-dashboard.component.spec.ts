@@ -293,6 +293,7 @@ function emptyDashboardApi(): Partial<AdminApiService> {
         top_sellers: [],
         top_products: [],
         shop_returns: [],
+        cancel_reasons: [],
         commission: { sales_satang: 0, reversals_satang: 0, net_satang: 0 },
       }),
   };

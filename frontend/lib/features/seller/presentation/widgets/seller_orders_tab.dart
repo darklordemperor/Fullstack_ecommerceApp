@@ -10,6 +10,7 @@ import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
+import 'package:ecommerce_frontend/features/order/presentation/widgets/cancel_order_dialog.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/order_filter_bar.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/orders_empty.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
@@ -127,6 +128,8 @@ class SellerOrderCard extends StatelessWidget {
                     order.totalBaht.asCurrency(moneyLocale),
                   ),
                 ),
+                if (order.cancelReason case final reason?)
+                  Text(cancelReasonLabel(context.l10n, reason)),
               ],
             ),
             SellerOrderRecipient(

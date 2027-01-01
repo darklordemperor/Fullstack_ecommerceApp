@@ -1209,5 +1209,18 @@
   "voucherFollowReward": "สิทธิ์จากการติดตามร้าน",
   "voucherWalletFull": "บันทึกคูปองได้สูงสุด 50 ใบ โปรดนำออกก่อนหนึ่งใบ",
   "voucherSuggestion": "ลด {amount} ด้วยคูปองของคุณจาก {shop}",
-  "voucherUse": "ใช้คูปอง"
+  "voucherUse": "ใช้คูปอง",
+  "cancelReasonQuestion": "ยกเลิกเพราะอะไร (ไม่บังคับ)",
+  "cancelReasonChangedMind": "เปลี่ยนใจ",
+  "cancelReasonWrongItem": "เลือกสินค้าผิด",
+  "cancelReasonWrongAddress": "ที่อยู่ไม่ถูกต้อง",
+  "cancelReasonFoundCheaper": "เจอราคาถูกกว่า",
+  "cancelReasonShippingCost": "ค่าส่งแพงเกินไป",
+  "cancelReasonPaymentProblem": "ชำระเงินไม่ได้",
+  "cancelReasonOther": "อื่น ๆ",
+  "cancelReasonExpired": "ไม่ได้ชำระเงินภายในเวลา",
+  "cancelReasonPaymentFailed": "การชำระเงินถูกปฏิเสธ",
+  "cancelReasonNotGiven": "ไม่ได้ระบุเหตุผล",
+  "cancelReasonsTitle": "สาเหตุที่คำสั่งซื้อถูกยกเลิก",
+  "noCancelledOrdersInPeriod": "ไม่มีคำสั่งซื้อที่ถูกยกเลิกในช่วงนี้"
 }

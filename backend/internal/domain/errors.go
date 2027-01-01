@@ -78,6 +78,7 @@ var (
 	ErrProductInStock    = errors.New("the product is in stock; restock alerts are for sold-out products")
 
 	ErrOwnReviewVote        = errors.New("you cannot vote on your own review or on reviews of your products")
+	ErrInvalidCancelReason  = errors.New("unknown reason for cancelling an order")
 	ErrInvalidOrderNote     = errors.New("a note to the shop has at most 300 characters")
 	ErrInvalidReviewReply   = errors.New("replies are 2-1000 characters")
 	ErrInvalidQuestion      = errors.New("questions are 10-500 characters and answers 2-1000 characters")

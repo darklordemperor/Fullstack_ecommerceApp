@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/features/order/domain/entities/delivery_window.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_cancel_reason.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/parcel_event.dart';
 
 class OrderItemModel {
@@ -67,6 +68,7 @@ class OrderModel {
     this.shippedAt,
     this.deliveredAt,
     this.cancelledAt,
+    this.cancelReason,
     this.refundedAt,
     this.refundedSatang = 0,
   });
@@ -115,6 +117,9 @@ class OrderModel {
   final DateTime? shippedAt;
   final DateTime? deliveredAt;
   final DateTime? cancelledAt;
+
+  /// Null when nobody gave one.
+  final OrderCancelReason? cancelReason;
   final DateTime? refundedAt;
 
   /// What a partial refund paid back; the order stays delivered.
@@ -156,6 +161,7 @@ class OrderModel {
       shippedAt: _time(json['shipped_at']),
       deliveredAt: _time(json['delivered_at']),
       cancelledAt: _time(json['cancelled_at']),
+      cancelReason: .fromApi(json['cancel_reason']),
       refundedAt: _time(json['refunded_at']),
       refundedSatang: (json['refunded_satang'] as num?)?.toInt() ?? 0,
     );

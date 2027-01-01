@@ -4256,4 +4256,43 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get voucherUse => 'ใช้คูปอง';
+
+  @override
+  String get cancelReasonQuestion => 'ยกเลิกเพราะอะไร (ไม่บังคับ)';
+
+  @override
+  String get cancelReasonChangedMind => 'เปลี่ยนใจ';
+
+  @override
+  String get cancelReasonWrongItem => 'เลือกสินค้าผิด';
+
+  @override
+  String get cancelReasonWrongAddress => 'ที่อยู่ไม่ถูกต้อง';
+
+  @override
+  String get cancelReasonFoundCheaper => 'เจอราคาถูกกว่า';
+
+  @override
+  String get cancelReasonShippingCost => 'ค่าส่งแพงเกินไป';
+
+  @override
+  String get cancelReasonPaymentProblem => 'ชำระเงินไม่ได้';
+
+  @override
+  String get cancelReasonOther => 'อื่น ๆ';
+
+  @override
+  String get cancelReasonExpired => 'ไม่ได้ชำระเงินภายในเวลา';
+
+  @override
+  String get cancelReasonPaymentFailed => 'การชำระเงินถูกปฏิเสธ';
+
+  @override
+  String get cancelReasonNotGiven => 'ไม่ได้ระบุเหตุผล';
+
+  @override
+  String get cancelReasonsTitle => 'สาเหตุที่คำสั่งซื้อถูกยกเลิก';
+
+  @override
+  String get noCancelledOrdersInPeriod => 'ไม่มีคำสั่งซื้อที่ถูกยกเลิกในช่วงนี้';
 }

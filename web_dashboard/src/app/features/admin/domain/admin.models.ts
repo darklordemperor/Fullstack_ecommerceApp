@@ -412,6 +412,12 @@ export interface AdminSalesShopReturnsModel {
   readonly return_rate_bps: number;
 }
 
+/** Orders cancelled before payment for one reason. */
+export interface CancelReasonOrdersModel {
+  readonly reason: string;
+  readonly orders: number;
+}
+
 export interface AdminSalesTopSellerModel {
   readonly seller_id: string;
   readonly seller_name: string;
@@ -442,6 +448,8 @@ export interface AdminSalesReportModel {
   readonly top_products: readonly AdminSalesTopProductModel[];
   /** The most returned shops first, at most ten. */
   readonly shop_returns: readonly AdminSalesShopReturnsModel[];
+  /** Why orders were cancelled before payment, the most common first. */
+  readonly cancel_reasons: readonly CancelReasonOrdersModel[];
   readonly commission: {
     readonly sales_satang: number;
     /** Refund reversals; zero or negative. */

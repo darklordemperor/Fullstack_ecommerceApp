@@ -18,6 +18,7 @@ type OrderCard struct {
 	TrackingCarrier string          `json:"tracking_carrier,omitempty"`
 	TrackingNumber  string          `json:"tracking_number,omitempty"`
 	CreatedAt       time.Time       `json:"created_at"`
+	CancelReason    string          `json:"cancel_reason,omitempty"`
 	// Who gets it, for the lists of shops and admins only.
 	CustomerName string `json:"customer_name,omitempty"`
 	// Where it goes and what the customer wrote, for the shop only.
@@ -57,6 +58,7 @@ func OrderCards(orders []Order) []OrderCard {
 			TotalSatang: order.TotalSatang, RefundedSatang: order.RefundedSatang,
 			Status: order.Status, PaymentStatus: order.PaymentStatus, ShippingMethod: order.ShippingMethod,
 			TrackingCarrier: order.TrackingCarrier, TrackingNumber: order.TrackingNumber, CreatedAt: order.CreatedAt,
+			CancelReason: order.CancelReason,
 		}
 	}
 	return cards

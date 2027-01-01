@@ -230,11 +230,15 @@ func (u *PaymentUsecase) PrepareOrder(
 // returns the IDs of every order it cancelled. The provider payment is
 // cancelled first, so a payment that is already processing is refused
 // instead of succeeding after the stock was released. Cancelling an order
-// that is already cancelled succeeds.
+// that is already cancelled succeeds and keeps its reason.
 func (u *PaymentUsecase) CancelOrder(
 	ctx context.Context,
 	userID, orderID model.ID,
+	reason string,
 ) ([]model.ID, error) {
+	if reason != "" && !model.ValidCustomerCancelReason(reason) {
+		return nil, domain.ErrInvalidCancelReason
+	}
 	if u.inventory == nil {
 		return nil, errors.New("order cancellation needs inventory reconciliation")
 	}
@@ -263,7 +267,7 @@ func (u *PaymentUsecase) CancelOrder(
 			return nil, err
 		}
 	}
-	cancelled, err := u.inventory.CancelCheckout(ctx, checkout.ID, "customer_cancelled")
+	cancelled, err := u.inventory.CancelCheckout(ctx, checkout.ID, "customer_cancelled", reason)
 	if err != nil {
 		return nil, err
 	}
@@ -464,16 +468,10 @@ func (u *PaymentUsecase) applyPaymentStatusInTransaction(
 		paymentStatus != model.PaymentStatusFailed {
 		return nil
 	}
-	var orderStatus string
-	if paymentStatus == model.PaymentStatusPaid {
-		orderStatus = model.OrderStatusPaid
-		if u.inventory != nil {
-			if err := u.inventory.Commit(ctx, checkout.ID); err != nil {
-				return err
-			}
+	if paymentStatus == model.PaymentStatusPaid && u.inventory != nil {
+		if err := u.inventory.Commit(ctx, checkout.ID); err != nil {
+			return err
 		}
-	} else {
-		orderStatus = model.OrderStatusCancelled
 	}
 	changed, err := u.checkouts.TransitionPaymentStatus(
 		ctx,
@@ -492,10 +490,18 @@ func (u *PaymentUsecase) applyPaymentStatusInTransaction(
 			return err
 		}
 	}
-	if err := u.orders.UpdatePaymentByIDs(
-		ctx, checkout.OrderIDs, checkout.PaymentProvider,
-		checkout.PaymentReference, paymentStatus, orderStatus,
-	); err != nil {
+	if paymentStatus == model.PaymentStatusFailed {
+		err = u.orders.CancelByIDs(
+			ctx, checkout.OrderIDs, checkout.PaymentProvider,
+			checkout.PaymentReference, model.CancelReasonPaymentFailed,
+		)
+	} else {
+		err = u.orders.UpdatePaymentByIDs(
+			ctx, checkout.OrderIDs, checkout.PaymentProvider,
+			checkout.PaymentReference, paymentStatus, model.OrderStatusPaid,
+		)
+	}
+	if err != nil {
 		return err
 	}
 	if u.coupons != nil {

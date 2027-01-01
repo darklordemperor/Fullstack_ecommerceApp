@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 
 import { AdminSalesStore } from '../../application/admin-sales.store';
 import { formatBahtExact } from '../../domain/admin-display';
+import { cancelReasonLabel } from '../../domain/cancel-reasons';
 import { type ChartPoint, barChart } from '../../domain/sales-chart';
 import {
   SALES_PRESETS,
@@ -59,6 +60,7 @@ export class AdminSalesTabComponent {
   readonly formatDay = formatDay;
   readonly formatCompactBaht = formatCompactBaht;
   readonly returnRate = returnRatePercent;
+  readonly cancelReason = cancelReasonLabel;
 
   private readonly gmvPoints = computed<ChartPoint[]>(
     () =>

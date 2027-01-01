@@ -259,6 +259,8 @@ abstract final class AppWidgetKeys {
   static const shipOrdersConfirm = ValueKey<String>('ship-orders-confirm');
   static ValueKey<String> shipOrderNumber(String id) => ValueKey('ship-order-number-$id');
   static const downloadOrders = ValueKey<String>('download-orders');
+  static ValueKey<String> orderCancelReason(String reason) =>
+      ValueKey<String>('order-cancel-reason-$reason');
   static ValueKey<String> packingSlip(String orderId) => ValueKey<String>('packing-slip-$orderId');
   static const chatQuickReplies = ValueKey<String>('chat-quick-replies');
   static const quickReplyAdd = ValueKey<String>('quick-reply-add');

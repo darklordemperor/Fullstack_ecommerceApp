@@ -16,6 +16,7 @@ import 'package:ecommerce_frontend/features/checkout/domain/entities/payment_ses
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/screens/notifications_screen.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/checkout_inventory_status.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_cancel_reason.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/repositories/order_repository.dart';
@@ -138,10 +139,16 @@ void main() {
       find.textContaining('This checkout created 2 orders from different shops.'),
       findsOneWidget,
     );
+    final reason = find.byKey(AppWidgetKeys.orderCancelReason('wrongAddress'));
+    await tester.ensureVisible(reason);
+    await tester.pumpUntilSettled();
+    await tester.tap(reason);
+    await tester.pumpUntilSettled();
     await tester.tap(find.byKey(AppWidgetKeys.orderCancelConfirmButton));
     await tester.pumpUntilSettled();
 
     expect(orders.cancels, ['order-1']);
+    expect(orders.cancelReason, OrderCancelReason.wrongAddress);
     expect(find.text('2 orders cancelled'), findsOneWidget);
     expect(find.byKey(AppWidgetKeys.orderCancelButton), findsNothing);
     expect(find.text('Cancelled'), findsWidgets);
@@ -316,6 +323,7 @@ class _OrderRepositoryFake implements OrderRepository {
   DioException? cancelError;
   final retries = <String>[];
   final cancels = <String>[];
+  OrderCancelReason? cancelReason;
   final addressChanges = <(String, String)>[];
   DioException? addressError;
   int detailLoads = 0;
@@ -387,8 +395,9 @@ class _OrderRepositoryFake implements OrderRepository {
   }
 
   @override
-  Future<List<String>> cancel(String orderId) async {
+  Future<List<String>> cancel(String orderId, {OrderCancelReason? reason}) async {
     cancels.add(orderId);
+    cancelReason = reason;
     if (cancelError case final error?) throw error;
     status = ('cancelled', 'failed');
     return checkoutOrders;

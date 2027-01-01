@@ -160,6 +160,7 @@ function salesReportFixture(): AdminSalesReportModel {
       },
     ],
     shop_returns: [],
+    cancel_reasons: [],
     commission: { sales_satang: 5_000, reversals_satang: -5_000, net_satang: 0 },
   };
 }

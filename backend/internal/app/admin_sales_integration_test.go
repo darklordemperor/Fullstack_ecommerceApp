@@ -4,6 +4,7 @@ package app_test
 
 import (
 	"net/http"
+	"slices"
 	"testing"
 	"time"
 
@@ -65,7 +66,9 @@ func TestAdminSalesReportBangkokDays(t *testing.T) {
 			bson.A{item(lamp, "Lamp", 90_000, 1)}, bson.M{"paid_at": at("2026-12-04T17:00:00Z")}),
 		// Cancelled (expired), and a legacy cancellation without cancelled_at.
 		order(sellerA, "Lamp Shop", model.OrderStatusCancelled, model.PaymentStatusFailed, 10_000,
-			bson.A{item(lamp, "Lamp", 10_000, 1)}, bson.M{"cancelled_at": at("2026-12-03T10:00:00Z")}),
+			bson.A{item(lamp, "Lamp", 10_000, 1)}, bson.M{
+				"cancelled_at": at("2026-12-03T10:00:00Z"), "cancel_reason": model.CancelReasonExpired,
+			}),
 		order(sellerB, "Chair Shop", model.OrderStatusCancelled, model.PaymentStatusFailed, 10_000,
 			bson.A{item(chair, "Chair", 10_000, 1)}, bson.M{"updated_at": at("2026-12-01T01:00:00Z")}),
 	}
@@ -130,6 +133,12 @@ func TestAdminSalesReportBangkokDays(t *testing.T) {
 		RefundsSatang: 200_000, RefundCount: 1, CancelledOrders: 2,
 	}) {
 		t.Fatalf("totals = %+v", report.Totals)
+	}
+	// The legacy cancellation has no reason.
+	if !slices.Equal(report.CancelReasons, []model.CancelReasonOrders{
+		{Reason: model.CancelReasonExpired, Orders: 1}, {Reason: model.CancelReasonNotGiven, Orders: 1},
+	}) {
+		t.Fatalf("cancel reasons = %+v", report.CancelReasons)
 	}
 	if report.Commission != (model.SalesCommission{SalesSatang: 5_000, ReversalsSatang: -5_000}) {
 		t.Fatalf("commission = %+v", report.Commission)

@@ -79,6 +79,26 @@ void main() {
     final older = SellerAnalyticsModel.fromJson({});
     expect(older.unitsReturned, 0);
     expect(older.returnProducts, isEmpty);
+    expect(older.cancelReasons, isEmpty);
+  });
+
+  testWidgets('the seller sees why orders were cancelled', (tester) async {
+    await _pump(
+      tester,
+      .fromJson({
+        'cancel_reasons': [
+          {'reason': 'found_cheaper', 'orders': 3},
+          {'reason': 'not_given', 'orders': 1},
+        ],
+      }),
+    );
+    await tester.scrollUntilVisible(
+      find.text('No reason given'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Found it cheaper'), findsOneWidget);
+    expect(find.text('3 orders'), findsOneWidget);
   });
 
   testWidgets('the seller sees each product\'s return rate and why items came back', (

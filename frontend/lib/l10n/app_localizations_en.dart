@@ -4426,4 +4426,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voucherUse => 'Use voucher';
+
+  @override
+  String get cancelReasonQuestion => 'Why are you cancelling? (optional)';
+
+  @override
+  String get cancelReasonChangedMind => 'Changed my mind';
+
+  @override
+  String get cancelReasonWrongItem => 'Picked the wrong item';
+
+  @override
+  String get cancelReasonWrongAddress => 'Wrong address';
+
+  @override
+  String get cancelReasonFoundCheaper => 'Found it cheaper';
+
+  @override
+  String get cancelReasonShippingCost => 'Delivery costs too much';
+
+  @override
+  String get cancelReasonPaymentProblem => 'Could not pay';
+
+  @override
+  String get cancelReasonOther => 'Something else';
+
+  @override
+  String get cancelReasonExpired => 'Not paid in time';
+
+  @override
+  String get cancelReasonPaymentFailed => 'Payment refused';
+
+  @override
+  String get cancelReasonNotGiven => 'No reason given';
+
+  @override
+  String get cancelReasonsTitle => 'Why orders were cancelled';
+
+  @override
+  String get noCancelledOrdersInPeriod => 'No orders were cancelled in this period.';
 }

@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"errors"
 	"io"
 	"net/http"
 	"strings"
@@ -73,15 +74,23 @@ func (h *PaymentHandler) RetryOrderPayment(c *gin.Context) {
 }
 
 // CancelOrder cancels an owned unpaid order together with the other orders
-// of its checkout and releases their reserved stock.
+// of its checkout and releases their reserved stock. The body, with the
+// customer's reason, is optional: older apps send none.
 func (h *PaymentHandler) CancelOrder(c *gin.Context) {
 	orderID, err := model.IDFromHex(c.Param("id"))
 	if err != nil {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "invalid order id")
 		return
 	}
+	var request struct {
+		Reason string `json:"reason"`
+	}
+	if err := c.ShouldBindJSON(&request); err != nil && !errors.Is(err, io.EOF) {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "invalid request body")
+		return
+	}
 	cancelled, err := h.payments.CancelOrder(
-		c.Request.Context(), c.MustGet("user_id").(model.ID), orderID,
+		c.Request.Context(), c.MustGet("user_id").(model.ID), orderID, request.Reason,
 	)
 	if err != nil {
 		respondError(c, err)

@@ -559,6 +559,11 @@ product and seller detail links.
   before releasing stock; once the provider is processing or has completed it,
   cancel is refused (409 `payment_in_progress`) and expiry waits for the
   webhook. Pay-again reuses the checkout's intent.
+- Cancel reasons: the cancel's optional body `reason` (400 `invalid_cancel_reason`;
+  older apps send none) is stored as the order's `cancel_reason` by
+  `OrderRepository.CancelByIDs`, the only way an unpaid order is cancelled. The
+  system sets `expired` and `payment_failed`; `not_given` is counted, never
+  stored. Shops see them in analytics, admins in the sales report.
 - Shipping is a per-shop fee per order (free from an optional threshold),
   added after coupons and included in the payment amount. Defaults are 0.
 - Images are stored through the ImageStore port (S3 in production, local

@@ -85,7 +85,7 @@ func TestCancelOrderCancelsTheWholeCheckoutAndReleasesStock(t *testing.T) {
 		t.Fatalf("prepare order payment: %v", err)
 	}
 
-	cancelled, err := f.payments.CancelOrder(ctx, f.userID, f.orderIDs[1])
+	cancelled, err := f.payments.CancelOrder(ctx, f.userID, f.orderIDs[1], model.CancelReasonFoundCheaper)
 	if err != nil {
 		t.Fatalf("cancel order: %v", err)
 	}
@@ -100,7 +100,8 @@ func TestCancelOrderCancelsTheWholeCheckoutAndReleasesStock(t *testing.T) {
 	}
 	for _, order := range f.orders.orders {
 		if order.Status != model.OrderStatusCancelled ||
-			order.PaymentStatus != model.PaymentStatusFailed {
+			order.PaymentStatus != model.PaymentStatusFailed ||
+			order.CancelReason != model.CancelReasonFoundCheaper {
 			t.Fatalf("order should be cancelled: %+v", order)
 		}
 	}
@@ -117,7 +118,7 @@ func TestCancelOrderCancelsTheWholeCheckoutAndReleasesStock(t *testing.T) {
 		t.Fatalf("checkout coupons should be released once, got %d", f.coupons.releaseCalls)
 	}
 
-	again, err := f.payments.CancelOrder(ctx, f.userID, f.orderIDs[0])
+	again, err := f.payments.CancelOrder(ctx, f.userID, f.orderIDs[0], "")
 	if err != nil || len(again) != 2 {
 		t.Fatalf("repeating the cancel should succeed: ids=%v err=%v", again, err)
 	}
@@ -126,9 +127,23 @@ func TestCancelOrderCancelsTheWholeCheckoutAndReleasesStock(t *testing.T) {
 	}
 }
 
+func TestCancelOrderRefusesAnUnknownReason(t *testing.T) {
+	f := newUnpaidCheckout(t, time.Now().UTC().Add(15*time.Minute))
+	// Reasons the system sets are not the customer's to give.
+	for _, reason := range []string{"bored", model.CancelReasonExpired, model.CancelReasonNotGiven} {
+		_, err := f.payments.CancelOrder(context.Background(), f.userID, f.orderIDs[0], reason)
+		if !errors.Is(err, domain.ErrInvalidCancelReason) {
+			t.Fatalf("reason %q: got %v", reason, err)
+		}
+	}
+	if f.checkout().PaymentStatus != model.PaymentStatusPending {
+		t.Fatal("a refused reason must not cancel the order")
+	}
+}
+
 func TestCancelOrderWithoutPaymentIntent(t *testing.T) {
 	f := newUnpaidCheckout(t, time.Now().UTC().Add(15*time.Minute))
-	if _, err := f.payments.CancelOrder(context.Background(), f.userID, f.orderIDs[0]); err != nil {
+	if _, err := f.payments.CancelOrder(context.Background(), f.userID, f.orderIDs[0], ""); err != nil {
 		t.Fatalf("cancel order: %v", err)
 	}
 	if len(f.gateway.cancelled) != 0 {
@@ -147,7 +162,7 @@ func TestCancelOrderRefusesAPaymentInProgress(t *testing.T) {
 	}
 	f.gateway.cancelErr = domain.ErrPaymentInProgress
 
-	_, err := f.payments.CancelOrder(ctx, f.userID, f.orderIDs[0])
+	_, err := f.payments.CancelOrder(ctx, f.userID, f.orderIDs[0], "")
 	if !errors.Is(err, domain.ErrPaymentInProgress) {
 		t.Fatalf("expected ErrPaymentInProgress, got %v", err)
 	}
@@ -161,7 +176,7 @@ func TestCancelOrderRefusesAPaidOrder(t *testing.T) {
 	f := newUnpaidCheckout(t, time.Now().UTC().Add(15*time.Minute))
 	f.checkout().PaymentStatus = model.PaymentStatusPaid
 
-	_, err := f.payments.CancelOrder(context.Background(), f.userID, f.orderIDs[0])
+	_, err := f.payments.CancelOrder(context.Background(), f.userID, f.orderIDs[0], "")
 	if !errors.Is(err, domain.ErrOrderNotPending) {
 		t.Fatalf("expected ErrOrderNotPending, got %v", err)
 	}
@@ -172,7 +187,7 @@ func TestCancelOrderRefusesAPaidOrder(t *testing.T) {
 
 func TestCancelOrderOfAnotherCustomer(t *testing.T) {
 	f := newUnpaidCheckout(t, time.Now().UTC().Add(15*time.Minute))
-	_, err := f.payments.CancelOrder(context.Background(), model.NewID(), f.orderIDs[0])
+	_, err := f.payments.CancelOrder(context.Background(), model.NewID(), f.orderIDs[0], "")
 	if !errors.Is(err, domain.ErrNotFound) {
 		t.Fatalf("expected ErrNotFound, got %v", err)
 	}
@@ -244,7 +259,8 @@ func TestExpiryCancelsThePaymentIntentBeforeReleasingStock(t *testing.T) {
 	}
 	if f.checkout().PaymentStatus != model.PaymentStatusFailed ||
 		f.products.products[f.productID].Stock != 5 ||
-		f.reservations.items[0].Reason != "checkout_expired" {
+		f.reservations.items[0].Reason != "checkout_expired" ||
+		f.orders.orders[0].CancelReason != model.CancelReasonExpired {
 		t.Fatalf("expiry should cancel the checkout and restore stock")
 	}
 }
@@ -310,7 +326,7 @@ func TestAPaymentWithoutItsWebhookIsRecovered(t *testing.T) {
 			return expectError(err, domain.ErrOrderNotPending)
 		},
 		"cancel": func(f *unpaidCheckout) error {
-			_, err := f.payments.CancelOrder(ctx, f.userID, f.orderIDs[0])
+			_, err := f.payments.CancelOrder(ctx, f.userID, f.orderIDs[0], "")
 			return expectError(err, domain.ErrOrderNotPending)
 		},
 		"checkout retry": func(f *unpaidCheckout) error {

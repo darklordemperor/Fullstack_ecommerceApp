@@ -3437,9 +3437,21 @@ paths:
         Cancels the pending checkout that created the order together with all
         of its orders, releases their reserved stock (ledger reason
         `customer_cancelled`) and returns checkout coupons. The provider
-        payment is cancelled first. Repeating the cancel succeeds.
+        payment is cancelled first. Repeating the cancel succeeds and keeps the
+        first reason. The body is optional; an unknown reason is 400
+        `invalid_cancel_reason`.
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  enum: [changed_mind, wrong_item, wrong_address, found_cheaper, shipping_cost, payment_problem, other]
       responses:
         "200":
           description: Orders cancelled
@@ -5815,6 +5827,7 @@ components:
         tracking_carrier: { type: string }
         tracking_number: { type: string }
         created_at: { type: string, format: date-time }
+        cancel_reason: { $ref: "#/components/schemas/CancelReason" }
         customer_name: { type: string, description: Only in the lists of shops and admins. }
         customer_note: { type: string, description: Only in the shop's list. }
         delivery_address: { type: string, description: Only in the shop's list. }
@@ -6370,6 +6383,7 @@ components:
         processing_at: { type: string, format: date-time }
         shipped_at: { type: string, format: date-time }
         delivered_at: { type: string, format: date-time }
+        cancel_reason: { $ref: "#/components/schemas/CancelReason" }
         cancelled_at: { type: string, format: date-time }
         refunded_at: { type: string, format: date-time }
         refunded_satang: { type: integer, format: int64, description: What a partial refund paid back; the order stays delivered and paid. Absent otherwise. }
@@ -6579,7 +6593,7 @@ components:
 
     AdminSalesReport:
       type: object
-      required: [from, to, timezone, totals, daily, top_sellers, top_products, commission, shop_returns]
+      required: [from, to, timezone, totals, daily, top_sellers, top_products, commission, shop_returns, cancel_reasons]
       properties:
         from: { type: string, format: date }
         to: { type: string, format: date }
@@ -6626,6 +6640,7 @@ components:
               sales_satang: { type: integer, format: int64, description: Line price times quantity, before order discounts }
               units: { type: integer, format: int64 }
               orders: { type: integer, format: int64 }
+        cancel_reasons: { $ref: "#/components/schemas/CancelReasons" }
         shop_returns:
           type: array
           maxItems: 10
@@ -6649,6 +6664,23 @@ components:
             sales_satang: { type: integer, format: int64 }
             reversals_satang: { type: integer, format: int64, description: Refund reversals; zero or negative }
             net_satang: { type: integer, format: int64 }
+
+    CancelReason:
+      type: string
+      description: >-
+        Why an order was cancelled before payment. `expired` and `payment_failed` are set by the system; the
+        others were picked by the customer. Missing when the customer gave none.
+      enum: [changed_mind, wrong_item, wrong_address, found_cheaper, shipping_cost, payment_problem, other, expired, payment_failed]
+
+    CancelReasons:
+      type: array
+      description: Cancelled orders per reason, the most common first. `not_given` counts orders without one.
+      items:
+        type: object
+        required: [reason, orders]
+        properties:
+          reason: { type: string }
+          orders: { type: integer, format: int64 }
 
     AdminSalesDay:
       type: object
@@ -7682,7 +7714,7 @@ components:
     SellerAnalytics:
       type: object
       required:
-        [from, to, total_products, low_stock_products, paid_orders, units_sold, revenue_satang, average_order_satang, daily, top_products, units_returned, return_products]
+        [from, to, total_products, low_stock_products, paid_orders, units_sold, revenue_satang, average_order_satang, daily, top_products, units_returned, return_products, cancel_reasons]
       properties:
         from: { type: string, format: date-time }
         to: { type: string, format: date-time }
@@ -7713,6 +7745,7 @@ components:
           type: integer
           format: int64
           description: Units sent back in returns (not declined or cancelled) of orders paid in the window.
+        cancel_reasons: { $ref: "#/components/schemas/CancelReasons" }
         return_products:
           type: array
           maxItems: 10

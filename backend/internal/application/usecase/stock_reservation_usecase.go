@@ -261,24 +261,25 @@ func (u *StockReservationUsecase) ExpireCheckout(
 			}
 		}
 	}
-	return u.cancelPending(ctx, checkoutID, "checkout_expired", due)
+	return u.cancelPending(ctx, checkoutID, "checkout_expired", model.CancelReasonExpired, due)
 }
 
 // CancelCheckout cancels an unpaid checkout and every order it created,
 // releasing reserved stock and coupons exactly like an expiry. It reports
-// false when the checkout was no longer pending.
+// false when the checkout was no longer pending. The release reason goes to
+// the stock ledger, the cancel reason (or none) to the orders.
 func (u *StockReservationUsecase) CancelCheckout(
 	ctx context.Context,
 	checkoutID model.ID,
-	reason string,
+	releaseReason, cancelReason string,
 ) (bool, error) {
-	return u.cancelPending(ctx, checkoutID, reason, func(*model.CheckoutRequest) bool { return true })
+	return u.cancelPending(ctx, checkoutID, releaseReason, cancelReason, func(*model.CheckoutRequest) bool { return true })
 }
 
 func (u *StockReservationUsecase) cancelPending(
 	ctx context.Context,
 	checkoutID model.ID,
-	reason string,
+	releaseReason, cancelReason string,
 	due func(*model.CheckoutRequest) bool,
 ) (bool, error) {
 	cancelled := false
@@ -302,16 +303,11 @@ func (u *StockReservationUsecase) cancelPending(
 		if !changed {
 			return nil
 		}
-		if err := u.Release(txCtx, checkout.ID, reason); err != nil {
+		if err := u.Release(txCtx, checkout.ID, releaseReason); err != nil {
 			return err
 		}
-		if err := u.orders.UpdatePaymentByIDs(
-			txCtx,
-			checkout.OrderIDs,
-			checkout.PaymentProvider,
-			checkout.PaymentReference,
-			model.PaymentStatusFailed,
-			model.OrderStatusCancelled,
+		if err := u.orders.CancelByIDs(
+			txCtx, checkout.OrderIDs, checkout.PaymentProvider, checkout.PaymentReference, cancelReason,
 		); err != nil {
 			return fmt.Errorf("cancel checkout orders: %w", err)
 		}

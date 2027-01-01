@@ -1527,5 +1527,18 @@
   "voucherWalletFull": "You can save up to 50 vouchers. Remove one first.",
   "voucherSuggestion": "Save {amount} with your voucher from {shop}",
   "@voucherSuggestion": {"placeholders":{"amount":{"type":"String"},"shop":{"type":"String"}}},
-  "voucherUse": "Use voucher"
+  "voucherUse": "Use voucher",
+  "cancelReasonQuestion": "Why are you cancelling? (optional)",
+  "cancelReasonChangedMind": "Changed my mind",
+  "cancelReasonWrongItem": "Picked the wrong item",
+  "cancelReasonWrongAddress": "Wrong address",
+  "cancelReasonFoundCheaper": "Found it cheaper",
+  "cancelReasonShippingCost": "Delivery costs too much",
+  "cancelReasonPaymentProblem": "Could not pay",
+  "cancelReasonOther": "Something else",
+  "cancelReasonExpired": "Not paid in time",
+  "cancelReasonPaymentFailed": "Payment refused",
+  "cancelReasonNotGiven": "No reason given",
+  "cancelReasonsTitle": "Why orders were cancelled",
+  "noCancelledOrdersInPeriod": "No orders were cancelled in this period."
 }

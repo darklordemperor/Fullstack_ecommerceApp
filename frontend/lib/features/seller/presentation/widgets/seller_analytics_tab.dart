@@ -4,6 +4,7 @@ import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/order/presentation/widgets/cancel_order_dialog.dart';
 import 'package:ecommerce_frontend/features/returns/presentation/widgets/return_widgets.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -123,6 +124,26 @@ class SellerAnalyticsTab extends ConsumerWidget {
                       ),
                     ),
                   if (value.returnProducts.isEmpty) ListTile(title: Text(l10n.noReturnsInPeriod)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              l10n.cancelReasonsTitle,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: .w900),
+            ),
+            const SizedBox(height: 8),
+            Card(
+              child: Column(
+                children: [
+                  for (final row in value.cancelReasons)
+                    ListTile(
+                      dense: true,
+                      title: Text(cancelReasonLabel(l10n, row.reason)),
+                      trailing: Text(l10n.orderCount(row.orders)),
+                    ),
+                  if (value.cancelReasons.isEmpty)
+                    ListTile(title: Text(l10n.noCancelledOrdersInPeriod)),
                 ],
               ),
             ),
