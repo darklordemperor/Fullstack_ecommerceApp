@@ -2624,3 +2624,13 @@ forecast, delivery dates and cart reminders.
   twice while the other suites ran.
 - Verified: Go unit, lint, MongoDB suite with the mock provider, Flutter tests, dashboard
   tests. A real provider was not used.
+
+### 10. Load test of bundles and points
+
+- `backend/scripts/offers-load-test.ps1` measures in about a minute what bundles and
+  points add to a checkout, on its own disposable stack.
+- Bundles add nothing measurable. Points added about 17 ms to a checkout and 23 ms to
+  a cancellation, because each small lot of points was written by itself.
+- Lots are now read and written together: about 7 ms each way instead. Numbers are in
+  [perf-log.md](perf-log.md).
+- Verified: two runs before and after, Go unit, lint, MongoDB suite.

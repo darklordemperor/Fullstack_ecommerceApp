@@ -895,9 +895,11 @@ type PointsRepository interface {
 	SetOwed(ctx context.Context, userID model.ID, points int) error
 	// OpenLots lists the lots with points left, the first to expire first.
 	OpenLots(ctx context.Context, userID model.ID, now time.Time) ([]model.PointLot, error)
-	FindLot(ctx context.Context, id model.ID) (*model.PointLot, error)
+	// FindLots reads the lots in the order of OpenLots; missing ones are left out.
+	FindLots(ctx context.Context, ids []model.ID) ([]model.PointLot, error)
 	FindOrderLot(ctx context.Context, orderID model.ID, kind string) (*model.PointLot, error)
-	SaveLot(ctx context.Context, lot model.PointLot) error
+	// SaveLots writes all lots in one command; none is fine.
+	SaveLots(ctx context.Context, lots ...model.PointLot) error
 	FindSpend(ctx context.Context, checkoutID model.ID) (*model.PointSpend, error)
 	SaveSpend(ctx context.Context, spend model.PointSpend) error
 	AddEntry(ctx context.Context, entry model.PointEntry) error

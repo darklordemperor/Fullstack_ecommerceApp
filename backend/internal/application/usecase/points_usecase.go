@@ -110,17 +110,17 @@ func (u *PointsUsecase) take(
 		return nil, 0, fmt.Errorf("read points: %w", err)
 	}
 	parts := []model.PointSpendPart{}
-	for _, lot := range lots {
+	for i := range lots {
 		if points == 0 {
 			break
 		}
-		used := min(points, lot.Left)
-		lot.Left -= used
+		used := min(points, lots[i].Left)
+		lots[i].Left -= used
 		points -= used
-		if err := u.points.SaveLot(ctx, lot); err != nil {
-			return nil, 0, fmt.Errorf("take points: %w", err)
-		}
-		parts = append(parts, model.PointSpendPart{LotID: lot.ID, Points: used})
+		parts = append(parts, model.PointSpendPart{LotID: lots[i].ID, Points: used})
+	}
+	if err := u.points.SaveLots(ctx, lots[:len(parts)]...); err != nil {
+		return nil, 0, fmt.Errorf("take points: %w", err)
 	}
 	return parts, points, nil
 }
@@ -140,20 +140,22 @@ func (u *PointsUsecase) ReleaseCheckout(ctx context.Context, checkoutID model.ID
 	if err != nil {
 		return fmt.Errorf("lock points: %w", err)
 	}
-	for _, part := range spend.Parts {
-		lot, err := u.points.FindLot(ctx, part.LotID)
-		if err != nil {
-			return fmt.Errorf("find points: %w", err)
-		}
-		if lot == nil {
-			continue
-		}
-		paid := min(owed, part.Points)
+	ids, taken := make([]model.ID, len(spend.Parts)), map[model.ID]int{}
+	for i, part := range spend.Parts {
+		ids[i] = part.LotID
+		taken[part.LotID] += part.Points
+	}
+	lots, err := u.points.FindLots(ctx, ids)
+	if err != nil {
+		return fmt.Errorf("find points: %w", err)
+	}
+	for i := range lots {
+		paid := min(owed, taken[lots[i].ID])
 		owed -= paid
-		lot.Left += part.Points - paid
-		if err := u.points.SaveLot(ctx, *lot); err != nil {
-			return fmt.Errorf("release points: %w", err)
-		}
+		lots[i].Left += taken[lots[i].ID] - paid
+	}
+	if err := u.points.SaveLots(ctx, lots...); err != nil {
+		return fmt.Errorf("release points: %w", err)
 	}
 	if err := u.points.SetOwed(ctx, spend.UserID, owed); err != nil {
 		return fmt.Errorf("save owed points: %w", err)
@@ -269,7 +271,7 @@ func (u *PointsUsecase) adjust(
 	if change > 0 {
 		paid := min(owed, change)
 		lot.Left += change - paid
-		if err := u.points.SaveLot(ctx, *lot); err != nil {
+		if err := u.points.SaveLots(ctx, *lot); err != nil {
 			return owed, fmt.Errorf("give points: %w", err)
 		}
 		return owed - paid, u.log(ctx, order.CustomerID, kind, change, order.ID)
@@ -282,7 +284,7 @@ func (u *PointsUsecase) adjust(
 	}
 	own := min(lot.Left, back)
 	lot.Left -= own
-	if err := u.points.SaveLot(ctx, *lot); err != nil {
+	if err := u.points.SaveLots(ctx, *lot); err != nil {
 		return owed, fmt.Errorf("take points back: %w", err)
 	}
 	_, missing, err := u.take(ctx, order.CustomerID, back-own)

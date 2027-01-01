@@ -112,22 +112,26 @@ func (r *PointsRepository) lots(ctx context.Context, filter bson.M) ([]model.Poi
 	return lots, nil
 }
 
-func (r *PointsRepository) FindLot(ctx context.Context, id model.ID) (*model.PointLot, error) {
-	return r.findLot(ctx, bson.M{"_id": id})
+func (r *PointsRepository) FindLots(ctx context.Context, ids []model.ID) ([]model.PointLot, error) {
+	return r.lots(ctx, bson.M{"_id": bson.M{"$in": ids}})
 }
 
 func (r *PointsRepository) FindOrderLot(ctx context.Context, orderID model.ID, kind string) (*model.PointLot, error) {
-	return r.findLot(ctx, bson.M{"order_id": orderID, "kind": kind})
-}
-
-func (r *PointsRepository) findLot(ctx context.Context, filter bson.M) (*model.PointLot, error) {
-	document, err := findPointDocument[pointLotDocument](ctx, r.db.Collection("point_lots"), filter)
+	document, err := findPointDocument[pointLotDocument](ctx, r.db.Collection("point_lots"),
+		bson.M{"order_id": orderID, "kind": kind})
 	return (*model.PointLot)(document), err
 }
 
-func (r *PointsRepository) SaveLot(ctx context.Context, lot model.PointLot) error {
-	_, err := r.db.Collection("point_lots").ReplaceOne(ctx,
-		bson.M{"_id": lot.ID}, pointLotDocument(lot), options.Replace().SetUpsert(true))
+func (r *PointsRepository) SaveLots(ctx context.Context, lots ...model.PointLot) error {
+	if len(lots) == 0 {
+		return nil
+	}
+	writes := make([]mongo.WriteModel, len(lots))
+	for i, lot := range lots {
+		writes[i] = mongo.NewReplaceOneModel().
+			SetFilter(bson.M{"_id": lot.ID}).SetReplacement(pointLotDocument(lot)).SetUpsert(true)
+	}
+	_, err := r.db.Collection("point_lots").BulkWrite(ctx, writes)
 	return err
 }
 

@@ -715,6 +715,9 @@ p95 under 1 s. On 2026-12-11 1,000 streams and 3,000 cross-instance replies
 all arrived (p50 26 ms, p95 58 ms). Streams shorter than the 5-minute
 server limit, so reconnects are not exercised there.
 
+`./scripts/offers-load-test.ps1` measures in about a minute what bundles and points add
+to a checkout (`loadtest/offers.js`; the same stack and port 18090 as `load-test.ps1`).
+
 From `frontend/`: `dart analyze`, `flutter test --exclude-tags integration`,
 `flutter test --tags integration --exclude-tags real-backend`. CI also fails on
 unformatted hand-written Dart (`dart format`, tall style, page width 100;

@@ -865,3 +865,25 @@ for; the full answers are still there for older apps.
   improvement can be claimed there. They are in the GPU part, on an emulator.
 - The Angular dashboard loads 280 KB of script instead of 455 KB, and makes 3
   requests at sign-in instead of 9.
+
+## 2027-01-01: Checkouts with bundles and points
+
+`backend/scripts/offers-load-test.ps1`: one API and one database on a PC in use, 10
+customers at once. Each puts the same kind of cart (six products of one shop) in an
+order and cancels it, for 18 seconds per stage. A customer has 300 lots of points, 100
+of them open, and a checkout spends 60 points from 20 lots. Median / 95th percentile in
+ms, two runs each, no failed request:
+
+| | Before, run 1 | Before, run 2 | After, run 1 | After, run 2 |
+|---|---|---|---|---|
+| Checkout, no offers | 23 / 38 | 23 / 40 | 26 / 41 | 24 / 36 |
+| Checkout, two bundles | 29 / 59 | 23 / 36 | 25 / 39 | 24 / 39 |
+| Checkout, bundles and points | 41 / 66 | 40 / 66 | 30 / 46 | 32 / 51 |
+| Cancel, no offers | 15 / 33 | 15 / 39 | 17 / 35 | 15 / 29 |
+| Cancel, two bundles | 19 / 49 | 15 / 30 | 16 / 34 | 15 / 36 |
+| Cancel, bundles and points | 39 / 66 | 38 / 55 | 21 / 38 | 22 / 41 |
+
+- Every lot of points was written by itself, and read by itself when given back. They
+  now go in one command. What is left is the lock on the customer's points, the spend
+  and its line in the history.
+- Bundles cost no more than the difference between two runs: one read by index.
