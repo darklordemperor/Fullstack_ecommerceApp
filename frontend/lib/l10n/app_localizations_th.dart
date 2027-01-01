@@ -3768,6 +3768,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get ordersSearchHint => 'สินค้า ร้านค้า หรือเลขคำสั่งซื้อ';
 
   @override
+  String get shopOrdersSearchHint => 'สินค้า ลูกค้า เลขคำสั่งซื้อ หรือเลขพัสดุ';
+
+  @override
   String get orderGroupAll => 'ทั้งหมด';
 
   @override

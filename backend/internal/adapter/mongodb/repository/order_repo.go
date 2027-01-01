@@ -488,43 +488,52 @@ var newestOrdersFirst = bson.D{{Key: "created_at", Value: -1}, {Key: "_id", Valu
 func (r *OrderRepository) PageBySeller(
 	ctx context.Context,
 	sellerID model.ID,
-	page model.PageRequest,
+	query model.OrderListQuery,
 ) ([]model.Order, model.PageMeta, error) {
-	return findPage[model.Order](ctx, r.collection, bson.M{"seller_id": sellerID}, newestOrdersFirst, page)
+	filter := orderListFilter(bson.M{"seller_id": sellerID}, query, "customer_name")
+	return findPage[model.Order](ctx, r.collection, filter, newestOrdersFirst, query.Page)
 }
 
-// PageByCustomer returns one page of a customer's orders, newest first. The
-// search reads only that customer's orders, so it needs no index of its own.
+// PageByCustomer returns one page of a customer's orders, newest first.
 func (r *OrderRepository) PageByCustomer(
 	ctx context.Context,
 	customerID model.ID,
-	query model.CustomerOrderQuery,
+	query model.OrderListQuery,
 ) ([]model.Order, model.PageMeta, error) {
-	filter := bson.M{"customer_id": customerID}
-	if len(query.Statuses) > 0 {
-		filter["status"] = bson.M{"$in": query.Statuses}
-	}
-	if terms := model.SearchTerms(query.Search); len(terms) > 0 {
-		clauses := make(bson.A, 0, len(terms))
-		for _, term := range terms {
-			pattern := bson.Regex{Pattern: regexp.QuoteMeta(term), Options: "i"}
-			fields := bson.A{
-				bson.M{"items.name": pattern},
-				bson.M{"seller_name": pattern},
-				bson.M{"tracking_number": pattern},
-			}
-			// The app shows "#" and the last characters of the order's id. A
-			// shorter end would match orders by chance.
-			if ending := strings.ToLower(strings.TrimPrefix(term, "#")); len(ending) >= 4 {
-				fields = append(fields, bson.M{"$expr": bson.M{"$regexMatch": bson.M{
-					"input": bson.M{"$toString": "$_id"}, "regex": regexp.QuoteMeta(ending) + "$",
-				}}})
-			}
-			clauses = append(clauses, bson.M{"$or": fields})
-		}
-		filter["$and"] = clauses
-	}
+	filter := orderListFilter(bson.M{"customer_id": customerID}, query, "seller_name")
 	return findPage[model.Order](ctx, r.collection, filter, newestOrdersFirst, query.Page)
+}
+
+// orderListFilter narrows the orders of one customer or shop, which owned
+// selects, by status and search. It reads only those orders, so the search
+// needs no index of its own. otherSide is the field with the other party's name.
+func orderListFilter(owned bson.M, query model.OrderListQuery, otherSide string) bson.M {
+	if len(query.Statuses) > 0 {
+		owned["status"] = bson.M{"$in": query.Statuses}
+	}
+	terms := model.SearchTerms(query.Search)
+	if len(terms) == 0 {
+		return owned
+	}
+	clauses := make(bson.A, 0, len(terms))
+	for _, term := range terms {
+		pattern := bson.Regex{Pattern: regexp.QuoteMeta(term), Options: "i"}
+		fields := bson.A{
+			bson.M{"items.name": pattern},
+			bson.M{otherSide: pattern},
+			bson.M{"tracking_number": pattern},
+		}
+		// The app shows "#" and the last characters of the order's id. A
+		// shorter end would match orders by chance.
+		if ending := strings.ToLower(strings.TrimPrefix(term, "#")); len(ending) >= 4 {
+			fields = append(fields, bson.M{"$expr": bson.M{"$regexMatch": bson.M{
+				"input": bson.M{"$toString": "$_id"}, "regex": regexp.QuoteMeta(ending) + "$",
+			}}})
+		}
+		clauses = append(clauses, bson.M{"$or": fields})
+	}
+	owned["$and"] = clauses
+	return owned
 }
 
 // Page returns one page of all orders matching search (order ID, customer,

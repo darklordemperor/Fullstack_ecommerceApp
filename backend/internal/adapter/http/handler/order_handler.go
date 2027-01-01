@@ -17,19 +17,28 @@ func NewOrderHandler(orders *usecase.OrderUsecase) *OrderHandler {
 	return &OrderHandler{orders: orders}
 }
 
-func (h *OrderHandler) CustomerOrders(c *gin.Context) {
+// orderListQuery reads page, limit, search and status. It answers 400 itself
+// and reports false when one of them is not valid.
+func orderListQuery(c *gin.Context) (model.OrderListQuery, bool) {
 	search, ok := listSearch(c)
 	if !ok {
-		return
+		return model.OrderListQuery{}, false
 	}
 	statuses, ok := model.ParseOrderStatuses(c.Query("status"))
 	if !ok {
 		httpx.ValidationError(c, map[string]string{"status": "must be order statuses separated by commas"})
+		return model.OrderListQuery{}, false
+	}
+	return model.OrderListQuery{Page: listPage(c), Search: search, Statuses: statuses}, true
+}
+
+func (h *OrderHandler) CustomerOrders(c *gin.Context) {
+	query, ok := orderListQuery(c)
+	if !ok {
 		return
 	}
 	orders, meta, err := h.orders.CustomerOrders(
-		c.Request.Context(), c.MustGet("user_id").(model.ID),
-		model.CustomerOrderQuery{Page: listPage(c), Search: search, Statuses: statuses},
+		c.Request.Context(), c.MustGet("user_id").(model.ID), query,
 	)
 	if err != nil {
 		respondError(c, err)

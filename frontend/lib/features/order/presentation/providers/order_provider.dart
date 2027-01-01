@@ -25,11 +25,14 @@ OrderRepository orderRepository(Ref ref) {
   return OrderRepositoryImpl(ref.watch(dioProvider));
 }
 
-/// What the customer looks for in their orders.
+/// What a customer, or a shop, looks for in their orders.
 @riverpod
-class CustomerOrderFilter extends _$CustomerOrderFilter {
+class OrderListFilter extends _$OrderListFilter {
   @override
-  OrderFilter build() => const OrderFilter();
+  OrderFilter build(OrderListSide side) {
+    ref.watch(sessionEpochProvider);
+    return const OrderFilter();
+  }
 
   void search(String text) {
     final search = text.trim();
@@ -54,7 +57,7 @@ class CustomerOrders extends _$CustomerOrders with PagedListNotifierMixin<OrderM
       ..watch(sessionEpochProvider)
       ..watch(reconnectEpochProvider)
       ..watch(orderRepositoryProvider)
-      ..watch(customerOrderFilterProvider);
+      ..watch(orderListFilterProvider(.customer));
     final first = await firstPage();
     _scheduleRefresh(first);
     return first;
@@ -63,7 +66,7 @@ class CustomerOrders extends _$CustomerOrders with PagedListNotifierMixin<OrderM
   @override
   Future<PagedList<OrderModel>> fetchPage(int page) => ref
       .read(orderRepositoryProvider)
-      .list(page: page, filter: ref.read(customerOrderFilterProvider));
+      .list(page: page, filter: ref.read(orderListFilterProvider(.customer)));
 
   @override
   Object keyOf(OrderModel item) => item.id;

@@ -62,7 +62,11 @@ func (h *SellerHandler) Products(c *gin.Context) {
 }
 
 func (h *SellerHandler) Orders(c *gin.Context) {
-	orders, meta, err := h.seller.Orders(c.Request.Context(), c.MustGet("user_id").(model.ID), listPage(c))
+	query, ok := orderListQuery(c)
+	if !ok {
+		return
+	}
+	orders, meta, err := h.seller.Orders(c.Request.Context(), c.MustGet("user_id").(model.ID), query)
 	if err != nil {
 		respondError(c, err)
 		return

@@ -9,6 +9,9 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_commerce_ui.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
+import 'package:ecommerce_frontend/features/order/presentation/widgets/order_filter_bar.dart';
+import 'package:ecommerce_frontend/features/order/presentation/widgets/orders_empty.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/order_file_buttons.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/parcel_carrier_field.dart';
@@ -16,7 +19,7 @@ import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_o
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The shop's orders, with the parcel steps.
+/// The shop's orders, with a search, status filter and the parcel steps.
 class SellerOrdersTab extends ConsumerWidget {
   const SellerOrdersTab({super.key});
 
@@ -24,116 +27,138 @@ class SellerOrdersTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(moneyLocaleProvider);
     final orders = ref.watch(sellerOrdersProvider);
-    return orders.when(
-      loading: () => const AppSkeletonList(),
-      error: (e, _) => AppErrorState(
-        message: friendlyError(e, context.l10n),
-        onRetry: () => ref.invalidate(sellerOrdersProvider),
-      ),
-      data: (page) {
-        final items = page.items;
-        final footer = AppLoadMoreFooter(
-          hasMore: page.hasMore,
-          loading: page.loadingMore,
-          failed: page.loadMoreFailed,
-          onLoadMore: () => ref.read(sellerOrdersProvider.notifier).loadMore(),
-        );
-        if (items.isEmpty) {
-          return AppEmptyState(
-            icon: Icons.receipt_long_outlined,
-            title: context.l10n.noOrdersYet,
-            message: context.l10n.ordersFromCustomersWillAppearHere,
-          );
-        }
-        return ListView.builder(
-          padding: const EdgeInsets.all(AppSpace.md),
-          itemCount: items.length + 2,
-          itemBuilder: (_, row) {
-            if (row == 0) {
-              return Wrap(
-                spacing: AppSpace.sm,
-                runSpacing: AppSpace.xs,
-                children: [
-                  OutlinedButton.icon(
-                    key: AppWidgetKeys.shipOrdersOpen,
-                    onPressed: () => const ShipOrdersRoute().push<void>(context),
-                    icon: const Icon(Icons.local_shipping_outlined),
-                    label: Text(context.l10n.shipOrdersTitle),
+    return CustomScrollView(
+      slivers: [
+        const SliverToBoxAdapter(child: OrderFilterBar(side: .shop)),
+        orders.when(
+          loading: () => const SliverFillRemaining(child: AppSkeletonList()),
+          error: (e, _) => SliverToBoxAdapter(
+            child: AppErrorState(
+              message: friendlyError(e, context.l10n),
+              onRetry: () => ref.invalidate(sellerOrdersProvider),
+            ),
+          ),
+          data: (page) => page.items.isEmpty
+              ? const SliverToBoxAdapter(child: OrdersEmpty(side: .shop))
+              : SliverPadding(
+                  padding: const EdgeInsets.all(AppSpace.md),
+                  sliver: SliverList.builder(
+                    itemCount: page.items.length + 2,
+                    itemBuilder: (_, row) {
+                      if (row == 0) return const OrderFileActions();
+                      if (row > page.items.length) {
+                        return AppLoadMoreFooter(
+                          hasMore: page.hasMore,
+                          loading: page.loadingMore,
+                          failed: page.loadMoreFailed,
+                          onLoadMore: () => ref.read(sellerOrdersProvider.notifier).loadMore(),
+                        );
+                      }
+                      return SellerOrderCard(order: page.items[row - 1], moneyLocale: locale);
+                    },
                   ),
-                  const DownloadOrdersButton(),
-                ],
-              );
-            }
-            if (row > items.length) return footer;
-            final order = items[row - 1];
-            return Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpace.sm),
-                child: Column(
-                  crossAxisAlignment: .stretch,
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Shipping many orders at once and downloading them.
+@visibleForTesting
+class OrderFileActions extends StatelessWidget {
+  const OrderFileActions({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: AppSpace.sm,
+      runSpacing: AppSpace.xs,
+      children: [
+        OutlinedButton.icon(
+          key: AppWidgetKeys.shipOrdersOpen,
+          onPressed: () => const ShipOrdersRoute().push<void>(context),
+          icon: const Icon(Icons.local_shipping_outlined),
+          label: Text(context.l10n.shipOrdersTitle),
+        ),
+        const DownloadOrdersButton(),
+      ],
+    );
+  }
+}
+
+@visibleForTesting
+class SellerOrderCard extends StatelessWidget {
+  const SellerOrderCard({required this.order, required this.moneyLocale, super.key});
+
+  final OrderModel order;
+
+  /// The locale its amount is written in.
+  final String moneyLocale;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpace.sm),
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            Column(
+              crossAxisAlignment: .start,
+              children: [
+                Wrap(
+                  spacing: AppSpace.sm,
+                  runSpacing: AppSpace.xs,
+                  crossAxisAlignment: .center,
                   children: [
-                    Column(
-                      crossAxisAlignment: .start,
-                      children: [
-                        Wrap(
-                          spacing: AppSpace.sm,
-                          runSpacing: AppSpace.xs,
-                          crossAxisAlignment: .center,
-                          children: [
-                            Text(
-                              '#${order.shortId}',
-                              style: Theme.of(context).textTheme.titleSmall
-                                  ?.copyWith(fontWeight: .w900),
-                            ),
-                            AppOrderStatusBadge(status: order.status),
-                          ],
-                        ),
-                        AppSpace.gapXs,
-                        Text(
-                          order.customerName.isEmpty ? context.l10n.customer : order.customerName,
-                        ),
-                        Text(
-                          context.l10n.joinedFacts(
-                            context.l10n.itemCount(order.items.length),
-                            order.totalBaht.asCurrency(locale),
-                          ),
-                        ),
-                      ],
+                    Text(
+                      '#${order.shortId}',
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: .w900),
                     ),
-                    SellerOrderRecipient(
-                      recipient: order.shippingRecipient,
-                      phone: order.shippingPhone,
-                      address: order.deliveryAddress,
-                    ),
-                    if (order.customerNote.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: AppSpace.xs),
-                        child: Row(
-                          crossAxisAlignment: .start,
-                          spacing: AppSpace.xs,
-                          children: [
-                            const Icon(Icons.edit_note_rounded, size: 20),
-                            Expanded(child: Text(order.customerNote)),
-                          ],
-                        ),
-                      ),
-                    const SizedBox(height: AppSpace.sm),
-                    Wrap(
-                      alignment: .end,
-                      crossAxisAlignment: .center,
-                      spacing: AppSpace.sm,
-                      children: [
-                        PackingSlipButton(orderId: order.id, status: order.status),
-                        SellerFulfillmentAction(orderId: order.id, status: order.status),
-                      ],
-                    ),
+                    AppOrderStatusBadge(status: order.status),
+                  ],
+                ),
+                AppSpace.gapXs,
+                Text(order.customerName.isEmpty ? context.l10n.customer : order.customerName),
+                Text(
+                  context.l10n.joinedFacts(
+                    context.l10n.itemCount(order.items.length),
+                    order.totalBaht.asCurrency(moneyLocale),
+                  ),
+                ),
+              ],
+            ),
+            SellerOrderRecipient(
+              recipient: order.shippingRecipient,
+              phone: order.shippingPhone,
+              address: order.deliveryAddress,
+            ),
+            if (order.customerNote.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpace.xs),
+                child: Row(
+                  crossAxisAlignment: .start,
+                  spacing: AppSpace.xs,
+                  children: [
+                    const Icon(Icons.edit_note_rounded, size: 20),
+                    Expanded(child: Text(order.customerNote)),
                   ],
                 ),
               ),
-            );
-          },
-        );
-      },
+            const SizedBox(height: AppSpace.sm),
+            Wrap(
+              alignment: .end,
+              crossAxisAlignment: .center,
+              spacing: AppSpace.sm,
+              children: [
+                PackingSlipButton(orderId: order.id, status: order.status),
+                SellerFulfillmentAction(orderId: order.id, status: order.status),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

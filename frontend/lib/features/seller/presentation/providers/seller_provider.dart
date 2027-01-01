@@ -3,6 +3,7 @@ import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list_notifier.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
+import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/seller/data/repositories/seller_repository_impl.dart';
@@ -56,20 +57,23 @@ class SellerProducts extends _$SellerProducts with PagedListNotifierMixin<Produc
   Object keyOf(ProductModel item) => item.id;
 }
 
-/// Orders for the signed-in seller's shop, a page at a time.
-@Riverpod(keepAlive: true)
+/// Orders for the signed-in seller's shop, a page at a time. Leaving them
+/// forgets the search, so nobody comes back to a list that looks incomplete.
+@riverpod
 class SellerOrders extends _$SellerOrders with PagedListNotifierMixin<OrderModel> {
   @override
   Future<PagedList<OrderModel>> build() {
     ref
       ..watch(sessionEpochProvider)
-      ..watch(sellerRepositoryProvider);
+      ..watch(sellerRepositoryProvider)
+      ..watch(orderListFilterProvider(.shop));
     return firstPage();
   }
 
   @override
-  Future<PagedList<OrderModel>> fetchPage(int page) =>
-      ref.read(sellerRepositoryProvider).orders(page: page);
+  Future<PagedList<OrderModel>> fetchPage(int page) => ref
+      .read(sellerRepositoryProvider)
+      .orders(page: page, filter: ref.read(orderListFilterProvider(.shop)));
 
   @override
   Object keyOf(OrderModel item) => item.id;

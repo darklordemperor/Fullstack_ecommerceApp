@@ -60,7 +60,7 @@ func NewOrderUsecase(
 func (u *OrderUsecase) CustomerOrders(
 	ctx context.Context,
 	customerID model.ID,
-	query model.CustomerOrderQuery,
+	query model.OrderListQuery,
 ) ([]model.Order, model.PageMeta, error) {
 	return u.orders.PageByCustomer(ctx, customerID, query)
 }

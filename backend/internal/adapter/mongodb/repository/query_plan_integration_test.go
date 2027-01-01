@@ -131,12 +131,15 @@ func TestHotQueriesNeverCollectionScan(t *testing.T) {
 			return err
 		},
 		"customer orders": func() error {
-			_, _, err := orders.PageByCustomer(ctx, customerID, model.CustomerOrderQuery{
+			_, _, err := orders.PageByCustomer(ctx, customerID, model.OrderListQuery{
 				Page: page, Search: "lamp", Statuses: []string{model.OrderStatusPaid},
 			})
 			return err
 		},
-		"seller orders": func() error { _, _, err := orders.PageBySeller(ctx, sellerID, page); return err },
+		"seller orders": func() error {
+			_, _, err := orders.PageBySeller(ctx, sellerID, model.OrderListQuery{Page: page})
+			return err
+		},
 		"sales by day":  func() error { _, err := sales.OrderSalesByDay(ctx, window); return err },
 		"top sellers":   func() error { _, err := sales.TopSellers(ctx, window, 10); return err },
 		"top products":  func() error { _, err := sales.TopProducts(ctx, window, 10); return err },

@@ -10,6 +10,7 @@ import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/order_filter_bar.dart';
+import 'package:ecommerce_frontend/features/order/presentation/widgets/orders_empty.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,7 +28,7 @@ class OrdersScreen extends ConsumerWidget {
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            const SliverToBoxAdapter(child: OrderFilterBar()),
+            const SliverToBoxAdapter(child: OrderFilterBar(side: .customer)),
             orders.when(
               loading: () => const SliverFillRemaining(child: AppSkeletonList()),
               error: (error, _) => SliverToBoxAdapter(
@@ -37,7 +38,7 @@ class OrdersScreen extends ConsumerWidget {
                 ),
               ),
               data: (page) => page.items.isEmpty
-                  ? const SliverToBoxAdapter(child: CustomerOrdersEmpty())
+                  ? const SliverToBoxAdapter(child: OrdersEmpty(side: .customer))
                   : SliverPadding(
                       padding: const EdgeInsets.all(AppSpace.md),
                       sliver: SliverList.separated(
@@ -58,31 +59,6 @@ class OrdersScreen extends ConsumerWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// No orders at all, or none that match the search and status.
-class CustomerOrdersEmpty extends ConsumerWidget {
-  const CustomerOrdersEmpty({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final everything = ref.watch(customerOrderFilterProvider.select((filter) => filter.isEmpty));
-    return Column(
-      children: [
-        AppEmptyState(
-          icon: everything ? Icons.receipt_long_outlined : Icons.search_off_rounded,
-          title: everything ? l10n.noOrdersYet : l10n.ordersNoMatch,
-          message: everything ? l10n.placedOrdersWillAppearHerePull : l10n.ordersNoMatchMessage,
-        ),
-        if (!everything)
-          TextButton(
-            onPressed: () => ref.read(customerOrderFilterProvider.notifier).clear(),
-            child: Text(l10n.ordersShowAll),
-          ),
-      ],
     );
   }
 }

@@ -148,9 +148,9 @@ func (u *SellerUsecase) Products(
 func (u *SellerUsecase) Orders(
 	ctx context.Context,
 	sellerID model.ID,
-	page model.PageRequest,
+	query model.OrderListQuery,
 ) ([]model.Order, model.PageMeta, error) {
-	return u.orders.PageBySeller(ctx, sellerID, page)
+	return u.orders.PageBySeller(ctx, sellerID, query)
 }
 
 func (u *SellerUsecase) InventoryMovements(

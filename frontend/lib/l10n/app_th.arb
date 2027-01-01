@@ -1081,6 +1081,7 @@
   "reviewFilterEmpty": "ไม่มีรีวิวที่ตรงกับตัวเลือกนี้",
   "reviewFilterClear": "ดูรีวิวทั้งหมด",
   "ordersSearchHint": "สินค้า ร้านค้า หรือเลขคำสั่งซื้อ",
+  "shopOrdersSearchHint": "สินค้า ลูกค้า เลขคำสั่งซื้อ หรือเลขพัสดุ",
   "orderGroupAll": "ทั้งหมด",
   "orderGroupToPay": "รอชำระเงิน",
   "orderGroupToShip": "รอจัดส่ง",

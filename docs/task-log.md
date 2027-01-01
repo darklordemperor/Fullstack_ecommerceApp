@@ -2308,3 +2308,13 @@ forecast, delivery dates and cart reminders.
   76 findings are left and the rule stays off: those screens draw loading,
   error and data from one state, so there is nothing to narrow.
 - Verified: analysis clean, 692 Flutter tests, and the journey in 1.
+
+### 7. Order search for shops
+
+- `GET /seller/orders` takes `search` (product, customer, tracking number, or
+  the end of the order number) and `status`, with the rules of `GET /orders`;
+  both lists share one filter in the repository, so they cannot drift apart.
+- The shop's Orders tab has the search field and status chips of "My orders".
+  The list is forgotten when the tab is left, and so is the search.
+- Verified: unit, query plan and MongoDB tests for both sides; a widget test
+  of the shop's tab. Not run natively yet: see the complete run after 10.

@@ -3,6 +3,7 @@ import 'package:ecommerce_frontend/features/admin/domain/entities/admin_user_sta
 import 'package:ecommerce_frontend/features/admin/domain/repositories/admin_repository.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/providers/admin_provider.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/inventory_movement.dart';
@@ -147,7 +148,10 @@ class _FakeSellerRepository implements SellerRepository {
   );
 
   @override
-  Future<PagedList<OrderModel>> orders({int page = 1}) async => const PagedList([]);
+  Future<PagedList<OrderModel>> orders({
+    int page = 1,
+    OrderFilter filter = const OrderFilter(),
+  }) async => const PagedList([]);
 
   List<RestockDemandModel> demand = const [];
 

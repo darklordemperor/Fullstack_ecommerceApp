@@ -3926,6 +3926,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ordersSearchHint => 'Product, shop or order number';
 
   @override
+  String get shopOrdersSearchHint => 'Product, customer, order or parcel number';
+
+  @override
   String get orderGroupAll => 'All';
 
   @override

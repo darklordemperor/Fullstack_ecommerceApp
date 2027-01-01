@@ -2904,8 +2904,19 @@ paths:
         - $ref: "#/components/parameters/OrderView"
         - $ref: "#/components/parameters/ListPage"
         - $ref: "#/components/parameters/ListLimit"
+        - name: search
+          in: query
+          description: >-
+            Up to 5 words; each must appear, whatever its case, in a product's name, the customer's
+            name or the tracking number, or be the end of the order's id ("#" allowed).
+          schema: { type: string, maxLength: 100 }
+        - name: status
+          in: query
+          description: Only orders in one of these statuses, separated by commas
+          schema: { type: string, example: "paid,processing" }
       responses:
-        "200": { description: OK }
+        "200": { description: "Seller orders, newest first" }
+        "400": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
 
   /seller/inventory-movements:

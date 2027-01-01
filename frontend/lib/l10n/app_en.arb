@@ -1369,6 +1369,7 @@
   "reviewFilterEmpty": "No reviews match this choice.",
   "reviewFilterClear": "Show all reviews",
   "ordersSearchHint": "Product, shop or order number",
+  "shopOrdersSearchHint": "Product, customer, order or parcel number",
   "orderGroupAll": "All",
   "orderGroupToPay": "To pay",
   "orderGroupToShip": "To ship",

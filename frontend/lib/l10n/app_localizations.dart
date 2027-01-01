@@ -6567,6 +6567,12 @@ abstract class AppLocalizations {
   /// **'Product, shop or order number'**
   String get ordersSearchHint;
 
+  /// No description provided for @shopOrdersSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Product, customer, order or parcel number'**
+  String get shopOrdersSearchHint;
+
   /// No description provided for @orderGroupAll.
   ///
   /// In en, this message translates to:

@@ -240,22 +240,25 @@ abstract class _$SellerProducts
   }
 }
 
-/// Orders for the signed-in seller's shop, a page at a time.
+/// Orders for the signed-in seller's shop, a page at a time. Leaving them
+/// forgets the search, so nobody comes back to a list that looks incomplete.
 
 @ProviderFor(SellerOrders)
 final sellerOrdersProvider = SellerOrdersProvider._();
 
-/// Orders for the signed-in seller's shop, a page at a time.
+/// Orders for the signed-in seller's shop, a page at a time. Leaving them
+/// forgets the search, so nobody comes back to a list that looks incomplete.
 final class SellerOrdersProvider
     extends $AsyncNotifierProvider<SellerOrders, PagedList<OrderModel>> {
-  /// Orders for the signed-in seller's shop, a page at a time.
+  /// Orders for the signed-in seller's shop, a page at a time. Leaving them
+  /// forgets the search, so nobody comes back to a list that looks incomplete.
   SellerOrdersProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'sellerOrdersProvider',
-        isAutoDispose: false,
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -268,9 +271,10 @@ final class SellerOrdersProvider
   SellerOrders create() => SellerOrders();
 }
 
-String _$sellerOrdersHash() => r'a6f47bb72e95481c9194c3004e88f8c88d48200a';
+String _$sellerOrdersHash() => r'00a81c571b6e39a585abd249b12bb9b4b536a5df';
 
-/// Orders for the signed-in seller's shop, a page at a time.
+/// Orders for the signed-in seller's shop, a page at a time. Leaving them
+/// forgets the search, so nobody comes back to a list that looks incomplete.
 
 abstract class _$SellerOrders extends $AsyncNotifier<PagedList<OrderModel>> {
   FutureOr<PagedList<OrderModel>> build();

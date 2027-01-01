@@ -2,11 +2,12 @@ package model
 
 import "strings"
 
-// CustomerOrderQuery chooses which of a customer's orders to list.
-type CustomerOrderQuery struct {
+// OrderListQuery chooses which of a customer's or a shop's orders to list.
+type OrderListQuery struct {
 	Page PageRequest
-	// Search holds words for the products, the shop, the tracking number or
-	// the end of the order's id; empty finds every order.
+	// Search holds words for the products, the other side (the shop, or for a
+	// shop its customer), the tracking number or the end of the order's id;
+	// empty finds every order.
 	Search string
 	// Statuses keeps only orders in one of them; empty keeps all.
 	Statuses []string

@@ -519,6 +519,10 @@ product and seller detail links.
   (`core/theme/app_fonts.dart`, variable fonts in `frontend/assets/fonts/`).
   Keep their OFL texts there: `AppFonts.registerLicenses` shows them on
   the licences page. Widget tests and goldens draw with the test font.
+- Order lists (`GET /orders`, `GET /seller/orders`) take `search` (at most 100
+  characters, literal: product, the other side's name, tracking number, or the
+  end of the order number) and `status`, applied before paging. Both use one
+  filter (`orderListFilter`); the app shares `OrderListFilter` and its bar.
 - Shipping many orders (`POST /seller/orders/ship`, Flutter `/seller/ship-orders`):
   a filled-in CSV (`GET /seller/orders/ship-file`) or a list, at most 200 orders.
   The app always sends `dry_run` first. Each order goes through

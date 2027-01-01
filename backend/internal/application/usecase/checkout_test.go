@@ -828,11 +828,11 @@ func (*checkoutUserRepo) Page(context.Context, model.PageRequest, model.UserList
 	return nil, model.PageMeta{}, nil
 }
 
-func (*checkoutOrderRepo) PageBySeller(context.Context, model.ID, model.PageRequest) ([]model.Order, model.PageMeta, error) {
+func (*checkoutOrderRepo) PageBySeller(context.Context, model.ID, model.OrderListQuery) ([]model.Order, model.PageMeta, error) {
 	return nil, model.PageMeta{}, nil
 }
 
-func (*checkoutOrderRepo) PageByCustomer(context.Context, model.ID, model.CustomerOrderQuery) ([]model.Order, model.PageMeta, error) {
+func (*checkoutOrderRepo) PageByCustomer(context.Context, model.ID, model.OrderListQuery) ([]model.Order, model.PageMeta, error) {
 	return nil, model.PageMeta{}, nil
 }
 

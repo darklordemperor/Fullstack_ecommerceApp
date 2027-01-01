@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/api_paths.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/inventory_movement.dart';
@@ -39,10 +40,17 @@ class SellerRepositoryImpl implements SellerRepository {
   }
 
   @override
-  Future<PagedList<OrderModel>> orders({int page = 1}) async {
+  Future<PagedList<OrderModel>> orders({
+    int page = 1,
+    OrderFilter filter = const OrderFilter(),
+  }) async {
     final response = await _dio.get<Object?>(
       '/seller/orders',
-      queryParameters: {...listPageQuery(page), ...ApiPaths.cards},
+      queryParameters: {
+        ...listPageQuery(page, search: filter.search),
+        if (filter.group.statuses.isNotEmpty) 'status': filter.group.statuses.join(','),
+        ...ApiPaths.cards,
+      },
     );
     return apiPagedList(response, OrderModel.fromJson);
   }

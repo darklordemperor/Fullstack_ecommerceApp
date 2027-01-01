@@ -10,9 +10,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Searches the customer's orders and narrows them to one group of statuses.
+/// Searches the orders of [side] and narrows them to one group of statuses.
 class OrderFilterBar extends ConsumerStatefulWidget {
-  const OrderFilterBar({super.key});
+  const OrderFilterBar({required this.side, super.key});
+
+  final OrderListSide side;
 
   @override
   ConsumerState<OrderFilterBar> createState() => _OrderFilterBarState();
@@ -37,10 +39,12 @@ class _OrderFilterBarState extends ConsumerState<OrderFilterBar> {
   @override
   Widget build(BuildContext context) {
     // "Show all orders" clears the choice from outside this bar.
-    ref.listen(customerOrderFilterProvider, (_, next) {
+    ref.listen(orderListFilterProvider(widget.side), (_, next) {
       if (next.isEmpty && _pause == null) _text.clear();
     });
-    final selected = ref.watch(customerOrderFilterProvider.select((filter) => filter.group));
+    final selected = ref.watch(
+      orderListFilterProvider(widget.side).select((filter) => filter.group),
+    );
     return Column(
       crossAxisAlignment: .stretch,
       children: [
@@ -56,7 +60,10 @@ class _OrderFilterBarState extends ConsumerState<OrderFilterBar> {
               inputFormatters: [LengthLimitingTextInputFormatter(_longestSearch)],
               textInputAction: .search,
               decoration: InputDecoration(
-                hintText: context.l10n.ordersSearchHint,
+                hintText: switch (widget.side) {
+                  .customer => context.l10n.ordersSearchHint,
+                  .shop => context.l10n.shopOrdersSearchHint,
+                },
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _text.text.isEmpty
                     ? null
@@ -83,7 +90,8 @@ class _OrderFilterBarState extends ConsumerState<OrderFilterBar> {
                   key: AppWidgetKeys.orderGroup(group.name),
                   label: Text(_label(context, group)),
                   selected: selected == group,
-                  onSelected: (_) => ref.read(customerOrderFilterProvider.notifier).show(group),
+                  onSelected: (_) =>
+                      ref.read(orderListFilterProvider(widget.side).notifier).show(group),
                 ),
             ],
           ),
@@ -106,7 +114,7 @@ class _OrderFilterBarState extends ConsumerState<OrderFilterBar> {
 
   void _search(String text) {
     _pause?.cancel();
-    ref.read(customerOrderFilterProvider.notifier).search(text);
+    ref.read(orderListFilterProvider(widget.side).notifier).search(text);
     _pause = null;
   }
 }

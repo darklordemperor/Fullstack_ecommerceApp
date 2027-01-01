@@ -51,32 +51,39 @@ final class OrderRepositoryProvider
 
 String _$orderRepositoryHash() => r'b1d8d98cae14777b4529bc087dd7eaba6fbbeb45';
 
-/// What the customer looks for in their orders.
+/// What a customer, or a shop, looks for in their orders.
 
-@ProviderFor(CustomerOrderFilter)
-final customerOrderFilterProvider = CustomerOrderFilterProvider._();
+@ProviderFor(OrderListFilter)
+final orderListFilterProvider = OrderListFilterFamily._();
 
-/// What the customer looks for in their orders.
-final class CustomerOrderFilterProvider
-    extends $NotifierProvider<CustomerOrderFilter, OrderFilter> {
-  /// What the customer looks for in their orders.
-  CustomerOrderFilterProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'customerOrderFilterProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
+/// What a customer, or a shop, looks for in their orders.
+final class OrderListFilterProvider
+    extends $NotifierProvider<OrderListFilter, OrderFilter> {
+  /// What a customer, or a shop, looks for in their orders.
+  OrderListFilterProvider._({
+    required OrderListFilterFamily super.from,
+    required OrderListSide super.argument,
+  }) : super(
+         retry: null,
+         name: r'orderListFilterProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
-  String debugGetCreateSourceHash() => _$customerOrderFilterHash();
+  String debugGetCreateSourceHash() => _$orderListFilterHash();
+
+  @override
+  String toString() {
+    return r'orderListFilterProvider'
+        ''
+        '($argument)';
+  }
 
   @$internal
   @override
-  CustomerOrderFilter create() => CustomerOrderFilter();
+  OrderListFilter create() => OrderListFilter();
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(OrderFilter value) {
@@ -85,15 +92,56 @@ final class CustomerOrderFilterProvider
       providerOverride: $SyncValueProvider<OrderFilter>(value),
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    return other is OrderListFilterProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
 }
 
-String _$customerOrderFilterHash() =>
-    r'4f666c59cc2411d10e616072f7660d464fa2accc';
+String _$orderListFilterHash() => r'214828582fccaed1b31a361571f6a39507d0c155';
 
-/// What the customer looks for in their orders.
+/// What a customer, or a shop, looks for in their orders.
 
-abstract class _$CustomerOrderFilter extends $Notifier<OrderFilter> {
-  OrderFilter build();
+final class OrderListFilterFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          OrderListFilter,
+          OrderFilter,
+          OrderFilter,
+          OrderFilter,
+          OrderListSide
+        > {
+  OrderListFilterFamily._()
+    : super(
+        retry: null,
+        name: r'orderListFilterProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// What a customer, or a shop, looks for in their orders.
+
+  OrderListFilterProvider call(OrderListSide side) =>
+      OrderListFilterProvider._(argument: side, from: this);
+
+  @override
+  String toString() => r'orderListFilterProvider';
+}
+
+/// What a customer, or a shop, looks for in their orders.
+
+abstract class _$OrderListFilter extends $Notifier<OrderFilter> {
+  late final _$args = ref.$arg as OrderListSide;
+  OrderListSide get side => _$args;
+
+  OrderFilter build(OrderListSide side);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
@@ -106,7 +154,7 @@ abstract class _$CustomerOrderFilter extends $Notifier<OrderFilter> {
               Object?,
               Object?
             >;
-    return element.handleCreate(ref, build);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }
 
@@ -144,7 +192,7 @@ final class CustomerOrdersProvider
   CustomerOrders create() => CustomerOrders();
 }
 
-String _$customerOrdersHash() => r'77ede276d7147576572c8bb968ac27e77bb6ab45';
+String _$customerOrdersHash() => r'2bbf7fb81037b778456575d0ee100bbe04c53cd4';
 
 /// The customer's orders, a page at a time. While a loaded order is still
 /// active the pages up to it are re-fetched while they are on screen: every 12
