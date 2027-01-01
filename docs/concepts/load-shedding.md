@@ -15,7 +15,7 @@ flowchart TD
 
 Each process defaults to 200 concurrent requests and a 200 ms admission wait.
 
-[config.go · L203–204](../../backend/internal/platform/config/config.go#L203-L204)
+[config.go · L206–207](../../backend/internal/platform/config/config.go#L206-L207)
 
 ```go
 MaxInFlightRequests:    getEnvInt("MAX_IN_FLIGHT_REQUESTS", 200),

@@ -10,8 +10,8 @@ import (
 	"ecommerce/backend/internal/domain/model"
 )
 
-// applyShipping adds each shop's delivery fee and dates to its order, and refuses the
-// checkout when one of the shops is on holiday. Coupons discount
+// applyShipping adds each shop's delivery fee and dates to its order, and
+// refuses the checkout when one of the shops is on holiday. Coupons discount
 // merchandise only, so the fee is added after them; the free-shipping
 // threshold compares the subtotal before discounts.
 func (u *CartUsecase) applyShipping(ctx context.Context, orders []model.Order) error {
@@ -27,10 +27,10 @@ func (u *CartUsecase) applyShipping(ctx context.Context, orders []model.Order) e
 		}
 		fee := rate.FeeFor(orders[i].SubtotalSatang)
 		orders[i].ShippingCostSatang = fee
-		estimate := rate.Delivery.Estimate(now, "")
-		orders[i].EstimatedDeliveryFrom, orders[i].EstimatedDeliveryUntil = estimate.From, estimate.Until
 		orders[i].TotalSatang += fee
 		orders[i].Total = satangToBaht(orders[i].TotalSatang)
+		estimate := rate.Delivery.Estimate(now, "")
+		orders[i].EstimatedDeliveryFrom, orders[i].EstimatedDeliveryUntil = estimate.From, estimate.Until
 	}
 	return nil
 }

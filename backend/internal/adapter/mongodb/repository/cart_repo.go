@@ -46,6 +46,10 @@ func (r *CartRepository) Save(ctx context.Context, cart *model.Cart) error {
 	next := *cart
 	next.Version++
 	next.UpdatedAt = time.Now()
+	next.Reminder = ""
+	if len(next.Items) > 0 {
+		next.Reminder = model.CartReminderWaiting
+	}
 	filter := bson.M{"user_id": cart.UserID, "version": cart.Version}
 	if cart.Version == 0 {
 		// Not stored yet, or stored before carts had a version: null matches a

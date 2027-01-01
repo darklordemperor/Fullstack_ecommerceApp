@@ -25,15 +25,16 @@ if image := strings.TrimSpace(req.ProfileImage); image != "" {
 
 ## Outcome and limits
 
-Format 21 identifies the current layout. Older exports may lack newer fields. Treat archives as private and exclude password hashes, tokens and authentication codes.
+Format 22 identifies the current layout. Older exports may lack newer fields. Treat archives as private and exclude password hashes, tokens and authentication codes.
 
 [data_export.go · L19–22](../../backend/internal/domain/model/data_export.go#L19-L22)
 
 ```go
 // push_preferences and saved_vouchers, 20 added photos to return_requests
 // and to the messages of support_tickets, 21 added shop_news (what a shop told
-// its followers) and shop_news to push_preferences.
-const DataExportFormatVersion = 21
+// its followers) and shop_news to push_preferences, 22 added the estimated
+// delivery days to orders and cart_reminders to push_preferences.
+const DataExportFormatVersion = 22
 ```
 
 ## Check it

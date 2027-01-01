@@ -31,14 +31,13 @@ The conversion accepts tiny floating point noise but rejects meaningful fraction
 
 Shipping is added in integer units and the display amount is derived afterward. Rounding each intermediate display value independently could change a payment total.
 
-[cart_shipping.go · L26–30](../../backend/internal/application/usecase/cart_shipping.go#L26-L30)
+[cart_shipping.go · L28–31](../../backend/internal/application/usecase/cart_shipping.go#L28-L31)
 
 ```go
 	fee := rate.FeeFor(orders[i].SubtotalSatang)
 	orders[i].ShippingCostSatang = fee
 	orders[i].TotalSatang += fee
 	orders[i].Total = satangToBaht(orders[i].TotalSatang)
-}
 ```
 
 ## Check it

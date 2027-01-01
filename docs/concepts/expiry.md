@@ -16,7 +16,7 @@ flowchart TD
 
 Expiry tries cancellation and checks an in-progress payment so a missed webhook need not release paid stock.
 
-[config.go · L221–223](../../backend/internal/platform/config/config.go#L221-L223)
+[config.go · L224–226](../../backend/internal/platform/config/config.go#L224-L226)
 
 ```go
 CheckoutReservationTTL:    time.Duration(getEnvInt("CHECKOUT_RESERVATION_TTL_MINUTES", 15)) * time.Minute,

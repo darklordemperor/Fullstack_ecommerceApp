@@ -14,6 +14,8 @@ type Cart struct {
 	SavedItems []SavedCartItem `json:"saved_items"`
 	// Version counts the stored changes; a write from an older copy is refused.
 	Version int64 `json:"-"`
+	// Reminder is CartReminderWaiting until a worker decided about it.
+	Reminder string `json:"-"`
 }
 
 // MaxSavedCartItems is how many lines one customer can save for later.

@@ -127,6 +127,7 @@ type cartDocument struct {
 
 	SavedItems []model.SavedCartItem `bson:"saved_items,omitempty"`
 	Version    int64                 `bson:"version,omitempty"`
+	Reminder   string                `bson:"reminder,omitempty"`
 }
 
 type checkoutRequestDocument struct {

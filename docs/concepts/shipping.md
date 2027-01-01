@@ -30,15 +30,16 @@ if err := u.applyShipping(txCtx, orders); err != nil {
 
 ## Outcome and limits
 
-The fee threshold uses the order subtotal. The fee increases the payable total. A holiday stops new checkout for the group, while an order already placed can still be paid.
+The fee threshold uses the order subtotal. The fee increases the payable total. A holiday stops new checkout for the group, while an order already placed can still be paid. Each order also keeps the delivery dates it was promised, so a shop that changes its days later does not change them.
 
-[cart_shipping.go · L17–30](../../backend/internal/application/usecase/cart_shipping.go#L17-L30)
+[cart_shipping.go · L18–34](../../backend/internal/application/usecase/cart_shipping.go#L18-L34)
 
 ```go
 rates, err := u.ratesFor(ctx, sellerIDsOf(orders))
 if err != nil {
 	return err
 }
+now := time.Now()
 for i := range orders {
 	rate := rates[orders[i].SellerID]
 	if rate.HolidayUntil != "" {
@@ -48,6 +49,8 @@ for i := range orders {
 	orders[i].ShippingCostSatang = fee
 	orders[i].TotalSatang += fee
 	orders[i].Total = satangToBaht(orders[i].TotalSatang)
+	estimate := rate.Delivery.Estimate(now, "")
+	orders[i].EstimatedDeliveryFrom, orders[i].EstimatedDeliveryUntil = estimate.From, estimate.Until
 }
 ```
 

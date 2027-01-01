@@ -579,6 +579,10 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 				repository.NewReviewReminderRepository(mongoDB.Database), pricedProducts, pushPreferenceRepo,
 				notificationRepo, cfg.ReviewReminderDelay, observability.Workers{},
 			).Run(cfg.RestockAlertSweepInterval),
+			usecase.NewCartReminderUsecase(
+				repository.NewCartReminderRepository(mongoDB.Database), pricedProducts, sellerProfileRepo,
+				pushPreferenceRepo, notificationRepo, cfg.CartReminderDelay, observability.Workers{},
+			).Run(cfg.RestockAlertSweepInterval),
 			usecase.NewProductScheduleUsecase(
 				productRepo, notificationOutboxRepo, txManager, observability.Workers{},
 			).Run(cfg.RestockAlertSweepInterval),

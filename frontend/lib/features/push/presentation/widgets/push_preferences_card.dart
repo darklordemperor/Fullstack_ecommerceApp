@@ -123,6 +123,16 @@ class PushPreferencesCard extends ConsumerWidget {
                     subtitle: Text(l10n.reviewRemindersBody),
                   ),
                   SwitchListTile(
+                    key: AppWidgetKeys.cartRemindersSwitch,
+                    contentPadding: EdgeInsets.zero,
+                    value: value.cartReminders,
+                    onChanged: saving
+                        ? null
+                        : (enabled) => toggle(.cartReminders, enabled: enabled),
+                    title: Text(l10n.cartRemindersTitle),
+                    subtitle: Text(l10n.cartRemindersBody),
+                  ),
+                  SwitchListTile(
                     key: AppWidgetKeys.shopNewsSwitch,
                     contentPadding: EdgeInsets.zero,
                     value: value.shopNews,

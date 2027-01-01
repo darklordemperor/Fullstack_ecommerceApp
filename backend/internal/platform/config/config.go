@@ -97,6 +97,9 @@ type Config struct {
 	// ReviewReminderDelay is how long after delivery a customer is asked for a
 	// review.
 	ReviewReminderDelay time.Duration
+	// CartReminderDelay is how long a cart is left alone before its customer
+	// is reminded of it.
+	CartReminderDelay time.Duration
 	// ParcelTracker is "none" (default; sellers mark orders delivered) or
 	// "fake" (development: "Demo Express" parcels arrive by themselves
 	// ParcelFakeDelivery after shipping).
@@ -223,6 +226,7 @@ func Load() Config {
 		ReservationSweepInterval:  time.Duration(getEnvInt("STOCK_RESERVATION_SWEEP_SECONDS", 15)) * time.Second,
 		RestockAlertSweepInterval: time.Duration(getEnvInt("RESTOCK_ALERT_SWEEP_SECONDS", 30)) * time.Second,
 		ReviewReminderDelay:       time.Duration(getEnvInt("REVIEW_REMINDER_DELAY_MINUTES", 3*24*60)) * time.Minute,
+		CartReminderDelay:         time.Duration(getEnvInt("CART_REMINDER_DELAY_MINUTES", 3*24*60)) * time.Minute,
 		ParcelTracker:             getEnv("PARCEL_TRACKER", "none"),
 		ParcelSweepInterval:       time.Duration(getEnvInt("PARCEL_SWEEP_SECONDS", 30)) * time.Second,
 		ParcelFakeDelivery:        time.Duration(getEnvInt("PARCEL_FAKE_DELIVERY_SECONDS", 120)) * time.Second,

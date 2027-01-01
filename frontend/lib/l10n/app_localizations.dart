@@ -126,7 +126,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyUseBody.
   ///
   /// In en, this message translates to:
-  /// **'To run your account, deliver orders, take payments through our payment provider, handle refunds, returns and support, and keep the marketplace safe. We suggest products from the ones you viewed or saved, and from what many customers bought together; this stays inside the marketplace. At checkout we name the saved voucher that takes the most off. We email you about your orders and notify you on your device; you can turn both off under Notifications. A few days after a delivery we remind you once to review what you bought, unless you turn that off there. Shops you follow can send you short news, at most two a week each, which you can also turn off there. When you change your email address, we send a code to the new one and tell the old one. When a new device signs in to your account, we always tell you in the app and, once your address is confirmed, by email. The app keeps pages you opened on your device to show them without a connection, until you sign out. Marketing messages are sent only if you agree.'**
+  /// **'To run your account, deliver orders, take payments through our payment provider, handle refunds, returns and support, and keep the marketplace safe. We suggest products from the ones you viewed or saved, and from what many customers bought together; this stays inside the marketplace. At checkout we name the saved voucher that takes the most off. We email you about your orders and notify you on your device; you can turn both off under Notifications. A few days after a delivery we remind you once to review what you bought, unless you turn that off there. When you leave products in your cart for a few days, we remind you once, which you can turn off there too. Shops you follow can send you short news, at most two a week each, which you can also turn off there. When you change your email address, we send a code to the new one and tell the old one. When a new device signs in to your account, we always tell you in the app and, once your address is confirmed, by email. The app keeps pages you opened on your device to show them without a connection, until you sign out. Marketing messages are sent only if you agree.'**
   String get privacyPolicyUseBody;
 
   /// No description provided for @privacyPolicyShareTitle.
@@ -7070,6 +7070,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How do you like {product} and {count} more? Your review helps other shoppers.'**
   String reviewReminderNoticeBodyMore(String product, int count);
+
+  /// No description provided for @cartRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cart reminders'**
+  String get cartRemindersTitle;
+
+  /// No description provided for @cartRemindersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One reminder when you leave your cart for three days.'**
+  String get cartRemindersBody;
+
+  /// No description provided for @cartReminderNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Still thinking it over?'**
+  String get cartReminderNoticeTitle;
+
+  /// No description provided for @cartReminderNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{product} is still in your cart.'**
+  String cartReminderNoticeBody(String product);
+
+  /// No description provided for @cartReminderNoticeBodyMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{product} and {count} more are still in your cart.'**
+  String cartReminderNoticeBodyMore(String product, int count);
 
   /// No description provided for @changeEmailTitle.
   ///

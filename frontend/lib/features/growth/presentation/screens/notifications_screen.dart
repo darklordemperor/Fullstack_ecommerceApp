@@ -175,6 +175,8 @@ void _open(BuildContext context, AppNotificationModel item) {
       );
     case AppNotificationModel(type: 'shop_news', data: {'seller_id': final String shop}):
       unawaited(SellerProfileRoute(seller: shop).push<void>(context));
+    case AppNotificationModel(type: 'cart_reminder'):
+      const CartRoute().go(context);
     case AppNotificationModel(type: 'new_sign_in'):
       unawaited(const SignedInDevicesRoute().push<void>(context));
     case AppNotificationModel(type: 'email_changed'):
@@ -211,6 +213,15 @@ void _open(BuildContext context, AppNotificationModel item) {
       more > 0
           ? l10n.reviewReminderNoticeBodyMore(product, more)
           : l10n.reviewReminderNoticeBody(product),
+    );
+  }
+  if ((item.type, item.data) case ('cart_reminder', {'product_name': final String product})) {
+    final more = int.tryParse(item.data['more'] ?? '') ?? 0;
+    return (
+      l10n.cartReminderNoticeTitle,
+      more > 0
+          ? l10n.cartReminderNoticeBodyMore(product, more)
+          : l10n.cartReminderNoticeBody(product),
     );
   }
   if ((item.type, item.data) case ('shop_news', {'shop': final String shop})) {
@@ -310,6 +321,7 @@ class NotificationTile extends StatelessWidget {
     'shipment' => Icons.local_shipping_outlined,
     'low_stock' => Icons.inventory_2_outlined,
     'review_reminder' => Icons.rate_review_outlined,
+    'cart_reminder' => Icons.shopping_cart_outlined,
     'price_drop' => Icons.trending_down_rounded,
     'wishlist_flash_sale' => Icons.bolt_outlined,
     'content_removed' => Icons.outlined_flag_rounded,

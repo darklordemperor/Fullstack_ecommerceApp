@@ -323,6 +323,14 @@ product and seller detail links.
   `review_reminders` preference (default on, optional in the PUT) switches the
   notification itself off, not only its push. Orders delivered before v42 are
   never reminded about.
+- Cart reminders: every stored change of a cart with items marks it `reminder:
+  waiting` (`CartRepository.Save`, migration v47); a worker decides it once,
+  `CART_REMINDER_DELAY_MINUTES` (three days) after the last change: one
+  `cart_reminder` about what can still be bought (in stock, not hidden, shop not
+  on holiday), which opens the cart. Saved-for-later lines never count. Deciding
+  must not touch `updated_at` or `version`. The `cart_reminders` preference
+  (default on, optional in the PUT) switches the notification itself off. Carts
+  left before v47 wait until they change. Export format 22.
 - Order emails (paid, shipped, delivered, refund completed): the notification
   stored with the order's change also carries `email_state`, and a worker
   (`ORDER_EMAIL_SWEEP_SECONDS`) mails it through `EmailSender`; never send one

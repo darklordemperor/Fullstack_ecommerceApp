@@ -2349,3 +2349,19 @@ forecast, delivery dates and cart reminders.
 - Verified: unit tests (new year, time zone, holiday, limits), a MongoDB test
   that older apps keep the days and orders keep their dates, and widget tests in
   both languages. Not run natively yet.
+
+### 10. Cart reminders
+
+- A customer who leaves products in the cart for three days gets one
+  notification; tapping it opens the cart. Changing the cart starts the wait
+  again, reading it does not.
+- It names only what can be bought now: in stock, not hidden, and from a shop
+  that is not on holiday. With nothing left to buy, nothing is sent.
+- "Cart reminders" under Notifications turns it off, in the inbox too. It is on
+  by default, like review reminders.
+- Carts left before this change (migration v47) are not reminded about until
+  they change, so nobody hears about a very old cart.
+- The privacy policy names the reminder in both languages and has a new version
+  (2027-01-01): everybody is asked to accept it again. The export is format 22.
+- Verified: unit tests, a MongoDB test (once per change, switched off, older apps
+  keep the switch) and app tests. Not verified: a real push on a device.

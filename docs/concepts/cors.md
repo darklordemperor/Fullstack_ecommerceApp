@@ -37,7 +37,7 @@ router.Use(cors.New(cors.Config{
 
 The server exposes correlation headers so browser code can read them. Production checks reject missing or placeholder origins. CORS cannot grant a seller permission or authenticate a caller.
 
-[config.go · L438–447](../../backend/internal/platform/config/config.go#L438-L447)
+[config.go · L442–451](../../backend/internal/platform/config/config.go#L442-L451)
 
 ```go
 if len(c.AllowedOrigins) == 0 {

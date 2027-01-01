@@ -41,7 +41,7 @@ const (
 	sellerEmail      = "seller@example.com"
 	sellerPassword   = "abc12345"
 	customerPassword = "ChatLoad12345"
-	privacyVersion   = "2026-12-27"
+	privacyVersion   = "2027-01-01"
 	setupConcurrency = 20
 )
 

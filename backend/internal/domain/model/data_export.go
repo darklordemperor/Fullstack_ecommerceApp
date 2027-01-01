@@ -18,8 +18,9 @@ import "time"
 // shop_staff_activity, 19 added customer_note to orders, review_reminders to
 // push_preferences and saved_vouchers, 20 added photos to return_requests
 // and to the messages of support_tickets, 21 added shop_news (what a shop told
-// its followers) and shop_news to push_preferences.
-const DataExportFormatVersion = 21
+// its followers) and shop_news to push_preferences, 22 added the estimated
+// delivery days to orders and cart_reminders to push_preferences.
+const DataExportFormatVersion = 22
 
 // PersonalDataExport is everything the marketplace stores about a user that
 // the user can take with them (GET /users/me/export). Lists are never null.

@@ -6,12 +6,14 @@ sealed class PushTarget {
   const PushTarget();
 
   /// A notification about a product (`product_id`) opens the product, or for a
-  /// seller whose stock runs low the form that changes it; an
+  /// seller whose stock runs low the form that changes it; a reminder of the
+  /// cart opens the cart; an
   /// order update opens that order (`order_id`) or the order list; anything
   /// else opens the notification inbox.
   factory PushTarget.fromData(Map<String, String> data) {
     final productId = data['product_id']?.trim() ?? '';
     final type = data['type'] ?? '';
+    if (type == 'cart_reminder') return const CartPushTarget();
     if (productId.isNotEmpty) {
       return type == 'low_stock' ? LowStockPushTarget(productId) : ProductPushTarget(productId);
     }
@@ -62,6 +64,10 @@ final class OrderPushTarget extends PushTarget {
 
 final class OrdersPushTarget extends PushTarget {
   const OrdersPushTarget();
+}
+
+final class CartPushTarget extends PushTarget {
+  const CartPushTarget();
 }
 
 final class NotificationsPushTarget extends PushTarget {

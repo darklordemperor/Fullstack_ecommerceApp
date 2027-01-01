@@ -128,6 +128,10 @@ void main() {
     expect(noReminders.toJson()['review_reminders'], equals(false));
     expect(noReminders, isNot(equals(defaults)));
     expect(PushPreferences.fromJson(const {}).reviewReminders, isTrue);
+    final noCart = defaults.withCategory(.cartReminders, enabled: false);
+    expect(noCart.toJson()['cart_reminders'], equals(false));
+    expect(noCart, isNot(equals(defaults)));
+    expect(PushPreferences.fromJson(const {}).cartReminders, isTrue);
     // An API without the field (older backend) keeps the switch on.
     expect(
       PushPreferences.fromJson(const {'orders': true, 'stock_alerts': true}).wishlistDeals,
@@ -145,6 +149,11 @@ void main() {
       equals(const OrderPushTarget('ord-7')),
     );
     expect(PushTarget.fromData(const {'type': 'payment'}), isA<OrdersPushTarget>());
+    // It names a product, but what the customer wants is the cart.
+    expect(
+      PushTarget.fromData(const {'type': 'cart_reminder', 'product_id': 'p-42'}),
+      isA<CartPushTarget>(),
+    );
     expect(
       PushTarget.fromData(const {'type': 'support', 'ticket_id': 't-1'}),
       isA<NotificationsPushTarget>(),
@@ -293,6 +302,10 @@ void main() {
     await tester.tap(find.byKey(AppWidgetKeys.reviewRemindersSwitch));
     await tester.pumpUntilSettled();
     expect(repo.savedPreferences.last.reviewReminders, isFalse);
+    await tester.ensureVisible(find.byKey(AppWidgetKeys.cartRemindersSwitch));
+    await tester.tap(find.byKey(AppWidgetKeys.cartRemindersSwitch));
+    await tester.pumpUntilSettled();
+    expect(repo.savedPreferences.last.cartReminders, isFalse);
     expect(repo.savedPreferences.last.orders, isTrue);
   });
 

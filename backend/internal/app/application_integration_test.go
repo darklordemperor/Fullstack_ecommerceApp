@@ -1395,6 +1395,7 @@ func newIntegrationServerWithConfig(
 func integrationConfig(uri, databaseName, mediaDir string) config.Config {
 	return config.Config{
 		ReviewReminderDelay: 72 * time.Hour,
+		CartReminderDelay:   72 * time.Hour,
 		AppEnv:              "test",
 		MongoURI:            uri,
 		MongoDB:             databaseName,

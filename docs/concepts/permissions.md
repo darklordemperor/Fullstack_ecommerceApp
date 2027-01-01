@@ -15,7 +15,7 @@ flowchart TD
 
 Merely accessing the seller screen does not authorize a write. The seller group checks the current account: an approved seller, or someone who works for a shop.
 
-[application.go · L996–1000](../../backend/internal/app/application.go#L996-L1000)
+[application.go · L1000–1004](../../backend/internal/app/application.go#L1000-L1004)
 
 ```go
 seller := api.Group(
@@ -29,7 +29,7 @@ seller := api.Group(
 
 An unapproved seller receives 403. Shop staff pass only for the routes listed for them and the permissions the owner gave, and then act as the shop. This check only grants entry to the feature. Individual writes must still restrict records to the caller's shop.
 
-[shop_access.go · L107–137](../../backend/internal/adapter/http/middleware/shop_access.go#L107-L137)
+[shop_access.go · L108–138](../../backend/internal/adapter/http/middleware/shop_access.go#L108-L138)
 
 ```go
 func ShopAccess(users domain.UserRepository, staff ShopStaff) gin.HandlerFunc {

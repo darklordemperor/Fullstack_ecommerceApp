@@ -114,6 +114,7 @@ type notificationPreferencesDocument struct {
 	OrderEmails     bool `bson:"order_emails"`
 	ReviewReminders bool `bson:"review_reminders"`
 	ShopNews        bool `bson:"shop_news"`
+	CartReminders   bool `bson:"cart_reminders"`
 }
 
 func (r *NotificationPreferenceRepository) Get(
@@ -142,7 +143,8 @@ func (r *NotificationPreferenceRepository) Save(
 			"questions": prefs.Questions, "shops": prefs.Shops,
 			"wishlist_deals": prefs.WishlistDeals, "order_emails": prefs.OrderEmails,
 			"review_reminders": prefs.ReviewReminders, "shop_news": prefs.ShopNews,
-			"updated_at": time.Now().UTC(),
+			"cart_reminders": prefs.CartReminders,
+			"updated_at":     time.Now().UTC(),
 		}},
 		options.UpdateOne().SetUpsert(true),
 	)
