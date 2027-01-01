@@ -835,3 +835,33 @@ shopping target. In Thai at font scale 2.0, against the real API, it covers:
 It passed on its own on API 36 with no screen-reader findings. The first attempt
 failed on the test: it looked for a product name on the shop's order cards,
 which show the order number only.
+
+## 2027-01-01 — sizes, bundle, automatic answer, shop section, cancel reason, points
+
+`integration_test/support/shop_terms_journey.dart` is one more journey in the
+shopping target. In Thai at font scale 2.0, against the real API, it covers:
+
+- a product page with specifications and a size table;
+- a bundle put into the cart with one button, and its 10% off at checkout and on
+  the order;
+- a message to a shop outside its hours, and the automatic answer, marked as such;
+- the shop's own section on its page;
+- an unpaid order cancelled with a reason, which the order keeps;
+- the loyalty points page with its rules, for a customer without points.
+
+Not covered natively: spending points (they are only given 14 days after a
+delivery; the MongoDB suite moves the dates and covers earning, spending, refunds
+and release), review filters, copying a product and setting the shop's days off.
+
+The first attempts failed on the test. Related products that are kept alive but not
+laid out yet make a finder that skips offstage widgets throw, so the journey looks
+for the bundle with `skipOffstage: false`.
+
+The first complete run failed in three of the seven shopping journeys, all on the
+harness. The new buttons on the seller's product card moved "show" under a message
+that stays for a few seconds, so the tap hit the message; the journey now waits for
+it to go. The last two journeys got 429 at sign-in, because every journey uses the
+same seller account; the fixture now allows more sign-ins per account.
+
+The complete runner then passed on a new, empty fixture (API 36): English auth, and
+all seven Thai journeys at font scale 2.0 with no screen-reader findings.

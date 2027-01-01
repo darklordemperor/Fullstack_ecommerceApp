@@ -124,6 +124,8 @@ test('admin reads sales for Bangkok days, switches range and exports CSV', async
   const returnsFile = await returnsDownload;
   expect(returnsFile.suggestedFilename()).toMatch(/^sales-returns-/);
 
+  await expect(page.getByRole('row').filter({ hasText: 'Found it cheaper' })).toContainText('2');
+
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth,
   );

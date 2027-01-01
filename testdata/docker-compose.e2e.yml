@@ -39,6 +39,8 @@ services:
       RESTOCK_ALERT_SWEEP_SECONDS: "2"
       REVIEW_REMINDER_DELAY_MINUTES: "0"
       CART_REMINDER_DELAY_MINUTES: "1"
+      # Every journey signs in as the same seller, more often than a person.
+      AUTH_ACCOUNT_RATE_LIMIT_BURST: "60"
     depends_on:
       mongo-e2e:
         condition: service_healthy

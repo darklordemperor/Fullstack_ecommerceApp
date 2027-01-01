@@ -232,6 +232,12 @@ Future<void> shopOffersJourney(
   await ShoppingTest.settle(tester);
   await ShoppingTest.revealInList(tester, hide);
   await ShoppingTest.screenshot(tester, binding, 'product-planned');
+  // The message about the plan lies over the button for a moment.
+  await ShoppingTest.waitUntil(
+    tester,
+    () => find.byType(SnackBar).evaluate().isEmpty,
+    'the message about the plan to go',
+  );
   await tester.tap(hide);
   await ShoppingTest.waitApi(
     tester,

@@ -27,6 +27,7 @@ import 'support/shop_extras_journey.dart';
 import 'support/shop_offers_journey.dart';
 import 'support/shop_reach_journey.dart';
 import 'support/shop_team_journey.dart';
+import 'support/shop_terms_journey.dart';
 import 'support/shopping_steps.dart';
 
 void main() {
@@ -1255,6 +1256,17 @@ void main() {
 
   testWidgets('stock forecast, shop order search, delivery days and cart reminder', (tester) async {
     await shopAheadJourney(tester, binding);
+    expect(
+      ShoppingTest.screenReaderFindings,
+      isEmpty,
+      reason: ShoppingTest.screenReaderFindings.join('\n'),
+    );
+  }, tags: ['integration', 'real-backend']);
+
+  testWidgets('sizes, bundle, automatic answer, shop section, cancel reason and points', (
+    tester,
+  ) async {
+    await shopTermsJourney(tester, binding);
     expect(
       ShoppingTest.screenReaderFindings,
       isEmpty,

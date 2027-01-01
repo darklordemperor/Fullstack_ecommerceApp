@@ -168,6 +168,7 @@ export function salesReport(from: string, to: string) {
       },
     ],
     commission: { sales_satang: 2_500, reversals_satang: 0, net_satang: 2_500 },
+    cancel_reasons: [{ reason: 'found_cheaper', orders: 2 }],
   };
 }
 

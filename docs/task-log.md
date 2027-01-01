@@ -2511,3 +2511,12 @@ forecast, delivery dates and cart reminders.
 - Migration v49; the export is now format 26.
 - Verified: Go unit, lint, MongoDB suite, Flutter tests, screenshot catalogue check.
   Not run natively yet.
+
+### After the ten: native steps and browser tests
+
+- One more Android journey covers the new customer features (sizes, bundle, automatic
+  answer, shop section, cancel reason, points page); the complete native run passes, after two
+  fixes to the tests (a message over a button, too many sign-ins of one seller).
+- The dashboard's browser tests had failed since the cancel reasons of task 2: their
+  mock API lacked the new field. It has it now, and the test reads the table.
+- Spending points has no native step: they are only given 14 days after a delivery.
