@@ -21,6 +21,7 @@ import 'package:ecommerce_frontend/features/chat/presentation/screens/conversati
 import 'package:ecommerce_frontend/features/checkout/presentation/screens/checkout_screen.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/screens/notifications_screen.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/screens/refund_requests_screen.dart';
+import 'package:ecommerce_frontend/features/growth/presentation/screens/shared_wishlist_screen.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/screens/support_screen.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/screens/wishlist_screen.dart';
 import 'package:ecommerce_frontend/features/home/presentation/screens/home_screen.dart';
@@ -79,6 +80,18 @@ class SellerProfileRoute extends GoRouteData with $SellerProfileRoute {
     MarketplaceRouteTelemetry.record(state.uri, resource: 'seller', id: seller);
     return SellerStorefrontScreen(sellerKey: seller);
   }
+}
+
+/// A wishlist somebody shared, for anyone with the link. Its code stays out of
+/// telemetry: it is the key to the list.
+@TypedGoRoute<SharedWishlistRoute>(path: '/wishlists/:code')
+class SharedWishlistRoute extends GoRouteData with $SharedWishlistRoute {
+  const SharedWishlistRoute({required this.code});
+
+  final String code;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => SharedWishlistScreen(code: code);
 }
 
 abstract final class MarketplaceRouteTelemetry {

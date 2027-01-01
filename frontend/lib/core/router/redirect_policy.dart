@@ -68,7 +68,7 @@ bool isPublicMarketplaceLocation(String location) {
   final uri = Uri.tryParse(location);
   if (uri == null) return false;
   return switch (uri.pathSegments) {
-    ['products' || 'sellers', final id] => id.isNotEmpty,
+    ['products' || 'sellers' || 'wishlists', final id] => id.isNotEmpty,
     _ => false,
   };
 }

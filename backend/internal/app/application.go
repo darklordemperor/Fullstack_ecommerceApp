@@ -370,6 +370,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		txManager,
 	).WithReviewPhotos(imageUsecase)
 	engagementHandler := handler.NewEngagementHandler(engagementUsecase)
+	wishlistShareUsecase := usecase.NewWishlistShareUsecase(
+		repository.NewWishlistShareRepository(mongoDB.Database), engagementUsecase)
+	marketplaceLinkHandler.WithWishlists(wishlistShareUsecase)
 	reviewReplyHandler := handler.NewReviewReplyHandler(usecase.NewReviewReplyUsecase(
 		repository.NewReviewReplyRepository(mongoDB.Database), engagementRepo, productRepo, userRepo, notificationRepo,
 	))
@@ -517,6 +520,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		),
 		shopStaff:   handler.NewShopStaffHandler(shopStaffUsecase),
 		staffAccess: shopStaffUsecase,
+		wishlist:    handler.NewWishlistShareHandler(wishlistShareUsecase),
 		banner:      handler.NewHomeBannerHandler(usecase.NewHomeBannerUsecase(bannerRepo, pricedProducts), adminUsecase),
 		category:    handler.NewProductCategoryHandler(usecase.NewProductCategoryUsecase(categoryRepo), adminUsecase),
 		stockAlert:  handler.NewStockAlertHandler(stockAlertUsecase),
@@ -750,6 +754,7 @@ type routeHandlers struct {
 	bundle          *handler.BundleHandler
 	points          *handler.PointsHandler
 	shopNews        *handler.ShopNewsHandler
+	wishlist        *handler.WishlistShareHandler
 	banner          *handler.HomeBannerHandler
 	category        *handler.ProductCategoryHandler
 	shopStaff       *handler.ShopStaffHandler
@@ -794,6 +799,7 @@ func registerRoutes(
 	).WithShared(sharedLimits, "share-page").Middleware()
 	router.GET("/products/:id", sharePageLimit, h.marketplaceLink.ProductPage)
 	router.GET("/sellers/:seller", sharePageLimit, h.marketplaceLink.SellerPage)
+	router.GET("/wishlists/:code", sharePageLimit, h.marketplaceLink.WishlistPage)
 	if h.mediaDir != "" {
 		registerLocalMedia(router, h.mediaDir)
 	}
@@ -992,6 +998,12 @@ func registerRoutes(
 
 	refunds := api.Group("/refund-requests", authenticated)
 	refunds.GET("", h.refund.CustomerRequests)
+
+	wishlistShareLimit := userActionLimit(cfg, sharedLimits, "wishlist-share")
+	users.GET("/me/wishlist-share", h.wishlist.Get)
+	users.PUT("/me/wishlist-share", wishlistShareLimit, h.wishlist.Start)
+	users.DELETE("/me/wishlist-share", wishlistShareLimit, h.wishlist.Stop)
+	api.GET("/wishlists/:code", h.wishlist.Shared)
 
 	wishlist := api.Group("/wishlist", authenticated)
 	wishlist.GET("", h.engagement.Wishlist)

@@ -14,7 +14,7 @@ flowchart TD
 
 The request logger records route, status and latency in milliseconds. The logging context adds trace details when available.
 
-[observability.go · L65–74](../../backend/internal/adapter/http/middleware/observability.go#L65-L74)
+[observability.go · L75–84](../../backend/internal/adapter/http/middleware/observability.go#L75-L84)
 
 ```go
 status := c.Writer.Status()

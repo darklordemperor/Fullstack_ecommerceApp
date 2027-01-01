@@ -619,6 +619,17 @@ type ProductCategoryRepository interface {
 	InUse(ctx context.Context, codes []string) (bool, error)
 }
 
+// WishlistShareRepository keeps the links customers share a wishlist by.
+type WishlistShareRepository interface {
+	// Get returns nil when the customer does not share the wishlist.
+	Get(ctx context.Context, owner model.ID) (*model.WishlistShare, error)
+	// Owner is empty when no wishlist is shared by code.
+	Owner(ctx context.Context, code string) (model.ID, error)
+	// Start stores the share unless the customer has one.
+	Start(ctx context.Context, owner model.ID, share model.WishlistShare) error
+	Stop(ctx context.Context, owner model.ID) error
+}
+
 // HomeBannerRepository stores the one list of home page banners.
 type HomeBannerRepository interface {
 	Get(ctx context.Context) (model.HomeBannerList, error)

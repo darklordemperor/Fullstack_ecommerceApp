@@ -3843,6 +3843,68 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
 
+  /users/me/wishlist-share:
+    get:
+      operationId: getWishlistShare
+      tags: [engagement]
+      summary: The link the customer shares the wishlist by
+      responses:
+        "200":
+          description: The share, or null while the wishlist is private
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/WishlistShare" } }
+        "401": { $ref: "#/components/responses/Error" }
+    put:
+      operationId: shareWishlist
+      tags: [engagement]
+      summary: Share the wishlist by a link
+      description: Repeating it returns the same link.
+      responses:
+        "200":
+          description: Shared
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/WishlistShare" } }
+        "401": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: stopSharingWishlist
+      tags: [engagement]
+      summary: Make the wishlist private again; the link stops working for good
+      responses:
+        "200": { description: Private }
+        "401": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+
+  /wishlists/{code}:
+    get:
+      operationId: getSharedWishlist
+      tags: [engagement]
+      summary: The products of a shared wishlist
+      description: >-
+        For anyone with the link. The answer never tells whose wishlist it is,
+        and is never cached. Hidden products are left out.
+      security: []
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{32}$" } }
+      responses:
+        "200":
+          description: Product cards, the last added first
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: array, items: { $ref: "#/components/schemas/ProductCard" } } }
+        "404": { $ref: "#/components/responses/Error" }
+
   /wishlist:
     get:
       tags: [engagement]
@@ -5939,7 +6001,7 @@ components:
       properties:
         format_version:
           type: integer
-          enum: [28]
+          enum: [29]
           description: >-
             2 added restock_alerts, 3 added product_questions, 4 added
             push_devices and push_preferences, 5 added payout_account, 6
@@ -5955,7 +6017,8 @@ components:
             chat_messages, 24 added shop_sections, 25 added bundle_discount_satang to the
             items of orders and return_requests, 26 added point_lots, point_entries and points_discount_satang
             to orders, 27 added push_preferences.expiry_reminders, 28 added
-            ship_by to orders; saved exports with an older version lack those fields.
+            ship_by to orders, 29 added
+            wishlist_shared_since; saved exports with an older version lack those fields.
         point_lots: { type: array, items: { $ref: "#/components/schemas/PointLot" }, description: Loyalty points received (since format 26) }
         point_entries: { type: array, items: { $ref: "#/components/schemas/PointEntry" }, description: How they changed (since format 26) }
         shop_sections: { allOf: [{ $ref: "#/components/schemas/ShopSections" }], description: How a shop arranges its page (since format 24) }
@@ -6176,6 +6239,12 @@ components:
         name: { type: string }
         action: { type: string, example: order_updated }
         target_id: { type: string, description: The order, product, chat or other record; empty for none }
+        created_at: { type: string, format: date-time }
+    WishlistShare:
+      type: object
+      nullable: true
+      properties:
+        code: { type: string, description: "The last part of the link /wishlists/{code}" }
         created_at: { type: string, format: date-time }
     HomeBanner:
       type: object

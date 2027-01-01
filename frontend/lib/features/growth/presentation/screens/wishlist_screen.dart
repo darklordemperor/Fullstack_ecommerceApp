@@ -1,12 +1,11 @@
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
-import 'package:ecommerce_frontend/core/extensions/scroll_insets.dart';
 import 'package:ecommerce_frontend/core/responsive.dart';
-import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
-import 'package:ecommerce_frontend/features/product/presentation/widgets/product_card.dart';
+import 'package:ecommerce_frontend/features/growth/presentation/widgets/wishlist_grid.dart';
+import 'package:ecommerce_frontend/features/growth/presentation/widgets/wishlist_share_panel.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/following_sellers_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +23,14 @@ class WishlistScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.wishlist),
+          actions: [
+            IconButton(
+              key: AppWidgetKeys.wishlistShare,
+              tooltip: l10n.wishlistShareTitle,
+              onPressed: () => showWishlistShare(context),
+              icon: const Icon(Icons.ios_share_rounded),
+            ),
+          ],
           bottom: TabBar(
             tabs: [
               Tab(text: l10n.wishlist),
@@ -65,30 +72,7 @@ class WishlistProductGrid extends ConsumerWidget {
                 ],
               );
             }
-            return GridView.builder(
-              padding: context.clearBottomInset(const .all(16)),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 210,
-                childAspectRatio: .64,
-                crossAxisSpacing: 14,
-                mainAxisSpacing: 14,
-              ),
-              itemCount: items.length,
-              itemBuilder: (_, index) => ProductCard(
-                heroImage: true,
-                productId: items[index].id,
-                name: items[index].name,
-                image: items[index].mainImage,
-                category: items[index].category,
-                price: items[index].price,
-                salePrice: items[index].flashSale?.salePrice,
-                saleDiscountPercent: items[index].flashSale?.discountPercent,
-                sellerName: items[index].sellerName,
-                onTap: () => ProductDetailRoute(id: items[index].id).push<void>(context),
-                onSellerTap: () =>
-                    SellerProfileRoute(seller: items[index].sellerId).push<void>(context),
-              ),
-            );
+            return WishlistGrid(items: items);
           },
         ),
       ),

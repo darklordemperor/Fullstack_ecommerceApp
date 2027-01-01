@@ -10,7 +10,7 @@
   "privacyPolicyUseTitle": "Why we use it",
   "privacyPolicyUseBody": "To run your account, deliver orders, take payments through our payment provider, handle refunds, returns and support, and keep the marketplace safe. We suggest products from the ones you viewed or saved, and from what many customers bought together; this stays inside the marketplace. At checkout we name the saved voucher that takes the most off. Your paid orders earn you loyalty points. We email you about your orders and notify you on your device; you can turn both off under Notifications. A few days after a delivery we remind you once to review what you bought, unless you turn that off there. When you leave products in your cart for a few days, we remind you once, which you can turn off there too. We also remind you once before loyalty points or saved vouchers expire, unless you turn that off there. Shops you follow can send you short news, at most two a week each, which you can also turn off there. When you change your email address, we send a code to the new one and tell the old one. When a new device signs in to your account, we always tell you in the app and, once your address is confirmed, by email. The app keeps pages you opened on your device to show them without a connection, until you sign out. Marketing messages are sent only if you agree.",
   "privacyPolicyShareTitle": "Who sees it",
-  "privacyPolicyShareBody": "Sellers, and the staff they allow, see the name, address and phone number needed to deliver your order, your note to them, and what you write or send to them in a chat. Anyone who has the link to a photo can open it. If you work for a shop, its owner sees your name, your email address and, for 90 days, what you did for the shop. Reviews and questions show your name. If someone reports a chat message, our team sees that message and its photo only. We do not sell your data.",
+  "privacyPolicyShareBody": "Sellers, and the staff they allow, see the name, address and phone number needed to deliver your order, your note to them, and what you write or send to them in a chat. Anyone who has the link to a photo can open it. If you share your wishlist by a link, anyone with the link sees its products, never your name. If you work for a shop, its owner sees your name, your email address and, for 90 days, what you did for the shop. Reviews and questions show your name. If someone reports a chat message, our team sees that message and its photo only. We do not sell your data.",
   "privacyPolicyRightsTitle": "Your rights",
   "privacyPolicyRightsBody": "You can see and correct your profile, download a copy of your data, withdraw marketing consent and delete your account from Profile > Privacy & data, and sign out your devices from Profile > Signed-in devices.",
   "registerAcceptPrivacy": "I have read and accept the privacy policy",
@@ -1674,5 +1674,17 @@
   "@changeProductsAll": {"placeholders":{"count":{"type":"int"}}},
   "changeProductsMove": "Change category",
   "changeProductsDone": "{count, plural, =0{They were like that already.} =1{1 product changed.} other{{count} products changed.}}",
-  "@changeProductsDone": {"placeholders":{"count":{"type":"int"}}}
+  "@changeProductsDone": {"placeholders":{"count":{"type":"int"}}},
+  "wishlistShareTitle": "Share wishlist",
+  "wishlistShareExplain": "Make a link to the products on your wishlist. Anyone with the link can see them, and what you add later. Your name and email are never shown.",
+  "wishlistShareOn": "Your wishlist is shared. Anyone with the link sees the products on it, never your name or email. After you stop sharing, the link never works again.",
+  "wishlistShareStart": "Make a link and share",
+  "wishlistShareSend": "Send the link",
+  "wishlistShareStop": "Stop sharing",
+  "wishlistShareMessage": "Take a look at this wishlist",
+  "sharedWishlistTitle": "Shared wishlist",
+  "sharedWishlistGone": "This wishlist is no longer shared",
+  "sharedWishlistGoneBody": "Ask the person who sent you the link for a new one.",
+  "sharedWishlistEmpty": "Nothing on this wishlist yet",
+  "sharedWishlistEmptyBody": "Products show here as soon as they are added."
 }

@@ -25,17 +25,18 @@ if image := strings.TrimSpace(req.ProfileImage); image != "" {
 
 ## Outcome and limits
 
-Format 28 identifies the current layout. Older exports may lack newer fields. Treat archives as private and exclude password hashes, tokens and authentication codes.
+Format 29 identifies the current layout. Older exports may lack newer fields. Treat archives as private and exclude password hashes, tokens and authentication codes.
 
-[data_export.go · L24–29](../../backend/internal/domain/model/data_export.go#L24-L29)
+[data_export.go · L24–30](../../backend/internal/domain/model/data_export.go#L24-L30)
 
 ```go
 // one) and automatic to chat_messages, 24 added shop_sections (how a shop
 // arranges its page), 25 added bundle_discount_satang to the items of orders
 // and return_requests, 26 added point_lots, point_entries and
 // points_discount_satang to orders, 27 added expiry_reminders to
-// push_preferences, 28 added ship_by to orders.
-const DataExportFormatVersion = 28
+// push_preferences, 28 added ship_by to orders, 29 added
+// wishlist_shared_since.
+const DataExportFormatVersion = 29
 ```
 
 ## Check it

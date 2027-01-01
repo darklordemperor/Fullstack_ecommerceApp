@@ -138,7 +138,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyShareBody.
   ///
   /// In en, this message translates to:
-  /// **'Sellers, and the staff they allow, see the name, address and phone number needed to deliver your order, your note to them, and what you write or send to them in a chat. Anyone who has the link to a photo can open it. If you work for a shop, its owner sees your name, your email address and, for 90 days, what you did for the shop. Reviews and questions show your name. If someone reports a chat message, our team sees that message and its photo only. We do not sell your data.'**
+  /// **'Sellers, and the staff they allow, see the name, address and phone number needed to deliver your order, your note to them, and what you write or send to them in a chat. Anyone who has the link to a photo can open it. If you share your wishlist by a link, anyone with the link sees its products, never your name. If you work for a shop, its owner sees your name, your email address and, for 90 days, what you did for the shop. Reviews and questions show your name. If someone reports a chat message, our team sees that message and its photo only. We do not sell your data.'**
   String get privacyPolicyShareBody;
 
   /// No description provided for @privacyPolicyRightsTitle.
@@ -8072,6 +8072,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{They were like that already.} =1{1 product changed.} other{{count} products changed.}}'**
   String changeProductsDone(int count);
+
+  /// No description provided for @wishlistShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share wishlist'**
+  String get wishlistShareTitle;
+
+  /// No description provided for @wishlistShareExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a link to the products on your wishlist. Anyone with the link can see them, and what you add later. Your name and email are never shown.'**
+  String get wishlistShareExplain;
+
+  /// No description provided for @wishlistShareOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wishlist is shared. Anyone with the link sees the products on it, never your name or email. After you stop sharing, the link never works again.'**
+  String get wishlistShareOn;
+
+  /// No description provided for @wishlistShareStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a link and share'**
+  String get wishlistShareStart;
+
+  /// No description provided for @wishlistShareSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the link'**
+  String get wishlistShareSend;
+
+  /// No description provided for @wishlistShareStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
+  String get wishlistShareStop;
+
+  /// No description provided for @wishlistShareMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a look at this wishlist'**
+  String get wishlistShareMessage;
+
+  /// No description provided for @sharedWishlistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared wishlist'**
+  String get sharedWishlistTitle;
+
+  /// No description provided for @sharedWishlistGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This wishlist is no longer shared'**
+  String get sharedWishlistGone;
+
+  /// No description provided for @sharedWishlistGoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the person who sent you the link for a new one.'**
+  String get sharedWishlistGoneBody;
+
+  /// No description provided for @sharedWishlistEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on this wishlist yet'**
+  String get sharedWishlistEmpty;
+
+  /// No description provided for @sharedWishlistEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Products show here as soon as they are added.'**
+  String get sharedWishlistEmptyBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

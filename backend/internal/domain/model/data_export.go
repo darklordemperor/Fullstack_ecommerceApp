@@ -25,31 +25,35 @@ import "time"
 // arranges its page), 25 added bundle_discount_satang to the items of orders
 // and return_requests, 26 added point_lots, point_entries and
 // points_discount_satang to orders, 27 added expiry_reminders to
-// push_preferences, 28 added ship_by to orders.
-const DataExportFormatVersion = 28
+// push_preferences, 28 added ship_by to orders, 29 added
+// wishlist_shared_since.
+const DataExportFormatVersion = 29
 
 // PersonalDataExport is everything the marketplace stores about a user that
 // the user can take with them (GET /users/me/export). Lists are never null.
 type PersonalDataExport struct {
-	FormatVersion    int                   `json:"format_version"`
-	ExportedAt       time.Time             `json:"exported_at"`
-	Profile          *User                 `json:"profile"`
-	Addresses        []Address             `json:"addresses"`
-	Orders           []Order               `json:"orders"`
-	RefundRequests   []RefundRequest       `json:"refund_requests"`
-	SupportTickets   []SupportTicket       `json:"support_tickets"`
-	Reviews          []Review              `json:"reviews"`
-	ReviewVotes      []ReviewVote          `json:"review_votes"`
-	CartItems        []CartItem            `json:"cart_items"`
-	SavedItems       []SavedCartItem       `json:"saved_items"`
-	Wishlist         []WishlistEntry       `json:"wishlist"`
-	RecentlyViewed   []RecentlyViewedEntry `json:"recently_viewed"`
-	FollowedSellers  []ExportedFollow      `json:"followed_sellers"`
-	Notifications    []AppNotification     `json:"notifications"`
-	RestockAlerts    []RestockAlert        `json:"restock_alerts"`
-	SavedVouchers    []SavedVoucher        `json:"saved_vouchers"`
-	ProductQuestions []ProductQuestion     `json:"product_questions"`
-	ContentReports   []ContentReport       `json:"content_reports"`
+	FormatVersion  int             `json:"format_version"`
+	ExportedAt     time.Time       `json:"exported_at"`
+	Profile        *User           `json:"profile"`
+	Addresses      []Address       `json:"addresses"`
+	Orders         []Order         `json:"orders"`
+	RefundRequests []RefundRequest `json:"refund_requests"`
+	SupportTickets []SupportTicket `json:"support_tickets"`
+	Reviews        []Review        `json:"reviews"`
+	ReviewVotes    []ReviewVote    `json:"review_votes"`
+	CartItems      []CartItem      `json:"cart_items"`
+	SavedItems     []SavedCartItem `json:"saved_items"`
+	Wishlist       []WishlistEntry `json:"wishlist"`
+	// WishlistSharedSince is when the user made a link to the wishlist, null
+	// while it is private; the link itself is a key and is left out.
+	WishlistSharedSince *time.Time            `json:"wishlist_shared_since"`
+	RecentlyViewed      []RecentlyViewedEntry `json:"recently_viewed"`
+	FollowedSellers     []ExportedFollow      `json:"followed_sellers"`
+	Notifications       []AppNotification     `json:"notifications"`
+	RestockAlerts       []RestockAlert        `json:"restock_alerts"`
+	SavedVouchers       []SavedVoucher        `json:"saved_vouchers"`
+	ProductQuestions    []ProductQuestion     `json:"product_questions"`
+	ContentReports      []ContentReport       `json:"content_reports"`
 	// Conversations are the user's chats with shops as a customer, with
 	// every message in them.
 	Conversations []Conversation `json:"conversations"`
@@ -81,33 +85,34 @@ type PersonalDataExport struct {
 
 // PersonalActivity is the engagement data read for an export.
 type PersonalActivity struct {
-	Reviews           []Review
-	ReviewVotes       []ReviewVote
-	CartItems         []CartItem
-	SavedItems        []SavedCartItem
-	Wishlist          []WishlistEntry
-	RecentlyViewed    []RecentlyViewedEntry
-	Follows           []SellerFollow
-	Notifications     []AppNotification
-	RestockAlerts     []RestockAlert
-	SavedVouchers     []SavedVoucher
-	ProductQuestions  []ProductQuestion
-	ContentReports    []ContentReport
-	Conversations     []Conversation
-	ChatMessages      []ChatMessage
-	ReturnRequests    []ReturnRequest
-	PushDevices       []PushToken
-	PushPreferences   NotificationPreferences
-	PayoutAccount     *PayoutAccount
-	QuickReplies      []string
-	ChatAutoReply     *ChatAutoReply
-	ShopSections      ShopSections
-	PointLots         []PointLot
-	PointEntries      []PointEntry
-	ShopNews          []ShopNews
-	ShopStaff         []ShopStaff
-	ShopStaffActivity []ShopStaffActivity
-	Sessions          []Session
+	Reviews             []Review
+	ReviewVotes         []ReviewVote
+	CartItems           []CartItem
+	SavedItems          []SavedCartItem
+	Wishlist            []WishlistEntry
+	WishlistSharedSince *time.Time
+	RecentlyViewed      []RecentlyViewedEntry
+	Follows             []SellerFollow
+	Notifications       []AppNotification
+	RestockAlerts       []RestockAlert
+	SavedVouchers       []SavedVoucher
+	ProductQuestions    []ProductQuestion
+	ContentReports      []ContentReport
+	Conversations       []Conversation
+	ChatMessages        []ChatMessage
+	ReturnRequests      []ReturnRequest
+	PushDevices         []PushToken
+	PushPreferences     NotificationPreferences
+	PayoutAccount       *PayoutAccount
+	QuickReplies        []string
+	ChatAutoReply       *ChatAutoReply
+	ShopSections        ShopSections
+	PointLots           []PointLot
+	PointEntries        []PointEntry
+	ShopNews            []ShopNews
+	ShopStaff           []ShopStaff
+	ShopStaffActivity   []ShopStaffActivity
+	Sessions            []Session
 }
 
 // ExportedFollow is a followed seller in an export.

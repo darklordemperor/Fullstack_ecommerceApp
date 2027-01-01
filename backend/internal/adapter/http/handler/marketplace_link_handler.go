@@ -2,6 +2,7 @@ package handler
 
 import (
 	"errors"
+	"fmt"
 	"html/template"
 	"log/slog"
 	"net/http"
@@ -19,6 +20,8 @@ type MarketplaceLinkHandler struct {
 	products *usecase.ProductUsecase
 	sellers  *usecase.SellerProfileUsecase
 	config   config.Config
+
+	wishlists *usecase.WishlistShareUsecase
 }
 
 func NewMarketplaceLinkHandler(
@@ -31,6 +34,34 @@ func NewMarketplaceLinkHandler(
 		sellers:  sellers,
 		config:   cfg,
 	}
+}
+
+// WithWishlists adds the page of a shared wishlist.
+func (h *MarketplaceLinkHandler) WithWishlists(wishlists *usecase.WishlistShareUsecase) *MarketplaceLinkHandler {
+	h.wishlists = wishlists
+	return h
+}
+
+// WishlistPage leads to a shared wishlist in the app. It names no products
+// and no owner, and is never kept, so that a link switched off is gone.
+func (h *MarketplaceLinkHandler) WishlistPage(c *gin.Context) {
+	code := c.Param("code")
+	products, err := h.wishlists.Products(c.Request.Context(), code)
+	if errors.Is(err, domain.ErrNotFound) {
+		h.renderMissing(c, "Wishlist unavailable")
+		return
+	}
+	if err != nil {
+		h.renderInternal(c, "Wishlist temporarily unavailable", err)
+		return
+	}
+	h.renderPage(c, marketplacePage{
+		Title:        "A shared wishlist",
+		Description:  fmt.Sprintf("Products on it: %d. Open it in the app to see them.", len(products)),
+		CanonicalURL: h.canonical("wishlists", code),
+		Kind:         "wishlist",
+		Private:      true,
+	})
 }
 
 func (h *MarketplaceLinkHandler) AssetLinks(c *gin.Context) {
@@ -69,6 +100,7 @@ func (h *MarketplaceLinkHandler) AppleAssociation(c *gin.Context) {
 				"components": []gin.H{
 					{"/": "/products/*"},
 					{"/": "/sellers/*"},
+					{"/": "/wishlists/*"},
 				},
 			}},
 		},
@@ -165,7 +197,7 @@ func (h *MarketplaceLinkHandler) renderInternal(
 	traceID := c.GetString("trace_id")
 	slog.ErrorContext(c.Request.Context(),
 		"marketplace_share_page_failed",
-		"path", c.Request.URL.Path,
+		"route", c.FullPath(),
 		"error", err,
 	)
 	reference := traceID
@@ -189,6 +221,10 @@ func (h *MarketplaceLinkHandler) renderPage(
 	page marketplacePage,
 ) {
 	c.Header("Cache-Control", "public, max-age=300")
+	if page.Private {
+		c.Header("Cache-Control", "private, no-store")
+		c.Header("X-Robots-Tag", "noindex")
+	}
 	c.Header("Content-Security-Policy", "default-src 'none'; img-src https:; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'")
 	c.Header("X-Content-Type-Options", "nosniff")
 	c.Header("Content-Type", "text/html; charset=utf-8")
@@ -205,6 +241,8 @@ type marketplacePage struct {
 	ShopName     string
 	Reference    string
 	Missing      bool
+	// Private pages are for those who were given the link: not kept, not indexed.
+	Private bool
 }
 
 var marketplaceHTML = template.Must(template.New("marketplace").Parse(`<!doctype html>

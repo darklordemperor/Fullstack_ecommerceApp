@@ -137,6 +137,7 @@ async function demoIds() {
       sneakers: product('Running Sneakers').id,
     },
     order: { delivered: order('delivered'), shipped: order('shipped'), unpaid: order('pending_payment') },
+    wishlist: (await api('/users/me/wishlist-share', login.token, { method: 'PUT' })).code,
     chat: (await api('/conversations', login.token))[0]?.id ?? 'missing-seeded-chat',
   };
 }

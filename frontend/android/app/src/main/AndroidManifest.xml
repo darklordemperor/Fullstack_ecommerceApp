@@ -40,6 +40,10 @@
                     android:scheme="https"
                     android:host="${marketplaceLinkHost}"
                     android:pathPrefix="/sellers/" />
+                <data
+                    android:scheme="https"
+                    android:host="${marketplaceLinkHost}"
+                    android:pathPrefix="/wishlists/" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

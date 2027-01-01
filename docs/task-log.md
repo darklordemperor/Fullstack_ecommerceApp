@@ -2599,3 +2599,12 @@ forecast, delivery dates and cart reminders.
   themselves, and step aside while the customer searches or filters.
 - Changes are audited, and two admins cannot overwrite each other.
 - Verified: Go unit, lint, MongoDB suite, Flutter tests, dashboard tests, build, e2e.
+
+### 8. Share the wishlist by a link
+
+- A customer makes a link to the wishlist and sends it from the app; anyone with
+  the link sees the products, in the app or as a page with their number.
+- Nobody sees whose wishlist it is: the answers hold no name, email or id.
+- Switching it off ends the link at once and for good; sharing again makes a new one.
+- The code of the link is kept out of logs, traces, telemetry and the data export.
+- Verified: Go unit, lint, MongoDB suite, Flutter tests, catalogue tool tests.

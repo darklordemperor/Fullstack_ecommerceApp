@@ -94,6 +94,13 @@ func (r *PersonalDataRepository) PersonalActivity(ctx context.Context, userID mo
 	if activity.ChatAutoReply, err = NewChatAutoReplyRepository(r.db).Get(ctx, userID); err != nil {
 		return nil, fmt.Errorf("read chat_auto_replies: %w", err)
 	}
+	share, err := NewWishlistShareRepository(r.db).Get(ctx, userID)
+	if err != nil {
+		return nil, fmt.Errorf("read wishlist_shares: %w", err)
+	}
+	if share != nil {
+		activity.WishlistSharedSince = &share.CreatedAt
+	}
 	points := NewPointsRepository(r.db)
 	if activity.PointLots, err = points.Lots(ctx, userID); err != nil {
 		return nil, fmt.Errorf("read point_lots: %w", err)

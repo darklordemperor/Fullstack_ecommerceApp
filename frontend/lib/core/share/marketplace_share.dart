@@ -38,6 +38,8 @@ class MarketplaceLinkBuilder {
 
   Uri seller(String sellerKey) => _marketplaceUri('sellers', sellerKey);
 
+  Uri wishlist(String code) => _marketplaceUri('wishlists', code);
+
   Uri _marketplaceUri(String resource, String id) {
     final cleanId = id.trim();
     if (cleanId.isEmpty) throw ArgumentError.value(id, 'id', 'cannot be empty');
@@ -127,6 +129,23 @@ class MarketplaceShareController extends _$MarketplaceShareController {
       eventParameters: {'seller': sellerKey},
       title: shopName,
       text: 'Visit $shopName on ShopApp\n$link',
+      origin: origin,
+    );
+  }
+
+  /// [title] never names the customer, and the event leaves out the code: it
+  /// is the key to the list.
+  Future<void> shareWishlist({
+    required String code,
+    required String title,
+    required Rect origin,
+  }) async {
+    final link = ref.read(marketplaceLinkBuilderProvider).wishlist(code);
+    await _share(
+      eventName: 'share_wishlist',
+      eventParameters: const {},
+      title: title,
+      text: '$title\n$link',
       origin: origin,
     );
   }

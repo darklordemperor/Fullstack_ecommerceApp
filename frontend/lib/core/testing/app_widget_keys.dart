@@ -290,6 +290,9 @@ abstract final class AppWidgetKeys {
   static const checkoutBundleRow = ValueKey<String>('checkout-bundle-row');
   static Key bundleOffer(String id) => ValueKey<String>('bundle-offer-$id');
   static Key bundleAddAll(String id) => ValueKey<String>('bundle-add-all-$id');
+  static const wishlistShare = ValueKey<String>('wishlist-share');
+  static const wishlistShareSend = ValueKey<String>('wishlist-share-send');
+  static const wishlistShareStop = ValueKey<String>('wishlist-share-stop');
   static const homeBanners = ValueKey<String>('home-banners');
   static const changeProductsOpen = ValueKey<String>('change-products-open');
   static const changeProductsAll = ValueKey<String>('change-products-all');

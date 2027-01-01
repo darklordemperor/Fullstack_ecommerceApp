@@ -21,6 +21,8 @@ void main() {
   test('product and seller detail paths are public marketplace links', () {
     expect(isPublicMarketplaceLocation('/products/p1'), isTrue);
     expect(isPublicMarketplaceLocation('/sellers/shop-name-a1b2c3d4?utm_source=share'), isTrue);
+    expect(isPublicMarketplaceLocation('/wishlists/abc'), isTrue);
+    expect(isPublicMarketplaceLocation('/wishlist'), isFalse);
     expect(isPublicMarketplaceLocation('/products'), isFalse);
     expect(isPublicMarketplaceLocation('/seller'), isFalse);
     expect(isPublicMarketplaceLocation('/orders/o1'), isFalse);

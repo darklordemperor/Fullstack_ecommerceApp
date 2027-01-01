@@ -1,10 +1,15 @@
 package middleware
 
 import (
+	"bytes"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 
 	"ecommerce/backend/internal/platform/observability"
 	"github.com/gin-gonic/gin"
@@ -76,6 +81,34 @@ func TestTraceContextContinuesInboundW3CTrace(t *testing.T) {
 
 	if got := w.Header().Get(TraceIDHeader); got != inboundTraceID {
 		t.Fatalf("expected inbound W3C trace id %q, got %q", inboundTraceID, got)
+	}
+}
+
+// The code of a shared wishlist is its key, so neither logs nor traces hold it.
+func TestSharedWishlistCodeIsNeverRecorded(t *testing.T) {
+	var logs bytes.Buffer
+	before := slog.Default()
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, nil)))
+	defer slog.SetDefault(before)
+	spans := tracetest.NewSpanRecorder()
+	provider := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(spans))
+
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	r.Use(otelgin.Middleware("test-service", otelgin.WithTracerProvider(provider)), TraceContext(), RequestLogger())
+	r.GET("/wishlists/:code", func(c *gin.Context) { c.Status(http.StatusOK) })
+	r.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/wishlists/secretcode", nil))
+
+	if !strings.Contains(logs.String(), "/wishlists/:code") || strings.Contains(logs.String(), "secretcode") {
+		t.Fatalf("log = %s", logs.String())
+	}
+	if len(spans.Ended()) != 1 {
+		t.Fatalf("spans = %d", len(spans.Ended()))
+	}
+	for _, attribute := range spans.Ended()[0].Attributes() {
+		if strings.Contains(attribute.Value.String(), "secretcode") {
+			t.Fatalf("span holds the code in %s", attribute.Key)
+		}
 	}
 }
 

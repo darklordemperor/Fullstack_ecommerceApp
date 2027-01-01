@@ -40,7 +40,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPolicyShareBody =>
-      'Sellers, and the staff they allow, see the name, address and phone number needed to deliver your order, your note to them, and what you write or send to them in a chat. Anyone who has the link to a photo can open it. If you work for a shop, its owner sees your name, your email address and, for 90 days, what you did for the shop. Reviews and questions show your name. If someone reports a chat message, our team sees that message and its photo only. We do not sell your data.';
+      'Sellers, and the staff they allow, see the name, address and phone number needed to deliver your order, your note to them, and what you write or send to them in a chat. Anyone who has the link to a photo can open it. If you share your wishlist by a link, anyone with the link sees its products, never your name. If you work for a shop, its owner sees your name, your email address and, for 90 days, what you did for the shop. Reviews and questions show your name. If someone reports a chat message, our team sees that message and its photo only. We do not sell your data.';
 
   @override
   String get privacyPolicyRightsTitle => 'Your rights';
@@ -4875,4 +4875,42 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get wishlistShareTitle => 'Share wishlist';
+
+  @override
+  String get wishlistShareExplain =>
+      'Make a link to the products on your wishlist. Anyone with the link can see them, and what you add later. Your name and email are never shown.';
+
+  @override
+  String get wishlistShareOn =>
+      'Your wishlist is shared. Anyone with the link sees the products on it, never your name or email. After you stop sharing, the link never works again.';
+
+  @override
+  String get wishlistShareStart => 'Make a link and share';
+
+  @override
+  String get wishlistShareSend => 'Send the link';
+
+  @override
+  String get wishlistShareStop => 'Stop sharing';
+
+  @override
+  String get wishlistShareMessage => 'Take a look at this wishlist';
+
+  @override
+  String get sharedWishlistTitle => 'Shared wishlist';
+
+  @override
+  String get sharedWishlistGone => 'This wishlist is no longer shared';
+
+  @override
+  String get sharedWishlistGoneBody => 'Ask the person who sent you the link for a new one.';
+
+  @override
+  String get sharedWishlistEmpty => 'Nothing on this wishlist yet';
+
+  @override
+  String get sharedWishlistEmptyBody => 'Products show here as soon as they are added.';
 }

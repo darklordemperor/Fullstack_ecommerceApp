@@ -9,6 +9,8 @@ import (
 
 	"ecommerce/backend/internal/platform/observability"
 	"github.com/gin-gonic/gin"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/trace"
 )
 
 // RequestIDHeader is the header used to receive and echo the correlation id.
@@ -48,6 +50,10 @@ func TraceContext() gin.HandlerFunc {
 			c.Set("trace_id", traceID)
 			c.Header(TraceIDHeader, traceID)
 		}
+		if c.Param("code") != "" {
+			// Replaces what otelgin stored: a wishlist's code is a secret.
+			trace.SpanFromContext(c.Request.Context()).SetAttributes(attribute.String("url.path", c.FullPath()))
+		}
 		c.Next()
 	}
 }
@@ -60,6 +66,10 @@ func RequestLogger() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		start := time.Now()
 		path := c.Request.URL.Path
+		if c.Param("code") != "" {
+			// The code is the key to a shared wishlist; logs must not hold it.
+			path = c.FullPath()
+		}
 		c.Next()
 
 		status := c.Writer.Status()

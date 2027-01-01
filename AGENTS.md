@@ -70,7 +70,7 @@ report queue too). Admin support/refund lists answer `data: {items, meta}`
 seller UI exposes inventory movements, while Flutter owns seller product,
 fulfillment, analytics, coupon and storefront management. Public API catalog
 access does not make Flutter `/home` public: its anonymous route exceptions are
-product and seller detail links.
+product and seller detail links, and shared wishlists.
 
 ## Contracts that must survive changes
 
@@ -265,6 +265,13 @@ product and seller detail links.
   popular. The app asks after a 300 ms pause and matches categories itself, by
   their English and Thai names. Recent searches (8) stay on the device and are
   forgotten at sign-out; never send them to the server. Migration v36.
+- Shared wishlist (`GET`, `PUT`, `DELETE /users/me/wishlist-share`; public `GET
+  /wishlists/{code}` and share page `/wishlists/{code}`; app `/wishlists/:code`;
+  collection `wishlist_shares`, one per customer, migration v53): off until the customer
+  makes the link. Anyone with it sees product cards, never whose they are. The code is a
+  random secret: never cache the answers, and keep it out of logs, traces and telemetry.
+  Switching it off ends the link for good; the next one has another code. The export
+  (format 29) says since when, not the code; erased with the account.
 - Recommendations use only our own database. `/products/{id}/related` (public,
   cached, the same for everyone) lists what was paid for in the same checkouts
   during the last year, and similar products by category and price;

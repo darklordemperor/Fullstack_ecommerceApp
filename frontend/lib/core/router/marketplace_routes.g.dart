@@ -9,6 +9,7 @@ part of 'marketplace_routes.dart';
 List<RouteBase> get $appRoutes => [
   $productDetailRoute,
   $sellerProfileRoute,
+  $sharedWishlistRoute,
   $followingSellersRoute,
   $addressBookRoute,
   $forgotPasswordRoute,
@@ -94,6 +95,36 @@ mixin $SellerProfileRoute on GoRouteData {
   @override
   String get location =>
       GoRouteData.$location('/sellers/${Uri.encodeComponent(_self.seller)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $sharedWishlistRoute => GoRouteData.$route(
+  path: '/wishlists/:code',
+  hasOverriddenOnExit: false,
+  factory: $SharedWishlistRoute._fromState,
+);
+
+mixin $SharedWishlistRoute on GoRouteData {
+  static SharedWishlistRoute _fromState(GoRouterState state) =>
+      SharedWishlistRoute(code: state.pathParameters['code']!);
+
+  SharedWishlistRoute get _self => this as SharedWishlistRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/wishlists/${Uri.encodeComponent(_self.code)}');
 
   @override
   void go(BuildContext context) => context.go(location);
