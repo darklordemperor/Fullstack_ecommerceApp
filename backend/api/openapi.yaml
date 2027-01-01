@@ -2466,6 +2466,33 @@ paths:
                       meta: { $ref: "#/components/schemas/PageMeta" }
         "403": { $ref: "#/components/responses/Error" }
 
+  /seller/stock-forecast:
+    get:
+      operationId: listSellerStockForecast
+      tags: [seller]
+      summary: About how many days each product and variant lasts, the first to run out first
+      description: >-
+        Divides the stock by the units paid for per day in the last 30 days, or since the
+        product was added if that is later. What did not sell, is hidden or is switched off
+        is left out.
+      parameters:
+        - $ref: "#/components/parameters/ListPage"
+        - $ref: "#/components/parameters/ListLimit"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: array
+                        items: { $ref: "#/components/schemas/StockForecast" }
+                      meta: { $ref: "#/components/schemas/PageMeta" }
+        "403": { $ref: "#/components/responses/Error" }
+
   /categories:
     get:
       operationId: listProductCategories
@@ -6133,6 +6160,18 @@ components:
           required: [product_name]
           properties: { product_name: { type: string } }
 
+    StockForecast:
+      type: object
+      required: [product_id, variant_id, product_name, variant_name, stock, units_sold, sold_in_days, days_left]
+      properties:
+        product_id: { type: string }
+        variant_id: { type: string, description: Empty for a product without variants }
+        product_name: { type: string }
+        variant_name: { type: string }
+        stock: { type: integer }
+        units_sold: { type: integer, description: Units paid for in the last sold_in_days days }
+        sold_in_days: { type: integer, minimum: 1, maximum: 30 }
+        days_left: { type: integer, description: Whole days; 0 is sold out or gone within a day }
     RestockDemand:
       type: object
       required: [product_id, product_name, waiting]

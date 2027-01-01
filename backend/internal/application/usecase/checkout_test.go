@@ -828,6 +828,10 @@ func (*checkoutUserRepo) Page(context.Context, model.PageRequest, model.UserList
 	return nil, model.PageMeta{}, nil
 }
 
+func (*checkoutOrderRepo) SellerLinesSold(context.Context, model.ID, time.Time, time.Time) ([]model.SoldLine, error) {
+	return nil, nil
+}
+
 func (*checkoutOrderRepo) PageBySeller(context.Context, model.ID, model.OrderListQuery) ([]model.Order, model.PageMeta, error) {
 	return nil, model.PageMeta{}, nil
 }

@@ -3764,6 +3764,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedItemsFull => 'You can save up to 50 products for later. Remove one first.';
 
   @override
+  String get stockForecastTitle => 'How long stock lasts';
+
+  @override
+  String get stockForecastHelp =>
+      'At the pace of the last 30 days, soonest first. Products that did not sell are not listed.';
+
+  @override
+  String stockForecastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'About $days days left',
+      one: 'About 1 day left',
+      zero: 'Gone within a day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stockForecastPace(int stock, int units, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$stock in stock · $units sold in $_temp0';
+  }
+
+  @override
+  String get stockForecastEmpty => 'Nothing to forecast yet';
+
+  @override
+  String get stockForecastEmptyMessage => 'Products appear here once they sell.';
+
+  @override
   String get stockAlertAdd => 'Set a low-stock alert';
 
   @override

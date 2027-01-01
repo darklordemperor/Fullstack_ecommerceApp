@@ -1022,6 +1022,7 @@ func registerRoutes(
 	seller.GET("/orders/:id/packing-slip", orderFileLimit, h.sellerOrderFile.PackingSlip)
 	seller.GET("/inventory-movements", h.seller.InventoryMovements)
 	seller.GET("/restock-demand", h.restockAlert.SellerDemand)
+	seller.GET("/stock-forecast", h.seller.StockForecast)
 	seller.GET("/stock-alerts", h.stockAlert.List)
 	seller.PUT("/products/:id/quantity-discount", h.product.SetQuantityDiscount)
 	seller.DELETE("/products/:id/quantity-discount", h.product.RemoveQuantityDiscount)

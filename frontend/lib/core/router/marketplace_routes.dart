@@ -44,6 +44,7 @@ import 'package:ecommerce_frontend/features/seller/presentation/screens/ship_ord
 import 'package:ecommerce_frontend/features/seller/presentation/screens/shop_news_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/shop_staff_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/screens/shop_work_screen.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/screens/stock_forecast_screen.dart';
 import 'package:ecommerce_frontend/features/voucher/presentation/screens/voucher_wallet_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -554,6 +555,15 @@ class ShipOrdersRoute extends GoRouteData with $ShipOrdersRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => const ShipOrdersScreen();
+}
+
+/// What the shop should order again first.
+@TypedGoRoute<StockForecastRoute>(path: '/seller/stock-forecast')
+class StockForecastRoute extends GoRouteData with $StockForecastRoute {
+  const StockForecastRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const StockForecastScreen();
 }
 
 /// Tells the shop's followers something.

@@ -519,6 +519,11 @@ product and seller detail links.
   (`core/theme/app_fonts.dart`, variable fonts in `frontend/assets/fonts/`).
   Keep their OFL texts there: `AppFonts.registerLicenses` shows them on
   the licences page. Widget tests and goldens draw with the test font.
+- Stock forecast (`GET /seller/stock-forecast`, Flutter `/seller/stock-forecast`,
+  staff with `products` too): stock divided by the units paid for per day in the
+  last 30 days, or since the product was added, each active variant on its own,
+  the first to run out first. Refunded orders count as sold. Computed when it is
+  read and never stored; what did not sell, hidden or switched off is left out.
 - Order lists (`GET /orders`, `GET /seller/orders`) take `search` (at most 100
   characters, literal: product, the other side's name, tracking number, or the
   end of the order number) and `status`, applied before paging. Both use one

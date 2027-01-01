@@ -2318,3 +2318,18 @@ forecast, delivery dates and cart reminders.
   The list is forgotten when the tab is left, and so is the search.
 - Verified: unit, query plan and MongoDB tests for both sides; a widget test
   of the shop's tab. Not run natively yet: see the complete run after 10.
+
+### 8. Stock forecast for shops
+
+- New `GET /seller/stock-forecast`: the stock divided by the units paid for per
+  day in the last 30 days, the first to run out first. A product added five
+  days ago is measured over five days, and each variant has its own line.
+  Nothing is stored and no worker runs.
+- New page in the app, opened from the shop's Products tab; a product with less
+  than a week left is in red, and tapping it opens the product to change the
+  stock. Staff who manage products see it too.
+- It is a plain average: a flash sale in the window makes the pace look faster,
+  and the days a product was sold out make it look slower. The page says it
+  goes by the last 30 days.
+- Verified: unit tests of the sums, order and pages; a MongoDB test that an
+  unpaid order does not count; widget tests. Not run natively yet.

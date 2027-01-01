@@ -618,3 +618,43 @@ func (r *OrderRepository) SellerUnitsBought(
 	}
 	return bought, nil
 }
+
+func (r *OrderRepository) SellerLinesSold(
+	ctx context.Context,
+	sellerID model.ID,
+	from, to time.Time,
+) ([]model.SoldLine, error) {
+	cursor, err := r.collection.Aggregate(ctx, mongo.Pipeline{
+		bson.D{{Key: "$match", Value: bson.M{
+			"seller_id":      sellerID,
+			"payment_status": bson.M{"$in": bson.A{model.PaymentStatusPaid, model.PaymentStatusRefunded}},
+			"created_at":     bson.M{"$gte": from, "$lt": to},
+		}}},
+		bson.D{{Key: "$unwind", Value: "$items"}},
+		bson.D{{Key: "$group", Value: bson.M{
+			"_id": bson.M{
+				"product": "$items.product_id",
+				"variant": bson.M{"$ifNull": bson.A{"$items.variant_id", ""}},
+			},
+			"units": bson.M{"$sum": "$items.quantity"},
+		}}},
+	})
+	if err != nil {
+		return nil, err
+	}
+	var rows []struct {
+		ID struct {
+			Product model.ID `bson:"product"`
+			Variant string   `bson:"variant"`
+		} `bson:"_id"`
+		Units int64 `bson:"units"`
+	}
+	if err := cursor.All(ctx, &rows); err != nil {
+		return nil, err
+	}
+	sold := make([]model.SoldLine, len(rows))
+	for i, row := range rows {
+		sold[i] = model.SoldLine{ProductID: row.ID.Product, VariantID: row.ID.Variant, Units: row.Units}
+	}
+	return sold, nil
+}

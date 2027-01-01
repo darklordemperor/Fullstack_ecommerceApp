@@ -11,6 +11,7 @@ import 'package:ecommerce_frontend/features/seller/domain/entities/restock_deman
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_analytics_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
+import 'package:ecommerce_frontend/features/seller/domain/entities/stock_forecast_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/repositories/seller_repository.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_profile_editor_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
@@ -122,6 +123,9 @@ void main() {
 }
 
 class _FakeSellerRepository implements SellerRepository {
+  @override
+  Future<PagedList<StockForecastModel>> stockForecast({int page = 1}) async => const PagedList([]);
+
   String? updatedOrderId;
   String? updatedStatus;
   String? trackingNumber;

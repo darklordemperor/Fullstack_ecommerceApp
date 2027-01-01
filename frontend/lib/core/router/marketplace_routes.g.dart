@@ -37,6 +37,7 @@ List<RouteBase> get $appRoutes => [
   $sellerProductFormRoute,
   $productImportRoute,
   $shipOrdersRoute,
+  $stockForecastRoute,
   $shopNewsRoute,
   $productUpdateRoute,
   $sellerProfileEditorRoute,
@@ -1167,6 +1168,33 @@ mixin $ShipOrdersRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/seller/ship-orders');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $stockForecastRoute => GoRouteData.$route(
+  path: '/seller/stock-forecast',
+  hasOverriddenOnExit: false,
+  factory: $StockForecastRoute._fromState,
+);
+
+mixin $StockForecastRoute on GoRouteData {
+  static StockForecastRoute _fromState(GoRouterState state) =>
+      const StockForecastRoute();
+
+  @override
+  String get location => GoRouteData.$location('/seller/stock-forecast');
 
   @override
   void go(BuildContext context) => context.go(location);

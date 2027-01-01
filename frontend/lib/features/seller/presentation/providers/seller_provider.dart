@@ -10,6 +10,7 @@ import 'package:ecommerce_frontend/features/seller/data/repositories/seller_repo
 import 'package:ecommerce_frontend/features/seller/domain/entities/inventory_movement.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_analytics_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
+import 'package:ecommerce_frontend/features/seller/domain/entities/stock_forecast_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/repositories/seller_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -77,6 +78,26 @@ class SellerOrders extends _$SellerOrders with PagedListNotifierMixin<OrderModel
 
   @override
   Object keyOf(OrderModel item) => item.id;
+}
+
+/// About how long the shop's products last, the first to run out first.
+@riverpod
+class SellerStockForecast extends _$SellerStockForecast
+    with PagedListNotifierMixin<StockForecastModel> {
+  @override
+  Future<PagedList<StockForecastModel>> build() {
+    ref
+      ..watch(sessionEpochProvider)
+      ..watch(sellerRepositoryProvider);
+    return firstPage();
+  }
+
+  @override
+  Future<PagedList<StockForecastModel>> fetchPage(int page) =>
+      ref.read(sellerRepositoryProvider).stockForecast(page: page);
+
+  @override
+  Object keyOf(StockForecastModel item) => (item.productId, item.variantId);
 }
 
 @Riverpod(keepAlive: true)

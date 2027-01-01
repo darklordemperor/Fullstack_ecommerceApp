@@ -6309,6 +6309,42 @@ abstract class AppLocalizations {
   /// **'You can save up to 50 products for later. Remove one first.'**
   String get savedItemsFull;
 
+  /// No description provided for @stockForecastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How long stock lasts'**
+  String get stockForecastTitle;
+
+  /// No description provided for @stockForecastHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'At the pace of the last 30 days, soonest first. Products that did not sell are not listed.'**
+  String get stockForecastHelp;
+
+  /// No description provided for @stockForecastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Gone within a day} =1{About 1 day left} other{About {days} days left}}'**
+  String stockForecastDays(int days);
+
+  /// No description provided for @stockForecastPace.
+  ///
+  /// In en, this message translates to:
+  /// **'{stock} in stock · {units} sold in {days, plural, =1{1 day} other{{days} days}}'**
+  String stockForecastPace(int stock, int units, int days);
+
+  /// No description provided for @stockForecastEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to forecast yet'**
+  String get stockForecastEmpty;
+
+  /// No description provided for @stockForecastEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Products appear here once they sell.'**
+  String get stockForecastEmptyMessage;
+
   /// No description provided for @stockAlertAdd.
   ///
   /// In en, this message translates to:

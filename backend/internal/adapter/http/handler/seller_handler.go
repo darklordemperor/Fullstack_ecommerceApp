@@ -74,6 +74,18 @@ func (h *SellerHandler) Orders(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": ordersView(c, orders, model.ShopOrderCards), "meta": meta, "message": "seller orders loaded"})
 }
 
+// StockForecast answers GET /seller/stock-forecast.
+func (h *SellerHandler) StockForecast(c *gin.Context) {
+	forecasts, meta, err := h.seller.StockForecast(
+		c.Request.Context(), c.MustGet("user_id").(model.ID), listPage(c), time.Now(),
+	)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": forecasts, "meta": meta, "message": "stock forecast loaded"})
+}
+
 func (h *SellerHandler) InventoryMovements(c *gin.Context) {
 	page, err := h.seller.InventoryMovements(
 		c.Request.Context(),

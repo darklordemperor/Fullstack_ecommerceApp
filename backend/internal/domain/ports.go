@@ -314,6 +314,9 @@ type OrderRepository interface {
 	CountDeliveredByCustomer(ctx context.Context, customerID model.ID, since time.Time) (int64, error)
 	SellerAnalytics(ctx context.Context, sellerID model.ID, from, to time.Time) (*model.SellerAnalytics, error)
 	SellerPublicMetrics(ctx context.Context, sellerID model.ID) (*model.SellerPublicMetrics, error)
+	// SellerLinesSold sums the units of each product and variant in the same
+	// orders as SellerUnitsBought, for every product that sold.
+	SellerLinesSold(ctx context.Context, sellerID model.ID, from, to time.Time) ([]model.SoldLine, error)
 	// SellerUnitsBought sums the units of each product in the shop's orders
 	// paid in [from, to), refunded ones included (a return does not unsell).
 	SellerUnitsBought(ctx context.Context, sellerID model.ID, productIDs []model.ID, from, to time.Time) (map[model.ID]int64, error)

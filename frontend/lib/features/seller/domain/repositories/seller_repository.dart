@@ -7,6 +7,7 @@ import 'package:ecommerce_frontend/features/seller/domain/entities/restock_deman
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_analytics_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
+import 'package:ecommerce_frontend/features/seller/domain/entities/stock_forecast_model.dart';
 
 /// Domain contract for seller dashboard data (own products, orders, stats).
 abstract interface class SellerRepository {
@@ -21,6 +22,9 @@ abstract interface class SellerRepository {
 
   /// One page (1-based) of products customers wait for, most wanted first.
   Future<PagedList<RestockDemandModel>> restockDemand({int page = 1});
+
+  /// One page (1-based) of how long products last, the first to run out first.
+  Future<PagedList<StockForecastModel>> stockForecast({int page = 1});
   Future<SellerProfileModel> profile();
   Future<SellerProfileModel> updateProfile(SellerProfileDraft draft);
 

@@ -249,6 +249,7 @@ abstract final class AppWidgetKeys {
   static const shopNewsText = ValueKey<String>('shop-news-text');
   static const shopNewsSend = ValueKey<String>('shop-news-send');
   static const shopNewsSwitch = ValueKey<String>('shop-news-switch');
+  static const stockForecastOpen = ValueKey<String>('stock-forecast-open');
   static const shipOrdersOpen = ValueKey<String>('ship-orders-open');
   static const shipOrdersCheck = ValueKey<String>('ship-orders-check');
   static const shipOrdersConfirm = ValueKey<String>('ship-orders-confirm');

@@ -10,6 +10,7 @@ import 'package:ecommerce_frontend/features/seller/domain/entities/restock_deman
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_analytics_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_coupon_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
+import 'package:ecommerce_frontend/features/seller/domain/entities/stock_forecast_model.dart';
 import 'package:ecommerce_frontend/features/seller/domain/repositories/seller_repository.dart';
 
 /// Dio-backed implementation of [SellerRepository].
@@ -81,6 +82,15 @@ class SellerRepositoryImpl implements SellerRepository {
       queryParameters: listPageQuery(page),
     );
     return apiPagedList(response, RestockDemandModel.fromJson);
+  }
+
+  @override
+  Future<PagedList<StockForecastModel>> stockForecast({int page = 1}) async {
+    final response = await _dio.get<Object?>(
+      '/seller/stock-forecast',
+      queryParameters: listPageQuery(page),
+    );
+    return apiPagedList(response, StockForecastModel.fromJson);
   }
 
   @override

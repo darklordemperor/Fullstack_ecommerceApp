@@ -5,6 +5,7 @@ import 'package:ecommerce_frontend/core/extensions/money_extensions.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
 import 'package:ecommerce_frontend/core/router/marketplace_routes.dart';
 import 'package:ecommerce_frontend/core/settings/app_settings.dart';
+import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
@@ -53,65 +54,67 @@ class SellerProductsTab extends ConsumerWidget {
         }
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
-          itemCount: items.length + 1,
+          itemCount: items.length + 2,
           separatorBuilder: (_, _) => AppSpace.gapSm,
-          itemBuilder: (_, i) => i == items.length
-              ? footer
-              : Card(
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.all(10),
-                    leading: ClipRRect(
-                      borderRadius: const BorderRadius.all(.circular(8)),
-                      child: AppProductImage(image: items[i].mainImage, width: 60, height: 60),
-                    ),
-                    title: Text(items[i].name, maxLines: 1, overflow: .ellipsis),
-                    subtitle: Column(
-                      crossAxisAlignment: .start,
-                      mainAxisSize: .min,
-                      children: [
-                        Text(
-                          context.l10n.joinedFacts(
-                            items[i].price.asCurrency(locale),
-                            context.l10n.stockCount(items[i].stock),
-                          ),
-                        ),
-                        if (items[i].hidden) ProductHiddenLabel(publishAt: items[i].publishAt),
-                        SellerRestockWaitingLabel(productId: items[i].id),
-                        StockAlertButton(productId: items[i].id, productName: items[i].name),
-                        QuantityDiscountButton(product: items[i]),
-                        HideProductButton(
-                          productId: items[i].id,
-                          productName: items[i].name,
-                          hidden: items[i].hidden,
-                          publishAt: items[i].publishAt,
-                        ),
-                      ],
-                    ),
-                    trailing: Wrap(
-                      children: [
-                        IconButton(
-                          tooltip: context.l10n.editProduct,
-                          icon: const Icon(Icons.edit),
-                          onPressed: () =>
-                              SellerProductFormRoute(id: items[i].id).push<void>(context),
-                        ),
-                        IconButton(
-                          tooltip: context.l10n.delete,
-                          color: Theme.of(context).colorScheme.error,
-                          icon: productMutation.isDeleting(items[i].id)
-                              ? const SizedBox.square(
-                                  dimension: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Icon(Icons.delete_outline),
-                          onPressed: productMutation.operation == null
-                              ? () => _confirmDelete(context, ref, items[i].id)
-                              : null,
-                        ),
-                      ],
-                    ),
-                  ),
+          itemBuilder: (_, row) {
+            if (row == 0) return const StockForecastButton();
+            if (row > items.length) return footer;
+            final product = items[row - 1];
+            return Card(
+              child: ListTile(
+                contentPadding: const EdgeInsets.all(10),
+                leading: ClipRRect(
+                  borderRadius: const BorderRadius.all(.circular(8)),
+                  child: AppProductImage(image: product.mainImage, width: 60, height: 60),
                 ),
+                title: Text(product.name, maxLines: 1, overflow: .ellipsis),
+                subtitle: Column(
+                  crossAxisAlignment: .start,
+                  mainAxisSize: .min,
+                  children: [
+                    Text(
+                      context.l10n.joinedFacts(
+                        product.price.asCurrency(locale),
+                        context.l10n.stockCount(product.stock),
+                      ),
+                    ),
+                    if (product.hidden) ProductHiddenLabel(publishAt: product.publishAt),
+                    SellerRestockWaitingLabel(productId: product.id),
+                    StockAlertButton(productId: product.id, productName: product.name),
+                    QuantityDiscountButton(product: product),
+                    HideProductButton(
+                      productId: product.id,
+                      productName: product.name,
+                      hidden: product.hidden,
+                      publishAt: product.publishAt,
+                    ),
+                  ],
+                ),
+                trailing: Wrap(
+                  children: [
+                    IconButton(
+                      tooltip: context.l10n.editProduct,
+                      icon: const Icon(Icons.edit),
+                      onPressed: () => SellerProductFormRoute(id: product.id).push<void>(context),
+                    ),
+                    IconButton(
+                      tooltip: context.l10n.delete,
+                      color: Theme.of(context).colorScheme.error,
+                      icon: productMutation.isDeleting(product.id)
+                          ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.delete_outline),
+                      onPressed: productMutation.operation == null
+                          ? () => _confirmDelete(context, ref, product.id)
+                          : null,
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
         );
       },
     );
@@ -211,5 +214,24 @@ class SellerRestockWaitingLabel extends ConsumerWidget {
       );
     }
     return const SizedBox.shrink();
+  }
+}
+
+/// Opens how long the stock lasts.
+@visibleForTesting
+class StockForecastButton extends StatelessWidget {
+  const StockForecastButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: .centerLeft,
+      child: OutlinedButton.icon(
+        key: AppWidgetKeys.stockForecastOpen,
+        onPressed: () => const StockForecastRoute().push<void>(context),
+        icon: const Icon(Icons.hourglass_bottom_rounded),
+        label: Text(context.l10n.stockForecastTitle),
+      ),
+    );
   }
 }

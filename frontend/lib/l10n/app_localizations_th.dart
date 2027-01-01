@@ -3618,6 +3618,35 @@ class AppLocalizationsTh extends AppLocalizations {
   String get savedItemsFull => 'เก็บไว้ซื้อภายหลังได้สูงสุด 50 รายการ กรุณาลบบางรายการก่อน';
 
   @override
+  String get stockForecastTitle => 'สต็อกอยู่ได้อีกกี่วัน';
+
+  @override
+  String get stockForecastHelp =>
+      'คำนวณจากยอดขาย 30 วันล่าสุด เรียงจากที่จะหมดก่อน สินค้าที่ยังไม่มียอดขายจะไม่แสดง';
+
+  @override
+  String stockForecastDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'อยู่ได้อีกประมาณ $days วัน',
+      zero: 'จะหมดภายใน 1 วัน',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stockForecastPace(int stock, int units, int days) {
+    return 'เหลือ $stock ชิ้น · ขายได้ $units ชิ้นใน $days วัน';
+  }
+
+  @override
+  String get stockForecastEmpty => 'ยังไม่มีข้อมูลให้คาดการณ์';
+
+  @override
+  String get stockForecastEmptyMessage => 'สินค้าจะแสดงที่นี่เมื่อเริ่มขายได้';
+
+  @override
   String get stockAlertAdd => 'ตั้งแจ้งเตือนสต็อกใกล้หมด';
 
   @override

@@ -299,6 +299,70 @@ abstract class _$SellerOrders extends $AsyncNotifier<PagedList<OrderModel>> {
   }
 }
 
+/// About how long the shop's products last, the first to run out first.
+
+@ProviderFor(SellerStockForecast)
+final sellerStockForecastProvider = SellerStockForecastProvider._();
+
+/// About how long the shop's products last, the first to run out first.
+final class SellerStockForecastProvider
+    extends
+        $AsyncNotifierProvider<
+          SellerStockForecast,
+          PagedList<StockForecastModel>
+        > {
+  /// About how long the shop's products last, the first to run out first.
+  SellerStockForecastProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sellerStockForecastProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$sellerStockForecastHash();
+
+  @$internal
+  @override
+  SellerStockForecast create() => SellerStockForecast();
+}
+
+String _$sellerStockForecastHash() =>
+    r'4c883bba655093d0dbe515d869ec4ef2e7200d09';
+
+/// About how long the shop's products last, the first to run out first.
+
+abstract class _$SellerStockForecast
+    extends $AsyncNotifier<PagedList<StockForecastModel>> {
+  FutureOr<PagedList<StockForecastModel>> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref
+            as $Ref<
+              AsyncValue<PagedList<StockForecastModel>>,
+              PagedList<StockForecastModel>
+            >;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<PagedList<StockForecastModel>>,
+                PagedList<StockForecastModel>
+              >,
+              AsyncValue<PagedList<StockForecastModel>>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(sellerCoupons)
 final sellerCouponsProvider = SellerCouponsProvider._();
 
