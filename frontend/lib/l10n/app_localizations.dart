@@ -7418,6 +7418,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No orders were cancelled in this period.'**
   String get noCancelledOrdersInPeriod;
+
+  /// No description provided for @reviewsShowMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more reviews'**
+  String get reviewsShowMore;
+
+  /// No description provided for @reviewCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 review} other{{count} reviews}}'**
+  String reviewCount(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

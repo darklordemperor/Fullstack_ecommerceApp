@@ -2395,3 +2395,15 @@ forecast, delivery dates and cart reminders.
 - No migration; the figures use indexes that were already there.
 - Verified: Go unit, lint and the whole MongoDB suite, 702 Flutter tests, 156
   dashboard tests. Not run natively yet.
+
+### 3. Review summary and reading on
+
+- Filtering by stars and by photos, with a count for each, already existed; the
+  plan named it by mistake. What was missing is below.
+- The product page now shows the average and a bar for each number of stars.
+  The bars replace the star chips: tapping one filters, tapping it again undoes.
+- Only the first five reviews could be read before, and at most 20 of a filtered
+  choice. "Show more reviews" and "Load more" now reach all of them.
+- App only; the API did not change.
+- Verified: 703 Flutter tests, one of them reading two pages with a lost
+  connection in between. Not run natively yet.

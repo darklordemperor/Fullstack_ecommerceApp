@@ -1540,5 +1540,8 @@
   "cancelReasonPaymentFailed": "Payment refused",
   "cancelReasonNotGiven": "No reason given",
   "cancelReasonsTitle": "Why orders were cancelled",
-  "noCancelledOrdersInPeriod": "No orders were cancelled in this period."
+  "noCancelledOrdersInPeriod": "No orders were cancelled in this period.",
+  "reviewsShowMore": "Show more reviews",
+  "reviewCount": "{count, plural, one{1 review} other{{count} reviews}}",
+  "@reviewCount": {"placeholders":{"count":{"type":"int"}}}
 }

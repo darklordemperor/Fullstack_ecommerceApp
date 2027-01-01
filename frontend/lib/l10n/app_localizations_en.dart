@@ -4465,4 +4465,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noCancelledOrdersInPeriod => 'No orders were cancelled in this period.';
+
+  @override
+  String get reviewsShowMore => 'Show more reviews';
+
+  @override
+  String reviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+    );
+    return '$_temp0';
+  }
 }

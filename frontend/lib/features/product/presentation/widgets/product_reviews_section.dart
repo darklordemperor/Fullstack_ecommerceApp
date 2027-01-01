@@ -6,6 +6,7 @@ import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_pro
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/content_report_widgets.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/review_photo_widgets.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/review_summary_bars.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/review_vote_widgets.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,12 +26,16 @@ class ProductReviewsSection extends ConsumerWidget {
   /// Reports a review by id; null hides the report buttons.
   final ValueChanged<String>? onReport;
 
+  /// The product page starts with these few.
+  static const _shownAtFirst = 5;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final reviews = ref.watch(reviewsProvider(productId));
     final filtered = !ref.watch(
       productReviewFilterProvider(productId).select((filter) => filter.isEmpty),
     );
+    final more = ref.watch(moreReviewsProvider(productId));
     final loggedIn = ref.watch(authProvider.select((state) => state.isLoggedIn));
     final eligibility = loggedIn ? ref.watch(reviewEligibilityProvider(productId)) : null;
     final access = reviewAccessOf(
@@ -79,6 +84,7 @@ class ProductReviewsSection extends ConsumerWidget {
               return Column(
                 crossAxisAlignment: .start,
                 children: [
+                  if (page.count > 0) ReviewSummaryBars(productId: productId, page: page),
                   if (page.count > 1) ...[
                     ReviewOrderBar(productId: productId),
                     ReviewFilterBar(productId: productId, page: page),
@@ -91,7 +97,10 @@ class ProductReviewsSection extends ConsumerWidget {
                       child: Text(context.l10n.reviewFilterClear),
                     ),
                   ],
-                  for (final review in filtered ? page.items : page.items.take(5))
+                  for (final review in [
+                    ...filtered || more.expanded ? page.items : page.items.take(_shownAtFirst),
+                    ...more.items,
+                  ])
                     ProductReviewTile(
                       customerName: review.customerName,
                       verifiedPurchase: review.verifiedPurchase,
@@ -107,6 +116,23 @@ class ProductReviewsSection extends ConsumerWidget {
                         _ => null,
                       },
                       footer: ReviewHelpfulButton(productId: productId, review: review),
+                    ),
+                  if (!filtered && !more.expanded && page.items.length > _shownAtFirst)
+                    Center(
+                      child: OutlinedButton.icon(
+                        key: AppWidgetKeys.reviewsShowMore,
+                        onPressed: () => ref.read(moreReviewsProvider(productId).notifier).expand(),
+                        icon: const Icon(Icons.expand_more_rounded),
+                        label: Text(context.l10n.reviewsShowMore),
+                      ),
+                    )
+                  else
+                    AppLoadMoreFooter(
+                      hasMore: more.hasMore,
+                      loading: more.loading,
+                      failed: more.failed,
+                      onLoadMore: () =>
+                          ref.read(moreReviewsProvider(productId).notifier).loadMore(),
                     ),
                 ],
               );

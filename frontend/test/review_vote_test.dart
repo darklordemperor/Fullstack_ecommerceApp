@@ -263,7 +263,10 @@ void main() {
     );
     await tester.pumpUntilSettled();
     expect(find.byKey(AppWidgetKeys.reviewStars(5)), findsOneWidget);
-    expect(find.byKey(AppWidgetKeys.reviewStars(3)), findsNothing);
+    expect(find.text('3.5'), findsOneWidget);
+    expect(find.text('2 reviews'), findsOneWidget);
+    // Nobody gave three stars, so there is nothing to show for them.
+    await tester.tap(find.byKey(AppWidgetKeys.reviewStars(3)));
     expect(find.bySemanticsLabel(RegExp('2 stars, 1 review')), findsOneWidget);
 
     await tester.tap(find.byKey(AppWidgetKeys.reviewStars(2)));
@@ -276,6 +279,86 @@ void main() {
     await tester.pumpUntilSettled();
     expect(find.text('Dim'), findsOneWidget);
     expect(asked, ['null null', '2 null', '2 true', 'null null']);
+  });
+
+  testWidgets('reading on shows the rest of the page, then the next page', (tester) async {
+    tester.view
+      ..physicalSize = const Size(400, 6000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    bool offline = true;
+    final pages = <Object?>[];
+    final dio = Dio()
+      ..interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            final page = options.queryParameters['page'] as int;
+            pages.add(page);
+            if (page == 2 && offline) {
+              offline = false;
+              handler.reject(DioException(requestOptions: options));
+              return;
+            }
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: {
+                  'data': {
+                    'items': [
+                      // The second page repeats the last review of the first.
+                      for (final id in page == 1 ? const [1, 2, 3, 4, 5, 6] : const [6, 7])
+                        {'id': 'r$id', 'customer_name': 'C', 'rating': 4, 'title': 'Review $id'},
+                    ],
+                    'meta': {'page': page, 'total': 7, 'total_pages': 2, 'has_next': page == 1},
+                    'summary': {
+                      'average': 4,
+                      'count': 7,
+                      'stars': {'4': 7},
+                    },
+                  },
+                },
+              ),
+            );
+          },
+        ),
+      );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [growthRepositoryProvider.overrideWithValue(GrowthRepositoryImpl(dio))],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ProductReviewsSection(productId: 'p1', onWriteReview: () {}),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpUntilSettled();
+    expect(find.text('Review 5'), findsOneWidget);
+    expect(find.text('Review 6'), findsNothing);
+
+    await tester.tap(find.byKey(AppWidgetKeys.reviewsShowMore));
+    await tester.pumpUntilSettled();
+    expect(find.text('Review 6'), findsOneWidget);
+
+    await tester.tap(find.byKey(AppWidgetKeys.loadMoreButton));
+    await tester.pumpUntilSettled();
+    expect(find.text('Could not load more. Check your connection and try again.'), findsOneWidget);
+    await tester.tap(find.byKey(AppWidgetKeys.loadMoreButton));
+    await tester.pumpUntilSettled();
+    expect(find.text('Review 6'), findsOneWidget);
+    expect(find.text('Review 7'), findsOneWidget);
+    expect(find.byKey(AppWidgetKeys.loadMoreButton), findsNothing);
+    expect(pages, [1, 2, 2]);
+
+    // Another order starts from the beginning.
+    await tester.tap(find.byKey(AppWidgetKeys.reviewOrder('helpful')));
+    await tester.pumpUntilSettled();
+    expect(find.text('Review 6'), findsNothing);
   });
 
   test('a review without a count has no votes yet', () {

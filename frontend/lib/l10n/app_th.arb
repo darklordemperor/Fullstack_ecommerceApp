@@ -1222,5 +1222,7 @@
   "cancelReasonPaymentFailed": "การชำระเงินถูกปฏิเสธ",
   "cancelReasonNotGiven": "ไม่ได้ระบุเหตุผล",
   "cancelReasonsTitle": "สาเหตุที่คำสั่งซื้อถูกยกเลิก",
-  "noCancelledOrdersInPeriod": "ไม่มีคำสั่งซื้อที่ถูกยกเลิกในช่วงนี้"
+  "noCancelledOrdersInPeriod": "ไม่มีคำสั่งซื้อที่ถูกยกเลิกในช่วงนี้",
+  "reviewsShowMore": "ดูรีวิวเพิ่ม",
+  "reviewCount": "{count} รีวิว"
 }

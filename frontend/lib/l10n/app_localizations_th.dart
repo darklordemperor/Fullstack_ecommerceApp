@@ -4295,4 +4295,12 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get noCancelledOrdersInPeriod => 'ไม่มีคำสั่งซื้อที่ถูกยกเลิกในช่วงนี้';
+
+  @override
+  String get reviewsShowMore => 'ดูรีวิวเพิ่ม';
+
+  @override
+  String reviewCount(int count) {
+    return '$count รีวิว';
+  }
 }

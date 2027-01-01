@@ -351,6 +351,119 @@ final class ReviewsFamily extends $Family
   String toString() => r'reviewsProvider';
 }
 
+/// Reads on in a product's reviews. Starts again when the first page does:
+/// another order or filter, or a review written meanwhile.
+
+@ProviderFor(MoreReviews)
+final moreReviewsProvider = MoreReviewsFamily._();
+
+/// Reads on in a product's reviews. Starts again when the first page does:
+/// another order or filter, or a review written meanwhile.
+final class MoreReviewsProvider
+    extends $NotifierProvider<MoreReviews, MoreReviewsState> {
+  /// Reads on in a product's reviews. Starts again when the first page does:
+  /// another order or filter, or a review written meanwhile.
+  MoreReviewsProvider._({
+    required MoreReviewsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'moreReviewsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$moreReviewsHash();
+
+  @override
+  String toString() {
+    return r'moreReviewsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  MoreReviews create() => MoreReviews();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(MoreReviewsState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<MoreReviewsState>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is MoreReviewsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$moreReviewsHash() => r'6f387c278486d75ceb0d83609f44b151272414f4';
+
+/// Reads on in a product's reviews. Starts again when the first page does:
+/// another order or filter, or a review written meanwhile.
+
+final class MoreReviewsFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          MoreReviews,
+          MoreReviewsState,
+          MoreReviewsState,
+          MoreReviewsState,
+          String
+        > {
+  MoreReviewsFamily._()
+    : super(
+        retry: null,
+        name: r'moreReviewsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Reads on in a product's reviews. Starts again when the first page does:
+  /// another order or filter, or a review written meanwhile.
+
+  MoreReviewsProvider call(String productId) =>
+      MoreReviewsProvider._(argument: productId, from: this);
+
+  @override
+  String toString() => r'moreReviewsProvider';
+}
+
+/// Reads on in a product's reviews. Starts again when the first page does:
+/// another order or filter, or a review written meanwhile.
+
+abstract class _$MoreReviews extends $Notifier<MoreReviewsState> {
+  late final _$args = ref.$arg as String;
+  String get productId => _$args;
+
+  MoreReviewsState build(String productId);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<MoreReviewsState, MoreReviewsState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<MoreReviewsState, MoreReviewsState>,
+              MoreReviewsState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
+  }
+}
+
 /// Which of a product's reviews come first.
 
 @ProviderFor(ProductReviewOrder)

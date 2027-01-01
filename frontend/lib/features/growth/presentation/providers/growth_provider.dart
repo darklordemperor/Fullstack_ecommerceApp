@@ -51,6 +51,90 @@ Future<ReviewPageModel> reviews(Ref ref, String productId) => ref
       filter: ref.watch(productReviewFilterProvider(productId)),
     );
 
+/// What is shown of a product's reviews after the first ones.
+class MoreReviewsState {
+  const MoreReviewsState({
+    this.expanded = false,
+    this.items = const [],
+    this.page = 1,
+    this.hasMore = false,
+    this.loading = false,
+    this.failed = false,
+  });
+
+  /// Whether the whole first page is shown, not only its start.
+  final bool expanded;
+
+  /// The reviews of the later pages.
+  final List<ReviewModel> items;
+
+  /// The last page read.
+  final int page;
+  final bool hasMore;
+  final bool loading;
+  final bool failed;
+
+  MoreReviewsState copyWith({
+    bool? expanded,
+    List<ReviewModel>? items,
+    int? page,
+    bool? hasMore,
+    bool? loading,
+    bool? failed,
+  }) => MoreReviewsState(
+    expanded: expanded ?? this.expanded,
+    items: items ?? this.items,
+    page: page ?? this.page,
+    hasMore: hasMore ?? this.hasMore,
+    loading: loading ?? this.loading,
+    failed: failed ?? this.failed,
+  );
+}
+
+/// Reads on in a product's reviews. Starts again when the first page does:
+/// another order or filter, or a review written meanwhile.
+@riverpod
+class MoreReviews extends _$MoreReviews {
+  @override
+  MoreReviewsState build(String productId) {
+    final first = ref.watch(reviewsProvider(productId)).value;
+    return MoreReviewsState(hasMore: first?.meta.hasNext ?? false);
+  }
+
+  void expand() => state = state.copyWith(expanded: true);
+
+  Future<void> loadMore() async {
+    final before = state;
+    final first = ref.read(reviewsProvider(productId)).value;
+    if (before.loading || !before.hasMore || first == null) return;
+    final asked = state = before.copyWith(loading: true, failed: false);
+    try {
+      final next = await ref
+          .read(growthRepositoryProvider)
+          .reviews(
+            productId,
+            page: before.page + 1,
+            order: ref.read(productReviewOrderProvider(productId)),
+            filter: ref.read(productReviewFilterProvider(productId)),
+          );
+      if (!ref.mounted) return;
+      // Another order or filter was chosen while this page was on its way.
+      if (!identical(state, asked)) return;
+      // A review written meanwhile moves the others down one place.
+      final known = {for (final review in first.items.followedBy(before.items)) review.id};
+      state = MoreReviewsState(
+        expanded: true,
+        items: [...before.items, ...next.items.where((review) => known.add(review.id))],
+        page: before.page + 1,
+        hasMore: next.meta.hasNext,
+      );
+    } on Exception {
+      if (!ref.mounted) return;
+      if (identical(state, asked)) state = before.copyWith(failed: true);
+    }
+  }
+}
+
 /// Which of a product's reviews come first.
 @riverpod
 class ProductReviewOrder extends _$ProductReviewOrder {
