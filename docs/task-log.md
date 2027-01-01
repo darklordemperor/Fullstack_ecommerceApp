@@ -2533,3 +2533,16 @@ forecast, delivery dates and cart reminders.
   refuses to start with less than the 14 days for returns.
 - Verified: the journey passed alone on API 36 in Thai at font scale 2.0 without
   screen-reader findings; Go unit, lint and MongoDB suite.
+
+### 2. Reminders before points and vouchers expire
+
+- Points: two weeks before the first ones expire, one notification with everything
+  that goes within a month, so weekly orders do not mean weekly reminders.
+- Vouchers the customer saved: two days before they end, all of them in one
+  notification. Left out: used or withdrawn ones, and ones saved less than a day ago.
+  Rewards for following a shop are not reminded about.
+- Tapping opens the points or the voucher page. One switch turns both off.
+- The privacy policy names them; its version stays 2027-01-01 because that version was
+  never released.
+- Migration v50; the export is now format 27.
+- Verified: Go unit, lint, MongoDB suite, Flutter tests. Not run natively yet.

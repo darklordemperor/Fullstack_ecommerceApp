@@ -132,6 +132,10 @@ void main() {
     expect(noCart.toJson()['cart_reminders'], equals(false));
     expect(noCart, isNot(equals(defaults)));
     expect(PushPreferences.fromJson(const {}).cartReminders, isTrue);
+    final noExpiry = defaults.withCategory(.expiryReminders, enabled: false);
+    expect(noExpiry.toJson()['expiry_reminders'], equals(false));
+    expect(noExpiry, isNot(equals(defaults)));
+    expect(PushPreferences.fromJson(const {}).expiryReminders, isTrue);
     // An API without the field (older backend) keeps the switch on.
     expect(
       PushPreferences.fromJson(const {'orders': true, 'stock_alerts': true}).wishlistDeals,

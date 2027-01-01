@@ -15,7 +15,7 @@ flowchart TD
 
 Sign-in also has account limits, and selected writes use separate per-user action groups.
 
-[config.go · L211–218](../../backend/internal/platform/config/config.go#L211-L218)
+[config.go · L217–224](../../backend/internal/platform/config/config.go#L217-L224)
 
 ```go
 RateLimitRPS:           getEnvInt("RATE_LIMIT_RPS", 20),

@@ -43,6 +43,7 @@ const (
 	PushCategoryWishlistDeals   = "wishlist_deals"
 	PushCategoryReviewReminders = "review_reminders"
 	PushCategoryCartReminders   = "cart_reminders"
+	PushCategoryExpiryReminders = "expiry_reminders"
 )
 
 // PushToken is one device registered for push notifications. A token
@@ -114,13 +115,16 @@ type NotificationPreferences struct {
 	ShopNews bool `json:"shop_news"`
 	// CartReminders is about the notification itself, too.
 	CartReminders bool `json:"cart_reminders"`
+	// ExpiryReminders is about the notification itself, too: points and saved
+	// vouchers about to expire.
+	ExpiryReminders bool `json:"expiry_reminders"`
 }
 
 // DefaultNotificationPreferences pushes every category and mails orders.
 func DefaultNotificationPreferences() NotificationPreferences {
 	return NotificationPreferences{
 		Orders: true, StockAlerts: true, Questions: true, Shops: true, WishlistDeals: true, OrderEmails: true,
-		ReviewReminders: true, ShopNews: true, CartReminders: true,
+		ReviewReminders: true, ShopNews: true, CartReminders: true, ExpiryReminders: true,
 	}
 }
 
@@ -145,6 +149,8 @@ func PushCategory(notificationType string) string {
 		return PushCategoryReviewReminders
 	case NotificationTypeCartReminder:
 		return PushCategoryCartReminders
+	case NotificationTypePointsExpiring, NotificationTypeVouchersExpiring:
+		return PushCategoryExpiryReminders
 	case NotificationTypeShopNews:
 		return PushCategoryShopNews
 	default:
@@ -169,6 +175,8 @@ func (p NotificationPreferences) Allows(notificationType string) bool {
 		return p.ReviewReminders
 	case PushCategoryCartReminders:
 		return p.CartReminders
+	case PushCategoryExpiryReminders:
+		return p.ExpiryReminders
 	case PushCategoryShopNews:
 		return p.ShopNews
 	default:

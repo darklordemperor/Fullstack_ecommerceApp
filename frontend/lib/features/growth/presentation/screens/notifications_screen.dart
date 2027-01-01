@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ecommerce_frontend/core/extensions/date_time_extensions.dart';
 import 'package:ecommerce_frontend/core/extensions/localization_context.dart';
 import 'package:ecommerce_frontend/core/extensions/scroll_insets.dart';
 import 'package:ecommerce_frontend/core/feedback/app_messenger.dart';
@@ -177,6 +178,10 @@ void _open(BuildContext context, AppNotificationModel item) {
       unawaited(SellerProfileRoute(seller: shop).push<void>(context));
     case AppNotificationModel(type: 'cart_reminder'):
       const CartRoute().go(context);
+    case AppNotificationModel(type: 'points_expiring'):
+      unawaited(const PointsRoute().push<void>(context));
+    case AppNotificationModel(type: 'vouchers_expiring'):
+      unawaited(const VoucherWalletRoute().push<void>(context));
     case AppNotificationModel(type: 'new_sign_in'):
       unawaited(const SignedInDevicesRoute().push<void>(context));
     case AppNotificationModel(type: 'email_changed'):
@@ -222,6 +227,24 @@ void _open(BuildContext context, AppNotificationModel item) {
       more > 0
           ? l10n.cartReminderNoticeBodyMore(product, more)
           : l10n.cartReminderNoticeBody(product),
+    );
+  }
+  if ((item.type, item.data) case (
+    'points_expiring',
+    {'points': final String points, 'day': final String day},
+  )) {
+    return (l10n.pointsExpiringNoticeTitle, l10n.pointsExpiringNoticeBody(points, _day(l10n, day)));
+  }
+  if ((item.type, item.data) case (
+    'vouchers_expiring',
+    {'code': final String code, 'shop': final String shop, 'day': final String day},
+  )) {
+    final more = int.tryParse(item.data['more'] ?? '') ?? 0;
+    return (
+      l10n.vouchersExpiringNoticeTitle,
+      more > 0
+          ? l10n.vouchersExpiringNoticeBodyMore(code, shop, _day(l10n, day), more)
+          : l10n.vouchersExpiringNoticeBody(code, shop, _day(l10n, day)),
     );
   }
   if ((item.type, item.data) case ('shop_news', {'shop': final String shop})) {
@@ -271,6 +294,10 @@ void _open(BuildContext context, AppNotificationModel item) {
   };
   return (title, l10n.contentRemovedBody(contentReportReasonLabel(l10n, reason)));
 }
+
+/// A day the server names as 2027-01-31, in the user's language.
+String _day(AppLocalizations l10n, String day) =>
+    DateTime.tryParse(day)?.longDay(l10n.localeName) ?? day;
 
 @visibleForTesting
 class NotificationTile extends StatelessWidget {
@@ -322,6 +349,8 @@ class NotificationTile extends StatelessWidget {
     'low_stock' => Icons.inventory_2_outlined,
     'review_reminder' => Icons.rate_review_outlined,
     'cart_reminder' => Icons.shopping_cart_outlined,
+    'points_expiring' => Icons.stars_rounded,
+    'vouchers_expiring' => Icons.confirmation_number_outlined,
     'price_drop' => Icons.trending_down_rounded,
     'wishlist_flash_sale' => Icons.bolt_outlined,
     'content_removed' => Icons.outlined_flag_rounded,

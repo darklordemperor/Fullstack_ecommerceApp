@@ -33,7 +33,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPolicyUseBody =>
-      'To run your account, deliver orders, take payments through our payment provider, handle refunds, returns and support, and keep the marketplace safe. We suggest products from the ones you viewed or saved, and from what many customers bought together; this stays inside the marketplace. At checkout we name the saved voucher that takes the most off. Your paid orders earn you loyalty points. We email you about your orders and notify you on your device; you can turn both off under Notifications. A few days after a delivery we remind you once to review what you bought, unless you turn that off there. When you leave products in your cart for a few days, we remind you once, which you can turn off there too. Shops you follow can send you short news, at most two a week each, which you can also turn off there. When you change your email address, we send a code to the new one and tell the old one. When a new device signs in to your account, we always tell you in the app and, once your address is confirmed, by email. The app keeps pages you opened on your device to show them without a connection, until you sign out. Marketing messages are sent only if you agree.';
+      'To run your account, deliver orders, take payments through our payment provider, handle refunds, returns and support, and keep the marketplace safe. We suggest products from the ones you viewed or saved, and from what many customers bought together; this stays inside the marketplace. At checkout we name the saved voucher that takes the most off. Your paid orders earn you loyalty points. We email you about your orders and notify you on your device; you can turn both off under Notifications. A few days after a delivery we remind you once to review what you bought, unless you turn that off there. When you leave products in your cart for a few days, we remind you once, which you can turn off there too. We also remind you once before loyalty points or saved vouchers expire, unless you turn that off there. Shops you follow can send you short news, at most two a week each, which you can also turn off there. When you change your email address, we send a code to the new one and tell the old one. When a new device signs in to your account, we always tell you in the app and, once your address is confirmed, by email. The app keeps pages you opened on your device to show them without a connection, until you sign out. Marketing messages are sent only if you agree.';
 
   @override
   String get privacyPolicyShareTitle => 'Who sees it';
@@ -4762,4 +4762,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pointsUnavailable =>
       'These points can no longer be used. Check your points and try again.';
+
+  @override
+  String get expiryRemindersTitle => 'Expiry reminders';
+
+  @override
+  String get expiryRemindersBody => 'Once, before points or saved vouchers expire.';
+
+  @override
+  String get pointsExpiringNoticeTitle => 'Points about to expire';
+
+  @override
+  String pointsExpiringNoticeBody(String points, String day) {
+    return '$points of your points expire soon, the first on $day.';
+  }
+
+  @override
+  String get vouchersExpiringNoticeTitle => 'Use your voucher before it ends';
+
+  @override
+  String vouchersExpiringNoticeBody(String code, String shop, String day) {
+    return '$code from $shop ends on $day.';
+  }
+
+  @override
+  String vouchersExpiringNoticeBodyMore(String code, String shop, String day, int count) {
+    return '$code from $shop ends on $day, and $count more end soon.';
+  }
 }

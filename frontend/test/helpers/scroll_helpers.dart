@@ -19,7 +19,7 @@ Future<void> revealInList(WidgetTester tester, Finder finder, {double step = 120
     return rect.top >= 0 && rect.bottom <= window.height;
   }
 
-  for (int attempt = 0; attempt < 40 && !onScreen(); attempt++) {
+  for (int attempt = 0; attempt < 60 && !onScreen(); attempt++) {
     await tester.drag(_scrollViews.last, Offset(0, -step));
     await tester.pumpUntilSettled();
   }

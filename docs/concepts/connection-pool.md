@@ -14,7 +14,7 @@ flowchart TD
 
 Each client has its own limits, default minimum five and maximum 100. Adding processes increases potential connections to each server.
 
-[config.go · L191–198](../../backend/internal/platform/config/config.go#L191-L198)
+[config.go · L197–204](../../backend/internal/platform/config/config.go#L197-L204)
 
 ```go
 MongoMaxPool:           getEnvUint("MONGO_MAX_POOL_SIZE", 100),

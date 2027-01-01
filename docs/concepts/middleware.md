@@ -14,7 +14,7 @@ flowchart TD
 
 The API defaults to 15 seconds for requests and 30 for reports. One MiB is the ordinary body limit.
 
-[config.go · L199–205](../../backend/internal/platform/config/config.go#L199-L205)
+[config.go · L205–211](../../backend/internal/platform/config/config.go#L205-L211)
 
 ```go
 ReportRequestTimeout:   time.Duration(getEnvInt("REPORT_REQUEST_TIMEOUT_SECONDS", 30)) * time.Second,

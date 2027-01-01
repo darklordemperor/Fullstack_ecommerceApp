@@ -331,6 +331,12 @@ product and seller detail links.
   must not touch `updated_at` or `version`. The `cart_reminders` preference
   (default on, optional in the PUT) switches the notification itself off. Carts
   left before v47 wait until they change. Export format 22.
+- Expiry reminders (`expiry_reminder_usecase.go`, migration v50): `points_expiring` two
+  weeks before points expire, naming all that go within 30 days, and
+  `vouchers_expiring` two days before saved vouchers end (only usable ones, saved at
+  least a day before). What was named is marked `reminded`, so each is named once.
+  The `expiry_reminders` preference (default on, optional in the PUT) switches the
+  notification itself off. Export format 27.
 - Order emails (paid, shipped, delivered, refund completed): the notification
   stored with the order's change also carries `email_state`, and a worker
   (`ORDER_EMAIL_SWEEP_SECONDS`) mails it through `EmailSender`; never send one

@@ -44,6 +44,10 @@ class _PushTargetListenerState extends ConsumerState<PushTargetListener> {
         unawaited(OrderDetailRoute(id: orderId).push<void>(context));
       case OrdersPushTarget():
         unawaited(const OrdersRoute().push<void>(context));
+      case PointsPushTarget():
+        unawaited(const PointsRoute().push<void>(context));
+      case VouchersPushTarget():
+        unawaited(const VoucherWalletRoute().push<void>(context));
       // Tabs of this shell: switch to them rather than stacking a second shell.
       case CartPushTarget():
         const CartRoute().go(context);

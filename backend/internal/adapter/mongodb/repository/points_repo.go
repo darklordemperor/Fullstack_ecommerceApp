@@ -33,6 +33,7 @@ type pointLotDocument struct {
 	Left      int       `bson:"left"`
 	CreatedAt time.Time `bson:"created_at"`
 	ExpiresAt time.Time `bson:"expires_at"`
+	Reminded  bool      `bson:"reminded,omitempty"`
 }
 
 type pointEntryDocument struct {

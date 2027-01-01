@@ -126,7 +126,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyUseBody.
   ///
   /// In en, this message translates to:
-  /// **'To run your account, deliver orders, take payments through our payment provider, handle refunds, returns and support, and keep the marketplace safe. We suggest products from the ones you viewed or saved, and from what many customers bought together; this stays inside the marketplace. At checkout we name the saved voucher that takes the most off. Your paid orders earn you loyalty points. We email you about your orders and notify you on your device; you can turn both off under Notifications. A few days after a delivery we remind you once to review what you bought, unless you turn that off there. When you leave products in your cart for a few days, we remind you once, which you can turn off there too. Shops you follow can send you short news, at most two a week each, which you can also turn off there. When you change your email address, we send a code to the new one and tell the old one. When a new device signs in to your account, we always tell you in the app and, once your address is confirmed, by email. The app keeps pages you opened on your device to show them without a connection, until you sign out. Marketing messages are sent only if you agree.'**
+  /// **'To run your account, deliver orders, take payments through our payment provider, handle refunds, returns and support, and keep the marketplace safe. We suggest products from the ones you viewed or saved, and from what many customers bought together; this stays inside the marketplace. At checkout we name the saved voucher that takes the most off. Your paid orders earn you loyalty points. We email you about your orders and notify you on your device; you can turn both off under Notifications. A few days after a delivery we remind you once to review what you bought, unless you turn that off there. When you leave products in your cart for a few days, we remind you once, which you can turn off there too. We also remind you once before loyalty points or saved vouchers expire, unless you turn that off there. Shops you follow can send you short news, at most two a week each, which you can also turn off there. When you change your email address, we send a code to the new one and tell the old one. When a new device signs in to your account, we always tell you in the app and, once your address is confirmed, by email. The app keeps pages you opened on your device to show them without a connection, until you sign out. Marketing messages are sent only if you agree.'**
   String get privacyPolicyUseBody;
 
   /// No description provided for @privacyPolicyShareTitle.
@@ -7916,6 +7916,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These points can no longer be used. Check your points and try again.'**
   String get pointsUnavailable;
+
+  /// No description provided for @expiryRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry reminders'**
+  String get expiryRemindersTitle;
+
+  /// No description provided for @expiryRemindersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Once, before points or saved vouchers expire.'**
+  String get expiryRemindersBody;
+
+  /// No description provided for @pointsExpiringNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Points about to expire'**
+  String get pointsExpiringNoticeTitle;
+
+  /// No description provided for @pointsExpiringNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} of your points expire soon, the first on {day}.'**
+  String pointsExpiringNoticeBody(String points, String day);
+
+  /// No description provided for @vouchersExpiringNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your voucher before it ends'**
+  String get vouchersExpiringNoticeTitle;
+
+  /// No description provided for @vouchersExpiringNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{code} from {shop} ends on {day}.'**
+  String vouchersExpiringNoticeBody(String code, String shop, String day);
+
+  /// No description provided for @vouchersExpiringNoticeBodyMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{code} from {shop} ends on {day}, and {count} more end soon.'**
+  String vouchersExpiringNoticeBodyMore(String code, String shop, String day, int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

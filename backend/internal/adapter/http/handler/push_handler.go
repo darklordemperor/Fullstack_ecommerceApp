@@ -55,7 +55,8 @@ func (h *PushHandler) Preferences(c *gin.Context) {
 
 // SavePreferences replaces the categories. orders, stock_alerts, questions
 // and shops are required; wishlist_deals, order_emails, review_reminders,
-// shop_news and cart_reminders, added later, keep their stored values when an older app leaves them out.
+// shop_news, cart_reminders and expiry_reminders, added later, keep their
+// stored values when an older app leaves them out.
 func (h *PushHandler) SavePreferences(c *gin.Context) {
 	var req struct {
 		Orders      *bool `json:"orders"`
@@ -68,6 +69,7 @@ func (h *PushHandler) SavePreferences(c *gin.Context) {
 		ReviewReminders *bool `json:"review_reminders"`
 		ShopNews        *bool `json:"shop_news"`
 		CartReminders   *bool `json:"cart_reminders"`
+		ExpiryReminders *bool `json:"expiry_reminders"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
@@ -80,35 +82,26 @@ func (h *PushHandler) SavePreferences(c *gin.Context) {
 		return
 	}
 	userID := c.MustGet("user_id").(model.ID)
-	wishlistDeals, orderEmails, reviewReminders := req.WishlistDeals, req.OrderEmails, req.ReviewReminders
-	shopNews, cartReminders := req.ShopNews, req.CartReminders
-	if wishlistDeals == nil || orderEmails == nil || reviewReminders == nil || shopNews == nil || cartReminders == nil {
-		current, err := h.settings.Preferences(c.Request.Context(), userID)
-		if err != nil {
-			respondError(c, err)
-			return
+	current, err := h.settings.Preferences(c.Request.Context(), userID)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	sentOr := func(sent *bool, stored bool) bool {
+		if sent == nil {
+			return stored
 		}
-		if wishlistDeals == nil {
-			wishlistDeals = &current.WishlistDeals
-		}
-		if orderEmails == nil {
-			orderEmails = &current.OrderEmails
-		}
-		if reviewReminders == nil {
-			reviewReminders = &current.ReviewReminders
-		}
-		if shopNews == nil {
-			shopNews = &current.ShopNews
-		}
-		if cartReminders == nil {
-			cartReminders = &current.CartReminders
-		}
+		return *sent
 	}
 	prefs, err := h.settings.SavePreferences(c.Request.Context(), userID,
 		model.NotificationPreferences{
 			Orders: *req.Orders, StockAlerts: *req.StockAlerts, Questions: *req.Questions, Shops: *req.Shops,
-			WishlistDeals: *wishlistDeals, OrderEmails: *orderEmails, ReviewReminders: *reviewReminders,
-			ShopNews: *shopNews, CartReminders: *cartReminders,
+			WishlistDeals:   sentOr(req.WishlistDeals, current.WishlistDeals),
+			OrderEmails:     sentOr(req.OrderEmails, current.OrderEmails),
+			ReviewReminders: sentOr(req.ReviewReminders, current.ReviewReminders),
+			ShopNews:        sentOr(req.ShopNews, current.ShopNews),
+			CartReminders:   sentOr(req.CartReminders, current.CartReminders),
+			ExpiryReminders: sentOr(req.ExpiryReminders, current.ExpiryReminders),
 		})
 	if err != nil {
 		respondError(c, err)

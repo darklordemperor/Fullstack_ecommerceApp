@@ -15,7 +15,7 @@ flowchart TD
 
 CHAT_EVENTS_REDIS_URL falls back to RATE_LIMIT_REDIS_URL. Without a shared service the hub serves only local subscribers.
 
-[config.go · L217–218](../../backend/internal/platform/config/config.go#L217-L218)
+[config.go · L223–224](../../backend/internal/platform/config/config.go#L223-L224)
 
 ```go
 RateLimitRedisURL:      getEnv("RATE_LIMIT_REDIS_URL", ""),

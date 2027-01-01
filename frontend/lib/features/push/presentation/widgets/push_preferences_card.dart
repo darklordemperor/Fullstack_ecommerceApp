@@ -133,6 +133,16 @@ class PushPreferencesCard extends ConsumerWidget {
                     subtitle: Text(l10n.cartRemindersBody),
                   ),
                   SwitchListTile(
+                    key: AppWidgetKeys.expiryRemindersSwitch,
+                    contentPadding: EdgeInsets.zero,
+                    value: value.expiryReminders,
+                    onChanged: saving
+                        ? null
+                        : (enabled) => toggle(.expiryReminders, enabled: enabled),
+                    title: Text(l10n.expiryRemindersTitle),
+                    subtitle: Text(l10n.expiryRemindersBody),
+                  ),
+                  SwitchListTile(
                     key: AppWidgetKeys.shopNewsSwitch,
                     contentPadding: EdgeInsets.zero,
                     value: value.shopNews,

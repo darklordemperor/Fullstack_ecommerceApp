@@ -14,7 +14,7 @@ flowchart TD
 
 The default sample ratio is 0.1 and trace export needs an endpoint.
 
-[config.go · L244–247](../../backend/internal/platform/config/config.go#L244-L247)
+[config.go · L251–254](../../backend/internal/platform/config/config.go#L251-L254)
 
 ```go
 ServiceName:               getEnv("OTEL_SERVICE_NAME", "ecommerce-backend"),

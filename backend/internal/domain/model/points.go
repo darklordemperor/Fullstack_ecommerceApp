@@ -37,6 +37,8 @@ type PointLot struct {
 	Left      int       `json:"left"`
 	CreatedAt time.Time `json:"created_at"`
 	ExpiresAt time.Time `json:"expires_at"`
+	// Reminded says that the customer was told when these points expire.
+	Reminded bool `json:"-"`
 }
 
 // PointEntry is one line of the customer's points history.

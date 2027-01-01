@@ -578,6 +578,12 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		cfg.RefundReconcileLease,
 	).WithObserver(metrics.RecordRefundReconciliation).WithWorkObserver(observability.Workers{})
 
+	pointsRepo := repository.NewPointsRepository(mongoDB.Database)
+	expiryReminders := usecase.NewExpiryReminderUsecase(
+		repository.NewExpiryReminderRepository(mongoDB.Database), pointsRepo, couponWalletUsecase,
+		pushPreferenceRepo, notificationRepo, observability.Workers{},
+	)
+
 	return &Application{
 		Handler: router,
 		Close: func() {
@@ -602,6 +608,8 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 				productRepo, notificationOutboxRepo, txManager, observability.Workers{},
 			).Run(cfg.RestockAlertSweepInterval),
 			pointsUsecase.Run(cfg.RestockAlertSweepInterval),
+			expiryReminders.RunPoints(cfg.RestockAlertSweepInterval),
+			expiryReminders.RunVouchers(cfg.RestockAlertSweepInterval),
 			salesWorker.Run,
 			refundWorker.Run,
 			mediaBackfill(cfg, imageUsecase),

@@ -14,7 +14,7 @@ flowchart TD
 
 The default hold lasts seven days.
 
-[config.go · L265–266](../../backend/internal/platform/config/config.go#L265-L266)
+[config.go · L272–273](../../backend/internal/platform/config/config.go#L272-L273)
 
 ```go
 PlatformCommissionBPS: getEnvInt("PLATFORM_COMMISSION_BPS", 500),

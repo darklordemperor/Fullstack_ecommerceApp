@@ -637,7 +637,7 @@ paths:
       description: >-
         Replaces the category switches. orders, stock_alerts, questions and
         shops are required; wishlist_deals, order_emails, review_reminders,
-        shop_news and cart_reminders are optional and keep their stored values when left out (older apps do not send them).
+        shop_news, cart_reminders and expiry_reminders are optional and keep their stored values when left out (older apps do not send them).
       requestBody:
         required: true
         content:
@@ -5767,6 +5767,13 @@ components:
             days, about what can still be bought; again only after a change.
             Off, none is written. Always present in responses (default true);
             optional in the PUT body.
+        expiry_reminders:
+          type: boolean
+          description: >-
+            points_expiring, two weeks before points expire, and
+            vouchers_expiring, two days before saved vouchers end; each once.
+            Off, none is written. Always present in responses (default true);
+            optional in the PUT body.
         review_reminders:
           type: boolean
           description: >-
@@ -5801,7 +5808,7 @@ components:
             days to orders and push_preferences.cart_reminders, 23 added chat_auto_reply and automatic to
             chat_messages, 24 added shop_sections, 25 added bundle_discount_satang to the
             items of orders and return_requests, 26 added point_lots, point_entries and points_discount_satang
-            to orders; saved exports with an older version lack those fields.
+            to orders, 27 added push_preferences.expiry_reminders; saved exports with an older version lack those fields.
         point_lots: { type: array, items: { $ref: "#/components/schemas/PointLot" }, description: Loyalty points received (since format 26) }
         point_entries: { type: array, items: { $ref: "#/components/schemas/PointEntry" }, description: How they changed (since format 26) }
         shop_sections: { allOf: [{ $ref: "#/components/schemas/ShopSections" }], description: How a shop arranges its page (since format 24) }
@@ -8080,7 +8087,7 @@ components:
           type: string
           enum: [payment, shipment, support, refund, product, voucher, follow_reward, back_in_stock, low_stock, new_sign_in, email_changed,
             product_question, question_answered, review_reply, price_drop, wishlist_flash_sale, content_removed, review_reminder,
-            cart_reminder]
+            cart_reminder, points_expiring, vouchers_expiring]
           description: >-
             price_drop (a wishlisted product's regular price fell at least 5%;
             at most one per product and day) and wishlist_flash_sale (a flash
