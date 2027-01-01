@@ -290,6 +290,9 @@ void main() {
     );
     final verified = apiPayload<Map<String, dynamic>>(await api.get<Object?>('/users/me'));
     expect(verified['email_verified'], isTrue);
+    // A row left a few pixels below the title would fail the tap target audit.
+    await tester.ensureVisible(find.byKey(AppWidgetKeys.accountOrdersButton));
+    await ShoppingTest.settle(tester);
     await ShoppingTest.screenshot(tester, binding, 'email-verified');
 
     // Upload a profile photo from a PNG file on the device. Photo access

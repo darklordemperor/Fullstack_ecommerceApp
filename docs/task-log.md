@@ -2245,7 +2245,7 @@ forecast, delivery dates and cart reminders.
   down to the result, confirming the photo preview, naming the carrier. No
   defect was found in the app.
 - Verified: the whole journey passed on API 36, on its own, including the
-  lists changed in 6. The complete runner is run once after 10.
+  lists changed in 6. The complete runner passed after 10.
 
 ### 2. Dashboard sign-in without a prefilled account
 
@@ -2365,3 +2365,11 @@ forecast, delivery dates and cart reminders.
   (2027-01-01): everybody is asked to accept it again. The export is format 22.
 - Verified: unit tests, a MongoDB test (once per change, switched off, older apps
   keep the switch) and app tests. Not verified: a real push on a device.
+
+### Closing checks
+
+- Go unit tests, lint and the MongoDB suite, 701 Flutter tests, the deterministic
+  journey, the dashboard checks, build and browser tests all passed.
+- The complete native Android run passed on its second attempt; the first found
+  two faults in the test harness (see the verification record). Order search,
+  stock forecast, delivery dates and cart reminders have no native steps yet.

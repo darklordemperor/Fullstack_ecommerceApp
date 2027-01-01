@@ -6,7 +6,6 @@ import 'package:ecommerce_frontend/core/constants/api_constants.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/share/file_share.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
-import 'package:ecommerce_frontend/core/widget/app_sectioned_list.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/profile_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -104,9 +103,10 @@ abstract final class ShoppingTest {
     await waitFor(tester, expected);
   }
 
-  /// A page's list of rows, whichever of the two widgets draws it.
+  /// A page's list of rows, whichever of the two widgets draws it
+  /// (an AppSectionedList is a CustomScrollView).
   static final _pageList = find.byWidgetPredicate(
-    (widget) => widget is ListView || widget is AppSectionedList,
+    (widget) => widget is ListView || widget is CustomScrollView,
   );
 
   /// Scrolls the open dashboard tab, or the cart, to [finder].

@@ -812,3 +812,10 @@ shopping target. In Thai at font scale 2.0, against the real API, it covers:
 - shop news, sent by the shop and opened from the follower's notifications.
 
 It passed on its own on API 36.
+
+The complete runner then passed on a new, empty fixture (API 36): English auth,
+and all five Thai journeys at font scale 2.0 with no screen-reader findings.
+The first attempt failed on the harness: the scroll helper did not know the
+shop's new order list (a `CustomScrollView`), and one screenshot was taken with
+a row cut off below the title bar. Not covered natively: the shop's order search,
+the stock forecast, delivery dates and cart reminders.
