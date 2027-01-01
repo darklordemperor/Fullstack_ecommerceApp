@@ -2189,3 +2189,12 @@ forecast, delivery dates and cart reminders.
   demo password.
 - Verified: 154 dashboard tests with coverage, type and architecture checks,
   the production build (neither value is in `dist`).
+
+### 3. Support requests of accounts deleted earlier
+
+- Problem: deleting an account removes its support requests since 2026-12-27.
+  Accounts deleted before that still had theirs.
+- Change: migration v46 deletes the requests whose customer is a deleted
+  account. It can be repeated. Requests without a matching account are kept.
+  Photos came with the same change as the deletion, so no files are left.
+- Verified: a MongoDB test runs the migration twice and checks what stays.
