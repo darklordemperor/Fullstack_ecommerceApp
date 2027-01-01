@@ -35,8 +35,12 @@ type Order struct {
 	// changes to the shop's delivery times leave them as they were.
 	EstimatedDeliveryFrom  string `json:"estimated_delivery_from,omitempty"`
 	EstimatedDeliveryUntil string `json:"estimated_delivery_until,omitempty"`
-	TrackingCarrier        string `json:"tracking_carrier,omitempty"`
-	TrackingNumber         string `json:"tracking_number,omitempty"`
+	// ShipBy is the Bangkok day the shop should hand the parcel over to keep
+	// those dates; ShipAlert says who is told next when it does not.
+	ShipBy          string `json:"ship_by,omitempty"`
+	ShipAlert       string `json:"-"`
+	TrackingCarrier string `json:"tracking_carrier,omitempty"`
+	TrackingNumber  string `json:"tracking_number,omitempty"`
 	// ParcelEvents are the steps an automatically followed parcel reached.
 	ParcelEvents []ParcelEvent `json:"parcel_events,omitempty"`
 	// Status times for the customer timeline. Orders placed before these

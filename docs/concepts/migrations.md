@@ -27,7 +27,7 @@ The registry reaches version 38. The migration ledger records successful steps f
 
 The lease renews while work runs. A failure between changing data and recording completion can require a safe rerun. Source versions cannot establish the live ledger.
 
-[migrate.go · L1276–1295](../../backend/internal/adapter/mongodb/db/migrate.go#L1276-L1295)
+[migrate.go · L1277–1296](../../backend/internal/adapter/mongodb/db/migrate.go#L1277-L1296)
 
 ```go
 release, err := acquireMigrationLock(ctx, db, migrationLockLease)

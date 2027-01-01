@@ -4642,4 +4642,35 @@ class AppLocalizationsTh extends AppLocalizations {
   String orderReceivedNoticeBody(String order) {
     return 'ลูกค้ายืนยันว่าได้รับคำสั่งซื้อ #$order แล้ว';
   }
+
+  @override
+  String shipBy(String day) {
+    return 'ส่งภายใน $day';
+  }
+
+  @override
+  String shipByLate(String day) {
+    return 'ควรส่งภายใน $day';
+  }
+
+  @override
+  String get shipDueNoticeTitle => 'คำสั่งซื้อที่ต้องส่งวันนี้';
+
+  @override
+  String shipDueNoticeBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'มี $count คำสั่งซื้อที่ควรส่งภายในวันนี้',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orderLateNoticeTitle => 'คำสั่งซื้อของคุณช้ากว่ากำหนด';
+
+  @override
+  String orderLateNoticeBody(String shop, String order) {
+    return '$shop ยังไม่ได้ส่งคำสั่งซื้อ #$order คุณสอบถามร้านทางแชทได้';
+  }
 }

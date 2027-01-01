@@ -8012,6 +8012,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The customer confirmed that order #{order} arrived.'**
   String orderReceivedNoticeBody(String order);
+
+  /// No description provided for @shipBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Ship by {day}'**
+  String shipBy(String day);
+
+  /// No description provided for @shipByLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Should have been shipped by {day}'**
+  String shipByLate(String day);
+
+  /// No description provided for @shipDueNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders to ship today'**
+  String get shipDueNoticeTitle;
+
+  /// No description provided for @shipDueNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 order should be shipped by today.} other{{count} orders should be shipped by today.}}'**
+  String shipDueNoticeBody(int count);
+
+  /// No description provided for @orderLateNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order is taking longer'**
+  String get orderLateNoticeTitle;
+
+  /// No description provided for @orderLateNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop} has not shipped order #{order} yet. You can ask the shop in a chat.'**
+  String orderLateNoticeBody(String shop, String order);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

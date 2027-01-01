@@ -4819,4 +4819,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String orderReceivedNoticeBody(String order) {
     return 'The customer confirmed that order #$order arrived.';
   }
+
+  @override
+  String shipBy(String day) {
+    return 'Ship by $day';
+  }
+
+  @override
+  String shipByLate(String day) {
+    return 'Should have been shipped by $day';
+  }
+
+  @override
+  String get shipDueNoticeTitle => 'Orders to ship today';
+
+  @override
+  String shipDueNoticeBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders should be shipped by today.',
+      one: '1 order should be shipped by today.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orderLateNoticeTitle => 'Your order is taking longer';
+
+  @override
+  String orderLateNoticeBody(String shop, String order) {
+    return '$shop has not shipped order #$order yet. You can ask the shop in a chat.';
+  }
 }

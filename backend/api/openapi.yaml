@@ -5818,7 +5818,7 @@ components:
       properties:
         format_version:
           type: integer
-          enum: [22]
+          enum: [28]
           description: >-
             2 added restock_alerts, 3 added product_questions, 4 added
             push_devices and push_preferences, 5 added payout_account, 6
@@ -5833,7 +5833,8 @@ components:
             days to orders and push_preferences.cart_reminders, 23 added chat_auto_reply and automatic to
             chat_messages, 24 added shop_sections, 25 added bundle_discount_satang to the
             items of orders and return_requests, 26 added point_lots, point_entries and points_discount_satang
-            to orders, 27 added push_preferences.expiry_reminders; saved exports with an older version lack those fields.
+            to orders, 27 added push_preferences.expiry_reminders, 28 added
+            ship_by to orders; saved exports with an older version lack those fields.
         point_lots: { type: array, items: { $ref: "#/components/schemas/PointLot" }, description: Loyalty points received (since format 26) }
         point_entries: { type: array, items: { $ref: "#/components/schemas/PointEntry" }, description: How they changed (since format 26) }
         shop_sections: { allOf: [{ $ref: "#/components/schemas/ShopSections" }], description: How a shop arranges its page (since format 24) }
@@ -6147,6 +6148,7 @@ components:
         customer_name: { type: string, description: Only in the lists of shops and admins. }
         customer_note: { type: string, description: Only in the shop's list. }
         delivery_address: { type: string, description: Only in the shop's list. }
+        ship_by: { type: string, format: date, description: Only in the shop's list. }
         shipping_address:
           type: object
           description: Only in the shop's list.
@@ -6767,6 +6769,7 @@ components:
         shipping_cost_satang: { type: integer, format: int64 }
         estimated_delivery_from: { type: string, format: date, description: "First Bangkok day the order should arrive, as promised at checkout; absent if the shop did not say how long it takes" }
         estimated_delivery_until: { type: string, format: date }
+        ship_by: { type: string, format: date, description: "Bangkok day the shop should hand the parcel over to keep those dates" }
         tracking_carrier: { type: string }
         tracking_number: { type: string }
         parcel_events:
@@ -8126,8 +8129,12 @@ components:
           type: string
           enum: [payment, shipment, support, refund, product, voucher, follow_reward, back_in_stock, low_stock, new_sign_in, email_changed,
             product_question, question_answered, review_reply, price_drop, wishlist_flash_sale, content_removed, review_reminder,
-            cart_reminder, points_expiring, vouchers_expiring, address_changed, order_received]
+            cart_reminder, points_expiring, vouchers_expiring, address_changed, order_received,
+            ship_due, order_late]
           description: >-
+            ship_due tells a shop at 9 in the morning (Bangkok) how many orders it should ship that day
+            (data.orders). order_late tells a customer, once, that an order was not shipped by that day
+            (data.order_id, data.order_number, data.shop).
             price_drop (a wishlisted product's regular price fell at least 5%;
             at most one per product and day) and wishlist_flash_sale (a flash
             sale on a wishlisted product started) carry data.product_id.

@@ -16,25 +16,25 @@ func TestDeliveryEstimate(t *testing.T) {
 		off     ShopDaysOff
 		want    DeliveryEstimate
 	}{
-		"counts from the Bangkok day, over the new year": {times, "", ShopDaysOff{}, DeliveryEstimate{"2027-01-03", "2027-01-05"}},
-		"a shop on holiday starts when it is back":       {times, "2027-01-10", ShopDaysOff{}, DeliveryEstimate{"2027-01-13", "2027-01-15"}},
-		"a holiday that is over changes nothing":         {times, "2026-12-01", ShopDaysOff{}, DeliveryEstimate{"2027-01-03", "2027-01-05"}},
+		"counts from the Bangkok day, over the new year": {times, "", ShopDaysOff{}, DeliveryEstimate{"2027-01-01", "2027-01-03", "2027-01-05"}},
+		"a shop on holiday starts when it is back":       {times, "2027-01-10", ShopDaysOff{}, DeliveryEstimate{"2027-01-11", "2027-01-13", "2027-01-15"}},
+		"a holiday that is over changes nothing":         {times, "2026-12-01", ShopDaysOff{}, DeliveryEstimate{"2027-01-01", "2027-01-03", "2027-01-05"}},
 		// The 31st is a Thursday: packed on Monday the 4th.
 		"days off are no packing days": {
 			times, "", ShopDaysOff{Weekdays: []int{6, 7}, Dates: []string{"2027-01-01"}},
-			DeliveryEstimate{"2027-01-06", "2027-01-08"},
+			DeliveryEstimate{"2027-01-04", "2027-01-06", "2027-01-08"},
 		},
 		"parcels travel on days off": {
 			times, "", ShopDaysOff{Dates: []string{"2027-01-02", "2027-01-03"}},
-			DeliveryEstimate{"2027-01-03", "2027-01-05"},
+			DeliveryEstimate{"2027-01-01", "2027-01-03", "2027-01-05"},
 		},
 		"packed the same day, unless the shop is off": {
 			DeliveryTimes{PackingDays: 0, MinDays: 1, MaxDays: 1}, "", ShopDaysOff{Weekdays: []int{4}},
-			DeliveryEstimate{"2027-01-02", "2027-01-02"},
+			DeliveryEstimate{"2027-01-01", "2027-01-02", "2027-01-02"},
 		},
 		"back from a holiday on a day off": {
 			DeliveryTimes{PackingDays: 0, MinDays: 1, MaxDays: 1}, "2027-01-10", ShopDaysOff{Weekdays: []int{7}},
-			DeliveryEstimate{"2027-01-12", "2027-01-12"},
+			DeliveryEstimate{"2027-01-11", "2027-01-12", "2027-01-12"},
 		},
 		"no times, no promise": {DeliveryTimes{}, "2027-01-10", ShopDaysOff{}, DeliveryEstimate{}},
 	} {

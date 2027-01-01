@@ -188,7 +188,9 @@ void _open(BuildContext context, AppNotificationModel item) {
       unawaited(const ChangePasswordRoute().push<void>(context));
     case AppNotificationModel(type: 'staff_invitation'):
       unawaited(const ShopWorkRoute().push<void>(context));
-    case AppNotificationModel(type: 'address_changed' || 'order_received'):
+    case AppNotificationModel(type: 'order_late', data: {'order_id': final String order}):
+      unawaited(OrderDetailRoute(id: order).push<void>(context));
+    case AppNotificationModel(type: 'address_changed' || 'order_received' || 'ship_due'):
       unawaited(const SellerDashboardRoute().push<void>(context));
     case AppNotificationModel(opensShopReturns: final seller?):
       unawaited(ReturnsRoute(seller: seller).push<void>(context));
@@ -265,6 +267,15 @@ void _open(BuildContext context, AppNotificationModel item) {
   }
   if ((item.type, item.data) case ('address_changed', {'order_number': final String order})) {
     return (l10n.addressChangedNoticeTitle, l10n.addressChangedNoticeBody(order));
+  }
+  if ((item.type, item.data) case ('ship_due', {'orders': final String orders})) {
+    return (l10n.shipDueNoticeTitle, l10n.shipDueNoticeBody(int.tryParse(orders) ?? 1));
+  }
+  if ((item.type, item.data) case (
+    'order_late',
+    {'order_number': final String order, 'shop': final String shop},
+  )) {
+    return (l10n.orderLateNoticeTitle, l10n.orderLateNoticeBody(shop, order));
   }
   if ((item.type, item.data) case ('order_received', {'order_number': final String order})) {
     return (l10n.orderReceivedNoticeTitle, l10n.orderReceivedNoticeBody(order));
@@ -358,6 +369,7 @@ class NotificationTile extends StatelessWidget {
     'wishlist_flash_sale' => Icons.bolt_outlined,
     'content_removed' => Icons.outlined_flag_rounded,
     'return_update' => Icons.assignment_return_outlined,
+    'ship_due' || 'order_late' => Icons.schedule_rounded,
     'order_received' => Icons.inventory_rounded,
     'address_changed' => Icons.edit_location_alt_outlined,
     'new_sign_in' || 'email_changed' => Icons.gpp_maybe_outlined,

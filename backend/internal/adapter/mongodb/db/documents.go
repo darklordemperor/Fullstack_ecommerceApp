@@ -225,6 +225,8 @@ type orderDocument struct {
 	ShippingCostSatang     int64                          `bson:"shipping_cost_satang"`
 	EstimatedDeliveryFrom  string                         `bson:"estimated_delivery_from,omitempty"`
 	EstimatedDeliveryUntil string                         `bson:"estimated_delivery_until,omitempty"`
+	ShipBy                 string                         `bson:"ship_by,omitempty"`
+	ShipAlert              string                         `bson:"ship_alert,omitempty"`
 	TrackingCarrier        string                         `bson:"tracking_carrier,omitempty"`
 	TrackingNumber         string                         `bson:"tracking_number,omitempty"`
 	ParcelEvents           []model.ParcelEvent            `bson:"parcel_events,omitempty"`

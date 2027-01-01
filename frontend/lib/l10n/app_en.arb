@@ -1658,5 +1658,15 @@
   "orderNotShipped": "The shop has not shipped this order.",
   "orderReceivedNoticeTitle": "Order received",
   "orderReceivedNoticeBody": "The customer confirmed that order #{order} arrived.",
-  "@orderReceivedNoticeBody": {"placeholders":{"order":{"type":"String"}}}
+  "@orderReceivedNoticeBody": {"placeholders":{"order":{"type":"String"}}},
+  "shipBy": "Ship by {day}",
+  "@shipBy": {"placeholders":{"day":{"type":"String"}}},
+  "shipByLate": "Should have been shipped by {day}",
+  "@shipByLate": {"placeholders":{"day":{"type":"String"}}},
+  "shipDueNoticeTitle": "Orders to ship today",
+  "shipDueNoticeBody": "{count, plural, =1{1 order should be shipped by today.} other{{count} orders should be shipped by today.}}",
+  "@shipDueNoticeBody": {"placeholders":{"count":{"type":"int"}}},
+  "orderLateNoticeTitle": "Your order is taking longer",
+  "orderLateNoticeBody": "{shop} has not shipped order #{order} yet. You can ask the shop in a chat.",
+  "@orderLateNoticeBody": {"placeholders":{"shop":{"type":"String"},"order":{"type":"String"}}}
 }

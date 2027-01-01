@@ -24,6 +24,7 @@ type OrderCard struct {
 	// Where it goes and what the customer wrote, for the shop only.
 	CustomerNote    string         `json:"customer_note,omitempty"`
 	DeliveryAddress string         `json:"delivery_address,omitempty"`
+	ShipBy          string         `json:"ship_by,omitempty"`
 	Recipient       *CardRecipient `json:"shipping_address,omitempty"`
 }
 
@@ -80,6 +81,7 @@ func ShopOrderCards(orders []Order) []OrderCard {
 	for i, order := range orders {
 		cards[i].CustomerNote = order.CustomerNote
 		cards[i].DeliveryAddress = order.DeliveryAddress
+		cards[i].ShipBy = order.ShipBy
 		if address := order.ShippingAddress; address != nil {
 			cards[i].Recipient = &CardRecipient{RecipientName: address.RecipientName, Phone: address.Phone}
 		}

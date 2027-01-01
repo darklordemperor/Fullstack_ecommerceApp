@@ -584,6 +584,10 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		pushPreferenceRepo, notificationRepo, observability.Workers{},
 	)
 
+	shipAlerts := usecase.NewShipAlertUsecase(
+		repository.NewShipAlertRepository(mongoDB.Database), notificationRepo, observability.Workers{},
+	)
+
 	return &Application{
 		Handler: router,
 		Close: func() {
@@ -610,6 +614,8 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			pointsUsecase.Run(cfg.RestockAlertSweepInterval),
 			expiryReminders.RunPoints(cfg.RestockAlertSweepInterval),
 			expiryReminders.RunVouchers(cfg.RestockAlertSweepInterval),
+			shipAlerts.RunShops(cfg.RestockAlertSweepInterval),
+			shipAlerts.RunCustomers(cfg.RestockAlertSweepInterval),
 			salesWorker.Run,
 			refundWorker.Run,
 			mediaBackfill(cfg, imageUsecase),

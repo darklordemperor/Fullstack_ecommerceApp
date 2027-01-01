@@ -31,6 +31,9 @@ func (u *CartUsecase) applyShipping(ctx context.Context, orders []model.Order) e
 		orders[i].Total = satangToBaht(orders[i].TotalSatang)
 		estimate := rate.Delivery.Estimate(now, "", rate.DaysOff)
 		orders[i].EstimatedDeliveryFrom, orders[i].EstimatedDeliveryUntil = estimate.From, estimate.Until
+		if estimate.ShipBy != "" {
+			orders[i].ShipBy, orders[i].ShipAlert = estimate.ShipBy, model.ShipAlertShop
+		}
 	}
 	return nil
 }

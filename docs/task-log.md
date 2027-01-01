@@ -2565,3 +2565,16 @@ forecast, delivery dates and cart reminders.
 - The shop is told. If the shop or the carrier marked it delivered first, nothing
   happens twice: one sale in the ledger, one notification.
 - Verified: Go unit, lint, MongoDB suite; Flutter tests, also Thai at 320 px and 200%.
+
+### 5. Alerts for orders that are not shipped in time
+
+- A shop with delivery times promises a date, so the server now also keeps the day the
+  parcel has to leave. The shop sees it on the order, in red once it is over.
+- At 9 in the morning of that day the shop gets one notification with the number of
+  orders to ship. The next morning each customer still waiting hears once that it takes
+  longer, and can open the order and ask the shop.
+- Not told: shops about orders placed the same day, customers within 24 hours of
+  ordering, and anyone about orders of shops without delivery times.
+- Migration v52; the export is format 28. Its documented version number was still 22
+  in `openapi.yaml`; corrected.
+- Verified: Go unit, lint, MongoDB suite, Flutter tests.

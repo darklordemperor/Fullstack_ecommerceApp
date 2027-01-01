@@ -26,11 +26,12 @@ func (t DeliveryTimes) Valid() bool {
 		t.MinDays >= 1 && t.MinDays <= t.MaxDays && t.MaxDays <= MaxDeliveryDays
 }
 
-// DeliveryEstimate is the first and last Bangkok day an order should arrive;
-// both are empty when the shop did not say how long it takes.
+// DeliveryEstimate is the Bangkok day a shop should hand an order over, and the
+// first and last day it should arrive; all are empty when the shop did not say how long it takes.
 type DeliveryEstimate struct {
-	From  string
-	Until string
+	ShipBy string
+	From   string
+	Until  string
 }
 
 // Estimate is for an order placed at now. A shop on holiday starts packing on
@@ -46,5 +47,5 @@ func (t DeliveryTimes) Estimate(now time.Time, holidayUntil string, off ShopDays
 	}
 	packed := off.packedBy(start, t.PackingDays)
 	day := func(days int) string { return packed.AddDate(0, 0, days).Format(bangkokDayLayout) }
-	return DeliveryEstimate{From: day(t.MinDays), Until: day(t.MaxDays)}
+	return DeliveryEstimate{ShipBy: day(0), From: day(t.MinDays), Until: day(t.MaxDays)}
 }

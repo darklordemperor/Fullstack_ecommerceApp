@@ -591,6 +591,13 @@ product and seller detail links.
   works out dates (`DeliveryTimes.Estimate`, Bangkok days, from the day a holiday
   ends): on the shop's profile, the shipping quote and, fixed at checkout, the
   order (`estimated_delivery_from`, `_until`). Without times nothing is shown.
+- Ship alerts (`ship_alert_usecase.go`, migration v52): a checkout with delivery times
+  stores the day to hand the parcel over (`ship_by`, packing days only) and
+  `ship_alert: shop`. From 9:00 in Bangkok a worker sends the shop one `ship_due` a day
+  with how many orders are due (an order placed today waits a day), and the day after
+  `ship_by`, 24 hours after the order at the earliest, its customer one `order_late`.
+  Both are pushed under orders. Shops without delivery times and older orders get none.
+  Export format 28.
 - Stock forecast (`GET /seller/stock-forecast`, Flutter `/seller/stock-forecast`,
   staff with `products` too): stock divided by the units paid for per day in the
   last 30 days, or since the product was added, each active variant on its own,

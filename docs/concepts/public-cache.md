@@ -15,7 +15,7 @@ flowchart TD
 
 Defaults are five seconds and 2000 entries per process. Concurrent misses for one key can wait together.
 
-[application.go · L870–875](../../backend/internal/app/application.go#L870-L875)
+[application.go · L876–881](../../backend/internal/app/application.go#L876-L881)
 
 ```go
 api.GET("/flash-sales", cached, h.flashSale.Active)

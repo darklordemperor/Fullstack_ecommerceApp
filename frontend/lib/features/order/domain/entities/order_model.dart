@@ -68,6 +68,7 @@ class OrderModel {
     this.trackingNumber,
     this.customerNote = '',
     this.deliveryWindow,
+    this.shipBy,
     this.parcelEvents = const [],
     this.paidAt,
     this.processingAt,
@@ -114,6 +115,12 @@ class OrderModel {
 
   /// What the customer was told at checkout.
   final DeliveryWindow? deliveryWindow;
+
+  /// The day the shop should hand the parcel over to keep that promise.
+  final DateTime? shipBy;
+
+  /// That day, while the shop still has to ship the order.
+  DateTime? get shipByToShow => status == 'paid' || status == 'processing' ? shipBy : null;
 
   /// Steps of an automatically followed parcel, oldest first.
   final List<ParcelEvent> parcelEvents;
@@ -163,6 +170,7 @@ class OrderModel {
       trackingNumber: json['tracking_number'] as String?,
       customerNote: json['customer_note'] as String? ?? '',
       deliveryWindow: .fromJson(json),
+      shipBy: .tryParse(json['ship_by'] as String? ?? ''),
       parcelEvents: ParcelEvent.listFrom(json['parcel_events']),
       createdAt:
           DateTime.tryParse(json['created_at'] as String? ?? '') ?? .fromMillisecondsSinceEpoch(0),

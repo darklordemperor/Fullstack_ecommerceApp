@@ -35,7 +35,7 @@ if err := u.applyShipping(txCtx, orders); err != nil {
 
 The fee threshold uses the order subtotal. The promised dates skip the shop's days off. The fee increases the payable total. A holiday stops new checkout for the group, while an order already placed can still be paid. Each order also keeps the delivery dates it was promised, so a shop that changes its days later does not change them.
 
-[cart_shipping.go · L18–34](../../backend/internal/application/usecase/cart_shipping.go#L18-L34)
+[cart_shipping.go · L18–37](../../backend/internal/application/usecase/cart_shipping.go#L18-L37)
 
 ```go
 rates, err := u.ratesFor(ctx, sellerIDsOf(orders))
@@ -54,6 +54,9 @@ for i := range orders {
 	orders[i].Total = satangToBaht(orders[i].TotalSatang)
 	estimate := rate.Delivery.Estimate(now, "", rate.DaysOff)
 	orders[i].EstimatedDeliveryFrom, orders[i].EstimatedDeliveryUntil = estimate.From, estimate.Until
+	if estimate.ShipBy != "" {
+		orders[i].ShipBy, orders[i].ShipAlert = estimate.ShipBy, model.ShipAlertShop
+	}
 }
 ```
 

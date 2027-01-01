@@ -15,6 +15,7 @@ const (
 	WorkerRefundReconcile     = "refund_reconciliation"
 	WorkerReservationExpiry   = "reservation_expiry"
 	WorkerRestockNotification = "restock_notification"
+	WorkerShipAlert           = "ship_alert"
 	WorkerReviewReminder      = "review_reminder"
 	WorkerProductSchedule     = "product_schedule"
 	WorkerSalesProjection     = "sales_projection"

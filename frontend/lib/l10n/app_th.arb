@@ -1329,5 +1329,11 @@
   "orderReceivedDone": "ขอบคุณ คำสั่งซื้อจัดส่งถึงแล้ว",
   "orderNotShipped": "ร้านยังไม่ได้ส่งคำสั่งซื้อนี้",
   "orderReceivedNoticeTitle": "ลูกค้าได้รับสินค้าแล้ว",
-  "orderReceivedNoticeBody": "ลูกค้ายืนยันว่าได้รับคำสั่งซื้อ #{order} แล้ว"
+  "orderReceivedNoticeBody": "ลูกค้ายืนยันว่าได้รับคำสั่งซื้อ #{order} แล้ว",
+  "shipBy": "ส่งภายใน {day}",
+  "shipByLate": "ควรส่งภายใน {day}",
+  "shipDueNoticeTitle": "คำสั่งซื้อที่ต้องส่งวันนี้",
+  "shipDueNoticeBody": "{count, plural, other{มี {count} คำสั่งซื้อที่ควรส่งภายในวันนี้}}",
+  "orderLateNoticeTitle": "คำสั่งซื้อของคุณช้ากว่ากำหนด",
+  "orderLateNoticeBody": "{shop} ยังไม่ได้ส่งคำสั่งซื้อ #{order} คุณสอบถามร้านทางแชทได้"
 }

@@ -17,6 +17,7 @@ import 'package:ecommerce_frontend/features/seller/presentation/providers/seller
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/order_file_buttons.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/parcel_carrier_field.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_order_recipient.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/ship_by_line.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -128,6 +129,7 @@ class SellerOrderCard extends StatelessWidget {
                     order.totalBaht.asCurrency(moneyLocale),
                   ),
                 ),
+                if (order.shipByToShow case final day?) ShipByLine(day: day),
                 if (order.cancelReason case final reason?)
                   Text(cancelReasonLabel(context.l10n, reason)),
               ],
