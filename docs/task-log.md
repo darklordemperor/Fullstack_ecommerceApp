@@ -2270,3 +2270,12 @@ forecast, delivery dates and cart reminders.
   one about unmocked smoke requests in 5.
 - Verified: 220 of 220 excerpts, all relative links and heading anchors.
 - Not verified: the diagrams were not rendered again.
+
+### 5. Dashboard smoke tests cover every Operations panel
+
+- Problem: flash sales, questions, returns, payouts and the two-step sign-in
+  status had no mock data. Their requests got a 404 and the tests passed.
+- Change: fixtures for all five, a test that reads the four panels, and a
+  check in every mocked test that fails it when a request has no fixture.
+- Verified: 11 smoke tests pass. With the returns fixture taken out, the
+  report test fails and names `GET /admin/returns`.

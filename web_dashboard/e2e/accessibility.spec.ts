@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
-import { installApi } from './mock-api';
+import { installApi, test } from './mock-api';
 
 /**
  * Every interactive control needs an accessible name and every image a text

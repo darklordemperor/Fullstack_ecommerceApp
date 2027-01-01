@@ -1,5 +1,20 @@
 // Mocked API and fixtures shared by the dashboard e2e specs.
-import { expect, type Page, type Route } from '@playwright/test';
+import { test as base, expect, type Page, type Route } from '@playwright/test';
+
+/** Requests of a page that no fixture answers; each one fails its test. */
+const unmockedRequests = new WeakMap<Page, string[]>();
+
+export const test = base.extend<{ everyRequestMocked: void }>({
+  everyRequestMocked: [
+    async ({ page }, use) => {
+      const unmocked: string[] = [];
+      unmockedRequests.set(page, unmocked);
+      await use();
+      expect(unmocked, 'requests without a fixture').toEqual([]);
+    },
+    { auto: true },
+  ],
+});
 
 export const admin = {
   id: 'admin-1',
@@ -176,6 +191,79 @@ export const reportedReview = {
   last_reported_at: '2026-12-09T03:00:00Z',
 };
 
+const listMeta = { page: 1, limit: 50, total: 1, total_pages: 1 };
+
+/** One row per Operations panel that lists moderation and money work. */
+export const flashSale = {
+  id: 'sale-1',
+  seller_id: 'seller-1',
+  product_id: 'product-1',
+  product_name: 'Desk Lamp',
+  discount_percent: 20,
+  quantity_limit: 10,
+  remaining_units: 4,
+  per_customer_limit: 2,
+  starts_at: '2026-12-09T03:00:00Z',
+  ends_at: '2026-12-10T03:00:00Z',
+  status: 'active',
+};
+
+export const question = {
+  id: 'question-1',
+  product_id: 'product-1',
+  product_name: 'Desk Lamp',
+  customer_name: 'Ada Buyer',
+  question: 'Does the lamp take a warm bulb?',
+  answer: 'Yes, any E27 bulb.',
+  answered_at: '2026-12-09T05:00:00Z',
+  created_at: '2026-12-09T03:00:00Z',
+};
+
+export const returnRequest = {
+  id: 'return-1',
+  order_id: 'order-return-1',
+  seller_id: 'seller-1',
+  shop_name: 'Lamp Shop',
+  customer_name: 'Ada Buyer',
+  kind: 'refund',
+  reason: 'damaged',
+  status: 'shipped_back',
+  return_carrier: 'Kerry',
+  return_tracking: 'KER-BACK-1',
+  order_total_satang: 125_000,
+  refund_satang: 125_000,
+  created_at: '2026-12-08T03:00:00Z',
+  updated_at: '2026-12-09T03:00:00Z',
+};
+
+export const payoutBalance = {
+  seller_id: 'seller-1',
+  seller_name: 'Lamp Shop',
+  available_satang: 125_050,
+  pending_satang: 40_000,
+  has_payout_account: true,
+};
+
+export const payout = {
+  id: 'payout-1',
+  seller_id: 'seller-1',
+  seller_name: 'Lamp Shop',
+  amount_satang: 90_000,
+  reference: 'SCB-E2E-1',
+  note: '',
+  created_by_email: 'finance@example.com',
+  created_at: '2026-12-08T03:00:00Z',
+};
+
+/** Lists that answer `data: [...]` with `meta` beside it. */
+const lists: Readonly<Record<string, readonly object[]>> = {
+  '/admin/flash-sales': [flashSale],
+  '/admin/questions': [question],
+  '/admin/returns': [returnRequest],
+  '/admin/payouts/balances': [payoutBalance],
+  '/admin/payouts': [payout],
+};
+
 export async function installApi(page: Page): Promise<{
   banPayload: () => unknown;
   filteredOrderRequest: () => URL | undefined;
@@ -229,6 +317,14 @@ export async function installApi(page: Page): Promise<{
           data: { version: 1, items: [{ code: 'Food', name_en: 'Food', name_th: 'อาหาร' }] },
         },
       });
+      return;
+    }
+    if (path in lists && method === 'GET') {
+      await route.fulfill({ json: { data: lists[path], meta: listMeta } });
+      return;
+    }
+    if (path === '/users/me/two-factor' && method === 'GET') {
+      await route.fulfill({ json: { data: { enabled: false, recovery_codes_left: 0 } } });
       return;
     }
     if (path === '/admin/products' && method === 'GET') {
@@ -289,6 +385,7 @@ export async function installApi(page: Page): Promise<{
       return;
     }
 
+    unmockedRequests.get(page)?.push(`${method} ${path}`);
     await route.fulfill({ status: 404, json: { message: `Unmocked ${method} ${path}` } });
   });
 

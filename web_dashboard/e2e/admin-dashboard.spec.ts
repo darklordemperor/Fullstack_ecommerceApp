@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 
-import { admin, buyer, installApi, order } from './mock-api';
+import { admin, buyer, installApi, order, test } from './mock-api';
 
 test('admin can sign in, manage a user, filter orders, and sign out', async ({ page }) => {
   await page.goto('/');
@@ -146,4 +146,30 @@ test('admin removes a reported review with the reported reason', async ({ page }
   await expect(panel.getByText('The review was removed and its author notified.')).toBeVisible();
   await expect(panel.getByText('No reports here.')).toBeVisible();
   expect(api.moderationRequests()).toEqual(['DELETE /admin/reviews/review-1?reason=personal_info']);
+});
+
+test('admin sees flash sales, questions, returns and payouts', async ({ page }) => {
+  await installApi(page);
+  await page.goto('/');
+  await page.getByLabel('Email', { exact: true }).fill(admin.email);
+  await page.getByLabel('Password', { exact: true }).fill('abc12345');
+  await page.getByRole('button', { name: 'Sign in to dashboard' }).click();
+  await page.getByRole('button', { name: 'Operations' }).first().click();
+
+  const panel = (name: string) => page.getByRole('article', { name, exact: true });
+  await expect(panel('Flash sales')).toContainText('Desk Lamp');
+
+  const questions = panel('Product questions');
+  await expect(questions).toContainText('Does the lamp take a warm bulb?');
+  await expect(questions).toContainText('Seller: Yes, any E27 bulb.');
+
+  const returns = panel('Returns and exchanges');
+  await expect(returns).toContainText('Order order-return-1 · ฿1,250.00');
+  await expect(returns).toContainText('Lamp Shop · from Ada Buyer');
+  await expect(returns).toContainText('Return parcel: Kerry KER-BACK-1');
+
+  const payouts = panel('Seller payouts');
+  await expect(payouts).toContainText('Available ฿1,250.50 · on hold ฿400.00');
+  await expect(payouts).toContainText('Lamp Shop · ฿900.00');
+  await expect(payouts).toContainText('Reference SCB-E2E-1');
 });
