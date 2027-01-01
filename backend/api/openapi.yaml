@@ -6967,7 +6967,7 @@ components:
 
     AdminSalesReport:
       type: object
-      required: [from, to, timezone, totals, daily, top_sellers, top_products, commission, shop_returns, cancel_reasons]
+      required: [from, to, timezone, totals, daily, top_sellers, top_products, commission, shop_returns, cancel_reasons, points]
       properties:
         from: { type: string, format: date }
         to: { type: string, format: date }
@@ -7015,6 +7015,20 @@ components:
               units: { type: integer, format: int64 }
               orders: { type: integer, format: int64 }
         cancel_reasons: { $ref: "#/components/schemas/CancelReasons" }
+        points:
+          type: object
+          description: >-
+            Loyalty points in the range, and what is left now. A point is worth one baht, which the
+            platform pays. Points of deleted accounts are not counted.
+          required: [earned, taken_back, spent, given_back, expired, outstanding, owed]
+          properties:
+            earned: { type: integer, format: int64, description: Given for delivered orders }
+            taken_back: { type: integer, format: int64, description: Earned points a refund took away again }
+            spent: { type: integer, format: int64, description: Used in checkouts }
+            given_back: { type: integer, format: int64, description: Spent points returned because the checkout was not paid or its order was refunded }
+            expired: { type: integer, format: int64, description: Ran out unused }
+            outstanding: { type: integer, format: int64, description: Can be spent now, whatever the range }
+            owed: { type: integer, format: int64, description: Spent before their order was refunded; the next points pay them back }
         shop_returns:
           type: array
           maxItems: 10

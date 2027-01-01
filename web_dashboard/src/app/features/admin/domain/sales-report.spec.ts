@@ -161,6 +161,15 @@ function salesReportFixture(): AdminSalesReportModel {
     ],
     shop_returns: [],
     cancel_reasons: [],
+    points: {
+      earned: 0,
+      taken_back: 0,
+      spent: 0,
+      given_back: 0,
+      expired: 0,
+      outstanding: 0,
+      owed: 0,
+    },
     commission: { sales_satang: 5_000, reversals_satang: -5_000, net_satang: 0 },
   };
 }

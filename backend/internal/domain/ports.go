@@ -718,6 +718,9 @@ type SalesReportRepository interface {
 	CancelledOrdersByDay(ctx context.Context, window model.SalesWindow) ([]model.SalesCountDay, error)
 	// CancelReasons counts the same orders by reason, the most common first.
 	CancelReasons(ctx context.Context, window model.SalesWindow) ([]model.CancelReasonOrders, error)
+	// Points sums loyalty points movements in the window, and what is left at
+	// now.
+	Points(ctx context.Context, window model.SalesWindow, now time.Time) (model.SalesPoints, error)
 	// CompletedRefundsByDay sums completed refunds by completion day.
 	CompletedRefundsByDay(ctx context.Context, window model.SalesWindow) ([]model.SalesRefundDay, error)
 	// CommissionByDay sums payout ledger commission by the day it was booked.

@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"time"
 
 	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/domain/model"
@@ -18,6 +19,10 @@ type SalesReportRepository struct {
 	refunds *mongo.Collection
 	ledger  *mongo.Collection
 	returns *mongo.Collection
+
+	pointEntries  *mongo.Collection
+	pointLots     *mongo.Collection
+	pointAccounts *mongo.Collection
 }
 
 func NewSalesReportRepository(db *mongo.Database) *SalesReportRepository {
@@ -26,6 +31,10 @@ func NewSalesReportRepository(db *mongo.Database) *SalesReportRepository {
 		refunds: db.Collection("refund_requests"),
 		ledger:  db.Collection("seller_ledger"),
 		returns: db.Collection("return_requests"),
+
+		pointEntries:  db.Collection("point_entries"),
+		pointLots:     db.Collection("point_lots"),
+		pointAccounts: db.Collection("point_accounts"),
 	}
 }
 
@@ -233,6 +242,62 @@ func (r *SalesReportRepository) CancelReasons(
 	return cancelReasonCounts(ctx, r.orders, timedMatch(
 		bson.M{"status": model.OrderStatusCancelled}, "cancelled_at", "updated_at", window,
 	))
+}
+
+func (r *SalesReportRepository) Points(
+	ctx context.Context,
+	window model.SalesWindow,
+	now time.Time,
+) (model.SalesPoints, error) {
+	var points model.SalesPoints
+	kinds, err := aggregateAll[struct {
+		Kind   string `bson:"_id"`
+		Points int64  `bson:"points"`
+	}](ctx, r.pointEntries, mongo.Pipeline{
+		bson.D{{Key: "$match", Value: bson.M{"created_at": inWindow(window)}}},
+		bson.D{{Key: "$group", Value: bson.M{"_id": "$kind", "points": bson.M{"$sum": "$points"}}}},
+	})
+	if err != nil {
+		return points, err
+	}
+	for _, row := range kinds {
+		switch row.Kind {
+		case model.PointsEarned:
+			points.Earned = row.Points
+		case model.PointsTakenBack:
+			points.TakenBack = -row.Points
+		case model.PointsSpent:
+			points.Spent = -row.Points
+		case model.PointsReleased, model.PointsReturned:
+			points.GivenBack += row.Points
+		}
+	}
+	if points.Expired, err = sumField(ctx, r.pointLots, "left", bson.M{
+		"left":       bson.M{"$gt": 0},
+		"expires_at": bson.M{"$gte": window.From, "$lt": window.To, "$lte": now},
+	}); err != nil {
+		return points, err
+	}
+	if points.Outstanding, err = sumField(ctx, r.pointLots, "left", bson.M{
+		"left": bson.M{"$gt": 0}, "expires_at": bson.M{"$gt": now},
+	}); err != nil {
+		return points, err
+	}
+	points.Owed, err = sumField(ctx, r.pointAccounts, "owed", bson.M{"owed": bson.M{"$gt": 0}})
+	return points, err
+}
+
+func sumField(ctx context.Context, collection *mongo.Collection, field string, filter bson.M) (int64, error) {
+	rows, err := aggregateAll[struct {
+		Sum int64 `bson:"sum"`
+	}](ctx, collection, mongo.Pipeline{
+		bson.D{{Key: "$match", Value: filter}},
+		bson.D{{Key: "$group", Value: bson.M{"_id": nil, "sum": bson.M{"$sum": "$" + field}}}},
+	})
+	if err != nil || len(rows) == 0 {
+		return 0, err
+	}
+	return rows[0].Sum, nil
 }
 
 func (r *SalesReportRepository) CompletedRefundsByDay(

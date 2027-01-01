@@ -129,6 +129,10 @@ func (u *AdminSalesUsecase) Report(ctx context.Context, from, to string) (*model
 			return wrapped("cancel reasons", err)
 		},
 		func(ctx context.Context) (err error) {
+			report.Points, err = u.sales.Points(ctx, window, u.now().UTC())
+			return wrapped("points", err)
+		},
+		func(ctx context.Context) (err error) {
 			refunds, err = u.sales.CompletedRefundsByDay(ctx, window)
 			return wrapped("refunds by day", err)
 		},

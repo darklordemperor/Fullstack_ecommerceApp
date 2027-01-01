@@ -169,6 +169,15 @@ export function salesReport(from: string, to: string) {
     ],
     commission: { sales_satang: 2_500, reversals_satang: 0, net_satang: 2_500 },
     cancel_reasons: [{ reason: 'found_cheaper', orders: 2 }],
+    points: {
+      earned: 120,
+      taken_back: 15,
+      spent: 300,
+      given_back: 20,
+      expired: 7,
+      outstanding: 430,
+      owed: 4,
+    },
   };
 }
 

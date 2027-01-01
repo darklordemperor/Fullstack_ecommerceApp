@@ -111,6 +111,19 @@ describe('AdminSalesTabComponent', () => {
     expect(text()).toContain('No reason given');
   });
 
+  it('shows what loyalty points did and what they still cost', () => {
+    const points = root().querySelector('[aria-labelledby="sales-points"]');
+    const rows = [...(points?.querySelectorAll('tbody tr') ?? [])].map((row) =>
+      row.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(rows[0]).toContain('1,200');
+    expect(rows).toHaveLength(5);
+    expect(points?.textContent?.replace(/\s+/g, ' ')).toContain(
+      'Customers can spend 4,300 points now (฿4,300.00)',
+    );
+    expect(points?.textContent).toContain('owe 4');
+  });
+
   it('shows empty lists and API errors in plain words', () => {
     api.salesReport.mockReturnValue(
       of({
@@ -211,6 +224,15 @@ function salesReport(): AdminSalesReportModel {
       { reason: 'expired', orders: 4 },
       { reason: 'not_given', orders: 1 },
     ],
+    points: {
+      earned: 1_200,
+      taken_back: 15,
+      spent: 300,
+      given_back: 20,
+      expired: 7,
+      outstanding: 4_300,
+      owed: 4,
+    },
     commission: { sales_satang: 5_000, reversals_satang: 0, net_satang: 5_000 },
   };
 }

@@ -2546,3 +2546,13 @@ forecast, delivery dates and cart reminders.
   never released.
 - Migration v50; the export is now format 27.
 - Verified: Go unit, lint, MongoDB suite, Flutter tests. Not run natively yet.
+
+### 3. Loyalty points in the admin sales report
+
+- The Sales tab shows points given, taken back, spent, given back and expired in the
+  chosen days, and how many customers can spend now, which is what the platform still
+  has to pay for (1 point = 1 baht).
+- Expired points are not a movement; they are what was left when a lot ran out.
+- Points of deleted accounts go with the account and are not counted.
+- Migration v51 covers the sum by time with an index.
+- Verified: Go unit, lint, MongoDB suite, 157 dashboard tests, build, browser tests.

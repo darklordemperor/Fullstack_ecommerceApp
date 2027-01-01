@@ -61,6 +61,20 @@ export class AdminSalesTabComponent {
   readonly formatCompactBaht = formatCompactBaht;
   readonly returnRate = returnRatePercent;
   readonly cancelReason = cancelReasonLabel;
+  readonly count = (value: number) => value.toLocaleString('en');
+
+  /** What happened to loyalty points in the range, one line each. */
+  readonly pointRows = computed(() => {
+    const points = this.store.report()?.points;
+    if (!points) return [];
+    return [
+      { label: 'Given for delivered orders', points: points.earned },
+      { label: 'Taken back after a refund', points: points.taken_back },
+      { label: 'Spent in checkouts', points: points.spent },
+      { label: 'Given back (not paid, or refunded)', points: points.given_back },
+      { label: 'Expired unused', points: points.expired },
+    ];
+  });
 
   private readonly gmvPoints = computed<ChartPoint[]>(
     () =>

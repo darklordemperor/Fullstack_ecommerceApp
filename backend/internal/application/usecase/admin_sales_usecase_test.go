@@ -46,6 +46,10 @@ func (*fakeSalesReport) CancelReasons(context.Context, model.SalesWindow) ([]mod
 	return []model.CancelReasonOrders{}, nil
 }
 
+func (*fakeSalesReport) Points(context.Context, model.SalesWindow, time.Time) (model.SalesPoints, error) {
+	return model.SalesPoints{Earned: 12, Outstanding: 30}, nil
+}
+
 func (f *fakeSalesReport) CompletedRefundsByDay(context.Context, model.SalesWindow) ([]model.SalesRefundDay, error) {
 	return f.refunds, nil
 }
@@ -134,6 +138,9 @@ func TestAdminSalesReportFillsDaysAndSums(t *testing.T) {
 	if !repo.window.From.Equal(time.Date(2026, 11, 30, 17, 0, 0, 0, time.UTC)) ||
 		!repo.window.To.Equal(time.Date(2026, 12, 3, 17, 0, 0, 0, time.UTC)) {
 		t.Fatalf("window = %v .. %v", repo.window.From, repo.window.To)
+	}
+	if report.Points != (model.SalesPoints{Earned: 12, Outstanding: 30}) {
+		t.Fatalf("points = %+v", report.Points)
 	}
 	if repo.limit != model.SalesReportTopLimit {
 		t.Fatalf("limit = %d", repo.limit)

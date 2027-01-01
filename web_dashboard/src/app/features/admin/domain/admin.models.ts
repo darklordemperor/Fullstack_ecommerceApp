@@ -436,6 +436,21 @@ export interface AdminSalesTopProductModel {
   readonly orders: number;
 }
 
+/** Loyalty points in the range; the last two are as of now. A point is one baht. */
+export interface AdminSalesPointsModel {
+  readonly earned: number;
+  /** Earned points a refund took away again. */
+  readonly taken_back: number;
+  readonly spent: number;
+  /** Spent points returned: the checkout was not paid, or its order was refunded. */
+  readonly given_back: number;
+  readonly expired: number;
+  /** Customers can spend these now. */
+  readonly outstanding: number;
+  /** Spent before their order was refunded; the next points pay them back. */
+  readonly owed: number;
+}
+
 /** GET /admin/sales: platform sales for inclusive Bangkok dates `from`..`to`. */
 export interface AdminSalesReportModel {
   readonly from: string;
@@ -450,6 +465,7 @@ export interface AdminSalesReportModel {
   readonly shop_returns: readonly AdminSalesShopReturnsModel[];
   /** Why orders were cancelled before payment, the most common first. */
   readonly cancel_reasons: readonly CancelReasonOrdersModel[];
+  readonly points: AdminSalesPointsModel;
   readonly commission: {
     readonly sales_satang: number;
     /** Refund reversals; zero or negative. */

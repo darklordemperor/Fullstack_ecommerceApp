@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"ecommerce/backend/internal/application/usecase"
 	"ecommerce/backend/internal/domain/model"
@@ -32,6 +33,10 @@ func (emptySalesReport) CancelledOrdersByDay(context.Context, model.SalesWindow)
 
 func (emptySalesReport) CancelReasons(context.Context, model.SalesWindow) ([]model.CancelReasonOrders, error) {
 	return []model.CancelReasonOrders{}, nil
+}
+
+func (emptySalesReport) Points(context.Context, model.SalesWindow, time.Time) (model.SalesPoints, error) {
+	return model.SalesPoints{}, nil
 }
 
 func (emptySalesReport) CompletedRefundsByDay(context.Context, model.SalesWindow) ([]model.SalesRefundDay, error) {

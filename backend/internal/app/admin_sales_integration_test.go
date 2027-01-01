@@ -109,6 +109,39 @@ func TestAdminSalesReportBangkokDays(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	entry := func(kind string, points int, created string) bson.M {
+		return bson.M{"_id": bson.NewObjectID(), "user_id": customer.User.ID, "kind": kind, "points": points, "created_at": at(created)}
+	}
+	if _, err := server.database.Collection("point_entries").InsertMany(ctx, []any{
+		entry(model.PointsEarned, 100, "2026-12-01T02:00:00Z"),
+		entry(model.PointsEarned, 20, "2026-12-02T02:00:00Z"),
+		entry(model.PointsSpent, -50, "2026-12-02T03:00:00Z"),
+		entry(model.PointsReleased, 10, "2026-12-02T04:00:00Z"),
+		entry(model.PointsReturned, 5, "2026-12-03T04:00:00Z"),
+		entry(model.PointsTakenBack, -15, "2026-12-03T05:00:00Z"),
+		entry(model.PointsEarned, 900, "2026-12-03T17:00:00Z"), // 4 Dec in Bangkok
+	}); err != nil {
+		t.Fatal(err)
+	}
+	lot := func(left int, expires time.Time) bson.M {
+		return bson.M{
+			"_id": bson.NewObjectID(), "user_id": customer.User.ID, "order_id": bson.NewObjectID(),
+			"kind": model.PointsEarned, "points": 100, "left": left, "expires_at": expires,
+		}
+	}
+	if _, err := server.database.Collection("point_lots").InsertMany(ctx, []any{
+		lot(7, at("2026-12-02T00:00:00Z")),
+		lot(0, at("2026-12-02T00:00:00Z")),
+		lot(9, at("2026-11-02T00:00:00Z")), // expired before the range
+		lot(40, time.Now().Add(time.Hour)),
+		lot(3, time.Now().AddDate(1, 0, 0)),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := server.database.Collection("point_accounts").InsertOne(ctx, bson.M{"_id": bson.NewObjectID(), "owed": 4}); err != nil {
+		t.Fatal(err)
+	}
+
 	response := server.request(t, http.MethodGet, "/api/v1/admin/sales?from=2026-12-01&to=2026-12-03", admin.Token, "", nil)
 	requireSuccess(t, response, http.StatusOK)
 	var report model.AdminSalesReport
@@ -139,6 +172,11 @@ func TestAdminSalesReportBangkokDays(t *testing.T) {
 		{Reason: model.CancelReasonExpired, Orders: 1}, {Reason: model.CancelReasonNotGiven, Orders: 1},
 	}) {
 		t.Fatalf("cancel reasons = %+v", report.CancelReasons)
+	}
+	if report.Points != (model.SalesPoints{
+		Earned: 120, TakenBack: 15, Spent: 50, GivenBack: 15, Expired: 7, Outstanding: 43, Owed: 4,
+	}) {
+		t.Fatalf("points = %+v", report.Points)
 	}
 	if report.Commission != (model.SalesCommission{SalesSatang: 5_000, ReversalsSatang: -5_000}) {
 		t.Fatalf("commission = %+v", report.Commission)

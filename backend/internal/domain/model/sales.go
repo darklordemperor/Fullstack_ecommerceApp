@@ -43,6 +43,27 @@ type AdminSalesReport struct {
 	// CancelReasons splits Totals.CancelledOrders by reason, the most common
 	// first.
 	CancelReasons []CancelReasonOrders `json:"cancel_reasons"`
+	Points        SalesPoints          `json:"points"`
+}
+
+// SalesPoints is what happened to loyalty points in the range, and what the
+// platform still has to pay for now. A point is worth one baht. Points of
+// deleted accounts are gone with the account.
+type SalesPoints struct {
+	// Earned points were given for delivered orders; TakenBack is how many of
+	// those a refund took away again.
+	Earned    int64 `json:"earned"`
+	TakenBack int64 `json:"taken_back"`
+	// Spent points paid for checkouts; GivenBack is how many came back because
+	// the checkout was never paid or its order was refunded.
+	Spent     int64 `json:"spent"`
+	GivenBack int64 `json:"given_back"`
+	// Expired points ran out unused.
+	Expired int64 `json:"expired"`
+	// Outstanding points can be spent now, whatever the range; Owed ones were
+	// spent before their order was refunded, and the next points pay them.
+	Outstanding int64 `json:"outstanding"`
+	Owed        int64 `json:"owed"`
 }
 
 // SalesTotals sums the report's days.

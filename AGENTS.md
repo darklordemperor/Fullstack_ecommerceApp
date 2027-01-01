@@ -551,6 +551,10 @@ product and seller detail links.
   are deleted only when no other review shows them. Reports are the
   reporter's personal data: in the export (format 8) and erased with the
   account. Migration v26 indexes `content_reports`.
+- The admin sales report also carries loyalty points (`points`): given, taken back,
+  spent, given back and expired in the range (movements from `point_entries`, expired
+  from what is left in `point_lots`), and what customers can spend or owe now, whatever
+  the range. Migration v51 indexes the movements by time.
 - The admin sales report (`GET /admin/sales?from&to`, Angular Sales tab)
   takes inclusive Asia/Bangkok dates (fixed UTC+7; both or neither, default
   the 30 days ending today, at most 366, else 400 `invalid_sales_range`).
