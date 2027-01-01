@@ -2,7 +2,7 @@
  * Uploaded images use content-hash keys such as
  * `images/product/<32 hex>.jpg`, each with a 400 px `-thumb.jpg` sibling.
  */
-const STORED_IMAGE = /\/images\/(product|profile|legacy)\/[0-9a-f]{32}\.jpg$/;
+const STORED_IMAGE = /\/images\/(product|banner|profile|legacy)\/[0-9a-f]{32}\.jpg$/;
 
 /**
  * Turns a stored image reference into a loadable URL. Local development

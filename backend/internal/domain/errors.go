@@ -138,7 +138,10 @@ var (
 	// Product categories
 	ErrInvalidCategories = errors.New("send 1-30 categories, each with an English and a Thai name of 1-40 characters that no other one uses")
 	ErrCategoriesChanged = errors.New("someone else changed the categories; reload them")
-	ErrCategoryInUse     = errors.New("products still use this category; it can be renamed but not removed")
+	// ErrInvalidBanners and ErrBannersChanged are about the home page.
+	ErrInvalidBanners = errors.New("send up to 10 banners, each with an English and a Thai title of 1-60 characters, texts of up to 140, an uploaded picture, an existing product, shop or category to open, and an end after the start")
+	ErrBannersChanged = errors.New("someone else changed the banners; reload them")
+	ErrCategoryInUse  = errors.New("products still use this category; it can be renamed but not removed")
 
 	// Chat
 	ErrInvalidChatMessage = errors.New("messages are 1-1000 characters")

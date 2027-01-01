@@ -296,6 +296,12 @@ product and seller detail links.
   be removed (409 `category_in_use`). The defaults in
   `model.DefaultProductCategories` and Flutter's `ProductCategory.initial`
   stay equal. The product API itself still accepts any category text.
+- Home page banners (public, cached `GET /banners`; `GET`, `PUT /admin/banners`, `POST
+  /admin/banners/image`, Angular Products tab; collection `home_banners`, one document):
+  at most 10, saved whole with the version read (409 `banners_changed`), audited. EN and
+  TH title required, optional text, picture and start/end. A banner opens a product,
+  shop or category, never another site. What shows is decided when it is read, and a
+  banner whose product is hidden is left out. Pictures no banner uses are deleted.
 - Shop staff (`/seller/staff`, `/users/me/shop-staff`, migration v41): an owner
   invites an email address with permissions (`products`, `orders`,
   `customers`); an account with that confirmed address accepts, one shop per

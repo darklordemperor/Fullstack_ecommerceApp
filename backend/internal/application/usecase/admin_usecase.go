@@ -39,6 +39,8 @@ type AdminUsecase struct {
 	outbox       domain.NotificationOutboxAdminRepository
 	reconciler   ReservationReconciler
 	categories   domain.ProductCategoryRepository
+	banners      domain.HomeBannerRepository
+	bannerImages BannerImages
 }
 
 func (u *AdminUsecase) WithReservationMonitoring(

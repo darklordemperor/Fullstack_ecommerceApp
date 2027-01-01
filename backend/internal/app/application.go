@@ -328,6 +328,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		WithAutoReply(chatAutoReply)
 	chatHandler := handler.NewChatHandler(chatUsecase).WithStreamSlots(chatLive.slots)
 	contentReportRepo := repository.NewContentReportRepository(mongoDB.Database)
+	bannerRepo := repository.NewHomeBannerRepository(mongoDB.Database)
 	adminUsecase := usecase.NewAdminUsecase(userRepo, productRepo, orderRepo).
 		WithOperations(adminOperationsRepo, txManager).
 		WithReservationMonitoring(stockReservationRepo).
@@ -337,6 +338,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		WithAdminAccess(userRepo, refreshTokenRepo).
 		WithRecovery(notificationOutboxRepo, stockReservationUsecase).
 		WithCategories(categoryRepo).
+		WithBanners(bannerRepo, imageUsecase).
 		WithContentModeration(usecase.ContentModeration{
 			Reports:       contentReportRepo,
 			Chats:         chatRepo,
@@ -515,6 +517,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		),
 		shopStaff:   handler.NewShopStaffHandler(shopStaffUsecase),
 		staffAccess: shopStaffUsecase,
+		banner:      handler.NewHomeBannerHandler(usecase.NewHomeBannerUsecase(bannerRepo, pricedProducts), adminUsecase),
 		category:    handler.NewProductCategoryHandler(usecase.NewProductCategoryUsecase(categoryRepo), adminUsecase),
 		stockAlert:  handler.NewStockAlertHandler(stockAlertUsecase),
 		shopNews: handler.NewShopNewsHandler(usecase.NewShopNewsUsecase(
@@ -747,6 +750,7 @@ type routeHandlers struct {
 	bundle          *handler.BundleHandler
 	points          *handler.PointsHandler
 	shopNews        *handler.ShopNewsHandler
+	banner          *handler.HomeBannerHandler
 	category        *handler.ProductCategoryHandler
 	shopStaff       *handler.ShopStaffHandler
 	staffAccess     middleware.ShopStaff
@@ -874,6 +878,7 @@ func registerRoutes(
 
 	// Not cached: an admin reads the version to change from here.
 	api.GET("/categories", h.category.List)
+	api.GET("/banners", cached, h.banner.Showing)
 	api.GET("/flash-sales", cached, h.flashSale.Active)
 	shopAccess := middleware.ShopAccess(userRepo, h.staffAccess)
 	products := api.Group("/products")
@@ -1162,6 +1167,9 @@ func registerRoutes(
 	)
 	admin.PUT("/seller-applications/:id/approve", h.admin.ApproveSeller)
 	admin.PUT("/categories", h.category.Save)
+	admin.GET("/banners", h.banner.List)
+	admin.PUT("/banners", h.banner.Save)
+	admin.POST("/banners/image", h.banner.UploadImage)
 	admin.PUT("/users/:id/ban", h.admin.SetUserBanned)
 	admin.DELETE("/products/:id", h.admin.DeleteProduct)
 	admin.GET("/questions", h.productQuestion.AdminList)

@@ -14,7 +14,7 @@ flowchart TD
 
 Gin uses the configured origin list and accepts headers such as Authorization, Idempotency-Key and traceparent.
 
-[application.go · L463–476](../../backend/internal/app/application.go#L463-L476)
+[application.go · L465–478](../../backend/internal/app/application.go#L465-L478)
 
 ```go
 router.Use(cors.New(cors.Config{

@@ -1,0 +1,206 @@
+<section
+  class="mt-5 rounded-[28px] border border-line bg-surface shadow-card"
+  aria-labelledby="banners-title"
+>
+  <div class="border-b border-line p-5">
+    <h2 id="banners-title" class="text-lg font-black text-ink">Home page banners</h2>
+    <p class="mt-1 max-w-3xl text-sm font-semibold text-muted">
+      Customers see them in this order at the top of the app. Without a start or an end a banner
+      always shows; times are in your own time zone. A banner can open a product, a shop or a
+      category, never another website.
+    </p>
+  </div>
+
+  @if (store.error()) {
+    <p
+      class="m-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700"
+      role="alert"
+    >
+      {{ store.error() }}
+    </p>
+  }
+  @if (store.notice()) {
+    <p
+      class="m-5 rounded-2xl border border-line bg-info-soft p-4 text-sm font-bold text-info"
+      role="status"
+    >
+      {{ store.notice() }}
+    </p>
+  }
+
+  <ol class="divide-y divide-line">
+    @for (item of store.items(); track $index; let index = $index) {
+      <li class="grid gap-3 p-5">
+        <div class="flex flex-wrap items-end gap-3">
+          <label class="grid min-w-40 flex-1 gap-1 text-xs font-black text-muted">
+            English title
+            <input
+              type="text"
+              [value]="item.title_en || ''"
+              [maxLength]="titleMaxLength"
+              (input)="store.change(index, { title_en: value($event) })"
+              class="rounded-xl border border-line bg-surface px-3 py-2 text-sm font-bold text-ink"
+            />
+          </label>
+          <label class="grid min-w-40 flex-1 gap-1 text-xs font-black text-muted">
+            Thai title
+            <input
+              type="text"
+              [value]="item.title_th || ''"
+              [maxLength]="titleMaxLength"
+              (input)="store.change(index, { title_th: value($event) })"
+              class="rounded-xl border border-line bg-surface px-3 py-2 text-sm font-bold text-ink"
+            />
+          </label>
+        </div>
+        <div class="flex flex-wrap items-end gap-3">
+          <label class="grid min-w-40 flex-1 gap-1 text-xs font-black text-muted">
+            English text
+            <input
+              type="text"
+              [value]="item.text_en || ''"
+              [maxLength]="textMaxLength"
+              (input)="store.change(index, { text_en: value($event) })"
+              class="rounded-xl border border-line bg-surface px-3 py-2 text-sm font-bold text-ink"
+            />
+          </label>
+          <label class="grid min-w-40 flex-1 gap-1 text-xs font-black text-muted">
+            Thai text
+            <input
+              type="text"
+              [value]="item.text_th || ''"
+              [maxLength]="textMaxLength"
+              (input)="store.change(index, { text_th: value($event) })"
+              class="rounded-xl border border-line bg-surface px-3 py-2 text-sm font-bold text-ink"
+            />
+          </label>
+        </div>
+        <div class="flex flex-wrap items-end gap-3">
+          <label class="grid min-w-40 flex-1 gap-1 text-xs font-black text-muted">
+            Opens
+            <select
+              (change)="setLink(index, value($event))"
+              class="rounded-xl border border-line bg-surface px-3 py-2 text-sm font-bold text-ink"
+            >
+              @for (link of links; track link.value) {
+                <option [value]="link.value" [selected]="link.value === (item.link_type || '')">
+                  {{ link.label }}
+                </option>
+              }
+            </select>
+          </label>
+          @if (item.link_type) {
+            <label class="grid min-w-40 flex-1 gap-1 text-xs font-black text-muted">
+              Id or code to open
+              <input
+                type="text"
+                [value]="item.link_value || ''"
+                (input)="store.change(index, { link_value: value($event).trim() })"
+                class="rounded-xl border border-line bg-surface px-3 py-2 text-sm font-bold text-ink"
+              />
+            </label>
+          }
+          <label class="grid min-w-40 flex-1 gap-1 text-xs font-black text-muted">
+            Starts
+            <input
+              type="datetime-local"
+              [value]="localTime(item.starts_at)"
+              (change)="store.change(index, { starts_at: time(value($event)) })"
+              class="rounded-xl border border-line bg-surface px-3 py-2 text-sm font-bold text-ink"
+            />
+          </label>
+          <label class="grid min-w-40 flex-1 gap-1 text-xs font-black text-muted">
+            Ends
+            <input
+              type="datetime-local"
+              [value]="localTime(item.ends_at)"
+              (change)="store.change(index, { ends_at: time(value($event)) })"
+              class="rounded-xl border border-line bg-surface px-3 py-2 text-sm font-bold text-ink"
+            />
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          @if (item.image; as image) {
+            <img [src]="picture(image)" alt="" class="h-14 w-14 rounded-xl object-cover" />
+          }
+          <label class="grid gap-1 text-xs font-black text-muted">
+            Picture (JPEG, PNG or WebP)
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              [disabled]="store.busy()"
+              (change)="upload(index, $event)"
+              class="text-xs font-bold text-ink"
+            />
+          </label>
+          @if (item.image) {
+            <button
+              type="button"
+              (click)="store.change(index, { image: undefined })"
+              [disabled]="store.busy()"
+              class="rounded-xl border border-line px-3 py-2 text-xs font-black text-ink disabled:opacity-40"
+            >
+              Remove picture
+            </button>
+          }
+          <button
+            type="button"
+            (click)="store.move(index, -1)"
+            [disabled]="store.busy() || $first"
+            [attr.aria-label]="'Move up ' + (item.title_en || 'new banner')"
+            class="rounded-xl border border-line px-3 py-2 text-xs font-black text-ink disabled:opacity-40"
+          >
+            Up
+          </button>
+          <button
+            type="button"
+            (click)="store.move(index, 1)"
+            [disabled]="store.busy() || $last"
+            [attr.aria-label]="'Move down ' + (item.title_en || 'new banner')"
+            class="rounded-xl border border-line px-3 py-2 text-xs font-black text-ink disabled:opacity-40"
+          >
+            Down
+          </button>
+          <button
+            type="button"
+            (click)="store.remove(index)"
+            [disabled]="store.busy()"
+            [attr.aria-label]="'Remove ' + (item.title_en || 'new banner')"
+            class="rounded-xl border border-line px-3 py-2 text-xs font-black text-ink disabled:opacity-40"
+          >
+            Remove
+          </button>
+        </div>
+      </li>
+    } @empty {
+      <li class="p-5 text-sm font-semibold text-muted">No banners yet.</li>
+    }
+  </ol>
+
+  <div class="flex flex-wrap gap-2 border-t border-line p-5">
+    <button
+      type="button"
+      (click)="store.add()"
+      [disabled]="store.busy() || store.full()"
+      class="rounded-xl border border-line px-4 py-2 text-xs font-black text-ink disabled:opacity-40"
+    >
+      Add banner
+    </button>
+    <button
+      type="button"
+      (click)="store.load()"
+      [disabled]="store.busy()"
+      class="rounded-xl border border-line px-4 py-2 text-xs font-black text-ink disabled:opacity-40"
+    >
+      Reload banners
+    </button>
+    <button
+      type="button"
+      (click)="store.save()"
+      [disabled]="store.busy() || !store.changed()"
+      class="rounded-xl bg-accent-gradient shadow-raised px-4 py-2 text-xs font-black text-white disabled:opacity-40"
+    >
+      Save banners
+    </button>
+  </div>
+</section>

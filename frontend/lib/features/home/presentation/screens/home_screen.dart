@@ -9,6 +9,8 @@ import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/flash_sale/presentation/widgets/flash_sale_widgets.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/growth_provider.dart';
+import 'package:ecommerce_frontend/features/home/presentation/providers/home_banner_provider.dart';
+import 'package:ecommerce_frontend/features/home/presentation/widgets/home_banner_rail.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/catalog_sort.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_category_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
@@ -50,7 +52,8 @@ class HomeScreen extends ConsumerWidget {
               ref
                 ..invalidate(productsProvider)
                 ..invalidate(recommendationsProvider)
-                ..invalidate(loadedCategoriesProvider);
+                ..invalidate(loadedCategoriesProvider)
+                ..invalidate(homeBannersProvider);
             },
             child: CustomScrollView(
               slivers: [
@@ -79,6 +82,7 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+                const SliverToBoxAdapter(child: HomeBannerRail()),
                 const SliverToBoxAdapter(child: CategoryChips()),
                 const SliverToBoxAdapter(child: CatalogToolbar()),
                 const SliverToBoxAdapter(child: FlashSaleRail()),

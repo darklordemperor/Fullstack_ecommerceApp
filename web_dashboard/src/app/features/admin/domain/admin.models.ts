@@ -588,6 +588,29 @@ export interface TwoFactorSetupModel {
   otpauth_uri: string;
 }
 
+/** What a banner opens: nothing, a product, a shop or a category. */
+export type HomeBannerLink = '' | 'product' | 'shop' | 'category';
+
+/** A notice at the top of the app's home page. */
+export interface HomeBannerModel {
+  readonly title_en: string;
+  readonly title_th: string;
+  readonly text_en?: string;
+  readonly text_th?: string;
+  readonly image?: string;
+  readonly link_type?: HomeBannerLink;
+  /** The product's or shop's id, or the category's code. */
+  readonly link_value?: string;
+  readonly starts_at?: string;
+  readonly ends_at?: string;
+}
+
+/** The banners in order; `version` guards against overwriting another admin. */
+export interface HomeBannerListModel {
+  readonly version: number;
+  readonly items: readonly HomeBannerModel[];
+}
+
 /** A category shoppers filter by; products store `code`, which never changes. */
 export interface ProductCategoryModel {
   /** Empty for a category that is not saved yet. */

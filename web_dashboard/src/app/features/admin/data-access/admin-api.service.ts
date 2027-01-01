@@ -33,6 +33,7 @@ import type {
   ReportedContentModel,
   ReturnListFilter,
   ReturnRequestModel,
+  HomeBannerListModel,
   ProductCategoryListModel,
   RecordPayoutDraft,
   RefundRequestModel,
@@ -287,6 +288,29 @@ export class AdminApiService {
     return this.http
       .put<ApiEnvelope<ProductCategoryListModel>>(`${this.baseUrl}/admin/categories`, list)
       .pipe(map((response) => response.data));
+  }
+
+  /** Every banner, planned and past ones included. */
+  homeBanners(): Observable<HomeBannerListModel> {
+    return this.http
+      .get<ApiEnvelope<HomeBannerListModel>>(`${this.baseUrl}/admin/banners`)
+      .pipe(map((response) => response.data));
+  }
+
+  /** Replaces the whole list; the server audits it and answers 409 for an old version. */
+  saveHomeBanners(list: HomeBannerListModel): Observable<HomeBannerListModel> {
+    return this.http
+      .put<ApiEnvelope<HomeBannerListModel>>(`${this.baseUrl}/admin/banners`, list)
+      .pipe(map((response) => response.data));
+  }
+
+  /** Stores a picture and answers its address, for a banner saved afterwards. */
+  uploadBannerImage(file: File): Observable<string> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http
+      .post<ApiEnvelope<{ url: string }>>(`${this.baseUrl}/admin/banners/image`, body)
+      .pipe(map((response) => response.data.url));
   }
 
   /** One page of sellers with money available to pay out. */

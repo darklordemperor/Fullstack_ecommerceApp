@@ -321,6 +321,24 @@ export async function installApi(page: Page): Promise<{
       await route.fulfill({ json: { data: { ...buyer, banned: true } } });
       return;
     }
+    if (path === '/admin/banners' && method === 'GET') {
+      await route.fulfill({
+        json: {
+          data: {
+            version: 1,
+            items: [
+              {
+                title_en: 'Food week',
+                title_th: 'สัปดาห์อาหาร',
+                link_type: 'category',
+                link_value: 'Food',
+              },
+            ],
+          },
+        },
+      });
+      return;
+    }
     if (path === '/categories' && method === 'GET') {
       await route.fulfill({
         json: {

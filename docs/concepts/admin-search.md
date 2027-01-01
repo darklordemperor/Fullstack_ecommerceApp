@@ -28,7 +28,7 @@ setSearch(value: string): void {
 
 The store clears its timer on destruction. Debouncing limits requests but by itself does not cancel an already sent request. Filtering only the visible rows would miss other matches.
 
-[admin-api.service.ts · L48–55](../../web_dashboard/src/app/features/admin/data-access/admin-api.service.ts#L48-L55)
+[admin-api.service.ts · L49–56](../../web_dashboard/src/app/features/admin/data-access/admin-api.service.ts#L49-L56)
 
 ```typescript
 export const ADMIN_LIST_PAGE_SIZE = 50;

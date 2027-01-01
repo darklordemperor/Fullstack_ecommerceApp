@@ -118,7 +118,7 @@ func TestUploadStoresDisplayAndThumbnailUnderContentKeys(t *testing.T) {
 func TestUploadRejectsUnknownPurposesAndBadImages(t *testing.T) {
 	store := &imageStoreFake{}
 	uc := NewImageUsecase(imageProcessorFake{}, store, &profileImageFake{})
-	if _, err := uc.Upload(context.Background(), "banner", []byte("x")); !errors.Is(err, domain.ErrInvalidImage) {
+	if _, err := uc.Upload(context.Background(), "poster", []byte("x")); !errors.Is(err, domain.ErrInvalidImage) {
 		t.Fatalf("expected ErrInvalidImage for an unknown purpose, got %v", err)
 	}
 	if _, err := uc.Upload(context.Background(), model.ImagePurposeProduct, []byte("broken")); !errors.Is(err, domain.ErrInvalidImage) {

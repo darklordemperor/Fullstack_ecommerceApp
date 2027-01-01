@@ -134,6 +134,10 @@ func respondError(c *gin.Context, err error) {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeInvalidCategories, err.Error())
 	case errors.Is(err, domain.ErrCategoriesChanged):
 		httpx.Error(c, http.StatusConflict, httpx.CodeCategoriesChanged, err.Error())
+	case errors.Is(err, domain.ErrInvalidBanners):
+		httpx.Error(c, http.StatusBadRequest, "invalid_banners", err.Error())
+	case errors.Is(err, domain.ErrBannersChanged):
+		httpx.Error(c, http.StatusConflict, "banners_changed", err.Error())
 	case errors.Is(err, domain.ErrCategoryInUse):
 		httpx.Error(c, http.StatusConflict, httpx.CodeCategoryInUse, err.Error())
 	case errors.Is(err, domain.ErrInvalidChatMessage):

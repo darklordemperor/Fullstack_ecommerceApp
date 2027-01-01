@@ -619,6 +619,14 @@ type ProductCategoryRepository interface {
 	InUse(ctx context.Context, codes []string) (bool, error)
 }
 
+// HomeBannerRepository stores the one list of home page banners.
+type HomeBannerRepository interface {
+	Get(ctx context.Context) (model.HomeBannerList, error)
+	// Save stores items when the list still has the given version; false when
+	// someone changed it since.
+	Save(ctx context.Context, version int64, items []model.HomeBanner) (bool, error)
+}
+
 // ImageStore keeps uploaded files outside MongoDB. Keys are slash-separated
 // paths; PublicURL turns a key into the reference clients render.
 type ImageStore interface {

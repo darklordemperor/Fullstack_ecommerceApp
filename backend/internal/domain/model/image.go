@@ -10,6 +10,7 @@ const (
 	ImagePurposeChat    = "chat"
 	ImagePurposeReturn  = "return"
 	ImagePurposeSupport = "support"
+	ImagePurposeBanner  = "banner"
 )
 
 // PrivateImagePurposes are the photos only the people involved may see. Their

@@ -40,6 +40,18 @@ export function userInitials(user: UserModel): string {
   return `${user.name?.[0] ?? ''}${user.lastname?.[0] ?? ''}`.toUpperCase();
 }
 
+/** An API time as the local time a `datetime-local` field shows. */
+export function toLocalInput(time: string | undefined): string {
+  if (!time) return '';
+  const date = new Date(time);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+/** The time of a `datetime-local` field for the API; nothing for an empty one. */
+export function fromLocalInput(value: string): string | undefined {
+  return value ? new Date(value).toISOString() : undefined;
+}
+
 export function productImage(product: ProductModel, apiBaseUrl: string): string {
   const image = product.images?.find(Boolean);
   return image

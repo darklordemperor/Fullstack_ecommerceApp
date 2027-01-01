@@ -2589,3 +2589,13 @@ forecast, delivery dates and cart reminders.
 - The S3 mock of the integration suite moved from port 9095 to 19095: another local
   project uses 9095.
 - Verified: Go unit, lint, MongoDB suite, Flutter tests, catalogue tool tests.
+
+### 7. Home page banners
+
+- Admins write up to 10 banners in the dashboard's Products tab: title in both
+  languages, optional text, picture, start and end, and what a tap opens.
+- A banner can open a product, a shop or a category, never another website.
+- Customers see the running ones on top of the home page; they do not move by
+  themselves, and step aside while the customer searches or filters.
+- Changes are audited, and two admins cannot overwrite each other.
+- Verified: Go unit, lint, MongoDB suite, Flutter tests, dashboard tests, build, e2e.

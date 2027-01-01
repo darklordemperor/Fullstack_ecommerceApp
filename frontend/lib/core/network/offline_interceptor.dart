@@ -29,7 +29,7 @@ class OfflineInterceptor extends Interceptor {
 
   /// Only what the pages below show. Never add payments, codes or tokens.
   static final _readable = RegExp(
-    r'^/(users/me|products(/[0-9a-f]{24}(/reviews|/related|/questions)?)?|orders(/[0-9a-f]{24})?|recommendations|flash-sales|categories)$',
+    r'^/(users/me|products(/[0-9a-f]{24}(/reviews|/related|/questions)?)?|orders(/[0-9a-f]{24})?|recommendations|flash-sales|categories|banners)$',
   );
 
   final OfflineCache cache;

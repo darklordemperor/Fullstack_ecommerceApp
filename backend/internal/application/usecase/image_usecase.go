@@ -48,7 +48,7 @@ func (u *ImageUsecase) WithLegacyImages(legacy domain.LegacyImageRepository) *Im
 // shares one file.
 func (u *ImageUsecase) Upload(ctx context.Context, purpose string, data []byte) (*model.UploadedImage, error) {
 	if purpose != model.ImagePurposeProduct && purpose != model.ImagePurposeProfile &&
-		purpose != model.ImagePurposeReview {
+		purpose != model.ImagePurposeReview && purpose != model.ImagePurposeBanner {
 		return nil, domain.ErrInvalidImage
 	}
 	processed, err := u.processor.Normalize(data)
@@ -241,6 +241,17 @@ func (u *ImageUsecase) photoKey(purpose, url string) (string, bool) {
 // effort: a failure is logged and leaves an unreferenced file behind.
 func (u *ImageUsecase) DeleteReviewPhotos(ctx context.Context, urls []string) {
 	u.deletePhotos(ctx, model.ImagePurposeReview, urls)
+}
+
+// IsBannerImage tells whether the URL is a banner picture of this store.
+func (u *ImageUsecase) IsBannerImage(url string) bool {
+	_, ok := u.photoKey(model.ImagePurposeBanner, url)
+	return ok
+}
+
+// DeleteBannerImages removes pictures no banner shows any more, best effort.
+func (u *ImageUsecase) DeleteBannerImages(ctx context.Context, urls []string) {
+	u.deletePhotos(ctx, model.ImagePurposeBanner, urls)
 }
 
 // DeletePrivatePhotos does the same for photos of chats and returns.

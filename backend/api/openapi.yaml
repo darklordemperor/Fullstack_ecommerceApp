@@ -2575,6 +2575,87 @@ paths:
                   - $ref: "#/components/schemas/Envelope"
                   - properties: { data: { $ref: "#/components/schemas/ProductCategoryList" } }
 
+  /banners:
+    get:
+      operationId: listHomeBanners
+      tags: [products]
+      summary: The banners the home page shows now, in order
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { type: array, items: { $ref: "#/components/schemas/HomeBanner" } } }
+
+  /admin/banners:
+    get:
+      operationId: listAllHomeBanners
+      tags: [admin]
+      summary: Every banner, planned and past ones included, with the list's version
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/HomeBannerList" } }
+        "403": { $ref: "#/components/responses/Error" }
+    put:
+      operationId: saveHomeBanners
+      tags: [admin]
+      summary: Add, change, reorder or remove home page banners (audited)
+      description: Replaces the whole list. Send the version that was read.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HomeBannerList" }
+      responses:
+        "200":
+          description: The saved list with its new version
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/HomeBannerList" } }
+        "400": { description: "`invalid_banners`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { description: "`banners_changed`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+
+  /admin/banners/image:
+    post:
+      operationId: uploadBannerImage
+      tags: [admin]
+      summary: Upload a picture for a banner
+      description: The same rules as a product photo. Put the returned `url` in the banner's `image`.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        "201":
+          description: Uploaded
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/UploadedImage" } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
   /admin/categories:
     put:
       operationId: saveProductCategories
@@ -6096,6 +6177,25 @@ components:
         action: { type: string, example: order_updated }
         target_id: { type: string, description: The order, product, chat or other record; empty for none }
         created_at: { type: string, format: date-time }
+    HomeBanner:
+      type: object
+      required: [title_en, title_th]
+      properties:
+        title_en: { type: string, minLength: 1, maxLength: 60 }
+        title_th: { type: string, minLength: 1, maxLength: 60 }
+        text_en: { type: string, maxLength: 140 }
+        text_th: { type: string, maxLength: 140 }
+        image: { type: string, description: A picture uploaded with `POST /admin/banners/image` }
+        link_type: { type: string, enum: ["", product, shop, category], description: What a tap opens; never another site }
+        link_value: { type: string, description: The product's or shop's id, or the category's code }
+        starts_at: { type: string, format: date-time }
+        ends_at: { type: string, format: date-time }
+    HomeBannerList:
+      type: object
+      required: [version, items]
+      properties:
+        version: { type: integer, format: int64, description: Grows with every change; 0 until the first one }
+        items: { type: array, maxItems: 10, items: { $ref: "#/components/schemas/HomeBanner" } }
     ProductCategoryList:
       type: object
       required: [version, items]

@@ -15,7 +15,7 @@ flowchart TD
 
 Liveness tests the process, while readiness exercises its connection to MongoDB.
 
-[application.go · L775–777](../../backend/internal/app/application.go#L775-L777)
+[application.go · L779–781](../../backend/internal/app/application.go#L779-L781)
 
 ```go
 router.GET("/healthz", h.health.Live)
