@@ -2233,6 +2233,20 @@ Ten tasks: the last round's native Android check, two fixes, the
 documentation, dashboard tests, lint rules, and then order search, a stock
 forecast, delivery dates and cart reminders.
 
+### 1. Native steps for the features of 2026-12-27
+
+- New `frontend/integration_test/support/shop_reach_journey.dart`, in Thai at
+  font scale 2.0 against the real API: comparing two products, sending a
+  placed order to another address, a photo with a return and with a support
+  request, a quantity discount, shipping from the list of waiting orders, and
+  shop news up to the follower's notification.
+- The harness did not compile (a missing import) and the journey had never
+  run. Six reruns fixed its steps: scrolling back up to the search field and
+  down to the result, confirming the photo preview, naming the carrier. No
+  defect was found in the app.
+- Verified: the whole journey passed on API 36, on its own, including the
+  lists changed in 6. The complete runner is run once after 10.
+
 ### 2. Dashboard sign-in without a prefilled account
 
 - Problem: the sign-in form started with the demo administrator's email and

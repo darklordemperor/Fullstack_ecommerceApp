@@ -24,6 +24,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import 'support/shop_extras_journey.dart';
 import 'support/shop_offers_journey.dart';
+import 'support/shop_reach_journey.dart';
 import 'support/shop_team_journey.dart';
 import 'support/shopping_steps.dart';
 
@@ -1230,6 +1231,17 @@ void main() {
     tester,
   ) async {
     await shopOffersJourney(tester, binding);
+    expect(
+      ShoppingTest.screenReaderFindings,
+      isEmpty,
+      reason: ShoppingTest.screenReaderFindings.join('\n'),
+    );
+  }, tags: ['integration', 'real-backend']);
+
+  testWidgets('comparison, address change, photos, quantity discount, shipping list and news', (
+    tester,
+  ) async {
+    await shopReachJourney(tester, binding);
     expect(
       ShoppingTest.screenReaderFindings,
       isEmpty,

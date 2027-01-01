@@ -1,13 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/constants/api_constants.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/share/file_share.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/core/widget/app_sectioned_list.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/profile_screen.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:integration_test/integration_test.dart';
@@ -88,7 +89,12 @@ abstract final class ShoppingTest {
     await waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
     await tester.enterText(find.byKey(AppWidgetKeys.loginEmailField), email);
     await tester.enterText(find.byKey(AppWidgetKeys.loginPasswordField), 'abc12345');
-    await tester.tap(find.byKey(AppWidgetKeys.loginSubmitButton));
+    // An open keyboard can cover the button.
+    await dismissKeyboard(tester);
+    final submit = find.byKey(AppWidgetKeys.loginSubmitButton);
+    await tester.ensureVisible(submit);
+    await settle(tester);
+    await tester.tap(submit);
     await waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
   }
 
@@ -98,15 +104,18 @@ abstract final class ShoppingTest {
     await waitFor(tester, expected);
   }
 
+  /// A page's list of rows, whichever of the two widgets draws it.
+  static final _pageList = find.byWidgetPredicate(
+    (widget) => widget is ListView || widget is AppSectionedList,
+  );
+
   /// Scrolls the open dashboard tab, or the cart, to [finder].
   static Future<void> revealInList(WidgetTester tester, Finder finder) async {
-    await waitFor(tester, find.byType(ListView));
+    await waitFor(tester, _pageList);
     await tester.scrollUntilVisible(
       finder,
       160,
-      scrollable: find
-          .descendant(of: find.byType(ListView).first, matching: find.byType(Scrollable))
-          .first,
+      scrollable: find.descendant(of: _pageList.first, matching: find.byType(Scrollable)).first,
     );
     await tester.ensureVisible(finder);
     await settle(tester);
@@ -118,9 +127,7 @@ abstract final class ShoppingTest {
     await tester.scrollUntilVisible(
       finder,
       -160,
-      scrollable: find
-          .descendant(of: find.byType(ListView).first, matching: find.byType(Scrollable))
-          .first,
+      scrollable: find.descendant(of: _pageList.first, matching: find.byType(Scrollable)).first,
     );
     await reveal(tester, finder);
   }
@@ -330,6 +337,12 @@ abstract final class ShoppingTest {
   /// the button before the tap (seen on the password reset at 200% text).
   static Future<void> dismissKeyboard(WidgetTester tester) async {
     FocusManager.instance.primaryFocus?.unfocus();
+    // Android can lose a request to hide that comes while the keyboard is
+    // still on its way up, and then leaves it open: ask again.
+    for (int tick = 1; tick <= 100 && tester.view.viewInsets.bottom > 0; tick++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      if (tick % 20 == 0) await SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
+    }
     await waitUntil(tester, () => tester.view.viewInsets.bottom == 0, 'the keyboard to close');
   }
 

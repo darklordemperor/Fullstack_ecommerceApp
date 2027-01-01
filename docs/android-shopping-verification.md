@@ -798,3 +798,17 @@ submit action, because it cannot press the native keyboard's search key.
 The first run's screenshots showed the end of a voucher's code cut off on the
 shop page at 200% text; that is fixed. The complete runner then passed on
 API 36: English sign-in, and all five shopping journeys in Thai.
+
+## 2027-01-01 — comparing, address change, photos, discount, shipping, news
+
+`integration_test/support/shop_reach_journey.dart` is one more journey in the
+shopping target. In Thai at font scale 2.0, against the real API, it covers:
+
+- two products compared side by side, the second found by searching;
+- a paid order sent to another address of the customer's address book;
+- a photo added to a return and one sent with a support request;
+- a quantity discount set by the shop, and three units bought at that price;
+- a parcel number typed in the list of waiting orders, checked and shipped;
+- shop news, sent by the shop and opened from the follower's notifications.
+
+It passed on its own on API 36.
