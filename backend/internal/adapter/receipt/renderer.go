@@ -294,8 +294,11 @@ func (l *layout) totals(order model.Order) {
 	if order.SellerDiscountSatang > 0 {
 		rows = append(rows, [2]string{l.text.shopDiscount, baht(-order.SellerDiscountSatang)})
 	}
-	if order.PlatformDiscountSatang > 0 {
-		rows = append(rows, [2]string{l.text.platformDiscount, baht(-order.PlatformDiscountSatang)})
+	if vouchers := order.PlatformDiscountSatang - order.PointsDiscountSatang; vouchers > 0 {
+		rows = append(rows, [2]string{l.text.platformDiscount, baht(-vouchers)})
+	}
+	if order.PointsDiscountSatang > 0 {
+		rows = append(rows, [2]string{l.text.points, baht(-order.PointsDiscountSatang)})
 	}
 	// Orders from before the seller/platform split carry only the total.
 	if order.SellerDiscountSatang == 0 && order.PlatformDiscountSatang == 0 && order.DiscountSatang > 0 {

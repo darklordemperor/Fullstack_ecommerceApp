@@ -182,6 +182,9 @@ var (
 	ErrInvalidQuantityDiscount = errors.New("a quantity discount needs 2 to 100 units and 1 to 90 percent")
 	// ErrInvalidProductDetails refuses specifications or a size table.
 	ErrInvalidProductDetails = errors.New("specifications need different names of up to 40 characters with values of up to 120 (at most 20), and a size table 2 to 8 titled columns and up to 30 complete rows")
+	// ErrPointsUnavailable refuses more points than the customer has or than
+	// the checkout takes.
+	ErrPointsUnavailable = errors.New("these points cannot be used for this checkout")
 	// ErrInvalidBundle refuses a bundle, ErrBundleLimit one more.
 	ErrInvalidBundle = errors.New("a bundle needs a name of up to 60 characters, 2 to 5 of your products and 1 to 90 percent")
 	ErrBundleLimit   = errors.New("a shop can offer 20 bundles at a time")

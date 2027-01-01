@@ -130,6 +130,7 @@ export const SCREENS = [
   { id: 'f43-address-form', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Add address', route: '/addresses/form', path: () => '/addresses/form' },
   { id: 'f44-change-password', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Change password', route: '/change-password', path: () => '/change-password' },
   { id: 'f44-devices', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Signed-in devices', route: '/devices', path: () => '/devices' },
+  { id: 'f44b-points', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Loyalty points', route: '/points', path: () => '/points' },
   { id: 'f44-vouchers', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'My vouchers', route: '/vouchers', path: () => '/vouchers' },
   { id: 'f44-change-email', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Change email', route: '/change-email', path: () => '/change-email' },
   { id: 'f45-verify-email', app: 'flutter', as: 'customer', section: CUSTOMER, title: 'Verify email', route: '/verify-email', path: () => '/verify-email' },

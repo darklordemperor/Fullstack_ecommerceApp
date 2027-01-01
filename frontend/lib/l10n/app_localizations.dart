@@ -114,7 +114,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyCollectBody.
   ///
   /// In en, this message translates to:
-  /// **'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders and your notes to the shop, saved vouchers, returns and the photos in them, reviews and their photos, questions, chats with shops and the photos in them, reports, wishlist, followed shops, support messages and the photos in them, the products you view, the app language when you order, the devices you sign in on (model or browser, and when), your work for a shop and what you do there, and an identifier of your device for notifications.'**
+  /// **'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders and your notes to the shop, saved vouchers, loyalty points, returns and the photos in them, reviews and their photos, questions, chats with shops and the photos in them, reports, wishlist, followed shops, support messages and the photos in them, the products you view, the app language when you order, the devices you sign in on (model or browser, and when), your work for a shop and what you do there, and an identifier of your device for notifications.'**
   String get privacyPolicyCollectBody;
 
   /// No description provided for @privacyPolicyUseTitle.
@@ -126,7 +126,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyUseBody.
   ///
   /// In en, this message translates to:
-  /// **'To run your account, deliver orders, take payments through our payment provider, handle refunds, returns and support, and keep the marketplace safe. We suggest products from the ones you viewed or saved, and from what many customers bought together; this stays inside the marketplace. At checkout we name the saved voucher that takes the most off. We email you about your orders and notify you on your device; you can turn both off under Notifications. A few days after a delivery we remind you once to review what you bought, unless you turn that off there. When you leave products in your cart for a few days, we remind you once, which you can turn off there too. Shops you follow can send you short news, at most two a week each, which you can also turn off there. When you change your email address, we send a code to the new one and tell the old one. When a new device signs in to your account, we always tell you in the app and, once your address is confirmed, by email. The app keeps pages you opened on your device to show them without a connection, until you sign out. Marketing messages are sent only if you agree.'**
+  /// **'To run your account, deliver orders, take payments through our payment provider, handle refunds, returns and support, and keep the marketplace safe. We suggest products from the ones you viewed or saved, and from what many customers bought together; this stays inside the marketplace. At checkout we name the saved voucher that takes the most off. Your paid orders earn you loyalty points. We email you about your orders and notify you on your device; you can turn both off under Notifications. A few days after a delivery we remind you once to review what you bought, unless you turn that off there. When you leave products in your cart for a few days, we remind you once, which you can turn off there too. Shops you follow can send you short news, at most two a week each, which you can also turn off there. When you change your email address, we send a code to the new one and tell the old one. When a new device signs in to your account, we always tell you in the app and, once your address is confirmed, by email. The app keeps pages you opened on your device to show them without a connection, until you sign out. Marketing messages are sent only if you agree.'**
   String get privacyPolicyUseBody;
 
   /// No description provided for @privacyPolicyShareTitle.
@@ -7838,6 +7838,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bundle discount {amount}'**
   String bundleLineDiscount(String amount);
+
+  /// No description provided for @pointsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loyalty points'**
+  String get pointsTitle;
+
+  /// No description provided for @pointsBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} points'**
+  String pointsBalance(int count);
+
+  /// No description provided for @pointsExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} points expire on {date}'**
+  String pointsExpiring(int count, String date);
+
+  /// No description provided for @pointsOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} points were already spent when their order was refunded. Your next points pay them back first.'**
+  String pointsOwed(int count);
+
+  /// No description provided for @pointsRules.
+  ///
+  /// In en, this message translates to:
+  /// **'You get 1 point for every 100 baht you pay for products, once the 14 days for returns are over. 1 point is 1 baht off, for up to half of the products in a checkout. Points last one year.'**
+  String get pointsRules;
+
+  /// No description provided for @pointsEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned with an order'**
+  String get pointsEarned;
+
+  /// No description provided for @pointsSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent at checkout'**
+  String get pointsSpent;
+
+  /// No description provided for @pointsReleased.
+  ///
+  /// In en, this message translates to:
+  /// **'Back from an order that was not paid'**
+  String get pointsReleased;
+
+  /// No description provided for @pointsReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Back from a refunded order'**
+  String get pointsReturned;
+
+  /// No description provided for @pointsTakenBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken back after a refund'**
+  String get pointsTakenBack;
+
+  /// No description provided for @pointsUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {count} points (-{count} baht)'**
+  String pointsUse(int count);
+
+  /// No description provided for @pointsUseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'1 point is 1 baht, for up to half of the products'**
+  String get pointsUseHint;
+
+  /// No description provided for @pointsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'These points can no longer be used. Check your points and try again.'**
+  String get pointsUnavailable;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

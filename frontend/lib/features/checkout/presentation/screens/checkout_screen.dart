@@ -26,6 +26,8 @@ import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models
 import 'package:ecommerce_frontend/features/growth/presentation/providers/coupon_stack_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/delivery_window_line.dart';
+import 'package:ecommerce_frontend/features/points/presentation/providers/points_provider.dart';
+import 'package:ecommerce_frontend/features/points/presentation/widgets/checkout_points_tile.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
@@ -77,6 +79,8 @@ class CheckoutScreen extends ConsumerWidget {
       ..watch(checkoutNotesProvider);
     ref.listen(checkoutFlowProvider, (previous, next) {
       if (next.errorSerial != (previous?.errorSerial ?? 0)) {
+        // Another device may have spent the points.
+        ref.invalidate(pointsWalletProvider);
         if (next.orderIds.isNotEmpty) {
           ref.invalidate(customerOrdersProvider);
           for (final orderId in next.orderIds) {
@@ -165,7 +169,11 @@ class CheckoutScreen extends ConsumerWidget {
     final shippingBaht = (shipping.value?.shippingSatang ?? 0) / 100;
     final bundleDiscount = (shipping.value?.bundleDiscountSatang ?? 0) / 100;
     // A voucher quote's total is already without the bundle discount.
-    final total = (quote?.totalBaht ?? subtotal - bundleDiscount) + shippingBaht;
+    final items = quote?.totalBaht ?? subtotal - bundleDiscount;
+    final usablePoints =
+        ref.watch(pointsWalletProvider).value?.usableFor((items * 100).round()) ?? 0;
+    final points = ref.watch(spendPointsProvider) ? usablePoints : 0;
+    final total = items - points + shippingBaht;
     final closedShops = shipping.value?.closedShops ?? const [];
 
     final shops = {
@@ -183,7 +191,7 @@ class CheckoutScreen extends ConsumerWidget {
             !shipping.isLoading &&
             closedShops.isEmpty &&
             !ref.watch(offlineProvider),
-        onPlaceOrder: () => _placeOrder(context, ref, subtotalSatang),
+        onPlaceOrder: () => _placeOrder(context, ref, subtotalSatang, points),
         isSubmitting: submitting,
       ),
       body: ResponsiveCenter(
@@ -326,11 +334,16 @@ class CheckoutScreen extends ConsumerWidget {
               },
             ),
             const SizedBox(height: 10),
+            if (usablePoints > 0) ...[
+              CheckoutPointsTile(usable: usablePoints),
+              const SizedBox(height: 10),
+            ],
             CheckoutSummary(
               subtotal: subtotal,
               bundleDiscount: bundleDiscount,
               sellerDiscount: sellerDiscount,
               platformDiscount: platformDiscount,
+              points: points,
               shipping: shipping.isLoading ? null : shippingBaht,
               total: total,
             ),
@@ -340,7 +353,7 @@ class CheckoutScreen extends ConsumerWidget {
     );
   }
 
-  void _placeOrder(BuildContext context, WidgetRef ref, int subtotalSatang) {
+  void _placeOrder(BuildContext context, WidgetRef ref, int subtotalSatang, int points) {
     // The chosen or default book entry. While the book is still loading, or
     // for an account with only the legacy free-text address, no id is sent
     // and the API uses the default entry or that legacy address.
@@ -376,6 +389,7 @@ class CheckoutScreen extends ConsumerWidget {
               platformCouponCode: selection?.platformCode,
               addressId: address?.id,
               note: notes.values.firstOrNull?.trim() ?? '',
+              points: points,
             ),
       );
     } else {
@@ -391,6 +405,7 @@ class CheckoutScreen extends ConsumerWidget {
               platformCouponCode: selection?.platformCode,
               addressId: address?.id,
               notes: OrderNote.forSellers(notes, items.map((item) => item.sellerId)),
+              points: points,
             ),
       );
     }
@@ -627,6 +642,7 @@ class CheckoutSummary extends ConsumerWidget {
     this.bundleDiscount = 0,
     required this.sellerDiscount,
     required this.platformDiscount,
+    this.points = 0,
     required this.shipping,
     required this.total,
   });
@@ -635,6 +651,9 @@ class CheckoutSummary extends ConsumerWidget {
   final double bundleDiscount;
   final double sellerDiscount;
   final double platformDiscount;
+
+  /// Points spent; each is worth one baht.
+  final int points;
 
   /// Delivery for all shops; null while it is being quoted.
   final double? shipping;
@@ -672,6 +691,15 @@ class CheckoutSummary extends ConsumerWidget {
               title: Text(context.l10n.platformVoucher),
               trailing: Text(
                 '-${platformDiscount.asCurrency(moneyLocale)}',
+                style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: .w900),
+              ),
+            ),
+          if (points > 0)
+            ListTile(
+              key: AppWidgetKeys.checkoutPointsRow,
+              title: Text(context.l10n.pointsTitle),
+              trailing: Text(
+                '-${points.toDouble().asCurrency(moneyLocale)}',
                 style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: .w900),
               ),
             ),

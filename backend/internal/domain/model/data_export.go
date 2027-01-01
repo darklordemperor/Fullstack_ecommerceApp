@@ -23,8 +23,9 @@ import "time"
 // 23 added chat_auto_reply (what a shop answers while it is away; null without
 // one) and automatic to chat_messages, 24 added shop_sections (how a shop
 // arranges its page), 25 added bundle_discount_satang to the items of orders
-// and return_requests.
-const DataExportFormatVersion = 25
+// and return_requests, 26 added point_lots, point_entries and
+// points_discount_satang to orders.
+const DataExportFormatVersion = 26
 
 // PersonalDataExport is everything the marketplace stores about a user that
 // the user can take with them (GET /users/me/export). Lists are never null.
@@ -61,6 +62,8 @@ type PersonalDataExport struct {
 	PayoutAccount   *PayoutAccount          `json:"payout_account"`
 	ChatAutoReply   *ChatAutoReply          `json:"chat_auto_reply"`
 	ShopSections    ShopSections            `json:"shop_sections"`
+	PointLots       []PointLot              `json:"point_lots"`
+	PointEntries    []PointEntry            `json:"point_entries"`
 	// QuickReplies are the answers a seller saved for chats.
 	QuickReplies []string `json:"quick_replies"`
 	// ShopNews is what a seller told the shop's followers.
@@ -98,6 +101,8 @@ type PersonalActivity struct {
 	QuickReplies      []string
 	ChatAutoReply     *ChatAutoReply
 	ShopSections      ShopSections
+	PointLots         []PointLot
+	PointEntries      []PointEntry
 	ShopNews          []ShopNews
 	ShopStaff         []ShopStaff
 	ShopStaffActivity []ShopStaffActivity

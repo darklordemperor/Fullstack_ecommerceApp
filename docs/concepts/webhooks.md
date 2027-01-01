@@ -15,7 +15,7 @@ flowchart TD
 
 The gateway parses the payload and signature. A meaningful event must carry an ID.
 
-[payment_usecase.go · L374–384](../../backend/internal/application/usecase/payment_usecase.go#L374-L384)
+[payment_usecase.go · L385–395](../../backend/internal/application/usecase/payment_usecase.go#L385-L395)
 
 ```go
 func (u *PaymentUsecase) HandleWebhook(ctx context.Context, payload []byte, signature string) error {
@@ -35,7 +35,7 @@ func (u *PaymentUsecase) HandleWebhook(ctx context.Context, payload []byte, sign
 
 The transaction records a receipt with a purge date before applying effects. A duplicate exits early. Receipt retention is finite and the checkout transition also checks pending state.
 
-[payment_usecase.go · L406–421](../../backend/internal/application/usecase/payment_usecase.go#L406-L421)
+[payment_usecase.go · L417–432](../../backend/internal/application/usecase/payment_usecase.go#L417-L432)
 
 ```go
 err = u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {

@@ -20,6 +20,7 @@ List<RouteBase> get $appRoutes => [
   $changeEmailRoute,
   $compareRoute,
   $voucherWalletRoute,
+  $pointsRoute,
   $signedInDevicesRoute,
   $ordersRoute,
   $splashRoute,
@@ -426,6 +427,32 @@ mixin $VoucherWalletRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/vouchers');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $pointsRoute => GoRouteData.$route(
+  path: '/points',
+  hasOverriddenOnExit: false,
+  factory: $PointsRoute._fromState,
+);
+
+mixin $PointsRoute on GoRouteData {
+  static PointsRoute _fromState(GoRouterState state) => const PointsRoute();
+
+  @override
+  String get location => GoRouteData.$location('/points');
 
   @override
   void go(BuildContext context) => context.go(location);

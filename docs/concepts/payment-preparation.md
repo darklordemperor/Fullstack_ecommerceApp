@@ -33,7 +33,7 @@ c.JSON(http.StatusOK, gin.H{"data": gin.H{
 
 Failed or expired checkouts return a closed outcome. A paid replay returns its session even after the original deadline. Retry pending payment from the order before creating a new purchase.
 
-[payment_usecase.go · L187–199](../../backend/internal/application/usecase/payment_usecase.go#L187-L199)
+[payment_usecase.go · L194–206](../../backend/internal/application/usecase/payment_usecase.go#L194-L206)
 
 ```go
 switch checkout.PaymentStatus {

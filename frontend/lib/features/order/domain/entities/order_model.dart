@@ -54,6 +54,7 @@ class OrderModel {
     required this.totalSatang,
     this.subtotalSatang = 0,
     this.discountSatang = 0,
+    this.pointsDiscountSatang = 0,
     this.shippingCostSatang = 0,
     this.couponCode = '',
     required this.status,
@@ -86,6 +87,9 @@ class OrderModel {
   final int totalSatang;
   final int subtotalSatang;
   final int discountSatang;
+
+  /// The part of [discountSatang] paid with loyalty points.
+  final int pointsDiscountSatang;
 
   /// The shop's delivery fee, included in [totalSatang].
   final int shippingCostSatang;
@@ -146,6 +150,7 @@ class OrderModel {
       totalSatang: json['total_satang'] as int? ?? (((json['total'] as num?) ?? 0) * 100).round(),
       subtotalSatang: json['subtotal_satang'] as int? ?? 0,
       discountSatang: json['discount_satang'] as int? ?? 0,
+      pointsDiscountSatang: json['points_discount_satang'] as int? ?? 0,
       shippingCostSatang: (json['shipping_cost_satang'] as num? ?? 0).toInt(),
       couponCode: json['coupon_code'] as String? ?? '',
       status: json['status'] as String? ?? 'pending_payment',

@@ -30,6 +30,8 @@ import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.d
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/domain/repositories/order_repository.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
+import 'package:ecommerce_frontend/features/points/domain/entities/points_models.dart';
+import 'package:ecommerce_frontend/features/points/presentation/providers/points_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/quantity_discount.dart';
 import 'package:ecommerce_frontend/features/product/domain/repositories/product_repository.dart';
@@ -65,6 +67,7 @@ Future<void> runCustomerJourney(WidgetTester tester) async {
         tabBadgeRepositoryProvider.overrideWithValue(const _JourneyTabBadges()),
         paymentPresenterProvider.overrideWithValue(const _NoopPaymentPresenter()),
         shippingRepositoryProvider.overrideWithValue(const _JourneyShippingRepository()),
+        pointsWalletProvider.overrideWith((ref) async => const PointsWallet(balance: 20)),
         voucherRepositoryProvider.overrideWithValue(FakeVoucherRepository()),
         orderRepositoryProvider.overrideWithValue(const _JourneyOrderRepository()),
         addressRepositoryProvider.overrideWithValue(const _JourneyAddressRepository()),
@@ -309,6 +312,7 @@ class _JourneyCartRepository implements CartRepository {
     String? platformCouponCode,
     String? addressId,
     Map<String, String> notes = const {},
+    int points = 0,
   }) async {
     checkoutAddressId = addressId;
     _cart = CartModel(id: _cart.id, items: const []);
@@ -355,6 +359,7 @@ class _JourneyCartRepository implements CartRepository {
     String? platformCouponCode,
     String? addressId,
     String note = '',
+    int points = 0,
   }) => throw UnimplementedError();
 }
 

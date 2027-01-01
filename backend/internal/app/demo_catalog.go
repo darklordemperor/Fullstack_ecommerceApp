@@ -273,7 +273,7 @@ func (s demoCatalogSeeder) seed(ctx context.Context) error {
 			}
 		}
 		if _, _, err := s.cart.CheckoutCoupons(
-			ctx, customer.ID, nil, checkout.key, checkout.coupons, home.ID, nil,
+			ctx, customer.ID, nil, checkout.key, checkout.coupons, home.ID, nil, 0,
 		); err != nil {
 			return fmt.Errorf("demo catalog: %s: checkout: %w", checkout.key, err)
 		}

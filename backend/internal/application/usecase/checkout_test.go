@@ -148,7 +148,7 @@ func TestCheckoutCouponsReservesSellerThenPlatformAndSnapshotsFunding(
 			PlatformCode: "SAVE10",
 		},
 		model.ID(""),
-		nil,
+		nil, 0,
 	)
 	if err != nil {
 		t.Fatalf("stacked checkout failed: %v", err)
@@ -763,7 +763,7 @@ func TestCheckoutSnapshotsChosenAddressAndRejectsKeyReuseWithAnotherAddress(t *t
 
 	const key = "buy-now-address-0001"
 	if _, err := uc.BuyNowCoupons(
-		ctx, userID, productID, "", 1, key, model.CouponSelection{}, office.ID, " Ring twice,\n please ",
+		ctx, userID, productID, "", 1, key, model.CouponSelection{}, office.ID, " Ring twice,\n please ", 0,
 	); err != nil {
 		t.Fatalf("buy now failed: %v", err)
 	}
@@ -778,13 +778,13 @@ func TestCheckoutSnapshotsChosenAddressAndRejectsKeyReuseWithAnotherAddress(t *t
 		t.Fatalf("customer note = %q", order.CustomerNote)
 	}
 	if _, err := uc.BuyNowCoupons(
-		ctx, userID, productID, "", 1, key, model.CouponSelection{}, office.ID, "Another note",
+		ctx, userID, productID, "", 1, key, model.CouponSelection{}, office.ID, "Another note", 0,
 	); !errors.Is(err, domain.ErrIdempotencyConflict) {
 		t.Fatalf("reusing a key with another note must conflict, got %v", err)
 	}
 	if _, err := uc.BuyNowCoupons(
 		ctx, userID, productID, "", 1, "buy-now-long-note-01", model.CouponSelection{}, office.ID,
-		strings.Repeat("ก", model.OrderNoteMaxLength+1),
+		strings.Repeat("ก", model.OrderNoteMaxLength+1), 0,
 	); !errors.Is(err, domain.ErrInvalidOrderNote) {
 		t.Fatalf("a long note should be refused, got %v", err)
 	}
@@ -796,12 +796,12 @@ func TestCheckoutSnapshotsChosenAddressAndRejectsKeyReuseWithAnotherAddress(t *t
 	}
 
 	if _, err := uc.BuyNowCoupons(
-		ctx, userID, productID, "", 1, key, model.CouponSelection{}, home.ID, "Ring twice, please",
+		ctx, userID, productID, "", 1, key, model.CouponSelection{}, home.ID, "Ring twice, please", 0,
 	); !errors.Is(err, domain.ErrIdempotencyConflict) {
 		t.Fatalf("reusing a key with another address must conflict, got %v", err)
 	}
 	if _, err := uc.BuyNowCoupons(
-		ctx, userID, productID, "", 1, "buy-now-address-0002", model.CouponSelection{}, model.NewID(), "",
+		ctx, userID, productID, "", 1, "buy-now-address-0002", model.CouponSelection{}, model.NewID(), "", 0,
 	); !errors.Is(err, domain.ErrAddressNotFound) {
 		t.Fatalf("unknown address should be rejected, got %v", err)
 	}

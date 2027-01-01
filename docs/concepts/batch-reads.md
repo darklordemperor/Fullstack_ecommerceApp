@@ -32,7 +32,7 @@ func (r *ProductRepository) FindByIDs(ctx context.Context, ids []model.ID) ([]mo
 
 The read stays one query however many lines there are, while each line still needs its own stock write. A batched read cannot replace that guarded write.
 
-[cart_checkout.go · L327–342](../../backend/internal/application/usecase/cart_checkout.go#L327-L342)
+[cart_checkout.go · L337–352](../../backend/internal/application/usecase/cart_checkout.go#L337-L352)
 
 ```go
 for _, item := range items {

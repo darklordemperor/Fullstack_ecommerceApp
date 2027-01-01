@@ -31,7 +31,7 @@ bool get isCompact => windowClass == .compact;
 
 The widget checks exercise labels, Android tap targets and text contrast on covered screens. They cannot establish screen-reader quality on every route or native keyboard behavior with scaled Thai text.
 
-[accessibility_guidelines_test.dart · L162–167](../../frontend/test/accessibility_guidelines_test.dart#L162-L167)
+[accessibility_guidelines_test.dart · L165–170](../../frontend/test/accessibility_guidelines_test.dart#L165-L170)
 
 ```dart
   await tester.pumpUntilSettled();

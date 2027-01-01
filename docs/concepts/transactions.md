@@ -15,7 +15,7 @@ flowchart TD
 
 The transaction bundles the reservations, inventory history, prices, orders and remaining cart into one database decision.
 
-[cart_checkout.go · L103–116](../../backend/internal/application/usecase/cart_checkout.go#L103-L116)
+[cart_checkout.go · L105–121](../../backend/internal/application/usecase/cart_checkout.go#L105-L121)
 
 ```go
 if err := u.reservations.CreateMany(txCtx, stockReservations); err != nil {
@@ -29,6 +29,9 @@ if err := u.applyCouponStack(
 ); err != nil {
 	return err
 }
+if err := u.applyPoints(txCtx, userID, checkoutID, points, orders); err != nil {
+	return err
+}
 if err := u.applyShipping(txCtx, orders); err != nil {
 	return err
 }
@@ -38,7 +41,7 @@ if err := u.applyShipping(txCtx, orders); err != nil {
 
 Every write receives txCtx. Returning an error before commit aborts the group. Payment preparation happens later, so a provider error can leave genuine pending orders.
 
-[cart_checkout.go · L120–129](../../backend/internal/application/usecase/cart_checkout.go#L120-L129)
+[cart_checkout.go · L125–134](../../backend/internal/application/usecase/cart_checkout.go#L125-L134)
 
 ```go
 if err := u.orders.CreateMany(txCtx, orders); err != nil {

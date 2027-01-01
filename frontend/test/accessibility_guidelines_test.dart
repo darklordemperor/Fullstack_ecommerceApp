@@ -18,6 +18,8 @@ import 'package:ecommerce_frontend/features/order/domain/entities/order_model.da
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/screens/order_detail_screen.dart';
 import 'package:ecommerce_frontend/features/order/presentation/screens/orders_screen.dart';
+import 'package:ecommerce_frontend/features/points/domain/entities/points_models.dart';
+import 'package:ecommerce_frontend/features/points/presentation/providers/points_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_question_provider.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/profile_screen.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/seller_apply_screen.dart';
@@ -127,6 +129,7 @@ void main() {
           stockAlertRepositoryProvider.overrideWithValue(FakeStockAlertRepository()),
           sellerProfileEditorProvider.overrideWith(StorefrontEditorStub.new),
           shippingRepositoryProvider.overrideWithValue(_FreeShipping()),
+          pointsWalletProvider.overrideWith((ref) async => const PointsWallet(balance: 20)),
           voucherRepositoryProvider.overrideWithValue(
             FakeVoucherRepository(
               suggested: VoucherSuggestion(voucher: walletVoucher('SAVE20'), discountSatang: 10000),

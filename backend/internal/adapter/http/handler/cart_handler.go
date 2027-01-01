@@ -166,7 +166,7 @@ func (h *CartHandler) Checkout(c *gin.Context) {
 	}
 	count, cart, err := h.cart.CheckoutCoupons(
 		usecase.WithClientLanguage(c.Request.Context(), c.GetHeader("Accept-Language")), c.MustGet("user_id").(model.ID),
-		req.selected, idempotencyKey, req.coupons, req.addressID, req.notes,
+		req.selected, idempotencyKey, req.coupons, req.addressID, req.notes, req.points,
 	)
 	if err != nil {
 		respondError(c, err)
@@ -205,7 +205,7 @@ func (h *CartHandler) BuyNow(c *gin.Context) {
 			SellerCode:   strings.TrimSpace(req.SellerCouponCode),
 			PlatformCode: strings.TrimSpace(req.PlatformCouponCode),
 		},
-		addressID, req.Note,
+		addressID, req.Note, req.Points,
 	)
 	if err != nil {
 		respondError(c, err)
@@ -273,6 +273,7 @@ type checkoutInput struct {
 	coupons   model.CouponSelection
 	addressID model.ID
 	notes     model.OrderNotes
+	points    int
 }
 
 // bindCheckoutRequest parses the optional line selection, coupons, delivery
@@ -293,6 +294,7 @@ func bindCheckoutRequest(c *gin.Context) (checkoutInput, bool) {
 	}
 	input := checkoutInput{
 		addressID: addressID,
+		points:    req.Points,
 		coupons: model.CouponSelection{
 			LegacyCode:   strings.TrimSpace(req.CouponCode),
 			SellerCode:   strings.TrimSpace(req.SellerCouponCode),

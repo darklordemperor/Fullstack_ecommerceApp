@@ -5,26 +5,28 @@ import (
 )
 
 type Order struct {
-	ID                     ID                       `json:"id"`
-	CustomerID             ID                       `json:"customer_id"`
-	CustomerName           string                   `json:"customer_name"`
-	SellerID               ID                       `json:"seller_id"`
-	SellerName             string                   `json:"seller_name"`
-	Items                  []CartItem               `json:"items"`
-	SubtotalSatang         int64                    `json:"subtotal_satang"`
-	DiscountSatang         int64                    `json:"discount_satang"`
-	SellerDiscountSatang   int64                    `json:"seller_discount_satang"`
-	PlatformDiscountSatang int64                    `json:"platform_discount_satang"`
-	CouponCode             string                   `json:"coupon_code,omitempty"`
-	CouponApplications     []OrderCouponApplication `json:"coupon_applications"`
-	Total                  float64                  `json:"total"`
-	TotalSatang            int64                    `json:"total_satang"`
-	Status                 string                   `json:"status"`
-	PaymentStatus          string                   `json:"payment_status"`
-	PaymentProvider        string                   `json:"payment_provider,omitempty"`
-	PaymentReference       string                   `json:"payment_reference,omitempty"`
-	DeliveryAddress        string                   `json:"delivery_address"`
-	ShippingAddress        *ShippingAddress         `json:"shipping_address,omitempty"`
+	ID                     ID         `json:"id"`
+	CustomerID             ID         `json:"customer_id"`
+	CustomerName           string     `json:"customer_name"`
+	SellerID               ID         `json:"seller_id"`
+	SellerName             string     `json:"seller_name"`
+	Items                  []CartItem `json:"items"`
+	SubtotalSatang         int64      `json:"subtotal_satang"`
+	DiscountSatang         int64      `json:"discount_satang"`
+	SellerDiscountSatang   int64      `json:"seller_discount_satang"`
+	PlatformDiscountSatang int64      `json:"platform_discount_satang"`
+	// PointsDiscountSatang is the part of PlatformDiscountSatang paid with points.
+	PointsDiscountSatang int64                    `json:"points_discount_satang,omitempty"`
+	CouponCode           string                   `json:"coupon_code,omitempty"`
+	CouponApplications   []OrderCouponApplication `json:"coupon_applications"`
+	Total                float64                  `json:"total"`
+	TotalSatang          int64                    `json:"total_satang"`
+	Status               string                   `json:"status"`
+	PaymentStatus        string                   `json:"payment_status"`
+	PaymentProvider      string                   `json:"payment_provider,omitempty"`
+	PaymentReference     string                   `json:"payment_reference,omitempty"`
+	DeliveryAddress      string                   `json:"delivery_address"`
+	ShippingAddress      *ShippingAddress         `json:"shipping_address,omitempty"`
 	// CustomerNote is what the customer wrote to the shop at checkout.
 	CustomerNote       string `json:"customer_note,omitempty"`
 	ShippingMethod     string `json:"shipping_method"`
@@ -51,9 +53,11 @@ type Order struct {
 	// RefundedSatang is what a partial refund paid back (the order stays
 	// delivered); RefundedItemsSatang is the value of the items it covered,
 	// before discounts, for the seller ledger.
-	RefundedSatang      int64  `json:"refunded_satang,omitempty"`
-	RefundedItemsSatang int64  `json:"-"`
-	IdempotencyKey      string `json:"-"`
+	RefundedSatang      int64 `json:"refunded_satang,omitempty"`
+	RefundedItemsSatang int64 `json:"-"`
+	// PointsDueAt is when the order's loyalty points are worked out next.
+	PointsDueAt    *time.Time `json:"-"`
+	IdempotencyKey string     `json:"-"`
 	// Language is the app's language at checkout, for the order's emails.
 	Language  string    `json:"-"`
 	CreatedAt time.Time `json:"created_at"`

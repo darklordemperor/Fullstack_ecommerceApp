@@ -126,6 +126,9 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	if paymentEventRetention <= 0 {
 		paymentEventRetention = 90 * 24 * time.Hour
 	}
+	pointsUsecase := usecase.NewPointsUsecase(
+		repository.NewPointsRepository(mongoDB.Database), orderRepo, txManager, observability.Workers{},
+	)
 	stockReservationUsecase := usecase.NewStockReservationUsecase(
 		stockReservationRepo,
 		productRepo,
@@ -134,7 +137,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		couponRepo,
 		txManager,
 		reservationRetention,
-	).WithInventoryMovements(inventoryMovementRepo).WithFlashSales(flashSaleRepo).
+	).WithInventoryMovements(inventoryMovementRepo).WithFlashSales(flashSaleRepo).WithPoints(pointsUsecase).
 		WithWorkObserver(observability.Workers{})
 
 	var paymentGateway domain.PaymentGateway
@@ -179,7 +182,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		orderRepo,
 		txManager,
 		notificationRepo,
-	).WithCoupons(couponRepo).WithProductSales(productRepo).WithFlashSales(flashSaleRepo)
+	).WithCoupons(couponRepo).WithProductSales(productRepo).WithFlashSales(flashSaleRepo).WithPoints(pointsUsecase)
 	paymentUsecase.WithInventoryReconciliation(
 		stockReservationUsecase,
 		paymentWebhookEventRepo,
@@ -259,7 +262,8 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		reservationTTL,
 		txManager,
 		couponUsecase,
-	).WithFlashSales(flashSaleRepo).WithInventoryMovements(inventoryMovementRepo).WithShippingRates(sellerProfileRepo).WithBundles(bundleRepo)
+	).WithFlashSales(flashSaleRepo).WithInventoryMovements(inventoryMovementRepo).WithShippingRates(sellerProfileRepo).WithBundles(bundleRepo).
+		WithPoints(pointsUsecase)
 	cartHandler := handler.NewCartHandler(cartUsecase, paymentUsecase)
 	paymentHandler := handler.NewPaymentHandler(paymentUsecase)
 	orderUsecase := usecase.NewOrderUsecase(
@@ -516,6 +520,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			repository.NewShopNewsRepository(mongoDB.Database), sellerProfileUsecase, productRepo,
 			notificationOutboxRepo, txManager,
 		)),
+		points: handler.NewPointsHandler(pointsUsecase),
 		bundle: handler.NewBundleHandler(usecase.NewBundleUsecase(bundleRepo, productRepo, pricedProducts)),
 		shopSection: handler.NewShopSectionHandler(usecase.NewShopSectionUsecase(
 			repository.NewShopSectionRepository(mongoDB.Database), productRepo, pricedProducts, sellerProfileUsecase,
@@ -596,6 +601,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			usecase.NewProductScheduleUsecase(
 				productRepo, notificationOutboxRepo, txManager, observability.Workers{},
 			).Run(cfg.RestockAlertSweepInterval),
+			pointsUsecase.Run(cfg.RestockAlertSweepInterval),
 			salesWorker.Run,
 			refundWorker.Run,
 			mediaBackfill(cfg, imageUsecase),
@@ -724,6 +730,7 @@ type routeHandlers struct {
 	chatAutoReply   *handler.ChatAutoReplyHandler
 	shopSection     *handler.ShopSectionHandler
 	bundle          *handler.BundleHandler
+	points          *handler.PointsHandler
 	shopNews        *handler.ShopNewsHandler
 	category        *handler.ProductCategoryHandler
 	shopStaff       *handler.ShopStaffHandler
@@ -811,6 +818,7 @@ func registerRoutes(
 	users.GET("/me", h.user.Me)
 	users.PUT("/me", h.user.UpdateMe)
 	users.GET("/me/badges", h.tabBadges.Get)
+	users.GET("/me/points", h.points.Get)
 	users.DELETE("/me", h.accountDeletion.DeleteMe)
 	users.PUT("/me/password", h.auth.ChangePassword)
 	users.GET("/me/two-factor", h.twoFactor.Status)

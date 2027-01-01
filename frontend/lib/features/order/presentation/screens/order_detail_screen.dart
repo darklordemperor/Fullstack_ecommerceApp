@@ -168,7 +168,7 @@ class OrderDetailScreen extends ConsumerWidget {
                           title: Text(context.l10n.shippingLabel),
                           trailing: Text((value.shippingCostSatang / 100).asCurrency(moneyLocale)),
                         ),
-                      if (value.discountSatang > 0) ...[
+                      if (value.discountSatang > value.pointsDiscountSatang) ...[
                         ListTile(
                           title: Text(
                             value.couponCode.isEmpty
@@ -176,7 +176,7 @@ class OrderDetailScreen extends ConsumerWidget {
                                 : context.l10n.promotionWithCode(value.couponCode),
                           ),
                           trailing: Text(
-                            '-${(value.discountSatang / 100).asCurrency(moneyLocale)}',
+                            '-${((value.discountSatang - value.pointsDiscountSatang) / 100).asCurrency(moneyLocale)}',
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.primary,
                               fontWeight: .w900,
@@ -184,6 +184,17 @@ class OrderDetailScreen extends ConsumerWidget {
                           ),
                         ),
                       ],
+                      if (value.pointsDiscountSatang > 0)
+                        ListTile(
+                          title: Text(context.l10n.pointsTitle),
+                          trailing: Text(
+                            '-${(value.pointsDiscountSatang / 100).asCurrency(moneyLocale)}',
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontWeight: .w900,
+                            ),
+                          ),
+                        ),
                       if (value.discountSatang > 0 || value.shippingCostSatang > 0)
                         const Divider(height: 1),
                       Padding(

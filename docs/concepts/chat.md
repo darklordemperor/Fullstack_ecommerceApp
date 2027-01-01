@@ -15,7 +15,7 @@ flowchart TD
 
 The server checks participation, blocking and the optional product, then saves each message transactionally.
 
-[chat_usecase.go · L163–176](../../backend/internal/application/usecase/chat_usecase.go#L163-L176)
+[chat_usecase.go · L164–177](../../backend/internal/application/usecase/chat_usecase.go#L164-L177)
 
 ```go
 conversation, side, err := u.participant(ctx, userID, conversationID)
@@ -36,9 +36,9 @@ return u.post(ctx, conversation, &model.ChatMessage{
 
 ## Outcome and limits
 
-After commit it broadcasts a change. Only an unread count of one triggers a best-effort notification. A notification failure leaves the original message readable.
+After commit it broadcasts a change. Only an unread count of one triggers a best-effort notification. A notification failure leaves the original message readable. A customer's message may then get the shop's automatic answer.
 
-[chat_usecase.go · L356–368](../../backend/internal/application/usecase/chat_usecase.go#L356-L368)
+[chat_usecase.go · L357–372](../../backend/internal/application/usecase/chat_usecase.go#L357-L372)
 
 ```go
 err := u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
@@ -52,6 +52,9 @@ if err != nil {
 u.publish(ctx, conversation.ID)
 if unread == 1 {
 	u.notifyRecipient(ctx, conversation, message)
+}
+if message.SenderSide == model.ChatSideCustomer {
+	u.answerWhileAway(ctx, conversation)
 }
 return message, nil
 ```

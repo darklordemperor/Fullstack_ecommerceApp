@@ -15,7 +15,7 @@ flowchart TD
 
 Riverpod exposes that state to the screen so a repeated tap during submission returns early.
 
-[checkout_flow_provider.dart · L63–70](../../frontend/lib/features/checkout/presentation/providers/checkout_flow_provider.dart#L63-L70)
+[checkout_flow_provider.dart · L64–71](../../frontend/lib/features/checkout/presentation/providers/checkout_flow_provider.dart#L64-L71)
 
 ```dart
 if (state.isSubmitting) return;
@@ -32,7 +32,7 @@ try {
 
 Success increments a serial and records identifiers. An exception can still carry order IDs. A local flag disappears when state is rebuilt, so the server also needs a retry key.
 
-[checkout_flow_provider.dart · L82–96](../../frontend/lib/features/checkout/presentation/providers/checkout_flow_provider.dart#L82-L96)
+[checkout_flow_provider.dart · L84–98](../../frontend/lib/features/checkout/presentation/providers/checkout_flow_provider.dart#L84-L98)
 
 ```dart
   state = state.copyWith(

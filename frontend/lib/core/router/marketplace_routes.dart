@@ -26,6 +26,7 @@ import 'package:ecommerce_frontend/features/growth/presentation/screens/wishlist
 import 'package:ecommerce_frontend/features/home/presentation/screens/home_screen.dart';
 import 'package:ecommerce_frontend/features/order/presentation/screens/order_detail_screen.dart';
 import 'package:ecommerce_frontend/features/order/presentation/screens/orders_screen.dart';
+import 'package:ecommerce_frontend/features/points/presentation/screens/points_screen.dart';
 import 'package:ecommerce_frontend/features/privacy/presentation/screens/privacy_policy_screen.dart';
 import 'package:ecommerce_frontend/features/privacy/presentation/screens/privacy_settings_screen.dart';
 import 'package:ecommerce_frontend/features/product/presentation/screens/product_compare_screen.dart';
@@ -234,6 +235,15 @@ class VoucherWalletRoute extends GoRouteData with $VoucherWalletRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => const VoucherWalletScreen();
+}
+
+/// The customer's loyalty points.
+@TypedGoRoute<PointsRoute>(path: '/points')
+class PointsRoute extends GoRouteData with $PointsRoute {
+  const PointsRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const PointsScreen();
 }
 
 /// Where the account is signed in; reached from the profile screen.

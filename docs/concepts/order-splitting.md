@@ -15,7 +15,7 @@ flowchart TD
 
 The cart separates selected lines from those left behind, then groups refreshed items by seller.
 
-[cart_checkout.go · L80–86](../../backend/internal/application/usecase/cart_checkout.go#L80-L86)
+[cart_checkout.go · L82–88](../../backend/internal/application/usecase/cart_checkout.go#L82-L88)
 
 ```go
 if len(cart.Items) == 0 {
@@ -29,16 +29,14 @@ if len(checkoutItems) == 0 {
 
 ## Outcome and limits
 
-Sorting orders by seller stabilizes their order. The payment covers the group. No selected items stops the workflow before an empty order can be written.
+Bundle discounts are worked out per shop, because a bundle only holds one shop's products. Sorting orders by seller stabilizes their order. The payment covers the group. No selected items stops the workflow before an empty order can be written.
 
-[cart_checkout.go · L356–365](../../backend/internal/application/usecase/cart_checkout.go#L356-L365)
+[cart_checkout.go · L373–380](../../backend/internal/application/usecase/cart_checkout.go#L373-L380)
 
 ```go
-	grouped[product.SellerID] = append(grouped[product.SellerID], fresh)
-}
-
 orders := make([]model.Order, 0, len(grouped))
 for sellerID, groupedItems := range grouped {
+	model.ApplyBundles(groupedItems, bundles)
 	orders = append(orders, newPendingOrder(clientLanguage(ctx), user, shipping, sellerID, groupedItems, idempotencyKey))
 }
 sort.Slice(orders, func(i, j int) bool {

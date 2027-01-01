@@ -23,11 +23,18 @@ type CartUsecase struct {
 	shippingRates  domain.ShippingRateReader
 	flashSales     flashSaleClaimer
 	bundles        bundleSource
+	points         *PointsUsecase
 	turns          *productTurns
 }
 
 type flashSaleClaimer interface {
 	Claim(ctx context.Context, claim model.FlashSaleClaim, perCustomerLimit int, now time.Time) (bool, error)
+}
+
+// WithPoints lets customers pay part of a checkout with loyalty points.
+func (u *CartUsecase) WithPoints(points *PointsUsecase) *CartUsecase {
+	u.points = points
+	return u
 }
 
 // WithBundles takes the shops' bundle discounts off at checkout.

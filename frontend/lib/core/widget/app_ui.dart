@@ -542,6 +542,9 @@ String _friendlyError(Object error, AppLocalizations l10n) {
     if (data is Map && data['code'] == 'shop_on_holiday') {
       return l10n.shopOnHolidayError;
     }
+    if (data is Map && data['code'] == 'points_unavailable') {
+      return l10n.pointsUnavailable;
+    }
     if (data is Map && data['code'] == 'bundle_limit') {
       return l10n.bundleLimit;
     }

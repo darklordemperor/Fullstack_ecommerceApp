@@ -275,6 +275,9 @@ abstract final class AppWidgetKeys {
   static const sizeTableText = ValueKey<String>('size-table-text');
   static ValueKey<String> specificationName(int index) => .new('specification-name-$index');
   static ValueKey<String> specificationValue(int index) => .new('specification-value-$index');
+  static const accountPointsButton = ValueKey<String>('account-points');
+  static const checkoutPoints = ValueKey<String>('checkout-points');
+  static const checkoutPointsRow = ValueKey<String>('checkout-points-row');
   static const bundlesOpen = ValueKey<String>('bundles-open');
   static const bundleCreate = ValueKey<String>('bundle-create');
   static const bundleName = ValueKey<String>('bundle-name');

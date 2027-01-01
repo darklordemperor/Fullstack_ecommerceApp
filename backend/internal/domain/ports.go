@@ -857,6 +857,32 @@ type ShopSectionRepository interface {
 	Save(ctx context.Context, sellerID model.ID, sections model.ShopSections) error
 }
 
+// PointsRepository stores loyalty points. Everything that changes a
+// customer's points runs in a transaction that locked the account first.
+type PointsRepository interface {
+	// Lock makes changes of the customer's points take turns and returns how
+	// many points the customer owes.
+	Lock(ctx context.Context, userID model.ID) (owed int, err error)
+	Owed(ctx context.Context, userID model.ID) (int, error)
+	SetOwed(ctx context.Context, userID model.ID, points int) error
+	// OpenLots lists the lots with points left, the first to expire first.
+	OpenLots(ctx context.Context, userID model.ID, now time.Time) ([]model.PointLot, error)
+	FindLot(ctx context.Context, id model.ID) (*model.PointLot, error)
+	FindOrderLot(ctx context.Context, orderID model.ID, kind string) (*model.PointLot, error)
+	SaveLot(ctx context.Context, lot model.PointLot) error
+	FindSpend(ctx context.Context, checkoutID model.ID) (*model.PointSpend, error)
+	SaveSpend(ctx context.Context, spend model.PointSpend) error
+	AddEntry(ctx context.Context, entry model.PointEntry) error
+	// Entries lists the newest movements first; limit 0 means all.
+	Entries(ctx context.Context, userID model.ID, limit int) ([]model.PointEntry, error)
+	// DueOrders lists the orders whose points are to be worked out.
+	DueOrders(ctx context.Context, now time.Time, limit int) ([]model.ID, error)
+	// SetOrderDue says when to look at the order again; nil means never.
+	SetOrderDue(ctx context.Context, orderID model.ID, at *time.Time) error
+	// HasOpenClaim says whether a return or refund of the order is undecided.
+	HasOpenClaim(ctx context.Context, orderID model.ID) (bool, error)
+}
+
 // ProductBundleRepository stores what shops sell together for less.
 type ProductBundleRepository interface {
 	Create(ctx context.Context, bundle *model.ProductBundle) error

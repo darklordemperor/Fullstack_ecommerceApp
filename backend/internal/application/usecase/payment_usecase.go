@@ -41,6 +41,7 @@ type PaymentUsecase struct {
 	notifications  domain.NotificationRepository
 	coupons        domain.CouponRepository
 	flashSales     flashSaleSettler
+	points         pointsReleaser
 	products       domain.ProductRepository
 	inventory      *StockReservationUsecase
 	events         domain.PaymentWebhookEventRepository
@@ -139,6 +140,12 @@ func (u *PaymentUsecase) WithProductSales(
 type flashSaleSettler interface {
 	RedeemCheckout(ctx context.Context, checkoutID model.ID) error
 	ReleaseCheckout(ctx context.Context, checkoutID model.ID) error
+}
+
+// WithPoints gives the points of a failed payment's checkout back.
+func (u *PaymentUsecase) WithPoints(points pointsReleaser) *PaymentUsecase {
+	u.points = points
+	return u
 }
 
 // WithFlashSales keeps a paid checkout's flash sale units sold and returns
@@ -518,6 +525,11 @@ func (u *PaymentUsecase) applyPaymentStatusInTransaction(
 			); err != nil {
 				return err
 			}
+		}
+	}
+	if u.points != nil && paymentStatus == model.PaymentStatusFailed {
+		if err := u.points.ReleaseCheckout(ctx, checkout.ID); err != nil {
+			return fmt.Errorf("release points: %w", err)
 		}
 	}
 	if u.flashSales != nil {

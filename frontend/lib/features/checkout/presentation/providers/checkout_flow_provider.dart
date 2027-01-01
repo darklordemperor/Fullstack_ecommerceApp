@@ -59,6 +59,7 @@ class CheckoutFlow extends _$CheckoutFlow {
     String? platformCouponCode,
     String? addressId,
     Map<String, String> notes = const {},
+    int points = 0,
   }) async {
     if (state.isSubmitting) return;
     state = state.copyWith(isSubmitting: true, clearError: true, clearCompletion: true);
@@ -72,6 +73,7 @@ class CheckoutFlow extends _$CheckoutFlow {
             platformCouponCode: platformCouponCode,
             addressId: addressId,
             notes: notes,
+            points: points,
           );
       if (result == null) {
         if (!ref.mounted) return;
@@ -107,6 +109,7 @@ class CheckoutFlow extends _$CheckoutFlow {
     String? platformCouponCode,
     String? addressId,
     String note = '',
+    int points = 0,
   }) async {
     if (state.isSubmitting) return;
     state = state.copyWith(isSubmitting: true, clearError: true, clearCompletion: true);
@@ -122,6 +125,7 @@ class CheckoutFlow extends _$CheckoutFlow {
             platformCouponCode: platformCouponCode,
             addressId: addressId,
             note: note,
+            points: points,
           );
       if (result == null) {
         if (!ref.mounted) return;

@@ -4048,6 +4048,25 @@ paths:
         "401": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/UserActionRateLimited" }
 
+  /users/me/points:
+    get:
+      operationId: getLoyaltyPoints
+      tags: [users]
+      summary: The customer's loyalty points and the latest 50 changes
+      description: >-
+        One point per 100 baht paid for products, given 14 days after delivery
+        when nothing is being returned or refunded. Points last one year.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/PointsWallet" } }
+        "401": { $ref: "#/components/responses/Error" }
+
   /users/me/badges:
     get:
       operationId: getTabBadges
@@ -5781,7 +5800,10 @@ components:
             orders and push_preferences.review_reminders, 22 added the estimated delivery
             days to orders and push_preferences.cart_reminders, 23 added chat_auto_reply and automatic to
             chat_messages, 24 added shop_sections, 25 added bundle_discount_satang to the
-            items of orders and return_requests; saved exports with an older version lack those fields.
+            items of orders and return_requests, 26 added point_lots, point_entries and points_discount_satang
+            to orders; saved exports with an older version lack those fields.
+        point_lots: { type: array, items: { $ref: "#/components/schemas/PointLot" }, description: Loyalty points received (since format 26) }
+        point_entries: { type: array, items: { $ref: "#/components/schemas/PointEntry" }, description: How they changed (since format 26) }
         shop_sections: { allOf: [{ $ref: "#/components/schemas/ShopSections" }], description: How a shop arranges its page (since format 24) }
         chat_auto_reply: { allOf: [{ $ref: "#/components/schemas/ChatAutoReply" }], nullable: true, description: What a shop answers while it is away (since format 23) }
         quick_replies: { type: array, items: { type: string }, description: Answers a seller saved for chats (since format 14) }
@@ -6191,6 +6213,37 @@ components:
           maxItems: 30
           description: One per size, with a cell per column; only measurements may be empty.
           items: { type: array, items: { type: string, maxLength: 30 } }
+
+    PointLot:
+      type: object
+      description: Points received together, which expire together.
+      properties:
+        id: { type: string }
+        order_id: { type: string }
+        kind: { type: string, enum: [earned, returned] }
+        points: { type: integer }
+        left: { type: integer }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+
+    PointEntry:
+      type: object
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [earned, spent, released, returned, taken_back] }
+        points: { type: integer, description: Negative when points went }
+        order_id: { type: string }
+        created_at: { type: string, format: date-time }
+
+    PointsWallet:
+      type: object
+      required: [balance, owed, expiring_points, entries]
+      properties:
+        balance: { type: integer }
+        owed: { type: integer, description: Spent already when their order was refunded; the next points pay them back first }
+        expiring_points: { type: integer }
+        expiring_at: { type: string, format: date-time }
+        entries: { type: array, maxItems: 50, items: { $ref: "#/components/schemas/PointEntry" } }
 
     ProductBundle:
       type: object
@@ -6657,6 +6710,7 @@ components:
         subtotal_satang: { type: integer, format: int64 }
         discount_satang: { type: integer, format: int64 }
         seller_discount_satang: { type: integer, format: int64 }
+        points_discount_satang: { type: integer, format: int64, description: "The part of platform_discount_satang paid with loyalty points; missing when none" }
         platform_discount_satang: { type: integer, format: int64 }
         coupon_code: { type: string }
         coupon_applications:
@@ -7533,6 +7587,7 @@ components:
       type: object
       required: [product_id, quantity]
       properties:
+        points: { type: integer, minimum: 0, description: "Loyalty points to spend, one baht each, for at most half of the products after other discounts; else 409 `points_unavailable`" }
         product_id: { type: string }
         variant_id:
           type: string
@@ -7560,6 +7615,7 @@ components:
     CartCheckoutRequest:
       type: object
       properties:
+        points: { type: integer, minimum: 0, description: "Loyalty points to spend, one baht each, for at most half of the products after other discounts; else 409 `points_unavailable`" }
         lines:
           type: array
           description: Exact cart lines to checkout. Omit or send an empty list to checkout the whole cart.

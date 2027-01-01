@@ -70,3 +70,12 @@ func hashFingerprint(value string) string {
 	sum := sha256.Sum256([]byte(value))
 	return hex.EncodeToString(sum[:])
 }
+
+// withPointsFingerprint adds the points a checkout spends; without any the
+// fingerprint stays what it was before points existed.
+func withPointsFingerprint(fingerprint string, points int) string {
+	if points == 0 {
+		return fingerprint
+	}
+	return hashFingerprint(fingerprint + ":points:" + strconv.Itoa(points))
+}

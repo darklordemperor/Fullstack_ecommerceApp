@@ -15,7 +15,7 @@ flowchart TD
 
 For an ordinary product MongoDB checks sufficient stock in the same update that subtracts quantity. Variants have a separate guarded branch.
 
-[product_repo.go · L371–378](../../backend/internal/adapter/mongodb/repository/product_repo.go#L371-L378)
+[product_repo.go · L374–381](../../backend/internal/adapter/mongodb/repository/product_repo.go#L374-L381)
 
 ```go
 result, err := r.collection.UpdateOne(
@@ -32,7 +32,7 @@ result, err := r.collection.UpdateOne(
 
 An unmatched update becomes insufficient stock. Sale allowance checks still follow. A cached product card or an earlier cart read cannot guarantee availability.
 
-[cart_checkout.go · L336–345](../../backend/internal/application/usecase/cart_checkout.go#L336-L345)
+[cart_checkout.go · L346–355](../../backend/internal/application/usecase/cart_checkout.go#L346-L355)
 
 ```go
 reserved, err := u.products.ReserveStock(ctx, product.ID, item.VariantID, item.Quantity)

@@ -24,6 +24,7 @@ type StockReservationUsecase struct {
 	orders       domain.OrderRepository
 	coupons      domain.CouponRepository
 	flashSales   flashSaleSettler
+	points       pointsReleaser
 	tx           domain.TransactionManager
 	payments     domain.PaymentIntentCanceller
 	// Settles a payment the provider completed but never told us about.
@@ -45,6 +46,12 @@ func (u *StockReservationUsecase) WithPaymentCancellation(
 	payments domain.PaymentIntentCanceller,
 ) *StockReservationUsecase {
 	u.payments = payments
+	return u
+}
+
+// WithPoints gives the points spent on a cancelled or expired checkout back.
+func (u *StockReservationUsecase) WithPoints(points pointsReleaser) *StockReservationUsecase {
+	u.points = points
 	return u
 }
 
@@ -319,6 +326,11 @@ func (u *StockReservationUsecase) cancelPending(
 		if u.flashSales != nil {
 			if err := u.flashSales.ReleaseCheckout(txCtx, checkout.ID); err != nil {
 				return fmt.Errorf("release cancelled checkout flash sale units: %w", err)
+			}
+		}
+		if u.points != nil {
+			if err := u.points.ReleaseCheckout(txCtx, checkout.ID); err != nil {
+				return fmt.Errorf("release cancelled checkout points: %w", err)
 			}
 		}
 		cancelled = true

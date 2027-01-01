@@ -24,6 +24,7 @@ func (u *CartUsecase) Checkout(
 		model.CouponSelection{LegacyCode: couponCode},
 		model.ID(""),
 		nil,
+		0,
 	)
 }
 
@@ -35,6 +36,7 @@ func (u *CartUsecase) CheckoutCoupons(
 	couponSelection model.CouponSelection,
 	addressID model.ID,
 	notes model.OrderNotes,
+	points int,
 ) (int, *model.Cart, error) {
 	couponSelection, err := canonicalCouponSelection(couponSelection)
 	if err != nil {
@@ -44,9 +46,9 @@ func (u *CartUsecase) CheckoutCoupons(
 	if err != nil {
 		return 0, nil, err
 	}
-	fingerprint := withNotesFingerprint(withAddressFingerprint(
+	fingerprint := withPointsFingerprint(withNotesFingerprint(withAddressFingerprint(
 		checkoutStackFingerprint(selected, couponSelection), addressID,
-	), notes)
+	), notes), points)
 	if receipt, err := u.replayedCheckout(ctx, userID, idempotencyKey, fingerprint); receipt != nil || err != nil {
 		if err != nil {
 			return 0, nil, err
@@ -109,6 +111,9 @@ func (u *CartUsecase) CheckoutCoupons(
 		if err := u.applyCouponStack(
 			txCtx, userID, idempotencyKey, couponSelection, orders,
 		); err != nil {
+			return err
+		}
+		if err := u.applyPoints(txCtx, userID, checkoutID, points, orders); err != nil {
 			return err
 		}
 		if err := u.applyShipping(txCtx, orders); err != nil {
@@ -187,6 +192,7 @@ func (u *CartUsecase) BuyNow(
 		model.CouponSelection{LegacyCode: couponCode},
 		model.ID(""),
 		"",
+		0,
 	)
 }
 
@@ -199,6 +205,7 @@ func (u *CartUsecase) BuyNowCoupons(
 	couponSelection model.CouponSelection,
 	addressID model.ID,
 	note string,
+	points int,
 ) (int, error) {
 	couponSelection, err := canonicalCouponSelection(couponSelection)
 	if err != nil {
@@ -209,10 +216,10 @@ func (u *CartUsecase) BuyNowCoupons(
 	if err != nil {
 		return 0, err
 	}
-	fingerprint := withNotesFingerprint(withAddressFingerprint(
+	fingerprint := withPointsFingerprint(withNotesFingerprint(withAddressFingerprint(
 		buyNowStackFingerprint(productID, variantID, quantity, couponSelection),
 		addressID,
-	), notes)
+	), notes), points)
 	if receipt, err := u.replayedCheckout(ctx, userID, idempotencyKey, fingerprint); receipt != nil || err != nil {
 		if err != nil {
 			return 0, err
@@ -283,6 +290,9 @@ func (u *CartUsecase) BuyNowCoupons(
 		if err := u.applyCouponStack(
 			txCtx, userID, idempotencyKey, couponSelection, orders,
 		); err != nil {
+			return err
+		}
+		if err := u.applyPoints(txCtx, userID, checkoutID, points, orders); err != nil {
 			return err
 		}
 		if err := u.applyShipping(txCtx, orders); err != nil {
@@ -369,6 +379,19 @@ func (u *CartUsecase) buildAndReserveOrders(
 		return orders[i].SellerID.Hex() < orders[j].SellerID.Hex()
 	})
 	return orders, reservations, nil
+}
+
+// applyPoints pays part of the orders with the customer's loyalty points.
+func (u *CartUsecase) applyPoints(
+	ctx context.Context, userID, checkoutID model.ID, points int, orders []model.Order,
+) error {
+	if points == 0 {
+		return nil
+	}
+	if u.points == nil {
+		return domain.ErrPointsUnavailable
+	}
+	return u.points.Spend(ctx, userID, checkoutID, points, orders)
 }
 
 // claimFlashSale takes a sale-priced line's units from its sale inside the

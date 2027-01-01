@@ -455,6 +455,19 @@ product and seller detail links.
   `CartItem.LineTotalSatang`, so the order's subtotal, vouchers, free shipping,
   commission and returns count what was paid. The cart shows no bundle discount; the
   shipping quote and the voucher quote carry it. Export format 25.
+- Loyalty points (`GET /users/me/points`, `points` in checkout and buy now, collections
+  `point_lots`, `point_spends`, `point_entries`, `point_accounts`, migration v49): the
+  platform pays for them. 1 point per 100 baht paid for products, worth 1 baht, for at
+  most half of a checkout's products after other discounts (409 `points_unavailable`),
+  gone after a year. Spending is part of `platform_discount_satang` (and
+  `points_discount_satang`), so the shop's earnings and refunds stay right. A delivery
+  and a completed refund set the order's `points_due_at`; the worker
+  (`PointsUsecase.settle`) then brings the order's points to what it is worth now:
+  earned only 14 days after delivery with no open return or refund, spent ones given
+  back by the refunded share, earned ones taken back. What was spent already is owed,
+  and the next points pay it first. Never change points outside a transaction that
+  called `Lock`. Cancelled, expired and failed checkouts give theirs back
+  (`ReleaseCheckout`). Orders delivered before v49 earn nothing. Export format 26.
 - Shop news (`GET`, `POST /seller/news`, `DELETE /seller/news/{id}`, public `GET
   /sellers/{seller}/news`, collection `shop_news`, migration v45): the owner sends
   the followers 5-300 characters with an optional product, at most 2 in 7 days

@@ -36,7 +36,7 @@ if refund, err := u.refunds.FindByOrder(ctx, orderID); err != nil {
 
 Only a whole return includes shipping. An existing refund can prevent a new return. The stored amount is a request value and still needs processing.
 
-[return.go · L133–140](../../backend/internal/domain/model/return.go#L133-L140)
+[return.go · L135–142](../../backend/internal/domain/model/return.go#L135-L142)
 
 ```go
 // PartialRefundSatang is what returning items worth itemsSatang (at the

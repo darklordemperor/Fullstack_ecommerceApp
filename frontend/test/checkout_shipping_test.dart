@@ -12,6 +12,8 @@ import 'package:ecommerce_frontend/features/checkout/domain/repositories/shippin
 import 'package:ecommerce_frontend/features/checkout/presentation/providers/shipping_quote_provider.dart';
 import 'package:ecommerce_frontend/features/checkout/presentation/screens/checkout_screen.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
+import 'package:ecommerce_frontend/features/points/domain/entities/points_models.dart';
+import 'package:ecommerce_frontend/features/points/presentation/providers/points_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
@@ -131,6 +133,24 @@ void main() {
     expect(cart.addressIds, ['addr-legacy']);
   });
 
+  testWidgets('points are only spent when the customer says so', (tester) async {
+    final cart = _RecordingCart();
+    await _pumpCheckout(tester, _ShippingRepositoryFake(0), cart: cart, points: 1000000);
+    final placeOrder = find.byKey(AppWidgetKeys.checkoutPlaceOrderButton);
+    await tester.tap(placeOrder);
+    await tester.pumpUntilSettled();
+    final tile = find.byKey(AppWidgetKeys.checkoutPoints);
+    await revealInList(tester, tile);
+    await tester.tap(tile);
+    await tester.pumpUntilSettled();
+    await tester.tap(placeOrder);
+    await tester.pumpUntilSettled();
+    // Half of the products, in whole baht.
+    final items = cart.state.requireValue.total;
+    expect(cart.points, [0, items ~/ 2]);
+    expect(find.byKey(AppWidgetKeys.checkoutPointsRow, skipOffstage: false), findsOneWidget);
+  });
+
   testWidgets('a note to the shop goes with the order, also after its field scrolls away', (
     tester,
   ) async {
@@ -213,6 +233,7 @@ Future<void> _pumpCheckout(
   double textScale = 1,
   Cart? cart,
   ProductModel? buyNow,
+  int points = 0,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -223,6 +244,7 @@ Future<void> _pumpCheckout(
         addressRepositoryProvider.overrideWithValue(AddressRepositoryStub()),
         shippingRepositoryProvider.overrideWithValue(shipping),
         voucherRepositoryProvider.overrideWithValue(FakeVoucherRepository()),
+        pointsWalletProvider.overrideWith((ref) async => PointsWallet(balance: points)),
         if (buyNow != null) productDetailProvider(buyNow.id).overrideWith((ref) async => buyNow),
       ],
       child: MaterialApp(
@@ -244,6 +266,7 @@ Future<void> _pumpCheckout(
 class _RecordingCart extends CartStub {
   final addressIds = <String?>[];
   final notes = <Map<String, String>>[];
+  final points = <int>[];
 
   @override
   Future<CheckoutResult?> checkout(
@@ -253,9 +276,11 @@ class _RecordingCart extends CartStub {
     String? platformCouponCode,
     String? addressId,
     Map<String, String> notes = const {},
+    int points = 0,
   }) async {
     addressIds.add(addressId);
     this.notes.add(notes);
+    this.points.add(points);
     return null;
   }
 }

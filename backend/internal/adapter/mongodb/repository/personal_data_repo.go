@@ -94,6 +94,13 @@ func (r *PersonalDataRepository) PersonalActivity(ctx context.Context, userID mo
 	if activity.ChatAutoReply, err = NewChatAutoReplyRepository(r.db).Get(ctx, userID); err != nil {
 		return nil, fmt.Errorf("read chat_auto_replies: %w", err)
 	}
+	points := NewPointsRepository(r.db)
+	if activity.PointLots, err = points.Lots(ctx, userID); err != nil {
+		return nil, fmt.Errorf("read point_lots: %w", err)
+	}
+	if activity.PointEntries, err = points.Entries(ctx, userID, 0); err != nil {
+		return nil, fmt.Errorf("read point_entries: %w", err)
+	}
 	if activity.ShopSections, err = NewShopSectionRepository(r.db).Get(ctx, userID); err != nil {
 		return nil, fmt.Errorf("read shop_sections: %w", err)
 	}

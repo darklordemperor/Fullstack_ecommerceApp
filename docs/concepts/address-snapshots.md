@@ -39,7 +39,7 @@ func ShippingAddressFor(user *model.User, addressID model.ID) (model.ShippingAdd
 
 The order keeps a copy alongside a formatted address. Editing the profile does not redirect that parcel. An unknown explicit ID fails instead of quietly using another destination.
 
-[cart_checkout.go · L449–458](../../backend/internal/application/usecase/cart_checkout.go#L449-L458)
+[cart_checkout.go · L477–486](../../backend/internal/application/usecase/cart_checkout.go#L477-L486)
 
 ```go
 return model.Order{

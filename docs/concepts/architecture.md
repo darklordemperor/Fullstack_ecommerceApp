@@ -19,7 +19,7 @@ Gin extracts the signed-in customer and passes a selection to Go business logic.
 ```go
 count, cart, err := h.cart.CheckoutCoupons(
 	usecase.WithClientLanguage(c.Request.Context(), c.GetHeader("Accept-Language")), c.MustGet("user_id").(model.ID),
-	req.selected, idempotencyKey, req.coupons, req.addressID, req.notes,
+	req.selected, idempotencyKey, req.coupons, req.addressID, req.notes, req.points,
 )
 if err != nil {
 	respondError(c, err)

@@ -15,7 +15,7 @@ flowchart TD
 
 This is polling, a repeated read while the page still needs updates.
 
-[order_provider.dart · L93–99](../../frontend/lib/features/order/presentation/providers/order_provider.dart#L93-L99)
+[order_provider.dart · L94–100](../../frontend/lib/features/order/presentation/providers/order_provider.dart#L94-L100)
 
 ```dart
 Future<OrderModel> build(String id) async {
@@ -31,7 +31,7 @@ Future<OrderModel> build(String id) async {
 
 The timer waits while the app is in the background or no visible page shows the order. Disposal cancels it. The mounted check avoids starting work after navigation. A timer cannot guarantee network completion or webhook arrival by the next refresh.
 
-[order_provider.dart · L100–107](../../frontend/lib/features/order/presentation/providers/order_provider.dart#L100-L107)
+[order_provider.dart · L101–108](../../frontend/lib/features/order/presentation/providers/order_provider.dart#L101-L108)
 
 ```dart
   if (_isActive(order)) {

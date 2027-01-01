@@ -209,6 +209,7 @@ type orderDocument struct {
 	DiscountSatang         int64                          `bson:"discount_satang"`
 	SellerDiscountSatang   int64                          `bson:"seller_discount_satang"`
 	PlatformDiscountSatang int64                          `bson:"platform_discount_satang"`
+	PointsDiscountSatang   int64                          `bson:"points_discount_satang,omitempty"`
 	CouponCode             string                         `bson:"coupon_code,omitempty"`
 	CouponApplications     []model.OrderCouponApplication `bson:"coupon_applications,omitempty"`
 	Total                  float64                        `bson:"total"`
@@ -236,6 +237,7 @@ type orderDocument struct {
 	RefundedAt             *time.Time                     `bson:"refunded_at,omitempty"`
 	RefundedSatang         int64                          `bson:"refunded_satang,omitempty"`
 	RefundedItemsSatang    int64                          `bson:"refunded_items_satang,omitempty"`
+	PointsDueAt            *time.Time                     `bson:"points_due_at,omitempty"`
 	IdempotencyKey         string                         `bson:"idempotency_key"`
 	Language               string                         `bson:"language,omitempty"`
 	CreatedAt              time.Time                      `bson:"created_at"`

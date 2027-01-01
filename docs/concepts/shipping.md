@@ -13,14 +13,17 @@ flowchart TD
 
 ## Follow the implementation
 
-Checkout reads rates by seller and checks holiday status inside the transaction after applying coupons.
+Checkout reads rates by seller and checks holiday status inside the transaction after applying coupons and loyalty points.
 
-[cart_checkout.go · L109–116](../../backend/internal/application/usecase/cart_checkout.go#L109-L116)
+[cart_checkout.go · L111–121](../../backend/internal/application/usecase/cart_checkout.go#L111-L121)
 
 ```go
 if err := u.applyCouponStack(
 	txCtx, userID, idempotencyKey, couponSelection, orders,
 ); err != nil {
+	return err
+}
+if err := u.applyPoints(txCtx, userID, checkoutID, points, orders); err != nil {
 	return err
 }
 if err := u.applyShipping(txCtx, orders); err != nil {
@@ -30,7 +33,7 @@ if err := u.applyShipping(txCtx, orders); err != nil {
 
 ## Outcome and limits
 
-The fee threshold uses the order subtotal. The fee increases the payable total. A holiday stops new checkout for the group, while an order already placed can still be paid. Each order also keeps the delivery dates it was promised, so a shop that changes its days later does not change them.
+The fee threshold uses the order subtotal. The promised dates skip the shop's days off. The fee increases the payable total. A holiday stops new checkout for the group, while an order already placed can still be paid. Each order also keeps the delivery dates it was promised, so a shop that changes its days later does not change them.
 
 [cart_shipping.go · L18–34](../../backend/internal/application/usecase/cart_shipping.go#L18-L34)
 
@@ -49,7 +52,7 @@ for i := range orders {
 	orders[i].ShippingCostSatang = fee
 	orders[i].TotalSatang += fee
 	orders[i].Total = satangToBaht(orders[i].TotalSatang)
-	estimate := rate.Delivery.Estimate(now, "")
+	estimate := rate.Delivery.Estimate(now, "", rate.DaysOff)
 	orders[i].EstimatedDeliveryFrom, orders[i].EstimatedDeliveryUntil = estimate.From, estimate.Until
 }
 ```

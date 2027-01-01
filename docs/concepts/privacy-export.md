@@ -12,7 +12,7 @@ flowchart TD
 
 ## Follow the implementation
 
-Marketing is optional. A signed-in customer can request a personal archive that includes chat, returns, helpful votes and shop news.
+Marketing is optional. A signed-in customer can request a personal archive that includes chat, returns, helpful votes, loyalty points and shop news.
 
 [auth_usecase.go · L81–84](../../backend/internal/application/usecase/auth_usecase.go#L81-L84)
 
@@ -25,16 +25,16 @@ if image := strings.TrimSpace(req.ProfileImage); image != "" {
 
 ## Outcome and limits
 
-Format 22 identifies the current layout. Older exports may lack newer fields. Treat archives as private and exclude password hashes, tokens and authentication codes.
+Format 26 identifies the current layout. Older exports may lack newer fields. Treat archives as private and exclude password hashes, tokens and authentication codes.
 
-[data_export.go · L19–22](../../backend/internal/domain/model/data_export.go#L19-L22)
+[data_export.go · L24–28](../../backend/internal/domain/model/data_export.go#L24-L28)
 
 ```go
-// push_preferences and saved_vouchers, 20 added photos to return_requests
-// and to the messages of support_tickets, 21 added shop_news (what a shop told
-// its followers) and shop_news to push_preferences, 22 added the estimated
-// delivery days to orders and cart_reminders to push_preferences.
-const DataExportFormatVersion = 22
+// one) and automatic to chat_messages, 24 added shop_sections (how a shop
+// arranges its page), 25 added bundle_discount_satang to the items of orders
+// and return_requests, 26 added point_lots, point_entries and
+// points_discount_satang to orders.
+const DataExportFormatVersion = 26
 ```
 
 ## Check it

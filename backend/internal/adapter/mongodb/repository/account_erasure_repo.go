@@ -87,6 +87,14 @@ func (r *AccountErasureRepository) EraseAccount(
 		}
 	}
 
+	for collection, filter := range map[string]bson.M{
+		"point_accounts": {"_id": userID}, "point_lots": {"user_id": userID},
+		"point_spends": {"user_id": userID}, "point_entries": {"user_id": userID},
+	} {
+		if _, err := r.db.Collection(collection).DeleteMany(ctx, filter); err != nil {
+			return fmt.Errorf("delete %s: %w", collection, err)
+		}
+	}
 	if _, err := r.db.Collection("product_bundles").DeleteMany(ctx, bson.M{"seller_id": userID}); err != nil {
 		return fmt.Errorf("delete product_bundles: %w", err)
 	}
@@ -155,7 +163,7 @@ func (r *AccountErasureRepository) EraseAccount(
 	byCustomer := bson.M{"customer_id": userID}
 	if _, err := r.db.Collection("orders").UpdateMany(ctx, byCustomer, bson.M{
 		"$set":   bson.M{"customer_name": DeletedUserName, "updated_at": at},
-		"$unset": bson.M{"customer_note": "", "review_reminder": ""},
+		"$unset": bson.M{"customer_note": "", "review_reminder": "", "points_due_at": ""},
 	}); err != nil {
 		return fmt.Errorf("anonymize orders: %w", err)
 	}

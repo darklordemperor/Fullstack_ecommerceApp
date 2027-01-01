@@ -247,6 +247,7 @@ func (r *OrderRepository) MarkPartlyRefunded(
 			"refunded_satang":       amountSatang,
 			"refunded_items_satang": itemsSatang,
 			"refunded_at":           now,
+			"points_due_at":         now,
 			"updated_at":            now,
 		}},
 	)
@@ -272,6 +273,7 @@ func (r *OrderRepository) MarkRefunded(
 			"payment_status": model.PaymentStatusRefunded,
 			"status":         model.OrderStatusRefunded,
 			"refunded_at":    time.Now().UTC(),
+			"points_due_at":  time.Now().UTC(),
 			"updated_at":     time.Now().UTC(),
 		}},
 	)
@@ -299,6 +301,7 @@ func (r *OrderRepository) UpdateFulfillment(
 	if toStatus == model.OrderStatusDelivered {
 		set["delivered_at"] = now
 		set["review_reminder"] = model.ReviewReminderWaiting
+		set["points_due_at"] = now.Add(model.ReturnWindow)
 	}
 	result, err := r.collection.UpdateOne(
 		ctx,

@@ -39,14 +39,17 @@ return nil
 
 ## Outcome and limits
 
-The seller discount precedes the platform discount. Keeping the funding split matters when calculating seller earnings. A failed reservation stops checkout before shipping or order persistence.
+The seller discount precedes the platform discount. Loyalty points come last and the platform pays for them too. Keeping the funding split matters when calculating seller earnings. A failed reservation stops checkout before shipping or order persistence.
 
-[cart_checkout.go · L109–116](../../backend/internal/application/usecase/cart_checkout.go#L109-L116)
+[cart_checkout.go · L111–121](../../backend/internal/application/usecase/cart_checkout.go#L111-L121)
 
 ```go
 if err := u.applyCouponStack(
 	txCtx, userID, idempotencyKey, couponSelection, orders,
 ); err != nil {
+	return err
+}
+if err := u.applyPoints(txCtx, userID, checkoutID, points, orders); err != nil {
 	return err
 }
 if err := u.applyShipping(txCtx, orders); err != nil {

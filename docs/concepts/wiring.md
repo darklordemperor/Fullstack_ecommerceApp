@@ -27,17 +27,23 @@ inventoryMovementRepo := repository.NewInventoryMovementRepository(mongoDB.Datab
 
 ## Outcome and limits
 
-The constructor chain adds sale claims, stock movements and shop rates. The handler gets payment preparation separately. A test double can omit collaborators, so a green isolated test alone cannot establish production wiring.
+The constructor chain adds sale claims, stock movements, shop rates, bundles and loyalty points. The handler gets payment preparation separately. A test double can omit collaborators, so a green isolated test alone cannot establish production wiring.
 
-[application.go · L255–262](../../backend/internal/app/application.go#L255-L262)
+[application.go · L255–268](../../backend/internal/app/application.go#L255-L268)
 
 ```go
+cartUsecase := usecase.NewCartUsecase(
+	cartRepo,
+	pricedProducts,
+	userRepo,
+	orderRepo,
 	checkoutRequestRepo,
 	stockReservationRepo,
 	reservationTTL,
 	txManager,
 	couponUsecase,
-).WithFlashSales(flashSaleRepo).WithInventoryMovements(inventoryMovementRepo).WithShippingRates(sellerProfileRepo)
+).WithFlashSales(flashSaleRepo).WithInventoryMovements(inventoryMovementRepo).WithShippingRates(sellerProfileRepo).WithBundles(bundleRepo).
+	WithPoints(pointsUsecase)
 cartHandler := handler.NewCartHandler(cartUsecase, paymentUsecase)
 paymentHandler := handler.NewPaymentHandler(paymentUsecase)
 ```

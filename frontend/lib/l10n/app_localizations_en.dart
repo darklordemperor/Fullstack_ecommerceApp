@@ -26,14 +26,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPolicyCollectBody =>
-      'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders and your notes to the shop, saved vouchers, returns and the photos in them, reviews and their photos, questions, chats with shops and the photos in them, reports, wishlist, followed shops, support messages and the photos in them, the products you view, the app language when you order, the devices you sign in on (model or browser, and when), your work for a shop and what you do there, and an identifier of your device for notifications.';
+      'Your name, age, gender, email, profile photo, delivery addresses and phone numbers, orders and your notes to the shop, saved vouchers, loyalty points, returns and the photos in them, reviews and their photos, questions, chats with shops and the photos in them, reports, wishlist, followed shops, support messages and the photos in them, the products you view, the app language when you order, the devices you sign in on (model or browser, and when), your work for a shop and what you do there, and an identifier of your device for notifications.';
 
   @override
   String get privacyPolicyUseTitle => 'Why we use it';
 
   @override
   String get privacyPolicyUseBody =>
-      'To run your account, deliver orders, take payments through our payment provider, handle refunds, returns and support, and keep the marketplace safe. We suggest products from the ones you viewed or saved, and from what many customers bought together; this stays inside the marketplace. At checkout we name the saved voucher that takes the most off. We email you about your orders and notify you on your device; you can turn both off under Notifications. A few days after a delivery we remind you once to review what you bought, unless you turn that off there. When you leave products in your cart for a few days, we remind you once, which you can turn off there too. Shops you follow can send you short news, at most two a week each, which you can also turn off there. When you change your email address, we send a code to the new one and tell the old one. When a new device signs in to your account, we always tell you in the app and, once your address is confirmed, by email. The app keeps pages you opened on your device to show them without a connection, until you sign out. Marketing messages are sent only if you agree.';
+      'To run your account, deliver orders, take payments through our payment provider, handle refunds, returns and support, and keep the marketplace safe. We suggest products from the ones you viewed or saved, and from what many customers bought together; this stays inside the marketplace. At checkout we name the saved voucher that takes the most off. Your paid orders earn you loyalty points. We email you about your orders and notify you on your device; you can turn both off under Notifications. A few days after a delivery we remind you once to review what you bought, unless you turn that off there. When you leave products in your cart for a few days, we remind you once, which you can turn off there too. Shops you follow can send you short news, at most two a week each, which you can also turn off there. When you change your email address, we send a code to the new one and tell the old one. When a new device signs in to your account, we always tell you in the app and, once your address is confirmed, by email. The app keeps pages you opened on your device to show them without a connection, until you sign out. Marketing messages are sent only if you agree.';
 
   @override
   String get privacyPolicyShareTitle => 'Who sees it';
@@ -4713,4 +4713,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String bundleLineDiscount(String amount) {
     return 'Bundle discount $amount';
   }
+
+  @override
+  String get pointsTitle => 'Loyalty points';
+
+  @override
+  String pointsBalance(int count) {
+    return '$count points';
+  }
+
+  @override
+  String pointsExpiring(int count, String date) {
+    return '$count points expire on $date';
+  }
+
+  @override
+  String pointsOwed(int count) {
+    return '$count points were already spent when their order was refunded. Your next points pay them back first.';
+  }
+
+  @override
+  String get pointsRules =>
+      'You get 1 point for every 100 baht you pay for products, once the 14 days for returns are over. 1 point is 1 baht off, for up to half of the products in a checkout. Points last one year.';
+
+  @override
+  String get pointsEarned => 'Earned with an order';
+
+  @override
+  String get pointsSpent => 'Spent at checkout';
+
+  @override
+  String get pointsReleased => 'Back from an order that was not paid';
+
+  @override
+  String get pointsReturned => 'Back from a refunded order';
+
+  @override
+  String get pointsTakenBack => 'Taken back after a refund';
+
+  @override
+  String pointsUse(int count) {
+    return 'Use $count points (-$count baht)';
+  }
+
+  @override
+  String get pointsUseHint => '1 point is 1 baht, for up to half of the products';
+
+  @override
+  String get pointsUnavailable =>
+      'These points can no longer be used. Check your points and try again.';
 }

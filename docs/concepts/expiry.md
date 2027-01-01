@@ -28,7 +28,7 @@ ReservationSweepInterval:  time.Duration(getEnvInt("STOCK_RESERVATION_SWEEP_SECO
 
 A recovered payment or lookup error interrupts release. Cancellation must also succeed safely. Processing payments can keep stock held longer than the advertised window.
 
-[stock_reservation_usecase.go · L246–258](../../backend/internal/application/usecase/stock_reservation_usecase.go#L246-L258)
+[stock_reservation_usecase.go · L253–265](../../backend/internal/application/usecase/stock_reservation_usecase.go#L253-L265)
 
 ```go
 err := u.payments.CancelIntent(ctx, checkout.PaymentReference)

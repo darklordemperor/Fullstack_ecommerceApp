@@ -15,7 +15,7 @@ flowchart TD
 
 Checkout must obtain the claim even after the stock decrement succeeds.
 
-[cart_checkout.go · L340–345](../../backend/internal/application/usecase/cart_checkout.go#L340-L345)
+[cart_checkout.go · L350–355](../../backend/internal/application/usecase/cart_checkout.go#L350-L355)
 
 ```go
 if !reserved {
@@ -30,7 +30,7 @@ if err := u.claimFlashSale(ctx, user.ID, checkoutID, product, fresh); err != nil
 
 Settlement redeems on paid status and releases on failure. A failed claim rolls back checkout. Refunds do not reopen the original sale allowance.
 
-[payment_usecase.go · L517–525](../../backend/internal/application/usecase/payment_usecase.go#L517-L525)
+[payment_usecase.go · L535–543](../../backend/internal/application/usecase/payment_usecase.go#L535-L543)
 
 ```go
 if u.flashSales != nil {

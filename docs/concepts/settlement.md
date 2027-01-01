@@ -36,18 +36,13 @@ return settledBy(checkout.PaymentStatus, payment.Status),
 
 A paid result commits inventory and transitions from pending inside one transaction. A mismatch leaves the order unresolved for investigation. A failed payment takes the cancellation branch.
 
-[payment_usecase.go · L468–483](../../backend/internal/application/usecase/payment_usecase.go#L468-L483)
+[payment_usecase.go · L478–488](../../backend/internal/application/usecase/payment_usecase.go#L478-L488)
 
 ```go
-if paymentStatus == model.PaymentStatusPaid {
-	orderStatus = model.OrderStatusPaid
-	if u.inventory != nil {
-		if err := u.inventory.Commit(ctx, checkout.ID); err != nil {
-			return err
-		}
+if paymentStatus == model.PaymentStatusPaid && u.inventory != nil {
+	if err := u.inventory.Commit(ctx, checkout.ID); err != nil {
+		return err
 	}
-} else {
-	orderStatus = model.OrderStatusCancelled
 }
 changed, err := u.checkouts.TransitionPaymentStatus(
 	ctx,

@@ -5,6 +5,7 @@ import "context"
 // Background workers, as they appear in metrics and traces.
 const (
 	WorkerCartReminder        = "cart_reminder"
+	WorkerLoyaltyPoints       = "loyalty_points"
 	WorkerLowStock            = "low_stock_notification"
 	WorkerNotificationFanout  = "notification_fanout"
 	WorkerOrderEmail          = "order_email"

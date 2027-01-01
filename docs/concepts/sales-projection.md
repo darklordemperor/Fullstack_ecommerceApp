@@ -15,7 +15,7 @@ flowchart TD
 
 Payment records work in its own transaction. A projection is a separate read value derived afterward.
 
-[payment_usecase.go · L526–533](../../backend/internal/application/usecase/payment_usecase.go#L526-L533)
+[payment_usecase.go · L544–551](../../backend/internal/application/usecase/payment_usecase.go#L544-L551)
 
 ```go
 if paymentStatus == model.PaymentStatusPaid &&

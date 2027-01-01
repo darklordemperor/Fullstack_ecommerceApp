@@ -11,18 +11,18 @@ import (
 
 // labels holds the receipt's fixed text in one language.
 type labels struct {
-	title, notTaxInvoice                         string
-	soldBy, deliverTo                            string
-	orderNo, ordered, paid, payment, reference   string
-	status, refunded                             string
-	item, qty, unitPrice, amount, sku            string
-	flashSale, quantityDiscount, bundleDiscount  string
-	subtotal, shopDiscount, platformDiscount     string
-	coupons, shipping, free, total, refundedNote string
-	thanks, issued, page                         string
-	packingSlip, parcel, units, packed, note     string
-	months                                       [12]string
-	yearOffset                                   int
+	title, notTaxInvoice                                string
+	soldBy, deliverTo                                   string
+	orderNo, ordered, paid, payment, reference          string
+	status, refunded                                    string
+	item, qty, unitPrice, amount, sku                   string
+	flashSale, quantityDiscount, bundleDiscount, points string
+	subtotal, shopDiscount, platformDiscount            string
+	coupons, shipping, free, total, refundedNote        string
+	thanks, issued, page                                string
+	packingSlip, parcel, units, packed, note            string
+	months                                              [12]string
+	yearOffset                                          int
 }
 
 var english = labels{
@@ -32,8 +32,8 @@ var english = labels{
 	status: "Status", refunded: "Refunded",
 	item: "Item", qty: "Qty", unitPrice: "Unit price", amount: "Amount", sku: "SKU",
 	flashSale: "Flash sale, regular price %s", quantityDiscount: "Quantity discount %d%%, regular price %s",
-	bundleDiscount: "Bundle discount %s",
-	subtotal:       "Subtotal", shopDiscount: "Shop discount", platformDiscount: "Platform discount",
+	bundleDiscount: "Bundle discount %s", points: "Loyalty points",
+	subtotal: "Subtotal", shopDiscount: "Shop discount", platformDiscount: "Platform discount",
 	coupons: "Coupons", shipping: "Shipping", free: "Free", total: "Total paid",
 	refundedNote: "This order was refunded on %s.",
 	thanks:       "Thank you for shopping with %s.",
@@ -50,8 +50,8 @@ var thai = labels{
 	reference: "เลขอ้างอิง", status: "สถานะ", refunded: "คืนเงินแล้ว",
 	item: "สินค้า", qty: "จำนวน", unitPrice: "ราคาต่อหน่วย", amount: "จำนวนเงิน", sku: "รหัสสินค้า",
 	flashSale: "แฟลชเซล ราคาปกติ %s", quantityDiscount: "ส่วนลดซื้อหลายชิ้น %d%% ราคาปกติ %s",
-	bundleDiscount: "ส่วนลดซื้อเป็นเซ็ต %s",
-	subtotal:       "ยอดรวมสินค้า", shopDiscount: "ส่วนลดร้านค้า", platformDiscount: "ส่วนลดแพลตฟอร์ม",
+	bundleDiscount: "ส่วนลดซื้อเป็นเซ็ต %s", points: "คะแนนสะสม",
+	subtotal: "ยอดรวมสินค้า", shopDiscount: "ส่วนลดร้านค้า", platformDiscount: "ส่วนลดแพลตฟอร์ม",
 	coupons: "คูปอง", shipping: "ค่าจัดส่ง", free: "ฟรี", total: "ยอดชำระทั้งหมด",
 	refundedNote: "คำสั่งซื้อนี้คืนเงินแล้วเมื่อ %s",
 	thanks:       "ขอบคุณที่ช้อปกับ %s",

@@ -14,7 +14,7 @@ flowchart TD
 
 The client can branch on a stable code and show an explanation while support uses request and trace identifiers.
 
-[response.go · L133–140](../../backend/internal/adapter/http/httpx/response.go#L133-L140)
+[response.go · L134–141](../../backend/internal/adapter/http/httpx/response.go#L134-L141)
 
 ```go
 func Error(c *gin.Context, status int, code, message string) {
@@ -31,7 +31,7 @@ func Error(c *gin.Context, status int, code, message string) {
 
 Field validation preserves a map where a simple failure has one message. Assuming every error is a string loses form feedback. A trace identifier may exist without a sampled trace.
 
-[response.go · L144–151](../../backend/internal/adapter/http/httpx/response.go#L144-L151)
+[response.go · L145–152](../../backend/internal/adapter/http/httpx/response.go#L145-L152)
 
 ```go
 func ValidationError(c *gin.Context, fields map[string]string) {

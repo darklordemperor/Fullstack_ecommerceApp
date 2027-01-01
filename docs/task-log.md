@@ -2490,3 +2490,24 @@ forecast, delivery dates and cart reminders.
 - Migration v48 (two indexes); the export is now format 25.
 - Verified: Go unit, lint, MongoDB suite, Flutter tests, screenshot catalogue check.
   Not run natively yet.
+
+### 10. Loyalty points
+
+- A customer gets 1 point for every 100 baht paid for products, once the 14 days for
+  returns are over and nothing is being returned or refunded. The checkout offers to
+  use them, 1 baht each, for up to half of the products.
+- The marketplace pays for points, not the shop: they are booked as a platform
+  discount, so payouts do not change. The receipt and the order page name them.
+- A refund takes back what the order earned and returns the points spent on it, by
+  the refunded share. Points already spent when they are taken back are owed, and the
+  next ones pay them first. Checkouts that are never paid give theirs back.
+- Points expire one year after they were received, the oldest are used first. Points
+  returned by a refund start a new year.
+- The account has a page with the balance, the next expiry and the last 50 changes.
+  Nobody is notified about new or expiring points yet, and expired points are not a
+  line in the history.
+- The privacy policy names points; its version stays 2027-01-01 because that version
+  was never released.
+- Migration v49; the export is now format 26.
+- Verified: Go unit, lint, MongoDB suite, Flutter tests, screenshot catalogue check.
+  Not run natively yet.

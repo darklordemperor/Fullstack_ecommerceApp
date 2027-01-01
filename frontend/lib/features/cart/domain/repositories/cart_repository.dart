@@ -30,6 +30,7 @@ abstract interface class CartRepository {
     String? platformCouponCode,
     String? addressId,
     Map<String, String> notes = const {},
+    int points = 0,
   });
   Future<CheckoutResult> buyNow(
     String productId,
@@ -41,6 +42,7 @@ abstract interface class CartRepository {
     String? platformCouponCode,
     String? addressId,
     String note = '',
+    int points = 0,
   });
   Future<void> confirmMockPayment(String reference);
 }

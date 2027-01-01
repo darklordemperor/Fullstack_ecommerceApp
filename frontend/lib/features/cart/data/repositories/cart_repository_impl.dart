@@ -94,6 +94,7 @@ class CartRepositoryImpl implements CartRepository {
     String? platformCouponCode,
     String? addressId,
     Map<String, String> notes = const {},
+    int points = 0,
   }) async {
     final response = await _dio.post<Object?>(
       '/cart/checkout',
@@ -105,6 +106,7 @@ class CartRepositoryImpl implements CartRepository {
         if (platformCouponCode != null && platformCouponCode.isNotEmpty)
           'platform_coupon_code': platformCouponCode,
         if (addressId != null && addressId.isNotEmpty) 'address_id': addressId,
+        if (points > 0) 'points': points,
         if (notes.isNotEmpty)
           'notes': [
             for (final MapEntry(:key, :value) in notes.entries) {'seller_id': key, 'note': value},
@@ -126,6 +128,7 @@ class CartRepositoryImpl implements CartRepository {
     String? platformCouponCode,
     String? addressId,
     String note = '',
+    int points = 0,
   }) async {
     final response = await _dio.post<Object?>(
       '/cart/buy-now',
@@ -140,6 +143,7 @@ class CartRepositoryImpl implements CartRepository {
           'platform_coupon_code': platformCouponCode,
         if (addressId != null && addressId.isNotEmpty) 'address_id': addressId,
         if (note.isNotEmpty) 'note': note,
+        if (points > 0) 'points': points,
       },
       options: Options(headers: {'Idempotency-Key': idempotencyKey}),
     );

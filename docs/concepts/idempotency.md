@@ -15,7 +15,7 @@ flowchart TD
 
 Flutter keeps a key per selection in memory and replaces it on checkout_closed. The server also compares a fingerprint of the intended purchase, including an explicit address.
 
-[cart_provider.dart · L347–355](../../frontend/lib/features/cart/presentation/providers/cart_provider.dart#L347-L355)
+[cart_provider.dart · L353–361](../../frontend/lib/features/cart/presentation/providers/cart_provider.dart#L353-L361)
 
 ```dart
 final key = _pendingCheckoutKeys.putIfAbsent(fingerprint, _newIdempotencyKey);
@@ -33,7 +33,7 @@ try {
 
 A changed request under the same key conflicts. A matching one reuses the stored result. After a process restart inspect orders before initiating a fresh attempt because the client map is volatile.
 
-[cart_checkout.go · L426–433](../../backend/internal/application/usecase/cart_checkout.go#L426-L433)
+[cart_checkout.go · L454–461](../../backend/internal/application/usecase/cart_checkout.go#L454-L461)
 
 ```go
 request, err := u.checkouts.Find(ctx, userID, key)

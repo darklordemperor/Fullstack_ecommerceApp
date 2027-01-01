@@ -87,6 +87,8 @@ type CartQuantityRequest struct {
 	AddressID string `json:"address_id"`
 	// Note is for the shop; only buying now reads it.
 	Note string `json:"note"`
+	// Points is how many loyalty points buying now spends.
+	Points int `json:"points"`
 }
 
 type CartCheckoutRequest struct {
@@ -97,6 +99,8 @@ type CartCheckoutRequest struct {
 	PlatformCouponCode string                    `json:"platform_coupon_code"`
 	AddressID          string                    `json:"address_id"`
 	Notes              []OrderNoteRequest        `json:"notes"`
+	// Points is how many loyalty points to spend.
+	Points int `json:"points"`
 }
 
 type CartCheckoutLineRequest struct {
