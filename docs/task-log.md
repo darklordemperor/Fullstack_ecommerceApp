@@ -2373,3 +2373,13 @@ forecast, delivery dates and cart reminders.
 - The complete native Android run passed on its second attempt; the first found
   two faults in the test harness (see the verification record). Order search,
   stock forecast, delivery dates and cart reminders have no native steps yet.
+
+## 2027-01-01 — fourteenth list
+
+### 1. Native steps for the last round
+
+- A sixth Thai journey on Android covers the stock forecast, the shop's order
+  search, delivery days (shop profile, checkout, order) and the cart reminder.
+- The test fixture reminds of a cart after one minute instead of three days.
+- Verified: the journey passed on its own on API 36 at font scale 2.0. The
+  complete native run comes at the end of this list.

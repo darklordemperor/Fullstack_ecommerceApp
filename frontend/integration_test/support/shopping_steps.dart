@@ -215,9 +215,10 @@ abstract final class ShoppingTest {
   static Future<void> waitApi(
     WidgetTester tester,
     Future<bool> Function() check,
-    String description,
-  ) async {
-    for (int attempt = 0; attempt < 100; attempt++) {
+    String description, {
+    int attempts = 100,
+  }) async {
+    for (int attempt = 0; attempt < attempts; attempt++) {
       await tester.pump(const Duration(milliseconds: 200));
       if (await check()) {
         expect(tester.takeException(), isNull);

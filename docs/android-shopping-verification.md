@@ -819,3 +819,19 @@ The first attempt failed on the harness: the scroll helper did not know the
 shop's new order list (a `CustomScrollView`), and one screenshot was taken with
 a row cut off below the title bar. Not covered natively: the shop's order search,
 the stock forecast, delivery dates and cart reminders.
+
+## 2027-01-01 — forecast, shop order search, delivery days, cart reminder
+
+`integration_test/support/shop_ahead_journey.dart` is one more journey in the
+shopping target. In Thai at font scale 2.0, against the real API, it covers:
+
+- the shop's stock forecast lists a product that sold;
+- the shop finds one of its orders by the product's name;
+- the shop enters its packing and delivery days in the storefront profile;
+- the reminder of a cart that was left opens the cart (the fixture sends it
+  after a minute: `CART_REMINDER_DELAY_MINUTES` is 1);
+- checkout shows the delivery days, and the order keeps the same ones.
+
+It passed on its own on API 36 with no screen-reader findings. The first attempt
+failed on the test: it looked for a product name on the shop's order cards,
+which show the order number only.

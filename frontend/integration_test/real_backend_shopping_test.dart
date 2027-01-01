@@ -22,6 +22,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import 'support/shop_ahead_journey.dart';
 import 'support/shop_extras_journey.dart';
 import 'support/shop_offers_journey.dart';
 import 'support/shop_reach_journey.dart';
@@ -1245,6 +1246,15 @@ void main() {
     tester,
   ) async {
     await shopReachJourney(tester, binding);
+    expect(
+      ShoppingTest.screenReaderFindings,
+      isEmpty,
+      reason: ShoppingTest.screenReaderFindings.join('\n'),
+    );
+  }, tags: ['integration', 'real-backend']);
+
+  testWidgets('stock forecast, shop order search, delivery days and cart reminder', (tester) async {
+    await shopAheadJourney(tester, binding);
     expect(
       ShoppingTest.screenReaderFindings,
       isEmpty,
