@@ -3983,6 +3983,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'product_updated': 'แก้ไขสินค้า',
       'product_deleted': 'ลบสินค้า',
       'quantity_discount_changed': 'แก้ไขส่วนลดซื้อหลายชิ้น',
+      'product_copied': 'คัดลอกสินค้า',
       'product_hidden': 'ซ่อนสินค้า',
       'product_shown': 'แสดงสินค้าที่ซ่อนไว้',
       'products_imported': 'เพิ่มสินค้าจากไฟล์',
@@ -4303,4 +4304,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String reviewCount(int count) {
     return '$count รีวิว';
   }
+
+  @override
+  String get copyProduct => 'คัดลอกสินค้า';
+
+  @override
+  String copyProductName(String name) {
+    return '$name (สำเนา)';
+  }
+
+  @override
+  String get copyProductDone => 'คัดลอกแล้ว สินค้าใหม่ถูกซ่อนไว้และยังไม่มีสต็อก';
 }

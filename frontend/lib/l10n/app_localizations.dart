@@ -6918,7 +6918,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffAction.
   ///
   /// In en, this message translates to:
-  /// **'{action, select, product_created{Added a product} product_updated{Changed a product} product_deleted{Deleted a product} quantity_discount_changed{Changed a quantity discount} product_hidden{Hid a product} product_shown{Showed a hidden product} products_imported{Added products from a file} products_downloaded{Downloaded the product file} products_file_updated{Changed products with a file} stock_alert_changed{Changed a low-stock alert} orders_downloaded{Downloaded orders} orders_shipped{Shipped several orders} packing_slip_downloaded{Downloaded a packing slip} order_updated{Updated an order} return_approved{Approved a return} return_rejected{Declined a return} return_received{Received a return} replacement_sent{Sent a replacement} return_restocked{Put a return back into stock} quick_replies_changed{Changed the quick replies} question_answered{Answered a question} review_replied{Replied to a review} review_reply_removed{Removed a reply to a review} message_sent{Sent a chat message} chat_blocked{Blocked a chat} chat_unblocked{Unblocked a chat} other{{action}}}'**
+  /// **'{action, select, product_created{Added a product} product_updated{Changed a product} product_deleted{Deleted a product} quantity_discount_changed{Changed a quantity discount} product_copied{Copied a product} product_hidden{Hid a product} product_shown{Showed a hidden product} products_imported{Added products from a file} products_downloaded{Downloaded the product file} products_file_updated{Changed products with a file} stock_alert_changed{Changed a low-stock alert} orders_downloaded{Downloaded orders} orders_shipped{Shipped several orders} packing_slip_downloaded{Downloaded a packing slip} order_updated{Updated an order} return_approved{Approved a return} return_rejected{Declined a return} return_received{Received a return} replacement_sent{Sent a replacement} return_restocked{Put a return back into stock} quick_replies_changed{Changed the quick replies} question_answered{Answered a question} review_replied{Replied to a review} review_reply_removed{Removed a reply to a review} message_sent{Sent a chat message} chat_blocked{Blocked a chat} chat_unblocked{Unblocked a chat} other{{action}}}'**
   String staffAction(String action);
 
   /// No description provided for @shopWorkTitle.
@@ -7430,6 +7430,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{1 review} other{{count} reviews}}'**
   String reviewCount(int count);
+
+  /// No description provided for @copyProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy product'**
+  String get copyProduct;
+
+  /// No description provided for @copyProductName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (copy)'**
+  String copyProductName(String name);
+
+  /// No description provided for @copyProductDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied. The new product is hidden and has no stock yet.'**
+  String get copyProductDone;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

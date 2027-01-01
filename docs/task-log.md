@@ -2407,3 +2407,14 @@ forecast, delivery dates and cart reminders.
 - App only; the API did not change.
 - Verified: 703 Flutter tests, one of them reading two pages with a lost
   connection in between. Not run natively yet.
+
+### 4. Copying a product
+
+- "Copy product" in the shop's product list makes a new product with the same
+  text, category, price, photos, variants and quantity discount, and opens it
+  for changes. Staff who may change products can use it; the staff log names it.
+- The copy is hidden and has no stock: the units belong to the original. It has
+  no reviews, questions or sales.
+- Followers are told when a copy is first shown, once.
+- No migration: the new `unannounced` field is stored only when true.
+- Verified: Go unit, lint, MongoDB suite, 704 Flutter tests. Not run natively yet.

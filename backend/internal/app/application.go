@@ -1010,6 +1010,7 @@ func registerRoutes(
 	seller.GET("/staff-activity", h.shopStaff.Activity)
 	seller.GET("/products", h.seller.Products)
 	seller.GET("/products/:id", h.product.Own)
+	seller.POST("/products/:id/copy", h.product.Copy)
 	seller.PUT("/products/:id/hidden", h.product.Hide)
 	seller.DELETE("/products/:id/hidden", h.product.Show)
 	seller.POST("/images", h.image.UploadProductImage)

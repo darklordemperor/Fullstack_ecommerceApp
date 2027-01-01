@@ -13,7 +13,12 @@ part of 'voucher_provider.dart';
 final voucherRepositoryProvider = VoucherRepositoryProvider._();
 
 final class VoucherRepositoryProvider
-    extends $FunctionalProvider<VoucherRepository, VoucherRepository, VoucherRepository>
+    extends
+        $FunctionalProvider<
+          VoucherRepository,
+          VoucherRepository,
+          VoucherRepository
+        >
     with $Provider<VoucherRepository> {
   VoucherRepositoryProvider._()
     : super(
@@ -31,8 +36,9 @@ final class VoucherRepositoryProvider
 
   @$internal
   @override
-  $ProviderElement<VoucherRepository> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+  $ProviderElement<VoucherRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
   VoucherRepository create(Ref ref) {
@@ -87,7 +93,8 @@ abstract class _$VoucherWallet extends $AsyncNotifier<List<WalletVoucher>> {
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<List<WalletVoucher>>, List<WalletVoucher>>;
+    final ref =
+        this.ref as $Ref<AsyncValue<List<WalletVoucher>>, List<WalletVoucher>>;
     final element =
         ref.element
             as $ClassProviderElement<
@@ -116,7 +123,9 @@ final class VoucherSuggestionProvider
           VoucherSuggestion?,
           FutureOr<VoucherSuggestion?>
         >
-    with $FutureModifier<VoucherSuggestion?>, $FutureProvider<VoucherSuggestion?> {
+    with
+        $FutureModifier<VoucherSuggestion?>,
+        $FutureProvider<VoucherSuggestion?> {
   /// The saved voucher that takes the most off the lines encoded in [linesKey]
   /// (see [shippingQuoteKey]), if any.
   VoucherSuggestionProvider._({
@@ -142,8 +151,9 @@ final class VoucherSuggestionProvider
 
   @$internal
   @override
-  $FutureProviderElement<VoucherSuggestion?> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+  $FutureProviderElement<VoucherSuggestion?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
 
   @override
   FutureOr<VoucherSuggestion?> create(Ref ref) {

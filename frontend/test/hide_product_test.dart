@@ -1,6 +1,7 @@
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_product_mutation_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/copy_product_button.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/hide_product_button.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -64,6 +65,27 @@ void main() {
     expect(find.textContaining('Mug goes on sale'), findsOneWidget);
   });
 
+  testWidgets('a copy that fails says so', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sellerProductMutationProvider.overrideWith(() => _FakeMutation([]))],
+        child: const MaterialApp(
+          locale: Locale('th'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: CopyProductButton(productId: 'p1', productName: 'Mug'),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('คัดลอกสินค้า'), findsOneWidget);
+    await tester.tap(find.byKey(AppWidgetKeys.copyProductButton('p1')));
+    await tester.pump();
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.textContaining('คัดลอกแล้ว'), findsNothing);
+  });
+
   test('a planned product carries its time', () {
     final product = ProductModel.fromJson(const {
       'id': 'p1',
@@ -93,6 +115,13 @@ class _FakeMutation extends SellerProductMutation {
 
   @override
   SellerProductMutationState build() => const SellerProductMutationState();
+
+  @override
+  Future<String?> copy(String productId, {required String name}) async {
+    expect(name, 'Mug (สำเนา)');
+    state = SellerProductMutationState(errorSerial: 1, error: StateError('offline'));
+    return null;
+  }
 
   @override
   Future<bool> setHidden(String productId, {required bool hidden}) async {

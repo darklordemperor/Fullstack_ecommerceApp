@@ -4148,6 +4148,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'product_updated': 'Changed a product',
       'product_deleted': 'Deleted a product',
       'quantity_discount_changed': 'Changed a quantity discount',
+      'product_copied': 'Copied a product',
       'product_hidden': 'Hid a product',
       'product_shown': 'Showed a hidden product',
       'products_imported': 'Added products from a file',
@@ -4479,4 +4480,15 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get copyProduct => 'Copy product';
+
+  @override
+  String copyProductName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
+  String get copyProductDone => 'Copied. The new product is hidden and has no stock yet.';
 }

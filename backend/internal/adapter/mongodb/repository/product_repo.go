@@ -280,7 +280,7 @@ func (r *ProductRepository) SetHidden(ctx context.Context, id, sellerID model.ID
 	if hidden {
 		set["hidden"] = true
 	} else {
-		unset["hidden"] = ""
+		unset["hidden"], unset["unannounced"] = "", ""
 	}
 	if hidden && publishAt != nil {
 		set["publish_at"] = publishAt.UTC()
@@ -318,7 +318,9 @@ func (r *ProductRepository) PublishDue(ctx context.Context, now time.Time) (*mod
 	var product model.Product
 	err := r.collection.FindOneAndUpdate(ctx,
 		bson.M{"publish_at": bson.M{"$lte": now.UTC()}, "hidden": true},
-		bson.M{"$set": bson.M{"updated_at": now.UTC()}, "$unset": bson.M{"hidden": "", "publish_at": ""}},
+		bson.M{"$set": bson.M{"updated_at": now.UTC()}, "$unset": bson.M{
+			"hidden": "", "publish_at": "", "unannounced": "",
+		}},
 		options.FindOneAndUpdate().SetSort(bson.D{{Key: "publish_at", Value: 1}}).SetReturnDocument(options.After),
 	).Decode(&product)
 	if errors.Is(err, mongo.ErrNoDocuments) {

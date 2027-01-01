@@ -35,6 +35,7 @@ var StaffRoutes = map[string]StaffRoute{
 
 	"GET /seller/products":                          {Permission: model.StaffProducts},
 	"GET /seller/products/:id":                      {Permission: model.StaffProducts},
+	"POST /seller/products/:id/copy":                {model.StaffProducts, "product_copied"},
 	"PUT /seller/products/:id/quantity-discount":    {model.StaffProducts, "quantity_discount_changed"},
 	"DELETE /seller/products/:id/quantity-discount": {model.StaffProducts, "quantity_discount_changed"},
 	"PUT /seller/products/:id/hidden":               {model.StaffProducts, "product_hidden"},

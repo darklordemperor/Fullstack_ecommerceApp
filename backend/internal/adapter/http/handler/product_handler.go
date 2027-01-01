@@ -149,6 +149,26 @@ func (h *ProductHandler) Show(c *gin.Context) {
 	h.respondOwn(c, "product shown", h.products.Show)
 }
 
+// Copy answers POST /seller/products/{id}/copy. The body is optional.
+func (h *ProductHandler) Copy(c *gin.Context) {
+	id, err := model.IDFromHex(c.Param("id"))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid product id")
+		return
+	}
+	var req model.CopyProductRequest
+	if err := c.ShouldBindJSON(&req); err != nil && !errors.Is(err, io.EOF) {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
+		return
+	}
+	product, err := h.products.Copy(c.Request.Context(), id, c.MustGet("user_id").(model.ID), req.Name)
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusCreated, gin.H{"data": product, "message": "product copied"})
+}
+
 // SetQuantityDiscount answers PUT /seller/products/{id}/quantity-discount.
 func (h *ProductHandler) SetQuantityDiscount(c *gin.Context) {
 	var discount model.QuantityDiscount

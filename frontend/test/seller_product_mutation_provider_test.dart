@@ -48,6 +48,12 @@ void main() {
         .setHidden('product-1', hidden: true);
     expect(hidden, isTrue);
     expect(repository.hidden, isTrue);
+
+    final copyId = await container
+        .read(sellerProductMutationProvider.notifier)
+        .copy('product-1', name: 'Mug (copy)');
+    expect(copyId, 'product-1-copy');
+    expect(repository.copiedName, 'Mug (copy)');
   });
 
   test('seller product delete exposes failure without false success', () async {
@@ -152,6 +158,14 @@ class _FakeProductRepository implements ProductRepository {
 
   @override
   Future<ProductModel> own(String id) async => product;
+
+  String? copiedName;
+
+  @override
+  Future<ProductModel> copy(String id, {required String name}) async {
+    copiedName = name;
+    return .fromJson({'id': '$id-copy', 'name': name});
+  }
 
   @override
   Future<void> setHidden(String id, {required bool hidden}) async => this.hidden = hidden;

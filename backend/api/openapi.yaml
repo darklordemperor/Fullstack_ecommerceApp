@@ -2832,6 +2832,37 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /seller/products/{id}/copy:
+    post:
+      operationId: copySellerProduct
+      tags: [seller]
+      summary: Start a new product from an existing one
+      description: >-
+        The copy takes the description, category, price, photos, variants and
+        quantity discount. It is hidden and has no stock until the shop
+        changes that, and starts without reviews, questions or sales. The
+        shop's followers hear about it when it is first shown.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, description: "The copy's name; without it, the original's name and \"(copy)\"" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/Product" } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
   /seller/products/{id}/hidden:
     put:
       operationId: hideSellerProduct

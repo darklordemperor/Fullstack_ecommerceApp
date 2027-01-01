@@ -169,7 +169,7 @@ final class MyShopNewsProvider
   MyShopNews create() => MyShopNews();
 }
 
-String _$myShopNewsHash() => r'f8e1e59187971e8558d9e1622642da07b7a24fe7';
+String _$myShopNewsHash() => r'25a22dff3000f87776a7f02ad7fde383428fc838';
 
 /// The signed-in seller's own messages.
 

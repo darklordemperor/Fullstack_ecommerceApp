@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -95,8 +96,8 @@ func (u *ProductUsecase) Hide(
 	return u.Own(ctx, id, sellerID)
 }
 
-// Show puts a hidden product on the shop. One that was scheduled goes on sale
-// early, which its shop's followers hear about.
+// Show puts a hidden product on the shop. The shop's followers hear about one
+// that was never on sale, or that goes on sale before its planned time.
 func (u *ProductUsecase) Show(ctx context.Context, id, sellerID model.ID) (*model.Product, error) {
 	product, err := u.Own(ctx, id, sellerID)
 	if err != nil {
@@ -110,7 +111,8 @@ func (u *ProductUsecase) Show(ctx context.Context, id, sellerID model.ID) (*mode
 		if !found {
 			return domain.ErrProductNotOwned
 		}
-		if product.PublishAt == nil || u.outbox == nil {
+		news := product.Unannounced || product.PublishAt != nil
+		if !news || u.outbox == nil {
 			return nil
 		}
 		return u.outbox.Enqueue(ctx, productPublishedEvent(product, product.Name))
@@ -119,6 +121,46 @@ func (u *ProductUsecase) Show(ctx context.Context, id, sellerID model.ID) (*mode
 		return nil, err
 	}
 	return u.Own(ctx, id, sellerID)
+}
+
+// Copy starts a new product from one of the seller's own. The copy is hidden
+// until the seller shows it and has no stock: the units belong to the original,
+// and so do its reviews, questions and sales.
+func (u *ProductUsecase) Copy(
+	ctx context.Context, id, sellerID model.ID, name string,
+) (*model.Product, error) {
+	source, err := u.Own(ctx, id, sellerID)
+	if err != nil {
+		return nil, err
+	}
+	name = strings.TrimSpace(name)
+	if name == "" {
+		name = source.Name + " (copy)"
+	}
+	product := &model.Product{
+		ID:               model.NewID(),
+		SellerID:         source.SellerID,
+		SellerName:       source.SellerName,
+		Name:             name,
+		Description:      source.Description,
+		Price:            source.Price,
+		PriceSatang:      source.PriceSatang,
+		Category:         source.Category,
+		Images:           slices.DeleteFunc(slices.Clone(source.Images), model.IsInlineImage),
+		Variants:         slices.Clone(source.Variants),
+		QuantityDiscount: source.QuantityDiscount,
+		Hidden:           true,
+		Unannounced:      true,
+	}
+	for i := range product.Variants {
+		variant := &product.Variants[i]
+		variant.ID, variant.Stock = model.NewID().Hex(), 0
+		variant.Options = maps.Clone(variant.Options)
+	}
+	if err := u.products.Create(ctx, product); err != nil {
+		return nil, err
+	}
+	return product, nil
 }
 
 func (u *ProductUsecase) inTransaction(ctx context.Context, write func(context.Context) error) error {
@@ -191,6 +233,7 @@ func (u *ProductUsecase) Create(ctx context.Context, sellerID model.ID, req mode
 		Variants:    canonical.Variants,
 		Hidden:      req.PublishAt != nil,
 		PublishAt:   req.PublishAt,
+		Unannounced: req.PublishAt != nil,
 	}
 	create := func(writeCtx context.Context) error {
 		if err := u.products.Create(writeCtx, product); err != nil {

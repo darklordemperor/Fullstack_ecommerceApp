@@ -11,6 +11,7 @@ import 'package:ecommerce_frontend/core/widget/app_skeleton.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_product_mutation_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/copy_product_button.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/hide_product_button.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/quantity_discount_button.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/stock_alert_button.dart';
@@ -88,6 +89,7 @@ class SellerProductsTab extends ConsumerWidget {
                       hidden: product.hidden,
                       publishAt: product.publishAt,
                     ),
+                    CopyProductButton(productId: product.id, productName: product.name),
                   ],
                 ),
                 trailing: Wrap(

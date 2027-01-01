@@ -75,6 +75,12 @@ class ProductRepositoryImpl implements ProductRepository {
   }
 
   @override
+  Future<ProductModel> copy(String id, {required String name}) async {
+    final response = await _dio.post<Object?>('/seller/products/$id/copy', data: {'name': name});
+    return .fromJson(apiPayload<Map<String, dynamic>>(response));
+  }
+
+  @override
   Future<void> setHidden(String id, {required bool hidden}) async {
     final path = '/seller/products/$id/hidden';
     await (hidden ? _dio.put<Object?>(path) : _dio.delete<Object?>(path));

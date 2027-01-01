@@ -21,6 +21,9 @@ abstract interface class ProductRepository {
   /// One of the signed-in seller's products, hidden or not.
   Future<ProductModel> own(String id);
 
+  /// Starts a hidden product named [name] from one of the seller's own.
+  Future<ProductModel> copy(String id, {required String name});
+
   /// Takes a product off the shop, or puts it back.
   Future<void> setHidden(String id, {required bool hidden});
 

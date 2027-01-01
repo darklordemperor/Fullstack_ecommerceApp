@@ -26,6 +26,9 @@ type Product struct {
 	Hidden bool `json:"hidden,omitempty"`
 	// PublishAt is when a hidden product goes on sale by itself.
 	PublishAt *time.Time `json:"publish_at,omitempty"`
+	// Unannounced products were never on sale: followers hear about them when
+	// they are first shown.
+	Unannounced bool `json:"-"`
 	// QuantityDiscount has its own request; editing the product keeps it.
 	QuantityDiscount *QuantityDiscount `json:"quantity_discount,omitempty"`
 	RatingAverage    float64           `json:"rating_average"`
@@ -46,6 +49,11 @@ const ProductScheduleDays = 90
 // HideProductRequest optionally says when the hidden product comes back.
 type HideProductRequest struct {
 	PublishAt *time.Time `json:"publish_at"`
+}
+
+// CopyProductRequest optionally names the copy.
+type CopyProductRequest struct {
+	Name string `json:"name"`
 }
 
 type ProductRequest struct {

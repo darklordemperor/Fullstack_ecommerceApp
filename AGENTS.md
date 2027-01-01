@@ -356,6 +356,10 @@ product and seller detail links.
   comparing times when reading. Followers hear about a product once, when it
   first goes on sale (the outbox event key is per product). Hiding it without a
   time drops the plan; an edit ignores the field.
+- Copying a product (`POST /seller/products/{id}/copy`, optional `name`): the copy is
+  hidden, has no stock, new variant ids and no reviews or sales. A product that was
+  never on sale is stored `unannounced` (also a scheduled one), and its followers
+  hear about it when it is first shown.
 - Product questions (`/products/{id}/questions`) are public once asked and
   need sign-in to ask: 10-500 characters (400 `invalid_question`), never on
   your own product (403 `own_product_question`), at most 3 unanswered per

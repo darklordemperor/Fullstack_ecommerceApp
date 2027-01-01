@@ -51,6 +51,16 @@ class SellerProductMutation extends _$SellerProductMutation {
     }, productId: productId);
   }
 
+  /// Starts a hidden product from this one; its id, or null when that failed.
+  Future<String?> copy(String productId, {required String name}) async {
+    final repository = ref.read(productRepositoryProvider);
+    String? copyId;
+    final copied = await _run('copy:$productId', () async {
+      copyId = (await repository.copy(productId, name: name)).id;
+    });
+    return copied ? copyId : null;
+  }
+
   /// Takes the product off the shop, or puts it back.
   Future<bool> setHidden(String productId, {required bool hidden}) {
     final repository = ref.read(productRepositoryProvider);

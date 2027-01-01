@@ -249,6 +249,9 @@ class _JourneyProductRepository implements ProductRepository {
   Future<ProductModel> own(String id) => throw UnimplementedError();
 
   @override
+  Future<ProductModel> copy(String id, {required String name}) => throw UnimplementedError();
+
+  @override
   Future<void> setHidden(String id, {required bool hidden}) => throw UnimplementedError();
 
   @override
