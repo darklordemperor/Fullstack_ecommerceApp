@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:ecommerce_frontend/core/network/api_paths.dart';
 import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_cancel_reason.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
@@ -156,5 +157,10 @@ class SellerRepositoryImpl implements SellerRepository {
         'tracking_number': ?trackingNumber,
       },
     );
+  }
+
+  @override
+  Future<void> cancelOrder(String orderId, OrderCancelReason reason) async {
+    await _dio.post<Object?>('/seller/orders/$orderId/cancel', data: {'reason': reason.wireName});
   }
 }

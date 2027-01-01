@@ -4913,4 +4913,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sharedWishlistEmptyBody => 'Products show here as soon as they are added.';
+
+  @override
+  String get cancelReasonOutOfStock => 'Out of stock';
+
+  @override
+  String get cancelReasonCannotDeliver => 'The shop cannot deliver it';
+
+  @override
+  String get cancelReasonWrongPrice => 'The price was wrong';
+
+  @override
+  String get cancelReasonCustomerAsked => 'The customer asked for it';
+
+  @override
+  String get shopCancelBody =>
+      'The customer gets back everything they paid, and the products go back into your stock. This cannot be undone.';
+
+  @override
+  String get shopCancelQuestion => 'Why? The customer will see it.';
+
+  @override
+  String get shopCancelStockHint =>
+      'The stock count goes up again. Correct it afterwards if you have none left.';
+
+  @override
+  String get shopCancelConfirm => 'Cancel and refund';
+
+  @override
+  String get orderCancelClosed => 'Only a paid order that is not shipped yet can be cancelled.';
+
+  @override
+  String get orderCancelledNoticeTitle => 'The shop cancelled your order';
+
+  @override
+  String orderCancelledNoticeBody(String shop, String order) {
+    return '$shop cancelled order #$order. You get back everything you paid for it.';
+  }
 }

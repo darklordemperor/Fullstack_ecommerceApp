@@ -15,10 +15,12 @@ flowchart TD
 
 A worker claims pending checks using a lease, a time-limited right to handle a request. Defaults are a 15-second interval and a 60-second lease.
 
-[refund_reconciliation_worker.go · L81–90](../../backend/internal/application/usecase/refund_reconciliation_worker.go#L81-L90)
+[refund_reconciliation_worker.go · L87–98](../../backend/internal/application/usecase/refund_reconciliation_worker.go#L87-L98)
 
 ```go
-now := time.Now().UTC()
+if w.submitOne(ctx, now) {
+	return true
+}
 request, err := w.refunds.ClaimProviderReconciliation(
 	ctx, w.workerID, now, w.lease,
 )
@@ -34,7 +36,9 @@ w.work.Polled(WorkerRefundReconcile)
 
 The worker retrieves the existing provider refund. A missing or failed lookup schedules another check with a delay capped at 15 minutes. Do not initiate another payment reversal based on a timeout.
 
-[refund_reconciliation_worker.go · L101–110](../../backend/internal/application/usecase/refund_reconciliation_worker.go#L101-L110)
+A refund of an order cancelled by its shop is also sent by this worker (`submitOne`). Repeating that is safe only while the provider remembers the idempotency key, so it stops after 20 hours.
+
+[refund_reconciliation_worker.go · L131–140](../../backend/internal/application/usecase/refund_reconciliation_worker.go#L131-L140)
 
 ```go
 func (w *RefundReconciliationWorker) reconcile(ctx context.Context, request *model.RefundRequest) error {

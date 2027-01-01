@@ -15,6 +15,10 @@ const NotificationTypeAddressChanged = "address_changed"
 // an order arrived.
 const NotificationTypeOrderReceived = "order_received"
 
+// NotificationTypeOrderCancelled tells a customer that the shop cancelled a
+// paid order. Its Data holds "order_id", "order_number", "shop" and "reason".
+const NotificationTypeOrderCancelled = "order_cancelled"
+
 // MaxStockAlertThreshold is the highest limit a seller can set.
 const MaxStockAlertThreshold = 9999
 

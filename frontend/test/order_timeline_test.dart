@@ -61,6 +61,24 @@ void main() {
     ]);
   });
 
+  test('an order its shop cancelled shows the payment, and then the refund', () {
+    final times = {
+      'paid_at': '2026-12-01T02:00:00Z',
+      'cancelled_at': '2026-12-01T03:00:00Z',
+      'refunded_at': '2026-12-01T03:01:00Z',
+    };
+    const cancelled = [
+      OrderTimelineStage.placed,
+      OrderTimelineStage.paid,
+      OrderTimelineStage.cancelled,
+    ];
+    List<OrderTimelineStage> stages(String status) => [
+      for (final step in orderTimeline(_order(status, times))) step.stage,
+    ];
+    expect(stages('cancelled'), cancelled);
+    expect(stages('refunded'), [...cancelled, OrderTimelineStage.refunded]);
+  });
+
   test('a refund follows the stages the order reached', () {
     final order = _order('refunded', {
       'paid_at': '2026-12-01T02:00:00Z',

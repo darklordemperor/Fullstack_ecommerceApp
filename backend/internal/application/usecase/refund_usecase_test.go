@@ -346,6 +346,20 @@ func (r *refundRepositoryFake) ClaimProviderReconciliation(
 	return nil, nil
 }
 
+func (r *refundRepositoryFake) ClaimSubmission(
+	_ context.Context, workerID string, now, createdAfter time.Time, _ time.Duration,
+) (*model.RefundRequest, error) {
+	for _, item := range r.items {
+		if item.ByShop && item.Status == model.RefundStatusApprovedPendingProvider && item.ProviderRefundID == "" &&
+			item.CreatedAt.After(createdAfter) && (item.NextReconcileAt == nil || !item.NextReconcileAt.After(now)) {
+			item.ReconcileAttempts++
+			item.ReconcileWorkerID = workerID
+			return item, nil
+		}
+	}
+	return nil, nil
+}
+
 func (r *refundRepositoryFake) ScheduleProviderReconciliation(
 	_ context.Context,
 	id model.ID,

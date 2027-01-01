@@ -217,7 +217,7 @@ func (r *SalesReportRepository) CancelledOrdersByDay(
 		Count int64  `bson:"count"`
 	}](ctx, r.orders, mongo.Pipeline{
 		bson.D{{Key: "$match", Value: timedMatch(
-			bson.M{"status": model.OrderStatusCancelled}, "cancelled_at", "updated_at", window,
+			cancelledUnpaid(), "cancelled_at", "updated_at", window,
 		)}},
 		bson.D{{Key: "$group", Value: bson.M{
 			"_id":   bangkokDay(bson.M{"$ifNull": bson.A{"$cancelled_at", "$updated_at"}}),
@@ -235,12 +235,18 @@ func (r *SalesReportRepository) CancelledOrdersByDay(
 	return days, nil
 }
 
+// cancelledUnpaid matches orders cancelled before payment. A paid order its
+// shop cancelled counts as a refund instead.
+func cancelledUnpaid() bson.M {
+	return bson.M{"status": model.OrderStatusCancelled, "payment_status": bson.M{"$ne": model.PaymentStatusPaid}}
+}
+
 func (r *SalesReportRepository) CancelReasons(
 	ctx context.Context,
 	window model.SalesWindow,
 ) ([]model.CancelReasonOrders, error) {
 	return cancelReasonCounts(ctx, r.orders, timedMatch(
-		bson.M{"status": model.OrderStatusCancelled}, "cancelled_at", "updated_at", window,
+		cancelledUnpaid(), "cancelled_at", "updated_at", window,
 	))
 }
 

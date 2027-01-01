@@ -42,6 +42,7 @@ const (
 	// provider is processing a payment that can no longer be cancelled.
 	CodeOrderNotPending = "order_not_pending"
 	// CodeAddressChangeClosed: the shop has started packing the order.
+	CodeOrderCancelClosed   = "order_cancel_closed"
 	CodeOrderNotShipped     = "order_not_shipped"
 	CodeAddressChangeClosed = "address_change_closed"
 	CodePaymentInProgress   = "payment_in_progress"

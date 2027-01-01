@@ -652,6 +652,19 @@ product and seller detail links, and shared wishlists.
   `OrderRepository.CancelByIDs`, the only way an unpaid order is cancelled. The
   system sets `expired` and `payment_failed`; `not_given` is counted, never
   stored. Shops see them in analytics, admins in the sales report.
+- Shop cancel (`POST /seller/orders/{id}/cancel`, owner only, `shop_cancel_usecase.go`):
+  a `paid` or `processing` order, for one of the shop's reasons (`out_of_stock`,
+  `cannot_deliver`, `wrong_price`, `customer_asked`; else 409 `order_cancel_closed`, 400
+  `invalid_cancel_reason`). One transaction cancels it, puts the committed units back
+  (`restocked`, reason `shop_cancelled`), opens the full refund (`by_shop`, no admin
+  approval), audits it and tells the customer. The order is `cancelled` but still paid
+  until the refund completes, then `refunded`; points follow then, and the shop's ledger
+  never had a sale. A coupon comes back when every order of the checkout that used it is
+  cancelled (`GiveBack`); flash sale units stay used. The refund worker sends the refund
+  to the provider and repeats it for at most 20 hours, because providers forget
+  idempotency keys after a day; after that an admin resolves it. These refunds do not
+  count in a customer's risk score, and the sales report counts them as refunds, not as
+  cancellations. Migration v54, export format 30.
 - Shipping is a per-shop fee per order (free from an optional threshold),
   added after coupons and included in the payment amount. Defaults are 0.
 - Images are stored through the ImageStore port (S3 in production, local

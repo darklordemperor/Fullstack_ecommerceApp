@@ -3,6 +3,7 @@ import 'package:ecommerce_frontend/features/admin/domain/entities/admin_user_sta
 import 'package:ecommerce_frontend/features/admin/domain/repositories/admin_repository.dart';
 import 'package:ecommerce_frontend/features/admin/presentation/providers/admin_provider.dart';
 import 'package:ecommerce_frontend/features/auth/domain/entities/user_model.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_cancel_reason.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
@@ -221,6 +222,10 @@ class _FakeSellerRepository implements SellerRepository {
     updatedStatus = status;
     this.trackingNumber = trackingNumber;
   }
+
+  @override
+  Future<void> cancelOrder(String orderId, OrderCancelReason reason) async =>
+      updatedStatus = reason.wireName;
 
   static const _coupon = SellerCouponModel(
     id: 'coupon-1',

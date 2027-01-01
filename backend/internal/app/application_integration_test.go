@@ -1351,7 +1351,8 @@ func newIntegrationServerWithConfig(
 		t.Fatalf("connect to integration MongoDB: %v", err)
 	}
 	t.Cleanup(func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		// Dropping takes long while the other parts of the suite keep MongoDB busy.
+		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
 		if err := mongoDB.Database.Drop(ctx); err != nil {
 			t.Errorf("drop integration database %s: %v", databaseName, err)

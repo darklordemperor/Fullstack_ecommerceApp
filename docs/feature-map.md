@@ -99,6 +99,7 @@ Flutter feature names are relative to `frontend/lib/features/`.
 | Automatic chat answer | A shop's own text, sent once in 12 hours per chat while it is closed, off or on holiday; the customer's message stays unread for the shop | `chat_auto_reply_usecase.go`, `chat_auto_reply.go`; Flutter `ChatAutoReplySheet` (shop chats) |
 | Specifications and size table | Facts (material, weight…) and measurements per size on the product page; the comparison shows a line per fact | `product_details.go`; Flutter `ProductDetailsFields` (product form), `ProductSpecificationsPanel`, `ComparisonTable` |
 | Shared wishlist | A customer makes a link to the wishlist, sends it and can switch it off; whoever opens it sees products only | `wishlist_share_usecase.go`, `wishlist_share_repo.go`; Flutter `WishlistSharePanel`, `SharedWishlistScreen` |
+| Shop cancels a paid order | The owner cancels before shipping, with a reason; the customer is refunded in full without an admin, stock and vouchers come back | `shop_cancel_usecase.go`, `RefundReconciliationWorker.submitOne`, migration v54; Flutter `ShopCancelButton` (shop orders) |
 | Home banners | Admins write banners with a picture, a time window and something to open; customers see them on top of the home page | `home_banner_usecase.go`, `home_banner_repo.go`; Angular `AdminBannersPanelComponent`; Flutter `HomeBannerRail` |
 | Change several products | The shop ticks products and hides, shows or moves them to a category together | `product_bulk_usecase.go`; Flutter `ChangeProductsScreen` |
 | Ship alerts | The shop hears in the morning which orders must leave that day; the next day the customer hears that it takes longer | `ship_alert_usecase.go`, `ship_alert_repo.go`, migration v52; Flutter `ShipByLine` (shop orders) |
@@ -261,7 +262,7 @@ This groups the registered surface without replacing request/response schemas.
 | Approved seller | `GET /seller/products`, `/seller/orders`, `/seller/inventory-movements`, `/seller/restock-demand`, `/seller/stock-forecast`, `/seller/stats`, `/seller/analytics` | Seller reads/reporting |
 | Approved seller | `GET /seller/parcel-carriers` | Carriers whose parcels are followed automatically |
 | Approved seller | `POST /seller/products/import` | Check (`dry_run`) or add products from a CSV file |
-| Approved seller owner | `PUT /seller/orders/{id}/fulfillment`; `GET`, `PUT /seller/profile`; `GET`, `POST /seller/coupons`; `PATCH /seller/coupons/{id}/status` | Seller operations |
+| Approved seller owner | `PUT /seller/orders/{id}/fulfillment`; `POST /seller/orders/{id}/cancel`; `GET`, `PUT /seller/profile`; `GET`, `POST /seller/coupons`; `PATCH /seller/coupons/{id}/status` | Seller operations |
 | Admin | `GET /admin/stats`, `/admin/users` (`search`, `status`), `/admin/products` (`search`), `/admin/orders` (`search`) | Basic administration |
 | Admin | `GET /admin/sales` (`from`, `to`: inclusive Bangkok dates) | Sales dashboard |
 | Authenticated | `POST /orders/{id}/buy-again` | A past order's products back in the cart at today's price, with what could not be added |
@@ -438,7 +439,7 @@ which versions an arbitrary running database has applied.
 | 45 | `shop_news`; backfills its preference |
 | 46 | Removes support requests of accounts deleted before deletion covered them |
 
-See the [ordered migration registry](../backend/internal/adapter/mongodb/db/migrate.go) and [startup coordination](concepts/migrations.md). Personal export format 21 is an independent [data contract](../backend/internal/domain/model/data_export.go).
+See the [ordered migration registry](../backend/internal/adapter/mongodb/db/migrate.go) and [startup coordination](concepts/migrations.md). Personal export format 30 is an independent [data contract](../backend/internal/domain/model/data_export.go).
 
 Important invariants include unique provider receipts, one movement per
 `(reservation_id, type)`, and unique provider/refund association. The v16 claim

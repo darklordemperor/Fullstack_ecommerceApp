@@ -4734,4 +4734,41 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sharedWishlistEmptyBody => 'สินค้าจะแสดงที่นี่ทันทีที่ถูกเพิ่ม';
+
+  @override
+  String get cancelReasonOutOfStock => 'สินค้าหมด';
+
+  @override
+  String get cancelReasonCannotDeliver => 'ร้านจัดส่งไม่ได้';
+
+  @override
+  String get cancelReasonWrongPrice => 'ราคาไม่ถูกต้อง';
+
+  @override
+  String get cancelReasonCustomerAsked => 'ลูกค้าขอให้ยกเลิก';
+
+  @override
+  String get shopCancelBody =>
+      'ลูกค้าจะได้เงินคืนเต็มจำนวน และสินค้าจะกลับเข้าสต็อกของร้าน เมื่อยกเลิกแล้วย้อนกลับไม่ได้';
+
+  @override
+  String get shopCancelQuestion => 'ยกเลิกเพราะอะไร ลูกค้าจะเห็นเหตุผลนี้';
+
+  @override
+  String get shopCancelStockHint =>
+      'จำนวนสต็อกจะเพิ่มกลับเข้าไป หากไม่มีสินค้าแล้วให้แก้จำนวนภายหลัง';
+
+  @override
+  String get shopCancelConfirm => 'ยกเลิกและคืนเงิน';
+
+  @override
+  String get orderCancelClosed => 'ยกเลิกได้เฉพาะคำสั่งซื้อที่ชำระเงินแล้วและยังไม่ได้ส่ง';
+
+  @override
+  String get orderCancelledNoticeTitle => 'ร้านยกเลิกคำสั่งซื้อของคุณ';
+
+  @override
+  String orderCancelledNoticeBody(String shop, String order) {
+    return '$shop ยกเลิกคำสั่งซื้อ #$order แล้ว คุณจะได้เงินคืนเต็มจำนวน';
+  }
 }

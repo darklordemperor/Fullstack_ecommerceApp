@@ -406,6 +406,49 @@ func (r *CouponRepository) ReleaseCheckout(
 	)
 }
 
+func (r *CouponRepository) GiveBack(
+	ctx context.Context,
+	checkoutKey string,
+	couponID, orderID model.ID,
+	orders int,
+) error {
+	// Writing the order down first makes two shops that cancel at once wait
+	// for each other, so the last one sees both.
+	var used struct {
+		ID              model.ID   `bson:"_id"`
+		UserID          model.ID   `bson:"user_id"`
+		DiscountSatang  int64      `bson:"discount_satang"`
+		CancelledOrders []model.ID `bson:"cancelled_orders"`
+	}
+	err := r.redemptions.FindOneAndUpdate(ctx,
+		bson.M{"checkout_key": checkoutKey, "coupon_id": couponID, "status": model.CouponUsageRedeemed},
+		bson.M{"$addToSet": bson.M{"cancelled_orders": orderID}},
+		options.FindOneAndUpdate().SetReturnDocument(options.After),
+	).Decode(&used)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return nil
+	}
+	if err != nil || len(used.CancelledOrders) < orders {
+		return err
+	}
+	now := time.Now().UTC()
+	if _, err := r.redemptions.UpdateOne(ctx, bson.M{"_id": used.ID}, bson.M{"$set": bson.M{
+		"status": model.CouponUsageReleased, "released_at": now, "updated_at": now,
+	}}); err != nil {
+		return err
+	}
+	if _, err := r.coupons.UpdateOne(ctx, bson.M{"_id": couponID}, bson.M{
+		"$inc": bson.M{"used_count": -1, "redeemed_budget_satang": -used.DiscountSatang},
+		"$set": bson.M{"updated_at": now},
+	}); err != nil {
+		return err
+	}
+	_, err = r.userCounts.UpdateOne(ctx, bson.M{"coupon_id": couponID, "user_id": used.UserID}, bson.M{
+		"$inc": bson.M{"used_count": -1}, "$set": bson.M{"updated_at": now},
+	})
+	return err
+}
+
 func (r *CouponRepository) transitionCheckout(
 	ctx context.Context,
 	checkoutKey, targetStatus string,

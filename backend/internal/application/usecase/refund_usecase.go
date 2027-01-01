@@ -81,6 +81,25 @@ func (u *RefundUsecase) CreateForReturn(
 	return u.open(ctx, order, reason, amountSatang, itemsSatang)
 }
 
+// createForShop opens the full refund of a paid order its shop cancelled. It
+// needs no approval; RefundReconciliationWorker sends it to the provider.
+func (u *RefundUsecase) createForShop(ctx context.Context, order *model.Order) (*model.RefundRequest, error) {
+	if order.PaymentProvider == "" || order.PaymentReference == "" || order.TotalSatang < 1 {
+		return nil, domain.ErrRefundIneligible
+	}
+	request := &model.RefundRequest{
+		OrderID: order.ID, CustomerID: order.CustomerID,
+		Reason: "The shop cancelled the order before shipping it.", Resolution: "Approved automatically.",
+		Status: model.RefundStatusApprovedPendingProvider, RiskSignals: []string{}, ByShop: true,
+		AmountSatang: order.TotalSatang, Currency: "thb",
+		PaymentProvider: order.PaymentProvider, PaymentReference: order.PaymentReference,
+	}
+	if err := u.refunds.Create(ctx, request); err != nil {
+		return nil, err
+	}
+	return request, nil
+}
+
 func (u *RefundUsecase) open(
 	ctx context.Context,
 	order *model.Order,
@@ -252,6 +271,21 @@ func (u *RefundUsecase) Resolve(
 		return domain.ErrInvalidRefundStatus
 	}
 
+	if err := u.submit(ctx, request); err != nil {
+		return err
+	}
+	if claimed {
+		return u.notifyRefund(ctx, request, model.RefundStatusApprovedPendingProvider)
+	}
+	return nil
+}
+
+// submit sends an approved refund to the provider. Its idempotency key makes
+// a repeated call the same refund.
+func (u *RefundUsecase) submit(ctx context.Context, request *model.RefundRequest) error {
+	if u.gateway == nil {
+		return domain.ErrRefundProviderUnavailable
+	}
 	result, err := u.gateway.CreateRefund(
 		ctx,
 		request.PaymentReference,
@@ -270,7 +304,7 @@ func (u *RefundUsecase) Resolve(
 	now := time.Now().UTC()
 	updated, err := u.refunds.SetProviderState(
 		ctx,
-		id,
+		request.ID,
 		u.gateway.Provider(),
 		result.Reference,
 		result.Status,
@@ -282,9 +316,6 @@ func (u *RefundUsecase) Resolve(
 	}
 	if !updated {
 		return domain.ErrInvalidRefundStatus
-	}
-	if claimed {
-		return u.notifyRefund(ctx, request, model.RefundStatusApprovedPendingProvider)
 	}
 	return nil
 }

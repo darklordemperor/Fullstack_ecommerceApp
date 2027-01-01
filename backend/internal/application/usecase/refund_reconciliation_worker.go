@@ -12,6 +12,11 @@ import (
 
 const maxRefundReconciliationDelay = 15 * time.Minute
 
+// refundSubmitWindow is how long a shop's refund is sent again after failures.
+// Providers forget idempotency keys after a day, and a repeated call would
+// then be a second refund; later ones wait for an administrator.
+const refundSubmitWindow = 20 * time.Hour
+
 // RefundReconciliationWorker recovers provider refund state when a webhook is
 // delayed or lost. MongoDB owns the lease, so multiple API replicas can run the
 // worker without polling or finalizing the same request concurrently.
@@ -79,6 +84,9 @@ func (w *RefundReconciliationWorker) Run(ctx context.Context) {
 func (w *RefundReconciliationWorker) processOne(ctx context.Context) bool {
 	w.record("poll")
 	now := time.Now().UTC()
+	if w.submitOne(ctx, now) {
+		return true
+	}
 	request, err := w.refunds.ClaimProviderReconciliation(
 		ctx, w.workerID, now, w.lease,
 	)
@@ -93,6 +101,28 @@ func (w *RefundReconciliationWorker) processOne(ctx context.Context) bool {
 	}
 	itemCtx, done := w.work.Started(ctx, WorkerRefundReconcile)
 	done(w.reconcile(itemCtx, request))
+	return true
+}
+
+// submitOne sends one refund of an order cancelled by its shop to the provider.
+func (w *RefundReconciliationWorker) submitOne(ctx context.Context, now time.Time) bool {
+	request, err := w.refunds.ClaimSubmission(ctx, w.workerID, now, now.Add(-refundSubmitWindow), w.lease)
+	if err != nil {
+		w.record("failed")
+		slog.ErrorContext(ctx, "claim refund submission", "error", err)
+		return false
+	}
+	if request == nil {
+		return false
+	}
+	itemCtx, done := w.work.Started(ctx, WorkerRefundReconcile)
+	if err = w.usecase.submit(itemCtx, request); err != nil {
+		w.reschedule(itemCtx, request, err)
+	} else {
+		// Ends the lease, so that the provider is asked for the result.
+		err = w.refunds.ScheduleProviderReconciliation(itemCtx, request.ID, w.workerID, now, "")
+	}
+	done(err)
 	return true
 }
 

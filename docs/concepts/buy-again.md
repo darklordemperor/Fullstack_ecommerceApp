@@ -15,7 +15,7 @@ flowchart TD
 
 With three units in stock and one already in the cart, a request for four more can add only two.
 
-[application.go · L984–988](../../backend/internal/app/application.go#L984-L988)
+[application.go · L988–992](../../backend/internal/app/application.go#L988-L992)
 
 ```go
 orders.GET("/:id", unchanged, h.order.CustomerOrder)

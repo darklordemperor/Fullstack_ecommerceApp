@@ -25,7 +25,7 @@ sealed class PushTarget {
     return const OrdersPushTarget();
   }
 
-  static const _orderTypes = {'payment', 'shipment', 'refund', 'order_late'};
+  static const _orderTypes = {'payment', 'shipment', 'refund', 'order_late', 'order_cancelled'};
 }
 
 final class ProductPushTarget extends PushTarget {

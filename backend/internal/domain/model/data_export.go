@@ -26,8 +26,8 @@ import "time"
 // and return_requests, 26 added point_lots, point_entries and
 // points_discount_satang to orders, 27 added expiry_reminders to
 // push_preferences, 28 added ship_by to orders, 29 added
-// wishlist_shared_since.
-const DataExportFormatVersion = 29
+// wishlist_shared_since, 30 added by_shop to refund_requests.
+const DataExportFormatVersion = 30
 
 // PersonalDataExport is everything the marketplace stores about a user that
 // the user can take with them (GET /users/me/export). Lists are never null.

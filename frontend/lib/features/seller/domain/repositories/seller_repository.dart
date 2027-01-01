@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_cancel_reason.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_filter.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
@@ -42,4 +43,8 @@ abstract interface class SellerRepository {
     String? trackingCarrier,
     String? trackingNumber,
   });
+
+  /// Cancels a paid order that is not shipped yet; the customer gets
+  /// everything back. Only for the shop's owner.
+  Future<void> cancelOrder(String orderId, OrderCancelReason reason);
 }

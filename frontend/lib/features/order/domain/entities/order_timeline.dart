@@ -22,12 +22,19 @@ const _fulfilmentRank = {
 };
 
 /// The stages to show for [order]: placed → paid → processing → shipped →
-/// delivered, a cancelled order stopping after placed, and a refund appended
-/// to the stages the order had reached.
+/// delivered, a cancelled order stopping at the stage it had reached, and a
+/// refund appended to the stages before it.
 List<OrderTimelineStep> orderTimeline(OrderModel order) {
   final placed = OrderTimelineStep(stage: .placed, reached: true, at: order.createdAt);
   if (order.status == 'cancelled') {
-    return [placed, OrderTimelineStep(stage: .cancelled, reached: true, at: order.cancelledAt)];
+    return [
+      placed,
+      // A shop can cancel an order that is paid already.
+      if (order.paidAt case final at?) OrderTimelineStep(stage: .paid, reached: true, at: at),
+      if (order.processingAt case final at?)
+        OrderTimelineStep(stage: .processing, reached: true, at: at),
+      OrderTimelineStep(stage: .cancelled, reached: true, at: order.cancelledAt),
+    ];
   }
   final rank = _fulfilmentRank[order.status] ?? 0;
   final refunded = order.status == 'refunded';
@@ -51,6 +58,8 @@ List<OrderTimelineStep> orderTimeline(OrderModel order) {
   if (!refunded) return steps;
   return [
     ...steps.where((step) => step.reached),
+    if (order.cancelledAt case final at?)
+      OrderTimelineStep(stage: .cancelled, reached: true, at: at),
     OrderTimelineStep(stage: .refunded, reached: true, at: order.refundedAt),
   ];
 }

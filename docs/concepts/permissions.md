@@ -15,7 +15,7 @@ flowchart TD
 
 Merely accessing the seller screen does not authorize a write. The seller group checks the current account: an approved seller, or someone who works for a shop.
 
-[application.go · L1056–1060](../../backend/internal/app/application.go#L1056-L1060)
+[application.go · L1060–1064](../../backend/internal/app/application.go#L1060-L1064)
 
 ```go
 seller := api.Group(

@@ -578,6 +578,7 @@ type refundRequestDocument struct {
 	Resolution            string     `bson:"resolution,omitempty"`
 	AmountSatang          int64      `bson:"amount_satang"`
 	ItemsSatang           int64      `bson:"items_satang,omitempty"`
+	ByShop                bool       `bson:"by_shop,omitempty"`
 	Currency              string     `bson:"currency"`
 	PaymentProvider       string     `bson:"payment_provider"`
 	PaymentReference      string     `bson:"payment_reference"`

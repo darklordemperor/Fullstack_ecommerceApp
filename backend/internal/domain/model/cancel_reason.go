@@ -1,7 +1,8 @@
 package model
 
-// Why an order was cancelled before it was paid. A customer may pick one of
-// CustomerCancelReasons; the others are set by the system.
+// Why an order was cancelled. ValidCustomerCancelReason lists what a customer
+// may pick before paying, ValidShopCancelReason what a shop may pick after;
+// the others are set by the system.
 const (
 	CancelReasonChangedMind    = "changed_mind"
 	CancelReasonWrongItem      = "wrong_item"
@@ -15,6 +16,12 @@ const (
 	CancelReasonExpired = "expired"
 	// CancelReasonPaymentFailed is an order whose payment the provider refused.
 	CancelReasonPaymentFailed = "payment_failed"
+	// Why a shop cancelled an order that was paid already.
+	CancelReasonOutOfStock    = "out_of_stock"
+	CancelReasonCannotDeliver = "cannot_deliver"
+	CancelReasonWrongPrice    = "wrong_price"
+	CancelReasonCustomerAsked = "customer_asked"
+
 	// CancelReasonNotGiven counts orders without a reason; it is never stored.
 	CancelReasonNotGiven = "not_given"
 )
@@ -24,6 +31,16 @@ func ValidCustomerCancelReason(reason string) bool {
 	switch reason {
 	case CancelReasonChangedMind, CancelReasonWrongItem, CancelReasonWrongAddress, CancelReasonFoundCheaper,
 		CancelReasonShippingCost, CancelReasonPaymentProblem, CancelReasonOther:
+		return true
+	default:
+		return false
+	}
+}
+
+// ValidShopCancelReason tells whether a shop may give the reason.
+func ValidShopCancelReason(reason string) bool {
+	switch reason {
+	case CancelReasonOutOfStock, CancelReasonCannotDeliver, CancelReasonWrongPrice, CancelReasonCustomerAsked:
 		return true
 	default:
 		return false

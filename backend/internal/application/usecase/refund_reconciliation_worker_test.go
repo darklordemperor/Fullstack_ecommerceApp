@@ -130,3 +130,28 @@ func (t immediateTransaction) WithinTransactionThen(ctx context.Context, fn func
 	applied()
 	return nil
 }
+
+func TestShopRefundIsSentAgainButNotAfterTheProviderForgot(t *testing.T) {
+	_, orders := refundFixture()
+	refunds := newRefundRepositoryFake()
+	gateway := &refundGatewayFake{err: errors.New("provider unavailable")}
+	refundUsecase := NewRefundUsecase(refunds, orders, nil).WithProvider(gateway)
+	request, err := refundUsecase.createForShop(context.Background(), &orders.orders[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	stored := refunds.items[request.ID]
+	stored.CreatedAt = time.Now()
+	worker := NewRefundReconciliationWorker(
+		refunds, gateway, refundUsecase, immediateTransaction{}, "worker-a", time.Second, time.Minute,
+	)
+	if !worker.processOne(context.Background()) || gateway.calls != 1 || stored.NextReconcileAt == nil {
+		t.Fatalf("a failed submission must be tried later: %d calls, %+v", gateway.calls, stored)
+	}
+
+	gateway.err, stored.NextReconcileAt = nil, nil
+	stored.CreatedAt = time.Now().Add(-refundSubmitWindow - time.Minute)
+	if worker.processOne(context.Background()) || gateway.calls != 1 {
+		t.Fatalf("an old refund was sent again: %d calls", gateway.calls)
+	}
+}

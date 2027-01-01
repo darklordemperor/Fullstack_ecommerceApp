@@ -521,9 +521,12 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		shopStaff:   handler.NewShopStaffHandler(shopStaffUsecase),
 		staffAccess: shopStaffUsecase,
 		wishlist:    handler.NewWishlistShareHandler(wishlistShareUsecase),
-		banner:      handler.NewHomeBannerHandler(usecase.NewHomeBannerUsecase(bannerRepo, pricedProducts), adminUsecase),
-		category:    handler.NewProductCategoryHandler(usecase.NewProductCategoryUsecase(categoryRepo), adminUsecase),
-		stockAlert:  handler.NewStockAlertHandler(stockAlertUsecase),
+		shopCancel: handler.NewShopCancelHandler(usecase.NewShopCancelUsecase(
+			orderRepo, refundUsecase, returnUsecase, couponRepo, userRepo, adminOperationsRepo, notificationRepo,
+		)),
+		banner:     handler.NewHomeBannerHandler(usecase.NewHomeBannerUsecase(bannerRepo, pricedProducts), adminUsecase),
+		category:   handler.NewProductCategoryHandler(usecase.NewProductCategoryUsecase(categoryRepo), adminUsecase),
+		stockAlert: handler.NewStockAlertHandler(stockAlertUsecase),
 		shopNews: handler.NewShopNewsHandler(usecase.NewShopNewsUsecase(
 			repository.NewShopNewsRepository(mongoDB.Database), sellerProfileUsecase, productRepo,
 			notificationOutboxRepo, txManager,
@@ -755,6 +758,7 @@ type routeHandlers struct {
 	points          *handler.PointsHandler
 	shopNews        *handler.ShopNewsHandler
 	wishlist        *handler.WishlistShareHandler
+	shopCancel      *handler.ShopCancelHandler
 	banner          *handler.HomeBannerHandler
 	category        *handler.ProductCategoryHandler
 	shopStaff       *handler.ShopStaffHandler
@@ -1123,6 +1127,7 @@ func registerRoutes(
 	seller.PUT("/reviews/:id/reply", h.reviewReply.Reply)
 	seller.DELETE("/reviews/:id/reply", h.reviewReply.Remove)
 	seller.PUT("/orders/:id/fulfillment", h.order.UpdateFulfillment)
+	seller.POST("/orders/:id/cancel", h.shopCancel.Cancel)
 	seller.GET("/parcel-carriers", h.order.ParcelCarriers)
 	seller.GET("/stats", h.seller.Stats)
 	seller.GET("/analytics", h.seller.Analytics)

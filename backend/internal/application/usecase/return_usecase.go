@@ -429,24 +429,32 @@ func (u *ReturnUsecase) Restock(ctx context.Context, sellerID, returnID model.ID
 		if !marked {
 			return domain.ErrAlreadyRestocked
 		}
-		movements := make([]model.InventoryMovement, 0, len(lines))
-		for _, line := range lines {
-			if err := u.restock.products.RestoreStock(txCtx, line.ProductID, line.VariantID, line.Quantity); err != nil {
-				return fmt.Errorf("restock returned product: %w", err)
-			}
-			movements = append(movements, model.InventoryMovement{
-				ID: model.NewID(), ReservationID: line.ID, CheckoutID: line.CheckoutID,
-				SellerID: line.SellerID, ProductID: line.ProductID, ProductName: line.ProductName,
-				VariantID: line.VariantID, Quantity: line.Quantity, Delta: line.Quantity,
-				Type: model.InventoryMovementRestocked, Reason: "return_restocked", CreatedAt: now,
-			})
-		}
-		return u.restock.movements.AppendMany(txCtx, movements)
+		return u.restock.putBack(txCtx, lines, "return_restocked", now)
 	})
 	if err != nil {
 		return nil, err
 	}
 	return u.returns.FindByID(ctx, request.ID)
+}
+
+// putBack adds the units of committed reservations to the stock again and
+// books it in the inventory ledger.
+func (r *returnRestock) putBack(
+	ctx context.Context, lines []model.StockReservation, reason string, now time.Time,
+) error {
+	movements := make([]model.InventoryMovement, 0, len(lines))
+	for _, line := range lines {
+		if err := r.products.RestoreStock(ctx, line.ProductID, line.VariantID, line.Quantity); err != nil {
+			return fmt.Errorf("put product back into stock: %w", err)
+		}
+		movements = append(movements, model.InventoryMovement{
+			ID: model.NewID(), ReservationID: line.ID, CheckoutID: line.CheckoutID,
+			SellerID: line.SellerID, ProductID: line.ProductID, ProductName: line.ProductName,
+			VariantID: line.VariantID, Quantity: line.Quantity, Delta: line.Quantity,
+			Type: model.InventoryMovementRestocked, Reason: reason, CreatedAt: now,
+		})
+	}
+	return r.movements.AppendMany(ctx, movements)
 }
 
 // restockLines are the committed reservation lines to put back: all of the
@@ -457,12 +465,7 @@ func restockLines(
 	reservations []model.StockReservation,
 	sellerID model.ID,
 ) []model.StockReservation {
-	committed := make([]model.StockReservation, 0, len(reservations))
-	for _, reservation := range reservations {
-		if reservation.SellerID == sellerID && reservation.Status == model.StockReservationCommitted {
-			committed = append(committed, reservation)
-		}
-	}
+	committed := committedLines(reservations, sellerID)
 	if !request.Partial {
 		return committed
 	}
@@ -614,4 +617,15 @@ func (u *ReturnUsecase) notify(
 			model.ReturnNotificationEventData: event, "kind": request.Kind,
 		},
 	}})
+}
+
+// committedLines are the shop's sold lines of a checkout.
+func committedLines(reservations []model.StockReservation, sellerID model.ID) []model.StockReservation {
+	committed := make([]model.StockReservation, 0, len(reservations))
+	for _, reservation := range reservations {
+		if reservation.SellerID == sellerID && reservation.Status == model.StockReservationCommitted {
+			committed = append(committed, reservation)
+		}
+	}
+	return committed
 }

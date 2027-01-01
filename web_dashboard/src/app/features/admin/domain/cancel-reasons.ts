@@ -8,6 +8,10 @@ const LABELS: Record<string, string> = {
   other: 'Other',
   expired: 'Not paid in time',
   payment_failed: 'Payment refused',
+  out_of_stock: 'Shop: out of stock',
+  cannot_deliver: 'Shop: cannot deliver',
+  wrong_price: 'Shop: wrong price',
+  customer_asked: 'Shop: customer asked',
   not_given: 'No reason given',
 };
 

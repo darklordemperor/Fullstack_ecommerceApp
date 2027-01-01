@@ -134,7 +134,7 @@ func PushCategory(notificationType string) string {
 	switch notificationType {
 	case NotificationTypePayment, NotificationTypeShipment, NotificationTypeRefund, NotificationTypeSupport,
 		NotificationTypeReturn, NotificationTypeAddressChanged, NotificationTypeOrderReceived,
-		NotificationTypeShipDue, NotificationTypeOrderLate:
+		NotificationTypeShipDue, NotificationTypeOrderLate, NotificationTypeOrderCancelled:
 		return PushCategoryOrders
 	case NotificationTypeBackInStock, NotificationTypeLowStock:
 		return PushCategoryStockAlerts

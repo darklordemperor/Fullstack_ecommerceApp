@@ -283,7 +283,7 @@ func (r *RefundRepository) CountByCustomer(
 	since time.Time,
 ) (int64, error) {
 	return r.collection.CountDocuments(ctx, bson.M{
-		"customer_id": customerID, "created_at": bson.M{"$gte": since},
+		"customer_id": customerID, "created_at": bson.M{"$gte": since}, "by_shop": bson.M{"$ne": true},
 	})
 }
 
@@ -380,19 +380,39 @@ func (r *RefundRepository) ClaimProviderReconciliation(
 	now time.Time,
 	lease time.Duration,
 ) (*model.RefundRequest, error) {
-	filter := bson.M{
+	return r.claim(ctx, bson.M{
 		"status":             model.RefundStatusApprovedPendingProvider,
 		"provider_refund_id": bson.M{"$type": "string", "$ne": ""},
-		"$and": bson.A{
-			bson.M{"$or": bson.A{
-				bson.M{"next_reconcile_at": bson.M{"$exists": false}},
-				bson.M{"next_reconcile_at": bson.M{"$lte": now}},
-			}},
-			bson.M{"$or": bson.A{
-				bson.M{"reconcile_lease_until": bson.M{"$exists": false}},
-				bson.M{"reconcile_lease_until": bson.M{"$lte": now}},
-			}},
-		},
+	}, workerID, now, lease)
+}
+
+func (r *RefundRepository) ClaimSubmission(
+	ctx context.Context,
+	workerID string,
+	now, createdAfter time.Time,
+	lease time.Duration,
+) (*model.RefundRequest, error) {
+	return r.claim(ctx, bson.M{
+		"by_shop":            true,
+		"status":             model.RefundStatusApprovedPendingProvider,
+		"provider_refund_id": bson.M{"$exists": false},
+		"created_at":         bson.M{"$gt": createdAfter},
+	}, workerID, now, lease)
+}
+
+// claim leases the matching refund that has waited longest.
+func (r *RefundRepository) claim(
+	ctx context.Context, filter bson.M, workerID string, now time.Time, lease time.Duration,
+) (*model.RefundRequest, error) {
+	filter["$and"] = bson.A{
+		bson.M{"$or": bson.A{
+			bson.M{"next_reconcile_at": bson.M{"$exists": false}},
+			bson.M{"next_reconcile_at": bson.M{"$lte": now}},
+		}},
+		bson.M{"$or": bson.A{
+			bson.M{"reconcile_lease_until": bson.M{"$exists": false}},
+			bson.M{"reconcile_lease_until": bson.M{"$lte": now}},
+		}},
 	}
 	update := bson.M{
 		"$set": bson.M{

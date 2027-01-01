@@ -492,7 +492,10 @@ type RefundRequest struct {
 	AmountSatang int64    `json:"amount_satang"`
 	// ItemsSatang is set for a partial refund: the value of the returned
 	// items before discounts. Zero refunds the whole order.
-	ItemsSatang           int64      `json:"items_satang,omitempty"`
+	ItemsSatang int64 `json:"items_satang,omitempty"`
+	// ByShop marks the refund of an order its shop cancelled: no admin approves
+	// it, a worker sends it to the provider, and it says nothing about the customer.
+	ByShop                bool       `json:"by_shop,omitempty"`
 	Currency              string     `json:"currency"`
 	PaymentProvider       string     `json:"payment_provider"`
 	PaymentReference      string     `json:"payment_reference"`

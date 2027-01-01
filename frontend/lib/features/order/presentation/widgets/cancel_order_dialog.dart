@@ -86,5 +86,9 @@ String cancelReasonLabel(AppLocalizations l10n, OrderCancelReason reason) => swi
   .other => l10n.cancelReasonOther,
   .expired => l10n.cancelReasonExpired,
   .paymentFailed => l10n.cancelReasonPaymentFailed,
+  .outOfStock => l10n.cancelReasonOutOfStock,
+  .cannotDeliver => l10n.cancelReasonCannotDeliver,
+  .wrongPrice => l10n.cancelReasonWrongPrice,
+  .customerAsked => l10n.cancelReasonCustomerAsked,
   .notGiven => l10n.cancelReasonNotGiven,
 };

@@ -1686,5 +1686,17 @@
   "sharedWishlistGone": "This wishlist is no longer shared",
   "sharedWishlistGoneBody": "Ask the person who sent you the link for a new one.",
   "sharedWishlistEmpty": "Nothing on this wishlist yet",
-  "sharedWishlistEmptyBody": "Products show here as soon as they are added."
+  "sharedWishlistEmptyBody": "Products show here as soon as they are added.",
+  "cancelReasonOutOfStock": "Out of stock",
+  "cancelReasonCannotDeliver": "The shop cannot deliver it",
+  "cancelReasonWrongPrice": "The price was wrong",
+  "cancelReasonCustomerAsked": "The customer asked for it",
+  "shopCancelBody": "The customer gets back everything they paid, and the products go back into your stock. This cannot be undone.",
+  "shopCancelQuestion": "Why? The customer will see it.",
+  "shopCancelStockHint": "The stock count goes up again. Correct it afterwards if you have none left.",
+  "shopCancelConfirm": "Cancel and refund",
+  "orderCancelClosed": "Only a paid order that is not shipped yet can be cancelled.",
+  "orderCancelledNoticeTitle": "The shop cancelled your order",
+  "orderCancelledNoticeBody": "{shop} cancelled order #{order}. You get back everything you paid for it.",
+  "@orderCancelledNoticeBody": {"placeholders":{"shop":{"type":"String"},"order":{"type":"String"}}}
 }

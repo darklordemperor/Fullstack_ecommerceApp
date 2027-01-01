@@ -3297,6 +3297,34 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
 
+  /seller/orders/{id}/cancel:
+    post:
+      operationId: cancelPaidOrder
+      tags: [seller]
+      summary: Cancel a paid order that is not shipped yet
+      description: >-
+        For the shop's owner, not its staff. The customer gets everything back without an administrator's
+        approval: the order is `cancelled` at once and `refunded` when the payment provider is done. Units go
+        back into stock; a coupon comes back once every order of the checkout that used it is cancelled, points
+        with the refund. Flash sale units stay used. Repeating it changes nothing. Always audited.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, enum: [out_of_stock, cannot_deliver, wrong_price, customer_asked] }
+      responses:
+        "200": { description: Order cancelled and its refund started }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
   /orders:
     get:
       tags: [cart]
@@ -6001,7 +6029,7 @@ components:
       properties:
         format_version:
           type: integer
-          enum: [29]
+          enum: [30]
           description: >-
             2 added restock_alerts, 3 added product_questions, 4 added
             push_devices and push_preferences, 5 added payout_account, 6
@@ -6018,7 +6046,7 @@ components:
             items of orders and return_requests, 26 added point_lots, point_entries and points_discount_satang
             to orders, 27 added push_preferences.expiry_reminders, 28 added
             ship_by to orders, 29 added
-            wishlist_shared_since; saved exports with an older version lack those fields.
+            wishlist_shared_since, 30 added by_shop to refund_requests; saved exports with an older version lack those fields.
         point_lots: { type: array, items: { $ref: "#/components/schemas/PointLot" }, description: Loyalty points received (since format 26) }
         point_entries: { type: array, items: { $ref: "#/components/schemas/PointEntry" }, description: How they changed (since format 26) }
         shop_sections: { allOf: [{ $ref: "#/components/schemas/ShopSections" }], description: How a shop arranges its page (since format 24) }
@@ -7293,9 +7321,11 @@ components:
     CancelReason:
       type: string
       description: >-
-        Why an order was cancelled before payment. `expired` and `payment_failed` are set by the system; the
-        others were picked by the customer. Missing when the customer gave none.
-      enum: [changed_mind, wrong_item, wrong_address, found_cheaper, shipping_cost, payment_problem, other, expired, payment_failed]
+        Why an order was cancelled. `expired` and `payment_failed` are set by the system; out_of_stock,
+        cannot_deliver, wrong_price and customer_asked were picked by the shop after payment (the order is
+        then refunded), the others by the customer before it. Missing when the customer gave none.
+      enum: [changed_mind, wrong_item, wrong_address, found_cheaper, shipping_cost, payment_problem, other, expired, payment_failed,
+        out_of_stock, cannot_deliver, wrong_price, customer_asked]
 
     CancelReasons:
       type: array
@@ -8339,8 +8369,10 @@ components:
           enum: [payment, shipment, support, refund, product, voucher, follow_reward, back_in_stock, low_stock, new_sign_in, email_changed,
             product_question, question_answered, review_reply, price_drop, wishlist_flash_sale, content_removed, review_reminder,
             cart_reminder, points_expiring, vouchers_expiring, address_changed, order_received,
-            ship_due, order_late]
+            ship_due, order_late, order_cancelled]
           description: >-
+            order_cancelled tells a customer that the shop cancelled a paid order (data.order_id,
+            data.order_number, data.shop, data.reason).
             ship_due tells a shop at 9 in the morning (Bangkok) how many orders it should ship that day
             (data.orders). order_late tells a customer, once, that an order was not shipped by that day
             (data.order_id, data.order_number, data.shop).
@@ -8473,6 +8505,7 @@ components:
         risk_signals: { type: array, items: { type: string } }
         resolution: { type: string }
         amount_satang: { type: integer, format: int64, minimum: 1 }
+        by_shop: { type: boolean, description: The shop cancelled the order; no approval was needed }
         items_satang: { type: integer, format: int64, description: For a partial return's refund, the returned items' value before discounts; absent for a whole order. }
         currency: { type: string, minLength: 3, maxLength: 3, example: thb }
         payment_provider: { type: string, example: stripe }

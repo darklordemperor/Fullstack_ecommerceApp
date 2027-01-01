@@ -8144,6 +8144,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Products show here as soon as they are added.'**
   String get sharedWishlistEmptyBody;
+
+  /// No description provided for @cancelReasonOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get cancelReasonOutOfStock;
+
+  /// No description provided for @cancelReasonCannotDeliver.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop cannot deliver it'**
+  String get cancelReasonCannotDeliver;
+
+  /// No description provided for @cancelReasonWrongPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'The price was wrong'**
+  String get cancelReasonWrongPrice;
+
+  /// No description provided for @cancelReasonCustomerAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer asked for it'**
+  String get cancelReasonCustomerAsked;
+
+  /// No description provided for @shopCancelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer gets back everything they paid, and the products go back into your stock. This cannot be undone.'**
+  String get shopCancelBody;
+
+  /// No description provided for @shopCancelQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Why? The customer will see it.'**
+  String get shopCancelQuestion;
+
+  /// No description provided for @shopCancelStockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The stock count goes up again. Correct it afterwards if you have none left.'**
+  String get shopCancelStockHint;
+
+  /// No description provided for @shopCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel and refund'**
+  String get shopCancelConfirm;
+
+  /// No description provided for @orderCancelClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a paid order that is not shipped yet can be cancelled.'**
+  String get orderCancelClosed;
+
+  /// No description provided for @orderCancelledNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop cancelled your order'**
+  String get orderCancelledNoticeTitle;
+
+  /// No description provided for @orderCancelledNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop} cancelled order #{order}. You get back everything you paid for it.'**
+  String orderCancelledNoticeBody(String shop, String order);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -262,6 +262,7 @@ abstract final class AppWidgetKeys {
   static const shipOrdersConfirm = ValueKey<String>('ship-orders-confirm');
   static ValueKey<String> shipOrderNumber(String id) => ValueKey('ship-order-number-$id');
   static const downloadOrders = ValueKey<String>('download-orders');
+  static ValueKey<String> shopCancelOrder(String orderId) => ValueKey('shop-cancel-$orderId');
   static ValueKey<String> orderCancelReason(String reason) =>
       ValueKey<String>('order-cancel-reason-$reason');
   static ValueKey<String> copyProductButton(String productId) =>

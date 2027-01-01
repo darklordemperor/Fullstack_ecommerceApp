@@ -818,6 +818,10 @@ type CouponRepository interface {
 	) error
 	RedeemCheckout(ctx context.Context, checkoutKey string) error
 	ReleaseCheckout(ctx context.Context, checkoutKey string) error
+	// GiveBack makes a redeemed coupon usable again once all orders of the
+	// checkout that used it were cancelled by their shops; orders is how many
+	// there are, orderID the one cancelled now.
+	GiveBack(ctx context.Context, checkoutKey string, couponID, orderID model.ID, orders int) error
 	ListPublicBySeller(ctx context.Context, sellerID model.ID, limit int) ([]model.ShopVoucher, error)
 	FindActiveFollowReward(ctx context.Context, sellerID model.ID) (*model.Coupon, error)
 	HasFollowReward(ctx context.Context, userID, couponID model.ID) (bool, error)
@@ -1002,6 +1006,7 @@ type RefundRepository interface {
 	FindByCustomer(ctx context.Context, customerID model.ID) ([]model.RefundRequest, error)
 	PageByCustomer(ctx context.Context, customerID model.ID, page model.PageRequest) ([]model.RefundRequest, model.PageMeta, error)
 	FindAll(ctx context.Context, status string, page, limit int) ([]model.RefundRequest, model.PageMeta, error)
+	// CountByCustomer leaves out the refunds of orders their shop cancelled.
 	CountByCustomer(ctx context.Context, customerID model.ID, since time.Time) (int64, error)
 	TransitionStatus(
 		ctx context.Context,
@@ -1026,6 +1031,14 @@ type RefundRepository interface {
 		ctx context.Context,
 		workerID string,
 		now time.Time,
+		lease time.Duration,
+	) (*model.RefundRequest, error)
+	// ClaimSubmission leases a ByShop refund made after createdAfter that the
+	// provider does not have yet; nil when there is none.
+	ClaimSubmission(
+		ctx context.Context,
+		workerID string,
+		now, createdAfter time.Time,
 		lease time.Duration,
 	) (*model.RefundRequest, error)
 	ScheduleProviderReconciliation(

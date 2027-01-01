@@ -18,6 +18,7 @@ import 'package:ecommerce_frontend/features/seller/presentation/widgets/order_fi
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/parcel_carrier_field.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/seller_order_recipient.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/ship_by_line.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_cancel_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -157,6 +158,7 @@ class SellerOrderCard extends StatelessWidget {
               crossAxisAlignment: .center,
               spacing: AppSpace.sm,
               children: [
+                ShopCancelButton(orderId: order.id, status: order.status),
                 PackingSlipButton(orderId: order.id, status: order.status),
                 SellerFulfillmentAction(orderId: order.id, status: order.status),
               ],

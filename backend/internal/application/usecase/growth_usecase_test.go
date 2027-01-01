@@ -744,6 +744,8 @@ func (f *couponFake) RedeemCheckout(context.Context, string) error {
 	f.redeemCalls++
 	return nil
 }
+func (f *couponFake) GiveBack(context.Context, string, model.ID, model.ID, int) error { return nil }
+
 func (f *couponFake) ReleaseCheckout(context.Context, string) error {
 	f.releaseCalls++
 	return nil

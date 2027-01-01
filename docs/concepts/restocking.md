@@ -31,7 +31,7 @@ if u.restock == nil || request.Kind != model.ReturnKindRefund ||
 
 The conditional mark, restoration and inventory movement share a transaction. A second attempt hits already_restocked. A partial return restores only the selected quantities.
 
-[return_usecase.go · L425–443](../../backend/internal/application/usecase/return_usecase.go#L425-L443)
+[return_usecase.go · L425–432](../../backend/internal/application/usecase/return_usecase.go#L425-L432)
 
 ```go
 marked, err := u.returns.MarkRestocked(txCtx, request.ID, now)
@@ -41,18 +41,7 @@ if err != nil {
 if !marked {
 	return domain.ErrAlreadyRestocked
 }
-movements := make([]model.InventoryMovement, 0, len(lines))
-for _, line := range lines {
-	if err := u.restock.products.RestoreStock(txCtx, line.ProductID, line.VariantID, line.Quantity); err != nil {
-		return fmt.Errorf("restock returned product: %w", err)
-	}
-	movements = append(movements, model.InventoryMovement{
-		ID: model.NewID(), ReservationID: line.ID, CheckoutID: line.CheckoutID,
-		SellerID: line.SellerID, ProductID: line.ProductID, ProductName: line.ProductName,
-		VariantID: line.VariantID, Quantity: line.Quantity, Delta: line.Quantity,
-		Type: model.InventoryMovementRestocked, Reason: "return_restocked", CreatedAt: now,
-	})
-}
+return u.restock.putBack(txCtx, lines, "return_restocked", now)
 ```
 
 ## Check it

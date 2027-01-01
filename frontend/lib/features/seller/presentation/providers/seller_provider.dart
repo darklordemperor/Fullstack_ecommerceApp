@@ -2,6 +2,7 @@ import 'package:ecommerce_frontend/core/network/dio_provider.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list.dart';
 import 'package:ecommerce_frontend/core/paging/paged_list_notifier.dart';
 import 'package:ecommerce_frontend/core/session/session_epoch.dart';
+import 'package:ecommerce_frontend/features/order/domain/entities/order_cancel_reason.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
@@ -149,7 +150,24 @@ class SellerFulfillment extends _$SellerFulfillment {
     String status, {
     String? trackingCarrier,
     String? trackingNumber,
-  }) async {
+  }) => _change(
+    orderId,
+    (seller) => seller.updateFulfillment(
+      orderId,
+      status,
+      trackingCarrier: trackingCarrier,
+      trackingNumber: trackingNumber,
+    ),
+  );
+
+  /// Cancels a paid order; its customer is refunded.
+  Future<void> cancel(String orderId, OrderCancelReason reason) =>
+      _change(orderId, (seller) => seller.cancelOrder(orderId, reason));
+
+  Future<void> _change(
+    String orderId,
+    Future<void> Function(SellerRepository seller) change,
+  ) async {
     if (state.updatingOrderId != null) return;
     state = SellerFulfillmentState(
       updatingOrderId: orderId,
@@ -157,14 +175,7 @@ class SellerFulfillment extends _$SellerFulfillment {
       errorSerial: state.errorSerial,
     );
     try {
-      await ref
-          .read(sellerRepositoryProvider)
-          .updateFulfillment(
-            orderId,
-            status,
-            trackingCarrier: trackingCarrier,
-            trackingNumber: trackingNumber,
-          );
+      await change(ref.read(sellerRepositoryProvider));
       if (!ref.mounted) return;
       ref.invalidate(sellerOrdersProvider);
       ref.invalidate(sellerStatsProvider);

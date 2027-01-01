@@ -203,6 +203,25 @@ func (r *OrderRepository) CancelByIDs(
 	return err
 }
 
+// CancelPaid cancels a paid order of the shop that is not shipped yet. The
+// payment stays paid until its refund completes (MarkRefunded).
+func (r *OrderRepository) CancelPaid(ctx context.Context, sellerID, orderID model.ID, reason string) (bool, error) {
+	now := time.Now().UTC()
+	result, err := r.collection.UpdateOne(ctx, bson.M{
+		"_id": orderID, "seller_id": sellerID, "payment_status": model.PaymentStatusPaid,
+		"status": bson.M{"$in": bson.A{model.OrderStatusPaid, model.OrderStatusProcessing}},
+	}, bson.M{
+		"$set": bson.M{
+			"status": model.OrderStatusCancelled, "cancel_reason": reason, "cancelled_at": now, "updated_at": now,
+		},
+		"$unset": bson.M{"ship_alert": ""},
+	})
+	if err != nil {
+		return false, err
+	}
+	return result.MatchedCount == 1, nil
+}
+
 // cancelReasonCounts groups the cancelled orders that match by their reason.
 func cancelReasonCounts(
 	ctx context.Context, orders *mongo.Collection, match bson.M,

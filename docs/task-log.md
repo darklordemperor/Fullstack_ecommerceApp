@@ -2608,3 +2608,19 @@ forecast, delivery dates and cart reminders.
 - Switching it off ends the link at once and for good; sharing again makes a new one.
 - The code of the link is kept out of logs, traces, telemetry and the data export.
 - Verified: Go unit, lint, MongoDB suite, Flutter tests, catalogue tool tests.
+
+### 9. Shops cancel a paid order before shipping
+
+- The shop's owner picks a reason and confirms. The customer gets everything back without
+  waiting for an administrator, and is told. Staff cannot do it, since it pays money back.
+- In one step the order is cancelled, its units go back into stock, the refund is opened
+  and the audit log is written. Points come back with the refund. A voucher comes back
+  once all orders that shared it are cancelled.
+- The refund is sent by the worker, so a provider that does not answer only delays it. It
+  stops repeating after 20 hours, before the provider could take it for a second refund.
+- The order's progress now shows the payment, the cancellation with its reason, and the
+  refund. Flash sale units and the sold count stay, as for other refunds.
+- Integration tests wait up to a minute to drop their database: 15 seconds was too short
+  twice while the other suites ran.
+- Verified: Go unit, lint, MongoDB suite with the mock provider, Flutter tests, dashboard
+  tests. A real provider was not used.
