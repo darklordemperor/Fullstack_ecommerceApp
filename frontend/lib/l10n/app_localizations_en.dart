@@ -4548,4 +4548,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatAutoReplySave => 'Save';
+
+  @override
+  String get specifications => 'Specifications';
+
+  @override
+  String get specificationsHelp =>
+      'Facts customers look for. Products can be compared by them, so use the same names for similar products.';
+
+  @override
+  String get specificationSuggestions => 'Material,Weight,Dimensions,Made in';
+
+  @override
+  String get specificationName => 'Name';
+
+  @override
+  String get specificationValue => 'Value';
+
+  @override
+  String get specificationAdd => 'Other';
+
+  @override
+  String get specificationRemove => 'Remove specification';
+
+  @override
+  String get specificationNameMissing => 'Enter a name.';
+
+  @override
+  String get specificationNameTwice => 'This name is already used.';
+
+  @override
+  String get specificationValueMissing => 'Enter a value.';
+
+  @override
+  String get sizeTable => 'Size table';
+
+  @override
+  String get sizeTableHelp =>
+      'Optional. Write the titles first, then one size per line, with commas between the cells, or paste it from a spreadsheet.';
+
+  @override
+  String get sizeTableHint => 'Size, Chest (cm), Length (cm)\nS, 90, 66\nM, 96, 68';
+
+  @override
+  String get sizeTableInvalid =>
+      'Every line needs the same number of cells: 2 to 8 columns, up to 30 sizes, at most 30 characters per cell.';
 }

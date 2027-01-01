@@ -5973,6 +5973,11 @@ components:
           description: When a hidden product goes on sale by itself; missing when nothing is planned.
         quantity_discount:
           $ref: "#/components/schemas/QuantityDiscount"
+        specifications:
+          type: array
+          items: { $ref: "#/components/schemas/ProductSpecification" }
+        size_table:
+          $ref: "#/components/schemas/SizeTable"
 
     ShopNews:
       type: object
@@ -5989,6 +5994,24 @@ components:
       properties:
         items: { type: array, items: { $ref: "#/components/schemas/ShopNews" } }
         left_this_week: { type: integer, minimum: 0, maximum: 2 }
+    ProductSpecification:
+      type: object
+      required: [name, value]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 40, example: Material }
+        value: { type: string, minLength: 1, maxLength: 120, example: Cotton }
+
+    SizeTable:
+      type: object
+      required: [columns, rows]
+      properties:
+        columns: { type: array, maxItems: 8, items: { type: string, maxLength: 30 }, description: "Titles, two or more; the first column names the size" }
+        rows:
+          type: array
+          maxItems: 30
+          description: One per size, with a cell per column; only measurements may be empty.
+          items: { type: array, items: { type: string, maxLength: 30 } }
+
     QuantityDiscount:
       type: object
       required: [min_quantity, discount_percent]
@@ -7145,6 +7168,16 @@ components:
             Only when creating: the product stays hidden until then, at most 90
             days ahead (400 `invalid_publish_time`). An edit ignores it; change
             the time with PUT /seller/products/{id}/hidden.
+        specifications:
+          type: array
+          maxItems: 20
+          description: >-
+            Different names, else 400 `invalid_product_details`. An edit without
+            the field keeps them, an empty list takes them off.
+          items: { $ref: "#/components/schemas/ProductSpecification" }
+        size_table:
+          description: An edit without the field keeps it, one without columns and rows takes it off.
+          allOf: [{ $ref: "#/components/schemas/SizeTable" }]
 
     ProductVariantRequest:
       type: object

@@ -2443,3 +2443,16 @@ forecast, delivery dates and cart reminders.
   supported.
 - No migration; the export is now format 23.
 - Verified: Go unit, lint, MongoDB suite, Flutter tests. Not run natively yet.
+
+### 7. Specifications and size table
+
+- The product form has a list of facts, with the common names one tap away, and a
+  size table that is typed with commas or pasted from a spreadsheet and shown as a
+  table right away.
+- Shoppers see both under the description, and the comparison has a line for every
+  fact. Names are matched whatever their case, but a Thai and an English name for
+  the same fact stay two lines.
+- Older apps, price files and copies keep the details. The file that adds products
+  cannot set them. They are not searched.
+- No migration: products without them stay as they are.
+- Verified: Go unit, lint, MongoDB suite, Flutter tests. Not run natively yet.

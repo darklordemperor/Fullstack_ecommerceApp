@@ -7,6 +7,7 @@ import 'package:ecommerce_frontend/core/settings/app_settings.dart';
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/product_details.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_category_provider.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_comparison_provider.dart';
@@ -79,6 +80,13 @@ class ComparisonTable extends ConsumerWidget {
     final locale = ref.watch(moneyLocaleProvider);
     final theme = Theme.of(context);
     final columns = [for (final id in productIds) ref.watch(productDetailProvider(id))];
+    // Every fact a shop gave, once, however its name is written.
+    final specifications = <String, String>{};
+    for (final product in columns) {
+      for (final item in product.value?.specifications ?? const <ProductSpecification>[]) {
+        specifications.putIfAbsent(item.name.toLowerCase(), () => item.name);
+      }
+    }
     // Larger text needs wider columns, or every word would break.
     final width = min(MediaQuery.textScalerOf(context).scale(150), 260.0);
 
@@ -144,6 +152,8 @@ class ComparisonTable extends ConsumerWidget {
         }),
         row(l10n.category, (product) => ref.categoryLabel(context, product.category)),
         row(l10n.compareShop, (product) => product.sellerName),
+        for (final name in specifications.values)
+          row(name, (product) => product.specification(name) ?? '–'),
       ],
     );
   }

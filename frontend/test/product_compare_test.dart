@@ -23,6 +23,10 @@ final ProductModel _lamp = .fromJson({
   'category': 'Home',
   'rating_average': 4.5,
   'rating_count': 12,
+  'specifications': [
+    {'name': 'Material', 'value': 'Oak'},
+    {'name': 'Weight', 'value': '2 kg'},
+  ],
 });
 
 final ProductModel _shirt = .fromJson({
@@ -32,6 +36,9 @@ final ProductModel _shirt = .fromJson({
   'price_satang': 30000,
   'stock': 0,
   'category': 'Fashion',
+  'specifications': [
+    {'name': 'material', 'value': 'Linen'},
+  ],
   'variants': [
     {'id': 's', 'name': 'Size S', 'price_satang': 30000, 'stock': 0, 'active': true},
     {'id': 'l', 'name': 'Size L', 'price_satang': 35000, 'stock': 0, 'active': true},
@@ -95,6 +102,11 @@ void main() {
     expect(find.text('Out of stock'), findsOneWidget);
     expect(find.text('Size S, Size L'), findsOneWidget, reason: 'options off sale stay out');
     expect(find.text('Could not be loaded'), findsOneWidget);
+    // One line per fact, whatever case the shops wrote its name in.
+    expect(find.text('Material'), findsNWidgets(3));
+    expect(find.text('Oak'), findsOneWidget);
+    expect(find.text('Linen'), findsOneWidget);
+    expect(find.text('2 kg'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Take Reading lamp out of the comparison'));
     await tester.pumpUntilSettled();

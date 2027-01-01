@@ -356,6 +356,11 @@ product and seller detail links.
   comparing times when reading. Followers hear about a product once, when it
   first goes on sale (the outbox event key is per product). Hiding it without a
   time drops the plan; an edit ignores the field.
+- Specifications and size table (`specifications`, `size_table` on a product; 400
+  `invalid_product_details`): at most 20 facts with different names, and 2-8 titled
+  columns with up to 30 sizes. An edit without the fields keeps them (older apps),
+  empty ones take them off. Product cards leave them out; the comparison matches
+  facts by name whatever its case.
 - Copying a product (`POST /seller/products/{id}/copy`, optional `name`): the copy is
   hidden, has no stock, new variant ids and no reviews or sales. A product that was
   never on sale is stored `unannounced` (also a scheduled one), and its followers

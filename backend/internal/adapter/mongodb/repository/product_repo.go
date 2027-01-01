@@ -271,6 +271,7 @@ func (r *ProductRepository) Update(
 		"name": product.Name, "description": product.Description, "price": product.Price,
 		"price_satang": product.PriceSatang, "stock": product.Stock, "category": product.Category,
 		"images": product.Images, "variants": product.Variants, "updated_at": time.Now().UTC(),
+		"specifications": product.Specifications, "size_table": product.SizeTable,
 	}})
 	return result.MatchedCount > 0, err
 }

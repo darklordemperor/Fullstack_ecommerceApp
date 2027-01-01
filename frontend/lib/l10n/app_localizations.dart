@@ -7544,6 +7544,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get chatAutoReplySave;
+
+  /// No description provided for @specifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Specifications'**
+  String get specifications;
+
+  /// No description provided for @specificationsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Facts customers look for. Products can be compared by them, so use the same names for similar products.'**
+  String get specificationsHelp;
+
+  /// Names a shop can add with one tap, parted by commas without spaces
+  ///
+  /// In en, this message translates to:
+  /// **'Material,Weight,Dimensions,Made in'**
+  String get specificationSuggestions;
+
+  /// No description provided for @specificationName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get specificationName;
+
+  /// No description provided for @specificationValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get specificationValue;
+
+  /// No description provided for @specificationAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get specificationAdd;
+
+  /// No description provided for @specificationRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove specification'**
+  String get specificationRemove;
+
+  /// No description provided for @specificationNameMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get specificationNameMissing;
+
+  /// No description provided for @specificationNameTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is already used.'**
+  String get specificationNameTwice;
+
+  /// No description provided for @specificationValueMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value.'**
+  String get specificationValueMissing;
+
+  /// No description provided for @sizeTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Size table'**
+  String get sizeTable;
+
+  /// No description provided for @sizeTableHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Write the titles first, then one size per line, with commas between the cells, or paste it from a spreadsheet.'**
+  String get sizeTableHelp;
+
+  /// No description provided for @sizeTableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Size, Chest (cm), Length (cm)\nS, 90, 66\nM, 96, 68'**
+  String get sizeTableHint;
+
+  /// No description provided for @sizeTableInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Every line needs the same number of cells: 2 to 8 columns, up to 30 sizes, at most 30 characters per cell.'**
+  String get sizeTableInvalid;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

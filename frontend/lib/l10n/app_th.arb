@@ -1243,5 +1243,19 @@
   "chatAutoReplyEmpty": "เขียนข้อความตอบกลับก่อน",
   "chatAutoReplyHoursInvalid": "เวลาปิดต้องช้ากว่าเวลาเปิด",
   "chatAutomatic": "ตอบกลับอัตโนมัติ",
-  "chatAutoReplySave": "บันทึก"
+  "chatAutoReplySave": "บันทึก",
+  "specifications": "รายละเอียดสินค้า",
+  "specificationsHelp": "ข้อมูลที่ลูกค้ามักมองหา และใช้เปรียบเทียบสินค้าได้ จึงควรใช้ชื่อหัวข้อเดียวกันกับสินค้าที่คล้ายกัน",
+  "specificationSuggestions": "วัสดุ,น้ำหนัก,ขนาด,ผลิตที่",
+  "specificationName": "หัวข้อ",
+  "specificationValue": "รายละเอียด",
+  "specificationAdd": "อื่น ๆ",
+  "specificationRemove": "ลบรายละเอียดนี้",
+  "specificationNameMissing": "กรอกหัวข้อ",
+  "specificationNameTwice": "มีหัวข้อนี้แล้ว",
+  "specificationValueMissing": "กรอกรายละเอียด",
+  "sizeTable": "ตารางไซส์",
+  "sizeTableHelp": "ไม่บังคับ บรรทัดแรกเป็นชื่อคอลัมน์ จากนั้นบรรทัดละหนึ่งไซส์ คั่นแต่ละช่องด้วยเครื่องหมายจุลภาค หรือวางจากสเปรดชีตได้เลย",
+  "sizeTableHint": "ไซส์, รอบอก (ซม.), ความยาว (ซม.)\nS, 90, 66\nM, 96, 68",
+  "sizeTableInvalid": "ทุกบรรทัดต้องมีจำนวนช่องเท่ากัน มี 2 ถึง 8 คอลัมน์ ไม่เกิน 30 ไซส์ และช่องละไม่เกิน 30 ตัวอักษร"
 }

@@ -1566,5 +1566,20 @@
   "chatAutoReplyEmpty": "Write the answer first.",
   "chatAutoReplyHoursInvalid": "The closing time must be later than the opening time.",
   "chatAutomatic": "Automatic answer",
-  "chatAutoReplySave": "Save"
+  "chatAutoReplySave": "Save",
+  "specifications": "Specifications",
+  "specificationsHelp": "Facts customers look for. Products can be compared by them, so use the same names for similar products.",
+  "specificationSuggestions": "Material,Weight,Dimensions,Made in",
+  "@specificationSuggestions": {"description":"Names a shop can add with one tap, parted by commas without spaces"},
+  "specificationName": "Name",
+  "specificationValue": "Value",
+  "specificationAdd": "Other",
+  "specificationRemove": "Remove specification",
+  "specificationNameMissing": "Enter a name.",
+  "specificationNameTwice": "This name is already used.",
+  "specificationValueMissing": "Enter a value.",
+  "sizeTable": "Size table",
+  "sizeTableHelp": "Optional. Write the titles first, then one size per line, with commas between the cells, or paste it from a spreadsheet.",
+  "sizeTableHint": "Size, Chest (cm), Length (cm)\nS, 90, 66\nM, 96, 68",
+  "sizeTableInvalid": "Every line needs the same number of cells: 2 to 8 columns, up to 30 sizes, at most 30 characters per cell."
 }

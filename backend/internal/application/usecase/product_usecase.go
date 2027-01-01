@@ -149,6 +149,8 @@ func (u *ProductUsecase) Copy(
 		Images:           slices.DeleteFunc(slices.Clone(source.Images), model.IsInlineImage),
 		Variants:         slices.Clone(source.Variants),
 		QuantityDiscount: source.QuantityDiscount,
+		Specifications:   source.Specifications,
+		SizeTable:        source.SizeTable,
 		Hidden:           true,
 		Unannounced:      true,
 	}
@@ -220,20 +222,22 @@ func (u *ProductUsecase) Create(ctx context.Context, sellerID model.ID, req mode
 
 	sellerName := sellerDisplayName(user)
 	product := &model.Product{
-		ID:          model.NewID(),
-		SellerID:    sellerID,
-		SellerName:  sellerName,
-		Name:        canonical.Name,
-		Description: canonical.Description,
-		Price:       canonical.Price,
-		PriceSatang: canonical.PriceSatang,
-		Stock:       canonical.Stock,
-		Category:    canonical.Category,
-		Images:      canonical.Images,
-		Variants:    canonical.Variants,
-		Hidden:      req.PublishAt != nil,
-		PublishAt:   req.PublishAt,
-		Unannounced: req.PublishAt != nil,
+		ID:             model.NewID(),
+		SellerID:       sellerID,
+		SellerName:     sellerName,
+		Name:           canonical.Name,
+		Description:    canonical.Description,
+		Price:          canonical.Price,
+		PriceSatang:    canonical.PriceSatang,
+		Stock:          canonical.Stock,
+		Category:       canonical.Category,
+		Images:         canonical.Images,
+		Variants:       canonical.Variants,
+		Specifications: canonical.Specifications,
+		SizeTable:      canonical.SizeTable,
+		Hidden:         req.PublishAt != nil,
+		PublishAt:      req.PublishAt,
+		Unannounced:    req.PublishAt != nil,
 	}
 	create := func(writeCtx context.Context) error {
 		if err := u.products.Create(writeCtx, product); err != nil {
@@ -293,6 +297,12 @@ func (u *ProductUsecase) Update(ctx context.Context, id, sellerID model.ID, req 
 			kept[image] = true
 		}
 		keepVariantImages(canonical, req, current)
+		if req.Specifications == nil {
+			canonical.Specifications = current.Specifications
+		}
+		if req.SizeTable == nil {
+			canonical.SizeTable = current.SizeTable
+		}
 	}
 	if err := checkProductImages(canonical.Images, kept); err != nil {
 		return nil, err
@@ -359,6 +369,25 @@ func enqueuePriceDrop(
 }
 
 func canonicalProductFromRequest(req model.ProductRequest) (model.Product, error) {
+	product, err := canonicalOffer(req)
+	if err != nil {
+		return product, err
+	}
+	valid := true
+	if req.Specifications != nil {
+		product.Specifications, valid = model.CleanSpecifications(*req.Specifications)
+	}
+	if valid && req.SizeTable != nil {
+		product.SizeTable, valid = req.SizeTable.Clean()
+	}
+	if !valid {
+		return model.Product{}, domain.ErrInvalidProductDetails
+	}
+	return product, nil
+}
+
+// canonicalOffer checks what is sold: texts, photos, prices and stock.
+func canonicalOffer(req model.ProductRequest) (model.Product, error) {
 	name := strings.TrimSpace(req.Name)
 	description := strings.TrimSpace(req.Description)
 	category := strings.TrimSpace(req.Category)

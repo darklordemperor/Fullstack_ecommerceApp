@@ -4372,4 +4372,49 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get chatAutoReplySave => 'บันทึก';
+
+  @override
+  String get specifications => 'รายละเอียดสินค้า';
+
+  @override
+  String get specificationsHelp =>
+      'ข้อมูลที่ลูกค้ามักมองหา และใช้เปรียบเทียบสินค้าได้ จึงควรใช้ชื่อหัวข้อเดียวกันกับสินค้าที่คล้ายกัน';
+
+  @override
+  String get specificationSuggestions => 'วัสดุ,น้ำหนัก,ขนาด,ผลิตที่';
+
+  @override
+  String get specificationName => 'หัวข้อ';
+
+  @override
+  String get specificationValue => 'รายละเอียด';
+
+  @override
+  String get specificationAdd => 'อื่น ๆ';
+
+  @override
+  String get specificationRemove => 'ลบรายละเอียดนี้';
+
+  @override
+  String get specificationNameMissing => 'กรอกหัวข้อ';
+
+  @override
+  String get specificationNameTwice => 'มีหัวข้อนี้แล้ว';
+
+  @override
+  String get specificationValueMissing => 'กรอกรายละเอียด';
+
+  @override
+  String get sizeTable => 'ตารางไซส์';
+
+  @override
+  String get sizeTableHelp =>
+      'ไม่บังคับ บรรทัดแรกเป็นชื่อคอลัมน์ จากนั้นบรรทัดละหนึ่งไซส์ คั่นแต่ละช่องด้วยเครื่องหมายจุลภาค หรือวางจากสเปรดชีตได้เลย';
+
+  @override
+  String get sizeTableHint => 'ไซส์, รอบอก (ซม.), ความยาว (ซม.)\nS, 90, 66\nM, 96, 68';
+
+  @override
+  String get sizeTableInvalid =>
+      'ทุกบรรทัดต้องมีจำนวนช่องเท่ากัน มี 2 ถึง 8 คอลัมน์ ไม่เกิน 30 ไซส์ และช่องละไม่เกิน 30 ตัวอักษร';
 }

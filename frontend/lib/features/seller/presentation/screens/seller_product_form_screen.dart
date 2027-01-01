@@ -10,6 +10,7 @@ import 'package:ecommerce_frontend/features/product/domain/entities/product_mode
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_category_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_product_mutation_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/product_details_fields.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/product_start_field.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/variant_photo_picker.dart';
 import 'package:flutter/services.dart';
@@ -36,6 +37,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
   final images = <String>[];
   bool uploadingImage = false;
   final variants = <SellerVariantDraft>[];
+  final details = ProductDetailsDraft();
   String category = 'Electronics';
   bool useVariants = false;
   bool filled = false;
@@ -49,6 +51,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
     description.dispose();
     price.dispose();
     stock.dispose();
+    details.dispose();
     for (final variant in variants) {
       variant.dispose();
     }
@@ -75,6 +78,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
         ..clear()
         ..addAll(p.images);
       useVariants = p.variants.isNotEmpty;
+      details.fill(p);
       variants
         ..clear()
         ..addAll([for (final variant in p.variants) SellerVariantDraft.fromModel(variant)]);
@@ -238,6 +242,8 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
                     prefixIcon: const Icon(Icons.category_outlined),
                   ),
                 ),
+                AppSpace.gapLg,
+                ProductDetailsFields(draft: details),
                 const SizedBox(height: 18),
                 Text(
                   context.l10n.productImages,
@@ -392,6 +398,7 @@ class _SellerProductFormScreenState extends ConsumerState<SellerProductFormScree
       'variants': useVariants
           ? variants.map((variant) => variant.toJson()).toList()
           : const <Map<String, dynamic>>[],
+      ...details.toJson(),
     };
     try {
       final saved = await ref

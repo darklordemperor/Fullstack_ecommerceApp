@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/features/product/domain/entities/flash_sale_offer.dart';
+import 'package:ecommerce_frontend/features/product/domain/entities/product_details.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/quantity_discount.dart';
 
 class ProductModel {
@@ -21,6 +22,8 @@ class ProductModel {
     this.hidden = false,
     this.publishAt,
     this.quantityDiscount,
+    this.specifications = const [],
+    this.sizeTable,
   });
 
   final String id;
@@ -49,6 +52,17 @@ class ProductModel {
 
   /// Off every unit when enough are bought; a flash sale replaces it.
   final QuantityDiscount? quantityDiscount;
+
+  final List<ProductSpecification> specifications;
+  final SizeTableModel? sizeTable;
+
+  /// What the shop says about [name], whatever its case; null when nothing.
+  String? specification(String name) {
+    for (final item in specifications) {
+      if (item.name.toLowerCase() == name.toLowerCase()) return item.value;
+    }
+    return null;
+  }
 
   /// What one unit costs now: the variant's or the product's price, with
   /// the flash sale or, for enough units, the quantity discount applied.
@@ -93,6 +107,11 @@ class ProductModel {
     hidden: json['hidden'] as bool? ?? false,
     publishAt: .tryParse(json['publish_at'] as String? ?? '')?.toLocal(),
     quantityDiscount: .fromJson(json['quantity_discount']),
+    specifications: [
+      for (final item in json['specifications'] as List<dynamic>? ?? const [])
+        .fromJson(.from(item as Map)),
+    ],
+    sizeTable: .fromJson(json['size_table']),
   );
 
   Map<String, dynamic> toJson() => {

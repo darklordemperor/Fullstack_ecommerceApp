@@ -17,6 +17,7 @@ import 'package:ecommerce_frontend/features/product/presentation/widgets/product
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_reviews_section.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_seller_card.dart';
+import 'package:ecommerce_frontend/features/product/presentation/widgets/product_specifications.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/restock_alert_control.dart';
 import 'package:ecommerce_frontend/features/recommendation/presentation/widgets/recommendation_sections.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -95,6 +96,8 @@ class ProductDetailBody extends ConsumerWidget {
           ],
         ),
       ),
+      if (item.specifications.isNotEmpty || item.sizeTable != null)
+        ProductSpecificationsPanel(product: item),
       ProductReviewsSection(
         productId: item.id,
         onWriteReview: onWriteReview,

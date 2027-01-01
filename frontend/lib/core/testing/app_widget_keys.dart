@@ -271,6 +271,10 @@ abstract final class AppWidgetKeys {
   static const chatAutoReplyOpens = ValueKey<String>('chat-auto-reply-opens');
   static const chatAutoReplyCloses = ValueKey<String>('chat-auto-reply-closes');
   static const chatAutoReplySave = ValueKey<String>('chat-auto-reply-save');
+  static const specificationAdd = ValueKey<String>('specification-add');
+  static const sizeTableText = ValueKey<String>('size-table-text');
+  static ValueKey<String> specificationName(int index) => .new('specification-name-$index');
+  static ValueKey<String> specificationValue(int index) => .new('specification-value-$index');
   static const reviewsShowMore = ValueKey<String>('reviews-show-more');
   static ValueKey<String> packingSlip(String orderId) => ValueKey<String>('packing-slip-$orderId');
   static const chatQuickReplies = ValueKey<String>('chat-quick-replies');
