@@ -171,23 +171,29 @@ func (r *SellerProfileRepository) Update(
 	sellerID model.ID,
 	req model.SellerProfileRequest,
 ) error {
+	changes := bson.M{
+		"description":              req.Description,
+		"logo_url":                 req.LogoURL,
+		"banner_url":               req.BannerURL,
+		"location":                 req.Location,
+		"shipping_policy":          req.ShippingPolicy,
+		"return_policy":            req.ReturnPolicy,
+		"shipping_fee_satang":      req.ShippingFeeSatang,
+		"free_shipping_min_satang": req.FreeShippingMinSatang,
+		"updated_at":               time.Now().UTC(),
+	}
+	if times, changed := req.DeliveryTimes(); changed {
+		changes["packing_days"] = times.PackingDays
+		changes["delivery_min_days"] = times.MinDays
+		changes["delivery_max_days"] = times.MaxDays
+	}
 	result, err := r.profiles.UpdateOne(
 		ctx,
 		bson.M{
 			"seller_id": sellerID,
 			"status":    model.SellerProfileStatusActive,
 		},
-		bson.M{"$set": bson.M{
-			"description":              req.Description,
-			"logo_url":                 req.LogoURL,
-			"banner_url":               req.BannerURL,
-			"location":                 req.Location,
-			"shipping_policy":          req.ShippingPolicy,
-			"return_policy":            req.ReturnPolicy,
-			"shipping_fee_satang":      req.ShippingFeeSatang,
-			"free_shipping_min_satang": req.FreeShippingMinSatang,
-			"updated_at":               time.Now().UTC(),
-		}},
+		bson.M{"$set": changes},
 	)
 	if err != nil {
 		return err
@@ -454,8 +460,8 @@ func pageMeta(page, limit int, total int64) model.PageMeta {
 	}
 }
 
-// ShippingRates returns the delivery rates of the given shops. Shops without
-// a fee are left out and ship free.
+// ShippingRates returns the delivery rates and times of the given shops. Shops
+// that set neither are left out and ship free.
 func (r *SellerProfileRepository) ShippingRates(
 	ctx context.Context,
 	sellerIDs []model.ID,
@@ -469,9 +475,11 @@ func (r *SellerProfileRepository) ShippingRates(
 		bson.M{"seller_id": bson.M{"$in": sellerIDs}, "$or": bson.A{
 			bson.M{"shipping_fee_satang": bson.M{"$gt": 0}},
 			bson.M{"holiday_until": bson.M{"$gt": today}},
+			bson.M{"delivery_max_days": bson.M{"$gt": 0}},
 		}},
 		options.Find().SetProjection(bson.M{
 			"seller_id": 1, "shipping_fee_satang": 1, "free_shipping_min_satang": 1, "holiday_until": 1,
+			"packing_days": 1, "delivery_min_days": 1, "delivery_max_days": 1,
 		}),
 	)
 	if err != nil {
@@ -484,12 +492,18 @@ func (r *SellerProfileRepository) ShippingRates(
 			ShippingFeeSatang     int64    `bson:"shipping_fee_satang"`
 			FreeShippingMinSatang int64    `bson:"free_shipping_min_satang"`
 			HolidayUntil          string   `bson:"holiday_until"`
+			PackingDays           int      `bson:"packing_days"`
+			DeliveryMinDays       int      `bson:"delivery_min_days"`
+			DeliveryMaxDays       int      `bson:"delivery_max_days"`
 		}
 		if err := cursor.Decode(&row); err != nil {
 			return nil, err
 		}
 		rate := model.ShippingRate{
 			FeeSatang: row.ShippingFeeSatang, FreeShippingMinSatang: row.FreeShippingMinSatang,
+			Delivery: model.DeliveryTimes{
+				PackingDays: row.PackingDays, MinDays: row.DeliveryMinDays, MaxDays: row.DeliveryMaxDays,
+			},
 		}
 		if row.HolidayUntil > today {
 			rate.HolidayUntil = row.HolidayUntil

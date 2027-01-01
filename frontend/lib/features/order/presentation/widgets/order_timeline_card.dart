@@ -7,6 +7,7 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_timeline.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/parcel_event.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
+import 'package:ecommerce_frontend/features/order/presentation/widgets/delivery_window_line.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,6 +42,11 @@ class OrderTimelineCard extends ConsumerWidget {
               l10n.orderTimelineTitle,
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: .w800),
             ),
+            if (order.deliveryWindow case final window?
+                when !const {'delivered', 'cancelled', 'refunded'}.contains(order.status)) ...[
+              AppSpace.gapSm,
+              DeliveryWindowLine(window: window),
+            ],
             AppSpace.gapSm,
             for (final (index, step) in steps.indexed)
               Padding(

@@ -71,6 +71,15 @@ void main() {
     final shipping = _ShippingRepositoryFake(4000);
     await _pumpCheckout(tester, shipping);
 
+    // The delivery row names the fee and the days, not "Free".
+    final delivery = find.ancestor(
+      of: find.text('Standard Delivery'),
+      matching: find.byType(ListTile),
+    );
+    await revealInList(tester, delivery);
+    expect(find.descendant(of: delivery, matching: find.textContaining('40.00')), findsOneWidget);
+    expect(find.text('Arrives Jan 5'), findsOneWidget);
+
     final row = find.byKey(AppWidgetKeys.checkoutShippingRow);
     await revealInList(tester, row);
     expect(find.descendant(of: row, matching: find.textContaining('40.00')), findsOneWidget);
@@ -271,6 +280,7 @@ class _ShippingRepositoryFake implements ShippingRepository {
           shippingSatang: shippingSatang,
           freeShippingMinSatang: 0,
           holidayUntil: holidayUntil,
+          deliveryWindow: .new(from: DateTime(2027, 1, 5), until: DateTime(2027, 1, 5)),
         ),
       ],
       shippingSatang: shippingSatang,

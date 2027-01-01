@@ -839,6 +839,50 @@ class AppLocalizationsEn extends AppLocalizations {
       'Payment submitted. Order status updates after confirmation.';
 
   @override
+  String deliveryEstimate(String days) {
+    return 'Arrives $days';
+  }
+
+  @override
+  String namedDeliveryEstimate(String shop, String days) {
+    return '$shop: arrives $days';
+  }
+
+  @override
+  String deliveryDayRange(String from, String until) {
+    return '$from – $until';
+  }
+
+  @override
+  String get deliveryTimesTitle => 'Delivery times';
+
+  @override
+  String get deliveryTimesHelp =>
+      'Customers see between which days an order should arrive. Count every day, weekends too. Leave all three empty to show no dates.';
+
+  @override
+  String get packingDaysField => 'Days until you hand over the parcel';
+
+  @override
+  String packingDaysInvalid(int days) {
+    return 'Enter 0 to $days days.';
+  }
+
+  @override
+  String get deliveryMinDaysField => 'Shortest delivery, in days';
+
+  @override
+  String get deliveryMaxDaysField => 'Longest delivery, in days';
+
+  @override
+  String deliveryDaysInvalid(int days) {
+    return 'Enter 1 to $days days.';
+  }
+
+  @override
+  String get deliveryMaxBelowMin => 'The longest delivery cannot be below the shortest.';
+
+  @override
   String get standardDelivery => 'Standard Delivery';
 
   @override

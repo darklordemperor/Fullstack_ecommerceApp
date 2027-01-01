@@ -1,3 +1,5 @@
+import 'package:ecommerce_frontend/features/order/domain/entities/delivery_window.dart';
+
 /// Delivery charge one shop's order would carry at checkout.
 final class SellerShippingQuote {
   const SellerShippingQuote({
@@ -7,6 +9,7 @@ final class SellerShippingQuote {
     required this.shippingSatang,
     required this.freeShippingMinSatang,
     this.holidayUntil,
+    this.deliveryWindow,
   });
 
   factory SellerShippingQuote.fromJson(Map<String, dynamic> json) => SellerShippingQuote(
@@ -16,6 +19,7 @@ final class SellerShippingQuote {
     shippingSatang: (json['shipping_satang'] as num? ?? 0).toInt(),
     freeShippingMinSatang: (json['free_shipping_min_satang'] as num? ?? 0).toInt(),
     holidayUntil: json['holiday_until'] as String?,
+    deliveryWindow: .fromJson(json),
   );
 
   final String sellerId;
@@ -28,6 +32,9 @@ final class SellerShippingQuote {
 
   /// The day the shop takes orders again (`YYYY-MM-DD`); null while it is open.
   final String? holidayUntil;
+
+  /// When an order placed today should arrive; null if the shop did not say.
+  final DeliveryWindow? deliveryWindow;
 }
 
 /// Delivery charges for a prospective checkout, one entry per shop.

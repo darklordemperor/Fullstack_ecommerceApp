@@ -4,12 +4,13 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"ecommerce/backend/internal/domain"
 	"ecommerce/backend/internal/domain/model"
 )
 
-// applyShipping adds each shop's delivery fee to its order, and refuses the
+// applyShipping adds each shop's delivery fee and dates to its order, and refuses the
 // checkout when one of the shops is on holiday. Coupons discount
 // merchandise only, so the fee is added after them; the free-shipping
 // threshold compares the subtotal before discounts.
@@ -18,6 +19,7 @@ func (u *CartUsecase) applyShipping(ctx context.Context, orders []model.Order) e
 	if err != nil {
 		return err
 	}
+	now := time.Now()
 	for i := range orders {
 		rate := rates[orders[i].SellerID]
 		if rate.HolidayUntil != "" {
@@ -25,6 +27,8 @@ func (u *CartUsecase) applyShipping(ctx context.Context, orders []model.Order) e
 		}
 		fee := rate.FeeFor(orders[i].SubtotalSatang)
 		orders[i].ShippingCostSatang = fee
+		estimate := rate.Delivery.Estimate(now, "")
+		orders[i].EstimatedDeliveryFrom, orders[i].EstimatedDeliveryUntil = estimate.From, estimate.Until
 		orders[i].TotalSatang += fee
 		orders[i].Total = satangToBaht(orders[i].TotalSatang)
 	}
@@ -95,12 +99,15 @@ func (u *CartUsecase) QuoteShipping(
 		return nil, err
 	}
 	result := &model.ShippingQuote{Sellers: make([]model.SellerShippingQuote, 0, len(order))}
+	now := time.Now()
 	for _, sellerID := range order {
 		quote := quotes[sellerID]
 		rate := rates[sellerID]
 		quote.ShippingSatang = rate.FeeFor(quote.SubtotalSatang)
 		quote.FreeShippingMinSatang = rate.FreeShippingMinSatang
 		quote.HolidayUntil = rate.HolidayUntil
+		estimate := rate.Delivery.Estimate(now, rate.HolidayUntil)
+		quote.EstimatedDeliveryFrom, quote.EstimatedDeliveryUntil = estimate.From, estimate.Until
 		result.ShippingSatang += quote.ShippingSatang
 		result.Sellers = append(result.Sellers, *quote)
 	}

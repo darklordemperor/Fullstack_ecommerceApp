@@ -128,6 +128,9 @@ func (s demoCatalogSeeder) seed(ctx context.Context) error {
 		ReturnPolicy:          "Returns accepted within 7 days of delivery for unused items.",
 		ShippingFeeSatang:     4_000,
 		FreeShippingMinSatang: 150_000,
+		PackingDays:           new(1),
+		DeliveryMinDays:       new(1),
+		DeliveryMaxDays:       new(3),
 	}); err != nil {
 		return fmt.Errorf("demo catalog: seller profile: %w", err)
 	}

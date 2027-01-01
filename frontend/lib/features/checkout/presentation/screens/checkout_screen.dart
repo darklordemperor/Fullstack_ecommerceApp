@@ -25,6 +25,7 @@ import 'package:ecommerce_frontend/features/checkout/presentation/widgets/checko
 import 'package:ecommerce_frontend/features/growth/domain/entities/growth_models.dart';
 import 'package:ecommerce_frontend/features/growth/presentation/providers/coupon_stack_provider.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
+import 'package:ecommerce_frontend/features/order/presentation/widgets/delivery_window_line.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 import 'package:ecommerce_frontend/features/product/presentation/providers/product_provider.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_provider.dart';
@@ -268,8 +269,27 @@ class CheckoutScreen extends ConsumerWidget {
                   ListTile(
                     leading: const Icon(Icons.local_shipping_outlined),
                     title: Text(context.l10n.standardDelivery),
-                    subtitle: Text(context.l10n.domesticShipping),
-                    trailing: Text(context.l10n.free),
+                    subtitle: Column(
+                      crossAxisAlignment: .start,
+                      children: [
+                        Text(context.l10n.domesticShipping),
+                        if (shipping.value case final quote?)
+                          for (final shop in quote.sellers)
+                            if (shop.deliveryWindow case final window?)
+                              DeliveryWindowLine(
+                                window: window,
+                                shopName: quote.sellers.length > 1 ? shop.sellerName : '',
+                              ),
+                      ],
+                    ),
+                    // Nothing until the shops' fees are known: "free" may be wrong.
+                    trailing: shipping.hasValue
+                        ? Text(
+                            shippingBaht > 0
+                                ? shippingBaht.asCurrency(ref.watch(moneyLocaleProvider))
+                                : context.l10n.free,
+                          )
+                        : null,
                   ),
                   const Divider(height: 1),
                   ListTile(

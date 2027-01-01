@@ -6,6 +6,7 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/seller/domain/entities/seller_profile_model.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_profile_editor_provider.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/widgets/delivery_times_fields.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/shop_holiday_section.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,6 +28,9 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
   final _returnPolicy = TextEditingController();
   final _shippingFee = TextEditingController();
   final _freeShippingMin = TextEditingController();
+  final _packingDays = TextEditingController();
+  final _deliveryMin = TextEditingController();
+  final _deliveryMax = TextEditingController();
   bool _filled = false;
 
   @override
@@ -39,6 +43,9 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
     _returnPolicy.dispose();
     _shippingFee.dispose();
     _freeShippingMin.dispose();
+    _packingDays.dispose();
+    _deliveryMin.dispose();
+    _deliveryMax.dispose();
     super.dispose();
   }
 
@@ -52,6 +59,11 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
     _returnPolicy.text = profile.returnPolicy;
     _shippingFee.text = _bahtText(profile.shippingFeeSatang);
     _freeShippingMin.text = _bahtText(profile.freeShippingMinSatang);
+    final times = profile.deliveryTimes;
+    if (!times.isSet) return;
+    _packingDays.text = '${times.packingDays}';
+    _deliveryMin.text = '${times.minDays}';
+    _deliveryMax.text = '${times.maxDays}';
   }
 
   @override
@@ -190,6 +202,12 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
                           ? context.l10n.freeShippingMinInvalid
                           : null,
                     ),
+                    AppSpace.gapXl,
+                    DeliveryTimesFields(
+                      packing: _packingDays,
+                      shortest: _deliveryMin,
+                      longest: _deliveryMax,
+                    ),
                     if (state.hasError) ...[
                       AppSpace.gapMd,
                       Text(
@@ -240,6 +258,7 @@ class _SellerProfileEditorScreenState extends ConsumerState<SellerProfileEditorS
             returnPolicy: _returnPolicy.text,
             shippingFeeSatang: _satangOrNull(_shippingFee.text, maxSatang: 100000) ?? 0,
             freeShippingMinSatang: _satangOrNull(_freeShippingMin.text, maxSatang: 100000000) ?? 0,
+            deliveryTimes: DeliveryTimesFields.read(_packingDays, _deliveryMin, _deliveryMax),
           ),
         );
     if (!context.mounted) return;

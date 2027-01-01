@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/features/order/domain/entities/delivery_window.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/parcel_event.dart';
 
 class OrderItemModel {
@@ -59,6 +60,7 @@ class OrderModel {
     this.trackingCarrier,
     this.trackingNumber,
     this.customerNote = '',
+    this.deliveryWindow,
     this.parcelEvents = const [],
     this.paidAt,
     this.processingAt,
@@ -98,6 +100,9 @@ class OrderModel {
 
   /// What the customer wrote to the shop at checkout; empty without a note.
   final String customerNote;
+
+  /// What the customer was told at checkout.
+  final DeliveryWindow? deliveryWindow;
 
   /// Steps of an automatically followed parcel, oldest first.
   final List<ParcelEvent> parcelEvents;
@@ -142,6 +147,7 @@ class OrderModel {
       trackingCarrier: json['tracking_carrier'] as String?,
       trackingNumber: json['tracking_number'] as String?,
       customerNote: json['customer_note'] as String? ?? '',
+      deliveryWindow: .fromJson(json),
       parcelEvents: ParcelEvent.listFrom(json['parcel_events']),
       createdAt:
           DateTime.tryParse(json['created_at'] as String? ?? '') ?? .fromMillisecondsSinceEpoch(0),

@@ -29,8 +29,12 @@ type Order struct {
 	CustomerNote       string `json:"customer_note,omitempty"`
 	ShippingMethod     string `json:"shipping_method"`
 	ShippingCostSatang int64  `json:"shipping_cost_satang"`
-	TrackingCarrier    string `json:"tracking_carrier,omitempty"`
-	TrackingNumber     string `json:"tracking_number,omitempty"`
+	// The first and last Bangkok day the customer was told at checkout. Later
+	// changes to the shop's delivery times leave them as they were.
+	EstimatedDeliveryFrom  string `json:"estimated_delivery_from,omitempty"`
+	EstimatedDeliveryUntil string `json:"estimated_delivery_until,omitempty"`
+	TrackingCarrier        string `json:"tracking_carrier,omitempty"`
+	TrackingNumber         string `json:"tracking_number,omitempty"`
 	// ParcelEvents are the steps an automatically followed parcel reached.
 	ParcelEvents []ParcelEvent `json:"parcel_events,omitempty"`
 	// Status times for the customer timeline. Orders placed before these

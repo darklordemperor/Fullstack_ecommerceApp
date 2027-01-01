@@ -218,6 +218,8 @@ type orderDocument struct {
 	CustomerNote           string                         `bson:"customer_note,omitempty"`
 	ShippingMethod         string                         `bson:"shipping_method"`
 	ShippingCostSatang     int64                          `bson:"shipping_cost_satang"`
+	EstimatedDeliveryFrom  string                         `bson:"estimated_delivery_from,omitempty"`
+	EstimatedDeliveryUntil string                         `bson:"estimated_delivery_until,omitempty"`
 	TrackingCarrier        string                         `bson:"tracking_carrier,omitempty"`
 	TrackingNumber         string                         `bson:"tracking_number,omitempty"`
 	ParcelEvents           []model.ParcelEvent            `bson:"parcel_events,omitempty"`
@@ -609,6 +611,9 @@ type sellerProfileDocument struct {
 	ReturnPolicy          string    `bson:"return_policy,omitempty"`
 	ShippingFeeSatang     int64     `bson:"shipping_fee_satang,omitempty"`
 	FreeShippingMinSatang int64     `bson:"free_shipping_min_satang,omitempty"`
+	PackingDays           int       `bson:"packing_days,omitempty"`
+	DeliveryMinDays       int       `bson:"delivery_min_days,omitempty"`
+	DeliveryMaxDays       int       `bson:"delivery_max_days,omitempty"`
 	HolidayUntil          string    `bson:"holiday_until,omitempty"`
 	HolidayMessage        string    `bson:"holiday_message,omitempty"`
 	Status                string    `bson:"status"`

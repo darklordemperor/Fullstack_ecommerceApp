@@ -1,3 +1,4 @@
+import 'package:ecommerce_frontend/features/order/domain/entities/delivery_window.dart';
 import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 
 class SellerProfileModel {
@@ -20,6 +21,8 @@ class SellerProfileModel {
     this.returnPolicy = '',
     this.shippingFeeSatang = 0,
     this.freeShippingMinSatang = 0,
+    this.deliveryTimes = const DeliveryTimesModel(),
+    this.deliveryWindow,
     this.holidayUntil,
     this.holidayMessage = '',
     this.categories = const [],
@@ -42,6 +45,10 @@ class SellerProfileModel {
 
   /// Orders reaching this merchandise subtotal ship free; 0 disables it.
   final int freeShippingMinSatang;
+  final DeliveryTimesModel deliveryTimes;
+
+  /// When an order placed today should arrive; null if the shop did not say.
+  final DeliveryWindow? deliveryWindow;
 
   /// The day the shop takes orders again (`YYYY-MM-DD`); null while it is open.
   final String? holidayUntil;
@@ -69,6 +76,8 @@ class SellerProfileModel {
       returnPolicy: json['return_policy'] as String? ?? '',
       shippingFeeSatang: (json['shipping_fee_satang'] as num? ?? 0).toInt(),
       freeShippingMinSatang: (json['free_shipping_min_satang'] as num? ?? 0).toInt(),
+      deliveryTimes: .fromJson(json),
+      deliveryWindow: .fromJson(json),
       holidayUntil: _optionalText(json['holiday_until']),
       holidayMessage: json['holiday_message'] as String? ?? '',
       categories: (json['categories'] as List<dynamic>? ?? const [])
@@ -99,6 +108,8 @@ class SellerProfileModel {
       returnPolicy: returnPolicy,
       shippingFeeSatang: shippingFeeSatang,
       freeShippingMinSatang: freeShippingMinSatang,
+      deliveryTimes: deliveryTimes,
+      deliveryWindow: deliveryWindow,
       holidayUntil: holidayUntil,
       holidayMessage: holidayMessage,
       categories: categories,
@@ -119,6 +130,33 @@ class SellerProfileModel {
   }
 }
 
+/// How many calendar days a shop packs and its parcels travel; all 0 while the
+/// shop did not say.
+class DeliveryTimesModel {
+  const DeliveryTimesModel({this.packingDays = 0, this.minDays = 0, this.maxDays = 0});
+
+  factory DeliveryTimesModel.fromJson(Map<String, dynamic> json) => DeliveryTimesModel(
+    packingDays: (json['packing_days'] as num? ?? 0).toInt(),
+    minDays: (json['delivery_min_days'] as num? ?? 0).toInt(),
+    maxDays: (json['delivery_max_days'] as num? ?? 0).toInt(),
+  );
+
+  static const maxPackingDays = 30;
+  static const maxDeliveryDays = 60;
+
+  final int packingDays;
+  final int minDays;
+  final int maxDays;
+
+  bool get isSet => maxDays > 0;
+
+  Map<String, dynamic> toJson() => {
+    'packing_days': packingDays,
+    'delivery_min_days': minDays,
+    'delivery_max_days': maxDays,
+  };
+}
+
 class SellerProfileDraft {
   const SellerProfileDraft({
     required this.description,
@@ -129,6 +167,7 @@ class SellerProfileDraft {
     required this.returnPolicy,
     this.shippingFeeSatang = 0,
     this.freeShippingMinSatang = 0,
+    this.deliveryTimes = const DeliveryTimesModel(),
   });
 
   final String description;
@@ -139,6 +178,7 @@ class SellerProfileDraft {
   final String returnPolicy;
   final int shippingFeeSatang;
   final int freeShippingMinSatang;
+  final DeliveryTimesModel deliveryTimes;
 
   Map<String, dynamic> toJson() => {
     'description': description.trim(),
@@ -149,6 +189,7 @@ class SellerProfileDraft {
     'return_policy': returnPolicy.trim(),
     'shipping_fee_satang': shippingFeeSatang,
     'free_shipping_min_satang': freeShippingMinSatang,
+    ...deliveryTimes.toJson(),
   };
 }
 

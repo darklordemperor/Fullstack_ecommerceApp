@@ -29,6 +29,10 @@ type SellerProfile struct {
 	// merchandise subtotal reaches FreeShippingMinSatang (when set) ship free.
 	ShippingFeeSatang     int64 `json:"shipping_fee_satang"`
 	FreeShippingMinSatang int64 `json:"free_shipping_min_satang"`
+	// The shop's DeliveryTimes; all 0 while it did not say.
+	PackingDays     int `json:"packing_days"`
+	DeliveryMinDays int `json:"delivery_min_days"`
+	DeliveryMaxDays int `json:"delivery_max_days"`
 	// HolidayUntil is the Bangkok day the shop takes orders again; empty
 	// while it is open.
 	HolidayUntil   string    `json:"holiday_until,omitempty"`
@@ -42,11 +46,19 @@ type SellerProfile struct {
 	UpdatedAt      time.Time `json:"updated_at"`
 }
 
+// DeliveryTimes returns the shop's times as one value.
+func (p SellerProfile) DeliveryTimes() DeliveryTimes {
+	return DeliveryTimes{PackingDays: p.PackingDays, MinDays: p.DeliveryMinDays, MaxDays: p.DeliveryMaxDays}
+}
+
 type SellerProfileView struct {
 	SellerProfile
-	ProductCount int64               `json:"product_count"`
-	Categories   []string            `json:"categories"`
-	Metrics      SellerPublicMetrics `json:"metrics"`
+	// When an order placed today should arrive; empty if the shop did not say.
+	EstimatedDeliveryFrom  string              `json:"estimated_delivery_from,omitempty"`
+	EstimatedDeliveryUntil string              `json:"estimated_delivery_until,omitempty"`
+	ProductCount           int64               `json:"product_count"`
+	Categories             []string            `json:"categories"`
+	Metrics                SellerPublicMetrics `json:"metrics"`
 }
 
 type SellerProfileRequest struct {
@@ -58,6 +70,26 @@ type SellerProfileRequest struct {
 	ReturnPolicy          string `json:"return_policy"`
 	ShippingFeeSatang     int64  `json:"shipping_fee_satang"`
 	FreeShippingMinSatang int64  `json:"free_shipping_min_satang"`
+	// Older apps send no delivery times; leaving all three out keeps them.
+	PackingDays     *int `json:"packing_days"`
+	DeliveryMinDays *int `json:"delivery_min_days"`
+	DeliveryMaxDays *int `json:"delivery_max_days"`
+}
+
+// DeliveryTimes reports false when the request does not change them.
+func (r SellerProfileRequest) DeliveryTimes() (DeliveryTimes, bool) {
+	if r.PackingDays == nil && r.DeliveryMinDays == nil && r.DeliveryMaxDays == nil {
+		return DeliveryTimes{}, false
+	}
+	days := func(value *int) int {
+		if value == nil {
+			return 0
+		}
+		return *value
+	}
+	return DeliveryTimes{
+		PackingDays: days(r.PackingDays), MinDays: days(r.DeliveryMinDays), MaxDays: days(r.DeliveryMaxDays),
+	}, true
 }
 
 type SellerPublicMetrics struct {
@@ -163,6 +195,7 @@ type ShippingRate struct {
 	FreeShippingMinSatang int64
 	// HolidayUntil is set while the shop takes no orders.
 	HolidayUntil string
+	Delivery     DeliveryTimes
 }
 
 // FeeFor returns the charge for an order whose merchandise subtotal (before
@@ -186,6 +219,9 @@ type SellerShippingQuote struct {
 	FreeShippingMinSatang int64  `json:"free_shipping_min_satang"`
 	// HolidayUntil is set while the shop takes no orders.
 	HolidayUntil string `json:"holiday_until,omitempty"`
+	// When an order placed today should arrive; empty if the shop did not say.
+	EstimatedDeliveryFrom  string `json:"estimated_delivery_from,omitempty"`
+	EstimatedDeliveryUntil string `json:"estimated_delivery_until,omitempty"`
 }
 
 // ShippingQuote is the delivery charge for a prospective checkout.

@@ -193,3 +193,31 @@ func TestCheckoutRefusesAShopOnHoliday(t *testing.T) {
 		t.Fatalf("the quote must name the return date: %+v, %v", quote, err)
 	}
 }
+
+func TestCheckoutKeepsThePromisedDeliveryDays(t *testing.T) {
+	f := newTwoShopCheckout(t, 1)
+	f.uc.WithShippingRates(shippingRatesFake{rates: map[model.ID]model.ShippingRate{
+		f.paidShop: {Delivery: model.DeliveryTimes{PackingDays: 1, MinDays: 1, MaxDays: 3}},
+	}})
+	now := time.Now()
+	quote, err := f.uc.QuoteShipping(context.Background(), []model.CouponQuoteLineRequest{{ProductID: f.lamp.ID.Hex(), Quantity: 1}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	from, until := model.BangkokDay(now.AddDate(0, 0, 2)), model.BangkokDay(now.AddDate(0, 0, 4))
+	if got := quote.Sellers[0]; got.EstimatedDeliveryFrom != from || got.EstimatedDeliveryUntil != until {
+		t.Fatalf("quote = %+v, want %s to %s", got, from, until)
+	}
+	if _, _, err := f.uc.Checkout(context.Background(), f.userID, nil, "delivery-days-0001", ""); err != nil {
+		t.Fatal(err)
+	}
+	for _, order := range f.orders.orders {
+		wantFrom, wantUntil := "", ""
+		if order.SellerID == f.paidShop {
+			wantFrom, wantUntil = from, until
+		}
+		if order.EstimatedDeliveryFrom != wantFrom || order.EstimatedDeliveryUntil != wantUntil {
+			t.Errorf("order of %s promises %q to %q", order.SellerName, order.EstimatedDeliveryFrom, order.EstimatedDeliveryUntil)
+		}
+	}
+}

@@ -829,6 +829,50 @@ class AppLocalizationsTh extends AppLocalizations {
       'ส่งการชำระเงินแล้ว สถานะคำสั่งซื้อจะอัปเดตหลังการยืนยัน';
 
   @override
+  String deliveryEstimate(String days) {
+    return 'ได้รับประมาณ $days';
+  }
+
+  @override
+  String namedDeliveryEstimate(String shop, String days) {
+    return '$shop: ได้รับประมาณ $days';
+  }
+
+  @override
+  String deliveryDayRange(String from, String until) {
+    return '$from – $until';
+  }
+
+  @override
+  String get deliveryTimesTitle => 'ระยะเวลาจัดส่ง';
+
+  @override
+  String get deliveryTimesHelp =>
+      'ลูกค้าจะเห็นช่วงวันที่คาดว่าจะได้รับสินค้า นับทุกวันรวมวันหยุด เว้นว่างทั้งสามช่องหากไม่ต้องการแสดงวันที่';
+
+  @override
+  String get packingDaysField => 'จำนวนวันก่อนส่งมอบพัสดุ';
+
+  @override
+  String packingDaysInvalid(int days) {
+    return 'กรอก 0 ถึง $days วัน';
+  }
+
+  @override
+  String get deliveryMinDaysField => 'ระยะเวลาขนส่งเร็วที่สุด (วัน)';
+
+  @override
+  String get deliveryMaxDaysField => 'ระยะเวลาขนส่งนานที่สุด (วัน)';
+
+  @override
+  String deliveryDaysInvalid(int days) {
+    return 'กรอก 1 ถึง $days วัน';
+  }
+
+  @override
+  String get deliveryMaxBelowMin => 'ระยะเวลานานที่สุดต้องไม่น้อยกว่าเร็วที่สุด';
+
+  @override
   String get standardDelivery => 'จัดส่งมาตรฐาน';
 
   @override

@@ -6345,6 +6345,8 @@ components:
         customer_note: { $ref: "#/components/schemas/OrderNote" }
         shipping_method: { type: string, example: standard }
         shipping_cost_satang: { type: integer, format: int64 }
+        estimated_delivery_from: { type: string, format: date, description: "First Bangkok day the order should arrive, as promised at checkout; absent if the shop did not say how long it takes" }
+        estimated_delivery_until: { type: string, format: date }
         tracking_carrier: { type: string }
         tracking_number: { type: string }
         parcel_events:
@@ -6819,6 +6821,8 @@ components:
               shipping_satang: { type: integer, format: int64 }
               free_shipping_min_satang: { type: integer, format: int64, description: "0 when the shop has no free-shipping threshold" }
               holiday_until: { type: string, format: date, description: "Set while the shop takes no orders" }
+              estimated_delivery_from: { type: string, format: date, description: "First Bangkok day an order placed today should arrive; absent if the shop did not say how long it takes" }
+              estimated_delivery_until: { type: string, format: date }
 
     SellerProfile:
       type: object
@@ -6838,6 +6842,11 @@ components:
         return_policy: { type: string, maxLength: 2000 }
         shipping_fee_satang: { type: integer, format: int64, minimum: 0, maximum: 100000, description: "Charged once per order from this shop; 0 ships free" }
         free_shipping_min_satang: { type: integer, format: int64, minimum: 0, maximum: 100000000, description: "Orders with at least this merchandise subtotal ship free; 0 disables it" }
+        packing_days: { type: integer, minimum: 0, maximum: 30 }
+        delivery_min_days: { type: integer, minimum: 0, maximum: 60 }
+        delivery_max_days: { type: integer, minimum: 0, maximum: 60, description: "Calendar days on the way; 0 while the shop did not say" }
+        estimated_delivery_from: { type: string, format: date, description: "First Bangkok day an order placed today should arrive; absent if the shop did not say how long it takes" }
+        estimated_delivery_until: { type: string, format: date }
         holiday_until: { type: string, format: date, description: "The day the shop takes orders again; absent while it is open" }
         holiday_message: { type: string }
         categories:
@@ -6870,6 +6879,15 @@ components:
         return_policy: { type: string, maxLength: 2000 }
         shipping_fee_satang: { type: integer, format: int64, minimum: 0, maximum: 100000, description: "Charged once per order from this shop; 0 ships free" }
         free_shipping_min_satang: { type: integer, format: int64, minimum: 0, maximum: 100000000, description: "Orders with at least this merchandise subtotal ship free; 0 disables it" }
+        packing_days:
+          type: integer
+          minimum: 0
+          maximum: 30
+          description: >-
+            Calendar days until the parcel is handed over. Leaving out all three delivery
+            fields keeps the times; three zeros take them back.
+        delivery_min_days: { type: integer, minimum: 0, maximum: 60 }
+        delivery_max_days: { type: integer, minimum: 0, maximum: 60, description: "Not below delivery_min_days" }
 
     SellerPublicMetrics:
       type: object

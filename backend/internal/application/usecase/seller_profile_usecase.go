@@ -97,11 +97,14 @@ func (u *SellerProfileUsecase) Profile(
 	if metrics.RatingCount > 0 {
 		metrics.RatingAverage = ratingTotal / float64(metrics.RatingCount)
 	}
+	estimate := profile.DeliveryTimes().Estimate(time.Now(), profile.HolidayUntil)
 	return &model.SellerProfileView{
-		SellerProfile: *profile,
-		ProductCount:  onSale,
-		Categories:    categories,
-		Metrics:       metrics,
+		SellerProfile:          *profile,
+		EstimatedDeliveryFrom:  estimate.From,
+		EstimatedDeliveryUntil: estimate.Until,
+		ProductCount:           onSale,
+		Categories:             categories,
+		Metrics:                metrics,
 	}, nil
 }
 
@@ -422,10 +425,16 @@ func canonicalSellerProfileRequest(
 		len(req.ShippingPolicy) > 2000 || len(req.ReturnPolicy) > 2000 ||
 		req.ShippingFeeSatang < 0 || req.ShippingFeeSatang > model.MaxShippingFeeSatang ||
 		req.FreeShippingMinSatang < 0 || req.FreeShippingMinSatang > model.MaxFreeShippingMinSatang ||
+		!validDeliveryTimes(req) ||
 		!validPublicImageURL(req.LogoURL) || !validPublicImageURL(req.BannerURL) {
 		return model.SellerProfileRequest{}, domain.ErrInvalidSellerProfile
 	}
 	return req, nil
+}
+
+func validDeliveryTimes(req model.SellerProfileRequest) bool {
+	times, changed := req.DeliveryTimes()
+	return !changed || times.Valid()
 }
 
 func validPublicImageURL(raw string) bool {

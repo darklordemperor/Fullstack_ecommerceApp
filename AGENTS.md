@@ -519,6 +519,12 @@ product and seller detail links.
   (`core/theme/app_fonts.dart`, variable fonts in `frontend/assets/fonts/`).
   Keep their OFL texts there: `AppFonts.registerLicenses` shows them on
   the licences page. Widget tests and goldens draw with the test font.
+- Delivery dates: a shop may set `packing_days` (0-30), `delivery_min_days` and
+  `delivery_max_days` (1-60, calendar days) in `PUT /seller/profile`; leaving all
+  three out keeps them (older apps), three zeros take them back. Only the server
+  works out dates (`DeliveryTimes.Estimate`, Bangkok days, from the day a holiday
+  ends): on the shop's profile, the shipping quote and, fixed at checkout, the
+  order (`estimated_delivery_from`, `_until`). Without times nothing is shown.
 - Stock forecast (`GET /seller/stock-forecast`, Flutter `/seller/stock-forecast`,
   staff with `products` too): stock divided by the units paid for per day in the
   last 30 days, or since the product was added, each active variant on its own,

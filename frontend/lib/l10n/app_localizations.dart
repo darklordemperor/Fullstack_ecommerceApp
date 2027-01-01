@@ -1587,6 +1587,72 @@ abstract class AppLocalizations {
   /// **'Payment submitted. Order status updates after confirmation.'**
   String get paymentSubmittedOrderStatusUpdatesAfter;
 
+  /// When an order should arrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrives {days}'**
+  String deliveryEstimate(String days);
+
+  /// No description provided for @namedDeliveryEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop}: arrives {days}'**
+  String namedDeliveryEstimate(String shop, String days);
+
+  /// No description provided for @deliveryDayRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {until}'**
+  String deliveryDayRange(String from, String until);
+
+  /// No description provided for @deliveryTimesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery times'**
+  String get deliveryTimesTitle;
+
+  /// No description provided for @deliveryTimesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers see between which days an order should arrive. Count every day, weekends too. Leave all three empty to show no dates.'**
+  String get deliveryTimesHelp;
+
+  /// No description provided for @packingDaysField.
+  ///
+  /// In en, this message translates to:
+  /// **'Days until you hand over the parcel'**
+  String get packingDaysField;
+
+  /// No description provided for @packingDaysInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 to {days} days.'**
+  String packingDaysInvalid(int days);
+
+  /// No description provided for @deliveryMinDaysField.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortest delivery, in days'**
+  String get deliveryMinDaysField;
+
+  /// No description provided for @deliveryMaxDaysField.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest delivery, in days'**
+  String get deliveryMaxDaysField;
+
+  /// No description provided for @deliveryDaysInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 to {days} days.'**
+  String deliveryDaysInvalid(int days);
+
+  /// No description provided for @deliveryMaxBelowMin.
+  ///
+  /// In en, this message translates to:
+  /// **'The longest delivery cannot be below the shortest.'**
+  String get deliveryMaxBelowMin;
+
   /// No description provided for @standardDelivery.
   ///
   /// In en, this message translates to:

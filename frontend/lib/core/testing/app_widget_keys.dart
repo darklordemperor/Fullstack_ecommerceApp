@@ -229,6 +229,9 @@ abstract final class AppWidgetKeys {
   static const checkoutShippingRow = ValueKey<String>('checkout-shipping-row');
   static const orderShippingRow = ValueKey<String>('order-shipping-row');
   static const sellerShippingFeeField = ValueKey<String>('seller-shipping-fee-field');
+  static const sellerPackingDaysField = ValueKey<String>('seller-packing-days-field');
+  static const sellerDeliveryMinField = ValueKey<String>('seller-delivery-min-field');
+  static const sellerDeliveryMaxField = ValueKey<String>('seller-delivery-max-field');
   static const sellerFreeShippingField = ValueKey<String>('seller-free-shipping-field');
   static const checkoutPlaceOrderButton = ValueKey<String>('checkout-place-order-button');
 

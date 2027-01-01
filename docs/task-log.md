@@ -2333,3 +2333,19 @@ forecast, delivery dates and cart reminders.
   goes by the last 30 days.
 - Verified: unit tests of the sums, order and pages; a MongoDB test that an
   unpaid order does not count; widget tests. Not run natively yet.
+
+### 9. Estimated delivery dates
+
+- A shop sets the days until it hands a parcel over and the shortest and longest
+  delivery in its storefront profile. Customers see the days on the product page,
+  at checkout (per shop) and on the order until it is delivered.
+- The server works the dates out, in Bangkok days; a shop on holiday is counted
+  from the day it is back. An order keeps the dates it was placed with.
+- The days are calendar days: weekends and public holidays are not skipped, and
+  the seller is told so. An unpaid order counts from checkout, not payment.
+- Fixed on the way: checkout always called delivery "Free" next to the address,
+  though the total below included the shop's fee. It now names the fee.
+- No migration: shops without the days show nothing, as before.
+- Verified: unit tests (new year, time zone, holiday, limits), a MongoDB test
+  that older apps keep the days and orders keep their dates, and widget tests in
+  both languages. Not run natively yet.

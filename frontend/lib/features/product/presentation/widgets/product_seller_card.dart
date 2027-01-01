@@ -9,6 +9,7 @@ import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
+import 'package:ecommerce_frontend/features/order/presentation/widgets/delivery_window_line.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_question_widgets.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/providers/seller_storefront_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -162,6 +163,10 @@ class ProductSellerCard extends ConsumerWidget {
           if (profile.description.isNotEmpty) ...[
             const SizedBox(height: 12),
             Text(profile.description, maxLines: 2, overflow: .ellipsis),
+          ],
+          if (profile.deliveryWindow case final window?) ...[
+            const SizedBox(height: 12),
+            DeliveryWindowLine(window: window),
           ],
           if (data.followStatus?.rewardCouponCode.isNotEmpty == true) ...[
             const SizedBox(height: 10),
