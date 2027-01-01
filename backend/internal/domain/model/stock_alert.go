@@ -11,6 +11,10 @@ const NotificationTypeLowStock = "low_stock"
 // another address.
 const NotificationTypeAddressChanged = "address_changed"
 
+// NotificationTypeOrderReceived tells a shop that the customer confirmed that
+// an order arrived.
+const NotificationTypeOrderReceived = "order_received"
+
 // MaxStockAlertThreshold is the highest limit a seller can set.
 const MaxStockAlertThreshold = 9999
 

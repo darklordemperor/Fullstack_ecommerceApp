@@ -133,7 +133,7 @@ func DefaultNotificationPreferences() NotificationPreferences {
 func PushCategory(notificationType string) string {
 	switch notificationType {
 	case NotificationTypePayment, NotificationTypeShipment, NotificationTypeRefund, NotificationTypeSupport,
-		NotificationTypeReturn, NotificationTypeAddressChanged:
+		NotificationTypeReturn, NotificationTypeAddressChanged, NotificationTypeOrderReceived:
 		return PushCategoryOrders
 	case NotificationTypeBackInStock, NotificationTypeLowStock:
 		return PushCategoryStockAlerts

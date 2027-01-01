@@ -44,6 +44,27 @@ func TestSellerFulfillmentEnforcesOrderedTransitions(t *testing.T) {
 	}
 }
 
+func TestCustomerConfirmsAShippedOrderOnce(t *testing.T) {
+	customerID, orderID := model.NewID(), model.NewID()
+	repo := &checkoutOrderRepo{orders: []model.Order{{
+		ID: orderID, CustomerID: customerID, SellerID: model.NewID(), Status: model.OrderStatusProcessing,
+		PaymentStatus: model.PaymentStatusPaid,
+	}}}
+	uc := NewOrderUsecase(repo, nil, checkoutTx{})
+	if err := uc.ConfirmReceived(context.Background(), customerID, orderID); !errors.Is(err, domain.ErrOrderNotShipped) {
+		t.Fatalf("a parcel that was not sent cannot arrive: %v", err)
+	}
+	repo.orders[0].Status = model.OrderStatusShipped
+	for range 2 {
+		if err := uc.ConfirmReceived(context.Background(), customerID, orderID); err != nil {
+			t.Fatal(err)
+		}
+		if repo.orders[0].Status != model.OrderStatusDelivered {
+			t.Fatalf("status = %s", repo.orders[0].Status)
+		}
+	}
+}
+
 func TestCustomerCheckoutStatusCombinesPaymentAndReservationState(t *testing.T) {
 	customerID := model.NewID()
 	orderID := model.NewID()

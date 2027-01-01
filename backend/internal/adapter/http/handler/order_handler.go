@@ -109,6 +109,20 @@ func (h *OrderHandler) ParcelCarriers(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": h.orders.ParcelCarriers(), "message": "parcel carriers loaded"})
 }
 
+// ConfirmReceived marks the customer's shipped order as delivered.
+func (h *OrderHandler) ConfirmReceived(c *gin.Context) {
+	orderID, err := model.IDFromHex(c.Param("id"))
+	if err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeValidation, "invalid order id")
+		return
+	}
+	if err := h.orders.ConfirmReceived(c.Request.Context(), c.MustGet("user_id").(model.ID), orderID); err != nil {
+		respondError(c, err)
+		return
+	}
+	h.CustomerOrder(c)
+}
+
 // ChangeAddress sends the customer's order to another of their addresses.
 func (h *OrderHandler) ChangeAddress(c *gin.Context) {
 	orderID, err := model.IDFromHex(c.Param("id"))

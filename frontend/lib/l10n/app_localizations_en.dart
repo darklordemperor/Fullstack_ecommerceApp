@@ -4789,4 +4789,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String vouchersExpiringNoticeBodyMore(String code, String shop, String day, int count) {
     return '$code from $shop ends on $day, and $count more end soon.';
   }
+
+  @override
+  String get orderReceivedButton => 'I have received it';
+
+  @override
+  String get orderReceivedTitle => 'Did everything arrive?';
+
+  @override
+  String get orderReceivedBody =>
+      'The order then counts as delivered: you have 14 days from now to ask for a return, and can write a review.';
+
+  @override
+  String get orderReceivedNotYet => 'Not yet';
+
+  @override
+  String get orderReceivedYes => 'Yes, received';
+
+  @override
+  String get orderReceivedDone => 'Thank you. The order is delivered.';
+
+  @override
+  String get orderNotShipped => 'The shop has not shipped this order.';
+
+  @override
+  String get orderReceivedNoticeTitle => 'Order received';
+
+  @override
+  String orderReceivedNoticeBody(String order) {
+    return 'The customer confirmed that order #$order arrived.';
+  }
 }

@@ -391,6 +391,9 @@ class _JourneyOrderRepository implements OrderRepository {
   Future<OrderModel> detail(String id) async => _order;
 
   @override
+  Future<void> confirmReceived(String orderId) => throw UnimplementedError();
+
+  @override
   Future<void> changeAddress(String orderId, String addressId) => throw UnimplementedError();
 
   @override

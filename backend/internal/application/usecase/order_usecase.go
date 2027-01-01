@@ -190,11 +190,8 @@ func (u *OrderUsecase) UpdateFulfillment(
 		if updateErr != nil || !updated {
 			return updateErr
 		}
-		if req.Status == model.OrderStatusDelivered && u.sales != nil {
-			delivered := *order
-			deliveredAt := time.Now().UTC()
-			delivered.Status, delivered.DeliveredAt = model.OrderStatusDelivered, &deliveredAt
-			if err := u.sales.RecordSale(txCtx, delivered); err != nil {
+		if req.Status == model.OrderStatusDelivered {
+			if err := u.recordDelivery(txCtx, *order); err != nil {
 				return err
 			}
 		}
@@ -220,6 +217,56 @@ func (u *OrderUsecase) UpdateFulfillment(
 		return ErrInvalidOrderTransition
 	}
 	return nil
+}
+
+// recordDelivery books the shop's sale; the days for returns, the payout's
+// hold and the customer's points count from now.
+func (u *OrderUsecase) recordDelivery(ctx context.Context, order model.Order) error {
+	if u.sales == nil {
+		return nil
+	}
+	deliveredAt := time.Now().UTC()
+	order.Status, order.DeliveredAt = model.OrderStatusDelivered, &deliveredAt
+	return u.sales.RecordSale(ctx, order)
+}
+
+// ConfirmReceived lets the customer say that a shipped order arrived. It is
+// delivered then, as if the shop or the carrier had said so, and the shop is
+// told. An order that is delivered already stays as it is, so asking twice
+// does no harm.
+func (u *OrderUsecase) ConfirmReceived(ctx context.Context, customerID, orderID model.ID) error {
+	order, err := u.CustomerOrder(ctx, customerID, orderID)
+	if err != nil {
+		return err
+	}
+	switch order.Status {
+	case model.OrderStatusDelivered:
+		return nil
+	case model.OrderStatusShipped:
+	default:
+		return domain.ErrOrderNotShipped
+	}
+	return u.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
+		updated, err := u.orders.UpdateFulfillment(
+			txCtx, orderID, order.SellerID, model.OrderStatusShipped, model.OrderStatusDelivered, "", "",
+		)
+		// Not updated: the shop or the carrier was faster.
+		if err != nil || !updated {
+			return err
+		}
+		if err := u.recordDelivery(txCtx, *order); err != nil {
+			return err
+		}
+		if u.notifications == nil {
+			return nil
+		}
+		return u.notifications.CreateMany(txCtx, []model.AppNotification{{
+			UserID: order.SellerID, Type: model.NotificationTypeOrderReceived,
+			Title: "Order received",
+			Body:  "The customer confirmed that order #" + orderNumber(order.ID) + " arrived.",
+			Data:  map[string]string{"order_id": order.ID.Hex(), "order_number": orderNumber(order.ID)},
+		}})
+	})
 }
 
 // ChangeAddress sends an order to another entry of the customer's address book,

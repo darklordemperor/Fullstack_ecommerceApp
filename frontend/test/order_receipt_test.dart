@@ -197,6 +197,9 @@ class _ReceiptOrders implements OrderRepository {
   });
 
   @override
+  Future<void> confirmReceived(String orderId) => throw UnimplementedError();
+
+  @override
   Future<void> changeAddress(String orderId, String addressId) => throw UnimplementedError();
 
   @override

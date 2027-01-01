@@ -1320,5 +1320,14 @@
   "pointsExpiringNoticeBody": "คะแนนของคุณ {points} คะแนนใกล้หมดอายุ ชุดแรกหมดวันที่ {day}",
   "vouchersExpiringNoticeTitle": "รีบใช้คูปองก่อนหมดอายุ",
   "vouchersExpiringNoticeBody": "{code} จาก {shop} หมดอายุวันที่ {day}",
-  "vouchersExpiringNoticeBodyMore": "{code} จาก {shop} หมดอายุวันที่ {day} และอีก {count} ใบใกล้หมดอายุ"
+  "vouchersExpiringNoticeBodyMore": "{code} จาก {shop} หมดอายุวันที่ {day} และอีก {count} ใบใกล้หมดอายุ",
+  "orderReceivedButton": "ได้รับสินค้าแล้ว",
+  "orderReceivedTitle": "ได้รับสินค้าครบแล้วใช่ไหม",
+  "orderReceivedBody": "คำสั่งซื้อจะนับว่าจัดส่งถึงแล้ว คุณขอคืนสินค้าได้ภายใน 14 วันนับจากนี้ และเขียนรีวิวได้",
+  "orderReceivedNotYet": "ยังไม่ได้รับ",
+  "orderReceivedYes": "ได้รับแล้ว",
+  "orderReceivedDone": "ขอบคุณ คำสั่งซื้อจัดส่งถึงแล้ว",
+  "orderNotShipped": "ร้านยังไม่ได้ส่งคำสั่งซื้อนี้",
+  "orderReceivedNoticeTitle": "ลูกค้าได้รับสินค้าแล้ว",
+  "orderReceivedNoticeBody": "ลูกค้ายืนยันว่าได้รับคำสั่งซื้อ #{order} แล้ว"
 }

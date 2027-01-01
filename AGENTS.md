@@ -607,6 +607,11 @@ product and seller detail links.
   notifications and tracking stay the same; an order that no longer waits is
   refused (`not_waiting`), so a list sent twice ships nothing twice. The file and
   the list leave out addresses and prices.
+- Confirming receipt (`POST /orders/{id}/received`, customer): a `shipped` order is
+  delivered at once, through the same write as the shop's own step (ledger sale with
+  its hold, days for returns, points, review reminder). The shop gets `order_received`
+  (pushed under orders). Repeating it changes nothing; any other status is 409
+  `order_not_shipped`.
 - Changing an order's address (`PUT /orders/{id}/shipping-address`, an entry of
   the customer's own address book): while the order waits for payment or is
   `paid`; from `processing` on 409 `address_change_closed`, decided by the

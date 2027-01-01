@@ -3248,6 +3248,31 @@ paths:
                       data: { $ref: "#/components/schemas/CheckoutInventoryStatus" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /orders/{id}/received:
+    post:
+      operationId: customerConfirmReceived
+      tags: [cart]
+      summary: Confirm that a shipped order arrived
+      description: >-
+        The order is delivered from this moment, as if its shop or carrier had said so: the days for
+        returns, the hold on the shop's payout and the wait for loyalty points start. The shop gets a
+        notification (`order_received`). An order that is delivered already is answered as it is; one that
+        is not shipped, or is cancelled or refunded, is refused with 409 `order_not_shipped`.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: The delivered order
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data: { $ref: "#/components/schemas/Order" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
   /orders/{id}/shipping-address:
     put:
       tags: [cart]
@@ -8101,7 +8126,7 @@ components:
           type: string
           enum: [payment, shipment, support, refund, product, voucher, follow_reward, back_in_stock, low_stock, new_sign_in, email_changed,
             product_question, question_answered, review_reply, price_drop, wishlist_flash_sale, content_removed, review_reminder,
-            cart_reminder, points_expiring, vouchers_expiring]
+            cart_reminder, points_expiring, vouchers_expiring, address_changed, order_received]
           description: >-
             price_drop (a wishlisted product's regular price fell at least 5%;
             at most one per product and day) and wishlist_flash_sale (a flash

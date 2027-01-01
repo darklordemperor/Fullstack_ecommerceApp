@@ -19,6 +19,7 @@ import 'package:ecommerce_frontend/features/order/presentation/widgets/change_or
 import 'package:ecommerce_frontend/features/order/presentation/widgets/checkout_reservation_status_card.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/customer_note_tile.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/order_receipt_button.dart';
+import 'package:ecommerce_frontend/features/order/presentation/widgets/order_received_button.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/order_timeline_card.dart';
 import 'package:ecommerce_frontend/features/order/presentation/widgets/unpaid_order_actions_card.dart';
 import 'package:ecommerce_frontend/features/returns/domain/entities/return_models.dart';
@@ -127,6 +128,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 if (value.status == 'pending_payment' && value.paymentStatus == 'pending')
                   UnpaidOrderActionsCard(orderId: id),
                 OrderTimelineCard(orderId: id),
+                if (value.status == 'shipped') OrderReceivedButton(orderId: id),
                 CheckoutReservationStatusCard(orderId: id),
                 AppSpace.gapSm,
               ],

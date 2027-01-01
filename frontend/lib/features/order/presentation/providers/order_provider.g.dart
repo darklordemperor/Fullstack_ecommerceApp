@@ -496,6 +496,111 @@ abstract class _$OrderAddressChange extends $Notifier<bool> {
   }
 }
 
+/// Confirms that one order arrived; its value says whether that runs.
+/// Failures are rethrown for the screen to explain.
+
+@ProviderFor(OrderArrival)
+final orderArrivalProvider = OrderArrivalFamily._();
+
+/// Confirms that one order arrived; its value says whether that runs.
+/// Failures are rethrown for the screen to explain.
+final class OrderArrivalProvider extends $NotifierProvider<OrderArrival, bool> {
+  /// Confirms that one order arrived; its value says whether that runs.
+  /// Failures are rethrown for the screen to explain.
+  OrderArrivalProvider._({
+    required OrderArrivalFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'orderArrivalProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$orderArrivalHash();
+
+  @override
+  String toString() {
+    return r'orderArrivalProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  OrderArrival create() => OrderArrival();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is OrderArrivalProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$orderArrivalHash() => r'6fea160e3feb92ae8a70d9b36c936b1c46f84efc';
+
+/// Confirms that one order arrived; its value says whether that runs.
+/// Failures are rethrown for the screen to explain.
+
+final class OrderArrivalFamily extends $Family
+    with $ClassFamilyOverride<OrderArrival, bool, bool, bool, String> {
+  OrderArrivalFamily._()
+    : super(
+        retry: null,
+        name: r'orderArrivalProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Confirms that one order arrived; its value says whether that runs.
+  /// Failures are rethrown for the screen to explain.
+
+  OrderArrivalProvider call(String orderId) =>
+      OrderArrivalProvider._(argument: orderId, from: this);
+
+  @override
+  String toString() => r'orderArrivalProvider';
+}
+
+/// Confirms that one order arrived; its value says whether that runs.
+/// Failures are rethrown for the screen to explain.
+
+abstract class _$OrderArrival extends $Notifier<bool> {
+  late final _$args = ref.$arg as String;
+  String get orderId => _$args;
+
+  bool build(String orderId);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
+  }
+}
+
 /// Pay-again and cancel for one unpaid order. Both act on every order of the
 /// checkout that created it. The running action disables both buttons;
 /// failures are rethrown for the screen to explain.

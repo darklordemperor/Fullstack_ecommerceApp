@@ -145,6 +145,31 @@ class OrderAddressChange extends _$OrderAddressChange {
   }
 }
 
+/// Confirms that one order arrived; its value says whether that runs.
+/// Failures are rethrown for the screen to explain.
+@riverpod
+class OrderArrival extends _$OrderArrival {
+  @override
+  bool build(String orderId) => false;
+
+  Future<void> confirm() async {
+    state = true;
+    final link = ref.keepAlive();
+    try {
+      await ref.read(orderRepositoryProvider).confirmReceived(orderId);
+    } finally {
+      if (ref.mounted) {
+        // Also after a refusal: the order has moved on.
+        ref
+          ..invalidate(customerOrdersProvider)
+          ..invalidate(customerOrderProvider(orderId));
+        state = false;
+      }
+      link.close();
+    }
+  }
+}
+
 /// Outcome of paying again for an unpaid order.
 enum PayAgainResult { paid, sheetClosed }
 

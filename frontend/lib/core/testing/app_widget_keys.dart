@@ -199,6 +199,8 @@ abstract final class AppWidgetKeys {
   static const productCompareToggle = ValueKey<String>('product-compare-toggle');
   static const productCompareOpen = ValueKey<String>('product-compare-open');
   static ValueKey<String> comparedProduct(String id) => ValueKey('compared-product-$id');
+  static const orderReceivedButton = ValueKey<String>('order-received-button');
+  static const orderReceivedConfirm = ValueKey<String>('order-received-confirm');
   static const orderChangeAddressButton = ValueKey<String>('order-change-address-button');
   static const productChatWithShopButton = ValueKey<String>('product-chat-with-shop-button');
   static const chatComposerField = ValueKey<String>('chat-composer-field');

@@ -56,6 +56,7 @@ var (
 	// Address book
 	ErrInvalidAddress          = errors.New("address data is invalid")
 	ErrAddressNotFound         = errors.New("address not found")
+	ErrOrderNotShipped         = errors.New("the shop has not shipped this order")
 	ErrAddressChangeClosed     = errors.New("the shop is already preparing this order")
 	ErrAddressBookFull         = errors.New("address book is full")
 	ErrAddressBookChanged      = errors.New("address book changed at the same time; please retry")

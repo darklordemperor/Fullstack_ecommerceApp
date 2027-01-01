@@ -4612,4 +4612,34 @@ class AppLocalizationsTh extends AppLocalizations {
   String vouchersExpiringNoticeBodyMore(String code, String shop, String day, int count) {
     return '$code จาก $shop หมดอายุวันที่ $day และอีก $count ใบใกล้หมดอายุ';
   }
+
+  @override
+  String get orderReceivedButton => 'ได้รับสินค้าแล้ว';
+
+  @override
+  String get orderReceivedTitle => 'ได้รับสินค้าครบแล้วใช่ไหม';
+
+  @override
+  String get orderReceivedBody =>
+      'คำสั่งซื้อจะนับว่าจัดส่งถึงแล้ว คุณขอคืนสินค้าได้ภายใน 14 วันนับจากนี้ และเขียนรีวิวได้';
+
+  @override
+  String get orderReceivedNotYet => 'ยังไม่ได้รับ';
+
+  @override
+  String get orderReceivedYes => 'ได้รับแล้ว';
+
+  @override
+  String get orderReceivedDone => 'ขอบคุณ คำสั่งซื้อจัดส่งถึงแล้ว';
+
+  @override
+  String get orderNotShipped => 'ร้านยังไม่ได้ส่งคำสั่งซื้อนี้';
+
+  @override
+  String get orderReceivedNoticeTitle => 'ลูกค้าได้รับสินค้าแล้ว';
+
+  @override
+  String orderReceivedNoticeBody(String order) {
+    return 'ลูกค้ายืนยันว่าได้รับคำสั่งซื้อ #$order แล้ว';
+  }
 }

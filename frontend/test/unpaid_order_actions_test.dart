@@ -100,6 +100,55 @@ void main() {
     await _unmount(tester);
   });
 
+  testWidgets('a shipped order is delivered once the customer says so', (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final orders = _OrderRepositoryFake()..status = ('shipped', 'paid');
+    await _pump(tester, orders: orders, language: 'th', textScale: 2);
+
+    await tapInList(tester, find.byKey(AppWidgetKeys.orderReceivedButton));
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('ยังไม่ได้รับ'));
+    await tester.tap(find.text('ยังไม่ได้รับ'));
+    await tester.pumpUntilSettled();
+    expect(orders.received, isEmpty);
+
+    await tapInList(tester, find.byKey(AppWidgetKeys.orderReceivedButton));
+    await tester.ensureVisible(find.byKey(AppWidgetKeys.orderReceivedConfirm));
+    await tester.tap(find.byKey(AppWidgetKeys.orderReceivedConfirm));
+    await tester.pumpUntilSettled();
+    expect(orders.received, ['order-1']);
+    expect(find.text('ขอบคุณ คำสั่งซื้อจัดส่งถึงแล้ว'), findsOneWidget);
+    expect(find.byKey(AppWidgetKeys.orderReceivedButton), findsNothing);
+    await _unmount(tester);
+  });
+
+  testWidgets('a refusal says why, and only a shipped order can be confirmed', (tester) async {
+    final orders = _OrderRepositoryFake()
+      ..status = ('shipped', 'paid')
+      ..receivedError = _conflict('order_not_shipped', 'not shipped');
+    await _pump(tester, orders: orders);
+    orders.status = ('refunded', 'refunded');
+    await tapInList(tester, find.byKey(AppWidgetKeys.orderReceivedButton));
+    await tester.tap(find.byKey(AppWidgetKeys.orderReceivedConfirm));
+    await tester.pumpUntilSettled();
+    expect(find.text('The shop has not shipped this order.'), findsOneWidget);
+    expect(find.byKey(AppWidgetKeys.orderReceivedButton), findsNothing);
+    await _unmount(tester);
+  });
+
+  test('a shop reads that an order arrived, in its language', () {
+    final notice = AppNotificationModel.fromJson({
+      'type': 'order_received',
+      'data': {'order_id': '0123456789abcdef01234567', 'order_number': '01234567'},
+    });
+    final (title, body) = notificationText(AppLocalizationsTh(), notice);
+    expect(title, 'ลูกค้าได้รับสินค้าแล้ว');
+    expect(body, contains('#01234567'));
+  });
+
   test('a shop reads which order goes elsewhere, in its language', () {
     final notice = AppNotificationModel.fromJson({
       'type': 'address_changed',
@@ -326,6 +375,8 @@ class _OrderRepositoryFake implements OrderRepository {
   OrderCancelReason? cancelReason;
   final addressChanges = <(String, String)>[];
   DioException? addressError;
+  final received = <String>[];
+  DioException? receivedError;
   int detailLoads = 0;
 
   void markPaid() => status = ('paid', 'paid');
@@ -351,6 +402,13 @@ class _OrderRepositoryFake implements OrderRepository {
         {'name': 'Desk lamp', 'quantity': 2, 'price_satang': 19900},
       ],
     });
+  }
+
+  @override
+  Future<void> confirmReceived(String orderId) async {
+    received.add(orderId);
+    if (receivedError case final error?) throw error;
+    status = ('delivered', 'paid');
   }
 
   @override

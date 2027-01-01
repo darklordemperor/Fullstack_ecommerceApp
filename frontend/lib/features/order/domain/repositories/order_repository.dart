@@ -17,6 +17,9 @@ abstract interface class OrderRepository {
   /// starts packing it.
   Future<void> changeAddress(String orderId, String addressId);
 
+  /// Says that a shipped order arrived; it is delivered from then on.
+  Future<void> confirmReceived(String orderId);
+
   /// The payment session of the unpaid checkout that created [orderId]; it
   /// pays every order of that checkout.
   Future<PaymentSession> retryPayment(String orderId);

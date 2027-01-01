@@ -44,6 +44,9 @@ class OrderRepositoryImpl implements OrderRepository {
       _dio.put<Object?>('/orders/$orderId/shipping-address', data: {'address_id': addressId});
 
   @override
+  Future<void> confirmReceived(String orderId) => _dio.post<Object?>('/orders/$orderId/received');
+
+  @override
   Future<CheckoutInventoryStatus> checkoutStatus(String orderId) async {
     final response = await _dio.get<Object?>('/orders/$orderId/checkout-status');
     return .fromJson(apiPayload<Map<String, dynamic>>(response));

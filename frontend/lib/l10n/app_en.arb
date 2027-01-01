@@ -1648,5 +1648,15 @@
   "vouchersExpiringNoticeBody": "{code} from {shop} ends on {day}.",
   "@vouchersExpiringNoticeBody": {"placeholders":{"code":{"type":"String"},"shop":{"type":"String"},"day":{"type":"String"}}},
   "vouchersExpiringNoticeBodyMore": "{code} from {shop} ends on {day}, and {count} more end soon.",
-  "@vouchersExpiringNoticeBodyMore": {"placeholders":{"code":{"type":"String"},"shop":{"type":"String"},"day":{"type":"String"},"count":{"type":"int"}}}
+  "@vouchersExpiringNoticeBodyMore": {"placeholders":{"code":{"type":"String"},"shop":{"type":"String"},"day":{"type":"String"},"count":{"type":"int"}}},
+  "orderReceivedButton": "I have received it",
+  "orderReceivedTitle": "Did everything arrive?",
+  "orderReceivedBody": "The order then counts as delivered: you have 14 days from now to ask for a return, and can write a review.",
+  "orderReceivedNotYet": "Not yet",
+  "orderReceivedYes": "Yes, received",
+  "orderReceivedDone": "Thank you. The order is delivered.",
+  "orderNotShipped": "The shop has not shipped this order.",
+  "orderReceivedNoticeTitle": "Order received",
+  "orderReceivedNoticeBody": "The customer confirmed that order #{order} arrived.",
+  "@orderReceivedNoticeBody": {"placeholders":{"order":{"type":"String"}}}
 }

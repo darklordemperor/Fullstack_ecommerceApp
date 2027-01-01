@@ -2556,3 +2556,12 @@ forecast, delivery dates and cart reminders.
 - Points of deleted accounts go with the account and are not counted.
 - Migration v51 covers the sum by time with an index.
 - Verified: Go unit, lint, MongoDB suite, 157 dashboard tests, build, browser tests.
+
+### 4. The customer confirms that an order arrived
+
+- "I have received it" on a shipped order, with a question first. The order is delivered
+  at that moment, so the 14 days for returns, the shop's payout hold and the wait for
+  points start then.
+- The shop is told. If the shop or the carrier marked it delivered first, nothing
+  happens twice: one sale in the ledger, one notification.
+- Verified: Go unit, lint, MongoDB suite; Flutter tests, also Thai at 320 px and 200%.

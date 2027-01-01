@@ -37,18 +37,18 @@ if errors.Is(err, ErrInvalidOrderTransition) {
 
 ## Outcome and limits
 
-Delivery books a seller sale in the transaction. The default tracker is none. The development fake handles Demo Express only. Other carriers need manual updates and exchanges are outside the tracker.
+Delivery books a seller sale in the transaction, whether the carrier, the shop or the customer says that the parcel arrived. The default tracker is none. The development fake handles Demo Express only. Other carriers need manual updates and exchanges are outside the tracker.
 
-[order_usecase.go · L193–200](../../backend/internal/application/usecase/order_usecase.go#L193-L200)
+[order_usecase.go · L224–231](../../backend/internal/application/usecase/order_usecase.go#L224-L231)
 
 ```go
-if req.Status == model.OrderStatusDelivered && u.sales != nil {
-	delivered := *order
-	deliveredAt := time.Now().UTC()
-	delivered.Status, delivered.DeliveredAt = model.OrderStatusDelivered, &deliveredAt
-	if err := u.sales.RecordSale(txCtx, delivered); err != nil {
-		return err
+func (u *OrderUsecase) recordDelivery(ctx context.Context, order model.Order) error {
+	if u.sales == nil {
+		return nil
 	}
+	deliveredAt := time.Now().UTC()
+	order.Status, order.DeliveredAt = model.OrderStatusDelivered, &deliveredAt
+	return u.sales.RecordSale(ctx, order)
 }
 ```
 

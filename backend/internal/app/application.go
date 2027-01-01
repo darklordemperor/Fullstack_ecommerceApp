@@ -968,6 +968,7 @@ func registerRoutes(
 	orders.POST("/:id/payment", h.payment.RetryOrderPayment)
 	orders.POST("/:id/cancel", h.payment.CancelOrder)
 	orders.POST("/:id/buy-again", h.cart.BuyAgain)
+	orders.POST("/:id/received", h.order.ConfirmReceived)
 	orders.PUT("/:id/shipping-address", userActionLimit(cfg, sharedLimits, "order_address"), h.order.ChangeAddress)
 	returnLimit := userActionLimit(cfg, sharedLimits, "returns")
 	orders.POST("/:id/returns", returnLimit, h.returns.Request)

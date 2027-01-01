@@ -7958,6 +7958,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{code} from {shop} ends on {day}, and {count} more end soon.'**
   String vouchersExpiringNoticeBodyMore(String code, String shop, String day, int count);
+
+  /// No description provided for @orderReceivedButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I have received it'**
+  String get orderReceivedButton;
+
+  /// No description provided for @orderReceivedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Did everything arrive?'**
+  String get orderReceivedTitle;
+
+  /// No description provided for @orderReceivedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The order then counts as delivered: you have 14 days from now to ask for a return, and can write a review.'**
+  String get orderReceivedBody;
+
+  /// No description provided for @orderReceivedNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get orderReceivedNotYet;
+
+  /// No description provided for @orderReceivedYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, received'**
+  String get orderReceivedYes;
+
+  /// No description provided for @orderReceivedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. The order is delivered.'**
+  String get orderReceivedDone;
+
+  /// No description provided for @orderNotShipped.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop has not shipped this order.'**
+  String get orderNotShipped;
+
+  /// No description provided for @orderReceivedNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order received'**
+  String get orderReceivedNoticeTitle;
+
+  /// No description provided for @orderReceivedNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer confirmed that order #{order} arrived.'**
+  String orderReceivedNoticeBody(String order);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

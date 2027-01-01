@@ -509,6 +509,9 @@ String _friendlyError(Object error, AppLocalizations l10n) {
     if (data is Map && data['code'] == 'order_not_pending') {
       return l10n.orderNotPending;
     }
+    if (data is Map && data['code'] == 'order_not_shipped') {
+      return l10n.orderNotShipped;
+    }
     if (data is Map && data['code'] == 'address_change_closed') {
       return l10n.orderAddressChangeClosed;
     }
