@@ -9,6 +9,7 @@ import 'package:ecommerce_frontend/core/theme/app_dimens.dart';
 import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/chat/domain/entities/chat_models.dart';
 import 'package:ecommerce_frontend/features/chat/presentation/providers/chat_provider.dart';
+import 'package:ecommerce_frontend/features/chat/presentation/widgets/chat_auto_reply_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,6 +31,15 @@ class ConversationsScreen extends ConsumerWidget {
       appBar: AppBar(
         leading: const AppBackButton(),
         title: Text(seller ? l10n.shopChatsTitle : l10n.chatsTitle),
+        actions: [
+          if (seller)
+            IconButton(
+              key: AppWidgetKeys.chatAutoReplyOpen,
+              tooltip: l10n.chatAutoReplyTitle,
+              icon: const Icon(Icons.nights_stay_outlined),
+              onPressed: () => ChatAutoReplySheet.show(context),
+            ),
+        ],
       ),
       body: ResponsiveCenter(
         child: conversations.when(

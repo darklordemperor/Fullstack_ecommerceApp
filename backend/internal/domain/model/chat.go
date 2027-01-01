@@ -55,6 +55,8 @@ type ChatMessage struct {
 	ProductID      *ID    `json:"product_id,omitempty"`
 	// Photo belongs to this message only; its file goes with the message.
 	Photo *ReviewPhoto `json:"photo,omitempty"`
+	// Automatic is the shop's answer while nobody was there.
+	Automatic bool `json:"automatic,omitempty"`
 	// Removed is true when an admin removed the message after a report; its
 	// body is then empty and its photo gone.
 	Removed   bool      `json:"removed,omitempty"`

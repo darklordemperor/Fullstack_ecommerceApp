@@ -81,6 +81,7 @@ class ChatMessageModel {
     required this.body,
     required this.productId,
     required this.createdAt,
+    this.automatic = false,
     this.removed = false,
     this.photoUrl,
     this.photoThumbnailUrl,
@@ -97,6 +98,9 @@ class ChatMessageModel {
   final String? photoUrl;
   final String? photoThumbnailUrl;
 
+  /// The shop answered by itself while nobody was there.
+  final bool automatic;
+
   /// An admin removed the message after a report; [body] is then empty.
   final bool removed;
 
@@ -110,6 +114,7 @@ class ChatMessageModel {
       _ => null,
     },
     createdAt: .tryParse(json['created_at'] as String? ?? '')?.toLocal(),
+    automatic: json['automatic'] == true,
     removed: json['removed'] == true,
     photoUrl: (json['photo'] as Map?)?['url'] as String?,
     photoThumbnailUrl: (json['photo'] as Map?)?['thumbnail_url'] as String?,

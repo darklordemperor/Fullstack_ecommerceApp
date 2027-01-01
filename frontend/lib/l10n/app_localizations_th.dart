@@ -3999,6 +3999,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'return_received': 'ได้รับสินค้าที่คืน',
       'replacement_sent': 'ส่งสินค้าทดแทน',
       'return_restocked': 'นำสินค้าที่คืนกลับเข้าสต็อก',
+      'auto_reply_changed': 'แก้ไขข้อความตอบกลับอัตโนมัติ',
       'quick_replies_changed': 'แก้ไขข้อความตอบกลับด่วน',
       'question_answered': 'ตอบคำถาม',
       'review_replied': 'ตอบกลับรีวิว',
@@ -4333,4 +4334,42 @@ class AppLocalizationsTh extends AppLocalizations {
   String daysOffShown(String days) {
     return 'ร้านไม่เตรียมของใน: $days';
   }
+
+  @override
+  String get chatAutoReplyTitle => 'ตอบกลับอัตโนมัติ';
+
+  @override
+  String get chatAutoReplyHelp =>
+      'ส่งเมื่อลูกค้าทักมานอกเวลาทำการ ในวันหยุดของร้าน หรือช่วงปิดร้านชั่วคราว ไม่เกินหนึ่งครั้งใน 12 ชั่วโมงต่อแชท ข้อความของลูกค้ายังคงเป็นยังไม่ได้อ่าน';
+
+  @override
+  String get chatAutoReplySwitch => 'ตอบให้อัตโนมัติ';
+
+  @override
+  String get chatAutoReplyText => 'ข้อความตอบกลับ';
+
+  @override
+  String get chatAutoReplyHint => 'ขณะนี้ร้านปิดแล้ว จะตอบกลับในวันพรุ่งนี้';
+
+  @override
+  String chatAutoReplyOpens(String time) {
+    return 'เปิด $time';
+  }
+
+  @override
+  String chatAutoReplyCloses(String time) {
+    return 'ปิด $time';
+  }
+
+  @override
+  String get chatAutoReplyEmpty => 'เขียนข้อความตอบกลับก่อน';
+
+  @override
+  String get chatAutoReplyHoursInvalid => 'เวลาปิดต้องช้ากว่าเวลาเปิด';
+
+  @override
+  String get chatAutomatic => 'ตอบกลับอัตโนมัติ';
+
+  @override
+  String get chatAutoReplySave => 'บันทึก';
 }

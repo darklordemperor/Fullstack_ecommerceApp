@@ -312,6 +312,7 @@ type chatMessageDocument struct {
 	Body           string             `bson:"body"`
 	ProductID      *model.ID          `bson:"product_id,omitempty"`
 	Photo          *model.ReviewPhoto `bson:"photo,omitempty"`
+	Automatic      bool               `bson:"automatic,omitempty"`
 	Removed        bool               `bson:"removed,omitempty"`
 	CreatedAt      time.Time          `bson:"created_at"`
 }

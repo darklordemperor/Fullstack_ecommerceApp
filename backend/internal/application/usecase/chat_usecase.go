@@ -33,6 +33,7 @@ type ChatUsecase struct {
 	tx            domain.TransactionManager
 	events        domain.ChatEvents
 	photos        privatePhotos
+	autoReply     *ChatAutoReplyUsecase
 	now           func() time.Time
 }
 
@@ -364,6 +365,9 @@ func (u *ChatUsecase) post(
 	u.publish(ctx, conversation.ID)
 	if unread == 1 {
 		u.notifyRecipient(ctx, conversation, message)
+	}
+	if message.SenderSide == model.ChatSideCustomer {
+		u.answerWhileAway(ctx, conversation)
 	}
 	return message, nil
 }

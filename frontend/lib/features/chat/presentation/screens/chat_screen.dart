@@ -230,6 +230,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         productId: message.productId,
                         photoUrl: message.photoUrl,
                         photoThumbnailUrl: message.photoThumbnailUrl,
+                        automatic: message.automatic,
                         removed: message.removed,
                         onReport: mine || message.removed || asStaff
                             ? null
@@ -321,6 +322,7 @@ class ChatBubble extends StatelessWidget {
     required this.productId,
     this.photoUrl,
     this.photoThumbnailUrl,
+    this.automatic = false,
     this.removed = false,
     this.onReport,
   });
@@ -335,6 +337,9 @@ class ChatBubble extends StatelessWidget {
   /// The message's photo; tapping the thumbnail opens it.
   final String? photoUrl;
   final String? photoThumbnailUrl;
+
+  /// The shop answered by itself while nobody was there.
+  final bool automatic;
 
   /// An admin removed the message; a placeholder replaces its text.
   final bool removed;
@@ -386,6 +391,11 @@ class ChatBubble extends StatelessWidget {
                 style: text.bodyMedium?.copyWith(
                   color: mine ? colors.onPrimaryContainer : colors.onSurface,
                 ),
+              ),
+            if (automatic)
+              Text(
+                l10n.chatAutomatic,
+                style: text.labelSmall?.copyWith(color: colors.onSurfaceVariant),
               ),
             if (sentAt != null) ...[
               const SizedBox(height: 2),

@@ -4164,6 +4164,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'return_received': 'Received a return',
       'replacement_sent': 'Sent a replacement',
       'return_restocked': 'Put a return back into stock',
+      'auto_reply_changed': 'Changed the automatic chat answer',
       'quick_replies_changed': 'Changed the quick replies',
       'question_answered': 'Answered a question',
       'review_replied': 'Replied to a review',
@@ -4509,4 +4510,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String daysOffShown(String days) {
     return 'Does not pack on: $days';
   }
+
+  @override
+  String get chatAutoReplyTitle => 'Automatic answer';
+
+  @override
+  String get chatAutoReplyHelp =>
+      'Sent when a customer writes outside your hours, on your days off or during a shop holiday, at most once in 12 hours per chat. Their message stays unread for you.';
+
+  @override
+  String get chatAutoReplySwitch => 'Answer automatically';
+
+  @override
+  String get chatAutoReplyText => 'Your answer';
+
+  @override
+  String get chatAutoReplyHint => 'We are closed now and will answer tomorrow.';
+
+  @override
+  String chatAutoReplyOpens(String time) {
+    return 'Opens $time';
+  }
+
+  @override
+  String chatAutoReplyCloses(String time) {
+    return 'Closes $time';
+  }
+
+  @override
+  String get chatAutoReplyEmpty => 'Write the answer first.';
+
+  @override
+  String get chatAutoReplyHoursInvalid => 'The closing time must be later than the opening time.';
+
+  @override
+  String get chatAutomatic => 'Automatic answer';
+
+  @override
+  String get chatAutoReplySave => 'Save';
 }

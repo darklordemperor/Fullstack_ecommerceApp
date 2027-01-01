@@ -2431,3 +2431,15 @@ forecast, delivery dates and cart reminders.
   move every year, and a wrong built-in list would promise wrong dates.
 - No migration; older apps that do not send the days keep them.
 - Verified: Go unit, lint, MongoDB suite, Flutter tests. Not run natively yet.
+
+### 6. Automatic chat answer
+
+- Under Shop chats a shop writes one answer and its opening hours. A customer who
+  writes outside them, on a day off (task 5) or during a holiday gets it, at most
+  once in 12 hours per chat.
+- The answer is marked as automatic for both sides. The customer's message stays
+  the last one and unread, so the shop's list does not look answered.
+- It is off until the shop switches it on. Hours that run past midnight are not
+  supported.
+- No migration; the export is now format 23.
+- Verified: Go unit, lint, MongoDB suite, Flutter tests. Not run natively yet.

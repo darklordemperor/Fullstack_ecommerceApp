@@ -6918,7 +6918,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffAction.
   ///
   /// In en, this message translates to:
-  /// **'{action, select, product_created{Added a product} product_updated{Changed a product} product_deleted{Deleted a product} quantity_discount_changed{Changed a quantity discount} product_copied{Copied a product} product_hidden{Hid a product} product_shown{Showed a hidden product} products_imported{Added products from a file} products_downloaded{Downloaded the product file} products_file_updated{Changed products with a file} stock_alert_changed{Changed a low-stock alert} orders_downloaded{Downloaded orders} orders_shipped{Shipped several orders} packing_slip_downloaded{Downloaded a packing slip} order_updated{Updated an order} return_approved{Approved a return} return_rejected{Declined a return} return_received{Received a return} replacement_sent{Sent a replacement} return_restocked{Put a return back into stock} quick_replies_changed{Changed the quick replies} question_answered{Answered a question} review_replied{Replied to a review} review_reply_removed{Removed a reply to a review} message_sent{Sent a chat message} chat_blocked{Blocked a chat} chat_unblocked{Unblocked a chat} other{{action}}}'**
+  /// **'{action, select, product_created{Added a product} product_updated{Changed a product} product_deleted{Deleted a product} quantity_discount_changed{Changed a quantity discount} product_copied{Copied a product} product_hidden{Hid a product} product_shown{Showed a hidden product} products_imported{Added products from a file} products_downloaded{Downloaded the product file} products_file_updated{Changed products with a file} stock_alert_changed{Changed a low-stock alert} orders_downloaded{Downloaded orders} orders_shipped{Shipped several orders} packing_slip_downloaded{Downloaded a packing slip} order_updated{Updated an order} return_approved{Approved a return} return_rejected{Declined a return} return_received{Received a return} replacement_sent{Sent a replacement} return_restocked{Put a return back into stock} auto_reply_changed{Changed the automatic chat answer} quick_replies_changed{Changed the quick replies} question_answered{Answered a question} review_replied{Replied to a review} review_reply_removed{Removed a reply to a review} message_sent{Sent a chat message} chat_blocked{Blocked a chat} chat_unblocked{Unblocked a chat} other{{action}}}'**
   String staffAction(String action);
 
   /// No description provided for @shopWorkTitle.
@@ -7478,6 +7478,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Does not pack on: {days}'**
   String daysOffShown(String days);
+
+  /// No description provided for @chatAutoReplyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic answer'**
+  String get chatAutoReplyTitle;
+
+  /// No description provided for @chatAutoReplyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent when a customer writes outside your hours, on your days off or during a shop holiday, at most once in 12 hours per chat. Their message stays unread for you.'**
+  String get chatAutoReplyHelp;
+
+  /// No description provided for @chatAutoReplySwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer automatically'**
+  String get chatAutoReplySwitch;
+
+  /// No description provided for @chatAutoReplyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get chatAutoReplyText;
+
+  /// No description provided for @chatAutoReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We are closed now and will answer tomorrow.'**
+  String get chatAutoReplyHint;
+
+  /// No description provided for @chatAutoReplyOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {time}'**
+  String chatAutoReplyOpens(String time);
+
+  /// No description provided for @chatAutoReplyCloses.
+  ///
+  /// In en, this message translates to:
+  /// **'Closes {time}'**
+  String chatAutoReplyCloses(String time);
+
+  /// No description provided for @chatAutoReplyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the answer first.'**
+  String get chatAutoReplyEmpty;
+
+  /// No description provided for @chatAutoReplyHoursInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The closing time must be later than the opening time.'**
+  String get chatAutoReplyHoursInvalid;
+
+  /// No description provided for @chatAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic answer'**
+  String get chatAutomatic;
+
+  /// No description provided for @chatAutoReplySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get chatAutoReplySave;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

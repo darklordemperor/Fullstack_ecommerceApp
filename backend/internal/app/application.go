@@ -313,9 +313,12 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 	shopStaffUsecase := usecase.NewShopStaffUsecase(
 		repository.NewShopStaffRepository(mongoDB.Database), userRepo, chatRepo, notificationRepo, txManager,
 	)
+	chatAutoReply := usecase.NewChatAutoReplyUsecase(
+		repository.NewChatAutoReplyRepository(mongoDB.Database), sellerProfileRepo)
 	chatUsecase := usecase.NewChatUsecase(chatRepo, userRepo, productRepo, notificationRepo, txManager).
 		WithPhotos(imageUsecase).
-		WithEvents(chatEvents)
+		WithEvents(chatEvents).
+		WithAutoReply(chatAutoReply)
 	chatHandler := handler.NewChatHandler(chatUsecase).WithStreamSlots(chatLive.slots)
 	contentReportRepo := repository.NewContentReportRepository(mongoDB.Database)
 	adminUsecase := usecase.NewAdminUsecase(userRepo, productRepo, orderRepo).
@@ -511,6 +514,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 			repository.NewShopNewsRepository(mongoDB.Database), sellerProfileUsecase, productRepo,
 			notificationOutboxRepo, txManager,
 		)),
+		chatAutoReply: handler.NewChatAutoReplyHandler(chatAutoReply),
 		quickReply: handler.NewQuickReplyHandler(usecase.NewQuickReplyUsecase(
 			repository.NewQuickReplyRepository(mongoDB.Database),
 		)),
@@ -711,6 +715,7 @@ type routeHandlers struct {
 	stockAlert      *handler.StockAlertHandler
 	session         *handler.SessionHandler
 	quickReply      *handler.QuickReplyHandler
+	chatAutoReply   *handler.ChatAutoReplyHandler
 	shopNews        *handler.ShopNewsHandler
 	category        *handler.ProductCategoryHandler
 	shopStaff       *handler.ShopStaffHandler
@@ -1043,6 +1048,8 @@ func registerRoutes(
 	seller.GET("/news", h.shopNews.Mine)
 	seller.POST("/news", h.shopNews.Send)
 	seller.DELETE("/news/:id", h.shopNews.Remove)
+	seller.GET("/chat-auto-reply", h.chatAutoReply.Get)
+	seller.PUT("/chat-auto-reply", h.chatAutoReply.Save)
 	seller.GET("/quick-replies", h.quickReply.List)
 	seller.PUT("/quick-replies", h.quickReply.Save)
 	seller.GET("/conversations", h.chat.SellerConversations)

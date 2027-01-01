@@ -91,6 +91,9 @@ func (r *PersonalDataRepository) PersonalActivity(ctx context.Context, userID mo
 		return nil, fmt.Errorf("read seller_payout_accounts: %w", err)
 	}
 	activity.PayoutAccount = account
+	if activity.ChatAutoReply, err = NewChatAutoReplyRepository(r.db).Get(ctx, userID); err != nil {
+		return nil, fmt.Errorf("read chat_auto_replies: %w", err)
+	}
 	if activity.QuickReplies, err = NewQuickReplyRepository(r.db).Get(ctx, userID); err != nil {
 		return nil, fmt.Errorf("read quick_replies: %w", err)
 	}

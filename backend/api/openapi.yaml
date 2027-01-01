@@ -2594,6 +2594,46 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /seller/chat-auto-reply:
+    get:
+      operationId: getSellerChatAutoReply
+      tags: [seller]
+      summary: What the shop answers in chats while it is away
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ChatAutoReply" } }
+        "403": { $ref: "#/components/responses/Error" }
+    put:
+      operationId: saveSellerChatAutoReply
+      tags: [seller]
+      summary: Change what the shop answers while it is away
+      description: >-
+        Sent after a customer's message outside the opening hours, on the
+        shop's days off and during its holiday; at most once in 12 hours per
+        conversation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChatAutoReply" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/ChatAutoReply" } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
   /seller/quick-replies:
     get:
       operationId: listSellerQuickReplies
@@ -5592,7 +5632,9 @@ components:
             15 added sessions, 16 added known_devices, 17 added photo to chat_messages,
             18 added shop_staff and shop_staff_activity, 19 added customer_note to
             orders and push_preferences.review_reminders, 22 added the estimated delivery
-            days to orders and push_preferences.cart_reminders; saved exports with an older version lack those fields.
+            days to orders and push_preferences.cart_reminders, 23 added chat_auto_reply and automatic to
+            chat_messages; saved exports with an older version lack those fields.
+        chat_auto_reply: { allOf: [{ $ref: "#/components/schemas/ChatAutoReply" }], nullable: true, description: What a shop answers while it is away (since format 23) }
         quick_replies: { type: array, items: { type: string }, description: Answers a seller saved for chats (since format 14) }
         shop_news: { type: array, items: { $ref: "#/components/schemas/ShopNews" }, description: What a shop told its followers (since format 21) }
         sessions: { type: array, items: { $ref: "#/components/schemas/Session" }, description: Where the account is signed in (since format 15) }
@@ -5731,6 +5773,14 @@ components:
         blocked_by: { type: string, enum: [customer, seller], description: The side that blocked the conversation; absent when nobody did }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
+    ChatAutoReply:
+      type: object
+      required: [enabled, text, opens, closes]
+      properties:
+        enabled: { type: boolean }
+        text: { type: string, maxLength: 300, description: Needed while it is enabled }
+        opens: { type: string, example: "09:00", description: "Bangkok time, HH:MM" }
+        closes: { type: string, example: "18:00", description: Later than opens }
     ChatMessage:
       type: object
       properties:
@@ -5746,6 +5796,7 @@ components:
           properties:
             url: { type: string }
             thumbnail_url: { type: string }
+        automatic: { type: boolean, description: "The shop's answer while nobody was there; not the last message of the conversation and not unread" }
         removed: { type: boolean, description: An admin removed the message after a report; body is then empty and photo absent }
         created_at: { type: string, format: date-time }
     ShopStaff:

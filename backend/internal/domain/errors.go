@@ -154,6 +154,8 @@ var (
 	// ErrInvalidQuickReplies refuses the whole list; nothing is saved.
 	ErrInvalidQuickReplies = errors.New("save at most 20 quick replies of 1 to 300 characters")
 
+	ErrInvalidChatAutoReply = errors.New("an automatic answer needs a text of up to 300 characters and opening hours from HH:MM to a later HH:MM")
+
 	// Cart / checkout
 	ErrCartEmpty               = errors.New("cart is empty")
 	ErrCartChanged             = errors.New("the cart was changed at the same time, try again")

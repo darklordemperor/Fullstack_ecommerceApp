@@ -55,6 +55,11 @@ type ChatRepository interface {
 	// count after the message. Callers run it in a transaction. A blocked
 	// conversation is ErrChatBlocked.
 	AddMessage(ctx context.Context, message *model.ChatMessage, preview string) (int, error)
+	// AddAutomaticMessage stores the shop's automatic answer unless the
+	// conversation is blocked or got one after since; false means it did not.
+	// It is neither the last message nor unread: the customer's message still
+	// waits for a person. Callers run it in a transaction.
+	AddAutomaticMessage(ctx context.Context, message *model.ChatMessage, since time.Time) (bool, error)
 	// MarkRead clears one side's unread count.
 	MarkRead(ctx context.Context, conversationID model.ID, side string) error
 	// PageConversations lists a customer's (side customer) or a shop's (side
@@ -836,6 +841,13 @@ type StockAlertRepository interface {
 	// MarkHandled records the change's low lines, only while nothing else was
 	// recorded since it was read.
 	MarkHandled(ctx context.Context, change model.LowStockChange) error
+}
+
+// ChatAutoReplyRepository stores what each shop answers while it is away.
+type ChatAutoReplyRepository interface {
+	// Get returns nil for a seller who saved none.
+	Get(ctx context.Context, sellerID model.ID) (*model.ChatAutoReply, error)
+	Save(ctx context.Context, sellerID model.ID, reply model.ChatAutoReply) error
 }
 
 // QuickReplyRepository stores the short answers each shop reuses in chats.

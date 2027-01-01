@@ -68,6 +68,8 @@ var StaffRoutes = map[string]StaffRoute{
 
 	"GET /seller/conversations":        {Permission: model.StaffCustomers},
 	"GET /seller/conversations/unread": {Permission: model.StaffCustomers},
+	"GET /seller/chat-auto-reply":      {Permission: model.StaffCustomers},
+	"PUT /seller/chat-auto-reply":      {model.StaffCustomers, "auto_reply_changed"},
 	"GET /seller/quick-replies":        {Permission: model.StaffCustomers},
 	"PUT /seller/quick-replies":        {model.StaffCustomers, "quick_replies_changed"},
 	"GET /seller/questions":            {Permission: model.StaffCustomers},

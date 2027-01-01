@@ -1438,7 +1438,7 @@
   "@staffRemoveBody": {"placeholders":{"email":{"type":"String"}}},
   "staffActivityEmpty": "No activity yet",
   "staffActivityHint": "What staff do for the shop shows here for 90 days.",
-  "staffAction": "{action, select, product_created{Added a product} product_updated{Changed a product} product_deleted{Deleted a product} quantity_discount_changed{Changed a quantity discount} product_copied{Copied a product} product_hidden{Hid a product} product_shown{Showed a hidden product} products_imported{Added products from a file} products_downloaded{Downloaded the product file} products_file_updated{Changed products with a file} stock_alert_changed{Changed a low-stock alert} orders_downloaded{Downloaded orders} orders_shipped{Shipped several orders} packing_slip_downloaded{Downloaded a packing slip} order_updated{Updated an order} return_approved{Approved a return} return_rejected{Declined a return} return_received{Received a return} replacement_sent{Sent a replacement} return_restocked{Put a return back into stock} quick_replies_changed{Changed the quick replies} question_answered{Answered a question} review_replied{Replied to a review} review_reply_removed{Removed a reply to a review} message_sent{Sent a chat message} chat_blocked{Blocked a chat} chat_unblocked{Unblocked a chat} other{{action}}}",
+  "staffAction": "{action, select, product_created{Added a product} product_updated{Changed a product} product_deleted{Deleted a product} quantity_discount_changed{Changed a quantity discount} product_copied{Copied a product} product_hidden{Hid a product} product_shown{Showed a hidden product} products_imported{Added products from a file} products_downloaded{Downloaded the product file} products_file_updated{Changed products with a file} stock_alert_changed{Changed a low-stock alert} orders_downloaded{Downloaded orders} orders_shipped{Shipped several orders} packing_slip_downloaded{Downloaded a packing slip} order_updated{Updated an order} return_approved{Approved a return} return_rejected{Declined a return} return_received{Received a return} replacement_sent{Sent a replacement} return_restocked{Put a return back into stock} auto_reply_changed{Changed the automatic chat answer} quick_replies_changed{Changed the quick replies} question_answered{Answered a question} review_replied{Replied to a review} review_reply_removed{Removed a reply to a review} message_sent{Sent a chat message} chat_blocked{Blocked a chat} chat_unblocked{Unblocked a chat} other{{action}}}",
   "@staffAction": {"placeholders":{"action":{"type":"String"}}},
   "shopWorkTitle": "Work for a shop",
   "shopWorkAt": "You work for {shop}",
@@ -1553,5 +1553,18 @@
   "daysOffAddDate": "Add a date",
   "daysOffRemoveDate": "Remove this date",
   "daysOffShown": "Does not pack on: {days}",
-  "@daysOffShown": {"placeholders":{"days":{"type":"String"}}}
+  "@daysOffShown": {"placeholders":{"days":{"type":"String"}}},
+  "chatAutoReplyTitle": "Automatic answer",
+  "chatAutoReplyHelp": "Sent when a customer writes outside your hours, on your days off or during a shop holiday, at most once in 12 hours per chat. Their message stays unread for you.",
+  "chatAutoReplySwitch": "Answer automatically",
+  "chatAutoReplyText": "Your answer",
+  "chatAutoReplyHint": "We are closed now and will answer tomorrow.",
+  "chatAutoReplyOpens": "Opens {time}",
+  "@chatAutoReplyOpens": {"placeholders":{"time":{"type":"String"}}},
+  "chatAutoReplyCloses": "Closes {time}",
+  "@chatAutoReplyCloses": {"placeholders":{"time":{"type":"String"}}},
+  "chatAutoReplyEmpty": "Write the answer first.",
+  "chatAutoReplyHoursInvalid": "The closing time must be later than the opening time.",
+  "chatAutomatic": "Automatic answer",
+  "chatAutoReplySave": "Save"
 }

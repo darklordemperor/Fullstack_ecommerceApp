@@ -406,6 +406,13 @@ product and seller detail links.
   message, with an optional `body`) use the same private storage and are
   refused once the request is closed. Both admin tools show them. Deleting an
   account deletes its support requests and their photos.
+- Automatic chat answer (`GET`, `PUT /seller/chat-auto-reply`, staff with `customers`
+  too; collection `chat_auto_replies`, one document per seller): sent after a
+  customer's message outside the hours (Bangkok), on the shop's days off and holiday,
+  at most once in 12 hours per conversation (`auto_replied_at`, claimed in the
+  write). It is a seller message marked `automatic`, but neither the conversation's
+  last message nor unread nor a notification: the customer's message must keep
+  waiting for a person. Export format 23.
 - Quick replies (`GET`, `PUT /seller/quick-replies`): a shop's own list of at
   most 20 short chat answers (1-300 characters), saved whole; one bad text
   refuses the list. The app only inserts them into the message, it never sends

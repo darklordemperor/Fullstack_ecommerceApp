@@ -130,6 +130,25 @@ func (r *ChatRepository) AddMessage(
 	return conversation.CustomerUnread, nil
 }
 
+func (r *ChatRepository) AddAutomaticMessage(
+	ctx context.Context,
+	message *model.ChatMessage,
+	since time.Time,
+) (bool, error) {
+	claimed, err := r.conversations.UpdateOne(ctx,
+		bson.M{
+			"_id": message.ConversationID, "blocked_by": bson.M{"$in": bson.A{nil, ""}},
+			"auto_replied_at": bson.M{"$not": bson.M{"$gt": since}},
+		},
+		bson.M{"$set": bson.M{"auto_replied_at": message.CreatedAt}})
+	if err != nil || claimed.ModifiedCount == 0 {
+		return false, err
+	}
+	message.ID = model.NewID()
+	_, err = r.messages.InsertOne(ctx, message)
+	return err == nil, err
+}
+
 // FindMessage returns one message, or nil when there is none.
 func (r *ChatRepository) FindMessage(ctx context.Context, id model.ID) (*model.ChatMessage, error) {
 	var message model.ChatMessage

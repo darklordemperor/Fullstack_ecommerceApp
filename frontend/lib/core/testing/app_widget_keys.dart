@@ -265,6 +265,12 @@ abstract final class AppWidgetKeys {
       ValueKey('copy-product-$productId');
   static ValueKey<String> shopDayOff(int weekday) => ValueKey('shop-day-off-$weekday');
   static const shopDayOffAdd = ValueKey<String>('shop-day-off-add');
+  static const chatAutoReplyOpen = ValueKey<String>('chat-auto-reply-open');
+  static const chatAutoReplySwitch = ValueKey<String>('chat-auto-reply-switch');
+  static const chatAutoReplyText = ValueKey<String>('chat-auto-reply-text');
+  static const chatAutoReplyOpens = ValueKey<String>('chat-auto-reply-opens');
+  static const chatAutoReplyCloses = ValueKey<String>('chat-auto-reply-closes');
+  static const chatAutoReplySave = ValueKey<String>('chat-auto-reply-save');
   static const reviewsShowMore = ValueKey<String>('reviews-show-more');
   static ValueKey<String> packingSlip(String orderId) => ValueKey<String>('packing-slip-$orderId');
   static const chatQuickReplies = ValueKey<String>('chat-quick-replies');
