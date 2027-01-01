@@ -36,6 +36,8 @@ jobs:
         run: npm run test:coverage
       - name: Production build
         run: npm run build
+      - name: No demo account in the production bundle
+        run: if grep -rl abc12345 dist; then exit 1; fi
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Browser smoke test

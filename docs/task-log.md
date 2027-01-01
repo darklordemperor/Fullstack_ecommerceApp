@@ -2172,3 +2172,20 @@ photos, offline use, categories run by admins, shop staff.
   `dart analyze`, 152 dashboard tests and its type check.
 - Not verified: a real push on a device, delivery to a very large number of
   followers.
+
+## 2027-01-01 — Finish, fix and four new features
+
+Ten tasks: the last round's native Android check, two fixes, the
+documentation, dashboard tests, lint rules, and then order search, a stock
+forecast, delivery dates and cart reminders.
+
+### 2. Dashboard sign-in without a prefilled account
+
+- Problem: the sign-in form started with the demo administrator's email and
+  password, and showed both below the button, in every build.
+- Change: `SEEDED_ACCOUNT` is null unless Angular's build flag `ngDevMode` is
+  on, so a production build drops the values from the bundle. Development
+  builds still fill them in. CI fails when a production bundle contains the
+  demo password.
+- Verified: 154 dashboard tests with coverage, type and architecture checks,
+  the production build (neither value is in `dist`).

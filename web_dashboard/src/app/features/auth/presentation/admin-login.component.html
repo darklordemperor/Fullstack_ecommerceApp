@@ -99,10 +99,12 @@
           {{ loading() ? 'Signing in...' : 'Sign in to dashboard' }}
         </button>
 
-        <div class="mt-5 rounded-2xl bg-subtle p-4 text-sm text-muted">
-          <p class="font-black text-ink">Seeded account</p>
-          <p class="mt-1 font-semibold">admin@example.com / abc12345</p>
-        </div>
+        @if (seededAccount; as account) {
+          <div class="mt-5 rounded-2xl bg-subtle p-4 text-sm text-muted">
+            <p class="font-black text-ink">Seeded account</p>
+            <p class="mt-1 font-semibold">{{ account.email }} / {{ account.password }}</p>
+          </div>
+        }
       </form>
     </div>
   </section>

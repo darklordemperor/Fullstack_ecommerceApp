@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 
 import { AuthStore } from '../application/auth.store';
+import { SEEDED_ACCOUNT } from './seeded-account';
 
 @Component({
   selector: 'app-admin-login',
@@ -12,8 +13,9 @@ import { AuthStore } from '../application/auth.store';
 export class AdminLoginComponent {
   private readonly auth = inject(AuthStore);
 
-  readonly email = signal('admin@example.com');
-  readonly password = signal('abc12345');
+  readonly seededAccount = inject(SEEDED_ACCOUNT);
+  readonly email = signal(this.seededAccount?.email ?? '');
+  readonly password = signal(this.seededAccount?.password ?? '');
   readonly code = signal('');
   readonly needsCode = this.auth.needsCode;
   readonly loading = this.auth.loading;
