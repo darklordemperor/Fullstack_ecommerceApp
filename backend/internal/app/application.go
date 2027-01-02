@@ -889,6 +889,7 @@ func registerRoutes(
 	// Not cached: an admin reads the version to change from here.
 	api.GET("/categories", h.category.List)
 	api.GET("/banners", cached, h.banner.Showing)
+	api.POST("/banners/views", authenticated, userActionLimit(cfg, sharedLimits, "banner-views"), h.banner.Count)
 	api.GET("/flash-sales", cached, h.flashSale.Active)
 	shopAccess := middleware.ShopAccess(userRepo, h.staffAccess)
 	products := api.Group("/products")

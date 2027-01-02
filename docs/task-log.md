@@ -2766,3 +2766,19 @@ a part of an order and banner statistics.
   a failed save to an error page. Now the form stays with what was typed and says what failed.
   Its new test fails on the old code.
 - Verified: `dart analyze` clean, all Flutter tests.
+
+### 10. How often home page banners are shown and tapped
+
+- Every banner now has an `id` from the server, which stays when it is edited or moved. Banners
+  saved before get a fixed one from their titles and link until the list is saved again.
+- `POST /banners/views` (signed in, limited per account) adds to `home_banner_totals`: banner
+  id, shown, tapped. Nothing says who it was, so the privacy policy and the export stay as they
+  are. Banners that do not run now are left out; removing a banner removes its totals.
+- App: a banner counts once it is at least half on screen, once until the app starts again or
+  another account signs in, sent together after two seconds. A number that cannot be sent is
+  dropped, so the totals are a little low rather than too high.
+- Dashboard: each saved banner shows its totals and the share tapped. Only admins read them.
+- A signed-in account could inflate the numbers by sending them itself; the limit keeps that
+  small, and nothing but this display uses them.
+- Verified: an integration test (what is stored, moving, copying and removing banners, refusals),
+  a widget test for counting, 162 Angular tests, build and browser tests, all suites.

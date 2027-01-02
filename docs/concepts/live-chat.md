@@ -40,7 +40,7 @@ for {
 
 After a disconnect the app waits one to 30 seconds, polls and listens again while mounted. It cannot assume a lost event will be replayed. Backoff resets on connection.
 
-[chat_provider.dart · L192–201](../../frontend/lib/features/chat/presentation/providers/chat_provider.dart#L192-L201)
+[chat_provider.dart · L194–203](../../frontend/lib/features/chat/presentation/providers/chat_provider.dart#L194-L203)
 
 ```dart
 void _scheduleReconnect() {

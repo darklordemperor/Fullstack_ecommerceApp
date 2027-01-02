@@ -593,6 +593,8 @@ export type HomeBannerLink = '' | 'product' | 'shop' | 'category';
 
 /** A notice at the top of the app's home page. */
 export interface HomeBannerModel {
+  /** What its totals are counted under; missing until it is saved. */
+  readonly id?: string;
   readonly title_en: string;
   readonly title_th: string;
   readonly text_en?: string;
@@ -605,10 +607,18 @@ export interface HomeBannerModel {
   readonly ends_at?: string;
 }
 
+/** How often a banner was on screen and tapped; nothing tells by whom. */
+export interface BannerTotalsModel {
+  readonly shown: number;
+  readonly tapped: number;
+}
+
 /** The banners in order; `version` guards against overwriting another admin. */
 export interface HomeBannerListModel {
   readonly version: number;
   readonly items: readonly HomeBannerModel[];
+  /** By banner id; a banner nobody saw yet is missing. */
+  readonly totals?: Readonly<Record<string, BannerTotalsModel>>;
 }
 
 /** A category shoppers filter by; products store `code`, which never changes. */

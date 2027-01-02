@@ -16,4 +16,8 @@ class HomeBannerRepositoryImpl implements HomeBannerRepository {
         .map((item) => HomeBanner.fromJson(.from(item as Map)))
         .toList(growable: false);
   }
+
+  @override
+  Future<void> count({Set<String> shown = const {}, Set<String> tapped = const {}}) => _dio
+      .post<Object?>('/banners/views', data: {'shown': shown.toList(), 'tapped': tapped.toList()});
 }

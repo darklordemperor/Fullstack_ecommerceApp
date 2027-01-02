@@ -25,6 +25,7 @@ export class AdminBannersStore {
   readonly changed = computed(
     () => JSON.stringify(this.items()) !== JSON.stringify(this.saved().items),
   );
+  readonly totals = computed(() => this.saved().totals ?? {});
   readonly full = computed(() => this.items().length >= BANNER_MAX);
 
   load(): void {

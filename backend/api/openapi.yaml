@@ -2591,6 +2591,29 @@ paths:
                   - $ref: "#/components/schemas/Envelope"
                   - properties: { data: { type: array, items: { $ref: "#/components/schemas/HomeBanner" } } }
 
+  /banners/views:
+    post:
+      operationId: countBannerViews
+      tags: [products]
+      summary: Add to the totals of banners that were on screen or tapped
+      description: >-
+        Only numbers are kept, never who sent them. Banners that do not run now are
+        left out. Limited per account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                shown: { type: array, maxItems: 10, items: { type: string }, description: Ids of banners }
+                tapped: { type: array, maxItems: 10, items: { type: string }, description: Ids of banners }
+      responses:
+        "200": { description: Counted, content: { application/json: { schema: { $ref: "#/components/schemas/Envelope" } } } }
+        "400": { description: "`invalid_banners`", content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+
   /admin/banners:
     get:
       operationId: listAllHomeBanners
@@ -6304,6 +6327,7 @@ components:
       type: object
       required: [title_en, title_th]
       properties:
+        id: { type: string, description: Given by the server; send it back to keep the banner's totals }
         title_en: { type: string, minLength: 1, maxLength: 60 }
         title_th: { type: string, minLength: 1, maxLength: 60 }
         text_en: { type: string, maxLength: 140 }
@@ -6319,6 +6343,15 @@ components:
       properties:
         version: { type: integer, format: int64, description: Grows with every change; 0 until the first one }
         items: { type: array, maxItems: 10, items: { $ref: "#/components/schemas/HomeBanner" } }
+        totals:
+          type: object
+          readOnly: true
+          description: By banner id; a banner nobody saw yet is missing
+          additionalProperties:
+            type: object
+            properties:
+              shown: { type: integer, format: int64 }
+              tapped: { type: integer, format: int64 }
     ProductCategoryList:
       type: object
       required: [version, items]

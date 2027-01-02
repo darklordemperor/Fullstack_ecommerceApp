@@ -313,6 +313,10 @@ product and seller detail links, and shared wishlists.
   TH title required, optional text, picture and start/end. A banner opens a product,
   shop or category, never another site. What shows is decided when it is read, and a
   banner whose product is hidden is left out. Pictures no banner uses are deleted.
+  `POST /banners/views` (signed in) adds to a banner's totals, which only admins see
+  (`home_banner_totals`: the banner's `id`, `shown`, `tapped`). Never store or log who saw
+  or tapped one: the privacy policy does not name it. A new banner gets a new id, and
+  removing a banner removes its totals.
 - Shop staff (`/seller/staff`, `/users/me/shop-staff`, migration v41): an owner
   invites an email address with permissions (`products`, `orders`,
   `customers`); an account with that confirmed address accepts, one shop per

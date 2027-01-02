@@ -18,6 +18,15 @@ class _Banners implements HomeBannerRepository {
 
   @override
   Future<List<HomeBanner>> showing() async => items ?? (throw StateError('offline'));
+
+  final List<String> counted = [];
+  bool refuses = false;
+
+  @override
+  Future<void> count({Set<String> shown = const {}, Set<String> tapped = const {}}) async {
+    counted.add('shown ${shown.join(',')} tapped ${tapped.join(',')}');
+    if (refuses) throw DioException(requestOptions: RequestOptions());
+  }
 }
 
 void main() {
@@ -26,9 +35,10 @@ void main() {
     List<HomeBanner>? banners, {
     Locale locale = const Locale('en'),
     double textScale = 1,
+    _Banners? repository,
   }) async {
     final container = ProviderContainer(
-      overrides: [homeBannerRepositoryProvider.overrideWithValue(_Banners(banners))],
+      overrides: [homeBannerRepositoryProvider.overrideWithValue(repository ?? _Banners(banners))],
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(
@@ -71,6 +81,37 @@ void main() {
     await tester.pump();
     expect(container.read(categoryProvider), 'Food');
     expect(find.byKey(AppWidgetKeys.homeBanners), findsNothing);
+  });
+
+  testWidgets('a banner counts as shown once it is on screen, and only once', (tester) async {
+    tester.view
+      ..physicalSize = const Size(400, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    HomeBanner banner(String id) =>
+        HomeBanner(id: id, titleEn: id, titleTh: id, link: .category, linkValue: 'Food');
+    final banners = [banner('a'), banner('b'), banner('c')];
+    final repository = _Banners(banners);
+    await show(tester, banners, repository: repository);
+    await tester.pump(BannerViews.sendAfter);
+    expect(repository.counted, ['shown a tapped ']);
+
+    await tester.drag(find.byKey(AppWidgetKeys.homeBanners), const Offset(-380, 0));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.drag(find.byKey(AppWidgetKeys.homeBanners), const Offset(380, 0));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(BannerViews.sendAfter);
+    expect(repository.counted, ['shown a tapped ', 'shown b tapped ']);
+
+    // The server refusing the number changes nothing for the customer.
+    repository.refuses = true;
+    await tester.tap(find.text('a'));
+    await tester.pump();
+    expect(repository.counted.last, 'shown  tapped a');
+    expect(find.byKey(AppWidgetKeys.homeBanners), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('without banners, or when they do not load, nothing shows', (tester) async {

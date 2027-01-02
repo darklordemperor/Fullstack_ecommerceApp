@@ -103,3 +103,68 @@ final class HomeBannersProvider
 }
 
 String _$homeBannersHash() => r'58982423dff69823744a4d4a91475e245e8feb0e';
+
+/// Tells the server how often banners are on screen and tapped. A banner counts
+/// as shown once until the app starts again or another account signs in. Numbers
+/// that cannot be sent are dropped: nothing waits for them.
+
+@ProviderFor(BannerViews)
+final bannerViewsProvider = BannerViewsProvider._();
+
+/// Tells the server how often banners are on screen and tapped. A banner counts
+/// as shown once until the app starts again or another account signs in. Numbers
+/// that cannot be sent are dropped: nothing waits for them.
+final class BannerViewsProvider extends $NotifierProvider<BannerViews, void> {
+  /// Tells the server how often banners are on screen and tapped. A banner counts
+  /// as shown once until the app starts again or another account signs in. Numbers
+  /// that cannot be sent are dropped: nothing waits for them.
+  BannerViewsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'bannerViewsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$bannerViewsHash();
+
+  @$internal
+  @override
+  BannerViews create() => BannerViews();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(void value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<void>(value),
+    );
+  }
+}
+
+String _$bannerViewsHash() => r'309795dc02ce5c5ec0a59cddd4a8be209bd12d5c';
+
+/// Tells the server how often banners are on screen and tapped. A banner counts
+/// as shown once until the app starts again or another account signs in. Numbers
+/// that cannot be sent are dropped: nothing waits for them.
+
+abstract class _$BannerViews extends $Notifier<void> {
+  void build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<void, void>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<void, void>,
+              void,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

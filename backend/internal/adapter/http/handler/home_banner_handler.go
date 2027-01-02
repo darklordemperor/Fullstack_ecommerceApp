@@ -29,6 +29,20 @@ func (h *HomeBannerHandler) Showing(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": banners, "message": "banners loaded"})
 }
 
+// Count answers POST /banners/views: totals only, never who.
+func (h *HomeBannerHandler) Count(c *gin.Context) {
+	var views model.BannerViews
+	if err := c.ShouldBindJSON(&views); err != nil {
+		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
+		return
+	}
+	if err := h.banners.Count(c.Request.Context(), views); err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": nil, "message": "banner views counted"})
+}
+
 // List answers GET /admin/banners: every banner with the list's version.
 func (h *HomeBannerHandler) List(c *gin.Context) {
 	list, err := h.admin.Banners(c.Request.Context())

@@ -31,22 +31,59 @@ class HomeBannerRail extends ConsumerWidget {
           padding: const EdgeInsets.only(bottom: AppSpace.lg),
           child: SizedBox(
             height: 132 * max(1, MediaQuery.textScalerOf(context).scale(1)),
-            child: ListView.separated(
-              key: AppWidgetKeys.homeBanners,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
-              scrollDirection: .horizontal,
-              itemCount: banners.length,
-              separatorBuilder: (_, _) => const SizedBox(width: AppSpace.md),
-              itemBuilder: (_, index) => SizedBox(
-                width: width,
-                child: HomeBannerCard(banner: banners[index]),
-              ),
-            ),
+            child: HomeBannerList(banners: banners, width: width),
           ),
         );
       },
     );
   }
+}
+
+/// The cards in a row. It reports the ones at least half on screen: when they
+/// are first laid out, and where scrolling stops.
+@visibleForTesting
+class HomeBannerList extends ConsumerWidget {
+  const HomeBannerList({super.key, required this.banners, required this.width});
+
+  final List<HomeBanner> banners;
+  final double width;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => NotificationListener<Notification>(
+    // Other banners are laid out anew, which reports them.
+    key: ValueKey(banners.map((banner) => banner.id).join(',')),
+    onNotification: (notification) {
+      final metrics = switch (notification) {
+        ScrollMetricsNotification(:final metrics) => metrics,
+        ScrollEndNotification(:final metrics) => metrics,
+        _ => null,
+      };
+      if (metrics != null) _report(ref, metrics);
+      return false;
+    },
+    child: ListView.separated(
+      key: AppWidgetKeys.homeBanners,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+      scrollDirection: .horizontal,
+      itemCount: banners.length,
+      separatorBuilder: (_, _) => const SizedBox(width: AppSpace.md),
+      itemBuilder: (_, index) => SizedBox(
+        width: width,
+        child: HomeBannerCard(banner: banners[index]),
+      ),
+    ),
+  );
+
+  void _report(WidgetRef ref, ScrollMetrics metrics) {
+    final start = metrics.pixels;
+    final end = start + metrics.viewportDimension;
+    ref.read(bannerViewsProvider.notifier).shown([
+      for (final (index, banner) in banners.indexed)
+        if (_middle(index) case final middle when middle >= start && middle <= end) banner,
+    ]);
+  }
+
+  double _middle(int index) => AppSpace.lg + index * (width + AppSpace.md) + width / 2;
 }
 
 /// One banner; a tap opens what it is about.
@@ -113,6 +150,7 @@ class HomeBannerCard extends ConsumerWidget {
   }
 
   void _open(BuildContext context, WidgetRef ref) {
+    ref.read(bannerViewsProvider.notifier).tapped(banner);
     switch (banner.link) {
       case .none:
         return;

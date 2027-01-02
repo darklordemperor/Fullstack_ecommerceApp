@@ -4,6 +4,7 @@ enum HomeBannerLink { none, product, shop, category }
 /// A notice of the marketplace at the top of the home page.
 class HomeBanner {
   const HomeBanner({
+    this.id = '',
     required this.titleEn,
     required this.titleTh,
     this.textEn = '',
@@ -14,6 +15,7 @@ class HomeBanner {
   });
 
   factory HomeBanner.fromJson(Map<String, dynamic> json) => HomeBanner(
+    id: json['id'] as String? ?? '',
     titleEn: json['title_en'] as String? ?? '',
     titleTh: json['title_th'] as String? ?? '',
     textEn: json['text_en'] as String? ?? '',
@@ -24,6 +26,8 @@ class HomeBanner {
     linkValue: json['link_value'] as String? ?? '',
   );
 
+  /// What its totals are counted under.
+  final String id;
   final String titleEn;
   final String titleTh;
   final String textEn;

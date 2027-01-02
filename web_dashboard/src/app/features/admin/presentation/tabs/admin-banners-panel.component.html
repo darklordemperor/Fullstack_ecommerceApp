@@ -7,7 +7,8 @@
     <p class="mt-1 max-w-3xl text-sm font-semibold text-muted">
       Customers see them in this order at the top of the app. Without a start or an end a banner
       always shows; times are in your own time zone. A banner can open a product, a shop or a
-      category, never another website.
+      category, never another website. A banner counts as shown once each time a customer opens the
+      app; only totals are kept, never who saw it.
     </p>
   </div>
 
@@ -31,6 +32,9 @@
   <ol class="divide-y divide-line">
     @for (item of store.items(); track $index; let index = $index) {
       <li class="grid gap-3 p-5">
+        @if (totals(item.id); as text) {
+          <p class="text-xs font-black text-muted">{{ text }}</p>
+        }
         <div class="flex flex-wrap items-end gap-3">
           <label class="grid min-w-40 flex-1 gap-1 text-xs font-black text-muted">
             English title

@@ -636,6 +636,11 @@ type HomeBannerRepository interface {
 	// Save stores items when the list still has the given version; false when
 	// someone changed it since.
 	Save(ctx context.Context, version int64, items []model.HomeBanner) (bool, error)
+	// Count adds one to each banner's totals.
+	Count(ctx context.Context, views model.BannerViews) error
+	Totals(ctx context.Context) (map[string]model.BannerTotals, error)
+	// KeepTotals forgets the totals of every other banner.
+	KeepTotals(ctx context.Context, ids []string) error
 }
 
 // ImageStore keeps uploaded files outside MongoDB. Keys are slash-separated

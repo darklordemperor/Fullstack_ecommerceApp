@@ -328,6 +328,7 @@ export async function installApi(page: Page): Promise<{
             version: 1,
             items: [
               {
+                id: 'banner-food',
                 title_en: 'Food week',
                 title_th: 'สัปดาห์อาหาร',
                 link_type: 'category',

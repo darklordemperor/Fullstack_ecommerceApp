@@ -43,6 +43,15 @@ export class AdminBannersPanelComponent {
     return resolveMediaUrl(image, this.apiBaseUrl, true);
   }
 
+  /** Empty for a banner that is not saved yet. */
+  totals(id: string | undefined): string {
+    if (!id) return '';
+    const { shown, tapped } = this.store.totals()[id] ?? { shown: 0, tapped: 0 };
+    const count = (value: number) => value.toLocaleString('en');
+    const share = shown > 0 ? ` (${((tapped / shown) * 100).toFixed(1)}%)` : '';
+    return `Shown ${count(shown)} · Tapped ${count(tapped)}${share}`;
+  }
+
   setLink(index: number, link: string): void {
     this.store.change(index, { link_type: link as HomeBannerLink, link_value: '' });
   }

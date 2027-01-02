@@ -42,6 +42,28 @@ func (u *HomeBannerUsecase) Showing(ctx context.Context) ([]model.HomeBanner, er
 	}), nil
 }
 
+// Count adds what one app reports to the banners' totals: each banner once, and
+// only ones that run now. Who reports it is not kept anywhere.
+func (u *HomeBannerUsecase) Count(ctx context.Context, views model.BannerViews) error {
+	if max(len(views.Shown), len(views.Tapped)) > model.MaxHomeBanners {
+		return domain.ErrInvalidBanners
+	}
+	showing, err := u.Showing(ctx)
+	if err != nil {
+		return err
+	}
+	running := func(ids []string) []string {
+		var known []string
+		for _, banner := range showing {
+			if slices.Contains(ids, banner.ID) {
+				known = append(known, banner.ID)
+			}
+		}
+		return known
+	}
+	return u.banners.Count(ctx, model.BannerViews{Shown: running(views.Shown), Tapped: running(views.Tapped)})
+}
+
 // bannerProducts tells which products the banners open exist in products.
 func bannerProducts(
 	ctx context.Context, products domain.ProductRepository, banners []model.HomeBanner,
@@ -79,9 +101,14 @@ func (u *AdminUsecase) WithBanners(banners domain.HomeBannerRepository, images B
 	return u
 }
 
-// Banners is the whole list, planned and past ones included.
+// Banners is the whole list with its totals, planned and past ones included.
 func (u *AdminUsecase) Banners(ctx context.Context) (model.HomeBannerList, error) {
-	return u.banners.Get(ctx)
+	list, err := u.banners.Get(ctx)
+	if err != nil {
+		return list, err
+	}
+	list.Totals, err = u.banners.Totals(ctx)
+	return list, err
 }
 
 // UploadBannerImage stores a picture for a banner that is saved afterwards.
@@ -104,6 +131,7 @@ func (u *AdminUsecase) SaveBannersAs(
 	if err != nil {
 		return nil, err
 	}
+	ids := nameBanners(before.Items, items)
 	err = u.auditMutation(
 		ctx, actor, "banners.changed", "home_banners", model.ID(""),
 		map[string]string{
@@ -112,17 +140,38 @@ func (u *AdminUsecase) SaveBannersAs(
 		},
 		func(writeCtx context.Context) error {
 			saved, err := u.banners.Save(writeCtx, before.Version, items)
-			if err == nil && !saved {
-				err = domain.ErrBannersChanged
+			if err != nil {
+				return err
 			}
-			return err
+			if !saved {
+				return domain.ErrBannersChanged
+			}
+			return u.banners.KeepTotals(writeCtx, ids)
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
 	u.bannerImages.DeleteBannerImages(ctx, droppedBannerImages(before.Items, items))
-	return &model.HomeBannerList{Version: before.Version + 1, Items: items}, nil
+	totals, err := u.banners.Totals(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &model.HomeBannerList{Version: before.Version + 1, Items: items, Totals: totals}, nil
+}
+
+// nameBanners keeps the id of each banner that was in the list before and gives
+// the others a new one, so that no banner inherits another one's totals.
+func nameBanners(before, items []model.HomeBanner) []string {
+	ids := make([]string, 0, len(items))
+	for i := range items {
+		known := slices.ContainsFunc(before, func(b model.HomeBanner) bool { return b.ID == items[i].ID })
+		if !known || slices.Contains(ids, items[i].ID) {
+			items[i].ID = model.NewID().Hex()
+		}
+		ids = append(ids, items[i].ID)
+	}
+	return ids
 }
 
 func (u *AdminUsecase) checkedBanners(ctx context.Context, items []model.HomeBanner) ([]model.HomeBanner, error) {

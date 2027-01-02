@@ -1,19 +1,26 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 
 import { AdminApiService } from '../../data-access/admin-api.service';
-import type { HomeBannerListModel } from '../../domain/admin.models';
+import type { HomeBannerListModel, HomeBannerModel } from '../../domain/admin.models';
 import { fromLocalInput, toLocalInput } from '../admin-view';
 import { AdminBannersPanelComponent } from './admin-banners-panel.component';
 
 const sale = { title_en: 'Sale', title_th: 'ลดราคา', starts_at: '2027-01-05T02:00:00.000Z' };
-const food = { title_en: 'Food', title_th: 'อาหาร', link_type: 'category', link_value: 'Food' };
+const food: HomeBannerModel = {
+  title_en: 'Food',
+  title_th: 'อาหาร',
+  link_type: 'category',
+  link_value: 'Food',
+};
 const picture = '/media/images/banner/0123456789abcdef0123456789abcdef.jpg';
 
 describe('AdminBannersPanelComponent', () => {
   const api = {
-    homeBanners: vi.fn(() => of({ version: 2, items: [sale, food] })),
+    homeBanners: vi.fn((): Observable<HomeBannerListModel> =>
+      of({ version: 2, items: [sale, food] }),
+    ),
     saveHomeBanners: vi.fn((list: HomeBannerListModel) =>
       of({ version: list.version + 1, items: list.items }),
     ),
@@ -83,6 +90,25 @@ describe('AdminBannersPanelComponent', () => {
       ],
     });
     expect(page.textContent).toContain('Banners saved.');
+  });
+
+  it('shows the totals of saved banners only', () => {
+    api.homeBanners.mockReturnValueOnce(
+      of({
+        version: 2,
+        items: [
+          { ...sale, id: 'a' },
+          { ...food, id: 'b' },
+        ],
+        totals: { a: { shown: 1200, tapped: 30 } },
+      }),
+    );
+    click('Reload banners');
+    click('Add banner');
+    const rows = [...page.querySelectorAll('li')].map((row) => row.textContent ?? '');
+    expect(rows[0]).toContain('Shown 1,200 · Tapped 30 (2.5%)');
+    expect(rows[1]).toContain('Shown 0 · Tapped 0');
+    expect(rows[2]).not.toContain('Shown');
   });
 
   it('uploads a picture for its banner and can take it off', () => {
