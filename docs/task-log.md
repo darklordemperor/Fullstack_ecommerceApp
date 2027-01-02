@@ -2640,3 +2640,17 @@ forecast, delivery dates and cart reminders.
 - The frontend run of `fdc3eb9` stopped at its format check: three Dart files were not
   formatted. Only line breaks changed.
 - Verified: CI's own format command, `dart analyze`, the changed test file.
+
+### Native taps that missed their button (2027-01-02)
+
+- The native rewards journey failed when it tapped the five-star filter: the page moved
+  after the scroll, and the row slipped under the app bar. Another run missed "Save
+  storefront", which the "copied" message still covered.
+- `ShoppingTest.revealAndTap` brings the target to the middle, waits until it stays still
+  and nothing covers it, then taps. The star filters of two journeys, the day off and its
+  save button use it. Other taps still use `reveal`.
+- Verified: a late page shift reproduced in a throwaway widget test (the old way missed,
+  the new one did not), the rewards journey twice on Android (API 36, Thai at font scale
+  2.0) without a missed tap, the star and photo filters of the team journey, `dart analyze`.
+- Not verified: the complete native run, and the rest of the team journey, which needs the
+  runner script to switch the network off.

@@ -180,6 +180,28 @@ abstract final class ShoppingTest {
     await ShoppingTest.settle(tester);
   }
 
+  /// Reveals [finder] in the middle of the page and taps it once it has stayed
+  /// in place for half a second. [settle] returns while a request is still
+  /// running, and what it loads moves the page: a target at the very top then
+  /// slips under the app bar and the tap misses it. A message that covers the
+  /// target is waited for too.
+  static Future<void> revealAndTap(WidgetTester tester, Finder finder) async {
+    await reveal(tester, finder);
+    final target = finder.hitTestable();
+    Offset? last;
+    int still = 0;
+    for (int attempt = 0; attempt < 400; attempt++) {
+      if (still == 0) await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull);
+      final now = target.evaluate().isEmpty ? null : tester.getCenter(target);
+      still = now != null && now == last ? still + 1 : 0;
+      last = now;
+      if (still == 5) return tester.tap(target);
+    }
+    fail('Timed out waiting for a still target to tap');
+  }
+
   /// Opens Delete account from the profile, confirms with [password] and
   /// submits.
   static Future<void> deleteAccountFromProfile(WidgetTester tester, String password) async {

@@ -187,13 +187,11 @@ Future<void> shopRewardsJourney(
   await tester.tap(editProfile);
   final sunday = find.byKey(AppWidgetKeys.shopDayOff(DateTime.sunday));
   await ShoppingTest.waitFor(tester, sunday);
-  await ShoppingTest.reveal(tester, sunday);
-  await tester.tap(sunday);
+  await ShoppingTest.revealAndTap(tester, sunday);
   await ShoppingTest.settle(tester);
   await ShoppingTest.screenshot(tester, binding, 'shop-days-off');
   final save = find.text(l10n.saveStorefront);
-  await ShoppingTest.reveal(tester, save);
-  await tester.tap(save);
+  await ShoppingTest.revealAndTap(tester, save);
   await ShoppingTest.waitApi(
     tester,
     () async =>
@@ -225,8 +223,7 @@ Future<void> shopRewardsJourney(
   await tester.tap(result.first);
   await ShoppingTest.waitFor(tester, find.byType(ProductImageGallery));
   final fiveStars = find.byKey(AppWidgetKeys.reviewStars(5));
-  await ShoppingTest.reveal(tester, fiveStars);
-  await tester.tap(fiveStars);
+  await ShoppingTest.revealAndTap(tester, fiveStars);
   // Far down the page, but built: the finder must also see what is offstage.
   await ShoppingTest.waitUntil(
     tester,

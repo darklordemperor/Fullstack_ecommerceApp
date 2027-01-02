@@ -326,8 +326,7 @@ Future<void> shopTeamJourney(
   final addToCart = find.byKey(AppWidgetKeys.productAddToCartButton);
   await ShoppingTest.waitFor(tester, addToCart);
   Future<void> choose(Finder chip, {required String shown, required String gone}) async {
-    await ShoppingTest.reveal(tester, chip);
-    await tester.tap(chip);
+    await ShoppingTest.revealAndTap(tester, chip);
     await ShoppingTest.waitUntil(
       tester,
       () => find.text(gone).evaluate().isEmpty && find.text(shown).evaluate().isNotEmpty,
