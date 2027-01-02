@@ -160,7 +160,20 @@ class SellerRepositoryImpl implements SellerRepository {
   }
 
   @override
-  Future<void> cancelOrder(String orderId, OrderCancelReason reason) async {
-    await _dio.post<Object?>('/seller/orders/$orderId/cancel', data: {'reason': reason.wireName});
+  Future<void> cancelOrder(
+    String orderId,
+    OrderCancelReason reason, {
+    List<OrderItemModel> items = const [],
+  }) async {
+    await _dio.post<Object?>(
+      '/seller/orders/$orderId/cancel',
+      data: {
+        'reason': reason.wireName,
+        if (items.isNotEmpty)
+          'items': [
+            for (final item in items) {'product_id': item.productId, 'variant_id': item.variantId},
+          ],
+      },
+    );
   }
 }

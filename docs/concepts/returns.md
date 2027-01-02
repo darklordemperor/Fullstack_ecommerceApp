@@ -15,7 +15,7 @@ flowchart TD
 
 The proportional discount is 30 baht, so the item refund is 270 baht. The return window is 14 days from delivery.
 
-[return_usecase.go · L108–119](../../backend/internal/application/usecase/return_usecase.go#L108-L119)
+[return_usecase.go · L109–120](../../backend/internal/application/usecase/return_usecase.go#L109-L120)
 
 ```go
 }

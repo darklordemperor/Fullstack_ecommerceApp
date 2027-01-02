@@ -222,6 +222,35 @@ func (r *OrderRepository) CancelPaid(ctx context.Context, sellerID, orderID mode
 	return result.MatchedCount == 1, nil
 }
 
+// SplitPaid stores both parts of a paid order that is not shipped, each keeping
+// the order's times. False when the order moved on.
+func (r *OrderRepository) SplitPaid(ctx context.Context, rest, split *model.Order) (bool, error) {
+	result, err := r.collection.UpdateOne(ctx, bson.M{
+		"_id": rest.ID, "seller_id": rest.SellerID, "payment_status": model.PaymentStatusPaid,
+		"status": bson.M{"$in": bson.A{model.OrderStatusPaid, model.OrderStatusProcessing}},
+	}, bson.M{"$set": bson.M{
+		"items": rest.Items, "subtotal_satang": rest.SubtotalSatang, "discount_satang": rest.DiscountSatang,
+		"seller_discount_satang": rest.SellerDiscountSatang, "platform_discount_satang": rest.PlatformDiscountSatang,
+		"points_discount_satang": rest.PointsDiscountSatang, "coupon_applications": rest.CouponApplications,
+		"total": rest.Total, "total_satang": rest.TotalSatang, "updated_at": time.Now().UTC(),
+	}})
+	if err != nil || result.MatchedCount == 0 {
+		return false, err
+	}
+	_, err = r.collection.InsertOne(ctx, *split)
+	return err == nil, err
+}
+
+// FindSplits lists the orders that were split from this one.
+func (r *OrderRepository) FindSplits(ctx context.Context, customerID, orderID model.ID) ([]model.Order, error) {
+	cursor, err := r.collection.Find(ctx, bson.M{"customer_id": customerID, "split_from": orderID})
+	if err != nil {
+		return nil, err
+	}
+	var orders []model.Order
+	return orders, cursor.All(ctx, &orders)
+}
+
 // cancelReasonCounts groups the cancelled orders that match by their reason.
 func cancelReasonCounts(
 	ctx context.Context, orders *mongo.Collection, match bson.M,

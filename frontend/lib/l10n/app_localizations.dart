@@ -8210,6 +8210,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{shop} cancelled order #{order}. You get back everything you paid for it.'**
   String orderCancelledNoticeBody(String shop, String order);
+
+  /// No description provided for @shopCancelWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Which products?'**
+  String get shopCancelWhich;
+
+  /// No description provided for @shopCancelSomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer gets back what they paid for these products, and the products go back into your stock. Ship the rest as usual. This cannot be undone.'**
+  String get shopCancelSomeBody;
+
+  /// No description provided for @orderPartCancelledNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop cancelled a part of your order'**
+  String get orderPartCancelledNoticeTitle;
+
+  /// No description provided for @orderPartCancelledNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{shop} cancelled some products of order #{order}. You get back what you paid for them; the rest is still coming.'**
+  String orderPartCancelledNoticeBody(String shop, String order);
+
+  /// No description provided for @orderSplitFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought in order #{order}'**
+  String orderSplitFrom(String order);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

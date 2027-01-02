@@ -529,7 +529,7 @@ final class SellerFulfillmentProvider
   }
 }
 
-String _$sellerFulfillmentHash() => r'8d251a7267e720f6a2fc4500343815f9079732b2';
+String _$sellerFulfillmentHash() => r'dc03b1ca3172bc9e7012612287859a29cee00da0';
 
 abstract class _$SellerFulfillment extends $Notifier<SellerFulfillmentState> {
   SellerFulfillmentState build();

@@ -36,6 +36,7 @@ type CardRecipient struct {
 
 type OrderCardItem struct {
 	ProductID   ID     `json:"product_id"`
+	VariantID   string `json:"variant_id,omitempty"`
 	VariantName string `json:"variant_name,omitempty"`
 	Name        string `json:"name"`
 	PriceSatang int64  `json:"price_satang"`
@@ -50,7 +51,7 @@ func OrderCards(orders []Order) []OrderCard {
 		items := make([]OrderCardItem, len(order.Items))
 		for j, item := range order.Items {
 			items[j] = OrderCardItem{
-				ProductID: item.ProductID, VariantName: item.VariantName, Name: item.Name,
+				ProductID: item.ProductID, VariantID: item.VariantID, VariantName: item.VariantName, Name: item.Name,
 				PriceSatang: item.PriceSatang, Image: item.Image, Quantity: item.Quantity,
 			}
 		}

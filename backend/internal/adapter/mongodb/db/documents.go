@@ -236,6 +236,7 @@ type orderDocument struct {
 	DeliveredAt            *time.Time                     `bson:"delivered_at,omitempty"`
 	CancelledAt            *time.Time                     `bson:"cancelled_at,omitempty"`
 	CancelReason           string                         `bson:"cancel_reason,omitempty"`
+	SplitFrom              model.ID                       `bson:"split_from,omitempty"`
 	RefundedAt             *time.Time                     `bson:"refunded_at,omitempty"`
 	RefundedSatang         int64                          `bson:"refunded_satang,omitempty"`
 	RefundedItemsSatang    int64                          `bson:"refunded_items_satang,omitempty"`

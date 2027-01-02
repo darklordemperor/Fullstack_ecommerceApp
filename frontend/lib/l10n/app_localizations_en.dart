@@ -4950,4 +4950,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String orderCancelledNoticeBody(String shop, String order) {
     return '$shop cancelled order #$order. You get back everything you paid for it.';
   }
+
+  @override
+  String get shopCancelWhich => 'Which products?';
+
+  @override
+  String get shopCancelSomeBody =>
+      'The customer gets back what they paid for these products, and the products go back into your stock. Ship the rest as usual. This cannot be undone.';
+
+  @override
+  String get orderPartCancelledNoticeTitle => 'The shop cancelled a part of your order';
+
+  @override
+  String orderPartCancelledNoticeBody(String shop, String order) {
+    return '$shop cancelled some products of order #$order. You get back what you paid for them; the rest is still coming.';
+  }
+
+  @override
+  String orderSplitFrom(String order) {
+    return 'Bought in order #$order';
+  }
 }

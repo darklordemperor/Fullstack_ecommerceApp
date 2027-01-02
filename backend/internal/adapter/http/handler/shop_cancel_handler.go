@@ -25,15 +25,17 @@ func (h *ShopCancelHandler) Cancel(c *gin.Context) {
 		return
 	}
 	var request struct {
-		Reason string `json:"reason"`
+		Reason string               `json:"reason"`
+		Items  []model.OrderLineRef `json:"items" binding:"max=100"`
 	}
 	if err := c.ShouldBindJSON(&request); err != nil {
 		httpx.Error(c, http.StatusBadRequest, httpx.CodeBadRequest, "invalid request body")
 		return
 	}
-	if err := h.cancel.Cancel(c.Request.Context(), adminActor(c), orderID, request.Reason); err != nil {
+	cancelled, err := h.cancel.Cancel(c.Request.Context(), adminActor(c), orderID, request.Reason, request.Items)
+	if err != nil {
 		respondError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": gin.H{"status": model.OrderStatusCancelled}, "message": "order cancelled"})
+	c.JSON(http.StatusOK, gin.H{"data": gin.H{"status": model.OrderStatusCancelled, "order_id": cancelled.Hex()}, "message": "order cancelled"})
 }

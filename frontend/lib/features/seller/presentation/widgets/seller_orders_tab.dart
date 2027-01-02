@@ -158,7 +158,7 @@ class SellerOrderCard extends StatelessWidget {
               crossAxisAlignment: .center,
               spacing: AppSpace.sm,
               children: [
-                ShopCancelButton(orderId: order.id, status: order.status),
+                ShopCancelButton(order: order),
                 PackingSlipButton(orderId: order.id, status: order.status),
                 SellerFulfillmentAction(orderId: order.id, status: order.status),
               ],

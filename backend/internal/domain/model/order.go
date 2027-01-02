@@ -52,8 +52,11 @@ type Order struct {
 	CancelledAt  *time.Time `json:"cancelled_at,omitempty"`
 	// CancelReason says why a cancelled order was cancelled; empty when the
 	// customer gave no reason, and on orders cancelled before it was asked.
-	CancelReason string     `json:"cancel_reason,omitempty"`
-	RefundedAt   *time.Time `json:"refunded_at,omitempty"`
+	CancelReason string `json:"cancel_reason,omitempty"`
+	// SplitFrom is the order these lines were bought in, when its shop
+	// cancelled only them.
+	SplitFrom  ID         `json:"split_from,omitempty"`
+	RefundedAt *time.Time `json:"refunded_at,omitempty"`
 	// RefundedSatang is what a partial refund paid back (the order stays
 	// delivered); RefundedItemsSatang is the value of the items it covered,
 	// before discounts, for the seller ledger.

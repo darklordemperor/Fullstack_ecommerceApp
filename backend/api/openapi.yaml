@@ -3307,6 +3307,10 @@ paths:
         approval: the order is `cancelled` at once and `refunded` when the payment provider is done. Units go
         back into stock; a coupon comes back once every order of the checkout that used it is cancelled, points
         with the refund. Flash sale units stay used. Repeating it changes nothing. Always audited.
+        With `items`, only those lines are cancelled: they become an order of their own in the same checkout
+        (`split_from`), with their share of the discounts and points and without a shipping fee, which is then
+        cancelled and refunded like that; the rest keeps its number and the shipping fee and still ships. Naming
+        every line cancels the whole order; a line that is not in the order is 404 and changes nothing.
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       requestBody:
@@ -3318,8 +3322,30 @@ paths:
               required: [reason]
               properties:
                 reason: { type: string, enum: [out_of_stock, cannot_deliver, wrong_price, customer_asked] }
+                items:
+                  type: array
+                  maxItems: 100
+                  description: Whole lines to cancel; without it, the whole order
+                  items:
+                    type: object
+                    required: [product_id]
+                    properties:
+                      product_id: { type: string }
+                      variant_id: { type: string }
       responses:
-        "200": { description: Order cancelled and its refund started }
+        "200":
+          description: Cancelled and its refund started; `order_id` is the cancelled order
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: object
+                        properties:
+                          status: { type: string, enum: [cancelled] }
+                          order_id: { type: string }
         "400": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
@@ -6046,7 +6072,7 @@ components:
             items of orders and return_requests, 26 added point_lots, point_entries and points_discount_satang
             to orders, 27 added push_preferences.expiry_reminders, 28 added
             ship_by to orders, 29 added
-            wishlist_shared_since, 30 added by_shop to refund_requests; saved exports with an older version lack those fields.
+            wishlist_shared_since, 30 added by_shop to refund_requests, 31 added split_from to orders; saved exports with an older version lack those fields.
         point_lots: { type: array, items: { $ref: "#/components/schemas/PointLot" }, description: Loyalty points received (since format 26) }
         point_entries: { type: array, items: { $ref: "#/components/schemas/PointEntry" }, description: How they changed (since format 26) }
         shop_sections: { allOf: [{ $ref: "#/components/schemas/ShopSections" }], description: How a shop arranges its page (since format 24) }
@@ -7023,6 +7049,7 @@ components:
         shipped_at: { type: string, format: date-time }
         delivered_at: { type: string, format: date-time }
         cancel_reason: { $ref: "#/components/schemas/CancelReason" }
+        split_from: { type: string, description: The order these lines were bought in when its shop cancelled only them. Absent otherwise. }
         cancelled_at: { type: string, format: date-time }
         refunded_at: { type: string, format: date-time }
         refunded_satang: { type: integer, format: int64, description: What a partial refund paid back; the order stays delivered and paid. Absent otherwise. }

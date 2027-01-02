@@ -46,5 +46,10 @@ abstract interface class SellerRepository {
 
   /// Cancels a paid order that is not shipped yet; the customer gets
   /// everything back. Only for the shop's owner.
-  Future<void> cancelOrder(String orderId, OrderCancelReason reason);
+  /// Cancels a paid order, or only its lines [items].
+  Future<void> cancelOrder(
+    String orderId,
+    OrderCancelReason reason, {
+    List<OrderItemModel> items = const [],
+  });
 }

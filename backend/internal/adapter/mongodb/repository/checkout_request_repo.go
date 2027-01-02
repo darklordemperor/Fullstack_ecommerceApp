@@ -76,6 +76,15 @@ func (r *CheckoutRequestRepository) FindByOrder(
 	return &request, err
 }
 
+// AddOrder puts an order split from orderID into that order's checkout.
+func (r *CheckoutRequestRepository) AddOrder(ctx context.Context, customerID, orderID, added model.ID) error {
+	_, err := r.collection.UpdateOne(ctx,
+		bson.M{"user_id": customerID, "order_ids": orderID},
+		bson.M{"$addToSet": bson.M{"order_ids": added}, "$set": bson.M{"updated_at": time.Now().UTC()}},
+	)
+	return err
+}
+
 func (r *CheckoutRequestRepository) FindByPaymentReference(
 	ctx context.Context,
 	reference string,

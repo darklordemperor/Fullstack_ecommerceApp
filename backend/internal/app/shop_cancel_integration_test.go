@@ -202,3 +202,158 @@ func TestCouponComesBackWithTheLastCancelledOrder(t *testing.T) {
 		}
 	}
 }
+
+// A shop is out of one product of an order: only that line is cancelled and
+// paid back, the rest ships, and what is given back stays apart between them.
+func TestShopCancelsSomeLinesOfAPaidOrder(t *testing.T) {
+	server := newIntegrationServerWithConfig(t, func(cfg *config.Config) {
+		cfg.RestockAlertSweepInterval = 50 * time.Millisecond
+		cfg.RefundReconcileInterval = 200 * time.Millisecond
+	})
+	stop := runWorkers(t, server)
+	defer stop()
+	seller := login(t, server, testSellerEmail, testPassword)
+	customer := login(t, server, testCustomerEmail, testPassword)
+	requireSuccess(t, server.request(t, http.MethodPost, "/api/v1/seller/coupons", seller.Token, "", map[string]any{
+		"code": "PART10", "description": "10% off once", "discount_type": "percent", "discount_value": 10,
+		"status": "active", "visibility": "public", "per_user_limit": 1,
+		"starts_at": time.Now().Add(-time.Hour), "ends_at": time.Now().Add(24 * time.Hour),
+	}), http.StatusCreated)
+	if _, err := server.database.Collection("point_lots").InsertOne(t.Context(), bson.M{
+		"user_id": customer.User.ID, "order_id": model.NewID(), "kind": model.PointsEarned, "points": 20,
+		"left": 20, "created_at": time.Now().UTC(), "expires_at": time.Now().UTC().AddDate(0, 6, 0),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	products := map[string]model.Product{}
+	for name, price := range map[string]float64{"Split lamp": 100, "Split chair": 300} {
+		request := validProduct(name, price)
+		request["stock"] = 5
+		products[name] = createProduct(t, server, seller.Token, request)
+		requireSuccess(t, server.request(t, http.MethodPost, "/api/v1/cart/add", customer.Token, "", map[string]any{
+			"product_id": products[name].ID.Hex(), "quantity": 2,
+		}), http.StatusOK)
+	}
+	lamp, chair := products["Split lamp"], products["Split chair"]
+	response := server.request(t, http.MethodPost, "/api/v1/cart/checkout", customer.Token, "integration-split-order",
+		map[string]any{"seller_coupon_code": "PART10", "points": 20})
+	requireSuccess(t, response, http.StatusOK)
+	var checkout checkoutData
+	decodeJSON(t, response.Data, &checkout)
+	requireSuccess(t, server.request(t, http.MethodPost, "/api/v1/payments/mock/confirm", customer.Token, "",
+		map[string]any{"reference": checkout.Payment.Reference}), http.StatusOK)
+	original := checkout.OrderIDs[0]
+
+	read := func(order string) model.Order {
+		t.Helper()
+		response := server.request(t, http.MethodGet, "/api/v1/orders/"+order, customer.Token, "", nil)
+		requireSuccess(t, response, http.StatusOK)
+		var now model.Order
+		decodeJSON(t, response.Data, &now)
+		return now
+	}
+	stock := func(product model.Product) int {
+		t.Helper()
+		var stored struct {
+			Stock int `bson:"stock"`
+		}
+		if err := server.database.Collection("products").FindOne(t.Context(), bson.M{"_id": product.ID}).Decode(&stored); err != nil {
+			t.Fatal(err)
+		}
+		return stored.Stock
+	}
+	count := func(collection string, filter bson.M) int64 {
+		t.Helper()
+		n, err := server.database.Collection(collection).CountDocuments(t.Context(), filter)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	eventually := func(what string, done func() bool) {
+		t.Helper()
+		for deadline := time.Now().Add(15 * time.Second); !done(); time.Sleep(100 * time.Millisecond) {
+			if time.Now().After(deadline) {
+				t.Fatalf("%s did not happen", what)
+			}
+		}
+	}
+	balance := func() int {
+		response := server.request(t, http.MethodGet, "/api/v1/users/me/points", customer.Token, "", nil)
+		var wallet model.PointsWallet
+		decodeJSON(t, response.Data, &wallet)
+		return wallet.Balance
+	}
+	cancel := func(products ...model.ID) apiResponse {
+		t.Helper()
+		items := []map[string]string{}
+		for _, id := range products {
+			items = append(items, map[string]string{"product_id": id.Hex()})
+		}
+		return server.request(t, http.MethodPost, "/api/v1/seller/orders/"+original+"/cancel", seller.Token, "",
+			map[string]any{"reason": "out_of_stock", "items": items})
+	}
+
+	before := read(original)
+	if before.SellerDiscountSatang != 8_000 || before.PointsDiscountSatang != 2_000 {
+		t.Fatalf("order = %+v", before)
+	}
+	requireError(t, cancel(lamp.ID, model.NewID()), http.StatusNotFound, "not_found")
+	if now := read(original); len(now.Items) != 2 || count("orders", bson.M{"split_from": before.ID}) != 0 {
+		t.Fatalf("a refused choice changed the order: %+v", now)
+	}
+
+	// Sent twice, as after a lost answer: one split, one refund.
+	var answers [2]struct {
+		OrderID string `json:"order_id"`
+	}
+	for i := range answers {
+		response := cancel(lamp.ID)
+		requireSuccess(t, response, http.StatusOK)
+		decodeJSON(t, response.Data, &answers[i])
+	}
+	part := answers[0].OrderID
+	if part == original || part != answers[1].OrderID {
+		t.Fatalf("answers = %+v", answers)
+	}
+	eventually("the refund", func() bool { return read(part).PaymentStatus == model.PaymentStatusRefunded })
+	// A quarter of the products: 200 less 20 of the voucher and 5 points.
+	split, rest := read(part), read(original)
+	if split.TotalSatang != 17_500 || split.PointsDiscountSatang != 500 || split.ShippingCostSatang != 0 ||
+		split.SplitFrom.Hex() != original || !split.CreatedAt.Equal(before.CreatedAt) || len(split.Items) != 1 {
+		t.Fatalf("split order = %+v", split)
+	}
+	if rest.Status != model.OrderStatusPaid || rest.PaymentStatus != model.PaymentStatusPaid || len(rest.Items) != 1 ||
+		rest.TotalSatang+split.TotalSatang != before.TotalSatang || rest.ShippingCostSatang != before.ShippingCostSatang {
+		t.Fatalf("rest of the order = %+v", rest)
+	}
+	eventually("the points", func() bool { return balance() == 5 })
+	if stock(lamp) != 5 || stock(chair) != 3 {
+		t.Fatalf("stock = %d and %d, want 5 and 3", stock(lamp), stock(chair))
+	}
+	for what, n := range map[string]int64{
+		"refund": count("refund_requests", bson.M{"by_shop": true, "amount_satang": 17_500}),
+		"notice": count("notifications", bson.M{"type": model.NotificationTypeOrderCancelled, "data.split_from_number": bson.M{"$exists": true}}),
+		"audit":  count("admin_audit_logs", bson.M{"action": "order.cancelled_by_shop", "metadata.split_from": original}),
+		// The voucher still counts as used: the rest has its share.
+		"voucher": count("coupon_redemptions", bson.M{"status": model.CouponUsageRedeemed}),
+	} {
+		if n != 1 {
+			t.Errorf("%s: %d, want 1", what, n)
+		}
+	}
+
+	// The last line is the whole order: no second split, and everything is back.
+	requireSuccess(t, cancel(chair.ID), http.StatusOK)
+	eventually("the second refund", func() bool { return read(original).PaymentStatus == model.PaymentStatusRefunded })
+	eventually("all points", func() bool { return balance() == 20 })
+	if stock(lamp) != 5 || stock(chair) != 5 {
+		t.Errorf("stock = %d and %d, want 5 each", stock(lamp), stock(chair))
+	}
+	if n := count("coupon_redemptions", bson.M{"status": model.CouponUsageReleased}); n != 1 {
+		t.Errorf("the voucher did not come back")
+	}
+	if n := count("orders", bson.M{"split_from": before.ID}); n != 1 {
+		t.Errorf("%d split orders, want 1", n)
+	}
+}

@@ -76,6 +76,7 @@ class OrderModel {
     this.deliveredAt,
     this.cancelledAt,
     this.cancelReason,
+    this.splitFrom = '',
     this.refundedAt,
     this.refundedSatang = 0,
   });
@@ -136,6 +137,9 @@ class OrderModel {
 
   /// Null when nobody gave one.
   final OrderCancelReason? cancelReason;
+
+  /// The order these lines were bought in, when its shop cancelled only them.
+  final String splitFrom;
   final DateTime? refundedAt;
 
   /// What a partial refund paid back; the order stays delivered.
@@ -180,6 +184,7 @@ class OrderModel {
       deliveredAt: _time(json['delivered_at']),
       cancelledAt: _time(json['cancelled_at']),
       cancelReason: .fromApi(json['cancel_reason']),
+      splitFrom: json['split_from'] as String? ?? '',
       refundedAt: _time(json['refunded_at']),
       refundedSatang: (json['refunded_satang'] as num?)?.toInt() ?? 0,
     );
@@ -187,7 +192,12 @@ class OrderModel {
 
   double get totalBaht => totalSatang / 100;
 
-  String get shortId => id.length <= 8 ? id : id.substring(id.length - 8);
+  String get shortId => _short(id);
+
+  /// [shortId] of the order these lines were split from.
+  String get splitShortId => _short(splitFrom);
+
+  static String _short(String id) => id.length <= 8 ? id : id.substring(id.length - 8);
 }
 
 DateTime? _time(Object? value) => value is String ? .tryParse(value) : null;

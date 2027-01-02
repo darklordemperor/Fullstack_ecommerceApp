@@ -160,9 +160,12 @@ class SellerFulfillment extends _$SellerFulfillment {
     ),
   );
 
-  /// Cancels a paid order; its customer is refunded.
-  Future<void> cancel(String orderId, OrderCancelReason reason) =>
-      _change(orderId, (seller) => seller.cancelOrder(orderId, reason));
+  /// Cancels a paid order, or only its lines [items]; its customer is refunded.
+  Future<void> cancel(
+    String orderId,
+    OrderCancelReason reason, {
+    List<OrderItemModel> items = const [],
+  }) => _change(orderId, (seller) => seller.cancelOrder(orderId, reason, items: items));
 
   Future<void> _change(
     String orderId,

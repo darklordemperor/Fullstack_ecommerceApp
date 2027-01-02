@@ -2729,3 +2729,23 @@ a part of an order and banner statistics.
   start of Grafana 13.4.1 with our dashboards; 754 Flutter tests; an Android build and run of
   the two new journeys. Payments ran on the mock provider, so Stripe itself was not called.
   The two workflow actions only run on GitHub.
+
+### 9. A shop cancels only some products of a paid order
+
+- `POST /seller/orders/{id}/cancel` takes `items`. Those lines first become an order of their
+  own in the same checkout (`split_from`), then go through the cancel that exists: full refund
+  of that order without an admin, units back in stock, audit, notice. The rest keeps its number
+  and shipping fee and ships; payouts, returns and receipts needed no special case.
+- Money: both orders always add up to the first one, to the satang. The cancelled part takes
+  its share of the discounts and whole points, never the shipping fee. A voucher comes back
+  once all orders that used it are cancelled; points follow the refund.
+- Only whole lines, not some units of one. Sending it twice changes nothing; naming every line
+  cancels the whole order.
+- A checkout can now have two orders of one shop, so putting units back looks at the order's
+  own lines. The export is at format 31.
+- App: the cancel dialog lists the products when there are several; the customer reads which
+  order the cancelled products were bought in.
+- The order counts one more in reports that count orders; the amounts stay the same.
+- Verified: Go unit tests and the whole integration suite, with a new test for voucher, points,
+  stock, double sending and cancelling the rest afterwards; lint; 754 Flutter tests, with the
+  dialog in Thai at 200% text. No native step for it yet.

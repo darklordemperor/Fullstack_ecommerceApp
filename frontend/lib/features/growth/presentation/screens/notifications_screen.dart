@@ -282,6 +282,12 @@ void _open(BuildContext context, AppNotificationModel item) {
   }
   if ((item.type, item.data) case (
     'order_cancelled',
+    {'split_from_number': final String order, 'shop': final String shop},
+  )) {
+    return (l10n.orderPartCancelledNoticeTitle, l10n.orderPartCancelledNoticeBody(shop, order));
+  }
+  if ((item.type, item.data) case (
+    'order_cancelled',
     {'order_number': final String order, 'shop': final String shop},
   )) {
     return (l10n.orderCancelledNoticeTitle, l10n.orderCancelledNoticeBody(shop, order));

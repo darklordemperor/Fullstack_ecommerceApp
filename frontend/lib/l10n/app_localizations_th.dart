@@ -4771,4 +4771,24 @@ class AppLocalizationsTh extends AppLocalizations {
   String orderCancelledNoticeBody(String shop, String order) {
     return '$shop ยกเลิกคำสั่งซื้อ #$order แล้ว คุณจะได้เงินคืนเต็มจำนวน';
   }
+
+  @override
+  String get shopCancelWhich => 'ยกเลิกสินค้าใดบ้าง';
+
+  @override
+  String get shopCancelSomeBody =>
+      'ลูกค้าจะได้เงินคืนสำหรับสินค้าเหล่านี้ และสินค้าจะกลับเข้าสต็อกของร้าน ส่วนที่เหลือให้จัดส่งตามปกติ เมื่อยกเลิกแล้วย้อนกลับไม่ได้';
+
+  @override
+  String get orderPartCancelledNoticeTitle => 'ร้านยกเลิกสินค้าบางรายการในคำสั่งซื้อของคุณ';
+
+  @override
+  String orderPartCancelledNoticeBody(String shop, String order) {
+    return '$shop ยกเลิกสินค้าบางรายการในคำสั่งซื้อ #$order คุณจะได้เงินคืนสำหรับสินค้าเหล่านั้น ส่วนที่เหลือยังจัดส่งตามปกติ';
+  }
+
+  @override
+  String orderSplitFrom(String order) {
+    return 'ซื้อในคำสั่งซื้อ #$order';
+  }
 }

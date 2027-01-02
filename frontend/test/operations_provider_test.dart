@@ -224,8 +224,11 @@ class _FakeSellerRepository implements SellerRepository {
   }
 
   @override
-  Future<void> cancelOrder(String orderId, OrderCancelReason reason) async =>
-      updatedStatus = reason.wireName;
+  Future<void> cancelOrder(
+    String orderId,
+    OrderCancelReason reason, {
+    List<OrderItemModel> items = const [],
+  }) async => updatedStatus = reason.wireName;
 
   static const _coupon = SellerCouponModel(
     id: 'coupon-1',

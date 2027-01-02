@@ -15,7 +15,7 @@ flowchart TD
 
 Restocking is a separate action for a received refund return. An exchange uses the returned item against the replacement.
 
-[return_usecase.go · L401–407](../../backend/internal/application/usecase/return_usecase.go#L401-L407)
+[return_usecase.go · L402–408](../../backend/internal/application/usecase/return_usecase.go#L402-L408)
 
 ```go
 if request.RestockedAt != nil {
@@ -31,7 +31,7 @@ if u.restock == nil || request.Kind != model.ReturnKindRefund ||
 
 The conditional mark, restoration and inventory movement share a transaction. A second attempt hits already_restocked. A partial return restores only the selected quantities.
 
-[return_usecase.go · L425–432](../../backend/internal/application/usecase/return_usecase.go#L425-L432)
+[return_usecase.go · L426–433](../../backend/internal/application/usecase/return_usecase.go#L426-L433)
 
 ```go
 marked, err := u.returns.MarkRestocked(txCtx, request.ID, now)

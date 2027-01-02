@@ -522,7 +522,7 @@ func New(cfg config.Config, mongoDB *db.Mongo, opts ...Option) (*Application, er
 		staffAccess: shopStaffUsecase,
 		wishlist:    handler.NewWishlistShareHandler(wishlistShareUsecase),
 		shopCancel: handler.NewShopCancelHandler(usecase.NewShopCancelUsecase(
-			orderRepo, refundUsecase, returnUsecase, couponRepo, userRepo, adminOperationsRepo, notificationRepo,
+			orderRepo, refundUsecase, returnUsecase, checkoutRequestRepo, couponRepo, userRepo, adminOperationsRepo, notificationRepo,
 		)),
 		banner:     handler.NewHomeBannerHandler(usecase.NewHomeBannerUsecase(bannerRepo, pricedProducts), adminUsecase),
 		category:   handler.NewProductCategoryHandler(usecase.NewProductCategoryUsecase(categoryRepo), adminUsecase),

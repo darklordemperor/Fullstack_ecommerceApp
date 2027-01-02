@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 	"fmt"
+	"slices"
 	"time"
 
 	"ecommerce/backend/internal/domain"
@@ -14,10 +15,16 @@ type shopCancelOrders interface {
 	FindByID(ctx context.Context, id model.ID) (*model.Order, error)
 	FindBySellerAndID(ctx context.Context, sellerID, orderID model.ID) (*model.Order, error)
 	CancelPaid(ctx context.Context, sellerID, orderID model.ID, reason string) (bool, error)
+	SplitPaid(ctx context.Context, rest, split *model.Order) (bool, error)
+	FindSplits(ctx context.Context, customerID, orderID model.ID) ([]model.Order, error)
 }
 
 type auditRecorder interface {
 	RecordAudit(ctx context.Context, log *model.AdminAuditLog) error
+}
+
+type checkoutOrderAdder interface {
+	AddOrder(ctx context.Context, customerID, orderID, added model.ID) error
 }
 
 type couponReturner interface {
@@ -32,6 +39,7 @@ type ShopCancelUsecase struct {
 	orders        shopCancelOrders
 	refunds       *RefundUsecase
 	stock         *returnRestock
+	checkouts     checkoutOrderAdder
 	coupons       couponReturner
 	users         domain.UserRepository
 	audit         auditRecorder
@@ -43,76 +51,160 @@ func NewShopCancelUsecase(
 	orders shopCancelOrders,
 	refunds *RefundUsecase,
 	returns *ReturnUsecase,
+	checkouts checkoutOrderAdder,
 	coupons couponReturner,
 	users domain.UserRepository,
 	audit auditRecorder,
 	notifications domain.NotificationRepository,
 ) *ShopCancelUsecase {
 	return &ShopCancelUsecase{
-		orders: orders, refunds: refunds, stock: returns.restock, coupons: coupons,
+		orders: orders, refunds: refunds, stock: returns.restock, checkouts: checkouts, coupons: coupons,
 		users: users, audit: audit, notifications: notifications,
 	}
 }
 
-// Cancel cancels the order for one of the shop's reasons. Repeating it for an
-// order the shop cancelled already changes nothing.
-func (u *ShopCancelUsecase) Cancel(ctx context.Context, actor model.AdminActor, orderID model.ID, reason string) error {
+// Cancel cancels the order for one of the shop's reasons, or only some of its
+// lines: those become an order of their own first, and the rest still ships.
+// It returns the order that is cancelled. Repeating it changes nothing.
+func (u *ShopCancelUsecase) Cancel(
+	ctx context.Context, actor model.AdminActor, orderID model.ID, reason string, lines []model.OrderLineRef,
+) (model.ID, error) {
 	if !model.ValidShopCancelReason(reason) {
-		return domain.ErrInvalidCancelReason
-	}
-	order, err := u.orders.FindBySellerAndID(ctx, actor.ID, orderID)
-	if err != nil {
-		return err
-	}
-	if order == nil {
-		return domain.ErrNotFound
-	}
-	if model.ValidShopCancelReason(order.CancelReason) {
-		return nil
+		return "", domain.ErrInvalidCancelReason
 	}
 	seller, err := u.users.FindByID(ctx, actor.ID)
 	if err != nil {
-		return err
+		return "", err
 	}
 	if seller == nil {
-		return domain.ErrNotFound
+		return "", domain.ErrNotFound
 	}
-	return u.stock.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
-		cancelled, err := u.orders.CancelPaid(txCtx, actor.ID, orderID, reason)
-		if err != nil {
-			return fmt.Errorf("cancel paid order: %w", err)
-		}
-		if !cancelled {
-			return domain.ErrOrderCancelClosed
-		}
-		if err := u.giveBack(txCtx, order); err != nil {
-			return err
-		}
-		refund, err := u.refunds.createForShop(txCtx, order)
+	var cancelled model.ID
+	err = u.stock.tx.WithinTransaction(ctx, func(txCtx context.Context) error {
+		order, err := u.orders.FindBySellerAndID(txCtx, actor.ID, orderID)
 		if err != nil {
 			return err
 		}
-		if err := u.audit.RecordAudit(txCtx, &model.AdminAuditLog{
-			ActorID: actor.ID, ActorEmail: seller.Email, RequestID: actor.RequestID, TraceID: actor.TraceID,
-			Action: "order.cancelled_by_shop", TargetType: "order", TargetID: orderID,
-			Metadata: map[string]string{
-				"reason": reason, "refund_request_id": refund.ID.Hex(),
-				"amount_satang": fmt.Sprint(refund.AmountSatang),
-			},
-		}); err != nil {
-			return fmt.Errorf("record audit: %w", err)
+		if order == nil {
+			return domain.ErrNotFound
 		}
-		return u.notifications.CreateMany(txCtx, []model.AppNotification{{
-			UserID: order.CustomerID, Type: model.NotificationTypeOrderCancelled,
-			Title: "The shop cancelled your order",
-			Body: fmt.Sprintf("%s cancelled order #%s. You get back everything you paid for it.",
-				order.SellerName, orderNumber(orderID)),
-			Data: map[string]string{
-				"order_id": orderID.Hex(), "order_number": orderNumber(orderID),
-				"shop": order.SellerName, "reason": reason,
-			},
-		}})
+		cancelled = order.ID
+		if model.ValidShopCancelReason(order.CancelReason) {
+			return nil
+		}
+		if len(lines) > 0 {
+			split, done, err := u.split(txCtx, order, lines)
+			if err != nil {
+				return err
+			}
+			cancelled = split.ID
+			if done {
+				return nil
+			}
+			order = split
+		}
+		return u.cancel(txCtx, actor, seller.Email, order, reason)
 	})
+	return cancelled, err
+}
+
+// split makes the lines an order of their own, unless they are all of the
+// order. done is true when they were cancelled before.
+func (u *ShopCancelUsecase) split(
+	ctx context.Context, order *model.Order, lines []model.OrderLineRef,
+) (split *model.Order, done bool, err error) {
+	left, unknown := len(order.Items), len(lines)
+	for _, item := range order.Items {
+		if slices.ContainsFunc(lines, func(line model.OrderLineRef) bool { return line.Names(item) }) {
+			left--
+		}
+	}
+	for _, line := range lines {
+		if slices.ContainsFunc(order.Items, line.Names) {
+			unknown--
+		}
+	}
+	if unknown == len(lines) {
+		earlier, err := u.orders.FindSplits(ctx, order.CustomerID, order.ID)
+		if err != nil {
+			return nil, false, err
+		}
+		for i := range earlier {
+			if !slices.ContainsFunc(lines, func(line model.OrderLineRef) bool {
+				return !slices.ContainsFunc(earlier[i].Items, line.Names)
+			}) {
+				return &earlier[i], true, nil
+			}
+		}
+	}
+	if unknown > 0 {
+		return nil, false, domain.ErrNotFound
+	}
+	if left == 0 {
+		return order, false, nil
+	}
+	rest, part, ok := order.SplitLines(lines)
+	if !ok {
+		return nil, false, domain.ErrRefundIneligible
+	}
+	stored, err := u.orders.SplitPaid(ctx, &rest, &part)
+	if err != nil {
+		return nil, false, fmt.Errorf("split order: %w", err)
+	}
+	if !stored {
+		return nil, false, domain.ErrOrderCancelClosed
+	}
+	if err := u.checkouts.AddOrder(ctx, order.CustomerID, order.ID, part.ID); err != nil {
+		return nil, false, fmt.Errorf("add split order to its checkout: %w", err)
+	}
+	return &part, false, nil
+}
+
+func (u *ShopCancelUsecase) cancel(
+	ctx context.Context, actor model.AdminActor, sellerEmail string, order *model.Order, reason string,
+) error {
+	changed, err := u.orders.CancelPaid(ctx, actor.ID, order.ID, reason)
+	if err != nil {
+		return fmt.Errorf("cancel paid order: %w", err)
+	}
+	if !changed {
+		return domain.ErrOrderCancelClosed
+	}
+	if err := u.giveBack(ctx, order); err != nil {
+		return err
+	}
+	refund, err := u.refunds.createForShop(ctx, order)
+	if err != nil {
+		return err
+	}
+	audited := map[string]string{
+		"reason": reason, "refund_request_id": refund.ID.Hex(), "amount_satang": fmt.Sprint(refund.AmountSatang),
+	}
+	notice := model.AppNotification{
+		UserID: order.CustomerID, Type: model.NotificationTypeOrderCancelled,
+		Title: "The shop cancelled your order",
+		Body: fmt.Sprintf("%s cancelled order #%s. You get back everything you paid for it.",
+			order.SellerName, orderNumber(order.ID)),
+		Data: map[string]string{
+			"order_id": order.ID.Hex(), "order_number": orderNumber(order.ID),
+			"shop": order.SellerName, "reason": reason,
+		},
+	}
+	if !order.SplitFrom.IsZero() {
+		from := orderNumber(order.SplitFrom)
+		audited["split_from"] = order.SplitFrom.Hex()
+		notice.Title = "The shop cancelled a part of your order"
+		notice.Body = fmt.Sprintf("%s cancelled some products of order #%s. You get back what you paid for them; the rest is still coming.",
+			order.SellerName, from)
+		notice.Data["split_from_number"] = from
+	}
+	if err := u.audit.RecordAudit(ctx, &model.AdminAuditLog{
+		ActorID: actor.ID, ActorEmail: sellerEmail, RequestID: actor.RequestID, TraceID: actor.TraceID,
+		Action: "order.cancelled_by_shop", TargetType: "order", TargetID: order.ID, Metadata: audited,
+	}); err != nil {
+		return fmt.Errorf("record audit: %w", err)
+	}
+	return u.notifications.CreateMany(ctx, []model.AppNotification{notice})
 }
 
 // giveBack returns the order's units to the stock and its coupons to the
@@ -127,7 +219,11 @@ func (u *ShopCancelUsecase) giveBack(ctx context.Context, order *model.Order) er
 	if err != nil {
 		return err
 	}
-	lines := committedLines(reservations, order.SellerID)
+	lines := committedLines(reservations, order.SellerID, func(line model.StockReservation) bool {
+		return slices.ContainsFunc(order.Items, func(item model.CartItem) bool {
+			return item.ProductID == line.ProductID && item.VariantID == line.VariantID
+		})
+	})
 	if len(lines) > 0 {
 		if err := u.stock.putBack(ctx, lines, "shop_cancelled", time.Now().UTC()); err != nil {
 			return err

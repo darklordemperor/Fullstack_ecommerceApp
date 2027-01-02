@@ -36,6 +36,34 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the owner cancels some products of an order, in Thai at 200%', (tester) async {
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final sent = await _pump(tester, const ShopWork(), locale: const Locale('th'), textScale: 2);
+
+    await tester.scrollUntilVisible(
+      find.byKey(AppWidgetKeys.shopCancelOrder('two')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await _tap(tester, AppWidgetKeys.shopCancelOrder('two'));
+    expect(find.textContaining('เงินคืนเต็มจำนวน'), findsOneWidget);
+    await _tap(tester, AppWidgetKeys.orderCancelReason('outOfStock'));
+    await _tap(tester, AppWidgetKeys.shopCancelLine(0));
+    await _tap(tester, AppWidgetKeys.shopCancelLine(1));
+    // Nothing is chosen, so there is nothing to cancel.
+    await _tap(tester, AppWidgetKeys.orderCancelConfirmButton);
+    expect(sent, isEmpty);
+
+    await _tap(tester, AppWidgetKeys.shopCancelLine(1));
+    expect(find.textContaining('ส่วนที่เหลือให้จัดส่งตามปกติ'), findsOneWidget);
+    await _tap(tester, AppWidgetKeys.orderCancelConfirmButton);
+    const body = '{reason: out_of_stock, items: [{product_id: p2, variant_id: red}]}';
+    expect(sent, ['/seller/orders/two/cancel $body']);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('staff cannot cancel a paid order', (tester) async {
     await _pump(
       tester,
@@ -60,6 +88,17 @@ void main() {
     });
     final (_, body) = notificationText(AppLocalizationsTh(), notice);
     expect(body, 'Lamp Shop ยกเลิกคำสั่งซื้อ #01234567 แล้ว คุณจะได้เงินคืนเต็มจำนวน');
+    final part = AppNotificationModel.fromJson({
+      'type': 'order_cancelled',
+      'data': {
+        'order_id': 'o2',
+        'order_number': '89abcdef',
+        'split_from_number': '01234567',
+        'shop': 'Lamp Shop',
+      },
+    });
+    final (_, partBody) = notificationText(AppLocalizationsTh(), part);
+    expect(partBody, contains('บางรายการในคำสั่งซื้อ #01234567'));
     expect(
       PushTarget.fromData(const {'type': 'order_cancelled', 'order_id': 'o1'}),
       const OrderPushTarget('o1'),
@@ -95,6 +134,21 @@ Future<List<String>> _pump(
                 'data': [
                   {'id': 'paid', 'status': 'paid', 'customer_name': 'Malee'},
                   {'id': 'shipped', 'status': 'shipped', 'customer_name': 'Malee'},
+                  {
+                    'id': 'two',
+                    'status': 'processing',
+                    'customer_name': 'Malee',
+                    'items': [
+                      {'product_id': 'p1', 'name': 'Lamp', 'quantity': 1},
+                      {
+                        'product_id': 'p2',
+                        'variant_id': 'red',
+                        'variant_name': 'Red',
+                        'name': 'Chair',
+                        'quantity': 2,
+                      },
+                    ],
+                  },
                 ],
               },
             ),

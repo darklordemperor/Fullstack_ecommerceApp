@@ -669,6 +669,12 @@ product and seller detail links, and shared wishlists.
   idempotency keys after a day; after that an admin resolves it. These refunds do not
   count in a customer's risk score, and the sales report counts them as refunds, not as
   cancellations. Migration v54, export format 30.
+- Shop cancel of some lines (`items` in the same request): `Order.SplitLines` first moves
+  the whole lines into an order of their own in the same checkout (`split_from`, same
+  times, no shipping fee, its share of discounts, whole points), which then goes through
+  the shop cancel above; the rest keeps its number and fee and ships. So a checkout can have
+  two orders of one shop: read its reservations through `committedLines` with the order's
+  own lines, never by shop alone. Both orders always add up to the first. Export format 31.
 - Shipping is a per-shop fee per order (free from an optional threshold),
   added after coupons and included in the payment amount. Defaults are 0.
 - Images are stored through the ImageStore port (S3 in production, local

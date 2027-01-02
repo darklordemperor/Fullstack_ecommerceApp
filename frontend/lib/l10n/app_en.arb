@@ -1698,5 +1698,12 @@
   "orderCancelClosed": "Only a paid order that is not shipped yet can be cancelled.",
   "orderCancelledNoticeTitle": "The shop cancelled your order",
   "orderCancelledNoticeBody": "{shop} cancelled order #{order}. You get back everything you paid for it.",
-  "@orderCancelledNoticeBody": {"placeholders":{"shop":{"type":"String"},"order":{"type":"String"}}}
+  "@orderCancelledNoticeBody": {"placeholders":{"shop":{"type":"String"},"order":{"type":"String"}}},
+  "shopCancelWhich": "Which products?",
+  "shopCancelSomeBody": "The customer gets back what they paid for these products, and the products go back into your stock. Ship the rest as usual. This cannot be undone.",
+  "orderPartCancelledNoticeTitle": "The shop cancelled a part of your order",
+  "orderPartCancelledNoticeBody": "{shop} cancelled some products of order #{order}. You get back what you paid for them; the rest is still coming.",
+  "@orderPartCancelledNoticeBody": {"placeholders":{"shop":{"type":"String"},"order":{"type":"String"}}},
+  "orderSplitFrom": "Bought in order #{order}",
+  "@orderSplitFrom": {"placeholders":{"order":{"type":"String"}}}
 }

@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -465,7 +466,11 @@ func restockLines(
 	reservations []model.StockReservation,
 	sellerID model.ID,
 ) []model.StockReservation {
-	committed := committedLines(reservations, sellerID)
+	committed := committedLines(reservations, sellerID, func(line model.StockReservation) bool {
+		return len(request.Items) == 0 || slices.ContainsFunc(request.Items, func(item model.ReturnItem) bool {
+			return item.ProductID == line.ProductID && item.VariantID == line.VariantID
+		})
+	})
 	if !request.Partial {
 		return committed
 	}
@@ -619,11 +624,14 @@ func (u *ReturnUsecase) notify(
 	}})
 }
 
-// committedLines are the shop's sold lines of a checkout.
-func committedLines(reservations []model.StockReservation, sellerID model.ID) []model.StockReservation {
+// committedLines are the sold lines of a checkout that belong to one of the
+// shop's orders: a checkout has two of the same shop once one was split.
+func committedLines(
+	reservations []model.StockReservation, sellerID model.ID, ordered func(model.StockReservation) bool,
+) []model.StockReservation {
 	committed := make([]model.StockReservation, 0, len(reservations))
 	for _, reservation := range reservations {
-		if reservation.SellerID == sellerID && reservation.Status == model.StockReservationCommitted {
+		if reservation.SellerID == sellerID && reservation.Status == model.StockReservationCommitted && ordered(reservation) {
 			committed = append(committed, reservation)
 		}
 	}

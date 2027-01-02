@@ -85,6 +85,8 @@ class OrderTimelineCard extends ConsumerWidget {
                             ),
                           if (order.cancelReason case final reason? when step.stage == .cancelled)
                             Text(cancelReasonLabel(l10n, reason)),
+                          if (order.splitFrom.isNotEmpty && step.stage == .cancelled)
+                            Text(l10n.orderSplitFrom(order.splitShortId)),
                           if (step.stage == .shipped && step.reached && tracking.isNotEmpty)
                             Wrap(
                               crossAxisAlignment: .center,
