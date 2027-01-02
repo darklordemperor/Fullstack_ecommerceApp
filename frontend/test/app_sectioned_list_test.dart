@@ -11,10 +11,7 @@ void main() {
           leading: const [Text('First')],
           itemCount: rows,
           itemBuilder: (_, index) => SizedBox(height: 50, child: Text('Row $index')),
-          trailing: const [
-            TextField(),
-            Text('Last'),
-          ],
+          trailing: const [TextField(), Text('Last')],
         ),
       ),
     ),

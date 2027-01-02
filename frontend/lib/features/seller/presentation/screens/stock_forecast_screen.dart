@@ -86,7 +86,9 @@ class StockForecastCard extends StatelessWidget {
           crossAxisAlignment: .start,
           children: [
             Text(
-              forecast.stock <= 0 ? l10n.flashSaleStatusSoldOut : l10n.stockForecastDays(forecast.daysLeft),
+              forecast.stock <= 0
+                  ? l10n.flashSaleStatusSoldOut
+                  : l10n.stockForecastDays(forecast.daysLeft),
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: .w800,
                 color: forecast.isUrgent ? theme.colorScheme.error : null,

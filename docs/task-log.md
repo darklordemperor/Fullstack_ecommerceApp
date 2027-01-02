@@ -2634,3 +2634,9 @@ forecast, delivery dates and cart reminders.
 - Lots are now read and written together: about 7 ms each way instead. Numbers are in
   [perf-log.md](perf-log.md).
 - Verified: two runs before and after, Go unit, lint, MongoDB suite.
+
+### CI format fix (2027-01-02)
+
+- The frontend run of `fdc3eb9` stopped at its format check: three Dart files were not
+  formatted. Only line breaks changed.
+- Verified: CI's own format command, `dart analyze`, the changed test file.
