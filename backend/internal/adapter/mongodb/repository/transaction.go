@@ -33,13 +33,28 @@ func (m *MongoTransactionManager) WithinTransaction(
 	}
 	defer session.EndSession(ctx)
 
-	_, err = session.WithTransaction(ctx, func(txCtx context.Context) (interface{}, error) {
+	_, err = session.WithTransaction(context.WithoutCancel(ctx), untilCancelled(ctx, fn))
+	return err
+}
+
+// untilCancelled runs fn and lets the transaction be aborted when the caller
+// has gone, but never in the middle of a statement. Cutting off the first
+// statement let the abort overtake it: MongoDB then opened the transaction
+// after the abort, and it kept its locks until its lifetime of 60 seconds was
+// over. The client's operation timeout still bounds every statement.
+func untilCancelled(
+	ctx context.Context,
+	fn func(context.Context) error,
+) func(context.Context) (interface{}, error) {
+	return func(txCtx context.Context) (interface{}, error) {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		if err := fn(txCtx); err != nil {
 			return nil, err
 		}
-		return nil, nil
-	})
-	return err
+		return nil, ctx.Err()
+	}
 }
 
 // WithinTransactionThen commits on the primary first (about 2 ms), which ends
@@ -57,9 +72,8 @@ func (m *MongoTransactionManager) WithinTransactionThen(
 	}
 	defer session.EndSession(ctx)
 
-	_, err = session.WithTransaction(ctx, func(txCtx context.Context) (interface{}, error) {
-		return nil, fn(txCtx)
-	}, options.Transaction().SetWriteConcern(writeconcern.W1()))
+	_, err = session.WithTransaction(context.WithoutCancel(ctx), untilCancelled(ctx, fn),
+		options.Transaction().SetWriteConcern(writeconcern.W1()))
 	if err != nil {
 		return err
 	}

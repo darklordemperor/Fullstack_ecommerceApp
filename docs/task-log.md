@@ -2654,3 +2654,23 @@ forecast, delivery dates and cart reminders.
   2.0) without a missed tap, the star and photo filters of the team journey, `dart analyze`.
 - Not verified: the complete native run, and the rest of the team journey, which needs the
   runner script to switch the network off.
+
+## 2027-01-02 — CI, native coverage, upkeep and two features
+
+Ten tasks: make CI trustworthy, cover the newest features on Android, upkeep, cancelling
+a part of an order and banner statistics.
+
+### 1. Transactions that stayed open after their caller left
+
+- CI failed because dropping a test's database took over a minute. It was not load: a
+  transaction was still open and kept its locks, until MongoDB ends it after 60 seconds.
+- A worker or request cancelled during the first statement of a transaction sent its abort
+  on another connection, and it could arrive before the statement. This could also happen
+  in production, where the order, product or account stayed locked for up to a minute.
+- Statements now run to their end and the transaction is aborted right after when the
+  caller is gone. The client's operation timeout (30 seconds) still bounds each one.
+- CI now runs the MongoDB tests of the repository package too.
+- Verified: two tests repeated side by side hung several drops before, and none of 120
+  after (slowest 0.27 s); a new test fails without the fix; Go unit, lint and the MongoDB
+  suite pass. `TestRedisBucketEnforcesBurstAndRefills` failed in that run and once in 30
+  repeats: its 250 ms wait is short for the clock of Docker on this PC. Not changed here.

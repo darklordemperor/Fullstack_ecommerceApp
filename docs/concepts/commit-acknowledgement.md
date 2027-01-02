@@ -15,12 +15,11 @@ flowchart TD
 
 The checkout transaction first commits on the primary and invokes the release callback.
 
-[transaction.go · L60–66](../../backend/internal/adapter/mongodb/repository/transaction.go#L60-L66)
+[transaction.go · L75–80](../../backend/internal/adapter/mongodb/repository/transaction.go#L75-L80)
 
 ```go
-_, err = session.WithTransaction(ctx, func(txCtx context.Context) (interface{}, error) {
-	return nil, fn(txCtx)
-}, options.Transaction().SetWriteConcern(writeconcern.W1()))
+_, err = session.WithTransaction(context.WithoutCancel(ctx), untilCancelled(ctx, fn),
+	options.Transaction().SetWriteConcern(writeconcern.W1()))
 if err != nil {
 	return err
 }
@@ -31,7 +30,7 @@ applied()
 
 The second commit call waits for majority acknowledgement under a separate timeout. A lost acknowledgement leaves uncertainty even after the turn has passed. Retain the same key.
 
-[transaction.go · L67–72](../../backend/internal/adapter/mongodb/repository/transaction.go#L67-L72)
+[transaction.go · L81–86](../../backend/internal/adapter/mongodb/repository/transaction.go#L81-L86)
 
 ```go
 // Committing again changes nothing: the driver sends it with the majority

@@ -38,7 +38,7 @@ The tagged command names specific packages. Tests elsewhere behind the integrati
     MONGO_TEST_URI: mongodb://localhost:27019/?replicaSet=rs0&directConnection=true
     MEDIA_TEST_S3_ENDPOINT: localhost:19095
     RATE_LIMIT_TEST_REDIS_URL: redis://localhost:16380/0
-  run: go test -tags=integration -count=1 ./internal/app ./internal/adapter/redisratelimit
+  run: go test -tags=integration -count=1 ./internal/app ./internal/adapter/mongodb/... ./internal/adapter/redisratelimit
 - name: Stop integration MongoDB
 ```
 

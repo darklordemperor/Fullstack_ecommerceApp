@@ -159,6 +159,10 @@ product and seller detail links, and shared wishlists.
   reservations, ledger, coupons and payments stay consistent. It runs only
   while the demo seller has no products. Integration servers and the Android
   E2E fixture keep it off: they rely on an empty catalog.
+- A transaction's statements are never cut off when the caller goes away
+  (`untilCancelled` in `repository/transaction.go`): the abort could reach MongoDB
+  before the first statement, whose locks then stayed for 60 seconds. Cancelling is
+  checked before and after the work instead.
 - Coupon reservation must not upsert with `$expr` in the filter (MongoDB
   rejects it): the per-user counter is created, then conditionally incremented.
 - Voucher wallet (`/users/me/vouchers`, collection `coupon_wallet`, migration
