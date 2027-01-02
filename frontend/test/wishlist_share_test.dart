@@ -129,6 +129,36 @@ void main() {
     expect(find.byKey(AppWidgetKeys.wishlistShareStop), findsNothing);
   });
 
+  testWidgets('the sheet opens above the tab bar', (tester) async {
+    await show(
+      tester,
+      Stack(
+        children: [
+          Navigator(
+            onGenerateRoute: (_) => MaterialPageRoute<void>(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () => showWishlistShare(context),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+          const Align(
+            alignment: .bottomCenter,
+            child: SizedBox(
+              height: 120,
+              child: ColoredBox(color: Colors.black, child: Center()),
+            ),
+          ),
+        ],
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpUntilSettled();
+    expect(find.byKey(AppWidgetKeys.wishlistShareSend).hitTestable(), findsOneWidget);
+  });
+
   testWidgets('a link that cannot be made is not sent', (tester) async {
     shares.failure = Exception('offline');
     await show(tester, const Scaffold(body: WishlistSharePanel()));

@@ -7,9 +7,11 @@ import 'package:ecommerce_frontend/features/growth/presentation/providers/wishli
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Opens [WishlistSharePanel] from the bottom of the page.
+/// Opens [WishlistSharePanel] from the bottom of the screen, above the tab bar:
+/// inside the tab, the bar would cover its buttons.
 Future<void> showWishlistShare(BuildContext context) => showModalBottomSheet<void>(
   context: context,
+  useRootNavigator: true,
   showDragHandle: true,
   useSafeArea: true,
   isScrollControlled: true,

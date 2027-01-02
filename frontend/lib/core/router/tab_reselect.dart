@@ -41,6 +41,9 @@ class TabReselect extends _$TabReselect {
 /// Wraps the page inside its route, where [PrimaryScrollController] is the
 /// route's own controller: the page's main vertical list attaches to it on
 /// phones without any controller of its own.
+///
+/// A tab nobody sees takes no part in photo transitions: the same product may be
+/// on two tabs, and a page opened from one must not fly the photo of the other.
 class ScrollToTopOnReselect extends ConsumerWidget {
   const ScrollToTopOnReselect({super.key, required this.tab, required this.child});
 
@@ -69,6 +72,6 @@ class ScrollToTopOnReselect extends ConsumerWidget {
         }
       }
     });
-    return child;
+    return HeroMode(enabled: TickerMode.valuesOf(context).enabled, child: child);
   }
 }
