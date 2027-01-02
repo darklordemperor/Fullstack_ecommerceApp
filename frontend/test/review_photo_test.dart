@@ -88,7 +88,8 @@ void main() {
     expect(find.byKey(AppWidgetKeys.reviewPhotoThumbnail(1)), findsOneWidget);
     expect(find.bySemanticsLabel('Photo 2 of 2'), findsOneWidget);
 
-    await tester.tap(find.byKey(AppWidgetKeys.reviewPhotoThumbnail(1)));
+    // A screen reader's tap reaches the photo too.
+    tester.semantics.tap(find.semantics.byLabel('Photo 2 of 2'));
     await tester.pumpUntilSettled();
     expect(find.byKey(AppWidgetKeys.reviewPhotoViewer), findsOneWidget);
     expect(find.text('2 / 2'), findsOneWidget);

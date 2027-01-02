@@ -254,9 +254,13 @@ class ReviewPhotoStrip extends StatelessWidget {
       children: [
         for (int index = 0; index < thumbnailUrls.length; index++)
           Semantics(
+            // Its own element: merged into the text around it, a screen reader
+            // could not find the photo.
+            container: true,
             button: true,
             label: l10n.reviewPhotoLabel(index + 1, thumbnailUrls.length),
             excludeSemantics: true,
+            onTap: () => ReviewPhotoViewer.open(context, photoUrls, index),
             child: InkWell(
               key: AppWidgetKeys.reviewPhotoThumbnail(index),
               borderRadius: .circular(10),

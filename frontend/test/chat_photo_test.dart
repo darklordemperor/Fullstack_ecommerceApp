@@ -58,7 +58,8 @@ void main() {
     final composer = tester.widget<TextField>(find.byKey(AppWidgetKeys.chatComposerField));
     expect(composer.controller?.text, isEmpty);
 
-    await tester.tap(find.byKey(AppWidgetKeys.chatPhotoThumbnail));
+    // A screen reader's tap reaches the photo too.
+    tester.semantics.tap(find.semantics.byLabel('Photo'));
     await tester.pumpUntilSettled();
     expect(find.byKey(AppWidgetKeys.reviewPhotoViewer), findsOneWidget);
     await tester.pumpWidget(const SizedBox());

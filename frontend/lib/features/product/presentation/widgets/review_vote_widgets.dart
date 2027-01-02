@@ -30,19 +30,22 @@ class ReviewHelpfulButton extends ConsumerWidget {
         : null;
     final voted = votes?.mine.contains(review.id) ?? false;
     final count = votes?.countOf(review.id, review.helpfulCount) ?? review.helpfulCount;
-    return Semantics(
-      toggled: voted,
-      child: TextButton.icon(
-        key: AppWidgetKeys.reviewHelpful(review.id),
-        onPressed: switch ((loggedIn, votes)) {
-          (false, _) => () => LoginRoute(
-            next: ProductDetailRoute(id: productId).location,
-          ).go(context),
-          (true, null) => null,
-          _ => () => _toggle(context, ref),
-        },
-        icon: Icon(voted ? Icons.thumb_up_rounded : Icons.thumb_up_outlined),
-        label: Text(count == 0 ? l10n.reviewHelpful : l10n.reviewHelpfulCount(count)),
+    // One element with the button: on its own, the state went to the whole review.
+    return MergeSemantics(
+      child: Semantics(
+        toggled: voted,
+        child: TextButton.icon(
+          key: AppWidgetKeys.reviewHelpful(review.id),
+          onPressed: switch ((loggedIn, votes)) {
+            (false, _) => () => LoginRoute(
+              next: ProductDetailRoute(id: productId).location,
+            ).go(context),
+            (true, null) => null,
+            _ => () => _toggle(context, ref),
+          },
+          icon: Icon(voted ? Icons.thumb_up_rounded : Icons.thumb_up_outlined),
+          label: Text(count == 0 ? l10n.reviewHelpful : l10n.reviewHelpfulCount(count)),
+        ),
       ),
     );
   }

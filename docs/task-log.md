@@ -2782,3 +2782,11 @@ a part of an order and banner statistics.
   small, and nothing but this display uses them.
 - Verified: an integration test (what is stored, moving, copying and removing banners, refusals),
   a widget test for counting, 162 Angular tests, build and browser tests, all suites.
+
+### Found by the catalogue: photos a screen reader could not open
+
+- Photos in reviews and chats were announced as buttons, but the label's `excludeSemantics`
+  also removed the tap. They also merged into the text around them, so the photo could not be
+  reached by itself. Both are elements of their own now and pass the tap on.
+- The "Helpful" button's state had moved to the whole review, which was read as a switch.
+- The tests tap and read them the way a screen reader does and fail without the fixes.

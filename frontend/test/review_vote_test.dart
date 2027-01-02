@@ -202,6 +202,19 @@ void main() {
     await tester.pumpUntilSettled();
 
     expect(find.text('มีประโยชน์ (4)'), findsOneWidget);
+    // The button says whether it is on; the review around it is not a switch.
+    expect(
+      tester.getSemantics(find.byKey(AppWidgetKeys.reviewHelpful('r2'))),
+      isSemantics(isButton: true, hasToggledState: true, isToggled: false, hasTapAction: true),
+    );
+    expect(
+      find.semantics.byPredicate(
+        (node) =>
+            node.label.contains('Title r2') &&
+            node.getSemanticsData().flagsCollection.isToggled != .none,
+      ),
+      findsNothing,
+    );
     await tester.tap(find.byKey(AppWidgetKeys.reviewHelpful('r2')));
     await tester.pumpUntilSettled();
     expect(find.text('มีประโยชน์ (1)'), findsOneWidget);

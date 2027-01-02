@@ -20,9 +20,13 @@ class ChatPhotoThumbnail extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
       child: Semantics(
+        // Its own element: merged into the text around it, a screen reader
+        // could not find the photo.
+        container: true,
         button: true,
         label: label,
         excludeSemantics: true,
+        onTap: () => ReviewPhotoViewer.open(context, [photoUrl], 0, label: label),
         child: InkWell(
           key: AppWidgetKeys.chatPhotoThumbnail,
           onTap: () => ReviewPhotoViewer.open(context, [photoUrl], 0, label: label),
