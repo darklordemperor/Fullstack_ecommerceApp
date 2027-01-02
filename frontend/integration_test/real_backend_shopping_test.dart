@@ -22,6 +22,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import 'support/customer_service_journey.dart';
 import 'support/shop_ahead_journey.dart';
 import 'support/shop_extras_journey.dart';
 import 'support/shop_offers_journey.dart';
@@ -1239,6 +1240,15 @@ void main() {
 
   testWidgets('product copy, day off, review filter and paying with points', (tester) async {
     await shopRewardsJourney(tester, binding);
+    expect(
+      ShoppingTest.screenReaderFindings,
+      isEmpty,
+      reason: ShoppingTest.screenReaderFindings.join('\n'),
+    );
+  }, tags: ['integration', 'real-backend']);
+
+  testWidgets('banner, shared wishlist and a parcel received', (tester) async {
+    await customerServiceJourney(tester, binding);
     expect(
       ShoppingTest.screenReaderFindings,
       isEmpty,

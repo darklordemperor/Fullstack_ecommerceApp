@@ -2692,3 +2692,18 @@ a part of an order and banner statistics.
   a warning and the test failed later at a wait, far from the cause.
 - Verified: `dart analyze`; the complete native run on Android (API 36, Thai at font scale
   2.0): English sign-in and all nine shopping journeys, without a missed tap.
+
+### 4. Native steps for the customer: banner, shared wishlist, parcel received
+
+- Two bugs in the app, found by the new steps and fixed in their own commit:
+  - The sheet with the wishlist's link opened inside the tab, so the floating tab bar
+    covered its button. It now opens above the bar.
+  - A page opened over the tabs looked for its photo on every tab, also those nobody sees.
+    With one product on two tabs, Flutter stops a debug build and a release build can fly the
+    wrong photo. Only the open tab takes part now.
+  - Both have a widget test that fails without its fix.
+- `customer_service_journey.dart`: a banner opens its product; the wishlist is shared by a
+  link, opened, and the link taken back (404); a customer confirms that a parcel arrived.
+- `journey_fixture.dart` holds the accounts, products and orders the new journeys need.
+- Verified on Android (API 36, Thai at font scale 2.0). The phone's own share sheet is
+  replaced, because a test cannot tap it.
