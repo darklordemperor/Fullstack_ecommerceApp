@@ -2714,3 +2714,18 @@ a part of an order and banner statistics.
   cancels a paid order as out of stock; the order is refunded, the units are back in stock
   and the points back with the customer, who opens the notice about it.
 - Verified on Android (API 36, Thai at font scale 2.0), together with the steps of entry 4.
+
+### 6. Waiting dependency updates
+
+- Applied from Dependabot's pull requests #13 to #18: gin 1.13, gin-contrib/cors 1.7.13,
+  Grafana 13.4.1, `setup-go` v7, `setup-java` v6, `path_provider` 2.1.7, `flutter_stripe` 17.
+  Pull request #5 (services) is out of date: `main` already has its versions. Dependabot
+  closes them by itself once this is pushed.
+- `flutter_stripe` 17 has breaking changes its release page leaves out: Android 7.0 (API 24)
+  at least, compileSdk 37, Gradle plugin 9.1.1 and Gradle 9.3.1. The app already has them, and
+  uses neither the address sheet nor the changed error codes. iOS was not built.
+- #13 had failed on a native step that is fixed since, not because of `setup-java`.
+- Verified: Go tests, lint, govulncheck and the integration suite; the monitoring check and a
+  start of Grafana 13.4.1 with our dashboards; 754 Flutter tests; an Android build and run of
+  the two new journeys. Payments ran on the mock provider, so Stripe itself was not called.
+  The two workflow actions only run on GitHub.
