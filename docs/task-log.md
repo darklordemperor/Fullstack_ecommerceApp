@@ -2707,3 +2707,10 @@ a part of an order and banner statistics.
 - `journey_fixture.dart` holds the accounts, products and orders the new journeys need.
 - Verified on Android (API 36, Thai at font scale 2.0). The phone's own share sheet is
   replaced, because a test cannot tap it.
+
+### 5. Native steps for the shop: several products at once, cancelling a paid order
+
+- `shop_upkeep_journey.dart`: the shop hides two products together and shows them again; it
+  cancels a paid order as out of stock; the order is refunded, the units are back in stock
+  and the points back with the customer, who opens the notice about it.
+- Verified on Android (API 36, Thai at font scale 2.0), together with the steps of entry 4.

@@ -30,6 +30,7 @@ import 'support/shop_reach_journey.dart';
 import 'support/shop_rewards_journey.dart';
 import 'support/shop_team_journey.dart';
 import 'support/shop_terms_journey.dart';
+import 'support/shop_upkeep_journey.dart';
 import 'support/shopping_steps.dart';
 
 void main() {
@@ -1249,6 +1250,15 @@ void main() {
 
   testWidgets('banner, shared wishlist and a parcel received', (tester) async {
     await customerServiceJourney(tester, binding);
+    expect(
+      ShoppingTest.screenReaderFindings,
+      isEmpty,
+      reason: ShoppingTest.screenReaderFindings.join('\n'),
+    );
+  }, tags: ['integration', 'real-backend']);
+
+  testWidgets('several products changed at once and a paid order cancelled', (tester) async {
+    await shopUpkeepJourney(tester, binding);
     expect(
       ShoppingTest.screenReaderFindings,
       isEmpty,
