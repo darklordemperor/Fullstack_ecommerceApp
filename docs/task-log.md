@@ -2674,3 +2674,12 @@ a part of an order and banner statistics.
   after (slowest 0.27 s); a new test fails without the fix; Go unit, lint and the MongoDB
   suite pass. `TestRedisBucketEnforcesBurstAndRefills` failed in that run and once in 30
   repeats: its 250 ms wait is short for the clock of Docker on this PC. Not changed here.
+
+### 2. The native shop news step
+
+- On CI the follower opened the shop from the notice and the test never saw the message.
+  The page had loaded it: the shop's vouchers, which load above it, had pushed it below
+  the screen. A fast machine saw it before that. The app was right, the test was not.
+- The step now scrolls to the message.
+- Verified: with a pause added for the check, the message was built but off the screen;
+  the complete native run then passed (see the next entry).

@@ -8,6 +8,7 @@ import 'package:ecommerce_frontend/features/order/presentation/screens/orders_sc
 import 'package:ecommerce_frontend/features/privacy/domain/entities/consent_state.dart';
 import 'package:ecommerce_frontend/features/product/presentation/widgets/product_image_gallery.dart';
 import 'package:ecommerce_frontend/features/profile/presentation/screens/profile_screen.dart';
+import 'package:ecommerce_frontend/features/seller/presentation/screens/seller_storefront_screen.dart';
 import 'package:ecommerce_frontend/features/seller/presentation/widgets/parcel_carrier_field.dart';
 import 'package:ecommerce_frontend/l10n/app_localizations.dart';
 import 'package:ecommerce_frontend/main.dart';
@@ -398,7 +399,14 @@ Future<void> shopReachJourney(
   await ShoppingTest.settle(tester);
   await ShoppingTest.screenshot(tester, binding, 'shop-news-notice');
   await tester.tap(notice);
-  await ShoppingTest.waitFor(tester, find.text(newsText));
+  final shopPage = find.byType(SellerStorefrontScreen);
+  await ShoppingTest.waitFor(tester, shopPage);
+  // The news comes after the shop's vouchers, which can push it off the screen.
+  await tester.scrollUntilVisible(
+    find.descendant(of: shopPage, matching: find.text(newsText)),
+    160,
+    scrollable: find.descendant(of: shopPage, matching: find.byType(Scrollable)).first,
+  );
   debugPrint('E2E: shop news reached a follower');
   expect(tester.takeException(), isNull);
 }
