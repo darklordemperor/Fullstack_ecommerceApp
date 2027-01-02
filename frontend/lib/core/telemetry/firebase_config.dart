@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 /// Values are public Firebase app identifiers, not secrets. Telemetry remains
 /// disabled unless TELEMETRY_ENABLED=true and all required identifiers for the
 /// current platform are present.
+// Constants of the build, not a service with state.
+// ignore: flutter_skill_lints/service_static_side_effect
 abstract final class FirebaseConfig {
   static const enabled = bool.fromEnvironment('TELEMETRY_ENABLED');
 

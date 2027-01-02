@@ -296,7 +296,7 @@ class _FakeCartRepository implements CartRepository {
       id: cart.id,
       items: [
         for (final item in cart.items)
-          if (item.productId == productId) item.copyWith(quantity: quantity) else item,
+          if (item.productId == productId) item.withQuantity(quantity) else item,
       ],
     );
     return cart;

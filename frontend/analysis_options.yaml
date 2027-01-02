@@ -11,18 +11,17 @@ plugins:
     # This is a backlog, not an exemption: fix a rule, delete its line, keep
     # dart analyze clean. Every rule not listed here is enforced now.
     diagnostics:
-      # Its 4 findings are test buttons, where fire_forget_in_tests and
-      # prefer_async_await ask for exactly the async callback it rejects.
-      avoid_passing_async_when_sync_expected: false # 4
-      flutter_save_layer_filter: false # 1
-      service_static_side_effect: false # 1
-      widget_calls_notifier_teardown_after_await: false # 2
-      domain_custom_copy_with: false # 3
-      presentation_widget_controller_state: false # 3
-      network_http_call_in_widget_or_notifier: false # 4
-      use_freezed_instead_of_immutable: false # 5
-      build_calls_mutating_instance_method: false # 6
-      widget_awaits_notifier_result: false # 6
+      # Counted again and reviewed on 2027-01-02; these five stay off:
+      # test buttons, where fire_forget_in_tests and prefer_async_await ask for
+      # exactly the async callback it rejects.
+      avoid_passing_async_when_sync_expected: false # 7
+      # Opening a page after an awaited action, or clearing a list as the action.
+      widget_calls_notifier_teardown_after_await: false # 5
+      # The project does not use freezed.
+      use_freezed_instead_of_immutable: false # 6
+      # Both need state moved out of many forms; fix them screen by screen.
+      presentation_widget_controller_state: false # 14
+      widget_awaits_notifier_result: false # 23
       avoid_long_files: false # 7
       match_lib_folder_structure: false # 9
       typed_id_raw_id: false # 9

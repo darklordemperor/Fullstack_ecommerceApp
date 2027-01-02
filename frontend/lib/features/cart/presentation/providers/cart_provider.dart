@@ -92,11 +92,11 @@ class Cart extends _$Cart {
   Future<void> updateQuantity(String productId, int quantity, {String? variantId}) async {
     final repository = ref.read(cartRepositoryProvider);
     await _applyOptimistically(
-      (cart) => cart.copyWith(
+      (cart) => cart.withLines(
         items: [
           for (final item in cart.items)
             if (item.productId == productId && item.variantId == (variantId ?? ''))
-              item.copyWith(quantity: quantity)
+              item.withQuantity(quantity)
             else
               item,
         ],
@@ -108,7 +108,7 @@ class Cart extends _$Cart {
   Future<void> remove(String productId, {String? variantId}) async {
     final repository = ref.read(cartRepositoryProvider);
     await _applyOptimistically(
-      (cart) => cart.copyWith(
+      (cart) => cart.withLines(
         items: cart.items
             .where((item) => item.productId != productId || item.variantId != (variantId ?? ''))
             .toList(),
@@ -121,7 +121,7 @@ class Cart extends _$Cart {
   Future<void> saveForLater(CartItemModel item) async {
     final repository = ref.read(cartRepositoryProvider);
     await _applyOptimistically(
-      (cart) => cart.copyWith(
+      (cart) => cart.withLines(
         items: [
           for (final other in cart.items)
             if (other.lineId != item.lineId) other,
@@ -149,7 +149,7 @@ class Cart extends _$Cart {
   Future<void> removeSaved(SavedCartItem saved) async {
     final repository = ref.read(cartRepositoryProvider);
     await _applyOptimistically(
-      (cart) => cart.copyWith(
+      (cart) => cart.withLines(
         savedItems: [
           for (final other in cart.savedItems)
             if (other.lineId != saved.lineId) other,

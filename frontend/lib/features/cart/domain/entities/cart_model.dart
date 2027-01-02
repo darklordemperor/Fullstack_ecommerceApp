@@ -34,32 +34,20 @@ class CartItemModel {
   String get lineId => '$productId:$variantId';
   CartLineSelection get selection => CartLineSelection(productId: productId, variantId: variantId);
 
-  CartItemModel copyWith({
-    String? productId,
-    String? variantId,
-    String? variantSku,
-    String? variantName,
-    String? sellerId,
-    String? sellerName,
-    String? name,
-    double? price,
-    String? image,
-    int? quantity,
-    double? regularPrice,
-    int? quantityDiscountPercent,
-  }) => CartItemModel(
-    productId: productId ?? this.productId,
-    variantId: variantId ?? this.variantId,
-    variantSku: variantSku ?? this.variantSku,
-    variantName: variantName ?? this.variantName,
-    sellerId: sellerId ?? this.sellerId,
-    sellerName: sellerName ?? this.sellerName,
-    name: name ?? this.name,
-    price: price ?? this.price,
-    image: image ?? this.image,
-    quantity: quantity ?? this.quantity,
-    regularPrice: regularPrice ?? this.regularPrice,
-    quantityDiscountPercent: quantityDiscountPercent ?? this.quantityDiscountPercent,
+  /// The same line with [quantity] units.
+  CartItemModel withQuantity(int quantity) => CartItemModel(
+    productId: productId,
+    variantId: variantId,
+    variantSku: variantSku,
+    variantName: variantName,
+    sellerId: sellerId,
+    sellerName: sellerName,
+    name: name,
+    price: price,
+    image: image,
+    quantity: quantity,
+    regularPrice: regularPrice,
+    quantityDiscountPercent: quantityDiscountPercent,
   );
 
   factory CartItemModel.fromJson(Map<String, dynamic> json) => CartItemModel(
@@ -108,12 +96,9 @@ class CartModel {
   /// Set aside for later, newest first; never part of a checkout.
   final List<SavedCartItem> savedItems;
 
-  CartModel copyWith({String? id, List<CartItemModel>? items, List<SavedCartItem>? savedItems}) =>
-      CartModel(
-        id: id ?? this.id,
-        items: items ?? this.items,
-        savedItems: savedItems ?? this.savedItems,
-      );
+  /// The cart with other lines; lines left out stay as they are.
+  CartModel withLines({List<CartItemModel>? items, List<SavedCartItem>? savedItems}) =>
+      CartModel(id: id, items: items ?? this.items, savedItems: savedItems ?? this.savedItems);
 
   /// Units of one line in the cart.
   int quantityOf(CartLineSelection line) =>
@@ -196,7 +181,7 @@ List<CartItemModel> _mergeDuplicateItems(List<CartItemModel> items) {
     final existing = merged[lineId];
     merged[lineId] = existing == null
         ? item
-        : existing.copyWith(quantity: existing.quantity + item.quantity);
+        : existing.withQuantity(existing.quantity + item.quantity);
   }
   return merged.values.toList();
 }

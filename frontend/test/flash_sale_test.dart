@@ -66,7 +66,7 @@ void main() {
       });
       expect(sale.price, 800);
       expect(sale.regularPrice, 1000);
-      expect(sale.copyWith(quantity: 1).regularPrice, 1000);
+      expect(sale.withQuantity(1).regularPrice, 1000);
       expect(
         CartItemModel.fromJson({'product_id': 'p1', 'price_satang': 100}).regularPrice,
         isNull,

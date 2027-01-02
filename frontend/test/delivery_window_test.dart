@@ -1,4 +1,5 @@
 import 'package:ecommerce_frontend/core/testing/app_widget_keys.dart';
+import 'package:ecommerce_frontend/core/widget/app_ui.dart';
 import 'package:ecommerce_frontend/features/auth/presentation/providers/auth_provider.dart';
 import 'package:ecommerce_frontend/features/order/domain/entities/order_model.dart';
 import 'package:ecommerce_frontend/features/order/presentation/providers/order_provider.dart';
@@ -84,6 +85,30 @@ void main() {
     expect(seller.saved, containsPair('delivery_max_days', 7));
   });
 
+  testWidgets('a save that fails keeps what was typed and says why', (tester) async {
+    tester.view.physicalSize = const Size(800, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final seller = _Seller()..refuses = true;
+    await _pump(
+      tester,
+      const SellerProfileEditorScreen(),
+      overrides: [sellerRepositoryProvider.overrideWithValue(seller)],
+    );
+    await tester.enterText(find.byKey(AppWidgetKeys.sellerPackingDaysField), '4');
+    await tester.enterText(find.byKey(AppWidgetKeys.sellerDeliveryMinField), '5');
+    await tester.enterText(find.byKey(AppWidgetKeys.sellerDeliveryMaxField), '7');
+    await tester.tap(find.text('Save storefront'));
+    await tester.pumpUntilSettled();
+    expect(find.byType(AppErrorState), findsNothing);
+    expect(find.text('4'), findsOneWidget);
+
+    seller.refuses = false;
+    await tester.tap(find.text('Save storefront'));
+    await tester.pumpUntilSettled();
+    expect(seller.saved, containsPair('packing_days', 4));
+  });
+
   testWidgets('a shop chooses its days off', (tester) async {
     tester.view.physicalSize = const Size(800, 4000);
     tester.view.devicePixelRatio = 1;
@@ -166,12 +191,14 @@ class _DatedShop extends ProductSellerSummary {
 
 class _Seller extends Fake implements SellerRepository {
   Map<String, dynamic>? saved;
+  bool refuses = false;
 
   @override
   Future<SellerProfileModel> profile() async => .fromJson({'seller_id': 's1'});
 
   @override
   Future<SellerProfileModel> updateProfile(SellerProfileDraft draft) async {
+    if (refuses) throw Exception('no answer');
     saved = draft.toJson();
     return .fromJson({'seller_id': 's1', ...draft.toJson()});
   }

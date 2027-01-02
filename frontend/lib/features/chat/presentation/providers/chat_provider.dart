@@ -157,6 +157,8 @@ class ChatThread extends _$ChatThread {
     // Reading the newest page marked the conversation read on the server.
     if (ref.mounted) {
       ref.invalidate(chatUnreadProvider);
+      // The live events belong to what was just loaded; dispose stops them.
+      // ignore: flutter_skill_lints/build_calls_mutating_instance_method
       if (ref.read(appShownProvider)) _listen();
     }
     return ChatThreadState(

@@ -1,5 +1,4 @@
 import 'package:ecommerce_frontend/features/order/domain/entities/delivery_window.dart';
-import 'package:ecommerce_frontend/features/product/domain/entities/product_model.dart';
 
 class SellerProfileModel {
   const SellerProfileModel({
@@ -358,81 +357,6 @@ class FollowedSellerPageModel {
       items: (json['items'] as List<dynamic>? ?? const [])
           .map((item) => FollowedSellerModel.fromJson(.from(item as Map)))
           .toList(growable: false),
-    );
-  }
-}
-
-class SellerStorefrontData {
-  const SellerStorefrontData({
-    required this.profile,
-    required this.products,
-    this.bestsellers,
-    this.newest,
-    this.vouchers = const [],
-    this.followStatus,
-    this.followInProgress = false,
-    this.notificationInProgress = false,
-    this.productsLoading = false,
-    this.searchQuery = '',
-    this.category = '',
-    this.sort = 'newest',
-    this.minRating,
-    this.actionError,
-    this.actionErrorSerial = 0,
-  });
-
-  final SellerProfileModel profile;
-  final ProductPageModel products;
-  final ProductPageModel? bestsellers;
-  final ProductPageModel? newest;
-  final List<ShopVoucherModel> vouchers;
-  final SellerFollowStatusModel? followStatus;
-  final bool followInProgress;
-  final bool notificationInProgress;
-  final bool productsLoading;
-  final String searchQuery;
-  final String category;
-  final String sort;
-
-  /// Lowest average rating listed; null lists every product.
-  final int? minRating;
-  final Object? actionError;
-  final int actionErrorSerial;
-
-  SellerStorefrontData copyWith({
-    SellerProfileModel? profile,
-    SellerFollowStatusModel? followStatus,
-    bool? followInProgress,
-    bool? notificationInProgress,
-    bool? productsLoading,
-    ProductPageModel? products,
-    ProductPageModel? bestsellers,
-    ProductPageModel? newest,
-    List<ShopVoucherModel>? vouchers,
-    String? searchQuery,
-    String? category,
-    String? sort,
-    int? Function()? minRating,
-    Object? actionError,
-    bool clearActionError = false,
-    int? actionErrorSerial,
-  }) {
-    return SellerStorefrontData(
-      profile: profile ?? this.profile,
-      products: products ?? this.products,
-      bestsellers: bestsellers ?? this.bestsellers,
-      newest: newest ?? this.newest,
-      vouchers: vouchers ?? this.vouchers,
-      followStatus: followStatus ?? this.followStatus,
-      followInProgress: followInProgress ?? this.followInProgress,
-      notificationInProgress: notificationInProgress ?? this.notificationInProgress,
-      productsLoading: productsLoading ?? this.productsLoading,
-      searchQuery: searchQuery ?? this.searchQuery,
-      category: category ?? this.category,
-      sort: sort ?? this.sort,
-      minRating: minRating == null ? this.minRating : minRating(),
-      actionError: clearActionError ? null : actionError ?? this.actionError,
-      actionErrorSerial: actionErrorSerial ?? this.actionErrorSerial,
     );
   }
 }

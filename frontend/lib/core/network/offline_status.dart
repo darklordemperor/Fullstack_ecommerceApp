@@ -45,19 +45,20 @@ class Offline extends _$Offline {
 
   Future<void> check() async {
     try {
-      await ref
-          .read(dioProvider)
-          .get<Object?>(
-            '/products',
-            queryParameters: {'limit': 1},
-            options: Options(extra: {checkFlag: true}),
-          );
+      await _askApi(ref.read(dioProvider));
     } on DioException catch (error) {
       // The interceptor already noted whether the API answered.
       debugPrint('Still offline: ${error.type}');
     }
   }
 }
+
+/// The smallest public request, only to see whether the API answers.
+Future<void> _askApi(Dio dio) => dio.get<Object?>(
+  '/products',
+  queryParameters: {'limit': 1},
+  options: Options(extra: {Offline.checkFlag: true}),
+);
 
 /// Changes when the app is back online after showing kept answers. Providers
 /// of those pages watch it, so they load the current ones.

@@ -46,7 +46,7 @@ final class OfflineProvider extends $NotifierProvider<Offline, bool> {
   }
 }
 
-String _$offlineHash() => r'7336f93ea530fb5ce92ca3f92516806d34d0aeb9';
+String _$offlineHash() => r'f8bc99349e32a6a610afc6845d57236bf7b25607';
 
 /// True while the API cannot be reached. Every request reports what it saw;
 /// while offline a small request checks again every few seconds.

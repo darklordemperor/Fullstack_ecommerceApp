@@ -2749,3 +2749,20 @@ a part of an order and banner statistics.
 - Verified: Go unit tests and the whole integration suite, with a new test for voucher, points,
   stock, double sending and cancelling the rest afterwards; lint; 754 Flutter tests, with the
   dialog in Thai at 200% text. No native step for it yet.
+
+### 7. Lint rules with few findings
+
+- The counts in `analysis_options.yaml` were from the adoption; counted again, the ten rules had
+  71 findings. Five rules are enforced now, 50 are still off.
+- Fixed in code: the cart, the chat's automatic answer and the shop page lost their wide
+  `copyWith` (the shop page's state moved from the domain to its provider); the photo upload's
+  interface no longer shares a file with its Dio code; the address form and the shop profile
+  start filled in instead of being filled while drawing.
+- Five places keep an `// ignore` with the reason: three timers and streams that belong to what
+  was just loaded, the gradient text's mask, and the Firebase constants.
+- Still off, with the reason in the file: two that contradict other rules or this project's
+  design, one that needs freezed, and two (37 findings) that need state moved out of forms.
+- Found and fixed on the way: while a shop profile was saved the form gave way to a spinner, and
+  a failed save to an error page. Now the form stays with what was typed and says what failed.
+  Its new test fails on the old code.
+- Verified: `dart analyze` clean, all Flutter tests.

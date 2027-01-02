@@ -73,13 +73,15 @@ class _ChatAutoReplyFormState extends ConsumerState<ChatAutoReplyForm> {
     if (time == null) return;
     String two(int value) => value.toString().padLeft(2, '0');
     final text = '${two(time.hour)}:${two(time.minute)}';
-    setState(() => _draft = opening ? _draft.copyWith(opens: text) : _draft.copyWith(closes: text));
+    setState(
+      () => _draft = opening ? _draft.withHours(opens: text) : _draft.withHours(closes: text),
+    );
   }
 
   Future<void> _save() async {
     final context = this.context;
     final l10n = context.l10n;
-    final reply = _draft.copyWith(text: _text.text.trim());
+    final reply = _draft.withText(_text.text.trim());
     final wrong = switch (reply) {
       ChatAutoReplyModel(enabled: true, text: '') => l10n.chatAutoReplyEmpty,
       // Times written HH:MM sort like the times themselves.
@@ -123,7 +125,7 @@ class _ChatAutoReplyFormState extends ConsumerState<ChatAutoReplyForm> {
             contentPadding: EdgeInsets.zero,
             title: Text(l10n.chatAutoReplySwitch),
             value: _draft.enabled,
-            onChanged: (enabled) => setState(() => _draft = _draft.copyWith(enabled: enabled)),
+            onChanged: (enabled) => setState(() => _draft = _draft.switched(on: enabled)),
           ),
           TextField(
             key: AppWidgetKeys.chatAutoReplyText,

@@ -145,6 +145,9 @@ class AppGradientText extends StatelessWidget {
   Widget build(BuildContext context) {
     final visuals = context.visuals;
     final gradient = accent ? visuals.accentGradient : visuals.brandGradient;
+    // A gradient in the text style would start at the page's corner, not at the
+    // text, so the mask it is.
+    // ignore: flutter_skill_lints/flutter_save_layer_filter
     return ShaderMask(
       blendMode: .srcIn,
       shaderCallback: (bounds) => gradient.createShader(Offset.zero & bounds.size),

@@ -205,6 +205,8 @@ class RefundRequests extends _$RefundRequests with PagedListNotifierMixin<Refund
       ..watch(sessionEpochProvider)
       ..watch(growthRepositoryProvider);
     final first = await firstPage();
+    // The timer belongs to what was just loaded; dispose cancels it.
+    // ignore: flutter_skill_lints/build_calls_mutating_instance_method
     _scheduleRefresh(first);
     return first;
   }

@@ -24,13 +24,18 @@ class ChatAutoReplyModel {
   final String opens;
   final String closes;
 
-  ChatAutoReplyModel copyWith({bool? enabled, String? text, String? opens, String? closes}) =>
-      ChatAutoReplyModel(
-        enabled: enabled ?? this.enabled,
-        text: text ?? this.text,
-        opens: opens ?? this.opens,
-        closes: closes ?? this.closes,
-      );
+  ChatAutoReplyModel switched({required bool on}) =>
+      ChatAutoReplyModel(enabled: on, text: text, opens: opens, closes: closes);
+
+  ChatAutoReplyModel withText(String text) =>
+      ChatAutoReplyModel(enabled: enabled, text: text, opens: opens, closes: closes);
+
+  ChatAutoReplyModel withHours({String? opens, String? closes}) => ChatAutoReplyModel(
+    enabled: enabled,
+    text: text,
+    opens: opens ?? this.opens,
+    closes: closes ?? this.closes,
+  );
 
   Map<String, dynamic> toJson() => {
     'enabled': enabled,
