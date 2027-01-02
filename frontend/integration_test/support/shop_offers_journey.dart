@@ -272,8 +272,7 @@ Future<void> shopOffersJourney(
   // Choosing the blue one shows its photo.
   final blueChoice = find.widgetWithText(ChoiceChip, 'Blue • ฿500.00');
   await ShoppingTest.waitFor(tester, find.byType(ProductImageGallery));
-  await ShoppingTest.reveal(tester, blueChoice);
-  await tester.tap(blueChoice);
+  await ShoppingTest.revealAndTap(tester, blueChoice);
   await ShoppingTest.settle(tester);
   final gallery = find.byType(ProductImageGallery);
   await tester.scrollUntilVisible(gallery, -160, scrollable: find.byType(Scrollable).first);
@@ -288,8 +287,7 @@ Future<void> shopOffersJourney(
 
   // The shop's voucher goes into the wallet.
   final shopLink = find.widgetWithText(ProductMetaChip, cup['seller_name'] as String);
-  await ShoppingTest.reveal(tester, shopLink);
-  await tester.tap(shopLink);
+  await ShoppingTest.revealAndTap(tester, shopLink);
   final save = find.byKey(AppWidgetKeys.saveVoucher(voucher['id'] as String));
   final shopPage = find.byType(SellerProfileHeader);
   await ShoppingTest.waitFor(tester, shopPage);
@@ -298,9 +296,7 @@ Future<void> shopOffersJourney(
     160,
     scrollable: find.ancestor(of: shopPage, matching: find.byType(Scrollable)).first,
   );
-  await tester.ensureVisible(save);
-  await ShoppingTest.settle(tester);
-  await tester.tap(save);
+  await ShoppingTest.revealAndTap(tester, save);
   await ShoppingTest.waitApi(tester, () async {
     final wallet = apiPayload<List<dynamic>>(
       await api.get<Object?>('/users/me/vouchers', options: customer),
@@ -311,8 +307,7 @@ Future<void> shopOffersJourney(
   await ShoppingTest.screenshot(tester, binding, 'voucher-saved');
   await back(shopLink);
   final add = find.byKey(AppWidgetKeys.productAddToCartButton);
-  await ShoppingTest.reveal(tester, add);
-  await tester.tap(add);
+  await ShoppingTest.revealAndTap(tester, add);
   await ShoppingTest.waitFor(tester, find.text(l10n.addedToCart));
   await back(find.byKey(AppWidgetKeys.homeScreen));
   await ShoppingTest.tapTab(tester, AppWidgetKeys.navAccountTab);
@@ -408,16 +403,14 @@ Future<void> shopOffersJourney(
   await ShoppingTest.fillKey(tester, AppWidgetKeys.changeEmailPasswordField, 'abc12345');
   await ShoppingTest.dismissKeyboard(tester);
   final send = find.byKey(AppWidgetKeys.changeEmailSendButton);
-  await ShoppingTest.reveal(tester, send);
-  await tester.tap(send);
+  await ShoppingTest.revealAndTap(tester, send);
   await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.changeEmailCodeField));
   final code = await ShoppingTest.mailedCode(tester, newEmail, 'Confirm your new email');
   await ShoppingTest.fillKey(tester, AppWidgetKeys.changeEmailCodeField, code);
   await ShoppingTest.dismissKeyboard(tester);
   await ShoppingTest.screenshot(tester, binding, 'change-email-code');
   final confirm = find.byKey(AppWidgetKeys.changeEmailConfirmButton);
-  await ShoppingTest.reveal(tester, confirm);
-  await tester.tap(confirm);
+  await ShoppingTest.revealAndTap(tester, confirm);
   await ShoppingTest.waitUntil(tester, () => confirm.evaluate().isEmpty, 'the address changed');
   expect((await read('/users/me', await signIn(newEmail)))['email'], newEmail);
   debugPrint('E2E: the account moved to another email address');

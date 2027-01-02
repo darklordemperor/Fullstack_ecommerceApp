@@ -198,9 +198,7 @@ Future<void> shopExtrasJourney(
 
   // The dashboard's total of orders has the same label.
   final ordersTab = find.descendant(of: find.byType(TabBar), matching: find.text(l10n.orders));
-  await tester.ensureVisible(ordersTab);
-  await ShoppingTest.settle(tester);
-  await tester.tap(ordersTab);
+  await ShoppingTest.revealAndTap(tester, ordersTab);
   await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.downloadOrders));
   final slip = find.byKey(AppWidgetKeys.packingSlip(orderId));
   await revealInList(slip);
@@ -213,9 +211,7 @@ Future<void> shopExtrasJourney(
 
   final reviewsTab = find.text(l10n.sellerReviewsTab);
   await ShoppingTest.waitFor(tester, reviewsTab);
-  await tester.ensureVisible(reviewsTab.first);
-  await ShoppingTest.settle(tester);
-  await tester.tap(reviewsTab.first);
+  await ShoppingTest.revealAndTap(tester, reviewsTab.first);
   await ShoppingTest.waitFor(tester, find.text(reviewTitle));
   final reviews = apiPayload<List<dynamic>>(
     await api.get<Object?>('/seller/reviews', options: shop),
@@ -227,9 +223,7 @@ Future<void> shopExtrasJourney(
           as String;
   final reviewId = reviewWith(reviewTitle);
   final reply = find.byKey(AppWidgetKeys.sellerReplyToReview(reviewId));
-  await tester.ensureVisible(reply);
-  await ShoppingTest.settle(tester);
-  await tester.tap(reply);
+  await ShoppingTest.revealAndTap(tester, reply);
   const replyText = 'Thank you, enjoy your tea!';
   await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.productTextEntryField));
   await ShoppingTest.fillKey(tester, AppWidgetKeys.productTextEntryField, replyText);
@@ -242,8 +236,7 @@ Future<void> shopExtrasJourney(
   await tester.tap(find.byTooltip(l10n.editStorefront));
   final startHoliday = find.byKey(AppWidgetKeys.shopHolidayStart);
   await ShoppingTest.waitFor(tester, find.text(l10n.storefrontProfile));
-  await ShoppingTest.reveal(tester, startHoliday);
-  await tester.tap(startHoliday);
+  await ShoppingTest.revealAndTap(tester, startHoliday);
   // The picker opens on the day a week from now.
   final picker = find.byType(DatePickerDialog);
   await ShoppingTest.waitFor(tester, picker);
@@ -311,8 +304,7 @@ Future<void> shopExtrasJourney(
   // The newer review comes first on the page.
   final otherId = reviewWith(otherTitle);
   final helpful = find.byKey(AppWidgetKeys.reviewHelpful(otherId));
-  await ShoppingTest.reveal(tester, helpful);
-  await tester.tap(helpful);
+  await ShoppingTest.revealAndTap(tester, helpful);
   await ShoppingTest.waitApi(tester, () async {
     final votes = apiPayload<List<dynamic>>(
       await api.get<Object?>('/products/$productId/reviews/helpful', options: customer),
@@ -334,8 +326,7 @@ Future<void> shopExtrasJourney(
   await ShoppingTest.tapProfileRow(tester, AppWidgetKeys.accountOrdersButton);
   await ShoppingTest.openOrder(tester, '#${orderId.substring(orderId.length - 8)}');
   final buyAgain = find.byKey(AppWidgetKeys.orderBuyAgainButton);
-  await ShoppingTest.reveal(tester, buyAgain);
-  await tester.tap(buyAgain);
+  await ShoppingTest.revealAndTap(tester, buyAgain);
   final line = find.byKey(AppWidgetKeys.cartLineCheckbox('$productId:'));
   await ShoppingTest.waitFor(tester, line);
   final cart = (await read('/cart', customer))['items'] as List<dynamic>;
@@ -375,9 +366,7 @@ Future<void> shopExtrasJourney(
   await tester.tap(openSettings);
   final emails = find.byKey(AppWidgetKeys.orderEmailsSwitch);
   await ShoppingTest.waitFor(tester, emails);
-  await tester.ensureVisible(emails);
-  await ShoppingTest.settle(tester);
-  await tester.tap(emails);
+  await ShoppingTest.revealAndTap(tester, emails);
   await ShoppingTest.waitApi(
     tester,
     () async =>
@@ -402,8 +391,7 @@ Future<void> shopExtrasJourney(
   expect(find.text(phone), findsOneWidget);
   await ShoppingTest.screenshot(tester, binding, 'signed-in-devices');
   final signOutOthers = find.byKey(AppWidgetKeys.devicesSignOutOthers);
-  await ShoppingTest.reveal(tester, signOutOthers);
-  await tester.tap(signOutOthers);
+  await ShoppingTest.revealAndTap(tester, signOutOthers);
   await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.deviceSignOutConfirm));
   await tester.tap(find.byKey(AppWidgetKeys.deviceSignOutConfirm));
   await ShoppingTest.waitUntil(

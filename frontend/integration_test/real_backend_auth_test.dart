@@ -15,6 +15,8 @@ import '../test/helpers/settle.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // A tap that misses its button fails right there, not at the next wait.
+  WidgetController.hitTestWarningShouldBeFatal = true;
 
   testWidgets('customer authenticates against the real backend and logs out', (tester) async {
     const storage = FlutterSecureStorage();

@@ -265,9 +265,7 @@ Future<void> shopTeamJourney(
   await tester.enterText(find.descendant(of: dialog, matching: find.byType(TextField)), email);
   await ShoppingTest.dismissKeyboard(tester);
   final products = find.widgetWithText(CheckboxListTile, l10n.staffPermissionProducts);
-  await tester.ensureVisible(products);
-  await ShoppingTest.settle(tester);
-  await tester.tap(products);
+  await ShoppingTest.revealAndTap(tester, products);
   await ShoppingTest.settle(tester);
   await ShoppingTest.screenshot(tester, binding, 'staff-invite');
   await tester.tap(find.widgetWithText(FilledButton, l10n.staffSendInvitation));
@@ -338,9 +336,7 @@ Future<void> shopTeamJourney(
   await choose(threeStars, shown: plain, gone: pictured);
   await ShoppingTest.reveal(tester, find.text(plain));
   await ShoppingTest.screenshot(tester, binding, 'reviews-three-stars');
-  await tester.ensureVisible(threeStars);
-  await ShoppingTest.settle(tester);
-  await tester.tap(threeStars);
+  await ShoppingTest.revealAndTap(tester, threeStars);
   await ShoppingTest.waitFor(tester, find.text(pictured));
   await choose(find.byKey(AppWidgetKeys.reviewPhotosOnly), shown: pictured, gone: plain);
   await ShoppingTest.screenshot(tester, binding, 'reviews-with-photos');
@@ -364,15 +360,11 @@ Future<void> shopTeamJourney(
   );
   await ShoppingTest.screenshot(tester, binding, 'orders-search');
   final deliveredChip = find.byKey(AppWidgetKeys.orderGroup('delivered'));
-  await tester.ensureVisible(deliveredChip);
-  await ShoppingTest.settle(tester);
-  await tester.tap(deliveredChip);
+  await ShoppingTest.revealAndTap(tester, deliveredChip);
   final showAll = find.text(l10n.ordersShowAll);
   await ShoppingTest.waitFor(tester, find.text(l10n.ordersNoMatch));
   await ShoppingTest.screenshot(tester, binding, 'orders-no-match');
-  await tester.ensureVisible(showAll);
-  await ShoppingTest.settle(tester);
-  await tester.tap(showAll);
+  await ShoppingTest.revealAndTap(tester, showAll);
   await ShoppingTest.waitFor(tester, order(paidId));
   // Read once, the delivered order can be opened again without a connection.
   await ShoppingTest.openOrder(tester, shortNumber(deliveredId));

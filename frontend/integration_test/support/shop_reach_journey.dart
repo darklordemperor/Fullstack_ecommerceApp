@@ -212,19 +212,15 @@ Future<void> shopReachJourney(
       160,
       scrollable: find.descendant(of: home, matching: find.byType(Scrollable)).first,
     );
-    await tester.ensureVisible(result.first);
-    await ShoppingTest.settle(tester);
-    await tester.tap(result.first);
+    await ShoppingTest.revealAndTap(tester, result.first);
     await ShoppingTest.waitFor(tester, find.byType(ProductImageGallery));
     final compare = find.byKey(AppWidgetKeys.productCompareToggle);
-    await ShoppingTest.reveal(tester, compare);
-    await tester.tap(compare);
+    await ShoppingTest.revealAndTap(tester, compare);
     await ShoppingTest.settle(tester);
     if (name.startsWith('Reach mug')) await back(home);
   }
   final openCompare = find.byKey(AppWidgetKeys.productCompareOpen);
-  await ShoppingTest.reveal(tester, openCompare);
-  await tester.tap(openCompare);
+  await ShoppingTest.revealAndTap(tester, openCompare);
   await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.comparedProduct(mugId)));
   expect(find.byKey(AppWidgetKeys.comparedProduct(bowlId)), findsOneWidget);
   await ShoppingTest.screenshot(tester, binding, 'compare-products');
@@ -237,13 +233,10 @@ Future<void> shopReachJourney(
   await ShoppingTest.tapProfileRow(tester, AppWidgetKeys.accountOrdersButton);
   await ShoppingTest.openOrder(tester, '#${waitingId.substring(waitingId.length - 8)}');
   final changeAddress = find.byKey(AppWidgetKeys.orderChangeAddressButton);
-  await ShoppingTest.reveal(tester, changeAddress);
-  await tester.tap(changeAddress);
+  await ShoppingTest.revealAndTap(tester, changeAddress);
   final office = find.byKey(AppWidgetKeys.checkoutAddressOption(officeId));
   await ShoppingTest.waitFor(tester, office);
-  await tester.ensureVisible(office);
-  await ShoppingTest.settle(tester);
-  await tester.tap(office);
+  await ShoppingTest.revealAndTap(tester, office);
   await ShoppingTest.waitApi(tester, () async {
     final order = await read('/orders/$waitingId', customer);
     return (order['shipping_address'] as Map<String, dynamic>)['line1'] == '7 Office Lane';
@@ -258,8 +251,7 @@ Future<void> shopReachJourney(
   await ShoppingTest.tapProfileRow(tester, AppWidgetKeys.accountReturnsButton);
   final addPhoto = find.byKey(AppWidgetKeys.returnAction(returnId as String, 'photo'));
   await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.returnCard(returnId)));
-  await ShoppingTest.reveal(tester, addPhoto);
-  await tester.tap(addPhoto);
+  await ShoppingTest.revealAndTap(tester, addPhoto);
   await ShoppingTest.waitApi(tester, () async {
     final page = apiPayload<List<dynamic>>(await api.get<Object?>('/returns', options: customer));
     return ((page.single as Map<String, dynamic>)['photos'] as List<dynamic>? ?? []).length == 1;
@@ -275,19 +267,15 @@ Future<void> shopReachJourney(
         .descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable))
         .first,
   );
-  await tester.ensureVisible(support);
-  await ShoppingTest.settle(tester);
-  await tester.tap(support);
+  await ShoppingTest.revealAndTap(tester, support);
   final ticket = find.text(ticketSubject);
   await ShoppingTest.waitFor(tester, ticket);
   final sendPhoto = find.byKey(AppWidgetKeys.supportSendPhotoButton);
   if (sendPhoto.evaluate().isEmpty) {
-    await ShoppingTest.reveal(tester, ticket);
-    await tester.tap(ticket);
+    await ShoppingTest.revealAndTap(tester, ticket);
     await ShoppingTest.waitFor(tester, sendPhoto);
   }
-  await ShoppingTest.reveal(tester, sendPhoto);
-  await tester.tap(sendPhoto);
+  await ShoppingTest.revealAndTap(tester, sendPhoto);
   final confirmPhoto = find.byKey(AppWidgetKeys.chatPhotoSendButton);
   await ShoppingTest.waitFor(tester, confirmPhoto);
   await ShoppingTest.settle(tester);
@@ -328,9 +316,7 @@ Future<void> shopReachJourney(
   // It ships the waiting order from the list.
   Future<void> openTab(String label) async {
     final tab = find.descendant(of: find.byType(TabBar), matching: find.text(label));
-    await tester.ensureVisible(tab);
-    await ShoppingTest.settle(tester);
-    await tester.tap(tab);
+    await ShoppingTest.revealAndTap(tester, tab);
   }
 
   await openTab(l10n.orders);
@@ -352,8 +338,7 @@ Future<void> shopReachJourney(
   await tester.enterText(number, 'KER-E2E-5');
   await ShoppingTest.dismissKeyboard(tester);
   await ShoppingTest.screenshot(tester, binding, 'ship-orders');
-  if (check.hitTestable().evaluate().isEmpty) await ShoppingTest.reveal(tester, check);
-  await tester.tap(check);
+  await ShoppingTest.revealAndTap(tester, check);
   final confirm = find.byKey(AppWidgetKeys.shipOrdersConfirm);
   await ShoppingTest.waitFor(tester, confirm);
   await ShoppingTest.screenshot(tester, binding, 'ship-orders-checked');

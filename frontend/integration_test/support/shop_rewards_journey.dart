@@ -218,9 +218,7 @@ Future<void> shopRewardsJourney(
   final result = find.descendant(of: find.byType(Card), matching: find.text(teapotName));
   await ShoppingTest.settle(tester);
   await tester.scrollUntilVisible(result, 160, scrollable: homeList.first);
-  await tester.ensureVisible(result.first);
-  await ShoppingTest.settle(tester);
-  await tester.tap(result.first);
+  await ShoppingTest.revealAndTap(tester, result.first);
   await ShoppingTest.waitFor(tester, find.byType(ProductImageGallery));
   final fiveStars = find.byKey(AppWidgetKeys.reviewStars(5));
   await ShoppingTest.revealAndTap(tester, fiveStars);
@@ -269,8 +267,7 @@ Future<void> shopRewardsJourney(
     'the shipping quote',
   );
   final usePoints = find.byKey(AppWidgetKeys.checkoutPoints);
-  await ShoppingTest.reveal(tester, usePoints);
-  await tester.tap(usePoints);
+  await ShoppingTest.revealAndTap(tester, usePoints);
   await ShoppingTest.settle(tester);
   final pointsRow = find.byKey(AppWidgetKeys.checkoutPointsRow);
   await ShoppingTest.reveal(tester, pointsRow);

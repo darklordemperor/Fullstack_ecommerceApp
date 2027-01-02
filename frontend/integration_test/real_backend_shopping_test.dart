@@ -33,6 +33,8 @@ import 'support/shopping_steps.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // A tap that misses its button fails right there, not at the next wait.
+  WidgetController.hitTestWarningShouldBeFatal = true;
   testWidgets('real customer registration, stock validation, payment and order history', (
     tester,
   ) async {
@@ -224,13 +226,11 @@ void main() {
       of: find.byKey(AppWidgetKeys.registerPrivacyCheckbox),
       matching: find.byType(Checkbox),
     );
-    await ShoppingTest.reveal(tester, privacy);
-    await tester.tap(privacy);
+    await ShoppingTest.revealAndTap(tester, privacy);
     await ShoppingTest.settle(tester);
     expect(tester.widget<Checkbox>(privacy).value, isTrue);
     final register = find.widgetWithText(ElevatedButton, text('Create account', 'สร้างบัญชี'));
-    await ShoppingTest.reveal(tester, register);
-    await tester.tap(register);
+    await ShoppingTest.revealAndTap(tester, register);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
     final token = await storage.read(key: StorageKeys.token);
     expect(token, isNotNull);
@@ -272,19 +272,16 @@ void main() {
     await ShoppingTest.waitFor(tester, find.byType(ProfileScreen));
     final verifyNow = find.byKey(AppWidgetKeys.profileVerifyEmailButton);
     await ShoppingTest.waitFor(tester, verifyNow);
-    await ShoppingTest.reveal(tester, verifyNow);
-    await tester.tap(verifyNow);
+    await ShoppingTest.revealAndTap(tester, verifyNow);
     final sendCode = find.byKey(AppWidgetKeys.verifyEmailSendButton);
     await ShoppingTest.waitFor(tester, sendCode);
-    await ShoppingTest.reveal(tester, sendCode);
-    await tester.tap(sendCode);
+    await ShoppingTest.revealAndTap(tester, sendCode);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.verifyEmailCodeField));
     final verificationCode = await ShoppingTest.mailedCode(tester, email, 'Verify your email');
     await ShoppingTest.fillKey(tester, AppWidgetKeys.verifyEmailCodeField, verificationCode);
     await ShoppingTest.dismissKeyboard(tester);
     final submitCode = find.byKey(AppWidgetKeys.verifyEmailSubmitButton);
-    await ShoppingTest.reveal(tester, submitCode);
-    await tester.tap(submitCode);
+    await ShoppingTest.revealAndTap(tester, submitCode);
     // Back on the profile, which no longer offers verification.
     await ShoppingTest.waitUntil(
       tester,
@@ -309,8 +306,7 @@ void main() {
     final photo = await ShoppingTest.devicePhoto();
     ImagePickerPlatform.instance = DevicePhotoPicker(photo.path);
     final editProfile = find.byKey(AppWidgetKeys.profileEditButton);
-    await ShoppingTest.reveal(tester, editProfile);
-    await tester.tap(editProfile);
+    await ShoppingTest.revealAndTap(tester, editProfile);
     final photoButton = find.byKey(AppWidgetKeys.profilePhotoButton);
     await tester.scrollUntilVisible(
       photoButton,
@@ -353,14 +349,12 @@ void main() {
       of: rail,
       matching: find.byKey(AppWidgetKeys.productCard(speakerId)),
     );
-    await ShoppingTest.reveal(tester, saleCard);
-    await tester.tap(saleCard);
+    await ShoppingTest.revealAndTap(tester, saleCard);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.flashSaleBanner));
     expect(find.textContaining('967.50'), findsWidgets);
     expect(find.text('-25%'), findsOneWidget);
     final addSale = find.byKey(AppWidgetKeys.productAddToCartButton);
-    await ShoppingTest.reveal(tester, addSale);
-    await tester.tap(addSale);
+    await ShoppingTest.revealAndTap(tester, addSale);
     await ShoppingTest.waitFor(tester, find.text(text('Added to cart', 'เพิ่มลงตะกร้าแล้ว')));
     await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.navCartTab));
@@ -387,12 +381,10 @@ void main() {
     // Back in stock: ask to hear about the sold-out lamp, restock it as
     // the seller, and open it from the notification the worker sends.
     final lampCard = find.byKey(AppWidgetKeys.productCard(lampId));
-    await ShoppingTest.reveal(tester, lampCard);
-    await tester.tap(lampCard);
+    await ShoppingTest.revealAndTap(tester, lampCard);
     final notify = find.byKey(AppWidgetKeys.productRestockNotifyButton);
     await ShoppingTest.waitFor(tester, notify);
-    await ShoppingTest.reveal(tester, notify);
-    await tester.tap(notify);
+    await ShoppingTest.revealAndTap(tester, notify);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.productRestockCancelButton));
     await api.put<Object?>('/products/$lampId', data: extraProduct(lampName, 4), options: seller);
     await ShoppingTest.waitApi(tester, () async {
@@ -427,8 +419,7 @@ void main() {
     // The home feed and detail screen use the real product API.
     final card = find.byKey(AppWidgetKeys.productCard(productId));
     await ShoppingTest.waitFor(tester, card);
-    await ShoppingTest.reveal(tester, card);
-    await tester.tap(card);
+    await ShoppingTest.revealAndTap(tester, card);
     final add = find.byKey(AppWidgetKeys.productAddToCartButton);
     await ShoppingTest.waitFor(tester, add);
 
@@ -438,8 +429,7 @@ void main() {
       'มีกระเป๋าสำหรับพกพามาให้ด้วยไหมครับ',
     );
     final ask = find.byKey(AppWidgetKeys.productAskQuestionButton);
-    await ShoppingTest.reveal(tester, ask);
-    await tester.tap(ask);
+    await ShoppingTest.revealAndTap(tester, ask);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.productTextEntryField));
     await ShoppingTest.fillKey(tester, AppWidgetKeys.productTextEntryField, question);
     await ShoppingTest.waitForKeyboard(
@@ -448,9 +438,7 @@ void main() {
       'question keyboard',
     );
     await ShoppingTest.dismissKeyboard(tester);
-    await tester.ensureVisible(find.byKey(AppWidgetKeys.productTextEntrySubmit));
-    await ShoppingTest.settle(tester);
-    await tester.tap(find.byKey(AppWidgetKeys.productTextEntrySubmit));
+    await ShoppingTest.revealAndTap(tester, find.byKey(AppWidgetKeys.productTextEntrySubmit));
     await ShoppingTest.waitForSent(tester, AppWidgetKeys.productTextEntryField, question);
     final asked = apiPayload<List<dynamic>>(
       await api.get<Object?>('/products/$productId/questions'),
@@ -471,9 +459,7 @@ void main() {
     );
     await ShoppingTest.fillKey(tester, AppWidgetKeys.productTextEntryField, firstChat);
     await ShoppingTest.dismissKeyboard(tester);
-    await tester.ensureVisible(find.byKey(AppWidgetKeys.productTextEntrySubmit));
-    await ShoppingTest.settle(tester);
-    await tester.tap(find.byKey(AppWidgetKeys.productTextEntrySubmit));
+    await ShoppingTest.revealAndTap(tester, find.byKey(AppWidgetKeys.productTextEntrySubmit));
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.chatComposerField));
     await ShoppingTest.waitFor(tester, find.text(firstChat));
     final followUp = text('And does it fit a 2 m cable?', 'ใช้กับสายยาว 2 เมตรได้ไหมครับ');
@@ -515,8 +501,7 @@ void main() {
     await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
     await ShoppingTest.waitFor(tester, add);
     debugPrint('E2E: chat started from the product page and a reply sent from the composer');
-    await ShoppingTest.reveal(tester, add);
-    await tester.tap(add);
+    await ShoppingTest.revealAndTap(tester, add);
     await ShoppingTest.waitFor(tester, find.text(text('Added to cart', 'เพิ่มลงตะกร้าแล้ว')));
     await tester.tap(find.byTooltip(text('Back', 'ย้อนกลับ')));
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.navCartTab));
@@ -544,15 +529,12 @@ void main() {
       tester,
       find.descendant(of: addressCard, matching: find.text('Android Home')),
     );
-    await ShoppingTest.reveal(tester, changeAddress);
-    await tester.tap(changeAddress);
+    await ShoppingTest.revealAndTap(tester, changeAddress);
     final addInSheet = find.byIcon(Icons.add_location_alt_outlined);
     await ShoppingTest.waitFor(tester, addInSheet);
     // On shorter phones (CI's Pixel 7) at large text the sheet's actions
     // start below its visible part.
-    await tester.ensureVisible(addInSheet.last);
-    await ShoppingTest.settle(tester);
-    await tester.tap(addInSheet.last);
+    await ShoppingTest.revealAndTap(tester, addInSheet.last);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.addressRecipientField));
     for (final (field, value) in [
       (AppWidgetKeys.addressRecipientField, 'Android Office'),
@@ -573,8 +555,7 @@ void main() {
     await ShoppingTest.screenshot(tester, binding, 'address-form-keyboard');
     await ShoppingTest.dismissKeyboard(tester);
     final saveAddress = find.byKey(AppWidgetKeys.addressSaveButton);
-    await ShoppingTest.reveal(tester, saveAddress);
-    await tester.tap(saveAddress);
+    await ShoppingTest.revealAndTap(tester, saveAddress);
     await ShoppingTest.waitFor(tester, placeOrder);
     final book = apiPayload<List<dynamic>>(await api.get<Object?>('/users/me/addresses'))
         .map((item) => Map<String, dynamic>.from(item as Map))
@@ -595,14 +576,11 @@ void main() {
     );
     final office = book.singleWhere((entry) => entry['recipient_name'] == 'Android Office');
     final officeId = office['id'] as String;
-    await ShoppingTest.reveal(tester, changeAddress);
-    await tester.tap(changeAddress);
+    await ShoppingTest.revealAndTap(tester, changeAddress);
     final officeOption = find.byKey(AppWidgetKeys.checkoutAddressOption(officeId));
     await ShoppingTest.waitFor(tester, officeOption);
     // At large text the third entry starts below the sheet's visible part.
-    await tester.ensureVisible(officeOption);
-    await ShoppingTest.settle(tester);
-    await tester.tap(officeOption);
+    await ShoppingTest.revealAndTap(tester, officeOption);
     await ShoppingTest.waitFor(
       tester,
       find.descendant(of: addressCard, matching: find.text('Android Office')),
@@ -702,8 +680,7 @@ void main() {
       () => find.byType(SnackBar).evaluate().isEmpty,
       'payment message dismissal',
     );
-    await ShoppingTest.reveal(tester, receipt);
-    await tester.tap(receipt);
+    await ShoppingTest.revealAndTap(tester, receipt);
     await ShoppingTest.waitUntil(tester, () => receiptShare.files.isNotEmpty, 'receipt shared');
     final shared = receiptShare.files.single;
     expect(shared.name, 'receipt-$orderId.pdf');
@@ -782,14 +759,12 @@ void main() {
     // one; the old password no longer works.
     const newPassword = 'reset2468x';
     final forgot = find.byKey(AppWidgetKeys.loginForgotPasswordButton);
-    await ShoppingTest.reveal(tester, forgot);
-    await tester.tap(forgot);
+    await ShoppingTest.revealAndTap(tester, forgot);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.forgotEmailField));
     await ShoppingTest.fillKey(tester, AppWidgetKeys.forgotEmailField, email);
     await ShoppingTest.dismissKeyboard(tester);
     final sendReset = find.byKey(AppWidgetKeys.forgotSendCodeButton);
-    await ShoppingTest.reveal(tester, sendReset);
-    await tester.tap(sendReset);
+    await ShoppingTest.revealAndTap(tester, sendReset);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.forgotCodeField));
     final resetCode = await ShoppingTest.mailedCode(tester, email, 'Password reset code');
     await ShoppingTest.fillKey(tester, AppWidgetKeys.forgotCodeField, resetCode);
@@ -797,8 +772,7 @@ void main() {
     await ShoppingTest.fillKey(tester, AppWidgetKeys.forgotConfirmPasswordField, newPassword);
     await ShoppingTest.dismissKeyboard(tester);
     final resetPassword = find.byKey(AppWidgetKeys.forgotResetButton);
-    await ShoppingTest.reveal(tester, resetPassword);
-    await tester.tap(resetPassword);
+    await ShoppingTest.revealAndTap(tester, resetPassword);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.loginSubmitButton));
     final oldPassword = await api.post<Object?>(
       '/auth/login',
@@ -834,13 +808,9 @@ void main() {
     final reportSubmit = find.byKey(AppWidgetKeys.reportSubmit);
     await ShoppingTest.waitFor(tester, reportSubmit);
     final spam = find.byKey(AppWidgetKeys.reportReason('spam'));
-    await tester.ensureVisible(spam);
+    await ShoppingTest.revealAndTap(tester, spam);
     await ShoppingTest.settle(tester);
-    await tester.tap(spam);
-    await ShoppingTest.settle(tester);
-    await tester.ensureVisible(reportSubmit);
-    await ShoppingTest.settle(tester);
-    await tester.tap(reportSubmit);
+    await ShoppingTest.revealAndTap(tester, reportSubmit);
     await ShoppingTest.waitFor(
       tester,
       find.text(text('Thanks. Our team will review it.', 'ขอบคุณ ทีมงานจะตรวจสอบรายงานนี้')),
@@ -923,8 +893,7 @@ void main() {
     await ShoppingTest.tapTab(tester, AppWidgetKeys.navAccountTab);
     final history = find.byKey(AppWidgetKeys.accountOrdersButton);
     await ShoppingTest.waitFor(tester, history);
-    await ShoppingTest.reveal(tester, history);
-    await tester.tap(history);
+    await ShoppingTest.revealAndTap(tester, history);
     await ShoppingTest.waitFor(tester, find.text(shortId));
 
     await ShoppingTest.openOrder(tester, shortOf(payLaterId));
@@ -949,8 +918,7 @@ void main() {
     await ShoppingTest.openOrder(tester, shortOf(cancelId));
     final cancelOrder = find.byKey(AppWidgetKeys.orderCancelButton);
     await ShoppingTest.waitFor(tester, cancelOrder);
-    await ShoppingTest.reveal(tester, cancelOrder);
-    await tester.tap(cancelOrder);
+    await ShoppingTest.revealAndTap(tester, cancelOrder);
     final confirmCancel = find.byKey(AppWidgetKeys.orderCancelConfirmButton);
     await ShoppingTest.waitFor(tester, confirmCancel);
     await tester.tap(confirmCancel);
@@ -1057,9 +1025,7 @@ void main() {
           .descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable))
           .first,
     );
-    await tester.ensureVisible(orderHistory);
-    await ShoppingTest.settle(tester);
-    await tester.tap(orderHistory);
+    await ShoppingTest.revealAndTap(tester, orderHistory);
     // The 20 newer unpaid orders keep this one on page 2: load it, then open it.
     await ShoppingTest.waitFor(tester, find.text(shortOf(newerIds.last)));
     await tester.scrollUntilVisible(loadMore, 240, scrollable: ordersList, maxScrolls: 150);
@@ -1072,14 +1038,11 @@ void main() {
     await tester.tap(returnedRow);
     await ShoppingTest.waitFor(tester, find.byType(RefreshIndicator));
     final returnButton = find.byKey(AppWidgetKeys.orderReturnButton);
-    await ShoppingTest.reveal(tester, returnButton);
-    await tester.tap(returnButton);
+    await ShoppingTest.revealAndTap(tester, returnButton);
     // The form starts on a refund for damage, which is what this parcel is.
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.returnSubmit));
     await ShoppingTest.screenshot(tester, binding, 'return-request');
-    await tester.ensureVisible(find.byKey(AppWidgetKeys.returnSubmit));
-    await ShoppingTest.settle(tester);
-    await tester.tap(find.byKey(AppWidgetKeys.returnSubmit));
+    await ShoppingTest.revealAndTap(tester, find.byKey(AppWidgetKeys.returnSubmit));
     final waiting = find.text(text('Waiting for the shop', 'รอร้านตรวจสอบ'));
     await ShoppingTest.waitFor(tester, find.text(text('Returns', 'การคืนสินค้า')));
     final requested = apiPayload<List<dynamic>>(await api.get<Object?>('/returns'));
@@ -1100,8 +1063,7 @@ void main() {
     await tester.drag(find.byType(RefreshIndicator).first, const Offset(0, 400));
     final shipBack = find.byKey(AppWidgetKeys.returnAction(returnId, 'ship-back'));
     await ShoppingTest.waitFor(tester, shipBack);
-    await ShoppingTest.reveal(tester, shipBack);
-    await tester.tap(shipBack);
+    await ShoppingTest.revealAndTap(tester, shipBack);
     await ShoppingTest.waitFor(tester, find.byKey(AppWidgetKeys.returnCarrierField));
     await ShoppingTest.fillKey(tester, AppWidgetKeys.returnCarrierField, 'Flash');
     await ShoppingTest.fillKey(tester, AppWidgetKeys.returnTrackingField, 'FL-E2E-2');

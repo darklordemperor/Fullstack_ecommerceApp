@@ -199,9 +199,7 @@ Future<void> shopTermsJourney(
   final result = find.descendant(of: find.byType(Card), matching: find.text(shirtName));
   await ShoppingTest.settle(tester);
   await tester.scrollUntilVisible(result, 160, scrollable: homeList.first);
-  await tester.ensureVisible(result.first);
-  await ShoppingTest.settle(tester);
-  await tester.tap(result.first);
+  await ShoppingTest.revealAndTap(tester, result.first);
   await ShoppingTest.waitFor(tester, find.byType(ProductImageGallery));
   final sizes = find.byType(SizeTableView);
   await ShoppingTest.reveal(tester, sizes);
@@ -238,9 +236,7 @@ Future<void> shopTermsJourney(
   await ShoppingTest.fillKey(tester, AppWidgetKeys.productTextEntryField, 'Is it warm?');
   await ShoppingTest.dismissKeyboard(tester);
   final send = find.byKey(AppWidgetKeys.productTextEntrySubmit);
-  await tester.ensureVisible(send);
-  await ShoppingTest.settle(tester);
-  await tester.tap(send);
+  await ShoppingTest.revealAndTap(tester, send);
   await ShoppingTest.waitFor(tester, find.text(answer));
   expect(find.text(l10n.chatAutomatic), findsOneWidget);
   await ShoppingTest.screenshot(tester, binding, 'chat-automatic-answer');
@@ -249,8 +245,7 @@ Future<void> shopTermsJourney(
 
   // The shop's page: featured products first, then its own section.
   final visitShop = find.text(l10n.viewShop);
-  await ShoppingTest.reveal(tester, visitShop);
-  await tester.tap(visitShop);
+  await ShoppingTest.revealAndTap(tester, visitShop);
   final rail = find.widgetWithText(ShopSectionRail, sectionName);
   await ShoppingTest.waitFor(tester, find.byType(SellerStorefrontScreen));
   await ShoppingTest.revealInList(tester, rail);
@@ -311,19 +306,14 @@ Future<void> shopTermsJourney(
   await ShoppingTest.openOrder(tester, '#${unpaidId.substring(unpaidId.length - 8)}');
   final cancel = find.byKey(AppWidgetKeys.orderCancelButton);
   await ShoppingTest.waitFor(tester, cancel);
-  await ShoppingTest.reveal(tester, cancel);
-  await tester.tap(cancel);
+  await ShoppingTest.revealAndTap(tester, cancel);
   final reason = find.byKey(AppWidgetKeys.orderCancelReason('foundCheaper'));
   await ShoppingTest.waitFor(tester, reason);
-  await tester.ensureVisible(reason);
-  await ShoppingTest.settle(tester);
-  await tester.tap(reason);
+  await ShoppingTest.revealAndTap(tester, reason);
   await ShoppingTest.settle(tester);
   await ShoppingTest.screenshot(tester, binding, 'cancel-reason');
   final confirm = find.byKey(AppWidgetKeys.orderCancelConfirmButton);
-  await tester.ensureVisible(confirm);
-  await ShoppingTest.settle(tester);
-  await tester.tap(confirm);
+  await ShoppingTest.revealAndTap(tester, confirm);
   await ShoppingTest.waitApi(
     tester,
     () async => (await read('/orders/$unpaidId', customer))['cancel_reason'] == 'found_cheaper',

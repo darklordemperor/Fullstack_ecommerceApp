@@ -174,9 +174,7 @@ Future<void> shopAheadJourney(
 
   // One of the shop's orders, found by its product.
   final ordersTab = find.descendant(of: find.byType(TabBar), matching: find.text(l10n.orders));
-  await tester.ensureVisible(ordersTab);
-  await ShoppingTest.settle(tester);
-  await tester.tap(ordersTab);
+  await ShoppingTest.revealAndTap(tester, ordersTab);
   final search = find.byKey(AppWidgetKeys.orderSearch);
   await ShoppingTest.waitFor(tester, search);
   await ShoppingTest.waitFor(tester, find.byType(SellerOrderCard));
@@ -220,8 +218,7 @@ Future<void> shopAheadJourney(
   await ShoppingTest.dismissKeyboard(tester);
   await ShoppingTest.screenshot(tester, binding, 'delivery-days');
   final save = find.text(l10n.saveStorefront);
-  await ShoppingTest.reveal(tester, save);
-  await tester.tap(save);
+  await ShoppingTest.revealAndTap(tester, save);
   await ShoppingTest.waitApi(
     tester,
     () async => (await read('/seller/profile', shop))['delivery_max_days'] == 3,

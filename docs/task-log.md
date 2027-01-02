@@ -2683,3 +2683,12 @@ a part of an order and banner statistics.
 - The step now scrolls to the message.
 - Verified: with a pause added for the check, the message was built but off the screen;
   the complete native run then passed (see the next entry).
+
+### 3. Native taps that cannot miss silently
+
+- 78 places that scrolled to a button and tapped it now use `revealAndTap`, which waits
+  until the button stays still and nothing covers it.
+- A tap that misses its button fails the native tests at that line. Before, it only printed
+  a warning and the test failed later at a wait, far from the cause.
+- Verified: `dart analyze`; the complete native run on Android (API 36, Thai at font scale
+  2.0): English sign-in and all nine shopping journeys, without a missed tap.

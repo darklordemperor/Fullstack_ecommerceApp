@@ -91,9 +91,7 @@ abstract final class ShoppingTest {
     // An open keyboard can cover the button.
     await dismissKeyboard(tester);
     final submit = find.byKey(AppWidgetKeys.loginSubmitButton);
-    await tester.ensureVisible(submit);
-    await settle(tester);
-    await tester.tap(submit);
+    await ShoppingTest.revealAndTap(tester, submit);
     await waitFor(tester, find.byKey(AppWidgetKeys.homeScreen));
   }
 
@@ -150,9 +148,7 @@ abstract final class ShoppingTest {
           .descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable))
           .first,
     );
-    await tester.ensureVisible(logout);
-    await ShoppingTest.settle(tester);
-    await tester.tap(logout);
+    await ShoppingTest.revealAndTap(tester, logout);
   }
 
   /// The unread badge on the Account tab showing [count].
@@ -169,9 +165,7 @@ abstract final class ShoppingTest {
           .descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable))
           .first,
     );
-    await tester.ensureVisible(row);
-    await ShoppingTest.settle(tester);
-    await tester.tap(row);
+    await ShoppingTest.revealAndTap(tester, row);
   }
 
   static Future<void> reveal(WidgetTester tester, Finder finder) async {
@@ -218,19 +212,15 @@ abstract final class ShoppingTest {
       () => find.byType(SnackBar).evaluate().isEmpty,
       'notification dismissal',
     );
-    await tester.ensureVisible(open);
-    await ShoppingTest.settle(tester);
-    await tester.tap(open);
+    await ShoppingTest.revealAndTap(tester, open);
     await waitFor(tester, find.byKey(AppWidgetKeys.deleteAccountPasswordField));
     await fillKey(tester, AppWidgetKeys.deleteAccountPasswordField, password);
     await ShoppingTest.dismissKeyboard(tester);
     final confirm = find.byKey(AppWidgetKeys.deleteAccountConfirmCheckbox);
-    await reveal(tester, confirm);
-    await tester.tap(confirm);
+    await revealAndTap(tester, confirm);
     await ShoppingTest.settle(tester);
     final submit = find.byKey(AppWidgetKeys.deleteAccountSubmitButton);
-    await reveal(tester, submit);
-    await tester.tap(submit);
+    await revealAndTap(tester, submit);
   }
 
   /// Polls the API through [check] until it holds.
@@ -408,8 +398,7 @@ abstract final class ShoppingTest {
   static Future<void> openOrder(WidgetTester tester, String shortId) async {
     final row = find.text(shortId);
     await waitFor(tester, row);
-    await reveal(tester, row);
-    await tester.tap(row);
+    await revealAndTap(tester, row);
     await waitFor(tester, find.byType(RefreshIndicator));
   }
 
