@@ -110,6 +110,37 @@ async function api(path, token, init = {}) {
   return body.data;
 }
 
+/** Two banners on the home page, with a few views for the admin's totals. */
+async function addBanners(customerToken, productId) {
+  const admin = await api('/auth/login', null, {
+    method: 'POST',
+    body: JSON.stringify({ email: ACCOUNTS.admin, password: PASSWORD }),
+  });
+  const list = await api('/admin/banners', admin.token);
+  if (list.items.length > 0) return;
+  const { items } = await api('/admin/banners', admin.token, {
+    method: 'PUT',
+    body: JSON.stringify({
+      version: list.version,
+      items: [
+        {
+          title_en: 'Listen without the noise', title_th: 'ฟังเพลงไร้เสียงรบกวน',
+          text_en: 'Headphones for the train, the office and the plane', text_th: 'หูฟังสำหรับรถไฟฟ้า ออฟฟิศ และเครื่องบิน',
+          link_type: 'product', link_value: productId,
+        },
+        {
+          title_en: 'New in electronics', title_th: 'เครื่องใช้ไฟฟ้ามาใหม่',
+          link_type: 'category', link_value: 'Electronics',
+        },
+      ],
+    }),
+  });
+  const shown = items.map((item) => item.id);
+  for (const views of [{ shown }, { shown: shown.slice(0, 1) }, { tapped: shown.slice(0, 1) }]) {
+    await api('/banners/views', customerToken, { method: 'POST', body: JSON.stringify(views) });
+  }
+}
+
 /** Ids of the seeded demo store the screens navigate to. */
 async function demoIds() {
   const login = await api('/auth/login', null, {
@@ -122,6 +153,7 @@ async function demoIds() {
     if (!match) throw new Error(`seeded product "${prefix}" is missing; is SEED_DEMO_CATALOG on?`);
     return match;
   };
+  await addBanners(login.token, product('Wireless').id);
   const orders = await api('/orders', login.token);
   const order = (status) => {
     const match = orders.find((item) => item.status === status);

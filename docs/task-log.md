@@ -2790,3 +2790,13 @@ a part of an order and banner statistics.
   reached by itself. Both are elements of their own now and pass the tap on.
 - The "Helpful" button's state had moved to the whole review, which was read as a switch.
 - The tests tap and read them the way a screen reader does and fail without the fixes.
+
+### 8. A new screenshot catalogue
+
+- `npm run screens` seeds two home page banners with a few views, and the demo shop's paid order
+  has two products. New pictures: the banner, confirming a parcel, sharing the wishlist by a
+  link, choosing several products, cancelling some products of an order, and the banner totals
+  in the dashboard.
+- Older entries that no longer showed what they name were repaired: the review photo, the
+  product's questions, and the results of a category and a search.
+- The pictures and the book are kept outside the repository, in `Project Screenshot`.

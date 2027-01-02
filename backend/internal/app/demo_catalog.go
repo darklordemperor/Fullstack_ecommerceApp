@@ -262,7 +262,8 @@ func (s demoCatalogSeeder) seed(ctx context.Context) error {
 				{Status: model.OrderStatusProcessing},
 				{Status: model.OrderStatusShipped, TrackingCarrier: "Flash Express", TrackingNumber: "TH0198765432"},
 			}},
-		{key: "demo-seed-checkout-paid", lines: []line{{"Thai Jasmine Rice 5kg", 3}}, pay: true},
+		{key: "demo-seed-checkout-paid",
+			lines: []line{{"Thai Jasmine Rice 5kg", 3}, {"Doi Chang Coffee Beans 500g", 1}}, pay: true},
 		{key: "demo-seed-checkout-unpaid", lines: []line{{"Mechanical Keyboard RGB", 1}}},
 	}
 	var deliveredOrder model.ID
